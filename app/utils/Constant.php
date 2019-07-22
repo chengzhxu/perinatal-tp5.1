@@ -1,0 +1,30 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2019/7/9 16:57
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\utils;
+
+
+class Constant
+{
+    /** 检验手机号正则 */
+    const CHECK_MOBILE = "/^1(?:3\\d|4[4-9]|5[0-35-9]|6[67]|7[013-8]|8\\d|9\\d)\\d{8}$/";
+
+    /** 发送验证码url */
+    const  OSS_SMS_SEND_URL = 'dysmsapi.aliyuncs.com';
+
+    /** 短信模板id */
+    const TEMPLATE_ID = 'SMS_140930072';
+
+    /** 生成签名时所需的盐 */
+    const SIGN_SALT = 'super101star';
+}
