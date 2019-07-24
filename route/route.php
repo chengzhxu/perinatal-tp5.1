@@ -15,4 +15,6 @@ Route::rule('v1/doctor/wx','v1/Weixin/index');
 Route::rule('test/push/:id','test/Test/push', 'get');
 
 //消费者测评
-Route::rule('v1/evaluation','test/Test/push', 'get');
+Route::rule(':version/evaluations/add','consumer/:version.evaluation/add', 'post');
+Route::rule(':version/evaluations/edit','consumer/:version.evaluation/edit', 'put');
+Route::rule(':version/evaluations/:name','consumer/:version.evaluation/index', 'get');

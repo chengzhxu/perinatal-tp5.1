@@ -10,7 +10,11 @@
  * @since       Version 1.0.0
  */
 
-namespace app\v1\controller;
+namespace app\consumer\controller\v1;
+
+use app\utils\Send;
+use think\Controller;
+use think\Request;
 
 /**
  * Class EvaluationController
@@ -19,7 +23,22 @@ namespace app\v1\controller;
  * @description : 测评记录
  * @package     app\v1\controller
  */
-class EvaluationController
+class EvaluationController extends Controller
 {
+
+    use Send;
+
+    public function index($name=123) {
+
+        return "I am" . $name;
+    }
+
+    public function add(Request $request) {
+
+    }
+
+    public function edit(Request $request) {
+
+    }
 
 }
