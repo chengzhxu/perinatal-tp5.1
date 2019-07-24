@@ -13,12 +13,15 @@
 namespace app\test\controller;
 
 
+use app\test\model\PushModel;
 use app\test\model\TestModel;
+use app\utils\Send;
 use think\Request;
 
-class Test1
+class TestController
 {
 
+    use Send;
     /**
      * 方法描述
      *
@@ -50,7 +53,20 @@ class Test1
         if ($request->contentType()!=='app/json') {
             self::returnMsg(406, ' The Content-Type is not app/json');
         }
+    }
 
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/7/24 16:04
+     *
+     */
+    public function push($id=1) {
+
+        $res = PushModel::all();
+        $result = $res -> toArray();
+         return self::returnMsg(200, $result);
     }
 
 }
