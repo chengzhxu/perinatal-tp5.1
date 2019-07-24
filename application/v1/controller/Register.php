@@ -20,9 +20,7 @@ use think\Validate;
 
 class Register extends UserInfo
 {
-    use Send;
     use Checkout;
-
 
     public function register(){
 
@@ -35,7 +33,6 @@ class Register extends UserInfo
                 'password' => input('password'),
                 'validate_code' => input('validateCode'),
             ];
-
             $validate = new Validate([
                 'mobile'   => 'require',
                 'password'      => 'require',

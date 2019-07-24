@@ -30,6 +30,11 @@ class Weixin
         return $res;
     }
 
+    //通用id查询方法
+    public function selectInfoById($tableName,$where,$method){
+        return Db::connect('config')->name($tableName)->where($where)->$method();
+    }
+
     /*
      * 通用查询方法
      * */

@@ -24,7 +24,6 @@ use think\Validate;
 
 class Sendsms extends UserInfo
 {
-    use Send;
     use Checkout;
 
     /**
