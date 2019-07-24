@@ -15,7 +15,7 @@ namespace app\v1\controller;
 
 
 use app\utils\Checkout;
-use app\utils\Send;
+use think\facade\Request;
 use think\Validate;
 
 class Register extends UserInfo
@@ -24,7 +24,7 @@ class Register extends UserInfo
 
     public function register(){
 
-        if (request()->isPost()){
+        if (Request::isPost()){
             if ($this->userInfo['verify_status'] != 0){
                 return self::returnMsg(4409);
             }

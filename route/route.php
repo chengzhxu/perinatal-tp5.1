@@ -22,6 +22,8 @@ Route::rule('test','test/Test1/getName');
 
 Route::rule('v1/doctor/wx','v1/Weixin/index');
 
+Route::rule('v1/doctor/testseven','v1/Test/testseven');
+
 return [
 
 ];

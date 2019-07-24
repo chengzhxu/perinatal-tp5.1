@@ -46,19 +46,32 @@ class Test extends Controller
     }
 
     public function testthree(){
-        //$count = model("Weixin")->queryCommon('t_wx_config',['wechat_code' => $code],'*');
-        $count = Db::name('config')->query("select * from t_wx_config where wechat_code = '".''."'");
-        var_dump($count);exit;
-        /*if ($count['count'] > 0) {
-            return self::returnMsg(400,'签名已过期');
-        } else {
-            model("Weixin")->insertCommon('t_check_sign',['user_type' => 0,'sign' => 'ce7cdd814e05fea3de2536f58998e3c942364c87','type' => 1,'remark' => '18721151695']);
-        }*/
+        $txtParams = [
+            'wechat_code'    => 1, // 微信事件类型，1=关注
+        ];
+        $contentStr = querySendMsg('ofCoZ50kmfa8awXWUIUJmktCWU-U', 2,$txtParams);
+        /** 发送模板消息 */
+        $message = new Wxmessage();
+        $message->subSendCustomMsg('ofCoZ50kmfa8awXWUIUJmktCWU-U',$contentStr);
     }
 
     public function testfour(){
-        $count = model("Verify")->checkIp("' or '1'='1",'2019-07-10 00:00:00','2019-07-10 23:59:59');
-        var_dump($count);
-        //var_dump(htmlspecialchars("SELECT * FROM users WHERE username = 'admin'#' AND password = '96e79218965eb72c92a549dd5a330112'"));
+
+        //计算年龄
+        $birth='2019-07-10';
+        $curr = strtotime(date('Y-m-d',time()));
+        $last =  strtotime($birth);
+        $time = $curr - $last;
+        $day = $time/(60*60*24);
+        $yushu = $day%7;
+
+        $kid = floor($day/7);
+        return $kid.','.$yushu;
+    }
+
+    public function testseven(){
+
+        $docInfo = model('Weixin')->queryCommon('t_wx_doctor_info',['openid' => 'ofCoZ50kmfa8awXWUIUJmktCWU-U'],'id');
+        var_dump($docInfo);exit;
     }
 }

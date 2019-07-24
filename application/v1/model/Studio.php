@@ -41,7 +41,7 @@ class Studio
             ->join('t_attention attention','attention.attention_user = consumerInfo.id')
             ->where($where)
             ->where($str)
-            ->field('consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,consumerInfo.group_label groupLabel')
+            ->field('distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,consumerInfo.group_label groupLabel')
             ->paginate($pageSize,false,['page' => $page]);
 
         return $res;
@@ -71,7 +71,7 @@ class Studio
             ->where($where)
             ->where($str)
             ->where('NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.attention_source = '.$where['attention.attention_source'].' AND s.source_type in (0,2) AND s.attention_user=t.attention_user AND s.is_delete=0 )')
-            ->field('consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel')
+            ->field('distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel')
             ->paginate($pageSize,false,['page' => $page]);
 
         return $res;
@@ -92,9 +92,11 @@ class Studio
     public function countGroupNum($doctorId,$type){
         return Db::name('config')->query('
 SELECT 
+  DISTINCT 
   item.`item_value` groupName, 
   item.`id`, 
-  COUNT(1) AS num 
+  COUNT(1) AS num, 
+  consumerInfo.id
 FROM 
   `t_attention` attention 
   LEFT JOIN `t_wx_consumer_info` consumerInfo ON consumerInfo.`id` = attention.`attention_user` 
