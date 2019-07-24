@@ -22,6 +22,8 @@ Route::rule('test','test/Test1/getName');
 
 Route::rule('v1/doctor/wx','v1/Weixin/index');
 
+Route::post("v1/doctor/type", "test/Test1/getType") -> bindModel('app\test\model\TestModel') ;
+
 return [
 
 ];
