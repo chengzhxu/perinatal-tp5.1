@@ -20,7 +20,6 @@ use think\Validate;
 
 class Approvecs extends UserInfo
 {
-    use Send;
     use Checkout;
 
     /**
@@ -60,6 +59,15 @@ class Approvecs extends UserInfo
 
             /** 更改用户认证时间 */
             model("Weixin")->updateCommon('t_doctor_verify_record',['doctor_id' => $this->userInfo['id']],['submit_verify_time' => date('Y-m-d H-i-s',time())]);
+
+            $txtParams = [
+                'wechat_code'    => 1, // 微信事件类型，1=关注
+                'push_type' => 3
+            ];
+            $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
+            /** 发送模板消息 */
+            $message = new Wxmessage();
+            $message->subSendCustomMsg($this->userInfo['openid'],$contentStr);
 
             return self::returnMsg(200);
         } elseif (request()->isOptions()){
