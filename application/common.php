@@ -271,6 +271,16 @@ function birthday($birthday,$symbol)
     return $age;
 }
 
+/**
+ * 方法描述 获取孕周
+ *
+ * @author   zhd
+ * @date     2019-07-24 13:45:30
+ * @param    * @param $lastMenstrual
+ * @name  time
+ * @param $lastMenstrual
+ * @return string
+ */
 function gestationalWeek($lastMenstrual){
     $curr = strtotime(date('Y-m-d',time()));
     $last =  strtotime($lastMenstrual);

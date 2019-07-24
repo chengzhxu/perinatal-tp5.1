@@ -39,3 +39,8 @@ Route::rule(':version/consumer/evaluations/:id','consumer/:version.evaluation/de
 
 // 测试
 Route::rule('test/push/:id','test/Test/push', 'get');
+
+//消费者测评
+Route::rule(':version/evaluations/add','consumer/:version.evaluation/add', 'post');
+Route::rule(':version/evaluations/edit','consumer/:version.evaluation/edit', 'put');
+Route::rule(':version/evaluations/:name','consumer/:version.evaluation/index', 'get');
