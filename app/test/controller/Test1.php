@@ -13,7 +13,8 @@
 namespace app\test\controller;
 
 
-use think\Db;
+use app\test\model\TestModel;
+use think\Request;
 
 class Test1
 {
@@ -28,14 +29,28 @@ class Test1
      * @author   rule
      * @datetime 2019/7/22 14:10
      */
-    public function getName() {
+    public function getName(Request $request) {
 
-        $res = Db::name('config')
+      /*  $res = Db::name('config')
             ->name("t_wx_doctor_info")
             ->where('id',1)
-            ->find();
+            ->find();*/
 
-        return json($res);
+        return json($request->getContent());
+    }
+
+    public function getType(TestModel $testModel){
+        if(Request::isPost()) {
+
+            return 'Hello,'.$testModel -> name;
+        }
+    }
+
+    public function getJson(Request $request){
+        if ($request->contentType()!=='app/json') {
+            self::returnMsg(406, ' The Content-Type is not app/json');
+        }
+
     }
 
 }
