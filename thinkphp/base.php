@@ -18,7 +18,7 @@ Loader::register();
 
 // 注册错误和异常处理机制
 Error::register();
-define('EXT', '.php');
+
 // 实现日志接口
 if (interface_exists('Psr\Log\LoggerInterface')) {
     interface LoggerInterface extends \Psr\Log\LoggerInterface
