@@ -16,7 +16,7 @@ namespace think;
 require __DIR__ . '/../thinkphp/base.php';
 
 // 支持事先使用静态方法设置Request对象和Config对象
-define('APP_PATH', __DIR__ . '/../app/');
+define('APP_PATH', __DIR__.'/../application/');
 define('THINK_PATH', __DIR__ . '/../thinkphp/');
 define('ENVIRONMENT', isset($_SERVER['ENVIRONMENT']) ? $_SERVER['ENVIRONMENT'] : 'development');
 define('CONF_PATH',  __DIR__ . '/../config/' . ENVIRONMENT . '/');
