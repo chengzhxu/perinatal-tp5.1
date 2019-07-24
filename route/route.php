@@ -9,21 +9,12 @@
 // | Author: liu21st <liu21st@gmail.com>
 // +----------------------------------------------------------------------
 
-//路由配置
-Route::get('think', function () {
-    return 'hello,ThinkPHP5!';
-});
-
-Route::get('hello/:name', 'index/hello');
-
-Route::rule('new/:id','index/News/read');
-
-Route::rule('test','test/Test1/getName');
-
 Route::rule('v1/doctor/wx','v1/Weixin/index');
 
-Route::rule('v1/doctor/testseven','v1/Test/testseven');
+// 测试
+Route::rule('test/push/:id','test/Test/push', 'get');
 
-return [
-
-];
+//消费者测评
+Route::rule(':version/evaluations/add','consumer/:version.evaluation/add', 'post');
+Route::rule(':version/evaluations/edit','consumer/:version.evaluation/edit', 'put');
+Route::rule(':version/evaluations/:name','consumer/:version.evaluation/index', 'get');
