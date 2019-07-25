@@ -11,13 +11,13 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use function Sodium\increment;
 use think\Validate;
 
-class Studio extends UserInfo
+class StudioController extends UserInfoController
 {
     /**
      * 方法描述 => 查询工作室妈妈列表

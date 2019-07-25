@@ -1,5 +1,5 @@
 <?php
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 /**
  * This is not a free software, can not be copied and/or distributed.
  *
@@ -16,7 +16,7 @@ use app\utils\Send;
 use think\Validate;
 use think\Request;
 
-class Token
+class TokenController
 {
     use Send;
 

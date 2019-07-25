@@ -11,14 +11,14 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Checkout;
 use app\utils\Send;
 use think\Validate;
 
-class Approvecs extends UserInfo
+class ApprovecsController extends UserInfoController
 {
     use Checkout;
 
@@ -66,7 +66,7 @@ class Approvecs extends UserInfo
             ];
             $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
             /** 发送模板消息 */
-            $message = new Wxmessage();
+            $message = new WxmessageController();
             $message->subSendCustomMsg($this->userInfo['openid'],$contentStr);
 
             return self::returnMsg(200);

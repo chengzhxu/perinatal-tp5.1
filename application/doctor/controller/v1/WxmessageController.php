@@ -10,13 +10,13 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use think\Controller;
 use think\Validate;
 
-class Wxmessage extends Controller
+class WxmessageController extends Controller
 {
     const API_URL_PREFIX = 'https://api.weixin.qq.com';
     const SEND_CUSTOM_MESSAGE = '/cgi-bin/message/custom/send?access_token=';

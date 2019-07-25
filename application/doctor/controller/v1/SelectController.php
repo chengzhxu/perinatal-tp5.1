@@ -11,13 +11,13 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Send;
 use think\Validate;
 
-class Select
+class SelectController
 {
 
     use Send;

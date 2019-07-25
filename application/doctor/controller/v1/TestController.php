@@ -1,6 +1,6 @@
 <?php
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Checkout;
@@ -12,7 +12,7 @@ use think\Controller;
 use think\Db;
 use think\Request;
 
-class Test extends Controller
+class TestController extends Controller
 {
 
     use Send;
@@ -51,7 +51,7 @@ class Test extends Controller
         ];
         $contentStr = querySendMsg('ofCoZ50kmfa8awXWUIUJmktCWU-U', 2,$txtParams);
         /** 发送模板消息 */
-        $message = new Wxmessage();
+        $message = new WxmessageController();
         $message->subSendCustomMsg('ofCoZ50kmfa8awXWUIUJmktCWU-U',$contentStr);
     }
 

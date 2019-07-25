@@ -11,12 +11,12 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Send;
 
-class UserInfo
+class UserInfoController
 {
     use Send;
     public $userInfo = array();
