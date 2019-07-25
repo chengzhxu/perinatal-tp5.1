@@ -36,7 +36,8 @@
    
      HTTP方法   | URI  | 描述 | 幂等 | 安全
    |  ----  | ----  | ---- | ---- | ---- |
-   | GET  | /v1/consumer/evaluations | 获取测评信息| 是 | 是 |
+   | GET  | /v1/consumer/evaluations | 获取测评列表信息| 是 | 是 |
+   | GET  | /v1/consumer/evaluations/{id} | 获取测评列表信息| 是 | 是 |
    | POST | /v1/consumer/evaluations | 添加测评信息| 否 | 否|
    | PUT | /v1/consumer/evaluations/{id} | 更新测评所有信息| 是 | 否|
    | DELETE | /v1/consumer/evaluations/{id} | 删除测评信息| 是 | 否|

@@ -33,6 +33,15 @@ class EvaluationController extends Controller
         return "I am " . $name;
     }
 
+    /**
+     * 方法描述 : 测评信息
+     *  根据体重/身高计算曲线数据
+     *  并生成测试报告案例
+     * @param Request $request
+     * @author   rule
+     * @datetime 2019/7/24 21:50
+     *
+     */
     public function add(Request $request) {
 
     }

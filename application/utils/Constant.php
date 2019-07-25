@@ -27,4 +27,10 @@ class Constant
 
     /** 生成签名时所需的盐 */
     const SIGN_SALT = 'super101star';
+
+    // 二十四小时
+    const TWO_HOURS = 24 * 60 *60;
+
+    //一周时间
+    const WEEK = 7;
 }

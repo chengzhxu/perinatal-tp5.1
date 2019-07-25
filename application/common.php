@@ -10,6 +10,7 @@
 // +----------------------------------------------------------------------
 
 // 应用公共文件
+use app\utils\Constant;
 
 /**
  * curl get 请求
@@ -274,20 +275,18 @@ function birthday($birthday,$symbol)
 /**
  * 方法描述 获取孕周
  *
+ * @param $lastMenstrual : 最后生理期
+ * @return string
  * @author   zhd
  * @date     2019-07-24 13:45:30
- * @param    * @param $lastMenstrual
- * @name  time
- * @param $lastMenstrual
- * @return string
  */
 function gestationalWeek($lastMenstrual){
     $curr = strtotime(date('Y-m-d',time()));
     $last =  strtotime($lastMenstrual);
     $time = $curr - $last;
-    $dayall = $time/(60*60*24);
-    $day = $dayall%7;
+    $dayall = $time / Constant::TWO_HOURS ;
+    $day = $dayall % Constant::WEEK;
+    $week = floor($dayall / Constant::WEEK);
 
-    $week = floor($dayall/7);
     return $week.','.$day;
 }
