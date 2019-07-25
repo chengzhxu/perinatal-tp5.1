@@ -70,7 +70,7 @@ class Studio
             ->join('sys_dict_item item','item.id = consumerInfo.illness_label','left')
             ->where($where)
             ->where($str)
-            ->where('NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.attention_source = '.$where['attention.attention_source'].' AND s.source_type in (0,2) AND s.attention_user=t.attention_user AND s.is_delete=0 )')
+            ->where('NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '.$where['attention_source'].') AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 ) ')
             ->field('distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel')
             ->paginate($pageSize,false,['page' => $page]);
 
@@ -135,6 +135,18 @@ FROM
   LEFT JOIN `sys_dict_item` item ON consumerInfo.`illness_label` = item.`id` 
 WHERE  item.`is_delete` = 0 
    AND consumerInfo.`id` = ? ",[$consumerId]);
+    }
+
+    public function selectScanHospital($attentionSource,$sourceType,$userType){
+        return Db::name('config')->query('
+SELECT 
+  attention_user 
+FROM 
+  t_attention 
+WHERE attention_source = ?  
+  AND source_type = ?  
+  AND user_type = ?  
+  AND is_delete = 0  ',[$attentionSource,$sourceType,$userType]);
     }
 
 }

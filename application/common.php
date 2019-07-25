@@ -251,6 +251,15 @@ function querySendMsg($openid, $paramsArr)
     return $content;
 }
 
+function getPage($page,$pageSize,$total){
+    return $pageObj = [
+        'page' => $page,
+        'pageSize' => $pageSize,
+        'total' => (int)$total,
+        'totalPage' => ceil($total/$pageSize),
+    ];
+}
+
 /**
  * 方法描述
  *

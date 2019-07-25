@@ -284,6 +284,15 @@ class Weixin
                         'tagid_list'       => $infoArr['tagid_list'],
 
                     ];
+                    if ($infoArr['rel_doctor_id'] != null){
+                        $params['rel_doctor_id'] = $infoArr['rel_doctor_id'];
+                    }
+                    if ($infoArr['rel_hospital_id'] != null){
+                        $params['rel_hospital_id'] = $infoArr['rel_hospital_id'];
+                    }
+                    if ($infoArr['qrscene_active_offine'] != null){
+                        $params['qrscene_active_offine'] = $infoArr['qrscene_active_offine'];
+                    }
                     break;
                 case 1: // 取关
                     $params = [
@@ -317,6 +326,16 @@ class Weixin
                 'groupid'          => $infoArr['groupid'],
                 'tagid_list'       => $infoArr['tagid_list'],
             ];
+            if ($infoArr['rel_doctor_id'] != null){
+                $params['rel_doctor_id'] = $infoArr['rel_doctor_id'];
+            }
+            if ($infoArr['rel_hospital_id'] != null){
+                $params['rel_hospital_id'] = $infoArr['rel_hospital_id'];
+            }
+            if ($infoArr['qrscene_active_offine'] != null){
+                $params['qrscene_active_offine'] = $infoArr['qrscene_active_offine'];
+            }
+
             model('Weixin')->insertCommon('t_wx_doctor_info', $params);
         }
     }
