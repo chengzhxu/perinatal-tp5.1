@@ -65,8 +65,9 @@ class StudioController extends UserInfoController
             }
             /** 若查看新的病例则 attention_source = 医院id */
             if ($data['myConsumer'] == null && $data['newConsumer'] != null) {
-                $base['attention.attention_source'] = $this->userInfo['hospital_id'];
-                $base['attention.source_type'] = 1;
+                /** 查询所有的扫过医院二维码的妈妈 */
+
+
                 //查询t_attention 查看所有扫过本医院的妈妈id
                 return self::returnMsg(200,model('Weixin')->selectMotherListForHospital($base,$where,$data['page'],$data['pageSize']));
             }

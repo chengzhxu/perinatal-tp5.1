@@ -35,6 +35,15 @@ class Weixin
         return Db::connect('config')->name($tableName)->where($where)->$method();
     }
 
+    public function selectByPage($tableName,$field,$where,$page,$pageSize,$bind){
+
+        $spage = ($page-1)*$pageSize;
+        $data = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize",$bind);
+        $pagesize = Db::name('config')->query("select count(1) as pagesize from $tableName where $where limit $spage,$pageSize",$bind);
+
+        return ['data' => $data,'page' => getPage($page,$pageSize,isset($pagesize[0]['pagesize']) ? $pagesize[0]['pagesize'] : 0)];
+    }
+
     /*
      * 通用查询方法
      * */
