@@ -12,6 +12,8 @@
 Route::rule('v1/doctor/wx', 'v1/Weixin/index');
 
 //医生端
+//微信事件接入
+Route::rule(':version/doctor/index', 'doctor/:version.weixin/index');
 //注册
 Route::rule(':version/doctor/register', 'doctor/:version.register/register', 'post');
 //认证
@@ -39,6 +41,7 @@ Route::rule(':version/consumer/evaluations/:id', 'consumer/:version.evaluation/d
 
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
+Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
 
 //消费者测评
 Route::rule(':version/evaluations/add', 'consumer/:version.evaluation/add', 'post');
@@ -47,3 +50,6 @@ Route::rule(':version/evaluations/:name', 'consumer/:version.evaluation/index', 
 
 //后台
 Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');
+
+//发送验证码
+Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');

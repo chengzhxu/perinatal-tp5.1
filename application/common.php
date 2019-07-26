@@ -187,9 +187,8 @@ function margeArray($arr){
 
     if (!empty($arr)){
         if (is_array($arr)){
-            $data = [
-                'data' => $arr
-            ];
+            $data = $arr;
+
         } else {
             $array = $arr->toArray();
             $data = [

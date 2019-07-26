@@ -40,14 +40,13 @@ class SendsmsController extends UserInfoController
         if (request()->isPost()){
             $data = [
                 'mobile' => input('mobile'),
-                'timestramp' => input('timestramp'),
-                'noncestr' => input('noncestr')
+                //'timestramp' => input('timestramp'),
+                //'noncestr' => input('noncestr')
             ];
-
             $validate = new Validate([
                 'mobile' => 'require',
-                'timestramp' => 'require',
-                'noncestr' => 'require'
+                //'timestramp' => 'require',
+                //'noncestr' => 'require'
             ]);
             if ( !$validate->check($data)) {
 
@@ -61,7 +60,7 @@ class SendsmsController extends UserInfoController
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
-            self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
+            //self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
 
             $randnum = randomkeys(4,true);
             $obj = new SendSmsUtil();

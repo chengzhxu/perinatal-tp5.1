@@ -130,26 +130,42 @@ class Weixin
     public function selectDocInfo($openid){
         return Db::name('config')->query('
 SELECT 
-  doctorInfo.verify_status 
+  doctorInfo.*, 
+  userInfo.nickname, 
+  userInfo.openid, 
+  userInfo.unionid, 
+  userInfo.user_type, 
+  userInfo.subscribe_status, 
+  userInfo.subscribe_time, 
+  userInfo.unsubscribe_time, 
+  userInfo.is_delete 
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
 WHERE doctorInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 0 
-  AND doctorInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',[$openid]);
     }
 
     public function selectConInfo($openid){
         return Db::name('config')->query('
 SELECT 
-  consumerInfo.verify_status 
+  consumerInfo.*, 
+  userInfo.nickname, 
+  userInfo.openid, 
+  userInfo.unionid, 
+  userInfo.user_type, 
+  userInfo.subscribe_status, 
+  userInfo.subscribe_time, 
+  userInfo.unsubscribe_time, 
+  userInfo.is_delete 
 FROM 
   `t_wx_consumer_info` consumerInfo 
   JOIN `t_wx_user_info` userInfo ON consumerInfo.user_id = userInfo.id 
 WHERE consumerInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 1 
-  AND consumerInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',[$openid]);
     }
 }

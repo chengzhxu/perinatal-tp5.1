@@ -23,10 +23,11 @@ class UserInfoController
 
     public function __construct() {
         if (isset($_SERVER['HTTP_OPENID'])){
-            $this->userInfo = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $_SERVER['HTTP_OPENID']], '*');
+            $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
             if (empty($this->userInfo)){
                 self::errorDie(4409);
             }
+            $this->userInfo = $userInfo[0];
             if ($this->userInfo['subscribe_status'] != 1) {
                 self::errorDie(4410);
             }

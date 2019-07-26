@@ -41,7 +41,7 @@ class ApprovecsController extends UserInfoController
                 'real_name' => input('realName'),
                 'hospital_id' => input('hospital'),
                 'department' => input('department'),
-                'vocation' => input('vocation')
+                'positional_id' => input('positionalId')
             ];
 
             $validate = new Validate([
@@ -55,7 +55,7 @@ class ApprovecsController extends UserInfoController
             }
             $data['verify_status'] = 2;
             /** 更改用户信息 */
-            model("Weixin")->updateCommon('t_wx_doctor_info',['openid' => $this->userInfo['openid']],$data);
+            model("Weixin")->updateCommon('t_wx_doctor_info',['id' => $this->userInfo['id']],$data);
 
             /** 更改用户认证时间 */
             model("Weixin")->updateCommon('t_doctor_verify_record',['doctor_id' => $this->userInfo['id']],['submit_verify_time' => date('Y-m-d H-i-s',time())]);

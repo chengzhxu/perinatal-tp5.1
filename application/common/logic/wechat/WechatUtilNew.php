@@ -17,10 +17,8 @@
 namespace app\common\logic\wechat;
 
 use think\Db;
-use think\Cache;
-use think\Config;
+use think\Facade\Cache;
 use app\common\logic\redis\RedisManager;
-use think\Log;
 use app\utils\WxUrlConstant;
 
 /**
@@ -68,7 +66,7 @@ class WechatUtilNew extends WxCommon
 
         // 连接Redis
         $redis = RedisManager::getRedisConn();
-        $resData=$redis->get(config("yly_wxoauth.doctor_wechat_code"));
+        $resData=$redis->get(config("app.yly_wxoauth.doctor_wechat_code"));
         if($resData){
             if (!$this->validateAccessToken($resData)) { // 验证token是否有效
                 return $this->getAccessTokenTwice(); // 在有效期却无效，则二次获取token
@@ -76,7 +74,7 @@ class WechatUtilNew extends WxCommon
             return $resData;
         }
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
-        $redis->set(config("yly_wxoauth.doctor_wechat_code"),$access_token,7000);
+        $redis->set(config("app.yly_wxoauth.doctor_wechat_code"),$access_token,7000);
         return $access_token;
     }
 
@@ -93,7 +91,7 @@ class WechatUtilNew extends WxCommon
         }
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
         $redis = RedisManager::getRedisConn();
-        $redis->set(config("yly_wxoauth.doctor_wechat_code"),$access_token,7000);
+        $redis->set(config("app.yly_wxoauth.doctor_wechat_code"),$access_token,7000);
         return $access_token;
     }
 
@@ -131,7 +129,7 @@ class WechatUtilNew extends WxCommon
     {
         $url = "https://api.weixin.qq.com/cgi-bin/getcallbackip?access_token={$access_token}";
         $returnJson = $this->httpRequest($url, 'GET');
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:TokenVerify ][ ".__METHOD__." ]".$returnJson,'log');
+        //Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:TokenVerify ][ ".__METHOD__." ]".$returnJson,'log');
         $arrJson = json_decode($returnJson,true);
         if (isset($arrJson['errcode']) && $arrJson['errcode'] !='') {
             return false;

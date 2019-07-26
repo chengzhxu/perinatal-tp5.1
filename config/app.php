@@ -143,4 +143,37 @@ return [
     // 异常处理handle类 留空使用 \think\exception\Handle
     'exception_handle'       => '',
 
+    // +----------------------------------------------------------------------
+    // | 微信公众号统一授权中心相关信息配置
+    // +----------------------------------------------------------------------
+    'yly_wxoauth' => [
+        'doctor_wechat_code'  => 'yoy:perinatal', // 默认101TOKEN对应的公众号
+        'consumer_wechat_code'  => 'yoy:perinatal_consumer', // 默认101TOKEN对应的公众号
+    ],
+
+    // +----------------------------------------------------------------------
+    // | 七牛云配置相关
+    // +----------------------------------------------------------------------
+    'yly_qiniu'   => [
+        'accessKey' => 'yHJ79I7qsSeIECAxccrCqwH2xcByFGilJgWe9pZr',
+        'secretKey' => '8Eas9xtnsgjf67CSnNysxrRqEnRFlaZJW-fBMvSk',
+        'bucket' => '101onlinetest',
+        'filehost' => 'http://101onlinetest.doctopia.com.cn'
+    ],
+
+    //阿里云SMS短信配置
+    'oss_sms_config' => [
+        'accessKeyId' => 'LTAIHLw0T2DsH71I',                            //测试
+        'accessKeySecret' => 'HckUrRh8J0EnfDmRNayxpjjLJnbqqS',          //测试
+        'SignName' => '壹零医',                                      //测试
+    ],
+
+    // +----------------------------------------------------------------------
+    // | Redis 服务器配置信息
+    // +----------------------------------------------------------------------
+    'yly_redis'   => [
+        'hostname' => '120.79.29.193',
+        'port'     => '6380',
+        'password' => '123456',
+    ],
 ];

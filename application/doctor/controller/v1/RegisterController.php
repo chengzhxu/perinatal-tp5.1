@@ -24,7 +24,7 @@ class RegisterController extends UserInfoController
 
     public function register(){
 
-        if (Request::isPost()){
+        if (request()->isPost()){
             if ($this->userInfo['verify_status'] != 0){
                 return self::returnMsg(4409);
             }
