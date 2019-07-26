@@ -30,7 +30,6 @@ class EvaluationController extends Controller
 
     public function index($name=123) {
 
-        //Seaslog::log();
         $map["msg"] = "我是evaluation 入口文件";
         return self::returnMsg(200, $map);
     }
