@@ -6,7 +6,7 @@
 不带有分页信息
   ```json
   {
-     "code" : "200",
+     "code" : 10000,
      "msg"  : "请求成功",
      "data" : {
           
@@ -16,7 +16,7 @@
 带有分页信息
 ```json
 {
-     "code" : "200",
+     "code" : 10000,
      "msg"  : "请求成功",
      "data" : {
           "list": [
@@ -31,7 +31,30 @@
      }
   }  
 ```
-3. 接口按照restful格式设置
+异常定义
+```json
+{
+   "code": 400,
+   "msg": "请求参数异常"
+}
+```
+
+3. http码及业务码定义
+
+    code码 | 类型 |msg内容 
+   |  ----   | ---- |---- |
+   |  0  | 业务码 |请求成功 |
+   |  111  | 业务码 |添加失败 |
+   |  222  | 业务码 |更新失败 |
+   |  333  | 业务码 |删除失败 |
+   |  400  | http码| 请求格式有误 |
+   |  404  | http码|请求的内容不存在 |
+   |  500  | http码|服务器错误 |
+   |  10001  | 业务码 | 医生信息不存在 |
+   |  10002  | 业务码 | 医生信息保存失败|
+   
+ 
+4. 接口按照restful格式设置
    参考 : http://www.ruanyifeng.com/blog/2018/10/restful-api-best-practices.html
    
      HTTP方法   | URI  | 描述 | 幂等 | 安全
@@ -43,7 +66,7 @@
    | DELETE | /v1/consumer/evaluations/{id} | 删除测评信息| 是 | 否|
    | PATCH | /v1/consumer/evaluations/{id} | 更新测评部分信息| 是 | 否|
    
-4. 根据模块来命名 controller 模块后都加Controller 后缀
+5. 根据模块来命名 controller 模块后都加Controller 后缀
    Model 模块都加Model后缀
 
 采用git flow 管理项目,参照https://danielkummer.github.io/git-flow-cheatsheet/index.zh_CN.html
