@@ -34,7 +34,7 @@ trait Checkout
     }
 
     /** 检查sign */
-    public function checkSign($noncestr,$mobile,$timestramp,$sign_salt,$sign,$openid){
+    public function checkSign($noncestr,$mobile,$timestramp,$sign_salt,$sign,$openid,$method){
         $check = sha1($noncestr.$mobile.$timestramp.$sign_salt);
         if ($check != $sign){
             self::errorDie(4404);
@@ -51,7 +51,7 @@ trait Checkout
             if ($count >= 10){
                 self::errorDie(4406);
             }
-            model("Weixin")->insertCommon('t_check_sign',['user_type' => 0,'sign' => $check,'type' => 1,'remark' => $data['mobile'],'ip' => request()->ip(),'openid' => $openid]);
+            model("Weixin")->insertCommon('t_check_sign',['user_type' => 0,'sign' => $check,'type' => 1,'remark' => $data['mobile'],'ip' => request()->ip(),'openid' => $openid,'method' => $method]);
         }
     }
 

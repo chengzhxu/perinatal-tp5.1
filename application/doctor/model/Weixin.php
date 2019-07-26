@@ -64,7 +64,7 @@ class Weixin
      * */
     public function insertCommon($tablename, $data)
     {
-        return Db::name('config')->name($tablename)->insert($data);
+        return Db::name('config')->name($tablename)->insertGetId($data);
     }
 
     /*
@@ -125,5 +125,31 @@ class Weixin
         } else {
             return '9999'; // 系统错误
         }
+    }
+
+    public function selectDocInfo($openid){
+        return Db::name('config')->query('
+SELECT 
+  doctorInfo.verify_status 
+FROM 
+  `t_wx_doctor_info` doctorInfo 
+  JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+WHERE doctorInfo.is_delete = 0 
+  AND userInfo.is_delete = 0 
+  AND userInfo.user_type = 0 
+  AND doctorInfo.openid = ? ',[$openid]);
+    }
+
+    public function selectConInfo($openid){
+        return Db::name('config')->query('
+SELECT 
+  consumerInfo.verify_status 
+FROM 
+  `t_wx_consumer_info` consumerInfo 
+  JOIN `t_wx_user_info` userInfo ON consumerInfo.user_id = userInfo.id 
+WHERE consumerInfo.is_delete = 0 
+  AND userInfo.is_delete = 0 
+  AND userInfo.user_type = 1 
+  AND consumerInfo.openid = ? ',[$openid]);
     }
 }
