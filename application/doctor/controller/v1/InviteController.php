@@ -11,7 +11,7 @@
  * @desc        SR邀请
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 use think\Config;
 use Qiniu\Auth;
@@ -19,7 +19,7 @@ use Qiniu\Storage\UploadManager;
 use Qiniu\Processing\ImageUrlBuilder;
 use app\common\logic\wechat\WeixinBase;
 
-class Invite extends WeixinBase
+class InviteController extends WeixinBase
 {
 
     /**

@@ -11,7 +11,7 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Checkout;
@@ -22,7 +22,7 @@ use app\utils\SendSmsUtil;
 use think\Request;
 use think\Validate;
 
-class Sendsms extends UserInfo
+class SendsmsController extends UserInfoController
 {
     use Checkout;
 

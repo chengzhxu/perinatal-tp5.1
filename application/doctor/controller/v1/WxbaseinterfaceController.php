@@ -10,14 +10,14 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\utils\Error;
 use app\utils\Send;
 use think\Controller;
 
-class Wxbaseinterface extends Controller
+class WxbaseinterfaceController extends Controller
 {
     use Send;
     public function __construct()

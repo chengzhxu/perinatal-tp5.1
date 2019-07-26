@@ -11,12 +11,12 @@
  * @desc        公众号开发者模式的服务器配置入口文件
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use think\Log;
 
-class Weixin
+class WeixinController
 {
     public $wechat_config;
     public $textTpl;

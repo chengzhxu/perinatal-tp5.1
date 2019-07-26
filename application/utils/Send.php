@@ -24,7 +24,7 @@ trait Send
 	{	
 		http_response_code($code);    //设置返回头部
         $return['code'] = (int)$code;
-        $return['message'] = $message == '' && $code != null ? Error::message($code) :  $message;
+        $return['msg'] = $message == '' && $code != null ? Error::message($code) :  $message;
         $return['content'] = empty($data) ? $data : margeArray($data);
         // 发送头部信息
         foreach ($header as $name => $val) {
@@ -49,7 +49,7 @@ trait Send
     public static function errorDie($code,$message = '',$data = []){
         $error = [
             'code' => $code,
-            'message' => $message == null ? Error::message($code) : $message,
+            'msg' => $message == null ? Error::message($code) : $message,
             'data' => empty($data) ? [] : ['info'=>$data]
         ];
 

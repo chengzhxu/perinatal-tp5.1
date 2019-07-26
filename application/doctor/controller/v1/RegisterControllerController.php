@@ -11,14 +11,14 @@
  * @filesource
  */
 
-namespace app\v1\controller;
+namespace app\doctor\controller\v1;
 
 
 use app\utils\Checkout;
 use think\facade\Request;
 use think\Validate;
 
-class Register extends UserInfo
+class RegisterController extends UserInfoController
 {
     use Checkout;
 
