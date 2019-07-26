@@ -15,7 +15,7 @@
 
 namespace app\common\logic\wechat;
 
-use think\Log;
+use think\Facade\Log;
 /**
  * 微信小程序第三方平台操作类
  */
@@ -141,6 +141,7 @@ class WxCommon
     protected function requestAndCheck($url, $method = 'GET', $fields = [], $result_json = true)
     {
         $return = $this->httpRequest($url, $method, $fields);
+
         Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:WxTmpMsg-Info ][ ".__METHOD__." ]".json_encode($return),'log');
         if ($return === false) {
             $this->setError("http请求出错！");

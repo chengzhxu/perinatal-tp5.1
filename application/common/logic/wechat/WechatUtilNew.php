@@ -17,10 +17,10 @@
 namespace app\common\logic\wechat;
 
 use think\Db;
-use think\Cache;
-use think\Config;
+use think\Facade\Cache;
+use think\Facade\Config;
 use app\common\logic\redis\RedisManager;
-use think\Log;
+use think\Facade\Log;
 use app\utils\WxUrlConstant;
 
 /**

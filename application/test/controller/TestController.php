@@ -69,4 +69,9 @@ class TestController
          return self::returnMsg(200, $result);
     }
 
+    public function asda() {
+
+        $queryRes = model('Weixin')->selectDocInfo('ofCoZ50n4bQrKRMs7kBFD2YDY3fk');
+        return self::returnMsg(200, $queryRes);
+    }
 }

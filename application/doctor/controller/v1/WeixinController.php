@@ -14,7 +14,8 @@
 namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
-use think\Log;
+use think\Db;
+use think\Facade\Log;
 
 class WeixinController
 {
@@ -40,7 +41,6 @@ class WeixinController
      * */
     public function index()
     {
-
         if (isset($_GET['echostr'])) {
             $this->valid();
         } else {
@@ -92,13 +92,15 @@ class WeixinController
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
 
             //1.记录日志
-            http_log($postObj, __METHOD__, __LINE__); // 记录日志
+            //http_log($postObj, __METHOD__, __LINE__); // 记录日志
             $logRes = $this->sendRecord((string)$postObj->FromUserName, $postStr);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo "";
 
                 return '';
             }
+
+
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
@@ -168,16 +170,16 @@ class WeixinController
                 $this->operateUserInfo($userInfo); // 用户信息入库
 
                 // TODO 场景值待处理
-                $docInfo = model('Weixin')->queryCommon('t_wx_doctor_info',['openid' => $openid],'id');
+                $docInfo = model('Weixin')->selectDocInfo($openid);
                 if($sceneValue != '') {
                     $sceneArray = explode('_',$sceneValue);
                     $hospitalId = $sceneArray[2];
                     //qrscane_hospital_id
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
-                    $this->insertAttention($sceneArray[2],$source_type,$docInfo['id'],1);
+                    $this->insertAttention($sceneArray[2],$source_type,$docInfo[0]['id'],1);
                 } else {
                     /** -1表示来源为空 */
-                    $this->insertAttention(-1,0,$docInfo['id'],1);
+                    $this->insertAttention(-1,0,$docInfo[0]['id'],1);
                 }
 
                 // 组装查询参数
@@ -229,7 +231,7 @@ class WeixinController
 
         $obj = new WechatUtilNew($this->wechat_config);
         $userInfo = $obj->getFanInfo($openid);
-        http_log($userInfo, __METHOD__, __LINE__);
+        //http_log($userInfo, __METHOD__, __LINE__);
 
         return $userInfo;
     }
@@ -253,7 +255,7 @@ class WeixinController
     public function operateUserInfo($infoArr, $operateType = 0)
     {
         // TODO 先查询，存在则更新，不存在则新增
-        $queryRes = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $infoArr['openid'],'is_delete' => 0], 'id');
+        $queryRes = model('Weixin')->selectDocInfo($infoArr['openid']);
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
             switch ($operateType) {
                 case 0: // 关注
@@ -307,6 +309,7 @@ class WeixinController
                 'tagid_list'       => $infoArr['tagid_list'],
 
             ];
+            $params['user_type'] = 0;
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
             model('Weixin')->insertCommon('t_wx_doctor_info',['user_id' => $userId]);
         }
@@ -325,7 +328,7 @@ class WeixinController
             'scene_value'      => $scene_value,
             'remark'           => $remark,
         ];
-        http_log($arr, __METHOD__, __LINE__); // 记录入参数据
+        //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
         model('Weixin')->insertCommon('log_attention', $arr); // 数据写入 t_wx_attention_log 表
     }
 
@@ -340,7 +343,7 @@ class WeixinController
             'attention_user'   => $attention_user,
             'user_type'      => $user_type,
         ];
-        http_log($arr, __METHOD__, __LINE__); // 记录入参数据
+        //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
         model('Weixin')->insertCommon('t_attention', $arr); // 数据写入 t_wx_attention_log 表
     }
 

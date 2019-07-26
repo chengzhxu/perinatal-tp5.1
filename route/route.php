@@ -37,13 +37,12 @@ Route::rule(':version/consumer/evaluations/:name', 'consumer/:version.evaluation
 Route::rule(':version/consumer/evaluations/:id', 'consumer/:version.evaluation/delete', 'delete');
 
 
+//
+Route::rule(':version/doctor/index', 'doctor/:version.Weixin/index');
+
+
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
-
-//消费者测评
-Route::rule(':version/evaluations/add', 'consumer/:version.evaluation/add', 'post');
-Route::rule(':version/evaluations/edit', 'consumer/:version.evaluation/edit', 'put');
-Route::rule(':version/evaluations/:name', 'consumer/:version.evaluation/index', 'get');
 
 //后台
 Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');

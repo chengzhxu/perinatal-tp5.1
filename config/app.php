@@ -143,4 +143,10 @@ return [
     // 异常处理handle类 留空使用 \think\exception\Handle
     'exception_handle'       => '',
 
+    'yly_redis'   => [
+        'hostname' => '120.79.29.193',
+        'port'     => '6380',
+        'password' => '123456',
+    ]
+
 ];

@@ -12,7 +12,8 @@
  */
 namespace app\common\logic\redis;
 
-use think\Config;
+use think\facade\Config;
+
 class RedisManager
 {
     private static $redisInstance;
@@ -45,8 +46,8 @@ class RedisManager
     static private function connRedis(){
         try {
             $redis_ocean = new \Redis();
-            $redis_ocean->connect(Config::get('yly_redis.hostname'), Config::get('yly_redis.port'));
-            $redis_ocean->auth(Config::get('yly_redis.password'));
+            $redis_ocean->connect(Config::get('app.yly_redis.hostname'), Config::get('app.yly_redis.port'));
+            $redis_ocean->auth(Config::get('app.yly_redis.password'));
 
         }catch (Exception $e){
             echo  $e->getMessage().'<br/>';

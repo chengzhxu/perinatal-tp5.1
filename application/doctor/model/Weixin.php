@@ -105,9 +105,9 @@ class Weixin
                 return '0'; // 系统错误
             }
             $sql = "SELECT id FROM log_push WHERE type = $type AND params = '" . $params . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
-            http_log($sql, __METHOD__, __LINE__); // 记录查询日志
+            //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
             $res = Db::name('config')->query($sql);
-            http_log($res, __METHOD__, __LINE__); // 记录查询日志
+            //http_log($res, __METHOD__, __LINE__); // 记录查询日志
             if ( !empty($res)) { //如果存在记录，直接return
                 return '9';
             }
@@ -130,14 +130,15 @@ class Weixin
     public function selectDocInfo($openid){
         return Db::name('config')->query('
 SELECT 
-  doctorInfo.verify_status 
+  doctorInfo.verify_status ,
+  doctorInfo.id
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
 WHERE doctorInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 0 
-  AND doctorInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',[$openid]);
     }
 
     public function selectConInfo($openid){
@@ -150,6 +151,6 @@ FROM
 WHERE consumerInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 1 
-  AND consumerInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',[$openid]);
     }
 }
