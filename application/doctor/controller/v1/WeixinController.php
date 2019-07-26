@@ -41,7 +41,6 @@ class WeixinController
      * */
     public function index()
     {
-
         if (isset($_GET['echostr'])) {
             $this->valid();
         } else {
@@ -100,6 +99,8 @@ class WeixinController
 
                 return '';
             }
+
+
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {

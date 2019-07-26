@@ -298,3 +298,19 @@ function gestationalWeek($lastMenstrual){
 
     return $week.','.$day;
 }
+
+/**
+ *  将xml转换为数组
+ * @param string $xml xml字符串
+ * @return array         转换过后的数组
+ */
+function xml2Array($xml)
+{
+    //禁止引用外部xml实体
+    libxml_disable_entity_loader(TRUE);
+    $xmlstring = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
+    $val       = json_decode(json_encode($xmlstring), TRUE);
+
+    return $val;
+
+}

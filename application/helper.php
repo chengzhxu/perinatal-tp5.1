@@ -218,22 +218,6 @@ function getMsecToMescdate($msectime)
     return $mescdate = str_replace('x', $sec, $date);
 }
 
-/**
- *  将xml转换为数组
- * @param string $xml xml字符串
- * @return array         转换过后的数组
- */
-function xml2Array($xml)
-{
-    //禁止引用外部xml实体
-    libxml_disable_entity_loader(TRUE);
-    $xmlstring = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
-    $val       = json_decode(json_encode($xmlstring), TRUE);
-
-    return $val;
-
-}
-
 if (!function_exists('M')) {
     /**
      * 采有TP5最新助手函数特性实现函数简写方式 M
