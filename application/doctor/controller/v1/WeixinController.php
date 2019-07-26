@@ -191,6 +191,9 @@ class WeixinController
                     'push_type' => 1
                 ];
                 $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
+                if ($contentStr == null){
+                    $contentStr = '欢迎关注!!';
+                }
                 //$contentStr = '欢迎关注 -- 张厚德';
                 break;
             case "SCAN": // 带参二维码扫描事件
@@ -289,7 +292,7 @@ class WeixinController
                     $params = [];
                     break;
             }
-
+            trace($params);
             model('Weixin')->updateCommon('t_wx_user_info', ['openid' => $infoArr['openid'],'is_delete' => 0], $params);
         } else { // 不存在记录，新增
             $params = [

@@ -23,9 +23,9 @@ class SendSmsUtil
     public function __construct()
     {
         //$this->request         = $request;
-        $this->accessKeyId     = config('oss_sms_config.accessKeyId');
-        $this->accessKeySecret = config('oss_sms_config.accessKeySecret');
-        $this->SignName        = config('oss_sms_config.SignName');
+        $this->accessKeyId     = config('app.oss_sms_config.accessKeyId');
+        $this->accessKeySecret = config('app.oss_sms_config.accessKeySecret');
+        $this->SignName        = config('app.oss_sms_config.SignName');
     }
 
     /**

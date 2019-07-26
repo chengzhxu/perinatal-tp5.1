@@ -24,7 +24,7 @@ class UserInfoController
     public function __construct() {
         if (isset($_SERVER['HTTP_OPENID'])){
             $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
-            if (empty($this->userInfo)){
+            if (empty($userInfo)){
                 self::errorDie(4409);
             }
             $this->userInfo = $userInfo[0];

@@ -48,7 +48,7 @@ class ApprovecsController extends UserInfoController
                 'real_name'      => 'require',
                 'hospital_id'      => 'require',
                 'department'      => 'require',
-                'vocation'      => 'require',
+                'positional_id'      => 'require',
             ]);
             if ( !$validate->check($data)) {
                 return self::returnMsg(4400);

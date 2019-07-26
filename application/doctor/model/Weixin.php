@@ -105,9 +105,9 @@ class Weixin
                 return '0'; // 系统错误
             }
             $sql = "SELECT id FROM log_push WHERE type = $type AND params = '" . $params . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
-            http_log($sql, __METHOD__, __LINE__); // 记录查询日志
+            //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
             $res = Db::name('config')->query($sql);
-            http_log($res, __METHOD__, __LINE__); // 记录查询日志
+            //http_log($res, __METHOD__, __LINE__); // 记录查询日志
             if ( !empty($res)) { //如果存在记录，直接return
                 return '9';
             }

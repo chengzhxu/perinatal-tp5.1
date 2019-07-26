@@ -65,7 +65,7 @@ class SendsmsController extends UserInfoController
             $randnum = randomkeys(4,true);
             $obj = new SendSmsUtil();
             $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID,['code' => $randnum]);
-            model("Weixin")->insertCommon('log_sms',['mobile' => $data['mobile'],'validate_code' => $randnum,'sms_type' => 0,'result_content' => json_encode($content),'ip' => Request::instance()->ip(),'openid' => $this->userInfo['openid'],'user_type' => 0]);
+            model("Weixin")->insertCommon('log_sms',['mobile' => $data['mobile'],'validate_code' => $randnum,'sms_type' => 0,'result_content' => json_encode($content),'ip' => request()->ip(),'openid' => $this->userInfo['openid'],'user_type' => 0]);
 
             return self::returnMsg(200);
         } elseif (request()->isOptions()){
