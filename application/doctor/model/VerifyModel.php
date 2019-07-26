@@ -11,12 +11,12 @@
  * @filesource
  */
 
-namespace app\v1\model;
+namespace app\doctor\model;
 
 
 use think\Db;
 
-class Verify
+class VerifyModel
 {
     /**
      * 方法描述

@@ -1,10 +1,10 @@
 <?php
-namespace app\v1\model;
+namespace app\doctor\model;
 // Token 验证模型
 use think\Db;
 use think\Model;
 
-class Token extends Model
+class TokenModel extends Model
 {
     /**
      * 随机生成 Token

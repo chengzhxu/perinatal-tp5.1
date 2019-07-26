@@ -47,7 +47,7 @@ trait Checkout
         } else {
             /** 请求次数校验 */
             $data = date('Y-m-d',time());
-            $count = model("Verify")->checkOpenid($this->userInfo['openid'],$data.' 00:00:00',$data.' 23:59:59');
+            $count = model("VerifyModel")->checkOpenid($this->userInfo['openid'],$data.' 00:00:00',$data.' 23:59:59');
             if ($count >= 10){
                 self::errorDie(4406);
             }

@@ -10,7 +10,7 @@
  * @filesource
  */
 
-namespace app\v1\model;
+namespace app\doctor\model;
 
 use think\Db;
 

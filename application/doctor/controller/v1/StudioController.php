@@ -91,8 +91,8 @@ class StudioController extends UserInfoController
      */
     public function countGroupNum(){
 
-        $hospital = model('Studio')->countGroupNum($this->userInfo['id'],1);
-        $myDoctor = model('Studio')->countGroupNum($this->userInfo['id'],2);
+        $hospital = model('StudioModel')->countGroupNum($this->userInfo['id'],1);
+        $myDoctor = model('StudioModel')->countGroupNum($this->userInfo['id'],2);
 
         return self::returnMsg(200,['hospital' => $hospital,'doctor' => $myDoctor]);
     }
@@ -108,7 +108,7 @@ class StudioController extends UserInfoController
             if ( !$validate->check($data)) {
                 return self::returnMsg(4400);
             }
-            $res = model('Studio')->selectConsumerInfo($data['consumerId']);
+            $res = model('StudioModel')->selectConsumerInfo($data['consumerId']);
             if (empty($res)){
                 return self::returnMsg(4411);
             } else {

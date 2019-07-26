@@ -11,12 +11,12 @@
  * @filesource
  */
 
-namespace app\v1\model;
+namespace app\doctor\model;
 
 
 use think\Db;
 
-class Studio
+class StudioModel
 {
     /**
      * 方法描述 查询妈妈列表 for doctor
