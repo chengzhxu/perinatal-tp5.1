@@ -61,7 +61,7 @@ class SendsmsController extends UserInfoController
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
-            self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid']);
+            self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
 
             $randnum = randomkeys(4,true);
             $obj = new SendSmsUtil();

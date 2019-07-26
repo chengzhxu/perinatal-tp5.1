@@ -171,7 +171,8 @@ class WeixinController
                 $docInfo = model('Weixin')->queryCommon('t_wx_doctor_info',['openid' => $openid],'id');
                 if($sceneValue != '') {
                     $sceneArray = explode('_',$sceneValue);
-                    //qrscane_doctor_id  qrscane_hospital_id
+                    $hospitalId = $sceneArray[2];
+                    //qrscane_hospital_id
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[2],$source_type,$docInfo['id'],1);
                 } else {
@@ -238,8 +239,8 @@ class WeixinController
      * */
     public function getUserInfoFromDB($openid)
     {
-        $userInfoDB = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $openid], '*');
-        if ( !empty($userInfoDB) && $userInfoDB['openid'] != NULL) { // 已存在记录
+        $userInfoDB = model('Weixin')->selectDocInfo($openid);
+        if ( !empty($userInfoDB) && $userInfoDB[0]['openid'] != NULL) { // 已存在记录
             return $userInfoDB;
         } else {
             return FALSE;
@@ -252,7 +253,7 @@ class WeixinController
     public function operateUserInfo($infoArr, $operateType = 0)
     {
         // TODO 先查询，存在则更新，不存在则新增
-        $queryRes = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $infoArr['openid']], 'id');
+        $queryRes = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $infoArr['openid'],'is_delete' => 0], 'id');
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
             switch ($operateType) {
                 case 0: // 关注
@@ -285,10 +286,9 @@ class WeixinController
                     break;
             }
 
-            model('Weixin')->updateCommon('t_wx_doctor_info', ['openid' => $infoArr['openid']], $params);
+            model('Weixin')->updateCommon('t_wx_user_info', ['openid' => $infoArr['openid'],'is_delete' => 0], $params);
         } else { // 不存在记录，新增
             $params = [
-                'wechat_id'        => '101doctor',
                 'openid'           => $infoArr['openid'],
                 'unionid'          => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
                 'sex'              => $infoArr['sex'],
@@ -307,7 +307,8 @@ class WeixinController
                 'tagid_list'       => $infoArr['tagid_list'],
 
             ];
-            model('Weixin')->insertCommon('t_wx_doctor_info', $params);
+            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
+            model('Weixin')->insertCommon('t_wx_doctor_info',['user_id' => $userId]);
         }
     }
 
@@ -350,15 +351,15 @@ class WeixinController
     {
         // 从DB获取用户信息
         $userInfoDB = $this->getUserInfoFromDB($openid);
-        if ($userInfoDB['verify_status'] == 0){
+        if ($userInfoDB[0]['verify_status'] == 0){
             $paramsArr['push_type'] = 1;
-        } elseif ($userInfoDB['verify_status'] == 1){
+        } elseif ($userInfoDB[0]['verify_status'] == 1){
             $paramsArr['push_type'] = 2;
-        } elseif ($userInfoDB['verify_status'] == 2){
+        } elseif ($userInfoDB[0]['verify_status'] == 2){
             $paramsArr['push_type'] = 3;
-        } elseif ($userInfoDB['verify_status'] == 3){
+        } elseif ($userInfoDB[0]['verify_status'] == 3){
             $paramsArr['push_type'] = 4;
-        } elseif ($userInfoDB['verify_status'] == 4){
+        } elseif ($userInfoDB[0]['verify_status'] == 4){
             $paramsArr['push_type'] = 5;
         }
         // 继续组装查询参数
