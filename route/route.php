@@ -12,6 +12,10 @@
 Route::rule('v1/doctor/wx', 'v1/Weixin/index');
 
 //医生端
+//获取授权code
+Route::rule(':version/doctor/getWeixinCode', 'doctor/:version.wechat/getWeixinCode');
+//获取授权userInfo
+Route::rule(':version/doctor/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo');
 //微信事件接入
 Route::rule(':version/doctor/index', 'doctor/:version.weixin/index');
 //注册
@@ -36,6 +40,8 @@ Route::rule(':version/doctor/evaluations', 'doctor/:version.evaluations/result',
 Route::rule(':version/doctor/follow/arrangements', 'doctor/:version.follow/arrangements', 'post');
 //随访日期设置
 Route::rule(':version/doctor/follow/settingdate', 'doctor/:version.follow/settingdate', 'post');
+//转组
+Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
 
 
 //消费者测评

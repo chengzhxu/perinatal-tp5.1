@@ -14,11 +14,13 @@
 namespace app\doctor\controller\v1;
 
 
+use app\utils\Checkout;
 use app\utils\Send;
 
 class UserInfoController
 {
     use Send;
+    use Checkout;
     public $userInfo = array();
 
     public function __construct() {

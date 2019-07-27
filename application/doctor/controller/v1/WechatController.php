@@ -26,6 +26,10 @@ class WechatController extends Controller {
     /*
      * 初始化操作
      */
+
+    public function __construct() {
+        $this->weixin_config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => "perinatal",'is_delete' => 0], '*');
+    }
     /*public function _initialize() {
         $wxuser = null;
         if (!session("?openid")){
@@ -80,57 +84,53 @@ class WechatController extends Controller {
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo(){
-        if (!isset($_GET['code'])){
-            return self::returnMsg(4400);
-        } else {
-            //上面获取到code后这里跳转回来
-            $code = $_GET['code'];
-            $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+    public function getWeixinUserInfo($code){
 
-            $data2 = $this->GetUserInfo($data['access_token'],$data['openid']);//获取微信用户信息
-            $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
-            $data['sex'] = $data2['sex'];
-            $data['headImgUrl'] = $data2['headimgurl'];
-            $data['subscribeStatus'] = $data2['subscribe'];
-            $data['province'] = $data2['province'];
-            $data['city'] = $data2['city'];
-            $data['country'] = $data2['country'];
-            $data['wechatId'] = "101doctor";
-            if(isset($data2['unionid'])){
-                $data['unionid'] = $data2['unionid'];
-            }
-
-            // 从数据库获取用户信息
-            $userInfo = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $data['openid']], '*');
-
-            //TODO 看后期是否允许只授权进入
-            if ($userInfo == null && $data != null){
-                $params = [
-                    'wechat_id'        => '101doctor',
-                    'openid'           => $data['openid'],
-                    'unionid'          => isset($data['unionid']) ? $data['unionid'] : "",
-                    'sex'              => $data['sex'],
-                    'nickname'         => $data['nickname'],
-                    'province'         => $data['province'],
-                    'city'             => $data['city'],
-                    'country'          => $data['country'],
-                    'head_img_url'     => $data['headimgurl'],
-                    'subscribe_status' => $data['subscribe'],
-                    'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time']) : null,
-                    'subscribe_scene'  => $data['subscribe_scene'],
-                    'qr_scene'         => $data['qr_scene'],
-                    'qr_scene_str'     => $data['qr_scene_str'],
-                    'remark'           => $data['remark'],
-                    'groupid'          => $data['groupid'],
-                    'tagid_list'       => $data['tagid_list'],
-
-                ];
-                model('Weixin')->insertCommon('t_wx_doctor_info',$params);
-            }
-
-            return self::returnMsg(200,$data);
+        $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+        $data2 = $this->GetUserInfo($data['access_token'],$data['openid']);//获取微信用户信息
+        $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
+        $data['sex'] = $data2['sex'];
+        $data['headImgUrl'] = $data2['headimgurl'];
+        $data['subscribeStatus'] = $data2['subscribe'];
+        $data['province'] = $data2['province'];
+        $data['city'] = $data2['city'];
+        $data['country'] = $data2['country'];
+        $data['wechatId'] = "101doctor";
+        if(isset($data2['unionid'])){
+            $data['unionid'] = $data2['unionid'];
         }
+
+        // 从数据库获取用户信息
+        $userInfo = model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid']], 'id');
+
+        //TODO 看后期是否允许只授权进入
+        if ($userInfo == null && $data != null){
+            $params = [
+                'wechat_id'        => '101doctor',
+                'openid'           => $data['openid'],
+                'unionid'          => isset($data['unionid']) ? $data['unionid'] : "",
+                'sex'              => $data['sex'],
+                'nickname'         => $data['nickname'],
+                'province'         => $data['province'],
+                'city'             => $data['city'],
+                'country'          => $data['country'],
+                'head_img_url'     => $data['headimgurl'],
+                'subscribe_status' => $data['subscribe'],
+                'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time']) : null,
+                'subscribe_scene'  => $data['subscribe_scene'],
+                'qr_scene'         => $data['qr_scene'],
+                'qr_scene_str'     => $data['qr_scene_str'],
+                'remark'           => $data['remark'],
+                'groupid'          => $data['groupid'],
+                'tagid_list'       => $data['tagid_list'],
+
+            ];
+            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
+            model('Weixin')->insertCommon('t_wx_doctor_info',['user_id' => $userId]);
+        }
+
+        return self::returnMsg(200,$data);
+
     }
 
     // 网页授权登录获取 OpendId

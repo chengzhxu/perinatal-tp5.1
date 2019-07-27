@@ -151,9 +151,11 @@ GROUP BY consumerInfo.`group_label`  ',[$doctorId,$type,$hospitalId]);
     public function selectConsumerInfo($consumerId){
        return Db::name('config')->query("
 SELECT 
+  consumerInfo.id consumerInfoId,
   consumerInfo.`real_name`  realName, 
   INSERT(consumerInfo.mobile,4,4,'****') mobile, 
   item.`item_value` illnessLabel, 
+  item1.item_value groupLabel, 
   consumerInfo.birth_date birthDate, 
   consumerInfo.registration_number registrationNumber,
   consumerInfo.last_menstrual lastMenstrual, 
@@ -162,6 +164,7 @@ SELECT
 FROM 
   `t_wx_consumer_info` consumerInfo 
   LEFT JOIN `sys_dict_item` item ON consumerInfo.`illness_label` = item.`id` 
+  LEFT JOIN `sys_dict_item` item1 ON consumerInfo.`group_label` = item1.`id` 
 WHERE  item.`is_delete` = 0 
    AND consumerInfo.`id` = ? ",[$consumerId]);
     }

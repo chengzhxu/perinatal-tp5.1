@@ -1,6 +1,10 @@
 
 围产项目框架说明
 ===============
+获取当前用户基本信息：
+继承 extends UserInfoController
+
+路由规则：
 1. 路由配置信息  route 
 2. 返回格式统一按照json 格式
 不带有分页信息
@@ -8,7 +12,7 @@
   {
      "code" : 10000,
      "msg"  : "请求成功",
-     "data" : {
+     "content" : {
           
      }
   }  
@@ -18,13 +22,13 @@
 {
      "code" : 10000,
      "msg"  : "请求成功",
-     "data" : {
-          "list": [
+     "content" : {
+          "data": [
           
           ],
           "page": {
-            "total": 10,
-            "curpage":1,
+            "total": 100,
+            "page":1,
             "pageSize": 10,
             "totalPage": 10 
           }
