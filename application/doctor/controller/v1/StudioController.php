@@ -28,7 +28,7 @@ class StudioController extends UserInfoController
      */
     public function motherList(){
 
-        if (request()->isPost()){
+        if (request()->isGet()){
             $data = [
                 'page' => input('page'),
                 'pageSize' => input('pageSize'),
@@ -91,38 +91,92 @@ class StudioController extends UserInfoController
      */
     public function countGroupNum(){
 
-        $hospital = model('StudioModel')->countGroupNum($this->userInfo['id'],1);
-        $myDoctor = model('StudioModel')->countGroupNum($this->userInfo['id'],2);
+        /** 查询所有群类型 */
+        $group = model('Weixin')->queryDataDict('user_group');
+        $array = $group->toArray();
+        $arrayGroupHos = $array['data'];
+        /** 处理医院的数量 */
+        $hospital = model('StudioModel')->countGroupNumForHospital($this->userInfo['id'],1,$this->userInfo['hospital_id']);
+        $hosNum = 0;
+        if (!empty($hospital) && count($hospital) > 0){
+            if (!empty($group)){
+                foreach ($arrayGroupHos as $item => $value){
+                    foreach ($hospital as $item1 => $value1){
+                        if ($value['item_value'] == $value1['groupName']){
+                            $arrayGroupHos[$item]['num'] = $value1['num'];
+                            $hosNum+=$value1['num'];
+                        } else {
+                            $arrayGroupHos[$item]['num'] = 0;
+                        }
+                    }
+                }
+            }
+        } else {
+            foreach ($arrayGroupHos as $item => $value){
+                $arrayGroupHos[$item]['num'] = 0;
+            }
+        }
+        $plusOneHos = arrayPlusOne($arrayGroupHos);
+        $plusOneHos[0] = [
+            'item_key' => 'all',
+            "item_value" => "全部组",
+            "num" => $hosNum,
+            'sort' => 0
+        ];
 
-        return self::returnMsg(200,['hospital' => $hospital,'doctor' => $myDoctor]);
+        /** 处理医生的数量 */
+        $arrayGroup = $array['data'];
+        $myDoctor = model('StudioModel')->countGroupNumForDoctor($this->userInfo['id'],2);
+        $docNum = 0;
+
+        if (!empty($myDoctor) && count($myDoctor) > 0){
+            if (!empty($group)){
+                foreach ($arrayGroup as $item => $value){
+                    foreach ($myDoctor as $item1 => $value1){
+                        if ($value['item_value'] == $value1['groupName']){
+                            $arrayGroup[$item]['num'] = $value1['num'];
+                            $docNum+=$value1['num'];
+                        } else {
+                            $arrayGroup[$item]['num'] = 0;
+                        }
+                    }
+                }
+            }
+        } else {
+            foreach ($arrayGroup as $item => $value){
+                $arrayGroup[$item]['num'] = 0;
+            }
+        }
+        $plusOne = arrayPlusOne($arrayGroup);
+        $plusOne[0] = [
+                'item_key' => 'all',
+                "item_value" => "全部组",
+                "num" => $docNum,
+                'sort' => 0
+        ];
+
+        return self::returnMsg(200,['hospital' => $plusOneHos,'doctor' => $plusOne]);
     }
 
-    public function selectConsumerInfo(){
-        if (request()->isPost()){
-            $data = [
-                'consumerId' => input('consumerId')
-            ];
-            $validate = new Validate([
-                'consumerId'   => 'require',
-            ]);
-            if ( !$validate->check($data)) {
-                return self::returnMsg(4400);
-            }
-            $res = model('StudioModel')->selectConsumerInfo($data['consumerId']);
-            if (empty($res)){
-                return self::returnMsg(4411);
-            } else {
-                $userInfo = $res[0];
-                //TODO 根据出生日期算出年龄
-                $age = birthday('-',$userInfo['birth_date']);
-                $userInfo['age'] = $age;
-                //TODO 根据末次生理期算出孕周，预产期
-                $gestationalWeek = gestationalWeek($userInfo['lastMenstrual']);
-                $userInfo['gestationalWeek'] = $gestationalWeek;
-                //TODO 取医生的医院信息，科室信息返回数据
-            }
+    public function selectConsumerInfo($consumerId){
 
+        $res = model('StudioModel')->selectConsumerInfo($consumerId);
+        if (empty($res)){
+            return self::returnMsg(4411);
+        } else {
+            $userInfo = $res[0];
+            //TODO 根据出生日期算出年龄
+            $age = birthday($userInfo['birthDate'],'-');
+            $userInfo['age'] = $age;
+            //TODO 根据末次生理期算出孕周，预产期
+            $gestationalWeek = gestationalWeek($userInfo['lastMenstrual']);
+            $userInfo['gestationalWeek'] = $gestationalWeek;
+            //TODO 取医生的医院信息，科室信息返回数据
+            $hospitalName = model('Weixin')->queryCommon('t_hospital',['id' => $this->userInfo['hospital_id'],'is_delete' => 0],'name hospitalName');
+            $userInfo['hospitalName'] = $hospitalName['hospitalName'];
+            $userInfo['department'] = $this->userInfo['department'];
 
+            return self::returnMsg(200,$userInfo);
         }
     }
 

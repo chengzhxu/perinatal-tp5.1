@@ -29,9 +29,6 @@ class StudioModel
      * @param $pageSize
      * @name  time
      * @param $where
-     * @param $str
-     * @param $page
-     * @param $pageSize
      * @return \think\Paginator
      */
     public function selectMotherListForDoctor($where,$str,$page,$pageSize){
@@ -57,9 +54,6 @@ class StudioModel
      * @param $pageSize
      * @name  time
      * @param $where
-     * @param $str
-     * @param $page
-     * @param $pageSize
      * @return \think\Paginator
      */
     public function selectMotherListForHospital($where,$str,$page,$pageSize){
@@ -85,38 +79,73 @@ class StudioModel
      * @param    * @param $doctorId
      * @param $type
      * @name  time
-     * @param $doctorId
-     * @param $type
+     * @param $doctorId 医生id
+     * @param $type 关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @return mixed
      */
-    public function countGroupNum($doctorId,$type){
+    public function countGroupNumForDoctor($doctorId,$type){
         return Db::name('config')->query('
-SELECT 
-  DISTINCT 
+SELECT  
   item.`item_value` groupName, 
-  item.`id`, 
-  COUNT(1) AS num, 
-  consumerInfo.id
+  item.`id` itemId, 
+  COUNT(1) AS num 
 FROM 
-  `t_attention` attention 
-  LEFT JOIN `t_wx_consumer_info` consumerInfo ON consumerInfo.`id` = attention.`attention_user` 
+  `t_wx_consumer_info` consumerInfo 
   LEFT JOIN `sys_dict_item` item ON item.`id` = consumerInfo.`group_label` 
-WHERE  attention.`attention_source` = ? 
-    AND attention.`is_delete` = 0 
-    AND item.`is_delete` = 0 
+  LEFT JOIN (SELECT DISTINCT `attention_user` FROM t_attention WHERE `attention_source` = ? AND `source_type` = ? AND `is_delete` = 0 AND user_type = 2) attention ON attention.attention_user = consumerInfo.id 
+WHERE  item.`is_delete` = 0 
     AND consumerInfo.`register_status` = 1 
-    AND attention.source_type = ?
+    AND consumerInfo.`is_delete` = 0 
 GROUP BY consumerInfo.`group_label` ',[$doctorId,$type]);
     }
 
     /**
-     * 方法描述
+     * 方法描述 count 医院新的病例的人数
+     *
+     * @author   zhd
+     * @date     2019-07-23 18:01:30
+     * @param    * @param $doctorId
+     * @param $type
+     * @name  time
+     * @param $doctorId 医生id
+     * @param $type 关注来源类型(0:自搜索; 1:医院; 2：医生；)
+     * @param $hospitalId 医院id
+     * @return mixed
+     */
+    public function countGroupNumForHospital($doctorId,$type,$hospitalId){
+        return Db::name('config')->query('
+SELECT  
+  item.`item_value` groupName, 
+  item.`id` itemId, 
+  COUNT(1) AS num
+FROM 
+  `t_wx_consumer_info` consumerInfo 
+  JOIN `t_consumer_evaluation` evaluation ON evaluation.`consumer_id` = consumerInfo.`id`
+  LEFT JOIN `sys_dict_item` item ON item.`id` = consumerInfo.`group_label` 
+  LEFT JOIN (SELECT 
+		DISTINCT 
+		t.`attention_user` 
+	     FROM t_attention t
+	     WHERE t.`attention_source` = ? 
+	           AND t.`source_type` = ? 
+	           AND t.`is_delete` = 0 
+	           AND t.user_type = 2
+	           AND NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = ?) AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 )) attention ON attention.attention_user = consumerInfo.id
+WHERE  item.`is_delete` = 0 
+    AND consumerInfo.`register_status` = 1 
+    AND consumerInfo.`is_delete` = 0 
+    AND evaluation.`appraisal` IS NOT NULL
+GROUP BY consumerInfo.`group_label`  ',[$doctorId,$type,$hospitalId]);
+    }
+
+    /**
+     * 方法描述 查询消费者信息
      *
      * @author   zhd
      * @date     2019-07-24 10:48:30
      * @param    * @param $consumerId
      * @name  time
-     * @param $consumerId
+     * @param $consumerId 消费者id
      * @return mixed
      */
     public function selectConsumerInfo($consumerId){
@@ -135,18 +164,6 @@ FROM
   LEFT JOIN `sys_dict_item` item ON consumerInfo.`illness_label` = item.`id` 
 WHERE  item.`is_delete` = 0 
    AND consumerInfo.`id` = ? ",[$consumerId]);
-    }
-
-    public function selectScanHospital($attentionSource,$sourceType,$userType){
-        return Db::name('config')->query('
-SELECT 
-  attention_user 
-FROM 
-  t_attention 
-WHERE attention_source = ?  
-  AND source_type = ?  
-  AND user_type = ?  
-  AND is_delete = 0  ',[$attentionSource,$sourceType,$userType]);
     }
 
 }

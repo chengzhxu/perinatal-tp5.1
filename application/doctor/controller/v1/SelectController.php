@@ -23,7 +23,7 @@ class SelectController
     use Send;
 
     /**
-     * 方法描述
+     * 方法描述 查询医院列表
      *
      * @author   zhd
      * @date     2019-07-13 12::07:30
@@ -33,7 +33,7 @@ class SelectController
      */
     public function selectHospital()
     {
-        if (request()->isPost()){
+        if (request()->isGet()){
             $data = [
                 'page' => input('page'),
                 'pageSize' => input('pageSize'),
@@ -45,9 +45,9 @@ class SelectController
             if ($data['pageSize'] == null){
                 $data['pageSize'] = 15;
             }
-            if (!isset($data['hospitalName']) && $data['hospitalName'] != null){
+            if (isset($data['hospitalName']) && $data['hospitalName'] != null){
                 $search = [
-                    'name' => ['like','%'.$data['hospitalName'].'%']
+                    ['name','like','%'.$data['hospitalName'].'%']
                 ];
             } else {
                 $search = '';
@@ -65,28 +65,33 @@ class SelectController
         }
     }
 
-    public function selectDictItem(){
-        if (request()->isPost()){
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2019-07-27 14:59:30
+     * @param    * @param null $subType
+     * @name       time
+     * @param null $subType 字典目录code
+     * @return \think\response\Json
+     */
+    public function selectDictItem($subType = null){
+        if (request()->isGet()){
             $data = [
-                'subType' => input('subType'),
                 'page' => input('page'),
                 'pageSize' => input('pageSize')
             ];
-            $validate = new Validate([
-                'subType'      => 'require'
-            ]);
+            if ($subType == null || !isset($subType)){
+                return self::returnMsg(4400);
+            }
             if ($data['page'] == null){
                 $data['page'] = 1;
             }
             if ($data['pageSize'] == null){
                 $data['pageSize'] = 15;
             }
-            if (!$validate->check($data)){
 
-                return self::returnMsg(4400);
-            }
-
-            $res = model('Weixin')->queryDataDict($data['subType']);
+            $res = model('Weixin')->queryDataDict($subType,$data['page'],$data['pageSize']);
 
             return self::returnMsg(200,$res);
         } elseif (request()->isOptions()){

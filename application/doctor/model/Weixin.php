@@ -47,7 +47,7 @@ class Weixin
     /*
      * 通用查询方法
      * */
-    public function selectCommon($tablename, $where = '', $field, $pageSize, $page, $order = '')
+    public function selectCommon($tablename, $where = '', $field,  $page, $pageSize, $order = '')
     {
         $res = Db::name('config')
             ->name($tablename)
@@ -81,7 +81,7 @@ class Weixin
     /**
      * 通用查询数据字典
      */
-    public function queryDataDict($queryType,$page,$pageSize)
+    public function queryDataDict($queryType,$page = 1,$pageSize = 15,$sort = 'asc')
     {
         $subSql = Db::connect('db_conf1')
             ->name('sys_dict_item')
@@ -90,7 +90,8 @@ class Weixin
             ->where('dn.code',$queryType)
             ->where('di.is_delete',0)
             ->where('dn.is_delete',0)
-            ->field('di.item_key,di.item_value,di.sort,di.item_values_1,di.item_values_2, di.item_values_3')
+            ->order('sort',$sort)
+            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort')
             ->paginate($pageSize,false,['page' => $page]);
         return $subSql;
     }

@@ -375,7 +375,14 @@ class WeixinController
         $paramsArr['is_close']        = 0;
         $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
         $paramsArr['push_end_time']   = ['>=', date('Y-m-d H:i:s', time())];
-        $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $paramsArr, 'id,push_content', 1);
+        $array = [
+            ['push_type','=',$paramsArr['push_type']],
+            ['is_delete','=',$paramsArr['is_delete']],
+            ['is_close','=',$paramsArr['is_close']],
+            ['push_start_time','<=',date('Y-m-d H:i:s', time())],
+            ['push_end_time','>=',date('Y-m-d H:i:s', time())],
+        ];
+        $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content', 1);
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
             $content = $contentRes['push_content'];
         } else {

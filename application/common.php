@@ -296,7 +296,7 @@ function gestationalWeek($lastMenstrual){
     $day = $dayall % Constant::WEEK;
     $week = floor($dayall / Constant::WEEK);
 
-    return $week.','.$day;
+    return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
 /**
@@ -327,4 +327,21 @@ function randomkeys($length = 20, $number = FALSE)
     }
 
     return $key;
+}
+
+/**
+ * 数组下标加一
+ */
+function arrayPlusOne($array){
+    $arrayNum = count($array);
+    $i = 1;
+    $j = 0;
+    $target = [];
+    while ($i <= $arrayNum){
+        $target[$arrayNum-$j] = $array[$arrayNum-$i];
+        $i++;
+        $j++;
+    }
+
+    return $target;
 }

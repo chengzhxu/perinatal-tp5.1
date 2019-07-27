@@ -33,4 +33,10 @@ class Constant
 
     //一周时间
     const WEEK = 7;
+
+    /** 天 */
+    const  DAY = '天';
+
+    /** 周 */
+    const WEEK_DAY = '周';
 }
