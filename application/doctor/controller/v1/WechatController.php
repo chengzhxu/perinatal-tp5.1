@@ -113,7 +113,6 @@ class WechatController extends Controller
         //TODO 看后期是否允许只授权进入
         if ($userInfo == null && $data != null) {
             $params = [
-                'wechat_id'        => '101doctor',
                 'openid'           => $data['openid'],
                 'unionid'          => isset($data['unionid']) ? $data['unionid'] : "",
                 'sex'              => $data['sex'],
