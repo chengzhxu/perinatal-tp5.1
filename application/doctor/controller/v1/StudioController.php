@@ -204,6 +204,58 @@ class StudioController extends UserInfoController
     }
 
     /**
+     * 方法描述 确认就诊
+     *
+     * @author   zhd
+     * @date     2019:07:29 15:54:30
+     * @param    * @param $consumerId
+     * @param $doctorId
+     * @name  time
+     * @param $consumerId 消费者id
+     * @param $doctorId   医生id
+     * @return \think\response\Json
+     */
+    public function confirmDiagnosis()
+    {
+
+        $data = [
+            'consumerId' => input('consumerId')
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require',
+            ]
+        );
+        if (!$validate->check($data)) {
+            return self::returnMsg(4400);
+        }
+        $res = model('Weixin')->queryCommon(
+            't_attention',
+            [
+                'attention_user'   => $data['consumerId'],
+                'user_type'        => 2,
+                'attention_source' => $this->userInfo['id'],
+                'source_type'      => 2,
+                'is_delete'        => 0,
+            ],
+            'id'
+        );
+        if (empty($res) && $res['id'] == null) {
+            model('Weixin')->insertCommon(
+                't_attention',
+                [
+                    'attention_user'   => $data['consumerId'],
+                    'user_type'        => 2,
+                    'attention_source' => $this->userInfo['id'],
+                    'source_type'      => 2,
+                ]
+            );
+        }
+
+        return self::returnMsg();
+    }
+
+    /**
      * 方法描述  转组
      *
      * @author   zhd
