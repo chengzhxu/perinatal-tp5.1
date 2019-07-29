@@ -19,8 +19,10 @@ use think\Db;
 class MyModel
 {
 
-    public function selectUserInfo($doctorId){
-        return Db::name('config')->query("
+    public function selectUserInfo($doctorId)
+    {
+        return Db::name('config')->query(
+            "
 SELECT 
    doctorInfo.real_name realName,
    CASE userInfo.sex  
@@ -42,7 +44,9 @@ WHERE doctorInfo.is_delete = 0
   AND hospital.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 0 
-  AND doctorInfo.id = ? ",[$doctorId]);
+  AND doctorInfo.id = ? ",
+            [$doctorId]
+        );
     }
 
 }

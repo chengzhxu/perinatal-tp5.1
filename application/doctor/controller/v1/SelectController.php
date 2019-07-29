@@ -33,30 +33,30 @@ class SelectController
      */
     public function selectHospital()
     {
-        if (request()->isGet()){
+        if (request()->isGet()) {
             $data = [
-                'page' => input('page'),
-                'pageSize' => input('pageSize'),
-                'hospitalName' => input('hospitalName')
+                'page'         => input('page'),
+                'pageSize'     => input('pageSize'),
+                'hospitalName' => input('hospitalName'),
             ];
-            if ($data['page'] == null){
+            if ($data['page'] == null) {
                 $data['page'] = 1;
             }
-            if ($data['pageSize'] == null){
+            if ($data['pageSize'] == null) {
                 $data['pageSize'] = 15;
             }
-            if (isset($data['hospitalName']) && $data['hospitalName'] != null){
+            if (isset($data['hospitalName']) && $data['hospitalName'] != null) {
                 $search = [
-                    ['name','like','%'.$data['hospitalName'].'%']
+                    ['name', 'like', '%'.$data['hospitalName'].'%'],
                 ];
             } else {
                 $search = '';
             }
 
-            $res = model('Weixin')->selectCommon('t_hospital',$search,'id,name',$data['page'],$data['pageSize']);
+            $res = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
 
-            return self::returnMsg(200,$res);
-        } elseif (request()->isOptions()){
+            return self::returnMsg(200, $res);
+        } elseif (request()->isOptions()) {
 
             return self::returnMsg(200);
         } else {
@@ -75,26 +75,27 @@ class SelectController
      * @param null $subType 字典目录code
      * @return \think\response\Json
      */
-    public function selectDictItem($subType = null){
-        if (request()->isGet()){
+    public function selectDictItem($subType = null)
+    {
+        if (request()->isGet()) {
             $data = [
-                'page' => input('page'),
-                'pageSize' => input('pageSize')
+                'page'     => input('page'),
+                'pageSize' => input('pageSize'),
             ];
-            if ($subType == null || !isset($subType)){
+            if ($subType == null || !isset($subType)) {
                 return self::returnMsg(4400);
             }
-            if ($data['page'] == null){
+            if ($data['page'] == null) {
                 $data['page'] = 1;
             }
-            if ($data['pageSize'] == null){
+            if ($data['pageSize'] == null) {
                 $data['pageSize'] = 15;
             }
 
-            $res = model('Weixin')->queryDataDict($subType,$data['page'],$data['pageSize']);
+            $res = model('Weixin')->queryDataDict($subType, $data['page'], $data['pageSize']);
 
-            return self::returnMsg(200,$res);
-        } elseif (request()->isOptions()){
+            return self::returnMsg(200, $res);
+        } elseif (request()->isOptions()) {
 
             return self::returnMsg();
         } else {

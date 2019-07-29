@@ -1,6 +1,7 @@
 <?php
 /**
  * This is not a free software, can not be copied and/or distributed.
+ *
  * @author      KevinJiao <kevin.jiao@doctopia.com.cn>
  * Created by   PhpStorm
  * @date        2019/5/6 19:59
@@ -31,30 +32,38 @@ class Weixin
     }
 
     //通用id查询方法
-    public function selectInfoById($tableName,$where,$method){
+    public function selectInfoById($tableName, $where, $method)
+    {
         return Db::connect('config')->name($tableName)->where($where)->$method();
     }
 
-    public function selectByPage($tableName,$field,$where,$page,$pageSize,$bind){
+    public function selectByPage($tableName, $field, $where, $page, $pageSize, $bind)
+    {
 
-        $spage = ($page-1)*$pageSize;
-        $data = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize",$bind);
-        $pagesize = Db::name('config')->query("select count(1) as pagesize from $tableName where $where limit $spage,$pageSize",$bind);
+        $spage = ($page - 1) * $pageSize;
+        $data = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize", $bind);
+        $pagesize = Db::name('config')->query(
+            "select count(1) as pagesize from $tableName where $where limit $spage,$pageSize",
+            $bind
+        );
 
-        return ['data' => $data,'page' => getPage($page,$pageSize,isset($pagesize[0]['pagesize']) ? $pagesize[0]['pagesize'] : 0)];
+        return [
+            'data' => $data,
+            'page' => getPage($page, $pageSize, isset($pagesize[0]['pagesize']) ? $pagesize[0]['pagesize'] : 0),
+        ];
     }
 
     /*
      * 通用查询方法
      * */
-    public function selectCommon($tablename, $where = '', $field,  $page, $pageSize, $order = '')
+    public function selectCommon($tablename, $where = '', $field, $page, $pageSize, $order = '')
     {
         $res = Db::name('config')
             ->name($tablename)
             ->where($where)
             ->field($field)
             ->order($order)
-            ->paginate($pageSize,false,['page' => $page]);
+            ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
     }
@@ -81,18 +90,18 @@ class Weixin
     /**
      * 通用查询数据字典
      */
-    public function queryDataDict($queryType,$page = 1,$pageSize = 15,$sort = 'asc')
+    public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
         $subSql = Db::connect('db_conf1')
             ->name('sys_dict_item')
             ->alias('di')
-            ->join('sys_dict_new dn','di.dict_id = dn.id')
-            ->where('dn.code',$queryType)
-            ->where('di.is_delete',0)
-            ->where('dn.is_delete',0)
-            ->order('sort',$sort)
+            ->join('sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->order('sort', $sort)
             ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort')
-            ->paginate($pageSize,false,['page' => $page]);
+            ->paginate($pageSize, false, ['page' => $page]);
         return $subSql;
     }
 
@@ -105,31 +114,34 @@ class Weixin
             if (empty($params)) {  //微信回调的时候必须有参数值
                 return '0'; // 系统错误
             }
-            $sql = "SELECT id FROM log_push WHERE type = $type AND params = '" . $params . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
+            $sql = "SELECT id FROM log_push WHERE type = $type AND params = '".$params
+                ."' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
             //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
             $res = Db::name('config')->query($sql);
             //http_log($res, __METHOD__, __LINE__); // 记录查询日志
-            if ( !empty($res)) { //如果存在记录，直接return
+            if (!empty($res)) { //如果存在记录，直接return
                 return '9';
             }
         }
 
-        $data      = [
+        $data = [
             'openid'           => $openid, //'被推送者的OPNEID'
             'type'             => $type,  //'1：txt；2：image；9：微信事件推送',
             'params'           => $params,  //'推送参数'
-            'wxmsg_createtime' => $wxcreatetime
+            'wxmsg_createtime' => $wxcreatetime,
         ];
         $resinsert = Db::name('config')->name('log_push')->insert($data);
-        if ( !empty($resinsert)) {
+        if (!empty($resinsert)) {
             return '1'; // insert ok
         } else {
             return '9999'; // 系统错误
         }
     }
 
-    public function selectDocInfo($openid){
-        return Db::name('config')->query('
+    public function selectDocInfo($openid)
+    {
+        return Db::name('config')->query(
+            '
 SELECT 
   doctorInfo.*, 
   userInfo.nickname, 
@@ -146,11 +158,15 @@ FROM
 WHERE doctorInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 0 
-  AND userInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',
+            [$openid]
+        );
     }
 
-    public function selectConInfo($openid){
-        return Db::name('config')->query('
+    public function selectConInfo($openid)
+    {
+        return Db::name('config')->query(
+            '
 SELECT 
   consumerInfo.*, 
   userInfo.nickname, 
@@ -167,6 +183,8 @@ FROM
 WHERE consumerInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 1 
-  AND userInfo.openid = ? ',[$openid]);
+  AND userInfo.openid = ? ',
+            [$openid]
+        );
     }
 }

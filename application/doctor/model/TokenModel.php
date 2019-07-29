@@ -1,5 +1,7 @@
 <?php
+
 namespace app\doctor\model;
+
 // Token 验证模型
 use think\Db;
 use think\Model;
@@ -20,7 +22,7 @@ class TokenModel extends Model
     public function getConfigByAppid($appid)
     {
         return Db::name('t_token_config')
-            ->where(['type'=>'appid', 'itemvalue'=>$appid])
+            ->where(['type' => 'appid', 'itemvalue' => $appid])
             ->find();
     }
 
@@ -31,11 +33,11 @@ class TokenModel extends Model
     {
         //$info = Db::query('select * from t_token where appid = "'.$appid.'" order by updatetime desc limit 1');
         $info = Db::name('config')
-                ->name('t_token')
-                ->where('appid',$appid)
-                ->order('updatetime desc')
-                ->limit(1)
-                ->find();
+            ->name('t_token')
+            ->where('appid', $appid)
+            ->order('updatetime desc')
+            ->limit(1)
+            ->find();
         if (!empty($info)) {
             return $info;
         } else {
@@ -45,7 +47,7 @@ class TokenModel extends Model
 
     public function getAppidByToken($token)
     {
-        return Db::name('t_token')->where(['token'=>$token])->value('appid');
+        return Db::name('t_token')->where(['token' => $token])->value('appid');
     }
 
     /**
@@ -54,15 +56,18 @@ class TokenModel extends Model
     public function validateToken($token)
     {
         $tokenExpiredTime = Db::name('t_token')
-            ->where(['token'=>$token])
+            ->where(['token' => $token])
             ->find();
         if (!empty($tokenExpiredTime['expiredtime'])) {
             if (time() < $tokenExpiredTime['expiredtime']) {
                 // 更新 Token 过期时间，先要查询最新配置的 token 过期时长
-                $expiredTime = Db::name('t_token_config')->where(['type'=>'token', 'itemcode'=>'token.expiredtime'])->value('itemvalue');
+                $expiredTime =
+                    Db::name('t_token_config')->where(['type' => 'token', 'itemcode' => 'token.expiredtime'])->value(
+                        'itemvalue'
+                    );
                 Db::name('t_token')
-                    ->where(['token'=>$token])
-                    ->update(['expiredtime'=>time()+($expiredTime*3600), 'updatetime'=>time()]);
+                    ->where(['token' => $token])
+                    ->update(['expiredtime' => time() + ($expiredTime * 3600), 'updatetime' => time()]);
                 return true;
             } else {
                 return false;
@@ -79,7 +84,7 @@ class TokenModel extends Model
     {
         $res = Db::name('t_token_config')
             ->field('itemvalue')
-            ->where(['type' => 'token', 'itemcode'=>'token.expiredtime'])
+            ->where(['type' => 'token', 'itemcode' => 'token.expiredtime'])
             ->find();
         return $res['itemvalue'];
     }

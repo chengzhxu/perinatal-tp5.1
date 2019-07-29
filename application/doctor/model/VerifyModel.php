@@ -32,14 +32,15 @@ class VerifyModel
      * @param $endtime
      * @return mixed
      */
-    public function checkOpenid($openid,$starttime,$endtime){
+    public function checkOpenid($openid, $starttime, $endtime)
+    {
         $res = Db::name('config')
-                ->name('t_check_sign')
-                ->where('openid',':openid')
-                ->where('create_time',':starttime')
-                ->where('create_time',':endtime')
-                ->bind(['openid' => $openid,'starttime' => $starttime,'endtime' => $endtime])
-                ->count();
+            ->name('t_check_sign')
+            ->where('openid', ':openid')
+            ->where('create_time', ':starttime')
+            ->where('create_time', ':endtime')
+            ->bind(['openid' => $openid, 'starttime' => $starttime, 'endtime' => $endtime])
+            ->count();
 
         return $res;
     }

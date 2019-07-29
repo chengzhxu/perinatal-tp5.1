@@ -31,18 +31,22 @@ class StudioModel
      * @param $where
      * @return \think\Paginator
      */
-    public function selectMotherListForDoctor($where,$str,$page,$pageSize){
+    public function selectMotherListForDoctor($where, $str, $page, $pageSize)
+    {
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_attention attention','attention.attention_user = consumerInfo.id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
             ->where($where)
             ->where($str)
-            ->field('distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,consumerInfo.group_label groupLabel')
-            ->paginate($pageSize,false,['page' => $page]);
+            ->field(
+                'distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,consumerInfo.group_label groupLabel'
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
     }
+
     /**
      * 方法描述 查询妈妈列表 for hospital
      *
@@ -56,17 +60,24 @@ class StudioModel
      * @param $where
      * @return \think\Paginator
      */
-    public function selectMotherListForHospital($where,$str,$page,$pageSize){
+    public function selectMotherListForHospital($where, $str, $page, $pageSize)
+    {
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_attention attention','attention.attention_user = consumerInfo.id')
-            ->join('sys_dict_item item','item.id = consumerInfo.illness_label','left')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->join('sys_dict_item item', 'item.id = consumerInfo.illness_label', 'left')
             ->where($where)
             ->where($str)
-            ->where('NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '.$where['attention_source'].') AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 ) ')
-            ->field('distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel')
-            ->paginate($pageSize,false,['page' => $page]);
+            ->where(
+                'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
+                .$where['attention_source']
+                .') AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 ) '
+            )
+            ->field(
+                'distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel'
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
     }
@@ -80,11 +91,13 @@ class StudioModel
      * @param $type
      * @name  time
      * @param $doctorId 医生id
-     * @param $type 关注来源类型(0:自搜索; 1:医院; 2：医生；)
+     * @param $type     关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @return mixed
      */
-    public function countGroupNumForDoctor($doctorId,$type){
-        return Db::name('config')->query('
+    public function countGroupNumForDoctor($doctorId, $type)
+    {
+        return Db::name('config')->query(
+            '
 SELECT  
   item.`item_value` groupName, 
   item.`id` itemId, 
@@ -96,7 +109,9 @@ FROM
 WHERE  item.`is_delete` = 0 
     AND consumerInfo.`register_status` = 1 
     AND consumerInfo.`is_delete` = 0 
-GROUP BY consumerInfo.`group_label` ',[$doctorId,$type]);
+GROUP BY consumerInfo.`group_label` ',
+            [$doctorId, $type]
+        );
     }
 
     /**
@@ -107,13 +122,15 @@ GROUP BY consumerInfo.`group_label` ',[$doctorId,$type]);
      * @param    * @param $doctorId
      * @param $type
      * @name  time
-     * @param $doctorId 医生id
-     * @param $type 关注来源类型(0:自搜索; 1:医院; 2：医生；)
+     * @param $doctorId   医生id
+     * @param $type       关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @param $hospitalId 医院id
      * @return mixed
      */
-    public function countGroupNumForHospital($doctorId,$type,$hospitalId){
-        return Db::name('config')->query('
+    public function countGroupNumForHospital($doctorId, $type, $hospitalId)
+    {
+        return Db::name('config')->query(
+            '
 SELECT  
   item.`item_value` groupName, 
   item.`id` itemId, 
@@ -135,7 +152,9 @@ WHERE  item.`is_delete` = 0
     AND consumerInfo.`register_status` = 1 
     AND consumerInfo.`is_delete` = 0 
     AND evaluation.`appraisal` IS NOT NULL
-GROUP BY consumerInfo.`group_label`  ',[$doctorId,$type,$hospitalId]);
+GROUP BY consumerInfo.`group_label`  ',
+            [$doctorId, $type, $hospitalId]
+        );
     }
 
     /**
@@ -148,8 +167,10 @@ GROUP BY consumerInfo.`group_label`  ',[$doctorId,$type,$hospitalId]);
      * @param $consumerId 消费者id
      * @return mixed
      */
-    public function selectConsumerInfo($consumerId){
-       return Db::name('config')->query("
+    public function selectConsumerInfo($consumerId)
+    {
+        return Db::name('config')->query(
+            "
 SELECT 
   consumerInfo.id consumerInfoId,
   consumerInfo.`real_name`  realName, 
@@ -166,7 +187,9 @@ FROM
   LEFT JOIN `sys_dict_item` item ON consumerInfo.`illness_label` = item.`id` 
   LEFT JOIN `sys_dict_item` item1 ON consumerInfo.`group_label` = item1.`id` 
 WHERE  item.`is_delete` = 0 
-   AND consumerInfo.`id` = ? ",[$consumerId]);
+   AND consumerInfo.`id` = ? ",
+            [$consumerId]
+        );
     }
 
 }

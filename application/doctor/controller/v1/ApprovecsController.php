@@ -31,46 +31,53 @@ class ApprovecsController extends UserInfoController
      * @name time
      * @return \think\response\Json
      */
-    public function approve(){
+    public function approve()
+    {
 
-        if (request()->isPost()){
-            if ($this->userInfo['verify_status'] != 1){
+        if (request()->isPost()) {
+            if ($this->userInfo['verify_status'] != 1) {
                 return self::returnMsg(4409);
             }
             $data = [
-                'real_name' => input('realName'),
-                'hospital_id' => input('hospital'),
-                'department' => input('department'),
-                'positional_id' => input('positionalId')
+                'real_name'     => input('realName'),
+                'hospital_id'   => input('hospital'),
+                'department'    => input('department'),
+                'positional_id' => input('positionalId'),
             ];
 
-            $validate = new Validate([
-                'real_name'      => 'require',
-                'hospital_id'      => 'require',
-                'department'      => 'require',
-                'positional_id'      => 'require',
-            ]);
-            if ( !$validate->check($data)) {
+            $validate = new Validate(
+                [
+                    'real_name'     => 'require',
+                    'hospital_id'   => 'require',
+                    'department'    => 'require',
+                    'positional_id' => 'require',
+                ]
+            );
+            if (!$validate->check($data)) {
                 return self::returnMsg(4400);
             }
             $data['verify_status'] = 2;
             /** 更改用户信息 */
-            model("Weixin")->updateCommon('t_wx_doctor_info',['id' => $this->userInfo['id']],$data);
+            model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
 
             /** 更改用户认证时间 */
-            model("Weixin")->updateCommon('t_doctor_verify_record',['doctor_id' => $this->userInfo['id']],['submit_verify_time' => date('Y-m-d H-i-s',time())]);
+            model("Weixin")->updateCommon(
+                't_doctor_verify_record',
+                ['doctor_id' => $this->userInfo['id']],
+                ['submit_verify_time' => date('Y-m-d H-i-s', time())]
+            );
 
             $txtParams = [
-                'wechat_code'    => 1, // 微信事件类型，1=关注
-                'push_type' => 3
+                'wechat_code' => 1, // 微信事件类型，1=关注
+                'push_type'   => 3,
             ];
             $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
             /** 发送模板消息 */
             $message = new WxmessageController();
-            $message->subSendCustomMsg($this->userInfo['openid'],$contentStr);
+            $message->subSendCustomMsg($this->userInfo['openid'], $contentStr);
 
             return self::returnMsg(200);
-        } elseif (request()->isOptions()){
+        } elseif (request()->isOptions()) {
 
             return self::returnMsg(200);
         } else {

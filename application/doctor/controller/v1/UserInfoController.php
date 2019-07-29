@@ -23,10 +23,11 @@ class UserInfoController
     use Checkout;
     public $userInfo = array();
 
-    public function __construct() {
-        if (isset($_SERVER['HTTP_OPENID'])){
+    public function __construct()
+    {
+        if (isset($_SERVER['HTTP_OPENID'])) {
             $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
-            if (empty($userInfo)){
+            if (empty($userInfo)) {
                 self::errorDie(4409);
             }
             $this->userInfo = $userInfo[0];

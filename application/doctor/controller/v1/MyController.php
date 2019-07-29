@@ -2,6 +2,7 @@
 /**
  * This is not a free software, can not be copied and/or distributed.
  * 医生个人中心
+ *
  * @author      zhd <Kirito.zhang@doctopia.com.cn>
  * Created by   PhpStorm
  * @date        2019/7/27 16:09
@@ -17,12 +18,13 @@ namespace app\doctor\controller\v1;
 class MyController extends UserInfoController
 {
 
-    public function getDoctorUserInfo(){
+    public function getDoctorUserInfo()
+    {
         /** 检查用户当前状态 */
         $this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
-        return self::returnMsg(200,$res);
+        return self::returnMsg(200, $res);
     }
 
 }

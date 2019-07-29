@@ -1,6 +1,7 @@
 <?php
 /**
  * This is not a free software, can not be copied and/or distributed.
+ *
  * @author      KevinJiao <kevin.jiao@doctopia.com.cn>
  * Created by   PhpStorm
  * @date        2019/5/14 15:11
@@ -24,6 +25,7 @@ class WxmessageController extends Controller
     /**
      * 一、发送微信客服消息
      * Author：kirito
+     *
      * @return                 [json]
      */
     public function sendCustomMsg()
@@ -40,16 +42,18 @@ class WxmessageController extends Controller
         // 记录入参
         http_request($data);
         // 入参验证
-        $validate = new Validate([
-            'openid'  => 'require',
-            'content' => 'require',
-        ]);
-        if ( !$validate->check($data)) {
+        $validate = new Validate(
+            [
+                'openid'  => 'require',
+                'content' => 'require',
+            ]
+        );
+        if (!$validate->check($data)) {
             http_response([], 70002, 400);
         }
 
         $res = $this->subSendCustomMsg($data['openid'], $data['content']);
-        if ($res === TRUE) {
+        if ($res === true) {
             http_response([]);
         } else {
             http_response($res, 70006, 500);
@@ -58,20 +62,20 @@ class WxmessageController extends Controller
 
     public function subSendCustomMsg($openid, $content)
     {
-        $wechatObj    = new WechatUtilNew();
+        $wechatObj = new WechatUtilNew();
         $access_token = $wechatObj->getAccessToken(); // 获取公众号的基础access_token
 
-        $url     = self::API_URL_PREFIX . self::SEND_CUSTOM_MESSAGE . $access_token;
-        $params  = [
+        $url = self::API_URL_PREFIX.self::SEND_CUSTOM_MESSAGE.$access_token;
+        $params = [
             "touser"  => $openid,
             "msgtype" => "text",
-            "text"    => ["content" => $content]
+            "text"    => ["content" => $content],
         ];
         $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
 
-        $sendRes = json_decode($sendRes, TRUE);
+        $sendRes = json_decode($sendRes, true);
         if ($sendRes && $sendRes['errcode'] == 0) {
-            return TRUE;
+            return true;
         } else {
             return $sendRes;
         }

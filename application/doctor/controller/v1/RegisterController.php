@@ -22,35 +22,42 @@ class RegisterController extends UserInfoController
 {
     use Checkout;
 
-    public function register(){
+    public function register()
+    {
 
-        if (request()->isPost()){
-            if ($this->userInfo['verify_status'] != 0){
+        if (request()->isPost()) {
+            if ($this->userInfo['verify_status'] != 0) {
                 return self::returnMsg(4409);
             }
             $data = [
-                'mobile' => input('mobile'),
-                'password' => input('password'),
+                'mobile'        => input('mobile'),
+                'password'      => input('password'),
                 'validate_code' => input('validateCode'),
             ];
-            $validate = new Validate([
-                'mobile'   => 'require',
-                'password'      => 'require',
-                'validate_code'      => 'require',
-            ]);
-            if ( !$validate->check($data)) {
+            $validate = new Validate(
+                [
+                    'mobile'        => 'require',
+                    'password'      => 'require',
+                    'validate_code' => 'require',
+                ]
+            );
+            if (!$validate->check($data)) {
                 return self::returnMsg(4400);
             }
             /** 校验手机号 */
-            if (!$this->checkMobile($data['mobile'])){
+            if (!$this->checkMobile($data['mobile'])) {
                 return self::returnMsg(4401);
             }
 
             /** 检验验证码是否正确 */
-            $sms = model("Weixin")->queryCommon('log_sms',['mobile' => $data['mobile'],'validate_code' => $data['validate_code']],'*');
-            if ($sms != null){
+            $sms = model("Weixin")->queryCommon(
+                'log_sms',
+                ['mobile' => $data['mobile'], 'validate_code' => $data['validate_code']],
+                '*'
+            );
+            if ($sms != null) {
                 $timestarmp = time() - strtotime($sms['create_time']);
-                if (($timestarmp - 300) > 0){
+                if (($timestarmp - 300) > 0) {
                     return self::returnMsg(4402);
                 }
             } else {
@@ -62,16 +69,16 @@ class RegisterController extends UserInfoController
             $data['verify_status'] = 1;
 
             unset($data['validate_code']);
-            model("Weixin")->updateCommon('t_wx_doctor_info',['id' => $this->userInfo['id']],$data);
+            model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
 
             $verify = [
-                'reg_time' => date('Y-m-d H-i-s',time()),
-                'doctor_id' => $this->userInfo['id']
+                'reg_time'  => date('Y-m-d H-i-s', time()),
+                'doctor_id' => $this->userInfo['id'],
             ];
-            model("Weixin")->insertCommon('t_doctor_verify_record',$verify);
+            model("Weixin")->insertCommon('t_doctor_verify_record', $verify);
 
             return self::returnMsg(200);
-        } elseif (request()->isOptions()){
+        } elseif (request()->isOptions()) {
 
             return self::returnMsg(200);
         } else {

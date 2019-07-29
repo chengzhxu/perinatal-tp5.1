@@ -1,5 +1,7 @@
 <?php
+
 namespace app\doctor\controller\v1;
+
 /**
  * This is not a free software, can not be copied and/or distributed.
  *
@@ -31,16 +33,18 @@ class TokenController
     public function getToken()
     {
 
-        $validate = new Validate([
-            ['yoyAppid', 'require', '参数有误'],
-            ['digest', 'require|length:32', ['参数有误', '参数有误']],
-            ['timeSign', 'require|length:14', ['参数有误', '参数有误']],
-        ]);
+        $validate = new Validate(
+            [
+                ['yoyAppid', 'require', '参数有误'],
+                ['digest', 'require|length:32', ['参数有误', '参数有误']],
+                ['timeSign', 'require|length:14', ['参数有误', '参数有误']],
+            ]
+        );
         if (request()->isPost()) {
-            $data=[
-                'yoyAppid'=>input('yoyAppid'),
-                'digest'=>input('digest'),
-                'timeSign'=>input('timeSign'),
+            $data = [
+                'yoyAppid' => input('yoyAppid'),
+                'digest'   => input('digest'),
+                'timeSign' => input('timeSign'),
             ];
             // 记录日志
             $paramsData['params'] = $data;
@@ -48,7 +52,7 @@ class TokenController
             self::errorDie(407);
         }
 
-        if(!$validate->check($data)){
+        if (!$validate->check($data)) {
             self::errorDie(999, $validate->getError());
         }
 
@@ -67,10 +71,11 @@ class TokenController
                         $tokenExpiredTime = model('Token')->getExpiredTime();
                         $updateData = [
                             'expiredtime' => time() + $tokenExpiredTime * 3600,
-                            'updatetime' => time()
+                            'updatetime'  => time(),
                         ];
-                        \think\Db::name('t_token')->where(['token' => $tokenInfo['token']])->data($updateData)->update();
-                        self::errorDie(200,null,['token' => $tokenInfo['token']]);
+                        \think\Db::name('t_token')->where(['token' => $tokenInfo['token']])->data($updateData)->update(
+                        );
+                        self::errorDie(200, null, ['token' => $tokenInfo['token']]);
                     }
                 }
             }
@@ -79,11 +84,11 @@ class TokenController
         $token = model('Token')->generateToken();
 
         $insertData = [
-            'token' => $token,
-            'appid' => $data['yoyAppid'],
-            'expiredtime' => time() + (model('Token')->getExpiredTime()*3600),
-            'createtime' => time(),
-            'updatetime' => time(),
+            'token'       => $token,
+            'appid'       => $data['yoyAppid'],
+            'expiredtime' => time() + (model('Token')->getExpiredTime() * 3600),
+            'createtime'  => time(),
+            'updatetime'  => time(),
         ];
         $saveRes = model('Token')->createToken($insertData);
 
@@ -91,6 +96,6 @@ class TokenController
             self::errorDie(500);
         }
 
-        self::errorDie(200,null,['token' => $token]);
+        self::errorDie(200, null, ['token' => $token]);
     }
 }

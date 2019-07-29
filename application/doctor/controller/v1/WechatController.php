@@ -11,6 +11,7 @@
  * ============================================================================
  * $Author: IT宇宙人 2016-08-10 $
  */
+
 namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
@@ -18,17 +19,21 @@ use app\utils\Send;
 use think\Controller;
 use think\Session;
 
-class WechatController extends Controller {
+class WechatController extends Controller
+{
 
     use Send;
     public $weixin_config;
     public $userInfo = array();
+
     /*
      * 初始化操作
      */
 
-    public function __construct() {
-        $this->weixin_config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => "perinatal",'is_delete' => 0], '*');
+    public function __construct()
+    {
+        $this->weixin_config =
+            model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => "perinatal", 'is_delete' => 0], '*');
     }
     /*public function _initialize() {
         $wxuser = null;
@@ -71,23 +76,25 @@ class WechatController extends Controller {
         $this->userInfo = $userInfo;
     }*/
     /** 获取微信code */
-    public function getWeixinCode(){
-        if (!isset($_GET['code'])){
+    public function getWeixinCode()
+    {
+        if (!isset($_GET['code'])) {
             $baseUrl = urlencode($this->get_url());
             $url = $this->__CreateOauthUrlForCode($baseUrl); // 获取 code地址
             Header("Location: $url"); // 跳转到微信授权页面 需要用户确认登录的页面
             exit();
         } else {
             $code = $_GET['code'];
-            return self::returnMsg(200,['code' => $code]);
+            return self::returnMsg(200, ['code' => $code]);
         }
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo($code){
+    public function getWeixinUserInfo($code)
+    {
 
         $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
-        $data2 = $this->GetUserInfo($data['access_token'],$data['openid']);//获取微信用户信息
+        $data2 = $this->GetUserInfo($data['access_token'], $data['openid']);//获取微信用户信息
         $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
         $data['sex'] = $data2['sex'];
         $data['headImgUrl'] = $data2['headimgurl'];
@@ -96,7 +103,7 @@ class WechatController extends Controller {
         $data['city'] = $data2['city'];
         $data['country'] = $data2['country'];
         $data['wechatId'] = "101doctor";
-        if(isset($data2['unionid'])){
+        if (isset($data2['unionid'])) {
             $data['unionid'] = $data2['unionid'];
         }
 
@@ -104,7 +111,7 @@ class WechatController extends Controller {
         $userInfo = model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid']], 'id');
 
         //TODO 看后期是否允许只授权进入
-        if ($userInfo == null && $data != null){
+        if ($userInfo == null && $data != null) {
             $params = [
                 'wechat_id'        => '101doctor',
                 'openid'           => $data['openid'],
@@ -116,7 +123,8 @@ class WechatController extends Controller {
                 'country'          => $data['country'],
                 'head_img_url'     => $data['headimgurl'],
                 'subscribe_status' => $data['subscribe'],
-                'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time']) : null,
+                'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time'])
+                    : null,
                 'subscribe_scene'  => $data['subscribe_scene'],
                 'qr_scene'         => $data['qr_scene'],
                 'qr_scene_str'     => $data['qr_scene_str'],
@@ -126,10 +134,10 @@ class WechatController extends Controller {
 
             ];
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-            model('Weixin')->insertCommon('t_wx_doctor_info',['user_id' => $userId]);
+            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
         }
 
-        return self::returnMsg(200,$data);
+        return self::returnMsg(200, $data);
 
     }
 
@@ -137,7 +145,7 @@ class WechatController extends Controller {
     public function GetOpenid()
     {
         //通过code获得openid
-        if (!isset($_GET['code'])){
+        if (!isset($_GET['code'])) {
             //触发微信返回code码
             //$baseUrl = urlencode('http://'.$_SERVER['HTTP_HOST'].$_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING']);
             $baseUrl = urlencode($this->get_url());
@@ -149,7 +157,7 @@ class WechatController extends Controller {
             $code = $_GET['code'];
             $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
 
-            $data2 = $this->GetUserInfo($data['access_token'],$data['openid']);//获取微信用户信息
+            $data2 = $this->GetUserInfo($data['access_token'], $data['openid']);//获取微信用户信息
             $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
             $data['sex'] = $data2['sex'];
             $data['headImgUrl'] = $data2['headimgurl'];
@@ -159,7 +167,7 @@ class WechatController extends Controller {
             $data['country'] = $data2['country'];
             $data['wechatId'] = "101doctor";
             //$_SESSION['openid'] = $data['openid'];
-            if(isset($data2['unionid'])){
+            if (isset($data2['unionid'])) {
                 $data['unionid'] = $data2['unionid'];
             }
             //$_SESSION['data'] =$data;
@@ -169,19 +177,24 @@ class WechatController extends Controller {
 
     /**
      * 获取当前的url 地址
+     *
      * @return type
      */
-    private function get_url() {
+    private function get_url()
+    {
         $sys_protocal = isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == '443' ? 'https://' : 'http://';
         $php_self = $_SERVER['PHP_SELF'] ? $_SERVER['PHP_SELF'] : $_SERVER['SCRIPT_NAME'];
         $path_info = isset($_SERVER['PATH_INFO']) ? $_SERVER['PATH_INFO'] : '';
-        $relate_url = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : $php_self.(isset($_SERVER['QUERY_STRING']) ? '?'.$_SERVER['QUERY_STRING'] : $path_info);
+        $relate_url = isset($_SERVER['REQUEST_URI'])
+            ? $_SERVER['REQUEST_URI'] : $php_self.(isset($_SERVER['QUERY_STRING']) ? '?'.$_SERVER['QUERY_STRING']
+                : $path_info);
         return $sys_protocal.(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '').$relate_url;
     }
 
     /**
      *
      * 通过code从工作平台获取openid机器access_token
+     *
      * @param string $code 微信跳转回来带上的code
      *
      * @return openid
@@ -195,12 +208,12 @@ class WechatController extends Controller {
         $ch = curl_init();//初始化curl
         curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER,FALSE);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST,FALSE);
-        curl_setopt($ch, CURLOPT_HEADER, FALSE);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         $res = curl_exec($ch);//运行curl，结果以jason形式返回
-        $data = json_decode($res,true);
+        $data = json_decode($res, true);
         curl_close($ch);
         return $data;
     }
@@ -209,21 +222,22 @@ class WechatController extends Controller {
     /**
      *
      * 通过access_token openid 从工作平台获取UserInfo
+     *
      * @return openid
      */
-    public function GetUserInfo($access_token,$openid)
+    public function GetUserInfo($access_token, $openid)
     {
         // 获取用户 信息
-        $url = $this->__CreateOauthUrlForUserinfo($access_token,$openid);
+        $url = $this->__CreateOauthUrlForUserinfo($access_token, $openid);
         $ch = curl_init();//初始化curl
         curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER,FALSE);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST,FALSE);
-        curl_setopt($ch, CURLOPT_HEADER, FALSE);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         $res = curl_exec($ch);//运行curl，结果以jason形式返回
-        $data = json_decode($res,true);
+        $data = json_decode($res, true);
         curl_close($ch);
         //获取用户是否关注了微信公众号， 再来判断是否提示用户 关注
         //if(!isset($data['unionid'])){
@@ -239,6 +253,7 @@ class WechatController extends Controller {
     /**
      *
      * 构造获取code的url连接
+     *
      * @param string $redirectUrl 微信服务器回跳的url，需要url编码
      *
      * @return 返回构造好的url
@@ -258,6 +273,7 @@ class WechatController extends Controller {
     /**
      *
      * 构造获取open和access_toke的url地址
+     *
      * @param string $code，微信跳转带回的code
      *
      * @return 请求的url
@@ -275,9 +291,10 @@ class WechatController extends Controller {
     /**
      *
      * 构造获取拉取用户信息(需scope为 snsapi_userinfo)的url地址
+     *
      * @return 请求的url
      */
-    private function __CreateOauthUrlForUserinfo($access_token,$openid)
+    private function __CreateOauthUrlForUserinfo($access_token, $openid)
     {
         $urlObj["access_token"] = $access_token;
         $urlObj["openid"] = $openid;
@@ -289,6 +306,7 @@ class WechatController extends Controller {
     /**
      *
      * 拼接签名字符串
+     *
      * @param array $urlObj
      *
      * @return 返回已经拼接好的字符串
@@ -296,41 +314,44 @@ class WechatController extends Controller {
     private function ToUrlParams($urlObj)
     {
         $buff = "";
-        foreach ($urlObj as $k => $v)
-        {
-            if($k != "sign"){
-                $buff .= $k . "=" . $v . "&";
+        foreach ($urlObj as $k => $v) {
+            if ($k != "sign") {
+                $buff .= $k."=".$v."&";
             }
         }
 
         $buff = trim($buff, "&");
         return $buff;
     }
-    public function ajaxReturn($data){
+
+    public function ajaxReturn($data)
+    {
         exit(json_encode($data));
     }
 
     /**
      * http-post请求
      * Author Kevin
-     * @param string $url 请求的url
+     *
+     * @param string       $url    请求的url
      * @param array|string $fields 请求参数
      * @return bool|mixed|string
      */
-    public function httpPost($url, $data) {
+    public function httpPost($url, $data)
+    {
         $ch = curl_init();
         $arr = array(
             // 要获取的 URL 地址
-            CURLOPT_URL => $url,
-            CURLOPT_TIMEOUT => 30,
+            CURLOPT_URL            => $url,
+            CURLOPT_TIMEOUT        => 30,
             // 将curl_exec获取的信息，以字符串返回
             CURLOPT_RETURNTRANSFER => true,
             // 禁止 CURL 验证对等证书
             CURLOPT_SSL_VERIFYPEER => false,
             // 不检查服务器 SSL证书中是否存在一个仅用名
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_POST => 1,
-            CURLOPT_POSTFIELDS => $data,
+            CURLOPT_POST           => 1,
+            CURLOPT_POSTFIELDS     => $data,
         );
         curl_setopt_array($ch, $arr);
 
