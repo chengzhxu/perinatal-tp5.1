@@ -175,20 +175,6 @@ function http_response($data = [], $error_code = 0, $status_code = 200, $type = 
 }
 
 /**
- * 随机数函数
- */
-function randomkeys($length = 20, $number = FALSE)
-{
-    $pattern = $number ? '1234567890' : '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
-    $key     = '';
-    for ($i = 0; $i < $length; $i++) {
-        $key .= $pattern{mt_rand(0, strlen($pattern) - 1)};
-    }
-
-    return $key;
-}
-
-/**
  * 获取毫秒级别的时间戳
  */
 function getMsecTime()

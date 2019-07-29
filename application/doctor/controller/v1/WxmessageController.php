@@ -68,11 +68,7 @@ class WxmessageController extends Controller
             "text"    => ["content" => $content]
         ];
         $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
-        http_log([
-            'openid' => $openid,
-            'content' => $content,
-            'result' => $sendRes
-        ], __METHOD__, __LINE__);
+
         $sendRes = json_decode($sendRes, TRUE);
         if ($sendRes && $sendRes['errcode'] == 0) {
             return TRUE;

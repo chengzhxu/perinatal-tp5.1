@@ -40,14 +40,13 @@ class SendsmsController extends UserInfoController
         if (request()->isPost()){
             $data = [
                 'mobile' => input('mobile'),
-                'timestramp' => input('timestramp'),
-                'noncestr' => input('noncestr')
+                //'timestramp' => input('timestramp'),
+                //'noncestr' => input('noncestr')
             ];
-
             $validate = new Validate([
                 'mobile' => 'require',
-                'timestramp' => 'require',
-                'noncestr' => 'require'
+                //'timestramp' => 'require',
+                //'noncestr' => 'require'
             ]);
             if ( !$validate->check($data)) {
 
@@ -61,12 +60,12 @@ class SendsmsController extends UserInfoController
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
-            self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
+            //self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
 
             $randnum = randomkeys(4,true);
             $obj = new SendSmsUtil();
             $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID,['code' => $randnum]);
-            model("Weixin")->insertCommon('log_sms',['mobile' => $data['mobile'],'validate_code' => $randnum,'sms_type' => 0,'result_content' => json_encode($content),'ip' => Request::instance()->ip(),'openid' => $this->userInfo['openid'],'user_type' => 0]);
+            model("Weixin")->insertCommon('log_sms',['mobile' => $data['mobile'],'validate_code' => $randnum,'sms_type' => 0,'result_content' => json_encode($content),'ip' => request()->ip(),'openid' => $this->userInfo['openid'],'user_type' => 0]);
 
             return self::returnMsg(200);
         } elseif (request()->isOptions()){

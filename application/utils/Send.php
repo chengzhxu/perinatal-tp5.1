@@ -22,7 +22,7 @@ trait Send
      */
 	public static function returnMsg($code = 200,$data = [],$message = '',$header = [])
 	{	
-		http_response_code($code);    //设置返回头部
+		http_response_code($code == 200 ? 200 : 400);    //设置返回头部
         $return['code'] = (int)$code;
         $return['msg'] = $message == '' && $code != null ? Error::message($code) :  $message;
         $return['content'] = empty($data) ? $data : margeArray($data);

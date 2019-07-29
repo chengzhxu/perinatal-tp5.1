@@ -187,9 +187,8 @@ function margeArray($arr){
 
     if (!empty($arr)){
         if (is_array($arr)){
-            $data = [
-                'data' => $arr
-            ];
+            $data = $arr;
+
         } else {
             $array = $arr->toArray();
             $data = [
@@ -297,7 +296,7 @@ function gestationalWeek($lastMenstrual){
     $day = $dayall % Constant::WEEK;
     $week = floor($dayall / Constant::WEEK);
 
-    return $week.','.$day;
+    return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
 /**
@@ -314,4 +313,35 @@ function xml2Array($xml)
 
     return $val;
 
+}
+
+/**
+ * 随机数函数
+ */
+function randomkeys($length = 20, $number = FALSE)
+{
+    $pattern = $number ? '1234567890' : '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
+    $key     = '';
+    for ($i = 0; $i < $length; $i++) {
+        $key .= $pattern{mt_rand(0, strlen($pattern) - 1)};
+    }
+
+    return $key;
+}
+
+/**
+ * 数组下标加一
+ */
+function arrayPlusOne($array){
+    $arrayNum = count($array);
+    $i = 1;
+    $j = 0;
+    $target = [];
+    while ($i <= $arrayNum){
+        $target[$arrayNum-$j] = $array[$arrayNum-$i];
+        $i++;
+        $j++;
+    }
+
+    return $target;
 }

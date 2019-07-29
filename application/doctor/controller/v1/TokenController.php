@@ -36,7 +36,7 @@ class TokenController
             ['digest', 'require|length:32', ['参数有误', '参数有误']],
             ['timeSign', 'require|length:14', ['参数有误', '参数有误']],
         ]);
-        if (Request::instance()->isPost()) {
+        if (request()->isPost()) {
             $data=[
                 'yoyAppid'=>input('yoyAppid'),
                 'digest'=>input('digest'),

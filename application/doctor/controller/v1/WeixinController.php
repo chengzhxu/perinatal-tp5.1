@@ -166,6 +166,8 @@ class WeixinController
                 }
 
                 $userInfo = $this->getUserInfo($openid); // 从公众号获取用户信息
+                trace(123123);
+                trace($userInfo);
                 $this->insertAttentionLog($openid, 1, 1, $sceneValue, $userInfo['subscribe_scene']); // 记录attentionlog
                 $this->operateUserInfo($userInfo); // 用户信息入库
 
@@ -189,6 +191,9 @@ class WeixinController
                     'push_type' => 1
                 ];
                 $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
+                if ($contentStr == null){
+                    $contentStr = '欢迎关注!!';
+                }
                 //$contentStr = '欢迎关注 -- 张厚德';
                 break;
             case "SCAN": // 带参二维码扫描事件
@@ -287,7 +292,7 @@ class WeixinController
                     $params = [];
                     break;
             }
-
+            trace($params);
             model('Weixin')->updateCommon('t_wx_user_info', ['openid' => $infoArr['openid'],'is_delete' => 0], $params);
         } else { // 不存在记录，新增
             $params = [
@@ -370,7 +375,14 @@ class WeixinController
         $paramsArr['is_close']        = 0;
         $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
         $paramsArr['push_end_time']   = ['>=', date('Y-m-d H:i:s', time())];
-        $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $paramsArr, 'id,push_content', 1);
+        $array = [
+            ['push_type','=',$paramsArr['push_type']],
+            ['is_delete','=',$paramsArr['is_delete']],
+            ['is_close','=',$paramsArr['is_close']],
+            ['push_start_time','<=',date('Y-m-d H:i:s', time())],
+            ['push_end_time','>=',date('Y-m-d H:i:s', time())],
+        ];
+        $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content', 1);
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
             $content = $contentRes['push_content'];
         } else {

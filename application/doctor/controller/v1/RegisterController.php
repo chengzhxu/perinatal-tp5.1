@@ -24,7 +24,7 @@ class RegisterController extends UserInfoController
 
     public function register(){
 
-        if (Request::isPost()){
+        if (request()->isPost()){
             if ($this->userInfo['verify_status'] != 0){
                 return self::returnMsg(4409);
             }
@@ -62,7 +62,7 @@ class RegisterController extends UserInfoController
             $data['verify_status'] = 1;
 
             unset($data['validate_code']);
-            model("Weixin")->updateCommon('t_wx_doctor_info',['openid' => $this->userInfo['openid']],$data);
+            model("Weixin")->updateCommon('t_wx_doctor_info',['id' => $this->userInfo['id']],$data);
 
             $verify = [
                 'reg_time' => date('Y-m-d H-i-s',time()),

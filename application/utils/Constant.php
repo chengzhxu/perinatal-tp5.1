@@ -34,6 +34,18 @@ class Constant
     /**一周时间*/
     const WEEK = 7;
 
+    /** 天 */
+    const  DAY = '天';
+
+    /** 周 */
+    const WEEK_DAY = '周';
+
     /** 热卡计算*/
     const KCAL_EIGHT = 105;
+
+    /**低限体重比例*/
+    const BEFORE_LOWESTWEIGHT = 1 / 24;
+
+    /**高限体重比例*/
+    const BEFORE_HIGHESTWEIGHT = 1 / 6;
 }

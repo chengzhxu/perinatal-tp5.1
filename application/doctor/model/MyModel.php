@@ -1,0 +1,48 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2019/7/27 16:37
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\model;
+
+
+use think\Db;
+
+class MyModel
+{
+
+    public function selectUserInfo($doctorId){
+        return Db::name('config')->query("
+SELECT 
+   doctorInfo.real_name realName,
+   CASE userInfo.sex  
+   WHEN 1 THEN '男' 
+   WHEN 2 THEN '女' 
+   ELSE '保密' END AS sex, 
+   doctorInfo.birth_date birthDate, 
+   doctorInfo.mobile, 
+   hospital.name, 
+   doctorInfo.department, 
+   item.`item_value` positional, 
+   userInfo.head_img_url 
+FROM 
+  t_wx_doctor_info doctorInfo 
+  JOIN `t_wx_user_info` userInfo ON userInfo.id = doctorInfo.user_id  
+  JOIN `t_hospital` hospital ON doctorInfo.hospital_id = hospital.id 
+  LEFT JOIN `sys_dict_item` item ON item.`id` = doctorInfo.positional_id 
+WHERE doctorInfo.is_delete = 0 
+  AND hospital.is_delete = 0 
+  AND userInfo.is_delete = 0 
+  AND userInfo.user_type = 0 
+  AND doctorInfo.id = ? ",[$doctorId]);
+    }
+
+}

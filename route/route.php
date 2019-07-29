@@ -12,14 +12,26 @@
 Route::rule('v1/doctor/wx', 'v1/Weixin/index');
 
 //医生端
+//获取授权code
+Route::rule(':version/doctor/getWeixinCode', 'doctor/:version.wechat/getWeixinCode');
+//获取授权userInfo
+Route::rule(':version/doctor/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo');
+//微信事件接入
+Route::rule(':version/doctor/index', 'doctor/:version.weixin/index');
 //注册
 Route::rule(':version/doctor/register', 'doctor/:version.register/register', 'post');
+//查询医生列表
+Route::rule(':version/doctor/selectHospital', 'doctor/:version.select/selectHospital', 'get');
+//查询医生列表
+Route::rule(':version/doctor/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get');
 //认证
 Route::rule(':version/doctor/approve', 'doctor/:version.approvecs/approve', 'post');
 // 工作室列表
 Route::rule(':version/doctor/studio/motherlist', 'doctor/:version.studio/motherList', 'get');
 //count组人数
 Route::rule(':version/doctor/studio/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get');
+//count组人数
+Route::rule(':version/doctor/studio/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get');
 //孕妇病例
 Route::rule(':version/doctor/pregnantcase', 'doctor/:version.women/pregnantcase', 'post');
 //测评结果
@@ -28,6 +40,8 @@ Route::rule(':version/doctor/evaluations', 'doctor/:version.evaluations/result',
 Route::rule(':version/doctor/follow/arrangements', 'doctor/:version.follow/arrangements', 'post');
 //随访日期设置
 Route::rule(':version/doctor/follow/settingdate', 'doctor/:version.follow/settingdate', 'post');
+//转组
+Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
 
 
 //消费者测评
@@ -43,6 +57,10 @@ Route::rule(':version/doctor/index', 'doctor/:version.Weixin/index');
 
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
+Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
 
 //后台
 Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');
+
+//发送验证码
+Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');

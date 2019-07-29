@@ -15,7 +15,7 @@
 
 namespace app\common\logic\wechat;
 
-use think\Facade\Log;
+use think\Log;
 /**
  * 微信小程序第三方平台操作类
  */
@@ -116,7 +116,7 @@ class WxCommon
 
         $content = curl_exec($ch);
         if ($content === false) {
-            Log::record('[ '.date('Y-m-d H:i:s')." ][ ERROR:WxTmpMsg-CURL-Info ][ ".__METHOD__." ]".json_encode(curl_errno($ch).curl_error($ch)),'error');
+            //Log::record('[ '.date('Y-m-d H:i:s')." ][ ERROR:WxTmpMsg-CURL-Info ][ ".__METHOD__." ]".json_encode(curl_errno($ch).curl_error($ch)),'error');
         }
         curl_close($ch);
         return $content;
@@ -141,8 +141,7 @@ class WxCommon
     protected function requestAndCheck($url, $method = 'GET', $fields = [], $result_json = true)
     {
         $return = $this->httpRequest($url, $method, $fields);
-
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:WxTmpMsg-Info ][ ".__METHOD__." ]".json_encode($return),'log');
+        //Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:WxTmpMsg-Info ][ ".__METHOD__." ]".json_encode($return),'log');
         if ($return === false) {
             $this->setError("http请求出错！");
             return false;
@@ -167,7 +166,7 @@ class WxCommon
                 }
                 $this->setError("微信提醒：{$errmsg}[{$wxdata['errcode']}]");
             }
-            Log::record('[ '.date('Y-m-d H:i:s')." ][ ERROR:WxTmpMsg-Info ][ ".__METHOD__." ]".json_encode($wxdata),'error');
+            //Log::record('[ '.date('Y-m-d H:i:s')." ][ ERROR:WxTmpMsg-Info ][ ".__METHOD__." ]".json_encode($wxdata),'error');
             return false;
         }
 
