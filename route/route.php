@@ -41,7 +41,11 @@ Route::rule(':version/doctor/follow/arrangements', 'doctor/:version.follow/arran
 //随访日期设置
 Route::rule(':version/doctor/follow/settingdate', 'doctor/:version.follow/settingdate', 'post');
 //转组
+
 Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel', 'put');
+//确认就诊
+Route::rule(':version/doctor/studio/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis','post');
+
 
 
 //消费者测评
