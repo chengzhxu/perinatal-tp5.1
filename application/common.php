@@ -345,35 +345,3 @@ function arrayPlusOne($array){
 
     return $target;
 }
-
-/**
- *
- * 生成带参数的永久二维码
- * Author Kevin
- * @param  $expSec      [int]   有效期时长，单位秒
- * @param  $sceneVal    [int or string]   具体场景值
- * @param  $isNum       [int]   场景值是否为数字；(默认)0=不为数字，即字符串；1=为数字；
- *
- * @return json
- */
-function createParamTempQRCode($sceneVal,$obj,$isNum = 0)
-{
-    // 组装二维码场景值
-    if ($isNum == 0) { // 字符串场景值
-        $paramData = '{"action_name": "QR_LIMIT_STR_SCENE", "action_info": {"scene": {"scene_str": "'.$sceneVal.'"}}}';
-    } else { // 数字场景值
-        $paramData = '{"action_name": "QR_LIMIT_SCENE", "action_info": {"scene": {"scene_id": "'.$sceneVal.'"}}}';
-    }
-    // 0 生成要求医生的二维码 ，否则为生成妈妈二维码
-    if ($obj == 0) {
-        $wechat = new \app\common\logic\wechat\WechatUtilNew();
-    } else {
-        //TODO 医院
-    }
-
-    $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
-    $url = sprintf(\app\utils\WxUrlConstant::CREATE_QRCODE,$access_token);
-    $qrcodeRes=json_decode(curlPost($url,$paramData));//获取ticket
-    $qrUrl=sprintf(\app\utils\WxUrlConstant::SHOW_QRCODE,$qrcodeRes->ticket);
-    return json_encode(array('qrcode_url' => $qrUrl));
-}

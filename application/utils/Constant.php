@@ -48,4 +48,10 @@ class Constant
 
     /**高限体重比例*/
     const BEFORE_HIGHESTWEIGHT = 1 / 6;
+
+    /** 永久码 字符串场景值 */
+    const STR_SCENE = '{"action_name": "QR_LIMIT_STR_SCENE", "action_info": {"scene": {"scene_str": "%s"}}}';
+
+    /** 永久码 数字场景值 */
+    const ID_SCENE = '{"action_name": "QR_LIMIT_SCENE", "action_info": {"scene": {"scene_id": "%s"}}}';
 }
