@@ -41,9 +41,11 @@ Route::rule(':version/doctor/follow/arrangements', 'doctor/:version.follow/arran
 //随访日期设置
 Route::rule(':version/doctor/follow/settingdate', 'doctor/:version.follow/settingdate', 'post');
 //转组
-Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
+
+Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel', 'put');
 //确认就诊
 Route::rule(':version/doctor/studio/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis','post');
+
 
 
 //消费者测评
@@ -63,6 +65,8 @@ Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
 
 //后台
 Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');
+Route::rule(':version/admin/docinfo', 'admin/:version.docinfo/get', 'get');
+Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
 
 //发送验证码
 Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');
