@@ -13,6 +13,8 @@
 namespace app\utils;
 
 
+use PHPUnit\Framework\TestCase;
+
 /**
  * Class CalculatUtil
  *
@@ -20,22 +22,165 @@ namespace app\utils;
  * @description : 计算util
  * @package     app\utils
  */
-class CalculatUtil
+class CalculatUtil extends TestCase
 {
 
     /**
+     * 方法描述 ： BMI计算公式
+     *
+     * @param $height : 身高
+     * @param $weight : 体重
+     * @return float|int
+     * @author   rule
+     * @datetime 2019/7/29 7:26
+     *
+     */
+    public static function bmi($height, $weight){
+
+        return $weight / ( $height * $height);
+    }
+
+    /**
+     * 方法描述 ： 根据BMI不同计算每日需要的热卡
+     *   1.所需要的热卡计算（kcal）=
+     *  BMI<18.5： （身高（cm）-105）*35*运动系数（这个系数需要一个体力活动判定逻辑，乘的系数根据体力活动水平调整, 预留）
+     *  18.5<=BMI<24: （身高（cm）-105）*30
+     *  24<=BMI<28：身高（cm）-105）*25
+     *  BMI>=28:  身高（cm）-105）*20
+     *   2.孕中期（13周及以上）在1的基础上+300kcal
+     *   3.孕晚期（29周及以上）在1的基础上+450kcal
+     *   4.最低不低于1500kcal，孕13周及以上最低不低于1800kcal
+     *   5.推送模版里面最接近计算结果的一个（四舍五入），并允许医生手动调整
+     *   6.模版暂定1530、1620、1710、1800、1890、1980、2070、2160、2250、2340、2430、2520，一共12个（可能会增加）
+     *
+     * @param $hight
+     * @return float|int
+     * @author   rule
+     * @datetime 2019/7/29 0:49
+     *
+     */
+    public static function  dailylcal($height, $bmi, $coefficient) {
+        if($bmi < 18.5) {
+            $result = ($height - Constant::KCAL_EIGHT) * 35 * $coefficient;
+        }else if(18.5<= $bmi && $bmi < 24){
+            $result = ($height - Constant::KCAL_EIGHT) * 30;
+        } else if(24<= $bmi && $bmi < 28) {
+            $result = ($height - Constant::KCAL_EIGHT) * 25;
+        } else {
+            $result = ($height - Constant::KCAL_EIGHT) * 20;
+        }
+
+        return $result;
+    }
+
+    /**
      * 方法描述 ：体重曲线的计算
-     *　计算四十的曲线数据
+     *　计算四十周孕周的曲线数据
      *  BMI = 体重kg/身高m2
+     *
      * @param $pregnancyweight
      * @param $pregnancyheight
+     * @return string
+     *
+     * a)BMI    <18.5（当下超过高限，提示增重过多，低于低限提示增重过少）
+     *      i.拐点高限2，低限0.5（高y=(1/6)x   低y=(1/24)x   0<=x<13）
+     *      ii.终点高限18，低限12.5 (高y=(4x-34)/7   低y=(6x-65)/14   13<=x<=40 )
+     * b)18.5<=BMI<24（当下超过高限，提示增重过多，低于低限提示增重过少）
+     *     i.拐点高限2，低限0.5（高y=(1/6)x  低y=(1/24)x  0<=x<13）
+     *    ii.终点高限16，低限11.5（高y=(1/2)x-4  低y=(11x-118)/28    13<=x<=40 ）
+     * c)24<=BMI<28（当下超过高限，提示增重过多，低于低限提示增重过少）
+     *    i.拐点高限2，低限0.5（高y=(1/6)x   低y=(1/24)x    0<=x<13）
+     *    ii.终点高限11.5，低限7（高 y=(19x-116)/56    低y=(13x-128)/56    13<=x<=40）
+     * d)BMI>=28（当下超过高限，提示增重过多，低于低限提示增重过少，前12周低于低限提示正常）
+     *    i.拐点高限2，低限0.5（高y=(1/6)x    低y=(1/24)x    0<=x<13）
+     *    ii.终点高限9，低限5 (高 y=(1/4)x-1    低y=(9x-80)/56    13<=x<=40 )
      * @author   rule
      * @datetime 2019/7/25 17:34
      *
      */
-    public function curve($pregnancyweight, $pregnancyheight) {
-           $result[''] = 0;
-           $BMI = $pregnancyweight / ($pregnancyheight * $pregnancyheight);
+    public static function curve($bmi) {
+        // 定义空数组，返回结果为
+        $result = [];
+        if($bmi < 18.5) {
+            // 0 - 周13
+            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            for ($x = 13; $x <= 40; $x++) {
+                $result['week'] = x;
+                $result['lowestweight'] = number_format( (6*$x-65) / 14 , 3);
+                $result['highestweight'] =number_format( (4*$x-34) / 7 ,3);
+            }
+        }else if(18.5<= $bmi && $bmi < 24){
+            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            for ($x = 13; $x <= 40; $x++) {
+                $result['week'] = x;
+                $result['lowestweight'] = number_format( (11*$x-118)/28 , 3);
+                $result['highestweight'] =number_format( (1/2)*$x-4 ,3);
+            }
+        } else if(24<= $bmi && $bmi < 28) {
+            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            for ($x = 13; $x <= 40; $x++) {
+                $result['week'] = x;
+                $result['lowestweight'] = number_format( (13*$x-128)/56 , 3);
+                $result['highestweight'] =number_format( (19*$x-116)/56 ,3);
+            }
+        } else {
+            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            for ($x = 13; $x <= 40; $x++) {
+                $result['week'] = x;
+                $result['lowestweight'] = number_format( (9 * $x-80)/56, 3);
+                $result['highestweight'] =number_format( (1 / 4)*$x-1,3);
+            }
+        }
 
+        return $result;
+    }
+
+    private function calculation_curve($formula_before_lowestweight, $formula_before_highestweight) {
+        for ($x = 1; $x < 13; $x++) {
+            $result['week'] = x;
+            $result['lowestweight'] = number_format( $formula_before_lowestweight * x , 3);
+            $result['highestweight'] =number_format( $formula_before_highestweight * x ,3);
+        }
+      /*  for ($x = 13; $x <= 40; $x++) {
+            $result['week'] = x;
+            $result['lowestweight'] = number_format( formula, 3);
+            $result['highestweight'] =number_format( formula * $x-1,3);
+        }*/
+
+        return $result;
+    }
+
+    /**
+     * 方法描述 ：孕周计算
+     * (当前时间-末次月经时间) / 7   取整 加 1
+     *
+     * @param $Last_menstruation
+     * @return float
+     * @author   rule
+     * @datetime 2019/7/29 8:08
+     *
+     */
+    public static function gestational_week($last_menstruation) {
+       $day1 = strtotime($last_menstruation);
+       $day2 = strtotime(now());
+
+       return round ( round(($day2 - $day1) / Constant::TWO_HOURS) / 7);
+    }
+
+    public function testGet()
+    {
+        $array = [
+            1 => [
+                'b' => [
+                    'c' => 'cqh'
+                ]
+            ],
+            2 => [
+                'b' => [
+                    'c' => 'cqh'
+                ] ]
+        ];
+
+        $this->assertEquals('cqh', Arrays::get($array, '1.b.c'));
     }
 }

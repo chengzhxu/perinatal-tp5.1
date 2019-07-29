@@ -28,10 +28,10 @@ class Constant
     /** 生成签名时所需的盐 */
     const SIGN_SALT = 'super101star';
 
-    // 二十四小时
+    /** 二十四小时*/
     const TWO_HOURS = 24 * 60 *60;
 
-    //一周时间
+    /**一周时间*/
     const WEEK = 7;
 
     /** 天 */
@@ -39,4 +39,13 @@ class Constant
 
     /** 周 */
     const WEEK_DAY = '周';
+
+    /** 热卡计算*/
+    const KCAL_EIGHT = 105;
+
+    /**低限体重比例*/
+    const BEFORE_LOWESTWEIGHT = 1 / 24;
+
+    /**高限体重比例*/
+    const BEFORE_HIGHESTWEIGHT = 1 / 6;
 }
