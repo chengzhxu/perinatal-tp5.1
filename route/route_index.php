@@ -18,4 +18,4 @@ Route::group('index', function () {
 
     Route::rule('test2', 'index/Index/hello');
 
-})->prefix('index/');
+})->prefix('index/')->middleware('log');
