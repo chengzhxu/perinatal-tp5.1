@@ -103,28 +103,28 @@ class CalculatUtil extends TestCase
         $result = [];
         if($bmi < 18.5) {
             // 0 - 周13
-            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
             for ($x = 13; $x <= 40; $x++) {
                 $result['week'] = x;
-                $result['lowestweight'] = number_format( (6*$x-65) / 14 , 3);
-                $result['highestweight'] =number_format( (4*$x-34) / 7 ,3);
+                $result['lowestweight'] = number_format( (6 * $x-65) / 14 , 3);
+                $result['highestweight'] =number_format( (4 * $x-34) / 7 ,3);
             }
         }else if(18.5<= $bmi && $bmi < 24){
-            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
             for ($x = 13; $x <= 40; $x++) {
                 $result['week'] = x;
-                $result['lowestweight'] = number_format( (11*$x-118)/28 , 3);
-                $result['highestweight'] =number_format( (1/2)*$x-4 ,3);
+                $result['lowestweight'] = number_format( (11 * $x-118)/28 , 3);
+                $result['highestweight'] =number_format( (1 / 2) * $x-4 ,3);
             }
         } else if(24<= $bmi && $bmi < 28) {
-            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
             for ($x = 13; $x <= 40; $x++) {
                 $result['week'] = x;
-                $result['lowestweight'] = number_format( (13*$x-128)/56 , 3);
-                $result['highestweight'] =number_format( (19*$x-116)/56 ,3);
+                $result['lowestweight'] = number_format( (13 * $x-128) / 56 , 3);
+                $result['highestweight'] =number_format( (19 * $x-116) / 56 ,3);
             }
         } else {
-            $result = self::calculation_curve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
             for ($x = 13; $x <= 40; $x++) {
                 $result['week'] = x;
                 $result['lowestweight'] = number_format( (9 * $x-80)/56, 3);
@@ -135,7 +135,17 @@ class CalculatUtil extends TestCase
         return $result;
     }
 
-    private function calculation_curve($formula_before_lowestweight, $formula_before_highestweight) {
+    /**
+     * 方法描述 : 0-13 周 信息提取
+     *
+     * @param $formula_before_lowestweight : 最低值
+     * @param $formula_before_highestweight : 最高值
+     * @return mixed
+     * @author   rule
+     * @datetime 2019/7/29 12:49
+     *
+     */
+    private function calculationCurve($formula_before_lowestweight, $formula_before_highestweight) {
         for ($x = 1; $x < 13; $x++) {
             $result['week'] = x;
             $result['lowestweight'] = number_format( $formula_before_lowestweight * x , 3);
