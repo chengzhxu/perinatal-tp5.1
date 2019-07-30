@@ -73,6 +73,7 @@ class WechatUtilNew extends WxCommon
             }
             return $resData;
         }
+
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
         $redis->set(config("app.yly_wxoauth.doctor_wechat_code"),$access_token,7000);
         return $access_token;
@@ -151,7 +152,6 @@ class WechatUtilNew extends WxCommon
                 return false;
             }
         }
-
         $url =  sprintf(WxUrlConstant::GET_FANS_INFO, $access_token,$openid);
         $return = $this->requestAndCheck($url, 'GET');
         if ($return === false) {

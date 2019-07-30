@@ -174,6 +174,11 @@ return [
     'yly_redis'   => [
         'hostname' => '120.79.29.193',
         'port'     => '6380',
-        'password' => '123456',
+        'password' => 'NnsGPH^t%lV1',
+    ],
+
+    // 视图输出字符串内容替换
+    'view_replace_str'      => [
+        '__STATIC__' => '../public/static',
     ],
 ];

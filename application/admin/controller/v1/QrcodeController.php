@@ -8,12 +8,33 @@
 namespace app\admin\controller\v1;
 
 
+use app\utils\Constant;
+use app\utils\QrCodeUtil;
 use think\Controller;
+use think\Request;
 
 class QrcodeController extends Controller
 {
-    public function patch()
+    use QrCodeUtil;
+
+    public function patch(Request $request)
     {
-        echo "!@3";die;
+        $id = $request->patch('id');
+        //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码
+        $type = $request->patch('type');
+        switch ($type) {
+            case 1:
+                $sceneVal = 'qrscane_doctor_' . $id;
+                break;
+            case 2:
+                $sceneVal = 'qrscane_hospital_' . $id;
+                break;
+            case 3:
+                $sceneVal = 'qrscane_hospital_' . $id;
+                break;
+            default:
+        }
+        $UrlResult = $this->createParamTempQRCode($sceneVal, 0);
+        print_r($UrlResult);die;
     }
 }
