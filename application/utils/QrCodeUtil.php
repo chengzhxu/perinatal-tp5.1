@@ -82,23 +82,12 @@ trait QrCodeUtil
         return $map;
     }
 
-    private function scanParam($sendType, $scene_str)
-    {
-        $map = [
-            "sendType" => $sendType,
-            "paramData" => [
-                "action_name" => "QR_LIMIT_STR_SCENE",
-                "action_info" => [
-                    "scene" => [
-                        "scene_str" => $scene_str
-                    ]
-                ]
-            ]
-        ];
-
-        return $map;
-    }
-
+    /**
+     * @param $fileRoutPath
+     * @param $fileName
+     * @return string
+     * @throws \Exception
+     */
     private function upload($fileRoutPath, $fileName)
     {
         // $file = request()->file('tmp_name');
@@ -127,45 +116,45 @@ trait QrCodeUtil
     public function thumb($filename, $logopath = '', $width = 255, $height = 255)
     {
         if ($logopath !== '') {
-            $QR = imagecreatefromstring(file_get_contents($filename));   		//目标图象连接资源。
-            $logo = imagecreatefromstring(file_get_contents($logopath));   	//源图象连接资源。
-            $QR_width = imagesx($QR);			//二维码图片宽度
-            $QR_height = imagesy($QR);			//二维码图片高度
-            $logo_width = imagesx($logo);		//logo图片宽度
-            $logo_height = imagesy($logo);		//logo图片高度
-            $logo_qr_width = $QR_width / 4;   	//组合之后logo的宽度(占二维码的1/5)
-            $scale = $logo_width/$logo_qr_width;   	//logo的宽度缩放比(本身宽度/组合后的宽度)
-            $logo_qr_height = $logo_height/$scale;  //组合之后logo的高度
+            $QR = imagecreatefromstring(file_get_contents($filename));        //目标图象连接资源。
+            $logo = imagecreatefromstring(file_get_contents($logopath));    //源图象连接资源。
+            $QR_width = imagesx($QR);            //二维码图片宽度
+            $QR_height = imagesy($QR);            //二维码图片高度
+            $logo_width = imagesx($logo);        //logo图片宽度
+            $logo_height = imagesy($logo);        //logo图片高度
+            $logo_qr_width = $QR_width / 4;    //组合之后logo的宽度(占二维码的1/5)
+            $scale = $logo_width / $logo_qr_width;    //logo的宽度缩放比(本身宽度/组合后的宽度)
+            $logo_qr_height = $logo_height / $scale;  //组合之后logo的高度
             $from_width = ($QR_width - $logo_qr_width) / 2;   //组合之后logo左上角所在坐标点
 
             //重新组合图片并调整大小
             /*
              *	imagecopyresampled() 将一幅图像(源图象)中的一块正方形区域拷贝到另一个图像中
              */
-            imagecopyresampled($QR, $logo, $from_width, $from_width, 0, 0, $logo_qr_width,$logo_qr_height, $logo_width, $logo_height);
+            imagecopyresampled($QR, $logo, $from_width, $from_width, 0, 0, $logo_qr_width, $logo_qr_height, $logo_width, $logo_height);
             //输出图片
-            $imgArr = explode('=',$filename);
+            $imgArr = explode('=', $filename);
             //$logoQRPath = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
-            $logoQRPath = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+            $logoQRPath = config('view_replace_str')['__STATIC__'] . '/images/uploadqrcode/' . end($imgArr) . '.jpg';
             imagejpeg($QR, $logoQRPath);
             imagedestroy($QR);
             imagedestroy($logo);
 
             //获取原图像$filename的宽度$width_orig和高度$height_orig
-            list($width_orig,$height_orig, $dst_type) = getimagesize($logoQRPath);
+            list($width_orig, $height_orig, $dst_type) = getimagesize($logoQRPath);
             $sourceFile = $logoQRPath;
         } else {
             //获取原图像$filename的宽度$width_orig和高度$height_orig
-            list($width_orig,$height_orig, $dst_type) = getimagesize($filename);
+            list($width_orig, $height_orig, $dst_type) = getimagesize($filename);
             $sourceFile = $filename;
         }
 
 
         //根据参数$width和$height值，换算出等比例缩放的高度和宽度
-        if ($width && ($width_orig<$height_orig)){
-            $width = ($height/$height_orig)*$width_orig;
-        }else{
-            $height = ($width / $width_orig)*$height_orig;
+        if ($width && ($width_orig < $height_orig)) {
+            $width = ($height / $height_orig) * $width_orig;
+        } else {
+            $height = ($width / $width_orig) * $height_orig;
         }
 
         //将原图缩放到这个新创建的图片资源中
@@ -190,14 +179,14 @@ trait QrCodeUtil
         $image = $funName($sourceFile);
 
         //使用imagecopyresampled()函数进行缩放设置
-        imagecopyresampled($image_p,$image,0,0,0,0,$width,$height,$width_orig,$height_orig);
+        imagecopyresampled($image_p, $image, 0, 0, 0, 0, $width, $height, $width_orig, $height_orig);
 
         //将缩放后的图片$image_p保存，100(质量最佳，文件最大)
-        $imgArr = explode('=',$filename);
+        $imgArr = explode('=', $filename);
         //$path = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
-        $path = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+        $path = config('view_replace_str')['__STATIC__'] . '/images/uploadqrcode/' . end($imgArr) . '.jpg';
         //header('Content-Type: image/jpeg');
-        $outFunName($image_p,$path);
+        $outFunName($image_p, $path);
 
         imagedestroy($image_p);
         imagedestroy($image);
