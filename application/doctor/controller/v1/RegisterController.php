@@ -27,7 +27,7 @@ class RegisterController extends UserInfoController
 
         if (request()->isPost()) {
             if ($this->userInfo['verify_status'] != 0) {
-                return self::returnMsg(4409);
+                self::returnMsg(4409);
             }
             $data = [
                 'mobile'        => input('mobile'),
@@ -42,11 +42,11 @@ class RegisterController extends UserInfoController
                 ]
             );
             if (!$validate->check($data)) {
-                return self::returnMsg(4400);
+                self::returnMsg(4400);
             }
             /** 校验手机号 */
             if (!$this->checkMobile($data['mobile'])) {
-                return self::returnMsg(4401);
+                self::returnMsg(4401);
             }
 
             /** 检验验证码是否正确 */
@@ -58,10 +58,10 @@ class RegisterController extends UserInfoController
             if ($sms != null) {
                 $timestarmp = time() - strtotime($sms['create_time']);
                 if (($timestarmp - 300) > 0) {
-                    return self::returnMsg(4402);
+                    self::returnMsg(4402);
                 }
             } else {
-                return self::returnMsg(4403);
+                self::returnMsg(4403);
             }
             $salt = randomkeys(8);
             $data['password'] = md5($data['password'].$salt);
@@ -77,10 +77,10 @@ class RegisterController extends UserInfoController
             ];
             model("Weixin")->insertCommon('t_doctor_verify_record', $verify);
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } elseif (request()->isOptions()) {
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } else {
             /** 校验用户的认证状态 */
             $this->checkStatus($this->userInfo['verify_status']);

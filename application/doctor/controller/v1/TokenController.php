@@ -49,20 +49,20 @@ class TokenController
             // 记录日志
             $paramsData['params'] = $data;
         } else {
-            self::errorDie(407);
+            self::returnMsg(407);
         }
 
         if (!$validate->check($data)) {
-            self::errorDie(999, $validate->getError());
+            self::returnMsg(999, $validate->getError());
         }
 
         $appidConfig = model('Token')->getConfigByAppid($data['yoyAppid']);
         if (empty($appidConfig['appsecret'])) {
-            self::errorDie(407);
+            self::returnMsg(407);
         } else {
             $digest = strtoupper(MD5($data['yoyAppid'].$appidConfig['appsecret'].$data['timeSign']));
             if ($digest !== $data['digest']) {
-                self::errorDie(999, '验证不通过');
+                self::returnMsg(999, [], '验证不通过');
             } else {
                 /*先判断访问者 token 是否过期，如果不过期，取出 token 返回即可*/
                 $tokenInfo = model('Token')->getTokenInfo($data['yoyAppid']);
@@ -75,7 +75,7 @@ class TokenController
                         ];
                         \think\Db::name('t_token')->where(['token' => $tokenInfo['token']])->data($updateData)->update(
                         );
-                        self::errorDie(200, null, ['token' => $tokenInfo['token']]);
+                        self::returnMsg(200, ['token' => $tokenInfo['token'], null]);
                     }
                 }
             }
@@ -93,9 +93,23 @@ class TokenController
         $saveRes = model('Token')->createToken($insertData);
 
         if (empty($saveRes)) {
-            self::errorDie(500);
+            self::returnMsg(500);
         }
 
-        self::errorDie(200, null, ['token' => $token]);
+        self::returnMsg(200, ['token' => $token], null);
     }
+
+    /**
+     * 方法描述 获取系统时间
+     *
+     * @author   zhd
+     * @date     2019-07-30 10:22:30
+     * @param
+     * @name time
+     */
+    public function getSystemTime(){
+
+        self::returnMsg(200,['time' => date('YmdHis',time())]);
+    }
+
 }

@@ -32,6 +32,23 @@ use think\facade\Url;
 use think\Response;
 use think\route\RuleItem;
 
+class Single
+{
+    private function __construct()
+    {
+
+    }
+
+    static public $Response;
+
+    static public function getinstance()
+    {
+        if ( !self::$Response) self::$Response = new Response;
+
+        return self::$Response;
+    }
+}
+
 if (!function_exists('abort')) {
     /**
      * 抛出HTTP异常

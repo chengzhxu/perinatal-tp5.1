@@ -36,7 +36,7 @@ class ApprovecsController extends UserInfoController
 
         if (request()->isPost()) {
             if ($this->userInfo['verify_status'] != 1) {
-                return self::returnMsg(4409);
+                self::returnMsg(4409);
             }
             $data = [
                 'real_name'     => input('realName'),
@@ -54,7 +54,7 @@ class ApprovecsController extends UserInfoController
                 ]
             );
             if (!$validate->check($data)) {
-                return self::returnMsg(4400);
+                self::returnMsg(4400);
             }
             $data['verify_status'] = 2;
             /** 更改用户信息 */
@@ -76,10 +76,10 @@ class ApprovecsController extends UserInfoController
             $message = new WxmessageController();
             $message->subSendCustomMsg($this->userInfo['openid'], $contentStr);
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } elseif (request()->isOptions()) {
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } else {
             /** 校验用户的认证状态 */
             $this->checkStatus($this->userInfo['verify_status']);

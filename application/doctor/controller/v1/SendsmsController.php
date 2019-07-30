@@ -54,13 +54,13 @@ class SendsmsController extends UserInfoController
             );
             if (!$validate->check($data)) {
 
-                return self::returnMsg(4400);
+                self::returnMsg(4400);
             }
 
             /** 校验手机号 */
             if (!$this->checkMobile($data['mobile'])) {
 
-                return self::returnMsg(4401);
+                self::returnMsg(4401);
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
@@ -82,13 +82,13 @@ class SendsmsController extends UserInfoController
                 ]
             );
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } elseif (request()->isOptions()) {
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } else {
 
-            return self::returnMsg(405);
+            self::returnMsg(405);
         }
 
     }

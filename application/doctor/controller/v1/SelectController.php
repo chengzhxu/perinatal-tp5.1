@@ -55,13 +55,13 @@ class SelectController
 
             $res = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
 
-            return self::returnMsg(200, $res);
+            self::returnMsg(200, $res);
         } elseif (request()->isOptions()) {
 
-            return self::returnMsg(200);
+            self::returnMsg(200);
         } else {
 
-            return self::returnMsg(405);
+            self::returnMsg(405);
         }
     }
 
@@ -94,13 +94,13 @@ class SelectController
 
             $res = model('Weixin')->queryDataDict($subType, $data['page'], $data['pageSize']);
 
-            return self::returnMsg(200, $res);
+            self::returnMsg(200, $res);
         } elseif (request()->isOptions()) {
 
-            return self::returnMsg();
+            self::returnMsg();
         } else {
 
-            return self::returnMsg(405);
+            self::returnMsg(405);
         }
     }
 

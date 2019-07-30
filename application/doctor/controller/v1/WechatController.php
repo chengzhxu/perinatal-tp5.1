@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\utils\Send;
 use think\Controller;
@@ -135,9 +136,11 @@ class WechatController extends Controller
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
             model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
         }
+        $redis = RedisManager::getRedisConn();
+        $uuid = str_replace('-','',uuid());
+        $redis->set($uuid,json_encode($data,320),295);
 
-        return self::returnMsg(200, $data);
-
+        self::returnMsg(200, ['token' => $uuid]);
     }
 
     // 网页授权登录获取 OpendId

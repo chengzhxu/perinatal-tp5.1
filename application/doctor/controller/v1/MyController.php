@@ -24,7 +24,7 @@ class MyController extends UserInfoController
         $this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
-        return self::returnMsg(200, $res);
+        self::returnMsg(200, $res);
     }
 
 }

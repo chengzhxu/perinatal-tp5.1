@@ -1,8 +1,17 @@
 <?php
 namespace app\utils;
-
+use Single;
+use think\Response;
 trait Send
 {
+
+    static public $Response;
+    static public function getinstance()
+    {
+        if ( !self::$Response) self::$Response = new Response;
+
+        return self::$Response;
+    }
 
     /**
      * 方法描述
@@ -22,7 +31,6 @@ trait Send
      */
 	public static function returnMsg($code = 200,$data = [],$message = '',$header = [])
 	{	
-		http_response_code($code == 200 ? 200 : 400);    //设置返回头部
         $return['code'] = (int)$code;
         $return['msg'] = $message == '' && $code != null ? Error::message($code) :  $message;
         $return['content'] = empty($data) ? $data : margeArray($data);
@@ -34,28 +42,11 @@ trait Send
                 header($name . ':' . $val);
             }
         }
-        return json($return,JSON_UNESCAPED_UNICODE);
+
+        $response = Single::getinstance();
+        $response->create($return, 'json', $code == 200 ? 200 : 400)->send();
+        exit();
 	}
-
-    /**
-     * 方法描述 请求不通过 中断请求
-     *
-     * @author   zhd
-     * @date     2019-07-11 11:14:30
-     * @param    * @param $code
-     * @name  time
-     * @param $code
-     */
-    public static function errorDie($code,$message = '',$data = []){
-        $error = [
-            'code' => $code,
-            'msg' => $message == null ? Error::message($code) : $message,
-            'data' => empty($data) ? [] : ['info'=>$data]
-        ];
-
-        header("Content-type: application/json; charset=utf-8");
-        die(json_encode($error, 320));
-    }
 
 }
 

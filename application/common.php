@@ -11,7 +11,7 @@
 
 // 应用公共文件
 use app\utils\Constant;
-
+use app\utils\Send;
 /**
  * curl get 请求
  */
@@ -213,17 +213,16 @@ function margeArray($arr){
 function validToken($token)
 {
     if (empty($token)) {
-        header("Content-type: application/json; charset=utf-8");
-        die(json_encode(['code' => 407,'message' => \app\utils\Error::message(407)], 320));
+
+        Send::returnMsg(407);
     }
 
     // 验证 token 是否存在或有效
-    $validResObj = new \app\v1\model\Token();
+    $validResObj = new \app\doctor\model\TokenModel();
     $validRes = $validResObj->validateToken($token);
 
     if (!$validRes) {
-        header("Content-type: application/json; charset=utf-8");
-        die(json_encode(['code' => 408, 'message' => \app\utils\Error::message(408)], 320));
+        Send::returnMsg(408);
     }
 }
 
@@ -344,4 +343,15 @@ function arrayPlusOne($array){
     }
 
     return $target;
+}
+
+function uuid()
+{
+    $chars = md5(uniqid(mt_rand(), true).time());
+    $uuid  = substr($chars,0,8) . '-';
+    $uuid .= substr($chars,8,4) . '-';
+    $uuid .= substr($chars,12,4) . '-';
+    $uuid .= substr($chars,16,4) . '-';
+    $uuid .= substr($chars,20,12);
+    return $uuid;
 }

@@ -35,6 +35,8 @@ class Error
            case 4409: $msg = '状态不合法';break;
            case 4410: $msg = '未关注公众号，请先关注公众号';break;
            case 4411: $msg = '用户信息为空';break;
+
+           case 9999: $msg = '接口校验失败';break;
        }
        return $msg;
    }

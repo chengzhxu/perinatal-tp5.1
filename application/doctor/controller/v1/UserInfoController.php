@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Send;
 
@@ -25,17 +26,24 @@ class UserInfoController
 
     public function __construct()
     {
-        if (isset($_SERVER['HTTP_OPENID'])) {
-            $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
-            if (empty($userInfo)) {
-                self::errorDie(4409);
+        if (isset($_SERVER['HTTP_TOKEN'])) {
+            $redis = RedisManager::getRedisConn();
+            $openid = $redis->get($_SERVER['HTTP_TOKEN']);
+            if ($openid != false){
+                $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
+                if (empty($userInfo)) {
+                    self::returnMsg(4409);
+                }
+                $this->userInfo = $userInfo[0];
+                if ($this->userInfo['subscribe_status'] != 1) {
+                    self::returnMsg(4410);
+                }
+            } else {
+                self::returnMsg(9999);
             }
-            $this->userInfo = $userInfo[0];
-            if ($this->userInfo['subscribe_status'] != 1) {
-                self::errorDie(4410);
-            }
-        } else {
-            self::errorDie(4400);
+        }else {
+            self::returnMsg(4400);
         }
+
     }
 }
