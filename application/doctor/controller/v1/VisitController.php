@@ -30,24 +30,28 @@ class VisitController //extends UserInfoController
 {
 
     use Send;
+
     /**
      * 方法描述 : 随访历史记录表
      *
+     * @param Request $request
+     * @return \think\response\Json
      * @author   rule
-     * @datetime 2019/7/29 17:05
+     * @datetime 2019/7/30 17:49
      *
      */
-    public function getVisitCalendar($consumerId) {
-        if(!isset($consumerId)) {
+    public function getVisitCalendar(Request $request)
+    {
+        $date = $request->param('date');
+        $consumerId = $request->param('consumerId');
+        if (!isset($consumerId)) {
 
-            return self::returnMsg(200,"患者信息不存在");
+            return self::returnMsg(200, "患者信息不存在");
         }
+        $date = !isset($date) ? date('Y-m', time()) : $date;
+        $result = model('ConsumerVisitModel')->getVisitCalendar($consumerId, $date);
 
-        $consumerId = 1;
-        $date = date('Y-m-d',time());
-        $result = model('ConsumerVisitModel') -> getVisitCalendar($consumerId, $date);
-
-        return self::returnMsg(200, $result);
+         self::returnMsg(200, $result);
     }
 
     /**
@@ -59,17 +63,46 @@ class VisitController //extends UserInfoController
      * @datetime 2019/7/30 13:34
      *
      */
-    public function getVisitHistory($consumerId) {
-        //$docid = $this -> userInfo['id'];
-        if(!isset($consumerId)) {
+    public function getVisitHistory(Request $request)
+    {
+        $pages = $request->param('page');
+        $pages = $pages ? $pages : 1;
+        $pageSize = $request->param('pageSize');
+        $pageSize = $pageSize ? $pageSize : 10;
+        $consumerId = $request->param('consumerId');
+        if (!isset($consumerId)) {
 
-            return self::returnMsg(200,"患者信息不存在");
+            return self::returnMsg(200, "患者信息不存在");
         }
 
-        $date = date('Y-m-d',time());
-        $result = model('ConsumerVisitModel') -> getVisitHistory($consumerId,1);
+        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 2,$pageSize, $pages);
 
-        return self::returnMsg(200, $result);
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 : 随访预约
+     *
+     * @param $consumerId
+     * @return \think\response\Json
+     * @author   rule
+     * @datetime 2019/7/30 13:34
+     *
+     */
+    public function getVisitFuture(Request $request)
+    {
+        $pages = $request->param('page');
+        $pages = $pages ? $pages : 1;
+        $pageSize = $request->param('pageSize');
+        $pageSize = $pageSize ? $pageSize : 10;
+        $consumerId = $request->param('consumerId');
+        if (!isset($consumerId)) {
+
+            return self::returnMsg(200, "患者信息不存在");
+        }
+
+        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 1,$pageSize, $pages);
+        self::returnMsg(200, $result);
     }
 
     /**
@@ -81,17 +114,18 @@ class VisitController //extends UserInfoController
      * @datetime 2019/7/30 13:35
      *
      */
-    public function addVisit(Request $request) {
-        if ($request->contentType()!=='application/json') {
+    public function addVisit(Request $request)
+    {
+        if ($request->contentType() !== 'application/json') {
             self::errorDie(406, ' The Content-Type is not app/json');
         }
         $input = json_decode($request->getContent(), true);
 
-        $validate =  new ConsumerVisitValidate();
+        $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
-        if(!$validate -> scene('addVisit') -> check($input)) {
+        if (!$validate->scene('addVisit')->check($input)) {
 
-            self::errorDie(4400,  $validate->getError());
+            self::errorDie(4400, $validate->getError());
         } else {
             $param['consumer_id'] = $input['consumerId'];
             $param['date'] = $input['date'];
@@ -99,11 +133,11 @@ class VisitController //extends UserInfoController
             $param['create_by'] = $input['doctorId'];
             $param['operate_remark'] = '添加随访记录';
 
-            $result = model('ConsumerVisitModel') -> save($param);
-            if($result == 1) {
-                return self::returnOk(0, '添加随访记录成功');
+            $result = model('ConsumerVisitModel')->save($param);
+            if ($result == 1) {
+                 self::returnMsg(0, [],'添加随访记录成功');
             } else {
-                self::errorDie(111,  $validate->getError());
+                self::returnMsg(111, [], $validate->getError());
             }
         }
     }
@@ -116,26 +150,35 @@ class VisitController //extends UserInfoController
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @throws \think\Exception
      * @author   rule
      * @datetime 2019/7/30 15:10
      */
-    public function delete($id) {
-         if(empty($id)) {
+    public function delete($id)
+    {
+        if (empty($id)) {
 
-             self::returnMsg(4400);
-         }
+            self::errorDie(4400);
+        }
 
-         $map['id'] = $id;
+        $result = db('t_consumer_visit')
+            ->where('id', $id)
+            ->where('is_delete = 1')
+            ->find();
+        if (is_array($result)) {
 
-        /* $model = new ConsumerVisitModel();
-         $model -> where('id', $id)
-                ->find();*/
-         $result =  db('t_consumer_visit')
-            -> where('id', $id)
-            -> where('is_delete = 1')
-            -> find();
-         //$result =  model('ConsumerVisitModel') -> getVisit($map);
+            self::returnMsg(4400, [],'随访记录已删除!');
+        }
 
-         return self::returnMsg(200, $result);
+        $result = db('t_consumer_visit')
+            ->where('id', $id)
+            ->update(['is_delete' => 1]);
+        if($result == 1) {
+
+            self::returnMsg();
+        } else {
+
+            self::returnMsg(111);
+        }
     }
 }

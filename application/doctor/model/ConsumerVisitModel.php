@@ -48,12 +48,12 @@ class ConsumerVisitModel extends Model
     {
         $where["consumer_id"] = $consumerId;
         $data = Db::name("t_consumer_visit")
-            -> field("YEAR(date) year, month(date) month, day(date) day, count(1) count")
-            //-> where("date_format(date, '%Y-%m')",'>=',$date)
+            -> field("YEAR(appointment_date) year, month(appointment_date) month, day(appointment_date) day, count(1) count")
+            -> whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             -> where($where)
-            -> group("date")
-            ->order('date desc')
-            ->select();
+            -> group("appointment_date")
+            -> order('appointment_date desc')
+            -> select();
 
         return $data;
     }
@@ -70,15 +70,18 @@ class ConsumerVisitModel extends Model
      * @datetime 2019/7/29 19:32
      *
      */
-    public function getVisitHistory($consumerId, $flag) {
-        $where = $flag == 1 ? "DATE_FORMAT(now(),'%Y-%m-%d') >= date" : "DATE_FORMAT(now(),'%Y-%m-%d') < date";
+    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '') {
+        $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1" : "date_format(appointment_date, '%Y-%m-%d') < :date1";
+        $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
-            -> field("YEAR(date) tear, month(date) month, day(date), count(1)")
+            -> field("id, remark, UNIX_TIMESTAMP(appointment_date) appointmentDate,create_by docId")
             -> where ("consumer_id",$consumerId)
-            -> where($where)
-            -> order('date desc')
-            ->select();
+            -> whereRaw($where, ['date1' => $date])
+            -> order('appointment_date desc')
+           // ->buildSql();
+            -> paginate($pageSize, false, ['page' => $page]);
 
+        //echo $data; die;
         return $data;
     }
 

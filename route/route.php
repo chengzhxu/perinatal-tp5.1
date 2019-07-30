@@ -47,10 +47,11 @@ Route::rule(':version/doctor/studio/confirmDiagnosis', 'doctor/:version.studio/c
 
 //随访
 Route::group(':version/doctor',function (){
-    Route::rule('/visit/calendar/:consumerId', 'doctor/:version.visit/getVisitCalendar', 'get'); //随访日历
-    Route::rule('/visit/history/:consumerId', 'doctor/:version.visit/getVisitHistory', 'get');   // 随访历史
-    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访
-    Route::rule('/visit/:id','doctor/:version.visit/delete','delete|post|put' ); //删除随访
+    Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get'); //随访日历
+    Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get');   // 随访历史
+    Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get');   // 随访预约
+    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访F
+    Route::rule('/visit/:id','doctor/:version.visit/delete','delete' ); //删除随访
 });
 
 //消费者测评
