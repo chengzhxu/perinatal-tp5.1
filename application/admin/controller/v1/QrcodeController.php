@@ -35,6 +35,7 @@ class QrcodeController extends Controller
             default:
         }
         $UrlResult = $this->createParamTempQRCode($sceneVal, 0);
-        print_r($UrlResult);die;
+        $UrlResult = json_decode($UrlResult, true);
+        $data = $this->createQrcode($UrlResult['qrcode_url']);
     }
 }

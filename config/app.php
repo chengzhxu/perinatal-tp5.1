@@ -181,4 +181,12 @@ return [
     'view_replace_str'      => [
         '__STATIC__' => '../public/static',
     ],
+
+    //七牛云配置
+    'qiniuyun_config' => [
+        'accessKey' => 'yHJ79I7qsSeIECAxccrCqwH2xcByFGilJgWe9pZr',
+        'secretKey' => '8Eas9xtnsgjf67CSnNysxrRqEnRFlaZJW-fBMvSk',
+        'qiNiuYunBucket' => '101onlinetest',
+        'filehost' => 'http://101onlinetest.doctopia.com.cn/'
+    ],
 ];

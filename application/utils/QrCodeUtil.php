@@ -68,48 +68,12 @@ trait QrCodeUtil
      * @datetime ${DATE} ${TIME}
      *
      */
-    private function createQrcode($url)
+    public function createQrcode($url)
     {
-        $map = [];
-        $map["code"] = 400;
-        $map["msg"] = "参数有误";
-
-        $rawDataArr = $rowData;
-        if (empty($rawDataArr) || !$rawDataArr['sendType'] || !$rawDataArr['paramData']) {
-
-            return $map;
-        }
-
-        // 实例化微信类
-        $Obj = ($rawDataArr['sendType'] == 1) ? 'app\common\logic\wechat\WechatUtil' : 'app\common\logic\wechat\WechatUtilConsumer'; // 可变类名必须为全路径
-        $wechatObj = new $Obj;
-        $access_token = $wechatObj->getAccessToken(); // 获取公众号的基础access_token
-        $url = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token=" . $access_token;
-
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ LOG:GetTicket1 ][ " . __METHOD__ . " ]" . "url::" . $url . ",paramData:" . json_encode($rawDataArr['paramData']), 'log');
-
-        $wxresult = $wechatObj->httpPost($url, json_encode($rawDataArr['paramData']));
-
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ LOG:GetTicket2 ][ " . __METHOD__ . " ]" . "ticket信息:" . $wxresult, 'log');
-        //return $map;
-        $qrcodeRes = json_decode($wxresult, true);//获取ticket
-
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ LOG:GetTicket3 ][ " . __METHOD__ . " ]" . "ticket信息:" . json_encode($qrcodeRes), 'log');
-
-        if (!isset($qrcodeRes['url']) || $qrcodeRes['url'] == '') {
-            $map["msg"] = "生成公众号的带参二维码失败";
-            return $map;
-        }
-
-        // 二维码信息
-        $url = "https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=" . $qrcodeRes['ticket'];
-        $map["code"] = 200;
-        $map["msg"] = $url;
         // 上传骑牛云 并移除当前图片信息
         // 合成图片
         $logo = config('view_replace_str')['__STATIC__'] . '/images/101_logo.png';
-        $poster_local = thumb($url, $logo, 430, 430);
-
+        $poster_local = $this->thumb($url, $logo, 430, 430);
         $name = explode('/', $poster_local);
         // 七牛云上传
         $res = $this->upload($poster_local, array_pop($name));
@@ -143,10 +107,10 @@ trait QrCodeUtil
         // $fileRoutPath = ROOT_PATH . 'public' . DS . 'uploads' . DS . 'smsfiles' . DS . date('Ymd');
         // $file->move($fileRoutPath, $fileName);
         // 七牛配置信息
-        $conf = config('qiniuyun_config');
-
+        $conf = config('app.qiniuyun_config');
         // 构建鉴权对象
         $auth = new Auth($conf['accessKey'], $conf['secretKey']);
+
         // 生成上传需要的token
         $token = $auth->uploadToken($conf['qiNiuYunBucket']);
 
@@ -155,6 +119,89 @@ trait QrCodeUtil
         $res = $uploadMgr->putFile($token, time() . $fileName, $fileRoutPath);
 
         return $conf["filehost"] . $res[0]["key"];
+    }
+
+    /*
+    * 用于对图片进行缩放（可带logo）
+    */
+    public function thumb($filename, $logopath = '', $width = 255, $height = 255)
+    {
+        if ($logopath !== '') {
+            $QR = imagecreatefromstring(file_get_contents($filename));   		//目标图象连接资源。
+            $logo = imagecreatefromstring(file_get_contents($logopath));   	//源图象连接资源。
+            $QR_width = imagesx($QR);			//二维码图片宽度
+            $QR_height = imagesy($QR);			//二维码图片高度
+            $logo_width = imagesx($logo);		//logo图片宽度
+            $logo_height = imagesy($logo);		//logo图片高度
+            $logo_qr_width = $QR_width / 4;   	//组合之后logo的宽度(占二维码的1/5)
+            $scale = $logo_width/$logo_qr_width;   	//logo的宽度缩放比(本身宽度/组合后的宽度)
+            $logo_qr_height = $logo_height/$scale;  //组合之后logo的高度
+            $from_width = ($QR_width - $logo_qr_width) / 2;   //组合之后logo左上角所在坐标点
+
+            //重新组合图片并调整大小
+            /*
+             *	imagecopyresampled() 将一幅图像(源图象)中的一块正方形区域拷贝到另一个图像中
+             */
+            imagecopyresampled($QR, $logo, $from_width, $from_width, 0, 0, $logo_qr_width,$logo_qr_height, $logo_width, $logo_height);
+            //输出图片
+            $imgArr = explode('=',$filename);
+            //$logoQRPath = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+            $logoQRPath = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+            imagejpeg($QR, $logoQRPath);
+            imagedestroy($QR);
+            imagedestroy($logo);
+
+            //获取原图像$filename的宽度$width_orig和高度$height_orig
+            list($width_orig,$height_orig, $dst_type) = getimagesize($logoQRPath);
+            $sourceFile = $logoQRPath;
+        } else {
+            //获取原图像$filename的宽度$width_orig和高度$height_orig
+            list($width_orig,$height_orig, $dst_type) = getimagesize($filename);
+            $sourceFile = $filename;
+        }
+
+
+        //根据参数$width和$height值，换算出等比例缩放的高度和宽度
+        if ($width && ($width_orig<$height_orig)){
+            $width = ($height/$height_orig)*$width_orig;
+        }else{
+            $height = ($width / $width_orig)*$height_orig;
+        }
+
+        //将原图缩放到这个新创建的图片资源中
+        $image_p = imagecreatetruecolor($width, $height);
+        //获取原图的图像资源
+        switch ($dst_type) {
+            case 1://GIF
+                $funName = 'imagecreatefromgif';
+                $outFunName = 'imagegif';
+                break;
+            case 2://JPG
+                $funName = 'imagecreatefromjpeg';
+                $outFunName = 'imagejpeg';
+                break;
+            case 3://PNG
+                $funName = 'imagecreatefrompng';
+                $outFunName = 'imagepng';
+                break;
+            default:
+                break;
+        }
+        $image = $funName($sourceFile);
+
+        //使用imagecopyresampled()函数进行缩放设置
+        imagecopyresampled($image_p,$image,0,0,0,0,$width,$height,$width_orig,$height_orig);
+
+        //将缩放后的图片$image_p保存，100(质量最佳，文件最大)
+        $imgArr = explode('=',$filename);
+        //$path = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+        $path = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+        //header('Content-Type: image/jpeg');
+        $outFunName($image_p,$path);
+
+        imagedestroy($image_p);
+        imagedestroy($image);
+        return $path;
     }
 
 }
