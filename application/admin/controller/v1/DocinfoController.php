@@ -23,10 +23,10 @@ class DocinfoController extends Controller
         $mobile = $request->param('mobile');
         $type = $request->param('type');
         $hospital = $request->param('hospital');
-        $hospital = "人民医院";
+        //$hospital = "人民医院";
         $hospitalId = $request->param('hospitalId');
         $hospitalId = 1;
-        $startTime = $request->param('tartTime');
+        $startTime = $request->param('startTime');
         //$startTime = '2019-07-01';
         $endTime = $request->param('endTime');
         //$endTime = '2019-08-31';
