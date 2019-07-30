@@ -69,6 +69,7 @@ Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
 //发送验证码
 Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');
 
+
 //token
 //获取系统时间
 Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSystemTime');
