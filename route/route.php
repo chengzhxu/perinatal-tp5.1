@@ -41,8 +41,7 @@ Route::rule(':version/doctor/follow/arrangements', 'doctor/:version.follow/arran
 //随访日期设置
 Route::rule(':version/doctor/follow/settingdate', 'doctor/:version.follow/settingdate', 'post');
 //转组
-
-Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel', 'put');
+Route::rule(':version/doctor/studio/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
 //确认就诊
 Route::rule(':version/doctor/studio/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis','post');
 
@@ -53,6 +52,7 @@ Route::group(':version/doctor',function (){
     Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访
     Route::rule('/visit/:id','doctor/:version.visit/delete','delete|post|put' ); //删除随访
 });
+
 //消费者测评
 Route::rule(':version/consumer/evaluations', 'consumer/:version.evaluation/add', 'post');
 Route::rule(':version/consumer/evaluations', 'consumer/:version.evaluation/edit', 'put');
@@ -75,3 +75,9 @@ Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
 
 //发送验证码
 Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');
+
+//token
+//获取系统时间
+Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSystemTime');
+//获取token
+Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
