@@ -1,0 +1,91 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename    ConsumerVisitModel.php
+ * @author      rule.huang <rule.huang@doctopia.com.cn>
+ * @datetime    2019/7/29 16:46
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 1.0.0
+ */
+
+namespace app\doctor\model;
+
+
+use think\Db;
+use think\Model;
+
+class ConsumerVisitModel extends Model
+{
+
+    //绑定表
+    protected $table = 't_consumer_visit';
+    //绑定主键
+    protected $pk = 'id';
+
+
+    // 模型初始化
+    public  function __construct()
+    {
+
+    }
+
+    /**
+     * 方法描述
+     *
+     * @param $consumerId : 患者id
+     * @param
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/7/29 17:39
+     *
+     */
+    public function getVisitCalendar($consumerId, $date)
+    {
+        $where["consumer_id"] = $consumerId;
+        $data = Db::name("t_consumer_visit")
+            -> field("YEAR(date) year, month(date) month, day(date) day, count(1) count")
+            //-> where("date_format(date, '%Y-%m')",'>=',$date)
+            -> where($where)
+            -> group("date")
+            ->order('date desc')
+            ->select();
+
+        return $data;
+    }
+
+    /**
+     * 方法描述 : 随访列表
+     *
+     * @param $consumerId
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/7/29 19:32
+     *
+     */
+    public function getVisitHistory($consumerId, $flag) {
+        $where = $flag == 1 ? "DATE_FORMAT(now(),'%Y-%m-%d') >= date" : "DATE_FORMAT(now(),'%Y-%m-%d') < date";
+        $data = Db::table("t_consumer_visit")
+            -> field("YEAR(date) tear, month(date) month, day(date), count(1)")
+            -> where ("consumer_id",$consumerId)
+            -> where($where)
+            -> order('date desc')
+            ->select();
+
+        return $data;
+    }
+
+    public function getVisit($map) {
+        return Db::table('t_consumer_visit')
+            ->where($map)
+            ->limit(1)
+            ->find();
+    }
+}

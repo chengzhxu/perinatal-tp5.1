@@ -23,6 +23,9 @@ class Error
            case 200: $msg = '请求成功';break;
            case 405: $msg = '请求方式错误';break;
            case 500: $msg = '系统异常';break;
+           case 111: $msg = '添加失败';break;
+           case 222: $msg = '更新失败'; break;
+           case 333: $msg = '删除失败'; break;
            case 4400: $msg = '请求参数异常';break;
            case 4401: $msg = '手机号校验不合法';break;
            case 4402: $msg = '手机验证码失效,请重新发送验证码';break;
