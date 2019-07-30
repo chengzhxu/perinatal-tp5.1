@@ -129,13 +129,13 @@ class VisitController //extends UserInfoController
 
         /* $model = new ConsumerVisitModel();
          $model -> where('id', $id)
-                ->find();
-         $result =  model('ConsumerVisitModel')
-            -> where('id', 1)
-            -> find()
-            -> buildSql();*/
-         $result =  model('ConsumerVisitModel') -> getVisit($map);
+                ->find();*/
+         $result =  db('t_consumer_visit')
+            -> where('id', $id)
+            -> where('is_delete = 1')
+            -> find();
+         //$result =  model('ConsumerVisitModel') -> getVisit($map);
 
-         var_dump($result);
+         return self::returnMsg(200, $result);
     }
 }
