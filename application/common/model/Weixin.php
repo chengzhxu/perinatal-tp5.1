@@ -1,0 +1,189 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      KevinJiao <kevin.jiao@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2019/5/6 14:26
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\common\model;
+
+use think\Db;
+
+class Weixin
+{
+    /*
+     * 通用查询方法
+     * */
+    public function queryCommon($tablename, $where, $field)
+    {
+        $res = Db::name('config')
+            ->name($tablename)
+            ->where($where)
+            ->field($field)
+            ->find();
+
+        return $res;
+    }
+
+    //通用id查询方法
+    public function selectInfoById($tableName, $where, $method)
+    {
+        return Db::connect('config')->name($tableName)->where($where)->$method();
+    }
+
+    public function selectByPage($tableName, $field, $where, $page, $pageSize, $bind)
+    {
+
+        $spage = ($page - 1) * $pageSize;
+        $data = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize", $bind);
+        $pagesize = Db::name('config')->query(
+            "select count(1) as pagesize from $tableName where $where limit $spage,$pageSize",
+            $bind
+        );
+
+        return [
+            'data' => $data,
+            'page' => getPage($page, $pageSize, isset($pagesize[0]['pagesize']) ? $pagesize[0]['pagesize'] : 0),
+        ];
+    }
+
+    /*
+     * 通用查询方法
+     * */
+    public function selectCommon($tablename, $where = '', $field, $page, $pageSize, $order = '')
+    {
+        $res = Db::name('config')
+            ->name($tablename)
+            ->where($where)
+            ->field($field)
+            ->order($order)
+            ->paginate($pageSize, false, ['page' => $page]);
+
+        return $res;
+    }
+
+    /*
+     * 通用插入方法
+     * */
+    public function insertCommon($tablename, $data)
+    {
+        return Db::name('config')->name($tablename)->insertGetId($data);
+    }
+
+    /*
+     * 通用更新方法
+     * */
+    public function updateCommon($tablename, $where, $data)
+    {
+        return Db::name('config')
+            ->name($tablename)
+            ->where($where)
+            ->update($data);
+    }
+
+    /**
+     * 通用查询数据字典
+     */
+    public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
+    {
+        $subSql = Db::connect('db_conf1')
+            ->name('sys_dict_item')
+            ->alias('di')
+            ->join('sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->order('sort', $sort)
+            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort')
+            ->paginate($pageSize, false, ['page' => $page]);
+        return $subSql;
+    }
+
+    /*
+     * 推送信息入库
+     * */
+    public function insertPushLogs($openid, $type, $params, $wxcreatetime = 0)
+    {
+        if ($type == 9) { //微信事件推送，这时候要判断是否存在log
+            if (empty($params)) {  //微信回调的时候必须有参数值
+                return '0'; // 系统错误
+            }
+            $sql = "SELECT id FROM log_push WHERE type = $type AND params = '" . $params
+                . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
+            //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
+            $res = Db::name('config')->query($sql);
+            //http_log($res, __METHOD__, __LINE__); // 记录查询日志
+            if (!empty($res)) { //如果存在记录，直接return
+                return '9';
+            }
+        }
+
+        $data = [
+            'openid' => $openid, //'被推送者的OPNEID'
+            'type' => $type,  //'1：txt；2：image；9：微信事件推送',
+            'params' => $params,  //'推送参数'
+            'wxmsg_createtime' => $wxcreatetime,
+        ];
+        $resinsert = Db::name('config')->name('log_push')->insert($data);
+        if (!empty($resinsert)) {
+            return '1'; // insert ok
+        } else {
+            return '9999'; // 系统错误
+        }
+    }
+
+    public function selectDocInfo($openid)
+    {
+        return Db::name('config')->query(
+            '
+SELECT 
+  doctorInfo.*, 
+  userInfo.nickname, 
+  userInfo.openid, 
+  userInfo.unionid, 
+  userInfo.user_type, 
+  userInfo.subscribe_status, 
+  userInfo.subscribe_time, 
+  userInfo.unsubscribe_time, 
+  userInfo.is_delete 
+FROM 
+  `t_wx_doctor_info` doctorInfo 
+  JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+WHERE doctorInfo.is_delete = 0 
+  AND userInfo.is_delete = 0 
+  AND userInfo.user_type = 0 
+  AND userInfo.openid = ? ',
+            [$openid]
+        );
+    }
+
+    public function selectConInfo($openid)
+    {
+        return Db::name('config')->query(
+            '
+SELECT 
+  consumerInfo.*, 
+  userInfo.nickname, 
+  userInfo.openid, 
+  userInfo.unionid, 
+  userInfo.user_type, 
+  userInfo.subscribe_status, 
+  userInfo.subscribe_time, 
+  userInfo.unsubscribe_time, 
+  userInfo.is_delete 
+FROM 
+  `t_wx_consumer_info` consumerInfo 
+  JOIN `t_wx_user_info` userInfo ON consumerInfo.user_id = userInfo.id 
+WHERE consumerInfo.is_delete = 0 
+  AND userInfo.is_delete = 0 
+  AND userInfo.user_type = 1 
+  AND userInfo.openid = ? ',
+            [$openid]
+        );
+    }
+}
