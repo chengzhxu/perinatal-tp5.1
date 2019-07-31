@@ -22,13 +22,12 @@ class UserValidate extends Validate
         'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
         'registration_number' => 'require|alphaNum',
         'validate_code'       => 'require|length:4',
-
-        'gestational_week' => 'require|integer|between:1,40',
-        'last_menstrual'   => 'require|dateFormat:Y-m-d',
-        'height'           => 'require|integer|between:100,200',
-        'pregnancy_weight' => 'require|integer|between:30,125',
-        'now_weight'       => 'require|integer|between:30,150',
-        'fetus_number'     => 'require|in:1,2,3',
+        'gestational_week'    => 'require|integer|between:1,40',
+        'last_menstrual'      => 'require|dateFormat:Y-m-d',
+        'height'              => 'require|integer|between:100,200',
+        'pregnancy_weight'    => 'require|integer|between:30,125',
+        'now_weight'          => 'require|integer|between:30,150',
+        'fetus_number'        => 'require|in:1,2,3'
     ];
 
     protected $message = [
@@ -44,7 +43,7 @@ class UserValidate extends Validate
         'height'              => '请输入合法的身高',
         'pregnancy_weight'    => '请输入合法的孕前体重',
         'now_weight'          => '请输入合法的现在体重',
-        'fetus_number'        => '请选择妊娠胎数',
+        'fetus_number'        => '请选择妊娠胎数'
     ];
 
     protected $scene = [
@@ -52,7 +51,7 @@ class UserValidate extends Validate
             'mobile',
             'real_name',
             'registration_number',
-            'validate_code',
+            'validate_code'
         ],
 
         'next' => [
@@ -61,8 +60,8 @@ class UserValidate extends Validate
             'height', // 身高
             'pregnancy_weight', // 孕前体重
             'now_weight', // 现在体重
-            'fetus_number', // 妊娠胎数
-        ],
+            'fetus_number' // 妊娠胎数
+        ]
 
     ];
 
