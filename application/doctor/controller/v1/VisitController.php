@@ -72,7 +72,7 @@ class VisitController //extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-            return self::returnMsg(200, "患者信息不存在");
+             self::returnMsg(999, [],"患者信息不存在");
         }
 
         $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 2,$pageSize, $pages);
@@ -98,7 +98,7 @@ class VisitController //extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-            return self::returnMsg(200, "患者信息不存在");
+            self::returnMsg(200, "患者信息不存在");
         }
 
         $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 1,$pageSize, $pages);

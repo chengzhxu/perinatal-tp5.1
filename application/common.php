@@ -12,6 +12,7 @@
 // 应用公共文件
 use app\utils\Constant;
 use app\utils\Send;
+
 /**
  * curl get 请求
  */
@@ -19,19 +20,19 @@ function curlGet($url, $header = "")
 {
 
     $headerFinal = (is_array($header)) ? $header : [$header];
-    $curl        = curl_init();
+    $curl = curl_init();
     curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'GET');
     curl_setopt($curl, CURLOPT_URL, $url);
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headerFinal);
-    curl_setopt($curl, CURLOPT_FAILONERROR, FALSE);
-    curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
-    curl_setopt($curl, CURLOPT_HEADER, FALSE);
+    curl_setopt($curl, CURLOPT_FAILONERROR, false);
+    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($curl, CURLOPT_HEADER, false);
 
     //curl_setopt($curl, CURLOPT_HEADER, true);   如不输出json, 请打开这行代码，打印调试头部状态码。
 
-    if (1 == strpos("$" . $url, "https://")) {
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
+    if (1 == strpos("$".$url, "https://")) {
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
     }
     $out_put = curl_exec($curl);
     curl_close($curl);
@@ -41,6 +42,7 @@ function curlGet($url, $header = "")
 
 /**
  * 通过curl post数据
+ *
  * @param type $url
  * @param type $post_data
  * @param type $timeout
@@ -55,44 +57,59 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
     $header = empty($header) ? [] : $header;
     //支持json数据数据提交
     if ($data_type == 'json') {
-        $post_data   = json_encode($post_data);
-        $header      = array_merge($header, [
-            'Content-Type: app/json; charset=utf-8',
-            'Content-Length: ' . strlen($post_data)
-        ]);
+        $post_data = json_encode($post_data);
+        $header = array_merge(
+            $header,
+            [
+                'Content-Type: app/json; charset=utf-8',
+                'Content-Length: '.strlen($post_data),
+            ]
+        );
         $post_string = $post_data;
-    } else if ($data_type == 'raw') {
-        $header      = array_merge($header, [
-            'X-AjaxPro-Method:ShowList',
-            'Content-Type: app/json; charset=utf-8',
-            'Content-Length: ' . strlen($post_data)
-        ]);
-        $post_string = $post_data;
-    } else if ($data_type == 'raw+json') {
-        $post_data   = json_encode($post_data);
-        $header      = array_merge($header, [
-            'X-AjaxPro-Method:ShowList',
-            'Content-Type: app/json; charset=utf-8',
-            'Content-Length: ' . strlen($post_data)
-        ]);
-        $post_string = $post_data;
-    } else if (is_array($post_data)) {
-        $post_string = http_build_query($post_data, '', '&');
     } else {
-        $post_string = $post_data;
+        if ($data_type == 'raw') {
+            $header = array_merge(
+                $header,
+                [
+                    'X-AjaxPro-Method:ShowList',
+                    'Content-Type: app/json; charset=utf-8',
+                    'Content-Length: '.strlen($post_data),
+                ]
+            );
+            $post_string = $post_data;
+        } else {
+            if ($data_type == 'raw+json') {
+                $post_data = json_encode($post_data);
+                $header = array_merge(
+                    $header,
+                    [
+                        'X-AjaxPro-Method:ShowList',
+                        'Content-Type: app/json; charset=utf-8',
+                        'Content-Length: '.strlen($post_data),
+                    ]
+                );
+                $post_string = $post_data;
+            } else {
+                if (is_array($post_data)) {
+                    $post_string = http_build_query($post_data, '', '&');
+                } else {
+                    $post_string = $post_data;
+                }
+            }
+        }
     }
     //var_dump($post_string);
     //var_dump($header);exit;
-    curl_setopt($ch, CURLOPT_POST, TRUE);
+    curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $post_string);
     curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);    // https请求 不验证证书和hosts
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);    // https请求 不验证证书和hosts
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
     curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
     curl_setopt($ch, CURLOPT_HTTPHEADER, $header); //模拟的header头
-    $result  = curl_exec($ch);
+    $result = curl_exec($ch);
     $errorno = curl_errno($ch);
 
     if ($errorno) {
@@ -111,10 +128,11 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
 
 /**
  * 提交数据
- * @param  string $url 请求Url
- * @param  string $method 请求方式
- * @param  array /string $headers Headers信息
- * @param  array /string $params 请求参数
+ *
+ * @param string $url    请求Url
+ * @param string $method 请求方式
+ * @param array /string $headers Headers信息
+ * @param array /string $params 请求参数
  * @return 返回的
  */
 function curlRequest($url, $method, $headers, $params)
@@ -126,8 +144,10 @@ function curlRequest($url, $method, $headers, $params)
     }
     if (empty($headers)) {
         $headers = ['Content-type: text/json'];
-    } else if ( !is_array($headers)) {
-        parse_str($headers, $headers);
+    } else {
+        if (!is_array($headers)) {
+            parse_str($headers, $headers);
+        }
     }
     // setting the curl parameters.
     $ch = curl_init();
@@ -135,8 +155,8 @@ function curlRequest($url, $method, $headers, $params)
     curl_setopt($ch, CURLOPT_VERBOSE, 1);
     curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
     // turning off the server and peer verification(TrustManager Concept).
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_POST, 1);
     // setting the POST FIELD to curl
@@ -159,7 +179,7 @@ function curlRequest($url, $method, $headers, $params)
     }
     // getting response from server
     $response = curl_exec($ch);
-    $errorno  = curl_errno($ch);
+    $errorno = curl_errno($ch);
     if ($errorno) {
         return ['error' => '请求错误', 'errorno' => $errorno, 'errmsg' => curl_error($ch)];
     }
@@ -178,29 +198,31 @@ function curlRequest($url, $method, $headers, $params)
 /**
  * 方法描述 组装data数组
  *
- * @author   zhd
- * @date     2019-07-11 14:05:30
  * @param
  * @name time
+ * @author   zhd
+ * @date     2019-07-11 14:05:30
  */
-function margeArray($arr){
+function margeArray($arr)
+{
 
-    if (!empty($arr)){
-        if (is_array($arr)){
+    if (!empty($arr)) {
+        if (is_array($arr)) {
             $data = $arr;
 
         } else {
             $array = $arr->toArray();
             $data = [
                 'page' => [
-                    'page' => isset($array['current_page']) ? $array['current_page'] : null,
-                    'pageSize' => isset($array['current_page']) ? count($array['data']) : null,
-                    'total' => isset($array['total']) ? $array['total'] : null,
+                    'page'      => isset($array['current_page']) ? $array['current_page'] : null,
+                    'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : null,
+                    'total'     => isset($array['total']) ? $array['total'] : null,
                     'totalPage' => isset($array['last_page']) ? $array['last_page'] : null,
                 ],
-                'data' => $array['data']
+                'data' => $array['data'],
             ];
         }
+
         return $data;
     } else {
         return null;
@@ -232,12 +254,12 @@ function validToken($token)
 function querySendMsg($openid, $paramsArr)
 {
     // 继续组装查询参数
-    $paramsArr['is_delete']       = 0;
-    $paramsArr['is_close']        = 0;
+    $paramsArr['is_delete'] = 0;
+    $paramsArr['is_close'] = 0;
     $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
-    $paramsArr['push_end_time']   = ['>=', date('Y-m-d H:i:s', time())];
-    $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $paramsArr, 'id,push_content', 1);
-    if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
+    $paramsArr['push_end_time'] = ['>=', date('Y-m-d H:i:s', time())];
+    $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $paramsArr, 'id,push_content', 1);
+    if (!empty($contentRes) && $contentRes['push_content'] != null) { // 查得到
         $content = $contentRes['push_content'];
     } else {
         $content = ' ';
@@ -249,33 +271,37 @@ function querySendMsg($openid, $paramsArr)
     return $content;
 }
 
-function getPage($page,$pageSize,$total){
+function getPage($page, $pageSize, $total)
+{
     return $pageObj = [
-        'page' => $page,
-        'pageSize' => $pageSize,
-        'total' => (int)$total,
-        'totalPage' => ceil($total/$pageSize),
+        'page'      => $page,
+        'pageSize'  => $pageSize,
+        'total'     => (int)$total,
+        'totalPage' => ceil($total / $pageSize),
     ];
 }
 
 /**
  * 方法描述
  *
- * @author   zhd
- * @date     2019-07-24 10:16:30
  * @param    * @param $birthday
  * @param $symbol
  * @name  time
  * @param $birthday
  * @param $symbol
+ * @author   zhd
+ * @date     2019-07-24 10:16:30
  */
-function birthday($birthday,$symbol)
+function birthday($birthday, $symbol)
 {
-    list($by,$bm,$bd)=explode($symbol,$birthday);
-    $cm=date('n');
-    $cd=date('j');
-    $age=date('Y')-$by-1;
-    if ($cm>$bm || $cm==$bm && $cd>$bd) $age++;
+    list($by, $bm, $bd) = explode($symbol, $birthday);
+    $cm = date('n');
+    $cd = date('j');
+    $age = date('Y') - $by - 1;
+    if ($cm > $bm || $cm == $bm && $cd > $bd) {
+        $age++;
+    }
+
     return $age;
 }
 
@@ -287,11 +313,12 @@ function birthday($birthday,$symbol)
  * @author   zhd
  * @date     2019-07-24 13:45:30
  */
-function gestationalWeek($lastMenstrual){
-    $curr = strtotime(date('Y-m-d',time()));
-    $last =  strtotime($lastMenstrual);
+function gestationalWeek($lastMenstrual)
+{
+    $curr = strtotime(date('Y-m-d', time()));
+    $last = strtotime($lastMenstrual);
     $time = $curr - $last;
-    $dayall = $time / Constant::TWO_HOURS ;
+    $dayall = $time / Constant::TWO_HOURS;
     $day = $dayall % Constant::WEEK;
     $week = floor($dayall / Constant::WEEK);
 
@@ -300,15 +327,16 @@ function gestationalWeek($lastMenstrual){
 
 /**
  *  将xml转换为数组
+ *
  * @param string $xml xml字符串
  * @return array         转换过后的数组
  */
 function xml2Array($xml)
 {
     //禁止引用外部xml实体
-    libxml_disable_entity_loader(TRUE);
+    libxml_disable_entity_loader(true);
     $xmlstring = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
-    $val       = json_decode(json_encode($xmlstring), TRUE);
+    $val = json_decode(json_encode($xmlstring), true);
 
     return $val;
 
@@ -317,10 +345,10 @@ function xml2Array($xml)
 /**
  * 随机数函数
  */
-function randomkeys($length = 20, $number = FALSE)
+function randomkeys($length = 20, $number = false)
 {
     $pattern = $number ? '1234567890' : '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
-    $key     = '';
+    $key = '';
     for ($i = 0; $i < $length; $i++) {
         $key .= $pattern{mt_rand(0, strlen($pattern) - 1)};
     }
@@ -331,13 +359,14 @@ function randomkeys($length = 20, $number = FALSE)
 /**
  * 数组下标加一
  */
-function arrayPlusOne($array){
+function arrayPlusOne($array)
+{
     $arrayNum = count($array);
     $i = 1;
     $j = 0;
     $target = [];
-    while ($i <= $arrayNum){
-        $target[$arrayNum-$j] = $array[$arrayNum-$i];
+    while ($i <= $arrayNum) {
+        $target[$arrayNum - $j] = $array[$arrayNum - $i];
         $i++;
         $j++;
     }
@@ -348,10 +377,11 @@ function arrayPlusOne($array){
 function uuid()
 {
     $chars = md5(uniqid(mt_rand(), true).time());
-    $uuid  = substr($chars,0,8) . '-';
-    $uuid .= substr($chars,8,4) . '-';
-    $uuid .= substr($chars,12,4) . '-';
-    $uuid .= substr($chars,16,4) . '-';
-    $uuid .= substr($chars,20,12);
+    $uuid = substr($chars, 0, 8).'-';
+    $uuid .= substr($chars, 8, 4).'-';
+    $uuid .= substr($chars, 12, 4).'-';
+    $uuid .= substr($chars, 16, 4).'-';
+    $uuid .= substr($chars, 20, 12);
+
     return $uuid;
 }
