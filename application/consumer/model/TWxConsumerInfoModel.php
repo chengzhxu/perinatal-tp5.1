@@ -1,0 +1,38 @@
+<?php
+
+namespace app\consumer\model;
+
+use think\Model;
+
+
+/**
+ * Class TWxConsumerInfoModel
+ *
+ * @package app\app\model\consumer\model
+ *
+ * @property int $id
+ * @property string $mobile
+ * @property string $real_name
+ * @property string $registration_number
+ * @property string $reg_time
+ * @property int $register_status
+ *
+ * @property int $gestational_week
+ * @property int $last_menstrual
+ * @property int $height
+ * @property int $pregnancy_weight
+ * @property int $now_weight
+ * @property int $fetus_number
+ *
+ */
+class TWxConsumerInfoModel extends Model
+{
+    // 用户表
+    protected $table = 't_wx_consumer_info';
+
+    // 模型初始化
+    protected static function init()
+    {
+        //TODO:初始化内容
+    }
+}
