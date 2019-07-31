@@ -20,18 +20,31 @@ class UserValidate extends Validate
     protected $rule = [
         'real_name'           => 'require|max:5',
         'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
-        'registration_number' => 'require',
-        'validate_code'       => 'require|reg:\d{4}',
+        'registration_number' => 'require|alphaNum',
+        'validate_code'       => 'require|length:4',
+
+        'gestational_week' => 'require|integer|between:1,40',
+        'last_menstrual'   => 'require|dateFormat:Y-m-d',
+        'height'           => 'require|integer|between:100,200',
+        'pregnancy_weight' => 'require|integer|between:30,125',
+        'now_weight'       => 'require|integer|between:30,150',
+        'fetus_number'     => 'require|in:1,2,3',
     ];
 
     protected $message = [
-        'real_name.require'           => '请输入姓名',
-        'real_name.max'               => '姓名最多5个字符',
-        'mobile.require'              => '请输入手机号',
-        'mobile.regex'                => '手机号格式不正确',
-        'mobile.unique'               => '手机号已经存在',
-        'registration_number.require' => '请输入登记号',
-        'validate_code'               => '请输入合法的验证码',
+        'real_name.require'   => '请输入姓名',
+        'real_name.max'       => '姓名最多5个字符',
+        'mobile.require'      => '请输入手机号',
+        'mobile.regex'        => '手机号格式不正确',
+        'mobile.unique'       => '手机号已经存在',
+        'registration_number' => '请输入登记号',
+        'validate_code'       => '请输入合法的验证码',
+        'gestational_week'    => '请输入合法的孕周',
+        'last_menstrual'      => '请输入合法的末次生理期',
+        'height'              => '请输入合法的身高',
+        'pregnancy_weight'    => '请输入合法的孕前体重',
+        'now_weight'          => '请输入合法的现在体重',
+        'fetus_number'        => '请选择妊娠胎数',
     ];
 
     protected $scene = [
@@ -49,7 +62,7 @@ class UserValidate extends Validate
             'pregnancy_weight', // 孕前体重
             'now_weight', // 现在体重
             'fetus_number', // 妊娠胎数
-        ]
+        ],
 
     ];
 

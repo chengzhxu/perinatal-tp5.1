@@ -237,12 +237,12 @@ class AuthController extends Controller
 //        $genetic = $data['genetic'];
 //        $pregnancy = $data['pregnancy'];
 
-//        // 1.参数验证
-//        $validate = new UserValidate;
-//        if (!$validate->check($data)) {
-//            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
-//            throw new FailureException($result);
-//        }
+        // 1.参数验证
+        $validate = new UserValidate;
+        if (!$validate->check($data)) {
+            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
+            throw new FailureException($result);
+        }
 
 
         // 2.查询第一步注册的用户
