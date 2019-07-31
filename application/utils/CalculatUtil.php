@@ -171,7 +171,7 @@ class CalculatUtil
      */
     public static function gestationalWeek($last_menstruation) {
        $day1 = strtotime($last_menstruation);
-       $day2 = strtotime(now());
+       $day2 = strtotime(time());
 
        return round ( round(($day2 - $day1) / Constant::TWO_HOURS) / 7);
     }
