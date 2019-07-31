@@ -13,8 +13,6 @@
 namespace app\utils;
 
 
-use PHPUnit\Framework\TestCase;
-
 /**
  * Class CalculatUtil
  *
@@ -22,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * @description : 计算util
  * @package     app\utils
  */
-class CalculatUtil extends TestCase
+class CalculatUtil
 {
 
     /**
@@ -100,35 +98,39 @@ class CalculatUtil extends TestCase
      */
     public static function curve($bmi) {
         // 定义空数组，返回结果为
-        $result = [];
+        $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
         if($bmi < 18.5) {
             // 0 - 周13
-            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
             for ($x = 13; $x <= 40; $x++) {
-                $result['week'] = x;
-                $result['lowestweight'] = number_format( (6 * $x-65) / 14 , 3);
-                $result['highestweight'] =number_format( (4 * $x-34) / 7 ,3);
+                $result[] = [
+                    'week' => $x,
+                    'lowestweight' =>  number_format( (6 * $x-65) / 14 , 3),
+                    'highestweight' => number_format( (4 * $x-34) / 7 ,3)
+                ];
             }
-        }else if(18.5<= $bmi && $bmi < 24){
-            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+        }else if(18.5<= $bmi && $bmi <= 24.9){
             for ($x = 13; $x <= 40; $x++) {
-                $result['week'] = x;
-                $result['lowestweight'] = number_format( (11 * $x-118)/28 , 3);
-                $result['highestweight'] =number_format( (1 / 2) * $x-4 ,3);
+                $result[] = [
+                    'week' => $x,
+                    'lowestweight' =>  number_format( (11 * $x-118)/28 , 3),
+                    'highestweight' => number_format( (1 / 2) * $x-4 ,3)
+                ];
             }
-        } else if(24<= $bmi && $bmi < 28) {
-            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+        } else if(25<= $bmi && $bmi <= 29.9) {
             for ($x = 13; $x <= 40; $x++) {
-                $result['week'] = x;
-                $result['lowestweight'] = number_format( (13 * $x-128) / 56 , 3);
-                $result['highestweight'] =number_format( (19 * $x-116) / 56 ,3);
+                $result[] = [
+                    'week' => $x,
+                    'lowestweight' =>  number_format( (13 * $x-128) / 56 , 3),
+                    'highestweight' => number_format( (19 * $x-116) / 56 ,3)
+                ];
             }
-        } else {
-            $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+        } else if(30 <= $bmi){
             for ($x = 13; $x <= 40; $x++) {
-                $result['week'] = x;
-                $result['lowestweight'] = number_format( (9 * $x-80)/56, 3);
-                $result['highestweight'] =number_format( (1 / 4)*$x-1,3);
+                $result[] = [
+                    'week' => $x,
+                    'lowestweight' =>  number_format( (9 * $x-80)/56, 3),
+                    'highestweight' =>number_format( (1 / 4)*$x-1,3)
+                ];
             }
         }
 
@@ -145,17 +147,14 @@ class CalculatUtil extends TestCase
      * @datetime 2019/7/29 12:49
      *
      */
-    private function calculationCurve($formula_before_lowestweight, $formula_before_highestweight) {
+    private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight) {
         for ($x = 1; $x < 13; $x++) {
-            $result['week'] = x;
-            $result['lowestweight'] = number_format( $formula_before_lowestweight * x , 3);
-            $result['highestweight'] =number_format( $formula_before_highestweight * x ,3);
+            $result[] = [
+                'week' => $x,
+                'lowestweight' => number_format( $formula_before_lowestweight * $x , 3),
+                'highestweight' => number_format( $formula_before_highestweight * $x ,3)
+            ];
         }
-      /*  for ($x = 13; $x <= 40; $x++) {
-            $result['week'] = x;
-            $result['lowestweight'] = number_format( formula, 3);
-            $result['highestweight'] =number_format( formula * $x-1,3);
-        }*/
 
         return $result;
     }

@@ -10,8 +10,9 @@
  * @since       Version 1.0.0
  */
 
-namespace app\consumer\controller\v1;
+namespace app\doctor\controller\v1;
 
+use app\utils\CalculatUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -28,10 +29,33 @@ class EvaluationController extends Controller
 
     use Send;
 
+
     public function index($name=123) {
         
         $map["msg"] = "我是evaluation 入口文件";
         return self::returnMsg(200, $map);
+    }
+
+    /**
+     * 方法描述 : 查询测评问卷
+     *
+     * @param Request $request
+     * @author   rule
+     * @datetime 2019/7/31 14:32
+     *
+     */
+    public function question($consumerId) {
+        // 判断请求的方式
+        if (request()->isGet()){
+
+           $result =  model("WxConsumerInfoModel")-> question($consumerId);
+
+           self::returnMsg(200, $result);
+
+        } else {
+
+            self::returnMsg(400);
+        }
     }
 
     /**
@@ -40,15 +64,26 @@ class EvaluationController extends Controller
      *  并生成测试报告案例
      * @param Request $request
      * @author   rule
-     * @datetime 2019/7/24 21:50
+     * @datetime 2019/7/31 14:34
      *
      */
-    public function add(Request $request) {
+    public function edit(Request $request) {
 
     }
 
-    public function edit(Request $request) {
+    /**
+     * 方法描述
+     *
+     * @param $bmi
+     * @author   rule
+     * @datetime 2019/7/31 16:13
+     *
+     */
+    public function getBmi($bmi) {
 
+        $resut = CalculatUtil::curve($bmi);
+
+        self::returnMsg(200, $resut);
     }
 
 }
