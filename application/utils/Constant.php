@@ -54,4 +54,7 @@ class Constant
 
     /** 永久码 数字场景值 */
     const ID_SCENE = '{"action_name": "QR_LIMIT_SCENE", "action_info": {"scene": {"scene_id": "%s"}}}';
+
+    /**末次月经日期+280*/
+    const EXPECTED_DATE = 280;
 }

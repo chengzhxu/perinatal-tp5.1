@@ -169,27 +169,25 @@ class CalculatUtil
      * @datetime 2019/7/29 8:08
      *
      */
-    public static function gestational_week($last_menstruation) {
+    public static function gestationalWeek($last_menstruation) {
        $day1 = strtotime($last_menstruation);
        $day2 = strtotime(now());
 
        return round ( round(($day2 - $day1) / Constant::TWO_HOURS) / 7);
     }
 
-    public function testGet()
-    {
-        $array = [
-            1 => [
-                'b' => [
-                    'c' => 'cqh'
-                ]
-            ],
-            2 => [
-                'b' => [
-                    'c' => 'cqh'
-                ] ]
-        ];
 
-        $this->assertEquals('cqh', Arrays::get($array, '1.b.c'));
+    /**
+     * 方法描述 : 末次月经日期+280
+     *
+     * @param $last_menstrual : 末次月经时间
+     * @return int
+     * @author   rule
+     * @datetime 2019/7/31 16:39
+     *
+     */
+    public static function expectedDate($last_menstrual) {
+
+        return $last_menstrual + Constant::EXPECTED_DATE;
     }
 }

@@ -68,7 +68,7 @@ class EvaluationController extends Controller
      *
      */
     public function edit(Request $request) {
-
+         //更新数后检查 孕前体重和身高是否变化，相同 不处理 曲线数据 , 不同原有的数据
     }
 
     /**

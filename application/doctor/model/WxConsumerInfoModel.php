@@ -39,7 +39,7 @@ class WxConsumerInfoModel extends Model
     public function question($consumerId) {
        $res =  Db::name("t_wx_consumer_info")
             -> field("registration_number registrationNumber,birth_date birthDate,gestational_week gestationalWeek,last_menstrual lastMenstrual,
-	           height height,pregnancy_weight pregnancyWeight,now_weight nowWeight,born_weight bornWeight")
+	           height height,pregnancy_weight pregnancyWeight,now_weight nowWeight,born_weight bornWeight,educational_level educationalLevel")
             ->limit(1)
             -> find($consumerId);
 
