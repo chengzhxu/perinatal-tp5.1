@@ -57,4 +57,10 @@ class Constant
 
     /**末次月经日期+280*/
     const EXPECTED_DATE = 280;
+
+    /** 限制请求次数 */
+    const LIMIT_NUM = 10;
+
+    /** 签名有效时间 */
+    const VALID_TIME = 5;
 }

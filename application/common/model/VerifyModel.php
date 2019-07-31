@@ -11,7 +11,7 @@
  * @filesource
  */
 
-namespace app\doctor\model;
+namespace app\common\model;
 
 
 use think\Db;
@@ -32,13 +32,14 @@ class VerifyModel
      * @param $endtime
      * @return mixed
      */
-    public function checkOpenid($openid, $starttime, $endtime)
+    public function checkOpenid($openid, $remark, $starttime, $endtime)
     {
         $res = Db::name('config')
             ->name('t_check_sign')
             ->where('openid', ':openid')
             ->where('create_time', ':starttime')
             ->where('create_time', ':endtime')
+            ->where('remark',$remark)
             ->bind(['openid' => $openid, 'starttime' => $starttime, 'endtime' => $endtime])
             ->count();
 

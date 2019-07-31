@@ -86,7 +86,7 @@ class WechatController extends Controller
             exit();
         } else {
             $code = $_GET['code'];
-            return self::returnMsg(200, ['code' => $code]);
+            self::returnMsg(200, ['code' => $code]);
         }
     }
 
@@ -103,7 +103,6 @@ class WechatController extends Controller
         $data['province'] = $data2['province'];
         $data['city'] = $data2['city'];
         $data['country'] = $data2['country'];
-        $data['wechatId'] = "101doctor";
         if (isset($data2['unionid'])) {
             $data['unionid'] = $data2['unionid'];
         }
@@ -137,10 +136,19 @@ class WechatController extends Controller
             model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
         }
         $redis = RedisManager::getRedisConn();
-        $uuid = str_replace('-','',uuid());
-        $redis->set($uuid,json_encode($data,320),295);
-
-        self::returnMsg(200, ['token' => $uuid]);
+        $uuid = str_replace('-', '', uuid());
+        $redis->set($uuid, $data['openid'], 86395);
+        model('Weixin')->insertCommon('t_log_token', ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0]);
+        self::returnMsg(
+            200,
+            [
+                'token'      => $uuid,
+                'unionid'    => $data['unionid'],
+                'openid'     => $data['openid'],
+                'nickname'   => $data['nickname'],
+                'headImgUrl' => $data['headImgUrl'],
+            ]
+        );
     }
 
     // 网页授权登录获取 OpendId
@@ -188,7 +196,8 @@ class WechatController extends Controller
         $php_self = $_SERVER['PHP_SELF'] ? $_SERVER['PHP_SELF'] : $_SERVER['SCRIPT_NAME'];
         $path_info = isset($_SERVER['PATH_INFO']) ? $_SERVER['PATH_INFO'] : '';
         $relate_url = isset($_SERVER['REQUEST_URI'])
-            ? $_SERVER['REQUEST_URI'] : $php_self.(isset($_SERVER['QUERY_STRING']) ? '?'.$_SERVER['QUERY_STRING']
+            ? $_SERVER['REQUEST_URI']
+            : $php_self.(isset($_SERVER['QUERY_STRING']) ? '?'.$_SERVER['QUERY_STRING']
                 : $path_info);
         return $sys_protocal.(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '').$relate_url;
     }

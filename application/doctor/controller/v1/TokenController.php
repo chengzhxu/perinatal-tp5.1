@@ -107,9 +107,10 @@ class TokenController
      * @param
      * @name time
      */
-    public function getSystemTime(){
+    public function getSystemTime()
+    {
 
-        self::returnMsg(200,['time' => date('YmdHis',time())]);
+        self::returnMsg(200, ['time' => time()]);
     }
 
 }

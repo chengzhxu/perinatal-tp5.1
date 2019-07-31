@@ -44,6 +44,10 @@ class RegisterController extends UserInfoController
             if (!$validate->check($data)) {
                 self::returnMsg(4400);
             }
+
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
+
             /** 校验手机号 */
             if (!$this->checkMobile($data['mobile'])) {
                 self::returnMsg(4401);
@@ -53,7 +57,7 @@ class RegisterController extends UserInfoController
             $sms = model("Weixin")->queryCommon(
                 'log_sms',
                 ['mobile' => $data['mobile'], 'validate_code' => $data['validate_code']],
-                '*'
+                'create_time'
             );
             if ($sms != null) {
                 $timestarmp = time() - strtotime($sms['create_time']);

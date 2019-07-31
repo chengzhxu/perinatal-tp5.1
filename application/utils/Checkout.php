@@ -14,6 +14,8 @@
 namespace app\utils;
 
 
+use app\doctor\validate\CheckOutValidate;
+
 trait Checkout
 {
     /**
@@ -26,37 +28,94 @@ trait Checkout
      */
     public function checkMobile($mobile)
     {
-        if (preg_match(Constant::CHECK_MOBILE,$mobile)){
+        if (preg_match(Constant::CHECK_MOBILE, $mobile)) {
             return true;
         } else {
             return false;
         }
     }
 
-    /** 检查sign */
-    public function checkSign($noncestr,$mobile,$timestramp,$sign_salt,$sign,$openid,$method){
-        $check = sha1($noncestr.$mobile.$timestramp.$sign_salt);
-        if ($check != $sign){
-            self::errorDie(4404);
+    /**
+     * 方法描述 检查sign
+     *
+     * @author   zhd
+     * @date     2019-07-31 11:18:30
+     * @param    * @param $noncestr 随机字符串
+     * @param     $remark     备注
+     * @param     $timestramp 时间戳
+     * @param     $sign_salt  盐
+     * @param     $sign       签名
+     * @param     $openid     openid
+     * @param     $method     方法名
+     * @param int $type       类型 1为限制每日请求次数，0为不限制
+     * @param     $checkNum   限制的次数
+     */
+    public function checkSign($sign_salt, $openid, $method, $userType, $remark, $type = 0, $checkNum = 0)
+    {
+        // 接收参数
+        $input = [
+            'noncestr'  => $_SERVER['HTTP_NONCESTR'],
+            'timestamp' => $_SERVER['HTTP_TIMESTAMP'],
+            'sign'      => $_SERVER['HTTP_SIGN'],
+        ];
+        // 校验参数
+        $checkOut = new CheckOutValidate();
+        if (!$checkOut->scene('checkSign')->check($input)) {
+
+            self::returnMsg(4400, [], $checkOut->getError());
+        }
+        if (time() - $input['timestramp'] > Constant::VALID_TIME) {
+
+            self::returnMsg(4405);
+        }
+        $cars = array($input['noncestr'], $input['timestramp'], $sign_salt);
+        sort($cars);
+        $checkString = '';
+        foreach ($cars as $i => $v) {
+            $checkString .= $v."&";
+        }
+        // sha1加密
+        $check = sha1($checkString);
+        if ($check != $input['sign']) {
+
+            self::returnMsg(4404);
         }
 
-        $count = model("Weixin")->queryCommon('t_check_sign',['sign' => $check],'count(1) count');
+        $count = model("Weixin")->queryCommon('t_check_sign', ['sign' => $check, 'is_delete' => 0], 'count(1) count');
         if ($count['count'] > 0) {
 
-            self::errorDie(4405);
+            self::returnMsg(4405);
         } else {
             /** 请求次数校验 */
-            $data = date('Y-m-d',time());
-            $count = model("VerifyModel")->checkOpenid($this->userInfo['openid'],$data.' 00:00:00',$data.' 23:59:59');
-            if ($count >= 10){
-                self::errorDie(4406);
+            //type == 1 限制每天的发送次数为10次
+            if ($type == 1) {
+                $data = date('Y-m-d', time());
+                $count =
+                    model("VerifyModel")->checkOpenid($openid, $remark, $data.' 00:00:00', $data.' 23:59:59');
+                $num = $checkNum == 0 ? Constant::LIMIT_NUM : $checkNum;
+                if ($count >= $num) {
+                    self::returnMsg(4406);
+                }
             }
-            model("Weixin")->insertCommon('t_check_sign',['user_type' => 0,'sign' => $check,'type' => 1,'remark' => $data['mobile'],'ip' => request()->ip(),'openid' => $openid,'method' => $method]);
+            model("Weixin")->insertCommon(
+                't_check_sign',
+                [
+                    'user_type'  => $userType,
+                    'sign'       => $check,
+                    'type'       => $type,
+                    'remark'     => $remark,
+                    'ip'         => request()->ip(),
+                    'openid'     => $openid,
+                    'method'     => $method,
+                    'user_agent' => $_SERVER['HTTP_USER_AGENT'],
+                ]
+            );
         }
     }
 
     /** 校验用户的认证状态 */
-    public function checkStatus($status){
+    public function checkStatus($status)
+    {
         if ($status == 0) {
             //TODO 跳转注册页
         } elseif ($status == 1) {
