@@ -37,28 +37,26 @@ class QrcodeController extends Controller
         switch ($type) {
             //医生招募患者二维码
             case 1:
-                $sceneVal = 'qrscane_doctor_' . $id;
+                $sceneVal = 'doctor_' . $id;
                 $table = 't_wx_doctor_info';
                 $qrcodVar = 'invite_consumer_qr_image';
                 break;
             //医院招募医生二维码
             case 2:
-                $sceneVal = 'qrscane_hospital_' . $id;
+                $sceneVal = 'hospital_' . $id;
                 $table = 't_hospital';
                 $qrcodVar = 'qrcode_doctor_url';
                 break;
             //医院招募患者二维码
             case 3:
-                $sceneVal = 'qrscane_hospital_' . $id;
+                $sceneVal = 'hospital_' . $id;
                 $table = 't_hospital';
                 $qrcodVar = 'qrcode_consumer_url';
                 break;
             default:
         }
-        if (empty($sceneVal)) {
-            return self::returnMsg(4400);
-        }
-        $UrlResult = $this->createParamTempQRCode($sceneVal, 0);
+
+        $UrlResult = $this->createParamTempQRCode($sceneVal, $type);
         $UrlResult = json_decode($UrlResult, true);
         $url = $this->createQrcode($UrlResult['qrcode_url']);
 
