@@ -15,6 +15,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\Error;
@@ -42,14 +43,10 @@ class SendsmsController extends UserInfoController
         if (request()->isPost()) {
             $data = [
                 'mobile' => input('mobile'),
-                //'timestramp' => input('timestramp'),
-                //'noncestr' => input('noncestr')
             ];
             $validate = new Validate(
                 [
                     'mobile' => 'require',
-                    //'timestramp' => 'require',
-                    //'noncestr' => 'require'
                 ]
             );
             if (!$validate->check($data)) {
@@ -64,11 +61,13 @@ class SendsmsController extends UserInfoController
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
-            //self::checkSign($data['noncestr'],$data['mobile'],$data['timestramp'],Constant::SIGN_SALT,$_SERVER['HTTP_SIGN'],$this->userInfo['openid'],__METHOD__);
+            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, $data['mobile']);
 
             $randnum = randomkeys(4, true);
             $obj = new SendSmsUtil();
             $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randnum]);
+            $redis = RedisManager::getRedisConn();
+            $redis->set(Constant::REDIS_MOBILE_PREFIX.$data['mobile'].$randnum, $randnum, 300);
             model("Weixin")->insertCommon(
                 'log_sms',
                 [

@@ -29,4 +29,4 @@ Route::group(':version/consumer/wechat', function () {
     //微信事件接入
     Route::rule('/index', 'consumer/:version.weixin/index');
 
-});
+})->middleware('log');

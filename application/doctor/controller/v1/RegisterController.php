@@ -14,7 +14,9 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
+use app\utils\Constant;
 use think\facade\Request;
 use think\Validate;
 
@@ -54,17 +56,12 @@ class RegisterController extends UserInfoController
             }
 
             /** 检验验证码是否正确 */
-            $sms = model("Weixin")->queryCommon(
-                'log_sms',
-                ['mobile' => $data['mobile'], 'validate_code' => $data['validate_code']],
-                'create_time'
-            );
-            if ($sms != null) {
-                $timestarmp = time() - strtotime($sms['create_time']);
-                if (($timestarmp - 300) > 0) {
-                    self::returnMsg(4402);
-                }
-            } else {
+            $redis = RedisManager::getRedisConn();
+            $code = $redis->get(Constant::REDIS_MOBILE_PREFIX.$data['mobile'].$data['validate_code']);
+            if ($code == null) {
+                self::returnMsg(4402);
+            }
+            if ($code != $data['validate_code']){
                 self::returnMsg(4403);
             }
             $salt = randomkeys(8);

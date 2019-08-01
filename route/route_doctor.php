@@ -34,20 +34,20 @@ Route::group(':version/doctor',function (){
     //查询职务列表
     Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get');
 
-});
+})->middleware('log');
 
 //个人中心
 Route::group(':version/doctor/my',function (){
     Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get');
     Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get');
-});
+})->middleware('log');
 
 // 测评问卷
 Route::group(':version/doctor/evaluation',function (){
     Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get'); //测评问卷
     Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get'); //测评问卷
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
-});
+})->middleware('log');
 
 // 工作室
 Route::group(':version/doctor/studio',function (){
@@ -61,4 +61,4 @@ Route::group(':version/doctor/studio',function (){
     Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get');
     //count组人数
     Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get');
-});
+})->middleware('log');

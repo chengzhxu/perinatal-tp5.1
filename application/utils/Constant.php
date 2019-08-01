@@ -63,4 +63,7 @@ class Constant
 
     /** 签名有效时间 */
     const VALID_TIME = 5;
+
+    /** redis手机验证码前缀 */
+    const REDIS_MOBILE_PREFIX = 'mobile:';
 }
