@@ -44,16 +44,16 @@ trait QrCodeUtil
             $paramData = sprintf(Constant::ID_SCENE, $sceneVal);
         }
 
-        // 0 生成要求医生的二维码 ，否则为生成妈妈二维码
-        if ($obj == 0) {
-            $wechat = new WechatUtilNew();
+        // 2 招募医生 其他 1 3现在是招募患者
+        if ($obj == 2) {
+            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal'], '*');
+            $wechat = new WechatUtilNew($config);
             $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         } else {
-            //TODO 医院
-            $wechat = new WechatUtilNew();
+            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+            $wechat = new WechatUtilNew($config);
             $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         }
-
 
         $url = sprintf(\app\utils\WxUrlConstant::CREATE_QRCODE, $access_token);
         $qrcodeRes = json_decode(curlPost($url, $paramData));//获取ticket
