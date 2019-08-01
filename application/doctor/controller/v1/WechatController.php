@@ -1,16 +1,4 @@
 <?php
-/**
- * tpshop
- * ============================================================================
- * * 版权所有 2015-2027 深圳搜豹网络科技有限公司，并保留所有权利。
- * 网站地址: http://www.tp-shop.cn
- * ----------------------------------------------------------------------------
- * 这不是一个自由软件！您只能在不用于商业目的的前提下对程序代码进行修改和使用 .
- * 不允许对程序代码以任何形式任何目的的再发布。
- * 采用最新Thinkphp5助手函数特性实现单字母函数M D U等简写方式
- * ============================================================================
- * $Author: IT宇宙人 2016-08-10 $
- */
 
 namespace app\doctor\controller\v1;
 
@@ -30,7 +18,6 @@ class WechatController extends Controller
     /*
      * 初始化操作
      */
-
     public function __construct()
     {
         $this->weixin_config =
@@ -103,10 +90,20 @@ class WechatController extends Controller
         $data['province'] = $data2['province'];
         $data['city'] = $data2['city'];
         $data['country'] = $data2['country'];
+        $data['subscribe_time'] = $data2['subscribe_time'];
+        $data['subscribe_scene'] = $data2['subscribe_scene'];
+        $data['qr_scene'] = $data2['qr_scene'];
+        $data['qr_scene_str'] = $data2['qr_scene_str'];
+        $data['remark'] = $data2['remark'];
+        $data['groupid'] = $data2['groupid'];
+        $data['tagid_list'] = $data2['tagid_list'];
         if (isset($data2['unionid'])) {
             $data['unionid'] = $data2['unionid'];
         }
 
+        trace('JHKOOOOOOOOOOOOOOOOOOOO');
+        trace($data);
+        trace($data2);
         // 从数据库获取用户信息
         $userInfo = model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid']], 'id');
 
@@ -120,8 +117,8 @@ class WechatController extends Controller
                 'province'         => $data['province'],
                 'city'             => $data['city'],
                 'country'          => $data['country'],
-                'head_img_url'     => $data['headimgurl'],
-                'subscribe_status' => $data['subscribe'],
+                'head_img_url'     => $data['headImgUrl'],
+                'subscribe_status' => $data['subscribeStatus'],
                 'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time'])
                     : null,
                 'subscribe_scene'  => $data['subscribe_scene'],
@@ -130,6 +127,7 @@ class WechatController extends Controller
                 'remark'           => $data['remark'],
                 'groupid'          => $data['groupid'],
                 'tagid_list'       => $data['tagid_list'],
+                'user_type'        => 0
 
             ];
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
@@ -256,6 +254,13 @@ class WechatController extends Controller
         $fan = $wechat->getFanInfo($openid);//获取基础支持的access_token
         if ($fan !== false) {
             $data['subscribe'] = $fan['subscribe'];
+            $data['subscribe_time'] = $fan['subscribe_time'];
+            $data['subscribe_scene'] = $fan['subscribe_scene'];
+            $data['qr_scene'] = $fan['qr_scene'];
+            $data['qr_scene_str'] = $fan['qr_scene_str'];
+            $data['remark'] = $fan['remark'];
+            $data['groupid'] = $fan['groupid'];
+            $data['tagid_list'] = $fan['tagid_list'];
         }
         //}
         return $data;

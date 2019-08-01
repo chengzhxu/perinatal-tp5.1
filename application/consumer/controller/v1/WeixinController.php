@@ -324,6 +324,7 @@ class WeixinController
                 'remark'           => $infoArr['remark'],
                 'groupid'          => $infoArr['groupid'],
                 'tagid_list'       => $infoArr['tagid_list'],
+                'user_type'        => 1
             ];
 
             if (isset($infoArr['qrscene_active_offine']) && $infoArr['qrscene_active_offine'] != null) {
