@@ -13,10 +13,19 @@
 
 use think\facade\Route;
 
+/**
+ * 孕妇端（消费者）理由
+ */
+
 Route::group(':version/consumer', function () {
 
+    // 发送短信
     Route::rule('/sendsms', 'consumer/:version.auth/sendsms', 'post');
+
+    // 注册
     Route::rule('/register', 'consumer/:version.auth/register', 'post');
+
+    //  测评信息
     Route::rule('/next', 'consumer/:version.auth/next', 'post');
 
 })->middleware('log');
