@@ -13,10 +13,8 @@
 namespace app\doctor\controller\v1;
 
 
-use app\doctor\model\ConsumerVisitModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\Send;
-use think\db\Where;
 use think\Request;
 
 /**
@@ -46,7 +44,7 @@ class VisitController //extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-            return self::returnMsg(200, "患者信息不存在");
+            return self::returnMsg(200, [],"患者信息不存在");
         }
         $date = !isset($date) ? date('Y-m', time()) : $date;
         $result = model('ConsumerVisitModel')->getVisitCalendar($consumerId, $date);
@@ -98,7 +96,7 @@ class VisitController //extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-            self::returnMsg(200, "患者信息不存在");
+            self::returnMsg(200, [], "患者信息不存在");
         }
 
         $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 1,$pageSize, $pages);
@@ -117,7 +115,7 @@ class VisitController //extends UserInfoController
     public function addVisit(Request $request)
     {
         if ($request->contentType() !== 'application/json') {
-            self::errorDie(406, ' The Content-Type is not app/json');
+            self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
         $input = json_decode($request->getContent(), true);
 
@@ -125,7 +123,7 @@ class VisitController //extends UserInfoController
         // 校验 不合法添加信息
         if (!$validate->scene('addVisit')->check($input)) {
 
-            self::errorDie(4400, $validate->getError());
+            self::returnMsg(4400, [], $validate->getError());
         } else {
             $param['consumer_id'] = $input['consumerId'];
             $param['date'] = $input['date'];
@@ -158,7 +156,7 @@ class VisitController //extends UserInfoController
     {
         if (empty($id)) {
 
-            self::errorDie(4400);
+            self::returnMsg(4400);
         }
 
         $result = db('t_consumer_visit')

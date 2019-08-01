@@ -10,34 +10,48 @@
  * @since       Version 1.0.0
  */
 
-namespace app\doctor\model;
+namespace app\doctor\validate;
 
 
-use think\Model;
+use think\Validate;
 
-class ConsumerInfoValidate extends Model
+class ConsumerInfoValidate extends Validate
 {
     /**
      * @var array 规则，信息
      */
     protected $rule = [
-        'birth_date' => 'require',
-        'gestational_week' => 'require',
-        'last_menstrual' => 'require',
-        'due_date' => 'require',
+        'registrationNumber' => 'require',
+        'birthDate' => 'require',
+        'gestationalWeek' => 'require',
+        'lastMenstrual' => 'require',
+        'educationalLevel' => 'require',
+        'householdIncome' => 'require',
+        'height' => 'require',
+        'pregnancyWeight' => 'require',
+        'nowWeight' => 'require',
+        'consumerId' => 'require'
     ];
 
     /**
      * @var array 状态信息
      */
     protected $message = [
-        'birth_date.require' => '出生年月日必填',
-        'gestational_week.require' => '孕周必填',
-        'last_menstrual.require' => '末次生理期必填',
-        'due_date.require' => '预产期必填',
+        'birthDate.require' => '出生年月日必填',
+        'gestationalWeek.require' => '孕周必填',
+        'lastMenstrual.require' => '末次生理期必填',
+        'registrationNumber' => '建党登记号必填',
+        'educationalLevel' => '文化程度必填',
+        'householdIncome' => '家庭总收入必填',
+        'height' => '身高必填',
+        'pregnancyWeight' => '孕前体重必填',
+        'nowWeight' => '现在体重必填',
+        'consumerId' => 'id必填'
     ];
 
     protected $scene = [
-
+        'editPregnancyWeightCurve'   =>  ['registrationNumber', 'birthDate', 'gestationalWeek','lastMenstrual',
+                      'educationalLevel','householdIncome','height',
+                      'pregnancyWeight','nowWeight','consumerId'],
     ];
 }

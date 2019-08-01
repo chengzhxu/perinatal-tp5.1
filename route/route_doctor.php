@@ -23,4 +23,5 @@ Route::group(':version/doctor',function (){
 Route::group(':version/doctor/evaluation',function (){
     Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get'); //测评问卷
     Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get'); //测评问卷
+    Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
 });

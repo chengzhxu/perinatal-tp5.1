@@ -15,6 +15,7 @@ namespace app\doctor\model;
 
 use app\utils\CalculatUtil;
 use think\Db;
+use think\Exception;
 use think\Model;
 
 class WxConsumerInfoModel extends Model
@@ -56,11 +57,62 @@ class WxConsumerInfoModel extends Model
      * @author   rule
      * @datetime 2019/7/31 15:24
      */
-    public function updateConsumer($data) {
-           $res = Db::name("t_wx_consumer_info")
-               ->update();
+    public function updateConsumer($data, $consumerId) {
+       $res =  Db::name('t_wx_consumer_info')
+            ->where('id', $consumerId)
+            ->data($data)
+           // ->fetchSql(true)
+            ->update();
+
+       //echo $res;die;
+           return $res;
+    }
+
+    /**
+     * 方法描述 : 曲线数据删除
+     *
+     * @param $consumerId : 消费者id
+     * @return int|string
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     * @author   rule
+     * @datetime 2019/7/31 17:34
+     *
+     */
+    public function updatePregnancyWeightCurve($consumerId) {
+        $res =  Db::name('t_consumer_pregnancy_weight')
+            ->where('consumer_id', $consumerId)
+            ->data([
+                "is_delete" => 1,
+                "delete_time" => date('Y-m-d H:i:s', time())
+            ])
+            ->update();
 
            return $res;
+    }
+
+    /**
+     * 方法描述 : 批量插入曲线数据
+     *
+     * @param $data
+     * @return int|string
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/7/31 17:37
+     *
+     */
+    public function insertALlPregnancyWeightCurve($data) {
+        $res = '';
+        try {
+            $res = Db::name('config')
+                ->table('t_consumer_pregnancy_weight')
+                -> data($data)
+                ->insertAll();
+        } catch (\Exception $e) {
+            var_dump($e -> getMessage());
+        }
+
+       return $res;
     }
 
 }

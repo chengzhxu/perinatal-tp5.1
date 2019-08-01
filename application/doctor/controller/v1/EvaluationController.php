@@ -12,7 +12,9 @@
 
 namespace app\doctor\controller\v1;
 
+use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
+use app\utils\Error;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -59,16 +61,71 @@ class EvaluationController extends Controller
     }
 
     /**
-     * 方法描述 : 测评信息
+     *  方法描述 : 测评信息
      *  根据体重/身高计算曲线数据
      *  并生成测试报告案例
+     *
      * @param Request $request
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/7/31 14:34
-     *
      */
     public function edit(Request $request) {
          //更新数后检查 孕前体重和身高是否变化，相同 不处理 曲线数据 , 不同原有的数据
+        if ($request->isPost() || $request -> isPut()){
+            if ($request->contentType() !== 'application/json') {
+                self::returnMsg(406, ' The Content-Type is not app/json');
+            }
+            $input = json_decode($request->getContent(), true);
+            //self::returnMsg(200, $input);
+            $validate = new ConsumerInfoValidate();
+            // 校验 不合法添加信息
+            if (!$validate->scene('editPregnancyWeightCurve')->check($input)) {
+
+                self::returnMsg(4400,[], $validate->getError());
+            } else {
+
+                $param['registration_number'] = $input['registrationNumber'];
+                $param['birth_date'] = $input['birthDate'];
+                $param['gestational_week'] = $input['gestationalWeek'];
+                $param['last_menstrual'] = $input['lastMenstrual'];
+                $param['educational_level'] = $input['educationalLevel'];
+                $param['household_income'] = $input['householdIncome'];
+                $param['height'] = $input['height'];
+                $param['pregnancy_weight'] = $input['pregnancyWeight'];
+                $param['now_weight'] = $input['nowWeight'];
+                $param['rel_doctor_id'] = $input['doctorId'];
+
+                $consumerId = $input['consumerId'];
+
+                $result = model('WxConsumerInfoModel')->updateConsumer($param, $consumerId);
+                if ($result == 1) {
+                    //echo 1; die;
+                    // 查询文件
+                    $result = db('t_wx_consumer_info')
+                        ->where('id', $consumerId)
+                        -> where('is_delete = 0')
+                        ->find();
+
+                    //更新曲线数 新增曲线数据
+                    if($result['height'] != $input['height'] || $result['height'] != $input['pregnancyWeight']) {
+                        model('WxConsumerInfoModel')-> updatePregnancyWeightCurve($consumerId);
+
+                        model('WxConsumerInfoModel') -> insertALlPregnancyWeightCurve(self::dealPregnancyWeightCurve($consumerId, $input['height'], $input['pregnancyWeight'], $input['doctorId'] ));
+                    }
+
+                    self::returnMsg(200, [],'更新测评问卷成功');
+                } else {
+                   self::returnMsg(999,[], "更新测评问卷失败");
+                }
+            }
+
+        } else {
+
+            self::returnMsg(405, Error::message(405));
+        }
     }
 
     /**
@@ -84,6 +141,38 @@ class EvaluationController extends Controller
         $resut = CalculatUtil::curve($bmi);
 
         self::returnMsg(200, $resut);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @param $consumerId : 消费者id
+     * @param $height     : 身高
+     * @param $weight     : 高度
+     * @param $docId      : 医生id
+     * @return array
+     * @author   rule
+     * @datetime 2019/7/31 17:47
+     *
+     */
+    private function dealPregnancyWeightCurve($consumerId, $height, $weight, $docId) {
+        $bmi = CalculatUtil::bmi($height, $weight);
+        $data = CalculatUtil::curve($bmi);
+        foreach ($data as $key => $value) {
+            $result[] = [
+                'gestation_age' => $value['week'],
+                'weight_low_limit' =>  $value['lowestweight'],
+                'weight_upper_limit' => $value['highestweight'],
+                'consumer_id' => $consumerId,
+                'doc_id' => $docId
+            ];
+        }
+
+        return $result;
+    }
+
+    public function save() {
+        model('WxConsumerInfoModel') -> insertALlPregnancyWeightCurve(self::dealPregnancyWeightCurve(1, 180, 60, 1 ));
     }
 
 }

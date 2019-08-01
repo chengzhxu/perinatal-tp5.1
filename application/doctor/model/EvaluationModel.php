@@ -26,4 +26,6 @@ class EvaluationModel extends Model
 {
 
     protected $name = 't_consumer_evaluation';
+
+
 }
