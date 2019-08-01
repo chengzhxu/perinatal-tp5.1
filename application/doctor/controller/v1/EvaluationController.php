@@ -78,8 +78,8 @@ class EvaluationController extends Controller
             if ($request->contentType() !== 'application/json') {
                 self::returnMsg(406, ' The Content-Type is not app/json');
             }
+            // 获取json数据转数组
             $input = json_decode($request->getContent(), true);
-            //self::returnMsg(200, $input);
             $validate = new ConsumerInfoValidate();
             // 校验 不合法添加信息
             if (!$validate->scene('editPregnancyWeightCurve')->check($input)) {
@@ -102,8 +102,7 @@ class EvaluationController extends Controller
 
                 $result = model('WxConsumerInfoModel')->updateConsumer($param, $consumerId);
                 if ($result == 1) {
-                    //echo 1; die;
-                    // 查询文件
+                    // 查询妈妈信息
                     $result = db('t_wx_consumer_info')
                         ->where('id', $consumerId)
                         -> where('is_delete = 0')
@@ -118,6 +117,7 @@ class EvaluationController extends Controller
 
                     self::returnMsg(200, [],'更新测评问卷成功');
                 } else {
+
                    self::returnMsg(999,[], "更新测评问卷失败");
                 }
             }
@@ -171,8 +171,24 @@ class EvaluationController extends Controller
         return $result;
     }
 
-    public function save() {
-        model('WxConsumerInfoModel') -> insertALlPregnancyWeightCurve(self::dealPregnancyWeightCurve(1, 180, 60, 1 ));
+    /**
+     * 方法描述
+     *
+     * @param $consumerId
+     * @author   rule
+     * @datetime 2019/8/1 17:08
+     *
+     */
+    public function weightCurve($consumerId) {
+        if (request()->isGet()){
+
+           $result =  model("ConsumerPregnancyWeightModel") -> weightCurve($consumerId);
+        } else {
+
+            self::returnMsg(400);
+        }
+
+        self::returnMsg(200,$result);
     }
 
 }

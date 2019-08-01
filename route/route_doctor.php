@@ -19,7 +19,7 @@ Route::group(':version/doctor',function (){
     Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get');   // 随访历史
     Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get');   // 随访预约
     Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访
-    Route::rule('/visit/:id','doctor/:version.visit/delete','delete' ); //删除随访
+    Route::rule('/visit/:id','doctor/:version.visit/delete','delete' ) -> pattern(['consumerId' => '\d+']); //删除随访
 
     Route::rule('/getWeixinCode', 'doctor/:version.wechat/getWeixinCode'); //获取code
     Route::rule('/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo'); //获取微信userInfo
@@ -44,9 +44,10 @@ Route::group(':version/doctor/my',function (){
 
 // 测评问卷
 Route::group(':version/doctor/evaluation',function (){
-    Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get'); //测评问卷
-    Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get'); //测评问卷
+    Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get')->pattern(['consumerId' => '\d+']); //测评问卷
+    Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']); //测评问卷
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
+    Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']); //体重曲线
 })->middleware('log');
 
 // 工作室
