@@ -20,3 +20,13 @@ Route::group(':version/consumer', function () {
     Route::rule('/next', 'consumer/:version.auth/next', 'post');
 
 })->middleware('log');
+
+//微信事件接入
+Route::group(':version/consumer/wechat', function () {
+
+    //获取授权userInfo
+    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
+    //微信事件接入
+    Route::rule('/index', 'consumer/:version.weixin/index');
+
+});

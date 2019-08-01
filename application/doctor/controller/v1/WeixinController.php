@@ -204,15 +204,16 @@ class WeixinController
                     $sceneValue = '';
                 }
                 // TODO 场景值待处理
-                $docInfo = model('Weixin')->queryCommon('t_wx_doctor_info', ['openid' => $openid], 'id');
+                $docInfo = model('Weixin')->selectDocInfo($openid);
+                trace($docInfo);
                 if ($sceneValue != '') {
                     $sceneArray = explode('_', $sceneValue);
                     //doctor_id  hospital_id
                     $source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
-                    $this->insertAttention($sceneArray[1], $source_type, $docInfo['id'], 1);
+                    $this->insertAttention($sceneArray[1], $source_type, $docInfo[0]['id'], 1);
                 } else {
                     /** -1表示来源为空 */
-                    $this->insertAttention(-1, 0, $docInfo['id'], 1);
+                    $this->insertAttention(-1, 0, $docInfo[0]['id'], 1);
                 }
 
                 $this->insertAttentionLog($openid, 1, 3, $sceneValue); // 记录attentionlog
@@ -381,6 +382,8 @@ class WeixinController
         $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
         $paramsArr['push_end_time'] = ['>=', date('Y-m-d H:i:s', time())];
         $array = [
+            ['wechat_code', '=', $paramsArr['wechat_code']],
+            ['wechat_event', '=', $paramsArr['wechat_event']],
             ['push_type', '=', $paramsArr['push_type']],
             ['is_delete', '=', $paramsArr['is_delete']],
             ['is_close', '=', $paramsArr['is_close']],

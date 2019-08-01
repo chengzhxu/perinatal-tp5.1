@@ -47,11 +47,14 @@ trait QrCodeUtil
         // 0 生成要求医生的二维码 ，否则为生成妈妈二维码
         if ($obj == 0) {
             $wechat = new WechatUtilNew();
+            $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         } else {
             //TODO 医院
+            $wechat = new WechatUtilNew();
+            $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         }
 
-        $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
+
         $url = sprintf(\app\utils\WxUrlConstant::CREATE_QRCODE, $access_token);
         $qrcodeRes = json_decode(curlPost($url, $paramData));//获取ticket
         $qrUrl = sprintf(\app\utils\WxUrlConstant::SHOW_QRCODE, $qrcodeRes->ticket);

@@ -40,6 +40,10 @@ class Error
            case 4410: $msg = '未关注公众号，请先关注公众号';break;
            case 4411: $msg = '用户信息为空';break;
 
+           case 5001: $msg = '用户未注册';break;
+           case 5002: $msg = '用户未认证';break;
+           case 5003: $msg = '用户认证审核中';break;
+           case 5004: $msg = '用户已认证成功';break;
            case 9999: $msg = '接口校验失败';break;
        }
        return $msg;

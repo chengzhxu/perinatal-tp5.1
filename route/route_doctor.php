@@ -11,12 +11,35 @@
  */
 
 //随访
+// 微信相关 + 注册认证
+use think\facade\Route;
+
 Route::group(':version/doctor',function (){
     Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get'); //随访日历
     Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get');   // 随访历史
     Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get');   // 随访预约
-    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访F
+    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访
     Route::rule('/visit/:id','doctor/:version.visit/delete','delete' ); //删除随访
+
+    Route::rule('/getWeixinCode', 'doctor/:version.wechat/getWeixinCode'); //获取code
+    Route::rule('/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo'); //获取微信userInfo
+    Route::rule('/index', 'doctor/:version.weixin/index'); //微信事件接入
+
+    //注册
+    Route::rule('/register', 'doctor/:version.register/register', 'post');
+    //认证
+    Route::rule('/approve', 'doctor/:version.approvecs/approve', 'post');
+    //查询医院列表
+    Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get');
+    //查询职务列表
+    Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get');
+
+});
+
+//个人中心
+Route::group(':version/doctor/my',function (){
+    Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get');
+    Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get');
 });
 
 // 测评问卷
@@ -24,4 +47,18 @@ Route::group(':version/doctor/evaluation',function (){
     Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get'); //测评问卷
     Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get'); //测评问卷
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
+});
+
+// 工作室
+Route::group(':version/doctor/studio',function (){
+    //转组
+    Route::rule('/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
+    //确认就诊
+    Route::rule('/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis','post');
+    // 工作室列表
+    Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get');
+    //count组人数
+    Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get');
+    //count组人数
+    Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get');
 });

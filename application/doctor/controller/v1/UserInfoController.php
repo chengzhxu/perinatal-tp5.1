@@ -30,7 +30,7 @@ class UserInfoController
             $redis = RedisManager::getRedisConn();
             $openid = $redis->get($_SERVER['HTTP_TOKEN']);
             if ($openid != false){
-                $userInfo = model('Weixin')->selectDocInfo($_SERVER['HTTP_OPENID']);
+                $userInfo = model('Weixin')->selectDocInfo($openid);
                 if (empty($userInfo)) {
                     self::returnMsg(4409);
                 }
