@@ -186,8 +186,8 @@ class CalculatUtil
      * @datetime 2019/7/31 16:39
      *
      */
-    public static function expectedDate($last_menstrual) {
-
-        return $last_menstrual + Constant::EXPECTED_DATE;
+    public static function expectedDate($last_menstrual)
+    {
+        return date('Y-m-d',strtotime('+30 days',strtotime($last_menstrual)));
     }
 }
