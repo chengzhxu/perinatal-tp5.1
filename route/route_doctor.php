@@ -26,21 +26,22 @@ Route::group(':version/doctor',function (){
     Route::rule('/index', 'doctor/:version.weixin/index'); //微信事件接入
 
     //注册
-    Route::rule('/register', 'doctor/:version.register/register', 'post');
+    Route::rule('/register', 'doctor/:version.register/register', 'post|options');
     //认证
-    Route::rule('/approve', 'doctor/:version.approvecs/approve', 'post');
+    Route::rule('/approve', 'doctor/:version.approvecs/approve', 'post|options');
     //查询医院列表
-    Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get');
+    Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get|options');
     //查询职务列表
-    Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get');
-
-})->middleware('log');
+    Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get|options');
+    //发送验证码
+    Route::rule('/sendsms', 'doctor/:version.sendsms/sendSms', 'post|options');
+});
 
 //个人中心
 Route::group(':version/doctor/my',function (){
-    Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get');
-    Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get');
-})->middleware('log');
+    Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get|options');
+    Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get|options');
+});
 
 // 测评问卷
 Route::group(':version/doctor/evaluation',function (){
@@ -63,3 +64,9 @@ Route::group(':version/doctor/studio',function (){
     //count组人数
     Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get');
 })->middleware('log');
+
+//微信jssdk
+Route::group(':version/doctor/wxbaseinterface',function (){
+    //获取医护端jssdk
+    Route::rule('/jsSdk', 'doctor/:version.wxbaseinterface/jsSdk', 'get|options');
+});

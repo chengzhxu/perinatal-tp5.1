@@ -55,7 +55,7 @@ Route::rule(':version/consumer/evaluations/:id', 'consumer/:version.evaluation/d
 
 
 //
-Route::rule(':version/doctor/index', 'doctor/:version.Weixin/index');
+//Route::rule(':version/doctor/index', 'doctor/:version.Weixin/index');
 
 
 // 测试
@@ -68,8 +68,7 @@ Route::rule(':version/admin/docinfo', 'admin/:version.docinfo/get', 'get');
 Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
 
 //发送验证码
-Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post');
-
+//Route::rule(':version/doctor/sendsms', 'doctor/:version.sendsms/sendSms', 'post|options');
 
 //token
 //获取系统时间

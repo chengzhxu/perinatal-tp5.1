@@ -82,6 +82,10 @@ class WechatController extends Controller
     {
 
         $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+        if (isset($data['errcode'])) {
+
+            self::returnMsg(400, [], $data['errmsg']);
+        }
         $data2 = $this->GetUserInfo($data['access_token'], $data['openid']);//获取微信用户信息
         $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
         $data['sex'] = $data2['sex'];
@@ -101,9 +105,6 @@ class WechatController extends Controller
             $data['unionid'] = $data2['unionid'];
         }
 
-        trace('JHKOOOOOOOOOOOOOOOOOOOO');
-        trace($data);
-        trace($data2);
         // 从数据库获取用户信息
         $userInfo = model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid']], 'id');
 

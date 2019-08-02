@@ -1036,7 +1036,8 @@ class WechatUtilNew extends WxCommon
     public function getTicket($type = 'jsapi')
     {
         $key = 'weixin_ticket_'.$type;
-        $ticket = Cache::get($key);
+        $redis = RedisManager::getRedisConn();
+        $ticket = $redis->get($key);
         if (!empty($ticket)) {
             return $ticket;
         }
@@ -1044,16 +1045,15 @@ class WechatUtilNew extends WxCommon
         if (!$access_token = $this->getAccessToken()) {
             return false;
         }
-        //         var_dump($access_token);die;
-        //        unset($access_token);die;
-        $url = "https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token={$access_token}&type={$type}";
+        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET,$access_token,$type);
         $return = $this->requestAndCheck($url, 'GET');
 
 
         if ($return === false) {
             return false;
         }
-        Cache::set($key, $return['ticket'], 7000);
+        $redis->set($key,$ticket,7000);
+        //Cache::set($key, $return['ticket'], 7000);
         return $return['ticket'];
     }
 
@@ -1129,11 +1129,8 @@ class WechatUtilNew extends WxCommon
 
         // 这里参数的顺序要按照 key 值 ASCII 码升序排序
         $string = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
-
-
-        http_log($string, __METHOD__, __LINE__);
-
-
+        //http_log($string, __METHOD__, __LINE__);
+        trace($string);
         $signature = sha1($string);
         if ($list != null) {
             $jsApiList = $list;
@@ -1149,10 +1146,10 @@ class WechatUtilNew extends WxCommon
                 "hideMenuItems",
             ];
         }
-        $res = Db::name('config')->name('t_wx_config')->where('wechat_code', '101sr')->field('appid')->find();
+        //$res = Db::name('config')->name('t_wx_config')->where('wechat_code', $this->config['wechat_code'])->field('appid')->find();
         $signPackage = array(
             "debug"     => false,
-            "appId"     => $res['appid'],
+            "appId"     => $this->config['appid'],
             "timestamp" => $timestamp,
             "nonceStr"  => $nonceStr,
             "signature" => $signature,
@@ -1160,9 +1157,7 @@ class WechatUtilNew extends WxCommon
 
         );
 
-
-        http_log($signPackage, __METHOD__, __LINE__);
-
+        trace($signPackage);
 
         return $signPackage;
     }

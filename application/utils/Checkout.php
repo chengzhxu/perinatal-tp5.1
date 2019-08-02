@@ -58,6 +58,7 @@ trait Checkout
             'timestamp' => $_SERVER['HTTP_TIMESTAMP'],
             'sign'      => $_SERVER['HTTP_SIGN'],
         ];
+        trace($input);
         // 校验参数
         $checkOut = new CheckOutValidate();
         if (!$checkOut->scene('checkSign')->check($input)) {
@@ -68,13 +69,16 @@ trait Checkout
 
             self::returnMsg(4405);
         }*/
-        $token = substr(3,8,$_SERVER['HTTP_TOKEN']);
-        $cars = array($input['noncestr'], $input['timestramp'], $token, $sign_salt);
+        $token = substr($_SERVER['HTTP_TOKEN'],3,8);
+        $cars = array($input['noncestr'], $token, $sign_salt);
         sort($cars);
+        trace($cars);
+        $cars['timestamp'] = $input['timestamp'];
         $checkString = '';
         foreach ($cars as $i => $v) {
             $checkString .= $v."&";
         }
+        trace($checkString);
         // sha1加密
         $check = sha1($checkString);
         if ($check != $input['sign']) {

@@ -27,21 +27,21 @@ class CheckOutValidate  extends Validate
 
     protected $rule = [
         'noncestr' => 'require',
-        'timestramp' => 'require|number',
+        'timestamp' => 'require|number',
         'sign' => 'require'
     ];
 
     protected $message = [
         'noncestr.require' => '签名已失效',
         'sign.require' => '签名已失效',
-        'timestramp.number' => '签名已失效',
+        'timestamp.number' => '签名已失效',
     ];
 
     /**
      * @var array 场景校验
      */
     protected $scene = [
-        'checkSign'   =>  ['noncestr', 'timestramp', 'sign']
+        'checkSign'   =>  ['noncestr', 'timestamp', 'sign']
     ];
 
     /**
