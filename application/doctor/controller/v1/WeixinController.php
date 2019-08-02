@@ -318,6 +318,7 @@ class WeixinController
                 'remark'           => $infoArr['remark'],
                 'groupid'          => $infoArr['groupid'],
                 'tagid_list'       => $infoArr['tagid_list'],
+                'user_type'        => 0
 
             ];
             $params['user_type'] = 0;

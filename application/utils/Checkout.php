@@ -64,11 +64,12 @@ trait Checkout
 
             self::returnMsg(4400, [], $checkOut->getError());
         }
-        if (time() - $input['timestramp'] > Constant::VALID_TIME) {
+        /*if (time() - $input['timestramp'] > Constant::VALID_TIME) {
 
             self::returnMsg(4405);
-        }
-        $cars = array($input['noncestr'], $input['timestramp'], $sign_salt);
+        }*/
+        $token = substr(3,8,$_SERVER['HTTP_TOKEN']);
+        $cars = array($input['noncestr'], $input['timestramp'], $token, $sign_salt);
         sort($cars);
         $checkString = '';
         foreach ($cars as $i => $v) {
