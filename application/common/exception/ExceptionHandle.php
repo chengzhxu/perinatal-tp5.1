@@ -36,7 +36,7 @@ class ExceptionHandle extends Handle
         if ($e instanceof BaseException) {
             $result = [
                 'msg'         => $e->msg,
-                'errorCode'   => $e->errorCode,
+                'code'   => $e->errorCode,
                 'request_url' => $request->url()
             ];
 
@@ -51,7 +51,7 @@ class ExceptionHandle extends Handle
 
         $result = [
             'msg'         => '服务器内部错误，不想告诉你',
-            'errorCode'   => 5000000,
+            'code'   => 5000000,
             'request_url' => $request->url()
         ];
 
