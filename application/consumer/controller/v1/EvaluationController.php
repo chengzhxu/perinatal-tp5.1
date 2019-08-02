@@ -51,4 +51,25 @@ class EvaluationController extends Controller
 
     }
 
+    /**
+     * 方法描述 : 妈妈体重曲线
+     *
+     * @param $consumerId : 妈妈id
+     * @author   rule
+     * @datetime 2019/8/2 17:19
+     *
+     */
+    public function weightCurve($consumerId) {
+        if (request()->isGet()){
+
+            $consumerPregnancyWeightModel = new ConsumerPregnancyWeightModel();
+            $result =  $consumerPregnancyWeightModel -> weightCurve($consumerId);
+        } else {
+
+            self::returnMsg(400);
+        }
+
+        self::returnMsg(200,$result);
+    }
+
 }

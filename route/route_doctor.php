@@ -48,6 +48,7 @@ Route::group(':version/doctor/evaluation',function (){
     Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']); //测评问卷
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
     Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']); //体重曲线
+    Route::rule('/consumer/json', 'doctor/:version.evaluation/json', 'get'); //体重曲线
 })->middleware('log');
 
 // 工作室

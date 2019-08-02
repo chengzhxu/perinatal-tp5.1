@@ -12,6 +12,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\consumer\model\TWxConsumerInfoModel;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Error;
@@ -172,7 +173,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * 方法描述
+     * 方法描述 : 医生端查看妈妈曲线
      *
      * @param $consumerId
      * @author   rule
@@ -191,4 +192,17 @@ class EvaluationController extends Controller
         self::returnMsg(200,$result);
     }
 
+    /**
+     * 方法描述 : 读取json
+     *
+     * @return mixed
+     * @author   rule
+     * @datetime 2019/8/2 12:00
+     *
+     */
+    public function json() {
+        $json_string = file_get_contents(config('view_replace_str')['__STATIC__'].'/json/evaluation.json');
+
+        self::returnMsg(200,[],  $json_string);
+    }
 }
