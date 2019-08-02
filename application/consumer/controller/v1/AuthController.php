@@ -20,6 +20,7 @@ use app\consumer\model\TWxConsumerInfoModel;
 use app\consumer\validate\UserValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\Request;
@@ -53,7 +54,7 @@ class AuthController extends Controller
         ]);
 
         if (!$validate->check($data)) {
-            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
+            $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
             throw new FailureException($result);
         }
 
@@ -68,12 +69,12 @@ class AuthController extends Controller
                 'sms_type'       => 0,
                 'result_content' => json_encode($content),
                 'ip'             => request()->ip(),
-                'openid'         => 'sss',
+                'openid'         => '',
                 'user_type'      => 0,
             ]
         );
 
-        return json(['errorCode' => 0, 'msg' => '发送成功']);
+        return json(['code' => 0, 'msg' => '发送成功']);
     }
 
     /**
@@ -93,7 +94,7 @@ class AuthController extends Controller
         // 1.参数验证
         $validate = new UserValidate;
         if (!$validate->check($data)) {
-            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
+            $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
             throw new FailureException($result);
         }
 
@@ -106,12 +107,12 @@ class AuthController extends Controller
         );
 
         if (is_null($sms)) {
-            $result = ['msg' => '短信验证码错误', 'errorCode' => 4402, 'code' => 422];
+            $result = ['msg' => '短信验证码错误', 'code' => 4402, 'code' => 422];
             throw new FailureException($result);
         } else {
             $timestamp = time() - strtotime($sms['create_time']);
             if (($timestamp - 300) > 0) {
-                $result = ['msg' => '短信验证码过期，请重新获取', 'errorCode' => 4403, 'code' => 422];
+                $result = ['msg' => '短信验证码过期，请重新获取', 'code' => 4403, 'code' => 422];
                 throw new FailureException($result);
             }
         }
@@ -127,11 +128,11 @@ class AuthController extends Controller
         $model->save();
 
         if ($model->id) {
-            $result = ['msg' => '注册失败', 'errorCode' => 1005000, 'code' => 500];
+            $result = ['msg' => '注册失败', 'code' => 1005000, 'code' => 500];
             throw new FailureException($result);
         }
 
-        return json(['msg' => '注册成功', 'errorCode' => 0]);
+        return json(['msg' => '注册成功', 'code' => 0]);
     }
 
 
@@ -145,8 +146,11 @@ class AuthController extends Controller
      * @param  RegisterLogic  $registerLogic
      * @return Json
      * @throws FailureException
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
-    public function next(Request $request, RegisterLogic $registerLogic)
+    public function appraisal(Request $request, RegisterLogic $registerLogic)
     {
 
         $data = $request->request();
@@ -238,11 +242,11 @@ class AuthController extends Controller
 //        $pregnancy = $data['pregnancy'];
 
         // 1.参数验证
-        $validate = new UserValidate;
-        if (!$validate->check($data)) {
-            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
-            throw new FailureException($result);
-        }
+//        $validate = new UserValidate;
+//        if (!$validate->check($data)) {
+//            $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
+//            throw new FailureException($result);
+//        }
 
 
         // 2.查询第一步注册的用户
@@ -283,6 +287,21 @@ class AuthController extends Controller
         $evaluationModel->appraisal = $appraisal;
         $evaluationModel->save();
 
-        return json(['msg' => '测评成功', 'errorCode' => 0]);
+
+        // 1.微信跳转，获取openid
+
+        // 2.校验参数
+
+        // 3.测评数据处理
+
+        // 4.插入数据
+
+        // 5.初始化孕期体重表
+
+        // 7.孕妇端归组 低危组、高危组、疾病组（提示）
+
+
+
+        return json(['msg' => '测评成功', 'code' => 0]);
     }
 }
