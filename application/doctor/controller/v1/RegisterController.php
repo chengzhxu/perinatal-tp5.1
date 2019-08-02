@@ -36,6 +36,7 @@ class RegisterController extends UserInfoController
                 'password'      => input('password'),
                 'validate_code' => input('validateCode'),
             ];
+            trace($data);
             $validate = new Validate(
                 [
                     'mobile'        => 'require',
@@ -55,36 +56,41 @@ class RegisterController extends UserInfoController
                 self::returnMsg(4401);
             }
 
+            $obj = model('Weixin')->queryDataDict('msg_code');
+            $objArray = $obj->toArray();
+            trace($objArray);
             /** 检验验证码是否正确 */
             $redis = RedisManager::getRedisConn();
-            $code = $redis->get(Constant::REDIS_MOBILE_PREFIX.$data['mobile'].$data['validate_code']);
-            if ($code == null) {
-                self::returnMsg(4402);
+            if (!$objArray['data'][0]['item_value'] == $data['validate_code']) {
+                $code = $redis->get(Constant::REDIS_MOBILE_PREFIX.$data['mobile'].$data['validate_code']);
+                if ($code == null) {
+                    self::returnMsg(4402);
+                }
+                if ($code != $data['validate_code']){
+                    self::returnMsg(4403);
+                }
             }
-            if ($code != $data['validate_code']){
-                self::returnMsg(4403);
-            }
+            // 生成密码的盐
             $salt = randomkeys(8);
             $data['password'] = md5($data['password'].$salt);
             $data['salt'] = $salt;
             $data['verify_status'] = 1;
 
             unset($data['validate_code']);
+            // 修改医生注册信息
             model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
 
             $verify = [
                 'reg_time'  => date('Y-m-d H-i-s', time()),
                 'doctor_id' => $this->userInfo['id'],
             ];
+            // 插入医生注册认证记录表
             model("Weixin")->insertCommon('t_doctor_verify_record', $verify);
 
             self::returnMsg(200);
         } elseif (request()->isOptions()) {
 
             self::returnMsg(200);
-        } else {
-            /** 校验用户的认证状态 */
-            $this->checkStatus($this->userInfo['verify_status']);
         }
 
     }

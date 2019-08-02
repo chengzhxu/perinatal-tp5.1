@@ -26,6 +26,9 @@ class UserInfoController
 
     public function __construct()
     {
+        if (request()->isOptions()){
+            self::returnMsg();
+        }
         if (isset($_SERVER['HTTP_TOKEN'])) {
             $redis = RedisManager::getRedisConn();
             $openid = $redis->get($_SERVER['HTTP_TOKEN']);
