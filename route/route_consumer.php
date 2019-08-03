@@ -28,10 +28,10 @@ Route::group(':version/consumer', function () {
     //  测评信息
     Route::rule('/next', 'consumer/:version.auth/next', 'post');
 
-    //获取code
-    Route::rule('/getWeixinCode', 'consumer/:version.wechat/getWeixinCode');
-    //获取微信userInfo
-    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
+//    //获取code
+//    Route::rule('/getWeixinCode', 'consumer/:version.wechat/getWeixinCode');
+//    //获取微信userInfo
+//    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
 
 })->middleware('log');
 
