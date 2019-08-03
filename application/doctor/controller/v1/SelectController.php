@@ -17,7 +17,7 @@ namespace app\doctor\controller\v1;
 use app\utils\Send;
 use think\Validate;
 
-class SelectController
+class SelectController extends UserInfoController
 {
 
     use Send;
@@ -38,19 +38,27 @@ class SelectController
                 'page'         => input('page'),
                 'pageSize'     => input('pageSize'),
                 'hospitalName' => input('hospitalName'),
+                'province'     => input('province'),
+                'city'         => input('city')
             ];
+            trace($data);
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'查询医院',0);
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }
             if ($data['pageSize'] == null) {
                 $data['pageSize'] = 15;
             }
+            $search = [];
             if (isset($data['hospitalName']) && $data['hospitalName'] != null) {
-                $search = [
-                    ['name', 'like', '%'.$data['hospitalName'].'%'],
-                ];
-            } else {
-                $search = '';
+                $search[] = ['name', 'like', '%'.$data['hospitalName'].'%'];
+            }
+            if (isset($data['province']) && $data['province'] != null) {
+                $search[] = ['province', '=', $data['province']];
+            }
+            if (isset($data['city']) && $data['city'] != null) {
+                $search[] = ['city', '=', $data['city'].'市'];
             }
 
             $res = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
@@ -83,8 +91,11 @@ class SelectController
                 'pageSize' => input('pageSize'),
             ];
             if ($subType == null || !isset($subType)) {
-                return self::returnMsg(4400);
+                self::returnMsg(4400);
             }
+
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'查询字典-'.$subType,0);
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }

@@ -204,3 +204,8 @@ test　作为５.１测试参考
   ;性能追踪时每个方法执行时间的记录阈值 只有当方法执行时间大于该值时，才参与计算 默认10ms
   seaslog.trace_performance_min_function_wall_time = 10
 ```
+签名校验:
+```
+/** 校验签名 */
+self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
+```

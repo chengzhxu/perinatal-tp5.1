@@ -39,8 +39,12 @@ Route::group(':version/doctor',function (){
 
 //个人中心
 Route::group(':version/doctor/my',function (){
+    // 获取医生个人资料
     Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get|options');
+    // 获取当前医生的认证状态
     Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get|options');
+    // 获取医生的二维码
+    Route::rule('/myQrCode', 'doctor/:version.my/myQrCode', 'get|options');
 });
 
 // 测评问卷
@@ -49,6 +53,7 @@ Route::group(':version/doctor/evaluation',function (){
     Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']); //测评问卷
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
     Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']); //体重曲线
+    Route::rule('/consumer/json', 'doctor/:version.evaluation/json', 'get'); //体重曲线
 })->middleware('log');
 
 // 工作室

@@ -48,19 +48,47 @@ class ConsumerPregnancyWeightModel extends Model
      * @datetime 2019/8/1 17:23
      *
      */
-    public function weightCurve($consumerId) {
+    public function weightCurve($consumerId)
+    {
         $res = Db::name("t_consumer_pregnancy_weight")
-            ->field("
+            ->field(
+                "
             ROUND(weight_low_limit,2) lowLimit,
-            ROUND(weight_upper_limit,2) weight_upper_limit,
-            ROUND(weight_change,2) weightChange,
+            ROUND(weight_upper_limit,2) upperLimit,
+            ROUND(ifnull(weight_change,0),2) weightChange,
             pregnancy_weight pregnancyWeight,
-            gestation_age gestationAge")
-            -> whereRaw("is_delete = 0")
-            -> where("consumer_id", $consumerId)
-            -> order("gestation_age", 'asc')
-           // ->buildSql();
+            gestation_age gestationAge"
+            )
+            ->whereRaw("is_delete = 0")
+            ->where("consumer_id", $consumerId)
+            ->order("gestation_age", 'asc')
             ->select();
+
+        return $res;
+    }
+
+    /**
+     * 方法描述 : 最后体重曲线数据 计算返回列表信息
+     *
+     * @param $consumerId : 妈妈id
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/3 11:21
+     */
+    public function lastCurveWight($consumerId)
+    {
+        $res = Db::name("t_wx_consumer_info")
+            ->field("	t.bmi,round(w.weight_change, 2) weightChange,w.gestation_age gestationAge,w.id wid ")
+            ->alias("t")
+            ->join("t_consumer_pregnancy_weight w", "t.id = w.consumer_id ")
+            ->where("w.weight_change IS NOT NULL AND w.is_delete = 0 ")
+            ->where("w.consumer_id", $consumerId)
+            ->order("w.id", "desc")
+            ->limit(1)
+            ->find();
 
         return $res;
     }

@@ -12,6 +12,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\consumer\model\TWxConsumerInfoModel;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Error;
@@ -172,8 +173,8 @@ class EvaluationController extends Controller
     }
 
     /**
-     * 方法描述
-     *
+     * 方法描述 : 医生端查看妈妈曲线
+     * 孕周 BMI 改变范围
      * @param $consumerId
      * @author   rule
      * @datetime 2019/8/1 17:08
@@ -181,8 +182,11 @@ class EvaluationController extends Controller
      */
     public function weightCurve($consumerId) {
         if (request()->isGet()){
+           // 体重曲线数据
 
            $result =  model("ConsumerPregnancyWeightModel") -> weightCurve($consumerId);
+           //查询最后一个有体重数据的
+
         } else {
 
             self::returnMsg(400);
@@ -191,4 +195,17 @@ class EvaluationController extends Controller
         self::returnMsg(200,$result);
     }
 
+    /**
+     * 方法描述 : 读取json
+     *
+     * @return mixed
+     * @author   rule
+     * @datetime 2019/8/2 12:00
+     *
+     */
+    public function json() {
+        $json_string = file_get_contents(config('view_replace_str')['__STATIC__'].'/json/evaluation.json');
+
+        self::returnMsg(200,[],  $json_string);
+    }
 }

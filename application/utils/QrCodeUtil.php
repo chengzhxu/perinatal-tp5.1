@@ -29,8 +29,8 @@ trait QrCodeUtil
      * @param int $isNum
      * @name      time
      * @param     $sceneVal 场景值
-     * @param     $obj 目标对象
-     * @param int $isNum 场景值是否是数字
+     * @param     $obj      目标对象
+     * @param int $isNum    场景值是否是数字
      * @return string
      * @author   zhd
      * @date     2019-07-29 19:47:30
@@ -46,11 +46,16 @@ trait QrCodeUtil
 
         // 2 招募医生 其他 1 3现在是招募患者
         if ($obj == 2) {
-            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal'], '*');
+            $config =
+                model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal', 'is_delete' => 0], '*');
             $wechat = new WechatUtilNew($config);
             $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         } else {
-            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+            $config = model('Weixin')->queryCommon(
+                't_wx_config',
+                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
+                '*'
+            );
             $wechat = new WechatUtilNew($config);
             $access_token = $wechat->getAccessToken(); // 获取消费者公众号的基础access_token
         }
@@ -75,7 +80,7 @@ trait QrCodeUtil
     {
         // 上传骑牛云 并移除当前图片信息
         // 合成图片
-        $logo = config('view_replace_str')['__STATIC__'] . '/images/101_logo.png';
+        $logo = config('view_replace_str')['__STATIC__'].'/images/101_logo.png';
         $poster_local = $this->thumb($url, $logo, 430, 430);
         $name = explode('/', $poster_local);
         // 七牛云上传
@@ -108,9 +113,9 @@ trait QrCodeUtil
 
         // 初始化UploadManager类
         $uploadMgr = new UploadManager();
-        $res = $uploadMgr->putFile($token, time() . $fileName, $fileRoutPath);
+        $res = $uploadMgr->putFile($token, time().$fileName, $fileRoutPath);
 
-        return $conf["filehost"] . $res[0]["key"];
+        return $conf["filehost"].$res[0]["key"];
     }
 
     /*
@@ -134,11 +139,22 @@ trait QrCodeUtil
             /*
              *	imagecopyresampled() 将一幅图像(源图象)中的一块正方形区域拷贝到另一个图像中
              */
-            imagecopyresampled($QR, $logo, $from_width, $from_width, 0, 0, $logo_qr_width, $logo_qr_height, $logo_width, $logo_height);
+            imagecopyresampled(
+                $QR,
+                $logo,
+                $from_width,
+                $from_width,
+                0,
+                0,
+                $logo_qr_width,
+                $logo_qr_height,
+                $logo_width,
+                $logo_height
+            );
             //输出图片
             $imgArr = explode('=', $filename);
             //$logoQRPath = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
-            $logoQRPath = config('view_replace_str')['__STATIC__'] . '/images/uploadqrcode/' . end($imgArr) . '.jpg';
+            $logoQRPath = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
             imagejpeg($QR, $logoQRPath);
             imagedestroy($QR);
             imagedestroy($logo);
@@ -187,7 +203,7 @@ trait QrCodeUtil
         //将缩放后的图片$image_p保存，100(质量最佳，文件最大)
         $imgArr = explode('=', $filename);
         //$path = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
-        $path = config('view_replace_str')['__STATIC__'] . '/images/uploadqrcode/' . end($imgArr) . '.jpg';
+        $path = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
         //header('Content-Type: image/jpeg');
         $outFunName($image_p, $path);
 
