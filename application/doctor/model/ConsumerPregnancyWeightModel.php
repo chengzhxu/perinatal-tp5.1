@@ -54,7 +54,7 @@ class ConsumerPregnancyWeightModel extends Model
             ->field(
                 "
             ROUND(weight_low_limit,2) lowLimit,
-            ROUND(weight_upper_limit,2) weight_upper_limit,
+            ROUND(weight_upper_limit,2) upperLimit,
             ROUND(ifnull(weight_change,0),2) weightChange,
             pregnancy_weight pregnancyWeight,
             gestation_age gestationAge"

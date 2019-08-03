@@ -69,4 +69,19 @@ class Constant
 
     /** 医生二维码场景值前缀 */
     const DOCTOR_QR_CODE = 'doctor_';
+
+    /**肥胖分界口*/
+    const MAX_BIM = 30;
+
+    /**体重不足分界口*/
+    const LIMIT_BIM = 18.5;
+
+    /**孕早期分接口*/
+    const EARLY_PREGNANCY = 13;
+
+    /**体重增加上限*/
+    const WEIGHT_UPPER = 2;
+
+    /**体重增加下限*/
+    const WEIGHT_LIMIT = 0.5;
 }
