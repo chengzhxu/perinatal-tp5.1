@@ -66,4 +66,7 @@ class Constant
 
     /** redis手机验证码前缀 */
     const REDIS_MOBILE_PREFIX = 'mobile:';
+
+    /** 医生二维码场景值前缀 */
+    const DOCTOR_QR_CODE = 'doctor_';
 }

@@ -39,8 +39,12 @@ Route::group(':version/doctor',function (){
 
 //个人中心
 Route::group(':version/doctor/my',function (){
+    // 获取医生个人资料
     Route::rule('/getDoctorUserInfo', 'doctor/:version.my/getDoctorUserInfo', 'get|options');
+    // 获取当前医生的认证状态
     Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get|options');
+    // 获取医生的二维码
+    Route::rule('/myQrCode', 'doctor/:version.my/myQrCode', 'get|options');
 });
 
 // 测评问卷

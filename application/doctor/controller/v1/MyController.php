@@ -15,8 +15,13 @@
 namespace app\doctor\controller\v1;
 
 
+use app\utils\Constant;
+use app\utils\QrCodeUtil;
+
 class MyController extends UserInfoController
 {
+    use QrCodeUtil;
+
     /**
      * 方法描述 获取医生个人信息
      *
@@ -35,6 +40,36 @@ class MyController extends UserInfoController
     }
 
     /**
+     * 方法描述 查询医生邀请患者二维码(如没有二维码则生成后返回)
+     *
+     * @author   zhd
+     * @date     2019-08-03 13:03:30
+     * @param
+     * @name time
+     */
+    public function myQrCode()
+    {
+
+        // 查询是否存在已生成的二维码
+        if ($this->userInfo['invite_consumer_qr_image'] != null) {
+
+            self::returnMsg(200, ['inviteConsumerQrImage' => $this->userInfo['invite_consumer_qr_image']]);
+        }
+        $scene = Constant::DOCTOR_QR_CODE.$this->userInfo['id'];
+        $urlResult = $this->createParamTempQRCode($scene, 1);
+        $urlResult = json_decode($urlResult, true);
+        $url = $this->createQrcode($urlResult['qrcode_url']);
+        trace($url);
+        model('Weixin')->updateCommon(
+            't_wx_doctor_info',
+            ['id' => $this->userInfo['id'], 'is_delete' => 0],
+            ['invite_consumer_qr_image' => $url['msg']]
+        );
+
+        self::returnMsg(200, ['inviteConsumerQrImage' => $url]);
+    }
+
+    /**
      * 方法描述 检查用户状态
      *
      * @author   zhd
@@ -42,7 +77,8 @@ class MyController extends UserInfoController
      * @param
      * @name time
      */
-    public function chechStatus() {
+    public function chechStatus()
+    {
 
         if ($this->userInfo['verify_status'] == 0) {
 

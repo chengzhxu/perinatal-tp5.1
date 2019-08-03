@@ -40,7 +40,7 @@ class ApprovecsController extends UserInfoController
             }
             $data = [
                 'real_name'     => input('realName'),
-                'hospital_id'   => input('hospital'),
+                'hospital_id'   => input('hospitalId'),
                 'department'    => input('department'),
                 'positional_id' => input('positionalId'),
             ];
@@ -56,6 +56,9 @@ class ApprovecsController extends UserInfoController
             if (!$validate->check($data)) {
                 self::returnMsg(4400);
             }
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生认证',0);
+
             $data['verify_status'] = 2;
             /** 更改用户信息 */
             model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
