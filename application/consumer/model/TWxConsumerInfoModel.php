@@ -27,7 +27,7 @@ use think\Model;
  */
 class TWxConsumerInfoModel extends Model
 {
-    // 用户表
+    // 孕妇表
     protected $table = 't_wx_consumer_info';
 
     // 模型初始化

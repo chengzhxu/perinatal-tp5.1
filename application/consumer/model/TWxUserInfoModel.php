@@ -1,0 +1,37 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename    TWxUserInfoModel.php
+ * @author      Dylan.Zhou <Dylan.Zhou@doctopia.com.cn>
+ * @datetime    2019-08-01 19:46
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 1.0.0
+ */
+
+namespace app\consumer\model;
+
+
+use think\Model;
+
+
+/**
+ * Class TWxUserInfoModel
+ *
+ * @property string $openid
+ * @property string $unionid
+ *
+ * @package app\consumer\model
+ */
+class TWxUserInfoModel extends Model
+{
+    // 微信用户表
+    protected $table = 't_wx_user_info';
+
+    // 模型初始化
+    protected static function init()
+    {
+        //TODO:初始化内容
+    }
+}
