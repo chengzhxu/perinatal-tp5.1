@@ -174,7 +174,7 @@ class EvaluationController extends Controller
 
     /**
      * 方法描述 : 医生端查看妈妈曲线
-     *
+     * 孕周 BMI 改变范围
      * @param $consumerId
      * @author   rule
      * @datetime 2019/8/1 17:08
@@ -182,8 +182,11 @@ class EvaluationController extends Controller
      */
     public function weightCurve($consumerId) {
         if (request()->isGet()){
+           // 体重曲线数据
 
            $result =  model("ConsumerPregnancyWeightModel") -> weightCurve($consumerId);
+           //查询最后一个有体重数据的
+
         } else {
 
             self::returnMsg(400);
