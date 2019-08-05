@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 use app\doctor\model\WxConsumerInfoModel;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use app\utils\Error;
 use app\utils\Send;
 use think\Request;
@@ -226,7 +227,7 @@ class EvaluationController //extends UserInfoController
 
     /**
      * 方法描述 : 修改问卷
-     *
+     * bmi后台计算  孕周后台计算
      * @param Request $request
      * @author   rule
      * @datetime 2019/8/5 13:47
@@ -234,17 +235,27 @@ class EvaluationController //extends UserInfoController
      */
     public function editquestion(Request $request)
     {
+        // 入参信息
         $data = $request -> param();
-
         // 问题列表
         $questionlist = $data['questionlist'];
         // 基础信息
         $baseinfo = $data['baseinfo'];
 
+        $validate = new ConsumerInfoValidate();
+        // 校验信息
+        if(!$validate -> scene("editPregnancyWeightCurve") -> check($baseinfo)) {
+
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
         //孕前身高，孕前体重 是否不同
+        $bmi = CalculatUtil::bmi($baseinfo['nowWeight'], $baseinfo['height']);
+        $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
 
 
-        self::returnMsg(200, $questionlist);
+
+        self::returnMsg(200, [], $gestationalWeek);
 
     }
 

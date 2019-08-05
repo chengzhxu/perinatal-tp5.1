@@ -175,4 +175,38 @@ class WxConsumerInfoModel extends Model{
        return $res;
     }
 
+    /**
+     * 方法描述
+     *      $param['registration_number'] = $input['registrationNumber'];
+     *      $param['birth_date'] = $input['birthDate'];
+            $param['gestational_week'] = $input['gestationalWeek'];
+            $param['last_menstrual'] = $input['lastMenstrual'];
+            $param['educational_level'] = $input['educationalLevel'];
+            $param['household_income'] = $input['householdIncome'];
+            $param['height'] = $input['height'];
+            $param['pregnancy_weight'] = $input['pregnancyWeight'];
+            $param['now_weight'] = $input['nowWeight'];
+            $param['rel_doctor_id'] = $input['doctorId'];
+     * @author   rule
+     * @datetime 2019/8/5 15:46
+     *
+     */
+    public function updateQuestion($data) {
+        $res = Db::name($this -> table)
+            -> where('', $data['id'])
+            ->data([
+                'registration_number' => $data['registrationNumber'],
+                'birth_date' => $data['birthDate'],
+                'gestational_week' => $data['gestationalWeek'],
+                'last_menstrual' => $data['lastMenstrual'],
+                'educational_level' => $data['educationalLevel'],
+                'household_income' => $data['householdIncome'],
+                'height' => $data['height'],
+                'pregnancy_weight' => $data['pregnancyWeight'],
+                'now_weight' => $data['nowWeight'],
+                'rel_doctor_id' => $data['relDoctorId']
+            ]);
+
+        return $res;
+    }
 }

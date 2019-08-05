@@ -50,7 +50,7 @@ class ConsumerInfoValidate extends Validate
     ];
 
     protected $scene = [
-        'editPregnancyWeightCurve'   =>  ['registrationNumber', 'birthDate', 'gestationalWeek','lastMenstrual',
+        'editPregnancyWeightCurve'   =>  ['registrationNumber', 'birthDate','lastMenstrual',
                       'educationalLevel','householdIncome','height',
                       'pregnancyWeight','nowWeight','consumerId'],
     ];
