@@ -10,7 +10,7 @@
  * @since       Version 1.0.0
  */
 
-namespace app\doctor\validate;
+namespace app\common\validate;
 
 
 use think\Validate;

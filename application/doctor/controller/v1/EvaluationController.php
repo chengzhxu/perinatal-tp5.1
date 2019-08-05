@@ -13,9 +13,8 @@
 namespace app\doctor\controller\v1;
 
 use app\doctor\model\WxConsumerInfoModel;
-use app\doctor\validate\ConsumerInfoValidate;
+use app\common\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
-use app\utils\Constant;
 use app\utils\Error;
 use app\utils\Send;
 use think\Request;
