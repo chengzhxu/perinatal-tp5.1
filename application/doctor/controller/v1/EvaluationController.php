@@ -13,7 +13,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\SysDictModel;
-use app\doctor\model\WxConsumerInfoModel;
+use app\common\model\WxConsumerInfoModel;
 use app\common\validate\ConsumerInfoValidate;
 use app\doctor\model\WxDoctorInfoModel;
 use app\utils\CalculatUtil;
@@ -284,6 +284,10 @@ class EvaluationController //extends UserInfoController
         }
 
         // 曲线是否重新生成
+        if($dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['pregnancyWeight' || $dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['height']]) {
+            //
+
+        }
 
 
         // 分组信息
