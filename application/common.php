@@ -10,6 +10,7 @@
 // +----------------------------------------------------------------------
 
 // 应用公共文件
+use app\common\logic\wechat\WechatUtilNew;
 use app\utils\Constant;
 use app\utils\Send;
 
@@ -249,16 +250,20 @@ function validToken($token)
 }
 
 /*
-     * 获取待推送的文本内容
-     * */
+ * 获取待推送的文本内容
+ * */
 function querySendMsg($openid, $paramsArr)
 {
     // 继续组装查询参数
-    $paramsArr['is_delete'] = 0;
-    $paramsArr['is_close'] = 0;
-    $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
-    $paramsArr['push_end_time'] = ['>=', date('Y-m-d H:i:s', time())];
-    $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $paramsArr, 'id,push_content', 1);
+    $array = [
+        ['wechat_code', '=', $paramsArr['wechat_code']],
+        ['push_type', '=', $paramsArr['push_type']],
+        ['is_delete', '=', 0],
+        ['is_close', '=', 0],
+        ['push_start_time', '<=', date('Y-m-d H:i:s', time())],
+        ['push_end_time', '>=', date('Y-m-d H:i:s', time())],
+    ];
+    $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content', 1);
     if (!empty($contentRes) && $contentRes['push_content'] != null) { // 查得到
         $content = $contentRes['push_content'];
     } else {
@@ -384,4 +389,44 @@ function uuid()
     $uuid .= substr($chars, 20, 12);
 
     return $uuid;
+}
+
+/**
+ * 方法描述 发送微信客服消息
+ *
+ * @author   zhd
+ * @date     2019-08-05 15:25:30
+ * @param    * @param $openid
+ * @param $content 推送的文本信息
+ * @name  time
+ * @param $openid
+ * @param $content
+ * $userType 0:推送给医生 1:推送给消费者
+ * @return bool|mixed|type
+ */
+function subSendCustomMsg($openid, $content,$userType = 0)
+{
+    if ($userType == 1) {
+        $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+        $wechatObj = new WechatUtilNew($config);
+    } else {
+        $wechatObj = new WechatUtilNew();
+    }
+
+    $access_token = $wechatObj->getAccessToken(); // 获取公众号的基础access_token
+
+    $url = sprintf(\app\utils\WxUrlConstant::SEND_CUSTOM_MESSAGE,$access_token);
+    $params = [
+        "touser"  => $openid,
+        "msgtype" => "text",
+        "text"    => ["content" => $content],
+    ];
+    $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
+
+    $sendRes = json_decode($sendRes, true);
+    if ($sendRes && $sendRes['errcode'] == 0) {
+        return true;
+    } else {
+        return $sendRes;
+    }
 }

@@ -65,7 +65,7 @@ class Constant
     const VALID_TIME = 5;
 
     /** redis手机验证码前缀 */
-    const REDIS_MOBILE_PREFIX = 'mobile:';
+    const REDIS_MOBILE_PREFIX = 'mobile:%s:openid:%s';
 
     /** 医生二维码场景值前缀 */
     const DOCTOR_QR_CODE = 'doctor_';
