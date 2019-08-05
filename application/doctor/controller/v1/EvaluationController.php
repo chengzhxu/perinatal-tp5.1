@@ -12,8 +12,10 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\SysDictModel;
 use app\doctor\model\WxConsumerInfoModel;
 use app\common\validate\ConsumerInfoValidate;
+use app\doctor\model\WxDoctorInfoModel;
 use app\utils\CalculatUtil;
 use app\utils\Error;
 use app\utils\Send;
@@ -227,10 +229,14 @@ class EvaluationController //extends UserInfoController
     /**
      * 方法描述 : 修改问卷
      * bmi后台计算  孕周后台计算
+     * 身高体重变化 曲线重新生成
+     *
      * @param Request $request
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/5 13:47
-     *
      */
     public function editquestion(Request $request)
     {
@@ -252,9 +258,68 @@ class EvaluationController //extends UserInfoController
         $bmi = CalculatUtil::bmi($baseinfo['nowWeight'], $baseinfo['height']);
         $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
 
+        $wxConsumerInfoModel =  new WxConsumerInfoModel();
+        //妈妈问卷信息
+        $question = $wxConsumerInfoModel -> questionByConsumerId($baseinfo['consumerId']);
+
+        //问题列表信息
+        $answerList = self::checkanswerchange($question, $questionlist);
+
+        // 曲线是否重新生成
+
+        // 分组信息
+       $sysDictModel =  new SysDictModel();
+       $sysDictModel -> commonDict("");
+
 
         self::returnMsg(200, [], $gestationalWeek);
 
+    }
+
+    /**
+     * 方法描述 : 检查问题答案变更结果
+     *
+     * @param $questionlist     : 页面数据
+     * @param $dataquestionlist : 数据库已有数据
+     * @param $consumerId ： 妈妈id
+     * @param $doctorId : 医生id
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/5 18:54
+     */
+    private function checkanswerchange($questionlist, $dataquestionlist,$consumerId, $doctorId)
+    {
+        // 医生名称
+        $doctorinfo = WxDoctorInfoModel::where([
+                        'consumer_id'=> $consumerId,
+                        'is_delete' => 0,
+                        'verify_status' => 3,
+                        'use_status' => 0
+                        ])->find();
+
+        $operateremark = sprintf('医生%s修改测评信息，医生id:%s', $doctorinfo['real_name'], $doctorId);
+        $result[] = [];
+        // 比较
+        for ($i = 0; $i<count($questionlist); $i++) {
+            for($j = 0 ; $j < count($dataquestionlist); $j++) {
+                if(($questionlist[$i]['questionCode'] == $dataquestionlist[$j]['questionCode'])
+                    && $questionlist[$i]['answer'] != $dataquestionlist[$j]['answer']) {
+                    $result[] = [
+                        'consumer_id' => $consumerId,
+                        'doctor_id' => $doctorId,
+                        'question_code' =>  $questionlist[$i]['questionCode'],
+                        'answer' => $questionlist[$i]['answer'],
+                        'answer_old' => $questionlist[$i]['answer_old'],
+                        'operate_remark' => $operateremark
+                    ];
+                }
+            }
+        }
+
+        return $result;
     }
 
 }

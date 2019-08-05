@@ -278,7 +278,7 @@ class AuthController extends Controller
         // 怀孕情况
         $appraisal['pregnancy'] = $pregnancy;
 
-        $evaluationModel =  TConsumerEvaluationModel::where('consumer_id', $id)->find();;
+        $evaluationModel =  TConsumerEvaluationModel::where('consumer_id', $id)->find();
         if (is_null($evaluationModel)) { // 判断是否存在，存在就更新，否则插入
             $evaluationModel =  new TConsumerEvaluationModel;
         }
