@@ -285,15 +285,17 @@ class EvaluationController //extends UserInfoController
 
         // 曲线是否重新生成
         if($dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['pregnancyWeight' || $dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['height']]) {
-            //
-
+            // 更新原始曲线数据为1
+            WxConsumerInfoModel::update(['op_status' => 1]) -> where([
+                "consumer_id" => $baseinfo["consumerId"],
+                "is_delete" => 0
+            ]);
+            //新增新的曲线数据更新至库里
+            $wxConsumerInfoModel -> insertAllPregnancyWeightCurve(self::dealPregnancyWeightCurve($baseinfo["consumerId"], $baseinfo['height'], $baseinfo['pregnancyWeight'], $baseinfo['doctorId'] ));
         }
 
-
-        // 分组信息
-       $sysDictModel =  new SysDictModel();
-       $sysDictModel -> commonDict("");
-
+        // 分组信息  暂缺分组标签，更新基础用户信息
+        // TODO 测评完提示用户信息
 
         self::returnMsg(200, [], $gestationalWeek);
 
