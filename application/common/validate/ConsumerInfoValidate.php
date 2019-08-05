@@ -15,6 +15,13 @@ namespace app\common\validate;
 
 use think\Validate;
 
+/**
+ * Class ConsumerInfoValidate
+ *
+ * @datetime    2019/8/5 18:47
+ * @description : 妈妈基础信息校验类
+ * @package     app\common\validate
+ */
 class ConsumerInfoValidate extends Validate
 {
     /**
@@ -24,13 +31,13 @@ class ConsumerInfoValidate extends Validate
         'registrationNumber' => 'require',
         'birthDate' => 'require',
         'gestationalWeek' => 'require',
-        'lastMenstrual' => 'require',
+        'lastMenstrual' => 'require|dateFormat:Y-m-d',
         'educationalLevel' => 'require',
         'householdIncome' => 'require',
-        'height' => 'require',
-        'pregnancyWeight' => 'require',
-        'nowWeight' => 'require',
-        'consumerId' => 'require'
+        'height' => 'require|integer|between:0,300',
+        'pregnancyWeight' => 'requireinteger|between:0,200',
+        'nowWeight' => 'require|integer|between:0,200',
+        'consumerId' => 'require|integer'
     ];
 
     /**

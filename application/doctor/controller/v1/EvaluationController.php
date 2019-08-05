@@ -253,7 +253,6 @@ class EvaluationController //extends UserInfoController
         $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
 
 
-
         self::returnMsg(200, [], $gestationalWeek);
 
     }
