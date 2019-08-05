@@ -33,7 +33,7 @@ class SysDictModel extends Model
     /**
      * 方法描述 : 返回结果信息
      *
-     * @param $dictLable : 字典入参key值信息
+     * @param $dictLabel : 字典入参key值信息
      * @return array|false|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -42,14 +42,14 @@ class SysDictModel extends Model
      * @datetime 2019/8/5 19:53
      *
      */
-    public function commonDict($dictLable)
+    public function commonDict($dictLabel)
     {
         $res = Db::table("sys_dict_item")
             ->alias("item")
             ->field("item.item_value name, item_key code")
             -> join("sys_dict_new new", "new.id = item.dict_id",  "INNER")
             -> where("new.is_delete = 0 and item.is_delete = 0")
-            -> where("item.code", $dictLable)
+            -> where("item.code", $dictLabel)
             -> select();
 
         return $res;
