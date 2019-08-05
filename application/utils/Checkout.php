@@ -54,9 +54,9 @@ trait Checkout
     {
         // 接收参数
         $input = [
-            'noncestr'  => $_SERVER['HTTP_NONCESTR'],
-            'timestamp' => $_SERVER['HTTP_TIMESTAMP'],
-            'sign'      => $_SERVER['HTTP_SIGN'],
+            'noncestr'  => isset($_SERVER['HTTP_NONCESTR']) ? $_SERVER['HTTP_NONCESTR'] : null,
+            'timestamp' => isset($_SERVER['HTTP_TIMESTAMP']) ? $_SERVER['HTTP_TIMESTAMP'] : null,
+            'sign'      => isset($_SERVER['HTTP_SIGN']) ? $_SERVER['HTTP_SIGN'] : null,
         ];
         trace($input);
         // 校验参数

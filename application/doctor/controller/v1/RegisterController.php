@@ -62,7 +62,7 @@ class RegisterController extends UserInfoController
             /** 检验验证码是否正确 */
             $redis = RedisManager::getRedisConn();
             if (!$objArray['data'][0]['item_value'] == $data['validate_code']) {
-                $code = $redis->get(Constant::REDIS_MOBILE_PREFIX.$data['mobile'].$data['validate_code']);
+                $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX,$data['mobile'],$this->userInfo['openid']));
                 if ($code == null) {
                     self::returnMsg(4402);
                 }

@@ -75,9 +75,9 @@ class ApprovecsController extends UserInfoController
                 'push_type'   => 3,
             ];
             $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
+            trace($contentStr);
             /** 发送模板消息 */
-            $message = new WxmessageController();
-            $message->subSendCustomMsg($this->userInfo['openid'], $contentStr);
+            subSendCustomMsg($this->userInfo['openid'], $contentStr);
 
             self::returnMsg(200);
         } elseif (request()->isOptions()) {
