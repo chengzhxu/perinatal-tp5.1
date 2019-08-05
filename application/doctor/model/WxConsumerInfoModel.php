@@ -13,20 +13,55 @@
 namespace app\doctor\model;
 
 
-use app\utils\CalculatUtil;
 use think\Db;
-use think\Exception;
 use think\Model;
 
-class WxConsumerInfoModel extends Model
-{
+/**
+ * Class WxConsumerInfoModel
+ *
+ * @package app\doctor\model
+ *
+ * @property int $id
+ * @property string $real_name
+ * @property string $mobile
+ * @property int $use_status
+ * @property int $register_status
+ * @property string $qrscene_active_offine
+ * @property date $reg_time
+ * @property int $age
+ * @property double $household_income
+ * @property string $educational_level
+ * @property date $birth_date
+ * @property string $gestational_week
+ * @property string $profession
+ * @property double $bim
+ * @property date $last_menstrual
+ * @property int $group_label
+ * @property string $registration_number
+ * @property date $due_date
+ * @property double $height
+ * @property double $pregnancy_weight
+ * @property double $now_weight
+ * @property double $born_weight
+ * @property int $rel_doctor_id
+ * @property int $user_id
+ *
+ */
+class WxConsumerInfoModel extends Model{
 
-    //绑定表
-    protected $table = 't_wx_consumer_info';
+    //妈妈表
+    protected  $table = 't_wx_consumer_info';
+
+    //答案表
+    protected $answer_table = 't_answer';
 
 
     /**
      * 方法描述 : 消费者测评信息
+     *  基础信息字段
+     * 孕妇本人出生日期(born_weight)   孕妇年龄(age)  末次月经日期(last_menstrual)  孕周(gestational_week)  预产期(due_date)
+     * 职业(profession)  文化程度(educational_level)  孕妇身高(height)   孕妇现在体重(now_weight)
+     * 孕妇孕前体重      BMI值     孕妇本人出生体重
      *
      * @param $consumerId
      * @return array|false|\PDOStatement|string|Model|null
@@ -37,10 +72,11 @@ class WxConsumerInfoModel extends Model
      * @datetime 2019/7/31 15:23
      *
      */
-    public function question($consumerId) {
-       $res =  Db::name("t_wx_consumer_info")
-            -> field("registration_number registrationNumber,birth_date birthDate,gestational_week gestationalWeek,last_menstrual lastMenstrual,
-	           height height,pregnancy_weight pregnancyWeight,now_weight nowWeight,born_weight bornWeight,educational_level educationalLevel")
+    public function question($consumerId)
+    {
+       $res =  Db::name($this -> table)
+            -> field("unix_timestamp(born_weight) bornWeight,age ,unix_timestamp(last_menstrual) lastMenstrual,gestational_week gestationalWeek,
+	           unix_timestamp(due_date) dueDate,profession ,educational_level educationalLevel,height ,now_weight nowWeight,bmi,unix_timestamp(birth_date) birthDate ")
             ->limit(1)
             -> find($consumerId);
 
@@ -57,8 +93,9 @@ class WxConsumerInfoModel extends Model
      * @author   rule
      * @datetime 2019/7/31 15:24
      */
-    public function updateConsumer($data, $consumerId) {
-       $res =  Db::name('t_wx_consumer_info')
+    public function updateConsumer($data, $consumerId)
+    {
+       $res =  Db::name($this -> table)
             ->where('id', $consumerId)
             ->data($data)
            // ->fetchSql(true)
@@ -79,7 +116,8 @@ class WxConsumerInfoModel extends Model
      * @datetime 2019/7/31 17:34
      *
      */
-    public function updatePregnancyWeightCurve($consumerId) {
+    public function updatePregnancyWeightCurve($consumerId)
+    {
         $res =  Db::name('t_consumer_pregnancy_weight')
             ->where('consumer_id', $consumerId)
             ->data([
@@ -101,7 +139,8 @@ class WxConsumerInfoModel extends Model
      * @datetime 2019/7/31 17:37
      *
      */
-    public function insertALlPregnancyWeightCurve($data) {
+    public function insertALlPregnancyWeightCurve($data)
+    {
         $res = '';
         try {
             $res = Db::name('config')
@@ -111,6 +150,27 @@ class WxConsumerInfoModel extends Model
         } catch (\Exception $e) {
             var_dump($e -> getMessage());
         }
+
+       return $res;
+    }
+
+    /**
+     * 方法描述 : 问题表信息
+     *
+     * @param $consumerId : 妈妈id
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/5 13:20
+     */
+    public function questionByConsumerId($consumerId) {
+       $res = Db::name($this -> answer_table)
+           ->field("id, consumer_id consumerId, question_code questionCode,answer")
+           ->whereRaw("is_delete = 0")
+           ->where("consumer_id", $consumerId)
+           ->select();
 
        return $res;
     }

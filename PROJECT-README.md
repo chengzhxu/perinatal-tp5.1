@@ -209,3 +209,9 @@ test　作为５.１测试参考
 /** 校验签名 */
 self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
 ```
+
+
+```text
+jwt 路径
+https://gitee.com/thans/jwt-auth
+```

@@ -116,9 +116,9 @@ class EvaluationController extends UserInfoController
      *    超重    25.0-29.9               0.23-0.33                       7-11.5
      *    肥胖    ≥30.0                  0.17-0.27                        5-9
      *
-     * @param $bmi
-     * @param $gestationAge
-     * @param $weightChange
+     * @param $bmi : 身体质量指数
+     * @param $gestationAge : 孕周
+     * @param $weightChange : 改变值
      * @return array
      * @author   rule
      * @datetime 2019/8/3 12:41
@@ -163,32 +163,17 @@ class EvaluationController extends UserInfoController
             // 0.44-0.58
             if ($bmi < Constant::LIMIT_BIM) {
                 if ($weightChange > 0.58) {
-                    $resultArray[0] =
-                        str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
-                    $resultArray[1] = str_replace(
-                        ['midnight', 'interval', 'increase'],
-                        [$str, '0.44-0.58', '12.5-18'],
-                        Config::get('corveweight.late.conmmon.overweight.key2')
-                    );
+                    $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
+                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.overweight.key2'));
                     $resultArray[2] = Config::get('corveweight.late.conmmon.overweight.key3');
                 } else {
                     if ($weightChange < 0.44) {
-                        $resultArray[0] =
-                            str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
-                        $resultArray[1] = str_replace(
-                            ['midnight', 'interval', 'increase'],
-                            [$str, '0.44-0.58', '12.5-18'],
-                            Config::get('corveweight.late.conmmon.little.key2')
-                        );
+                        $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
+                        $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.little.key2'));
                         $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
                     } else {
-                        $resultArray[0] =
-                            str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
-                        $resultArray[1] = str_replace(
-                            ['midnight', 'interval', 'increase'],
-                            [$str, '0.44-0.58', '12.5-18'],
-                            Config::get('corveweight.late.conmmon.reasonable.key2')
-                        );
+                        $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
+                        $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.reasonable.key2'));
                         $resultArray[2] = Config::get('corveweight.late.conmmon.reasonable.key3');
                     }
                 }
@@ -196,32 +181,17 @@ class EvaluationController extends UserInfoController
             } else {
                 if ($bmi > Constant::MAX_BIM) {
                     if ($weightChange > 0.27) {
-                        $resultArray[0] =
-                            str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
-                        $resultArray[1] = str_replace(
-                            ['midnight', 'interval', 'increase'],
-                            [$str, '0.17-0.27', '5-9'],
-                            Config::get('corveweight.late.conmmon.overweight.key2')
-                        );
+                        $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
+                        $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.17-0.27', '5-9'], Config::get('corveweight.late.conmmon.overweight.key2'));
                         $resultArray[2] = Config::get('corveweight.late.conmmon.overweight.key3');
                     } else {
                         if ($weightChange < 0.17) {
-                            $resultArray[0] =
-                                str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
-                            $resultArray[1] = str_replace(
-                                ['midnight', 'interval', 'increase'],
-                                [$str, '0.17-0.27', '5-9'],
-                                Config::get('corveweight.late.conmmon.little.key2')
-                            );
+                            $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
+                            $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.17-0.27', '5-9'], Config::get('corveweight.late.conmmon.little.key2'));
                             $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
                         } else {
-                            $resultArray[0] =
-                                str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
-                            $resultArray[1] = str_replace(
-                                ['midnight', 'interval', 'increase'],
-                                [$str, '0.17-0.27', '5-9'],
-                                Config::get('corveweight.late.conmmon.reasonable.key2')
-                            );
+                            $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
+                            $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.17-0.27', '5-9'], Config::get('corveweight.late.conmmon.reasonable.key2'));
                             $resultArray[2] = Config::get('corveweight.late.conmmon.reasonable.key3');
                         }
                     }
@@ -229,35 +199,17 @@ class EvaluationController extends UserInfoController
                 } else {
                     if ($bmi <= Constant::LIMIT_BIM && $bmi <= 24.9) {
                         if ($weightChange > 0.50) {
-                            $resultArray[0] =
-                                str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
-                            $resultArray[1] = str_replace(
-                                ['midnight', 'interval', 'increase'],
-                                [$str, '0.35-0.50', '11.5-16'],
-                                Config::get('corveweight.late.conmmon.overweight.key2')
-                            );
+                            $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
+                            $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.35-0.50', '11.5-16'], Config::get('corveweight.late.conmmon.overweight.key2'));
                             $resultArray[2] = Config::get('corveweight.late.conmmon.overweight.key3');
                         } else {
                             if ($weightChange < 0.35) {
-                                $resultArray[0] =
-                                    str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
-                                $resultArray[1] = str_replace(
-                                    ['midnight', 'interval', 'increase'],
-                                    [$str, '0.35-0.50', '11.5-16'],
-                                    Config::get('corveweight.late.conmmon.little.key2')
-                                );
+                                $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
+                                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.35-0.50', '11.5-16'], Config::get('corveweight.late.conmmon.little.key2'));
                                 $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
                             } else {
-                                $resultArray[0] = str_replace(
-                                    'midnight',
-                                    $str,
-                                    Config::get('corveweight.late.conmmon.reasonable.key1')
-                                );
-                                $resultArray[1] = str_replace(
-                                    ['midnight', 'interval', 'increase'],
-                                    [$str, '0.35-0.50', '11.5-16'],
-                                    Config::get('corveweight.late.conmmon.reasonable.key2')
-                                );
+                                $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
+                                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.35-0.50', '11.5-16'], Config::get('corveweight.late.conmmon.reasonable.key2'));
                                 $resultArray[2] = Config::get('corveweight.late.conmmon.reasonable.key3');
                             }
                         }
@@ -265,41 +217,17 @@ class EvaluationController extends UserInfoController
                     } else {
                         if (25 <= $bmi && $bmi <= 29.9) {
                             if ($weightChange > 0.50) {
-                                $resultArray[0] = str_replace(
-                                    'midnight',
-                                    $str,
-                                    Config::get('corveweight.late.conmmon.overweight.key1')
-                                );
-                                $resultArray[1] = str_replace(
-                                    ['midnight', 'interval', 'increase'],
-                                    [$str, '0.23-0.33', '7-11.5'],
-                                    Config::get('corveweight.late.conmmon.overweight.key2')
-                                );
+                                $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
+                                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.23-0.33', '7-11.5'], Config::get('corveweight.late.conmmon.overweight.key2'));
                                 $resultArray[2] = Config::get('corveweight.late.conmmon.overweight.key3');
                             } else {
                                 if ($weightChange < 0.35) {
-                                    $resultArray[0] = str_replace(
-                                        'midnight',
-                                        $str,
-                                        Config::get('corveweight.late.conmmon.little.key1')
-                                    );
-                                    $resultArray[1] = str_replace(
-                                        ['midnight', 'interval', 'increase'],
-                                        [$str, '0.23-0.33', '7-11.5'],
-                                        Config::get('corveweight.late.conmmon.little.key2')
-                                    );
+                                    $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
+                                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.23-0.33', '7-11.5'], Config::get('corveweight.late.conmmon.little.key2'));
                                     $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
                                 } else {
-                                    $resultArray[0] = str_replace(
-                                        'midnight',
-                                        $str,
-                                        Config::get('corveweight.late.conmmon.reasonable.key1')
-                                    );
-                                    $resultArray[1] = str_replace(
-                                        ['midnight', 'interval', 'increase'],
-                                        [$str, '0.23-0.33', '7-11.5'],
-                                        Config::get('corveweight.late.conmmon.reasonable.key2')
-                                    );
+                                    $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
+                                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.23-0.33', '7-11.5'], Config::get('corveweight.late.conmmon.reasonable.key2'));
                                     $resultArray[2] = Config::get('corveweight.late.conmmon.reasonable.key3');
                                 }
                             }

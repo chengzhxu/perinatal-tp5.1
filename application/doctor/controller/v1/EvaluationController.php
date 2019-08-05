@@ -12,12 +12,11 @@
 
 namespace app\doctor\controller\v1;
 
-use app\consumer\model\TWxConsumerInfoModel;
+use app\doctor\model\WxConsumerInfoModel;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Error;
 use app\utils\Send;
-use think\Controller;
 use think\Request;
 
 /**
@@ -27,13 +26,13 @@ use think\Request;
  * @description : 测评记录
  * @package     app\v1\controller
  */
-class EvaluationController extends Controller
+class EvaluationController //extends UserInfoController
 {
 
     use Send;
 
-
-    public function index($name=123) {
+    public function index($name=123)
+    {
         
         $map["msg"] = "我是evaluation 入口文件";
         return self::returnMsg(200, $map);
@@ -42,19 +41,29 @@ class EvaluationController extends Controller
     /**
      * 方法描述 : 查询测评问卷
      *
-     * @param Request $request
+     *
+     * @param $consumerId
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/7/31 14:32
-     *
      */
-    public function question($consumerId) {
+    public function question($consumerId)
+    {
+        $map = [];
         // 判断请求的方式
         if (request()->isGet()){
+           $wxConsumerInfoModel =  new WxConsumerInfoModel();
+           // 基础信息
+           $result =  $wxConsumerInfoModel -> question($consumerId);
+           //妈妈问卷信息
+           $question = $wxConsumerInfoModel -> questionByConsumerId($consumerId);
 
-           $result =  model("WxConsumerInfoModel")-> question($consumerId);
+            $map['baseInfo'] = $result;
+            $map['questionlist'] = $question;
 
-           self::returnMsg(200, $result);
-
+           self::returnMsg(200, $map);
         } else {
 
             self::returnMsg(400);
@@ -73,7 +82,8 @@ class EvaluationController extends Controller
      * @author   rule
      * @datetime 2019/7/31 14:34
      */
-    public function edit(Request $request) {
+    public function edit(Request $request)
+    {
          //更新数后检查 孕前体重和身高是否变化，相同 不处理 曲线数据 , 不同原有的数据
         if ($request->isPost() || $request -> isPut()){
             if ($request->contentType() !== 'application/json') {
@@ -137,7 +147,8 @@ class EvaluationController extends Controller
      * @datetime 2019/7/31 16:13
      *
      */
-    public function getBmi($bmi) {
+    public function getBmi($bmi)
+    {
 
         $resut = CalculatUtil::curve($bmi);
 
@@ -156,7 +167,8 @@ class EvaluationController extends Controller
      * @datetime 2019/7/31 17:47
      *
      */
-    private function dealPregnancyWeightCurve($consumerId, $height, $weight, $docId) {
+    private function dealPregnancyWeightCurve($consumerId, $height, $weight, $docId)
+    {
         $bmi = CalculatUtil::bmi($height, $weight);
         $data = CalculatUtil::curve($bmi);
         foreach ($data as $key => $value) {
@@ -180,7 +192,8 @@ class EvaluationController extends Controller
      * @datetime 2019/8/1 17:08
      *
      */
-    public function weightCurve($consumerId) {
+    public function weightCurve($consumerId)
+    {
         if (request()->isGet()){
            // 体重曲线数据
 
@@ -203,9 +216,36 @@ class EvaluationController extends Controller
      * @datetime 2019/8/2 12:00
      *
      */
-    public function json() {
+    public function json()
+    {
         $json_string = file_get_contents(config('view_replace_str')['__STATIC__'].'/json/evaluation.json');
 
         self::returnMsg(200,[],  $json_string);
     }
+
+
+    /**
+     * 方法描述 : 修改问卷
+     *
+     * @param Request $request
+     * @author   rule
+     * @datetime 2019/8/5 13:47
+     *
+     */
+    public function editquestion(Request $request)
+    {
+        $data = $request -> param();
+
+        // 问题列表
+        $questionlist = $data['questionlist'];
+        // 基础信息
+        $baseinfo = $data['baseinfo'];
+
+        //孕前身高，孕前体重 是否不同
+
+
+        self::returnMsg(200, $questionlist);
+
+    }
+
 }

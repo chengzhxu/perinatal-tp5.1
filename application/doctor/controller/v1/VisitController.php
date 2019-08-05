@@ -13,6 +13,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\Send;
 use think\Request;
@@ -24,7 +25,7 @@ use think\Request;
  * @description : 随访记录
  * @package     app\doctor\controller\v1
  */
-class VisitController //extends UserInfoController
+class VisitController extends UserInfoController
 {
 
     use Send;
@@ -105,7 +106,9 @@ class VisitController //extends UserInfoController
 
     /**
      * 方法描述 : 医生添加随访记录
-     *
+     * 1. 预约前7天推送通知；（以预约时间倒推）
+     * 2. 预约前3天推送通知；
+     * 3. 预约前1天推送通知
      * @param Request $request
      * @return \think\response\Json
      * @author   rule
@@ -132,6 +135,18 @@ class VisitController //extends UserInfoController
             $param['operate_remark'] = '添加随访记录';
 
             $result = model('ConsumerVisitModel')->save($param);
+
+            //妈妈端-随访推送 添加随访记录
+            $now = date('Y-m-d', time());
+            $diff = date_diff($input['date'], $now);
+            if($diff >= 7 && $diff < 3 ) {
+
+                $wxPushnoticebatchModel =  new WxPushnoticebatchModel();
+                $wxPushnoticebatchModel->name = 'd';
+
+                WxPushnoticebatchModel::create();
+            }
+
             if ($result == 1) {
                  self::returnMsg(0, [],'添加随访记录成功');
             } else {
@@ -178,5 +193,9 @@ class VisitController //extends UserInfoController
 
             self::returnMsg(111);
         }
+    }
+
+    private function calculationDate($date) {
+        $now = date('', time);
     }
 }

@@ -40,6 +40,7 @@ class QrcodeModel extends Model
             ->name($this->table)
             ->where($this->where)
             ->update($this->data);
+
         return $res;
     }
 

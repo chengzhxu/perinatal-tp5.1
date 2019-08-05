@@ -56,9 +56,9 @@ class QrcodeController extends Controller
             default:
         }
 
-        $UrlResult = $this->createParamTempQRCode($sceneVal, $type);
-        $UrlResult = json_decode($UrlResult, true);
-        $url = $this->createQrcode($UrlResult['qrcode_url']);
+        $urlResult = $this->createParamTempQRCode($sceneVal, $type);
+        $urlResult = json_decode($urlResult, true);
+        $url = $this->createQrcode($urlResult['qrcode_url']);
 
         $obj->setTable($table);
         $obj->setWhere(['id' => $id, 'is_delete' => 0]);

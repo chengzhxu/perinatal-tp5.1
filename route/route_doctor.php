@@ -49,11 +49,18 @@ Route::group(':version/doctor/my',function (){
 
 // 测评问卷
 Route::group(':version/doctor/evaluation',function (){
-    Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get')->pattern(['consumerId' => '\d+']); //测评问卷
-    Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']); //测评问卷
-    Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post'); //测评问卷
-    Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']); //体重曲线
-    Route::rule('/consumer/json', 'doctor/:version.evaluation/json', 'get'); //体重曲线
+    //查询测评问卷
+    Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get')->pattern(['consumerId' => '\d+']);
+    //测评问卷测试
+    Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']);
+    //测评问卷
+    Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post');
+    //医生查看妈妈体重曲线
+    Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']);
+    //医生查看妈妈体重曲线json测试
+    Route::rule('/consumer/json', 'doctor/:version.evaluation/json', 'get');
+    //修改测评问卷
+    Route::rule('/consumer/question', 'doctor/:version.evaluation/editquestion', 'put');
 })->middleware('log');
 
 // 工作室
