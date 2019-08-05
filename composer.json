@@ -19,7 +19,7 @@
     "php": ">=5.6.0",
     "topthink/framework": "5.1.*",
     "qiniu/php-sdk": "^7.2",
-    "thans/tp-jwt-auth": "^1.0"
+    "firebase/php-jwt": "^5.0"
   },
   "autoload": {
     "psr-4": {

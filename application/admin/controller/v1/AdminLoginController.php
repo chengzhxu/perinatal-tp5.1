@@ -13,7 +13,6 @@
 namespace app\admin\controller\v1;
 
 
-use thans\jwt\JWTAuth;
 use think\facade\Request;
 
 class AdminLoginController
@@ -30,9 +29,23 @@ class AdminLoginController
      */
     public function login(Request $request) {
 
-        $jwtauth = new JWTAuth();
-        $jwtauth -> auth();
+        // 引用config 下的 jwt.php
+        $key = config('jwt.key');  //这里是自定义的一个随机字串，应该写在config文件中的，解密时也会用，相当    于加密中常用的 盐  salt
+        $jwtData = [
+            "iss"=>"",  //签发者 可以为空
+            "aud"=>"", //面象的用户，可以为空
+            "iat" => config('jwt.lat'), //签发时间
+            "nbf" => config('jwt.nbf'), //在什么时候jwt开始生效  （这里表示生成10秒后才生效）
+            "exp" => config('jwt.exp'), //token 过期时间
+            "uid" => '12', //记录的userid的信息，这里是自已添加上去的，如果有其它信息，可以再添加数组的键值对
+            'password' => '123456',
+            'mobile' => '12345678901', // 电话号码
+        ];
 
-        return $jwtauth;
+        $jwtToken = JWT::encode($jwtData, $key);
+
+        return $this->jsonSuccessData([
+            'token' =>$jwtToken,
+        ]);
     }
 }
