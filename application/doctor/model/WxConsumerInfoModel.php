@@ -139,7 +139,7 @@ class WxConsumerInfoModel extends Model{
      * @datetime 2019/7/31 17:37
      *
      */
-    public function insertALlPregnancyWeightCurve($data)
+    public function insertAllPregnancyWeightCurve($data)
     {
         $res = '';
         try {
@@ -206,6 +206,30 @@ class WxConsumerInfoModel extends Model{
                 'now_weight' => $data['nowWeight'],
                 'rel_doctor_id' => $data['relDoctorId']
             ]);
+
+        return $res;
+    }
+
+    /**
+     * 方法描述 : 插入新的问卷日志信息
+     *
+     * @param $data : 数据
+     * @return int|string
+     * @author   rule
+     * @datetime 2019/8/5 20:33
+     *
+     */
+    public function insertAllAnswerLog($data)
+    {
+        $res = '';
+        try {
+            $res = Db::name('config')
+                ->table('t_answer_log')
+                -> data($data)
+                ->insertAll();
+        } catch (\Exception $e) {
+            var_dump($e -> getMessage());
+        }
 
         return $res;
     }

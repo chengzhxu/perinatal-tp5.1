@@ -123,9 +123,10 @@ class EvaluationController //extends UserInfoController
 
                     //更新曲线数 新增曲线数据
                     if($result['height'] != $input['height'] || $result['height'] != $input['pregnancyWeight']) {
-                        model('WxConsumerInfoModel')-> updatePregnancyWeightCurve($consumerId);
+                        $wxConsumerInfoModel = new WxConsumerInfoModel();
+                        $wxConsumerInfoModel-> updatePregnancyWeightCurve($consumerId);
 
-                        model('WxConsumerInfoModel') -> insertALlPregnancyWeightCurve(self::dealPregnancyWeightCurve($consumerId, $input['height'], $input['pregnancyWeight'], $input['doctorId'] ));
+                        $wxConsumerInfoModel -> insertAllPregnancyWeightCurve(self::dealPregnancyWeightCurve($consumerId, $input['height'], $input['pregnancyWeight'], $input['doctorId'] ));
                     }
 
                     self::returnMsg(200, [],'更新测评问卷成功');
@@ -254,18 +255,36 @@ class EvaluationController //extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
+        // 数据库model
+        $dataWxConsumerInfo = WxConsumerInfoModel::where([
+            "id" => $baseinfo["consumerId"],
+            "is_delete" => 0
+        ]) -> find();
+
         //孕前身高，孕前体重 是否不同
         $bmi = CalculatUtil::bmi($baseinfo['nowWeight'], $baseinfo['height']);
         $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
 
+        $baseinfo['gestational_week'] =  $gestationalWeek;
+        $baseinfo['bmi'] = $bmi;
+
         $wxConsumerInfoModel =  new WxConsumerInfoModel();
+
+        //更新基础信息
+        $wxConsumerInfoModel  -> updateQuestion($baseinfo);
         //妈妈问卷信息
         $question = $wxConsumerInfoModel -> questionByConsumerId($baseinfo['consumerId']);
 
         //问题列表信息
         $answerList = self::checkanswerchange($question, $questionlist);
+        if(empty($answerList)) {
+
+            //插入新数据
+            $wxConsumerInfoModel -> insertAllAnswerLog($answerList);
+        }
 
         // 曲线是否重新生成
+
 
         // 分组信息
        $sysDictModel =  new SysDictModel();
