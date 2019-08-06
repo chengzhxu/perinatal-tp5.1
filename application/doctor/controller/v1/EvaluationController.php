@@ -320,6 +320,7 @@ class EvaluationController //extends UserInfoController
         // 分组信息  暂缺分组标签，更新基础用户信息
         // TODO 测评完提示用户信息
 
+
         self::returnMsg(200, [], $gestationalWeek);
 
     }
@@ -371,6 +372,28 @@ class EvaluationController //extends UserInfoController
         }
 
         return $result;
+    }
+
+    /**
+     * 方法描述 检查分组
+     * -- 高危险组
+     * 肥胖        bmi > 28
+     * 多囊卵巢综合症    19
+     * 前次GDM史         31
+     * 高脂血症          13
+     * 高血压            12
+     * 多胎              39
+     * -- 疾病组
+     * 糖尿病            11   如果含有11，  结果判断是 其他类型为  高危险
+     *                   1.  1型  2型  其他类型
+     *  [19, 31,13,12,39]
+     *  [11]
+     * @author   rule
+     * @datetime 2019/8/6 11:48
+     *
+     */
+    private function checkGroup() {
+
     }
 
 }
