@@ -13,12 +13,9 @@
 namespace app\consumer\controller\v1;
 
 
-use DateTime;
 use think\Controller;
 use think\Request;
-use think\facade\Validate;
 use think\response\Json;
-
 
 class IndexController extends Controller
 {

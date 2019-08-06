@@ -28,7 +28,7 @@ Route::group(':version/consumer', function () {
         // 注册
         Route::rule('register', 'consumer/:version.auth/register');
         // 测评信息
-        Route::rule('appraisal', 'consumer/:version.auth/appraisal');
+        Route::rule('evaluation', 'consumer/:version.auth/evaluation');
 
     });
 
