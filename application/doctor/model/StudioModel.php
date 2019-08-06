@@ -18,6 +18,7 @@ use think\Db;
 
 class StudioModel
 {
+    // 本人
     /**
      * 方法描述 查询妈妈列表 for doctor
      *
@@ -31,16 +32,17 @@ class StudioModel
      * @param $where
      * @return \think\Paginator
      */
-    public function selectMotherListForDoctor($where, $str, $page, $pageSize)
+    public function selectMotherListForDoctor($where, $str, $page = 1, $pageSize = 15)
     {
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id')
             ->where($where)
             ->where($str)
             ->field(
-                'distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,consumerInfo.group_label groupLabel'
+                'distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,,consumerInfo.age,consumerInfo.real_name realName,GROUP_CONCAT( DISTINCT item.item_value SEPARATOR "," ) illnessLabel '
             )
             ->paginate($pageSize, false, ['page' => $page]);
 
@@ -60,26 +62,111 @@ class StudioModel
      * @param $where
      * @return \think\Paginator
      */
-    public function selectMotherListForHospital($where, $str, $page, $pageSize)
+    public function selectMotherListForHospital($where, $str, $page = 1, $pageSize = 15)
     {
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
-            ->join('sys_dict_item item', 'item.id = consumerInfo.illness_label', 'left')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
+            ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
+            ->join('sys_dict_item item', 'item.`id` = illness.`illness_label`', 'left ')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->where($where)
             ->where($str)
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
                 .$where['attention_source']
-                .') AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 ) '
+                .') AND s.source_type=1 AND s.attention_user=attention.attention_user AND s.is_delete=0 ) '
             )
             ->field(
-                'distinct consumerInfo.id consumerId,consumerInfo.head_img_url headImgUrl,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name realName,item.item_value illnessLabel'
+                'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel'
             )
+            ->group('consumerInfo.id')
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2019-08-03 17:50:30
+     * @param    * @param $data
+     * @param $str
+     * @name  time
+     * @param $data
+     * @param $str
+     * @return \think\Paginator
+     */
+    public function selectMotherListNational($data, $str, $isNull, $page = 1, $pageSize = 15)
+    {
+        $where = [
+            'consumerInfo.is_delete' => 0,
+            'illness.is_delete'      => 0,
+            'userInfo.is_delete'     => 0,
+            'item.is_delete'         => 0,
+        ];
+        return Db::name('config')
+            ->name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
+            ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
+            ->join('sys_dict_item item', 'item.`id` = illness.`illness_label`', 'left ')
+            ->where($where)
+            ->where($data)
+            ->where($str)
+            ->where($isNull)
+            ->field(
+                'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel'
+            )
+            ->group('consumerInfo.id ')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2019-08-03 18:21:30
+     * @param    * @param $hospitalId
+     * @param     $isNull
+     * @param int $page
+     * @param int $pageSize
+     * @name      tim
+     * @return \think\Paginator
+     */
+    public function selectMotherListHospital($hospitalId, $str, $isNull, $page = 1, $pageSize = 15)
+    {
+        $where = [
+            'consumerInfo.is_delete' => 0,
+            'illness.is_delete'      => 0,
+            'userInfo.is_delete'     => 0,
+            'item.is_delete'         => 0,
+            'attention.is_delete'    => 0,
+            'attention.source_type'  => 2,
+        ];
+        return Db::name('config')
+            ->name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
+            ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
+            ->join('sys_dict_item item', 'item.`id` = illness.`illness_label`', 'left ')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->where($where)
+            ->where(
+                "attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE 
+                hospital_id = $hospitalId AND is_delete = 0)"
+            )
+            ->where($isNull)
+            ->where($str)
+            ->field(
+                'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, 
+                consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
+                GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel'
+            )
+            ->group('consumerInfo.id ')
+            ->paginate($pageSize, ['page' => $page]);
     }
 
     /**
@@ -99,7 +186,7 @@ class StudioModel
         return Db::name('config')->query(
             '
 SELECT  
-  item.`item_value` groupName, 
+  item.`item_key` item_key, 
   item.`id` itemId, 
   COUNT(1) AS num 
 FROM 
@@ -115,46 +202,121 @@ GROUP BY consumerInfo.`group_label` ',
     }
 
     /**
-     * 方法描述 count 医院新的病例的人数
+     * 方法描述 count 分组数量 for 主任 项目负责人 新的病例
      *
      * @author   zhd
      * @date     2019-07-23 18:01:30
-     * @param    * @param $doctorId
-     * @param $type
-     * @name  time
      * @param $doctorId   医生id
      * @param $type       关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @param $hospitalId 医院id
      * @return mixed
      */
-    public function countGroupNumForHospital($doctorId, $type, $hospitalId)
+    public function countGroupNumForHospital($hospitalId)
     {
-        return Db::name('config')->query(
-            '
-SELECT  
-  item.`item_value` groupName, 
-  item.`id` itemId, 
-  COUNT(1) AS num
-FROM 
-  `t_wx_consumer_info` consumerInfo 
-  JOIN `t_consumer_evaluation` evaluation ON evaluation.`consumer_id` = consumerInfo.`id`
-  LEFT JOIN `sys_dict_item` item ON item.`id` = consumerInfo.`group_label` 
-  LEFT JOIN (SELECT 
-		DISTINCT 
-		t.`attention_user` 
-	     FROM t_attention t
-	     WHERE t.`attention_source` = ? 
-	           AND t.`source_type` = ? 
-	           AND t.`is_delete` = 0 
-	           AND t.user_type = 2
-	           AND NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = ?) AND s.source_type=1 AND s.attention_user=t.attention_user AND s.is_delete=0 )) attention ON attention.attention_user = consumerInfo.id
-WHERE  item.`is_delete` = 0 
-    AND consumerInfo.`register_status` = 1 
-    AND consumerInfo.`is_delete` = 0 
-    AND evaluation.`appraisal` IS NOT NULL
-GROUP BY consumerInfo.`group_label`  ',
-            [$doctorId, $type, $hospitalId]
-        );
+        $where = [
+            'consumerInfo.register_status' => 1,
+            'consumerInfo.is_delete'       => 0,
+            'attention.is_delete'          => 0,
+            'attention.attention_source'   => $hospitalId,
+            'attention.source_type'        => 1,
+        ];
+        return Db::name('config')
+            ->name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user', 'LEFT')
+            ->where($where)
+            ->where(
+                "NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN 
+            (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = $hospitalId) AND s.source_type = 2 AND 
+            s.`user_type` = 2 AND s.attention_user=attention.attention_user AND s.is_delete=0 )"
+            )
+            ->field(
+                'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_source`,
+            attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
+            )
+            ->group('consumerInfo.group_label')
+            ->select();
+    }
+
+    /**
+     * 方法描述 count 分组数量 for 主任 项目负责人 我的病例
+     *
+     * @author   zhd
+     * @date     2019-08-05 22:52:30
+     * @name  time
+     * @param $hospitalId 医院id
+     */
+    public function countGroupNumMyNum($hospitalId)
+    {
+        $where = [
+            'attention.is_delete'   => 0,
+            'attention.source_type' => 0,
+            'attention.user_type'   => 0,
+        ];
+        return Db::name('config')
+            ->name('t_attention')
+            ->alias('attention')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->where($where)
+            ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
+            ->field(
+                'consumerInfo.group_label item_key,count(distinct attention.`attention_source`,
+            attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
+            )
+            ->group('consumerInfo.group_label')
+            ->select();
+    }
+
+    /**
+     * 方法描述 count全国的妈妈人数 按组分类
+     *
+     * @author   zhd
+     * @date     2019-08-05 17:18:30
+     * @param
+     * @name time
+     */
+    public function countGroupNumForNational($str)
+    {
+        return Db::name('config')
+            ->name('t_wx_consumer_info')
+            ->where($str)
+            ->where('is_delete = 0')
+            ->field('group_label as item_key,count(1) as num')
+            ->group('group_label')
+            ->select();
+    }
+
+    /**
+     * 方法描述 count医生本人的妈妈数 按组分类
+     *
+     * @author   zhd
+     * @date     2019-08-06 11:23:30
+     * @param    * @param $doctorId
+     * @name  time
+     * @param $doctorId
+     * @return array|\PDOStatement|string|\think\Collection
+     */
+    public function countGroupNumDoctor($doctorId)
+    {
+        $array = [
+            'doctorInfo.is_delete'  => 0,
+            'attention.is_delete'   => 0,
+            'attention.source_type' => 2,
+            'attention.user_type'   => 2,
+            'doctorInfo.id'         => $doctorId,
+        ];
+        return Db::name('config')
+            ->name('t_wx_doctor_info')
+            ->alias('doctorInfo')
+            ->join('t_attention attention', 'doctorInfo.id = attention.attention_source', 'left')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user', 'left')
+            ->where($array)
+            ->field(
+                'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_source,
+            attention.source_type,attention.attention_user,attention.user_type) as num'
+            )
+            ->group('consumerInfo.group_label')
+            ->select();
     }
 
     /**
@@ -192,4 +354,26 @@ WHERE  item.`is_delete` = 0
         );
     }
 
+    /**
+     * 方法描述 查询妈妈是否扫过医院医生的二维码
+     *
+     * @author   zhd
+     * @date     2019-08-06 14:49:30
+     * @param
+     * @name time
+     */
+    public function countConsumerScan($hospitalId, $consumerId)
+    {
+        $array = [
+            'source_type'    => 2,
+            'user_type'      => 2,
+            'attention_user' => $consumerId,
+            'is_delete'      => 0
+        ];
+        return Db::name('config')
+            ->name('t_attention')
+            ->where("attention_source IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = $hospitalId)")
+            ->where($array)
+            ->count();
+    }
 }
