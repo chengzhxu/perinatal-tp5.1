@@ -69,7 +69,7 @@ Route::group(':version/doctor/studio',function (){
     Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get');
     //count组人数
     Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get');
-    //count组人数
+    //查看消费者个人信息
     Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get');
 })->middleware('log');
 
