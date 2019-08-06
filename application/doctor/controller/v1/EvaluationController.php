@@ -12,13 +12,13 @@
 
 namespace app\doctor\controller\v1;
 
-use app\common\model\SysDictModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\validate\ConsumerInfoValidate;
 use app\doctor\model\WxDoctorInfoModel;
 use app\utils\CalculatUtil;
 use app\utils\Error;
 use app\utils\Send;
+use think\exception\DbException;
 use think\Request;
 
 /**
@@ -33,10 +33,11 @@ class EvaluationController //extends UserInfoController
 
     use Send;
 
-    public function index($name=123)
+    public function index($name = 123)
     {
-        
+
         $map["msg"] = "我是evaluation 入口文件";
+
         return self::returnMsg(200, $map);
     }
 
@@ -44,10 +45,10 @@ class EvaluationController //extends UserInfoController
      * 方法描述 : 查询测评问卷
      *
      *
-     * @param $consumerId
+     * @param $consumerId : 妈妈id
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      * @author   rule
      * @datetime 2019/7/31 14:32
      */
@@ -55,17 +56,17 @@ class EvaluationController //extends UserInfoController
     {
         $map = [];
         // 判断请求的方式
-        if (request()->isGet()){
-           $wxConsumerInfoModel =  new WxConsumerInfoModel();
-           // 基础信息
-           $result =  $wxConsumerInfoModel -> question($consumerId);
-           //妈妈问卷信息
-           $question = $wxConsumerInfoModel -> questionByConsumerId($consumerId);
+        if (request()->isGet()) {
+            $wxConsumerInfoModel = new WxConsumerInfoModel();
+            // 基础信息
+            $result = $wxConsumerInfoModel->question($consumerId);
+            //妈妈问卷信息
+            $question = $wxConsumerInfoModel->questionByConsumerId($consumerId);
 
             $map['baseInfo'] = $result;
             $map['questionlist'] = $question;
 
-           self::returnMsg(200, $map);
+            self::returnMsg(200, $map);
         } else {
 
             self::returnMsg(400);
@@ -73,21 +74,22 @@ class EvaluationController //extends UserInfoController
     }
 
     /**
-     *  方法描述 : 测评信息
+     *  方法描述 : 测评信息测试
      *  根据体重/身高计算曲线数据
      *  并生成测试报告案例
      *
-     * @param Request $request
+     * @param Request $request : 请求参数
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
+     * @throws \think\Exception
      * @author   rule
      * @datetime 2019/7/31 14:34
      */
     public function edit(Request $request)
     {
-         //更新数后检查 孕前体重和身高是否变化，相同 不处理 曲线数据 , 不同原有的数据
-        if ($request->isPost() || $request -> isPut()){
+        //更新数后检查 孕前体重和身高是否变化，相同 不处理 曲线数据 , 不同原有的数据
+        if ($request->isPost() || $request->isPut()) {
             if ($request->contentType() !== 'application/json') {
                 self::returnMsg(406, ' The Content-Type is not app/json');
             }
@@ -97,7 +99,7 @@ class EvaluationController //extends UserInfoController
             // 校验 不合法添加信息
             if (!$validate->scene('editPregnancyWeightCurve')->check($input)) {
 
-                self::returnMsg(4400,[], $validate->getError());
+                self::returnMsg(4400, [], $validate->getError());
             } else {
 
                 $param['registration_number'] = $input['registrationNumber'];
@@ -118,21 +120,28 @@ class EvaluationController //extends UserInfoController
                     // 查询妈妈信息
                     $result = db('t_wx_consumer_info')
                         ->where('id', $consumerId)
-                        -> where('is_delete = 0')
+                        ->where('is_delete = 0')
                         ->find();
 
                     //更新曲线数 新增曲线数据
-                    if($result['height'] != $input['height'] || $result['height'] != $input['pregnancyWeight']) {
+                    if ($result['height'] != $input['height'] || $result['height'] != $input['pregnancyWeight']) {
                         $wxConsumerInfoModel = new WxConsumerInfoModel();
-                        $wxConsumerInfoModel-> updatePregnancyWeightCurve($consumerId);
+                        $wxConsumerInfoModel->updatePregnancyWeightCurve($consumerId);
 
-                        $wxConsumerInfoModel -> insertAllPregnancyWeightCurve(self::dealPregnancyWeightCurve($consumerId, $input['height'], $input['pregnancyWeight'], $input['doctorId'] ));
+                        $wxConsumerInfoModel->insertAllPregnancyWeightCurve(
+                            self::dealPregnancyWeightCurve(
+                                $consumerId,
+                                $input['height'],
+                                $input['pregnancyWeight'],
+                                $input['doctorId']
+                            )
+                        );
                     }
 
-                    self::returnMsg(200, [],'更新测评问卷成功');
+                    self::returnMsg(200, [], '更新测评问卷成功');
                 } else {
 
-                   self::returnMsg(999,[], "更新测评问卷失败");
+                    self::returnMsg(999, [], "更新测评问卷失败");
                 }
             }
 
@@ -145,7 +154,7 @@ class EvaluationController //extends UserInfoController
     /**
      * 方法描述
      *
-     * @param $bmi
+     * @param $bmi : 测试
      * @author   rule
      * @datetime 2019/7/31 16:13
      *
@@ -159,13 +168,13 @@ class EvaluationController //extends UserInfoController
     }
 
     /**
-     * 方法描述
+     * 方法描述 : 孕妈曲线数据
      *
      * @param $consumerId : 消费者id
      * @param $height     : 身高
      * @param $weight     : 高度
      * @param $docId      : 医生id
-     * @return array
+     * @return array : 返回数组
      * @author   rule
      * @datetime 2019/7/31 17:47
      *
@@ -176,11 +185,11 @@ class EvaluationController //extends UserInfoController
         $data = CalculatUtil::curve($bmi);
         foreach ($data as $key => $value) {
             $result[] = [
-                'gestation_age' => $value['week'],
-                'weight_low_limit' =>  $value['lowestweight'],
+                'gestation_age'      => $value['week'],
+                'weight_low_limit'   => $value['lowestweight'],
                 'weight_upper_limit' => $value['highestweight'],
-                'consumer_id' => $consumerId,
-                'doc_id' => $docId
+                'consumer_id'        => $consumerId,
+                'doc_id'             => $docId,
             ];
         }
 
@@ -190,29 +199,30 @@ class EvaluationController //extends UserInfoController
     /**
      * 方法描述 : 医生端查看妈妈曲线
      * 孕周 BMI 改变范围
-     * @param $consumerId
+     *
+     * @param $consumerId : 妈妈id
      * @author   rule
      * @datetime 2019/8/1 17:08
      *
      */
     public function weightCurve($consumerId)
     {
-        if (request()->isGet()){
-           // 体重曲线数据
+        if (request()->isGet()) {
+            // 体重曲线数据
 
-           $result =  model("ConsumerPregnancyWeightModel") -> weightCurve($consumerId);
-           //查询最后一个有体重数据的
+            $result = model("ConsumerPregnancyWeightModel")->weightCurve($consumerId);
+            //查询最后一个有体重数据的
 
         } else {
 
             self::returnMsg(400);
         }
 
-        self::returnMsg(200,$result);
+        self::returnMsg(200, $result);
     }
 
     /**
-     * 方法描述 : 读取json
+     * 方法描述 : 读取json 测试
      *
      * @return mixed
      * @author   rule
@@ -223,7 +233,7 @@ class EvaluationController //extends UserInfoController
     {
         $json_string = file_get_contents(config('view_replace_str')['__STATIC__'].'/json/evaluation.json');
 
-        self::returnMsg(200,[],  $json_string);
+        self::returnMsg(200, [], $json_string);
     }
 
 
@@ -232,66 +242,79 @@ class EvaluationController //extends UserInfoController
      * bmi后台计算  孕周后台计算
      * 身高体重变化 曲线重新生成
      *
-     * @param Request $request
+     * @param Request $request : 请求参数
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      * @author   rule
      * @datetime 2019/8/5 13:47
      */
-    public function editquestion(Request $request)
+    public function editQuestion(Request $request)
     {
         // 入参信息
-        $data = $request -> param();
+        $data = $request->param();
         // 问题列表
-        $questionlist = $data['questionlist'];
+        $questionList = $data['questionList'];
         // 基础信息
-        $baseinfo = $data['baseinfo'];
+        $baseInfo = $data['baseInfo'];
 
         $validate = new ConsumerInfoValidate();
         // 校验信息
-        if(!$validate -> scene("editPregnancyWeightCurve") -> check($baseinfo)) {
+        if (!$validate->scene("editPregnancyWeightCurve")->check($baseInfo)) {
 
             self::returnMsg(4400, [], $validate->getError());
         }
 
         // 数据库model
-        $dataWxConsumerInfo = WxConsumerInfoModel::where([
-            "id" => $baseinfo["consumerId"],
-            "is_delete" => 0
-        ]) -> find();
+        $dataWxConsumerInfo = WxConsumerInfoModel::where(
+            [
+                "id"        => $baseInfo["consumerId"],
+                "is_delete" => 0,
+            ]
+        )->find();
 
         //孕前身高，孕前体重 是否不同
-        $bmi = CalculatUtil::bmi($baseinfo['nowWeight'], $baseinfo['height']);
+        $bmi = CalculatUtil::bmi($baseInfo['nowWeight'], $baseinfo['height']);
         $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
 
-        $baseinfo['gestational_week'] =  $gestationalWeek;
-        $baseinfo['bmi'] = $bmi;
+        $baseInfo['gestational_week'] = $gestationalWeek;
+        $baseInfo['bmi'] = $bmi;
 
-        $wxConsumerInfoModel =  new WxConsumerInfoModel();
+        $wxConsumerInfoModel = new WxConsumerInfoModel();
 
         //更新基础信息
-        $wxConsumerInfoModel  -> updateQuestion($baseinfo);
+        $wxConsumerInfoModel->updateQuestion($baseInfo);
         //妈妈问卷信息
-        $question = $wxConsumerInfoModel -> questionByConsumerId($baseinfo['consumerId']);
+        $question = $wxConsumerInfoModel->questionByConsumerId($baseInfo['consumerId']);
 
         //问题列表信息
-        $answerList = self::checkanswerchange($question, $questionlist);
-        if(empty($answerList)) {
+        $answerList = self::checkAnswerChange($question, $questionList);
+        if (empty($answerList)) {
 
             //插入新数据
-            $wxConsumerInfoModel -> insertAllAnswerLog($answerList);
+            $wxConsumerInfoModel->insertAllAnswerLog($answerList);
         }
 
         // 曲线是否重新生成
-        if($dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['pregnancyWeight' || $dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['height']]) {
+        if ($dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['pregnancyWeight'
+            || $dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['height']]
+        ) {
             // 更新原始曲线数据为1
-            WxConsumerInfoModel::update(['op_status' => 1]) -> where([
-                "consumer_id" => $baseinfo["consumerId"],
-                "is_delete" => 0
-            ]);
+            WxConsumerInfoModel::update(['op_status' => 1])->where(
+                [
+                    "consumer_id" => $baseinfo["consumerId"],
+                    "is_delete"   => 0,
+                ]
+            );
             //新增新的曲线数据更新至库里
-            $wxConsumerInfoModel -> insertAllPregnancyWeightCurve(self::dealPregnancyWeightCurve($baseinfo["consumerId"], $baseinfo['height'], $baseinfo['pregnancyWeight'], $baseinfo['doctorId'] ));
+            $wxConsumerInfoModel->insertAllPregnancyWeightCurve(
+                self::dealPregnancyWeightCurve(
+                    $baseinfo["consumerId"],
+                    $baseinfo['height'],
+                    $baseinfo['pregnancyWeight'],
+                    $baseinfo['doctorId']
+                )
+            );
         }
 
         // 分组信息  暂缺分组标签，更新基础用户信息
@@ -306,39 +329,42 @@ class EvaluationController //extends UserInfoController
      *
      * @param $questionlist     : 页面数据
      * @param $dataquestionlist : 数据库已有数据
-     * @param $consumerId ： 妈妈id
-     * @param $doctorId : 医生id
-     * @return array
+     * @param $consumerId       ： 妈妈id
+     * @param $doctorId         : 医生id
+     * @return array : 返回结果数组
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      * @author   rule
      * @datetime 2019/8/5 18:54
      */
-    private function checkanswerchange($questionlist, $dataquestionlist,$consumerId, $doctorId)
+    private function checkAnswerChange($questionlist, $dataquestionlist, $consumerId, $doctorId)
     {
         // 医生名称
-        $doctorinfo = WxDoctorInfoModel::where([
-                        'consumer_id'=> $consumerId,
-                        'is_delete' => 0,
-                        'verify_status' => 3,
-                        'use_status' => 0
-                        ])->find();
+        $doctorInfo = WxDoctorInfoModel::where(
+            [
+                'consumer_id'   => $consumerId,
+                'is_delete'     => 0,
+                'verify_status' => 3,
+                'use_status'    => 0,
+            ]
+        )->find();
 
-        $operateremark = sprintf('医生%s修改测评信息，医生id:%s', $doctorinfo['real_name'], $doctorId);
+        $operateRemark = sprintf('医生%s修改测评信息，医生id:%s', $doctorInfo['real_name'], $doctorId);
         $result[] = [];
         // 比较
-        for ($i = 0; $i<count($questionlist); $i++) {
-            for($j = 0 ; $j < count($dataquestionlist); $j++) {
-                if(($questionlist[$i]['questionCode'] == $dataquestionlist[$j]['questionCode'])
-                    && $questionlist[$i]['answer'] != $dataquestionlist[$j]['answer']) {
+        for ($i = 0; $i < count($questionlist); $i++) {
+            for ($j = 0; $j < count($dataquestionlist); $j++) {
+                if (($questionlist[$i]['questionCode'] == $dataquestionlist[$j]['questionCode'])
+                    && $questionlist[$i]['answer'] != $dataquestionlist[$j]['answer']
+                ) {
                     $result[] = [
-                        'consumer_id' => $consumerId,
-                        'doctor_id' => $doctorId,
-                        'question_code' =>  $questionlist[$i]['questionCode'],
-                        'answer' => $questionlist[$i]['answer'],
-                        'answer_old' => $questionlist[$i]['answer_old'],
-                        'operate_remark' => $operateremark
+                        'consumer_id'    => $consumerId,
+                        'doctor_id'      => $doctorId,
+                        'question_code'  => $questionlist[$i]['questionCode'],
+                        'answer'         => $questionlist[$i]['answer'],
+                        'answer_old'     => $questionlist[$i]['answer_old'],
+                        'operate_remark' => $operateRemark,
                     ];
                 }
             }

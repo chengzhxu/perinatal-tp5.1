@@ -33,7 +33,7 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 : 随访历史记录表
      *
-     * @param Request $request
+     * @param Request $request : 请求参数
      * @return \think\response\Json
      * @author   rule
      * @datetime 2019/7/30 17:49
@@ -45,18 +45,18 @@ class VisitController extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-            return self::returnMsg(200, [],"患者信息不存在");
+            return self::returnMsg(200, [], "患者信息不存在");
         }
         $date = !isset($date) ? date('Y-m', time()) : $date;
         $result = model('ConsumerVisitModel')->getVisitCalendar($consumerId, $date);
 
-         self::returnMsg(200, $result);
+        self::returnMsg(200, $result);
     }
 
     /**
      * 方法描述 : 随访历史记录
      *
-     * @param $consumerId
+     * @param $consumerId : 妈妈id
      * @return \think\response\Json
      * @author   rule
      * @datetime 2019/7/30 13:34
@@ -71,10 +71,10 @@ class VisitController extends UserInfoController
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
-             self::returnMsg(999, [],"患者信息不存在");
+            self::returnMsg(999, [], "患者信息不存在");
         }
 
-        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 2,$pageSize, $pages);
+        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 2, $pageSize, $pages);
 
         self::returnMsg(200, $result);
     }
@@ -82,7 +82,7 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 : 随访预约
      *
-     * @param $consumerId
+     * @param $consumerId : 妈妈id
      * @return \think\response\Json
      * @author   rule
      * @datetime 2019/7/30 13:34
@@ -100,7 +100,7 @@ class VisitController extends UserInfoController
             self::returnMsg(200, [], "患者信息不存在");
         }
 
-        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 1,$pageSize, $pages);
+        $result = model('ConsumerVisitModel')->getVisitHistory($consumerId, 1, $pageSize, $pages);
         self::returnMsg(200, $result);
     }
 
@@ -109,7 +109,8 @@ class VisitController extends UserInfoController
      * 1. 预约前7天推送通知；（以预约时间倒推）
      * 2. 预约前3天推送通知；
      * 3. 预约前1天推送通知
-     * @param Request $request
+     *
+     * @param Request $request : 请求参数
      * @return \think\response\Json
      * @author   rule
      * @datetime 2019/7/30 13:35
@@ -139,16 +140,16 @@ class VisitController extends UserInfoController
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
             $diff = date_diff($input['date'], $now);
-            if($diff >= 7 && $diff < 3 ) {
+            if ($diff >= 7 && $diff < 3) {
 
-                $wxPushnoticebatchModel =  new WxPushnoticebatchModel();
+                $wxPushnoticebatchModel = new WxPushnoticebatchModel();
                 $wxPushnoticebatchModel->name = 'd';
 
                 WxPushnoticebatchModel::create();
             }
 
             if ($result == 1) {
-                 self::returnMsg(0, [],'添加随访记录成功');
+                self::returnMsg(0, [], '添加随访记录成功');
             } else {
                 self::returnMsg(111, [], $validate->getError());
             }
@@ -158,7 +159,7 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 : 删除随访
      *
-     * @param $id : 请求参数
+     * @param $id : 请求参数 id
      * @return \think\response\Json
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -180,13 +181,13 @@ class VisitController extends UserInfoController
             ->find();
         if (is_array($result)) {
 
-            self::returnMsg(4400, [],'随访记录已删除!');
+            self::returnMsg(4400, [], '随访记录已删除!');
         }
 
         $result = db('t_consumer_visit')
             ->where('id', $id)
             ->update(['is_delete' => 1]);
-        if($result == 1) {
+        if ($result == 1) {
 
             self::returnMsg();
         } else {
@@ -195,7 +196,16 @@ class VisitController extends UserInfoController
         }
     }
 
-    private function calculationDate($date) {
+    /**
+     * 方法描述
+     *
+     * @param $date : 计算日期
+     * @author   rule
+     * @datetime 2019/8/6 10:40
+     *
+     */
+    private function calculationDate($date)
+    {
         $now = date('', time);
     }
 }
