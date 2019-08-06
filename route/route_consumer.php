@@ -14,24 +14,36 @@
 use think\facade\Route;
 
 /**
- * 孕妇端（消费者）理由
+ * 孕妇端（消费者）
  */
 
+//
 Route::group(':version/consumer', function () {
 
-    // 发送短信
-    Route::rule('/sendsms', 'consumer/:version.auth/sendsms', 'post');
+    // auth
+    Route::group(['method' => 'post'], function () {
 
-    // 注册
-    Route::rule('/register', 'consumer/:version.auth/register', 'post');
+        // 发送短信
+        Route::rule('sendsms', 'consumer/:version.auth/sendsms');
+        // 注册
+        Route::rule('register', 'consumer/:version.auth/register');
+        // 测评信息
+        Route::rule('evaluation', 'consumer/:version.auth/evaluation');
 
-    //  测评信息
-    Route::rule('/next', 'consumer/:version.auth/next', 'post');
+    });
 
-//    //获取code
-//    Route::rule('/getWeixinCode', 'consumer/:version.wechat/getWeixinCode');
-//    //获取微信userInfo
-//    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
+    // index
+    Route::group(['name' => 'index'], function () {
+
+        // 根据生日获得年龄
+        Route::rule('age', 'consumer/:version.index/age', 'post');
+        // 根据末次月经获取孕周
+        Route::rule('gestational-week', 'consumer/:version.index/gestationalWeek', 'post');
+        // 根据末次月经获取预产期
+        Route::rule('expected-date', 'consumer/:version.index/expectedDate', 'post');
+
+    });
+
 
 })->middleware('log');
 

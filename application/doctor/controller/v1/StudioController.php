@@ -15,7 +15,9 @@
 namespace app\doctor\controller\v1;
 
 
+use app\utils\Constant;
 use function Sodium\increment;
+use think\Request;
 use think\Validate;
 
 class StudioController extends UserInfoController
@@ -30,61 +32,118 @@ class StudioController extends UserInfoController
     public function motherList()
     {
 
-        if (request()->isGet()) {
-            $data = [
-                'page'        => input('page'),
-                'pageSize'    => input('pageSize'),
-                'search'      => input('search'),
-                'myConsumer'  => input('myConsumer'),
-                'newConsumer' => input('newConsumer'),
-                'itemId'      => input('itemId'),
-                'dictId'      => input('dictId'),
-            ];
-            $data['page'] = $data['page'] == null ? 1 : $data['page'];
-            $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
-            /** 默认attention_source 为医生id */
-            $base = [
-                'attention.attention_source' => $this->userInfo['id'],
-                'attention.source_type'      => 2,
-                'attention.user_type'        => 2,
-                'item.is_delete'             => 0,
-            ];
-
-            /** 组标签 */
-            if ($data['dictId'] != null) {
-                $base['consumerInfo.group_label'] = $data['dictId'];
-            }
-            /** 疾病标签 */
-            if ($data['itemId'] != null) {
-                $base['consumerInfo.illness_label'] = $data['itemId'];
-            }
-
-            /** 是否搜索框搜索 */
-            $where = '';
-            if ($data['search'] != null) {
-
-                $where = 'consumerInfo.real_name = '.$data['search'].' or consumerInfo.mobile = '.$data['search']
-                    .' or consumerInfo.registration_number = '.$data['search'];
-            }
-            /** 若查看新的病例则 attention_source = 医院id */
-            if ($data['myConsumer'] == null && $data['newConsumer'] != null) {
-                /** 查询所有的扫过医院二维码的妈妈 */
-
-
-                //查询t_attention 查看所有扫过本医院的妈妈id
-                return self::returnMsg(
-                    200,
-                    model('Weixin')->selectMotherListForHospital($base, $where, $data['page'], $data['pageSize'])
-                );
-            }
-
-            //查询t_attention 查看所有扫过本医生的妈妈id
-            return self::returnMsg(200, model('Weixin')->selectMotherListForDoctor($base, $where, 1, 15));
-        } elseif (request()->isOptions()) {
-
-            return self::returnMsg(200);
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
+        $data = [
+            'page'     => input('page'),
+            'pageSize' => input('pageSize'),
+            'search'   => input('search'),
+            'type'     => input('type'),
+            'itemId'   => input('itemId'),
+            'dictId'   => input('dictId'),
+        ];
+        $data['page'] = $data['page'] ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+        /** 默认attention_source 为医生id */
+        // 查询读权限
+        $permissions = model('Weixin')->queryCommon(
+            't_position_permissions',
+            ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 0],
+            'permissions_value'
+        );
+        $base = [];
+        /** 组标签 */
+        if ($data['dictId'] != null) {
+            $base['consumerInfo.group_label'] = $data['dictId'];
+        }
+        /** 疾病标签 */
+        if ($data['itemId'] != null) {
+            $base['illness.illness_label'] = $data['itemId'];
         }
 
+        /** 是否搜索框搜索 */
+        $where = '';
+        if ($data['search'] != null) {
+
+            $where = 'consumerInfo.real_name = '.$data['search'].' or consumerInfo.mobile = '.$data['search']
+                .' or consumerInfo.registration_number = '.$data['search'];
+        }
+        switch ($permissions['permissions_value']) {
+            case 0 :
+                // 查询全国所有的妈妈列表
+                if ($data['type'] == 'myConsumer') {
+                    $isNull = 'consumerInfo.rel_doctor_id IS NOT NULL';
+                }
+                /** 若查看新的病例则 attention_source = 医院id */
+                if ($data['type'] == 'newConsumer') {
+                    $isNull = 'consumerInfo.rel_doctor_id IS NULL';
+                }
+                $result = model('StudioModel')->selectMotherListNational(
+                    $base,
+                    $where,
+                    $isNull,
+                    $data['page'],
+                    $data['pageSize']
+                );
+                break;
+            case 1 :
+                // 查询本医院的妈妈列表
+                if ($data['type'] == 'myConsumer') {
+                    $isNull = 'consumerInfo.rel_doctor_id IS NOT NULL';
+                    $result = model('StudioModel')->selectMotherListHospital(
+                        $this->userInfo['hospital_id'],
+                        $where,
+                        $isNull,
+                        $data['page'],
+                        $data['pageSize']
+                    );
+                }
+                /** 若查看新的病例则 attention_source = 医院id */
+                if ($data['type'] == 'newConsumer') {
+                    $base['attention_source'] = $this->userInfo['hospital_id'];
+                    $result = model('StudioModel')->selectMotherListForHospital(
+                        $base,
+                        $where,
+                        $data['page'],
+                        $data['pageSize']
+                    );
+                }
+                break;
+            case 2 :
+                // 查询本人的妈妈列表
+                $base = [
+                    'attention.attention_source' => $this->userInfo['id'],
+                    'attention.source_type'      => 2,
+                    'attention.user_type'        => 2,
+                    'item.is_delete'             => 0,
+                    'attention.is_delete'        => 0,
+                    'illness.is_delete'          => 0,
+                ];
+                // 查看我的病例
+                if ($data['type'] == 'myConsumer') {
+                    $result = model('StudioModel')->selectMotherListForDoctor(
+                        $base,
+                        $where,
+                        $data['page'],
+                        $data['pageSize']
+                    );
+                }
+                /** 若查看新的病例则 attention_source = 医院id */
+                if ($data['type'] == 'newConsumer') {
+                    $base['attention_source'] = $this->userInfo['hospital_id'];
+                    $result = model('StudioModel')->selectMotherListForHospital(
+                        $base,
+                        $where,
+                        $data['page'],
+                        $data['pageSize']
+                    );
+                }
+                break;
+        }
+
+        // 返回结果
+        self::returnMsg(200, $result);
     }
 
     /**
@@ -97,73 +156,117 @@ class StudioController extends UserInfoController
      */
     public function countGroupNum()
     {
-
         /** 查询所有群类型 */
-        $group = model('Weixin')->queryDataDict('user_group');
+        $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
         $array = $group->toArray();
-        $arrayGroupHos = $array['data'];
-        /** 处理医院的数量 */
-        $hospital =
-            model('StudioModel')->countGroupNumForHospital($this->userInfo['id'], 1, $this->userInfo['hospital_id']);
-        $hosNum = 0;
-        if (!empty($hospital) && count($hospital) > 0) {
-            if (!empty($group)) {
-                foreach ($arrayGroupHos as $item => $value) {
-                    foreach ($hospital as $item1 => $value1) {
-                        if ($value['item_value'] == $value1['groupName']) {
-                            $arrayGroupHos[$item]['num'] = $value1['num'];
-                            $hosNum += $value1['num'];
-                        } else {
-                            $arrayGroupHos[$item]['num'] = 0;
-                        }
-                    }
-                }
-            }
-        } else {
-            foreach ($arrayGroupHos as $item => $value) {
-                $arrayGroupHos[$item]['num'] = 0;
-            }
-        }
-        $plusOneHos = arrayPlusOne($arrayGroupHos);
-        $plusOneHos[0] = [
-            'item_key'   => 'all',
-            "item_value" => "全部组",
-            "num"        => $hosNum,
-            'sort'       => 0,
-        ];
-
-        /** 处理医生的数量 */
         $arrayGroup = $array['data'];
-        $myDoctor = model('StudioModel')->countGroupNumForDoctor($this->userInfo['id'], 2);
-        $docNum = 0;
 
-        if (!empty($myDoctor) && count($myDoctor) > 0) {
-            if (!empty($group)) {
-                foreach ($arrayGroup as $item => $value) {
-                    foreach ($myDoctor as $item1 => $value1) {
-                        if ($value['item_value'] == $value1['groupName']) {
-                            $arrayGroup[$item]['num'] = $value1['num'];
-                            $docNum += $value1['num'];
-                        } else {
-                            $arrayGroup[$item]['num'] = 0;
-                        }
+        // 查询读权限
+        $permissions = model('Weixin')->queryCommon(
+            't_position_permissions',
+            ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 0],
+            'permissions_value'
+        );
+        $numArray = [];
+        switch ($permissions['permissions_value']) {
+            case 0:
+                // 查询全国的医生
+                $where = 'rel_doctor_id is not null';
+                $numArray = model('StudioModel')->countGroupNumForNational($where);
+                $where = 'rel_doctor_id is null';
+                $hospitalNum = model('StudioModel')->countGroupNumForNational($where);
+                break;
+            case 1:
+                $numArray = model('StudioModel')->countGroupNumMyNum($this->userInfo['hospital_id']);
+
+                $hospitalNum =
+                    model('StudioModel')->countGroupNumForHospital($this->userInfo['hospital_id']);
+                break;
+            case 2:
+                $numArray = model('StudioModel')->countGroupNumDoctor($this->userInfo['id']);
+                $hospitalNum =
+                    model('StudioModel')->countGroupNumForHospital($this->userInfo['hospital_id']);
+                break;
+        }
+        /** 处理医生的数量 */
+        $doctorGroupNum = $this->foreachArray($numArray, $arrayGroup);
+        /** 处理医院的数量 */
+        $hospitalGroupNum = $this->foreachArray($hospitalNum, $arrayGroup);
+
+        /** count 医生组的全部人数 */
+        $doctorNum = $this->countNum($doctorGroupNum);
+        /** count 医院的全部人数 */
+        $hospitalNum = $this->countNum($hospitalGroupNum);
+
+        $doctorGroupNumPlusOne = arrayPlusOne($doctorGroupNum);
+        $doctorGroupNumPlusOne[0] = [
+            'itemId'     => -1,
+            'dictId'     => -1,
+            'item_key'   => 'all',
+            "item_value" => "全部组",
+            "num"        => $doctorNum,
+            'sort'       => 0,
+        ];
+
+        $hospitalNumPlusOne = arrayPlusOne($hospitalGroupNum);
+        $hospitalNumPlusOne[0] = [
+            'itemId'     => -1,
+            'dictId'     => -1,
+            'item_key'   => 'all',
+            "item_value" => "全部组",
+            "num"        => $hospitalNum,
+            'sort'       => 0,
+        ];
+
+        self::returnMsg(200, ['hospital' => $hospitalNumPlusOne, 'doctor' => $doctorGroupNumPlusOne]);
+    }
+
+    /**
+     * 方法描述 循环数组
+     *
+     * @author   zhd
+     * @date     2019-08-06 11:10:30
+     * @param $numArray      目标数组
+     * @param $arrayGroupHos 模板数组
+     * @return mixed
+     */
+    private function foreachArray($numArray, $arrayGroupHos)
+    {
+        if (!empty($numArray)) {
+            foreach ($arrayGroupHos as $i => $v) {
+                foreach ($numArray as $item => $value) {
+                    if ($v['item_key'] == $value['item_key']) {
+                        $arrayGroupHos[$i]['num'] = $value['num'];
+                    } else {
+                        $arrayGroupHos[$i]['num'] = 0;
                     }
                 }
             }
         } else {
-            foreach ($arrayGroup as $item => $value) {
-                $arrayGroup[$item]['num'] = 0;
+            foreach ($arrayGroupHos as $item => &$value) {
+                $value['num'] = 0;
             }
         }
-        $plusOne = arrayPlusOne($arrayGroup);
-        $plusOne[0] = [
-            'item_key'   => 'all',
-            "item_value" => "全部组",
-            "num"        => $docNum,
-            'sort'       => 0,
-        ];
+        return $arrayGroupHos;
+    }
 
-        return self::returnMsg(200, ['hospital' => $plusOneHos, 'doctor' => $plusOne]);
+    /**
+     * 方法描述 计算总人数
+     *
+     * @author   zhd
+     * @date     2019-08-06 11:10:30
+     * @param    $array
+     * @name     time
+     * @return int
+     */
+    private function countNum($array)
+    {
+        trace($array);
+        $count = 0;
+        foreach ($array as $item => $value) {
+            $count += $value['num'];
+        }
+        return $count;
     }
 
     /**
@@ -181,16 +284,63 @@ class StudioController extends UserInfoController
 
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
-            return self::returnMsg(4411);
+            self::returnMsg(4411);
         } else {
+
+            // 查询改权限
+            $permissions = model('Weixin')->queryCommon(
+                't_position_permissions',
+                ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 1],
+                'permissions_value'
+            );
+            $flag = 0;
+            switch ($permissions['permissions_value']) {
+                case 1 :
+                    $num = model('StudioModel')->countConsumerScan($this->userInfo['hospital_id'], $consumerId);
+                    if ($num == 0) {
+                        $count = model('Weixin')->selectInfoById(
+                            't_attention',
+                            [
+                                'source_type'      => 1,
+                                'attention_source' => $this->userInfo['hospital_id'],
+                                'user_type'        => 2,
+                                'attention_user'   => $consumerId,
+                                'is_delete'        => 0,
+                            ],
+                            'count'
+                        );
+                        if ($count != 0) {
+                            $flag = 1;
+                        }
+                    } else {
+                        $flag = 1;
+                    }
+                    break;
+                case 2:
+                    $count = model('Weixin')->selectInfoById(
+                        't_attention',
+                        [
+                            'source_type'      => 2,
+                            'attention_source' => $this->userInfo['id'],
+                            'user_type'        => 2,
+                            'attention_user'   => $consumerId,
+                            'is_delete'        => 0,
+                        ],
+                        'count'
+                    );
+                    if ($count != 0) {
+                        $flag = 1;
+                    }
+            }
+
             $userInfo = $res[0];
-            //TODO 根据出生日期算出年龄
+            // 根据出生日期算出年龄
             $age = birthday($userInfo['birthDate'], '-');
             $userInfo['age'] = $age;
-            //TODO 根据末次生理期算出孕周，预产期
+            // 根据末次生理期算出孕周，预产期
             $gestationalWeek = gestationalWeek($userInfo['lastMenstrual']);
             $userInfo['gestationalWeek'] = $gestationalWeek;
-            //TODO 取医生的医院信息，科室信息返回数据
+            // 取医生的医院信息，科室信息返回数据
             $hospitalName = model('Weixin')->queryCommon(
                 't_hospital',
                 ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
@@ -198,13 +348,14 @@ class StudioController extends UserInfoController
             );
             $userInfo['hospitalName'] = $hospitalName['hospitalName'];
             $userInfo['department'] = $this->userInfo['department'];
+            $userInfo['flag'] = $flag;
 
-            return self::returnMsg(200, $userInfo);
+            self::returnMsg(200, $userInfo);
         }
     }
 
     /**
-     * 方法描述 确认就诊
+     * 方法描述 确认就诊 (暂不用)
      *
      * @author   zhd
      * @date     2019:07:29 15:54:30
@@ -219,7 +370,7 @@ class StudioController extends UserInfoController
     {
 
         $data = [
-            'consumerId' => input('consumerId')
+            'consumerId' => input('consumerId'),
         ];
         $validate = new Validate(
             [
@@ -227,7 +378,7 @@ class StudioController extends UserInfoController
             ]
         );
         if (!$validate->check($data)) {
-            return self::returnMsg(4400);
+            self::returnMsg(4400);
         }
         $res = model('Weixin')->queryCommon(
             't_attention',
@@ -252,7 +403,7 @@ class StudioController extends UserInfoController
             );
         }
 
-        return self::returnMsg();
+        self::returnMsg();
     }
 
     /**
@@ -267,10 +418,11 @@ class StudioController extends UserInfoController
      * @param $itemId     组id
      * @return \think\response\Json
      */
-    public function updateGroupLabel($consumerId, $itemId)
+    public function updateGroupLabel($consumerId, $itemKey)
     {
         /** 查询该组是否存在 */
-        $itemValue = model('Weixin')->queryCommon('sys_dict_item', ['id' => $itemId, 'is_delete' => 0], 'item_value');
+        $itemValue =
+            model('Weixin')->queryCommon('sys_dict_item', ['item_key' => $itemKey, 'is_delete' => 0], 'item_value');
         if (!empty($itemValue) && $itemValue['item_value'] != null) {
 
             /** 查询目标用户当前的组类型 */
@@ -279,17 +431,17 @@ class StudioController extends UserInfoController
                 ['id' => $consumerId, 'is_delete' => 0],
                 'group_label'
             );
-            if (empty($groupLabel) || $groupLabel['group_label'] == null || $groupLabel['group_label'] != $itemId) {
+            if (empty($groupLabel) || $groupLabel['group_label'] == null || $groupLabel['group_label'] != $itemKey) {
                 model('Weixin')->updateCommon(
                     't_wx_consumer_info',
                     ['id' => $consumerId, 'is_delete' => 0],
-                    ['group_label' => $itemId]
+                    ['group_label' => $itemKey]
                 );
                 /** 记录转组 */
                 model('')->insertCommon(
                     'log_group',
                     [
-                        'group_label'          => $itemId,
+                        'group_label'          => $itemKey,
                         'original_group_label' => $itemValue['item_value'],
                         'consumerId'           => $consumerId,
                         'create_by'            => $this->userInfo['id'],
@@ -297,11 +449,9 @@ class StudioController extends UserInfoController
                 );
             }
 
-            return self::returnMsg(200, ['groupLabel' => $itemValue['item_value']]);
+            self::returnMsg(200, ['groupLabel' => $itemValue['item_value']]);
         } else {
-
-            return self::returnMsg(4400);
+            self::returnMsg(4400);
         }
-
     }
 }
