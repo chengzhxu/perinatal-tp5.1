@@ -25,6 +25,7 @@ use app\utils\SendSmsUtil;
 use think\Controller;
 use think\Request;
 use think\response\Json;
+use think\Validate;
 
 class AuthController extends Controller
 {
@@ -48,7 +49,7 @@ class AuthController extends Controller
         $data = $request->request();
 
         // 1.参数验证
-        $validate = new \think\Validate;
+        $validate = new Validate;
         $validate->rule([
             'mobile|手机号'  => 'require|regex:1[3-8]{1}[0-9]{9}'
         ]);
