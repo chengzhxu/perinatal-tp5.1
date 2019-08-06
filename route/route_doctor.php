@@ -45,6 +45,8 @@ Route::group(':version/doctor/my',function (){
     Route::rule('/chechStatus', 'doctor/:version.my/chechStatus', 'get|options');
     // 获取医生的二维码
     Route::rule('/myQrCode', 'doctor/:version.my/myQrCode', 'get|options');
+    // 医生修改密码
+    Route::rule('/updatePassword', 'doctor/:version.my/updatePassword', 'put|options');
 });
 
 // 测评问卷
