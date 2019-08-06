@@ -398,10 +398,9 @@ function uuid()
  * @date     2019-08-05 15:25:30
  * @param    * @param $openid
  * @param $content 推送的文本信息
- * @name  time
  * @param $openid
  * @param $content
- * $userType 0:推送给医生 1:推送给消费者
+ * @param $userType 0:推送给医生 1:推送给消费者
  * @return bool|mixed|type
  */
 function subSendCustomMsg($openid, $content,$userType = 0)

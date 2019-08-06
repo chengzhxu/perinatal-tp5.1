@@ -84,4 +84,7 @@ class Constant
 
     /**体重增加下限*/
     const WEIGHT_LIMIT = 0.5;
+
+    /**用户登陆信息*/
+    const USER_INFO = "user_id:%s";
 }

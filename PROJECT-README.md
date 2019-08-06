@@ -210,8 +210,9 @@ test　作为５.１测试参考
 self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
 ```
 
-
-```text
-jwt 路径
-https://gitee.com/thans/jwt-auth
+后台token校验器
+`text
+  jwt 路径
+ https://github.com/firebase/php-jwt
 ```
+
