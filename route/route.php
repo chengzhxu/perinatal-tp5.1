@@ -30,6 +30,7 @@ Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
 Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');
 Route::rule(':version/admin/docinfo', 'admin/:version.docinfo/get', 'get');
 Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
+Route::rule(':version/admin/doctorPass/:doctorId', 'admin/:version.docinfo/doctorPass', 'put');
 
 
 //token

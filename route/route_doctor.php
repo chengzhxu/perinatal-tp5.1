@@ -57,16 +57,12 @@ Route::group(':version/doctor/evaluation',function (){
     Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post');
     //医生查看妈妈体重曲线
     Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(['consumerId' => '\d+']);
-    //医生查看妈妈体重曲线json测试
-    Route::rule('/consumer/json', 'doctor/:version.evaluation/json', 'get');
-    //修改测评问卷
-    Route::rule('/consumer/question', 'doctor/:version.evaluation/editquestion', 'put');
 })->middleware('log');
 
 // 工作室
 Route::group(':version/doctor/studio',function (){
     //转组
-    Route::rule('/updateGroupLabel/:consumerId/:itemId', 'doctor/:version.studio/updateGroupLabel','put');
+    Route::rule('/updateGroupLabel/:consumerId/:itemKey', 'doctor/:version.studio/updateGroupLabel','put');
     //确认就诊
     Route::rule('/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis','post');
     // 工作室列表

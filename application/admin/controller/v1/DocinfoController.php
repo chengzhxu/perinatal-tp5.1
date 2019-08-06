@@ -66,4 +66,32 @@ class DocinfoController extends Controller
         }
         return self::returnMsg(200, $data);
     }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2019-08-05 19:27:30
+     * @param    * @param $doctorId 医生id
+     * @name  time
+     * @param $doctorId
+     */
+    public function doctorPass($doctorId) {
+
+        $doc = model('DocinfoModel')->getDoctorInfo($doctorId);
+        if (empty($doc) || $doc['verify_status'] == null) {
+            self::returnMsg(4410);
+        }
+        if ($doc['verify_status'] != 2) {
+            self::returnMsg(4409);
+        }
+        model('Weixin')->updateCommon('t_wx_doctor_info',['id' => $doctorId,'is_delete' => 0],['verify_status' => 3]);
+        $content = querySendMsg($doc['openid'],['push_type' => 4,'wechat_code' => 1]);
+        trace($content);
+        $res = subSendCustomMsg($doc['openid'],$content,0);
+        trace('认证通过发送客服消息...');
+        trace($res);
+
+        self::returnMsg();
+    }
 }

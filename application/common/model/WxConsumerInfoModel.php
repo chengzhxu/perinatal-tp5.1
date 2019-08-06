@@ -10,7 +10,7 @@
  * @since       Version 1.0.0
  */
 
-namespace app\doctor\model;
+namespace app\common\model;
 
 
 use think\Db;
