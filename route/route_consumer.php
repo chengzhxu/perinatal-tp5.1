@@ -44,6 +44,26 @@ Route::group(':version/consumer', function () {
 
     });
 
+    // health
+    Route::group(['name' => 'health'], function () {
+
+        // 健康中心首页
+        Route::rule('/', 'consumer/:version.health/index', 'post');
+
+    });
+
+    // weight
+    Route::group(['name' => 'weight'], function () {
+
+        // 体重首页
+        Route::rule('/', 'consumer/:version.weight/index', 'post');
+        // 每天体重
+        Route::rule('day', 'consumer/:version.weight/day', 'post');
+        // 体重曲线
+        Route::rule('curve', 'consumer/:version.weight/curve', 'post');
+
+    });
+
 
 })->middleware('log');
 
