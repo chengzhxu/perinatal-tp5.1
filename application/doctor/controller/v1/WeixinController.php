@@ -341,7 +341,7 @@ class WeixinController
             'remark'           => $remark,
         ];
         //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
-        model('Weixin')->insertCommon('log_attention', $arr); // 数据写入 t_wx_attention_log 表
+        model('Weixin')->insertCommon('t_log_attention', $arr); // 数据写入 t_wx_attention_log 表
     }
 
     /*

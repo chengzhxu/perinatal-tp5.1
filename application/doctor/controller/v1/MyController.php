@@ -95,4 +95,26 @@ class MyController extends UserInfoController
         }
 
     }
+
+    public function updatePassword() {
+        $data = [
+            'password' => input('password')
+        ];
+        if ($data['password'] == null) {
+            self::returnMsg(4400);
+        }
+        if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生修改密码');
+
+        $salt = randomkeys(8);
+        $data['password'] = md5($data['password'].$salt);
+        $data['salt'] = $salt;
+        // 修改医生注册信息
+        model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
+
+        self::returnMsg();
+    }
 }

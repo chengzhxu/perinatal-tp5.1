@@ -25,7 +25,7 @@ use think\Model;
  * @property int $fetus_number
  *
  */
-class TWxConsumerInfoModel extends Model
+class WxConsumerInfoModel extends Model
 {
     // 孕妇表
     protected $table = 't_wx_consumer_info';
