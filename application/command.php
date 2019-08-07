@@ -9,4 +9,8 @@
 // | Author: yunwuxin <448901948@qq.com>
 // +----------------------------------------------------------------------
 
-return [];
+return [
+
+    // 孕妇端推送
+    \app\consumer\command\PushCommand::class
+];

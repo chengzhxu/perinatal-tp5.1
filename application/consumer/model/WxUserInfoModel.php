@@ -24,7 +24,7 @@ use think\Model;
  *
  * @package app\consumer\model
  */
-class TWxUserInfoModel extends Model
+class WxUserInfoModel extends Model
 {
     // 微信用户表
     protected $table = 't_wx_user_info';

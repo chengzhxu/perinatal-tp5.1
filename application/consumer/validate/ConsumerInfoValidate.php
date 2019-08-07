@@ -3,7 +3,7 @@
  * This is not a free software, can not be copied and/or distributed.
  *
  * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
- * @filename    UserValidate.php
+ * @filename    ConsumerInfoValidate.php
  * @author      Dylan.Zhou <Dylan.Zhou@doctopia.com.cn>
  * @datetime    2019-07-31 11:08
  * @license     http://www.doctopia.com.cn/
@@ -15,7 +15,7 @@ namespace app\consumer\validate;
 
 use think\Validate;
 
-class UserValidate extends Validate
+class ConsumerInfoValidate extends Validate
 {
     protected $rule = [
         'real_name'           => 'require|max:5',

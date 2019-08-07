@@ -14,17 +14,16 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
+use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\logic\RegisterLogic;
-use app\consumer\model\TConsumerEvaluationModel;
-use app\consumer\model\TWxConsumerInfoModel;
-use app\consumer\validate\UserValidate;
+use app\consumer\model\WxConsumerInfoModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
-use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\Request;
 use think\response\Json;
+use think\Validate;
 
 class AuthController extends Controller
 {
@@ -48,10 +47,12 @@ class AuthController extends Controller
         $data = $request->request();
 
         // 1.参数验证
-        $validate = new \think\Validate;
-        $validate->rule([
-            'mobile|手机号'  => 'require|regex:1[3-8]{1}[0-9]{9}'
-        ]);
+        $validate = new Validate;
+        $validate->rule(
+            [
+                'mobile|手机号' => 'require|regex:1[3-8]{1}[0-9]{9}'
+            ]
+        );
 
         if (!$validate->check($data)) {
             $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
@@ -92,7 +93,7 @@ class AuthController extends Controller
         $data = $request->request();
 
         // 1.参数验证
-        $validate = new UserValidate;
+        $validate = new ConsumerInfoValidate;
         if (!$validate->check($data)) {
             $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
             throw new FailureException($result);
@@ -118,7 +119,7 @@ class AuthController extends Controller
         }
 
         // 3.插入
-        $model = new TWxConsumerInfoModel();
+        $model = new WxConsumerInfoModel();
         $model->mobile = $data['mobile'];
         $model->real_name = $data['real_name'];
         $model->registration_number = $data['registration_number'];
@@ -146,114 +147,39 @@ class AuthController extends Controller
      * @param  RegisterLogic  $registerLogic
      * @return Json
      * @throws FailureException
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
      */
-    public function appraisal(Request $request, RegisterLogic $registerLogic)
+    public function evaluation(Request $request, RegisterLogic $registerLogic)
     {
 
-        $data = $request->request();
+        $data = $request->only(['baseInfo', 'questions']);
 
-        $anamnesis = [
-            'diabetes' => [
-                'year' => 4,
-                'type' => 0,
-                'is_cured' => 0,
-            ],
-            'hypertension' => [
-                'year' => 4,
-            ],
-            'hyperlipemia' => [
-                'year' => 4,
-            ],
-            'hyperthyroidism' => [
-                'year' => 4,
-            ],
-            'hypothyroidism' => [
-                'year' => 4,
-            ],
-            'pcos' => [
-                'year' => 4,
-            ],
-            'vvc' => [
-                'times' => 1,
-            ],
-            'hbs' => [
-                'year' => 1,
-            ],
-            'anemia' => [
-                'year' => 1,
-            ],
-            'other_ illness' => [
-                'name' => '自恋',
-                'year' => 1
-            ]
-        ];
 
-        $genetic = [
-            'diabetes' => [ // 糖尿病史
-                'relation' => '1' // 父 母 兄弟姐妹
-            ],
-            'hypertension' => [ //高血压史
-                'relation' => '1'
-            ]
-        ];
+        $baseInfo = $data['baseInfo'];
 
-        $pregnancy = [
-            'pregnancy_times'                  => 1, // 怀孕次数
-            'production_times'                 => 1, // 生产次数
-            'natural_abortion_times'           => 1, // 自然流产
-            'arrested_fetal_development_times' => 1, // 胎停育
+        $questions = $data['question'];
 
-            'premature_birth'  => [ // 早产
-                                    'times'  => 1,
-                                    'reason' => '早产原因',
-            ],
-            'medium_induction' => [ // 中期引产
-                                    'times'  => 1,
-                                    'reason' => '中期引产原因',
-            ],
-            'term_birth'       => [ // 足月分娩
-                                    'method' => 1, // 1顺产 2剖腹产 3产钳助产
-                                    'date'   => '2019-01-01',
-                                    'reason' => '足月分娩原因',
+        // 1.参数验证
+        $validate = new ConsumerInfoValidate();
+        if (!$validate->scene('evaluation')->check($baseInfo)) {
+            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
+            throw new FailureException($result);
+        }
 
-            ],
-            'macrosomia_birth' => [ // 巨大儿分娩
-                    'weight' => '4000'
-            ],
-            'super_low_birth' => [ // 巨大儿分娩
-                                    'weight' => '4000'
-            ],
-            'malformation' => [
-                'instruction' => '畸形说明'
-            ]
-
-        ];
 
         $bmi = CalculatUtil::bmi($data['height'], $data['pregnancy_weight']);
         $weights = CalculatUtil::curve($bmi);
 
 
-
-//        $anamnesis = $data['anamnesis'];
-//        $genetic = $data['genetic'];
-//        $pregnancy = $data['pregnancy'];
-
-        // 1.参数验证
-//        $validate = new UserValidate;
-//        if (!$validate->check($data)) {
-//            $result = ['msg' => $validate->getError(), 'code' => 100001, 'code' => 422];
-//            throw new FailureException($result);
-//        }
+        //        $anamnesis = $data['anamnesis'];
+        //        $genetic = $data['genetic'];
+        //        $pregnancy = $data['pregnancy'];
 
 
         // 2.查询第一步注册的用户
         $id = 3;
 
-        /* @var TWxConsumerInfoModel $model */
-        $model = TWxConsumerInfoModel::get($id);
+        /* @var WxConsumerInfoModel $model */
+        $model = WxConsumerInfoModel::get($id);
 
         $registerLogic->initConsumerPregnancyWeight($id, $weights);
 
@@ -268,26 +194,6 @@ class AuthController extends Controller
         $model->save();
 
 
-        $appraisal = [];
-        // 孕妇既往史
-        $appraisal['anamnesis'] = $anamnesis;
-
-        // 家族病史
-        $appraisal['genetic'] = $genetic;
-
-        // 怀孕情况
-        $appraisal['pregnancy'] = $pregnancy;
-
-        $evaluationModel =  TConsumerEvaluationModel::where('consumer_id', $id)->find();
-        if (is_null($evaluationModel)) { // 判断是否存在，存在就更新，否则插入
-            $evaluationModel =  new TConsumerEvaluationModel;
-        }
-
-        $evaluationModel->consumer_id = $id;
-        $evaluationModel->appraisal = $appraisal;
-        $evaluationModel->save();
-
-
         // 1.微信跳转，获取openid
 
         // 2.校验参数
@@ -299,7 +205,6 @@ class AuthController extends Controller
         // 5.初始化孕期体重表
 
         // 7.孕妇端归组 低危组、高危组、疾病组（提示）
-
 
 
         return json(['msg' => '测评成功', 'code' => 0]);
