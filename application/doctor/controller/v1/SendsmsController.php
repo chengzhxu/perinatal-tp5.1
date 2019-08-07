@@ -69,7 +69,7 @@ class SendsmsController extends UserInfoController
             $redis = RedisManager::getRedisConn();
             $redis->set(sprintf(Constant::REDIS_MOBILE_PREFIX,$data['mobile'],$this->userInfo['openid']), $randnum, 300);
             model("Weixin")->insertCommon(
-                'log_sms',
+                't_log_sms',
                 [
                     'mobile'         => $data['mobile'],
                     'validate_code'  => $randnum,

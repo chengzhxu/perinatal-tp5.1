@@ -63,7 +63,7 @@ class AuthController extends Controller
         $randnum = randomkeys(4, true);
         $content = (new SendSmsUtil)->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randnum]);
         model("Weixin")->insertCommon(
-            'log_sms',
+            't_log_sms',
             [
                 'mobile'         => $data['mobile'],
                 'validate_code'  => $randnum,
@@ -102,7 +102,7 @@ class AuthController extends Controller
         // 2.验证码校验
         /** 检验验证码是否正确 */
         $sms = model("Weixin")->queryCommon(
-            'log_sms',
+            't_log_sms',
             ['mobile' => $data['mobile'], 'validate_code' => $data['validate_code']],
             '*'
         );

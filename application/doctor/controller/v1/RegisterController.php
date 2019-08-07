@@ -47,7 +47,10 @@ class RegisterController extends UserInfoController
             if (!$validate->check($data)) {
                 self::returnMsg(4400);
             }
-
+            // 密码长度校验
+            if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
+                self::returnMsg(4400);
+            }
             /** 校验签名 */
             self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
 

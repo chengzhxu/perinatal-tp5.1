@@ -47,7 +47,7 @@ class SysDictModel extends Model
         $res = Db::table("sys_dict_item")
             ->alias("item")
             ->field("item.item_value name, item_key code")
-            -> join("sys_dict_new new", "new.id = item.dict_id",  "INNER")
+            -> join("t_sys_dict_new new", "new.id = item.dict_id",  "INNER")
             -> where("new.is_delete = 0 and item.is_delete = 0")
             -> where("item.code", $dictLabel)
             -> select();
