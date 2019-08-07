@@ -14,10 +14,10 @@ namespace app\consumer\logic;
 
 
 use app\consumer\model\TConsumerEvaluationModel;
-use app\consumer\model\TConsumerPregnancyWeightModel;
-use app\consumer\model\TAnswerModel;
-use app\consumer\model\TWxConsumerInfoModel;
-use app\consumer\model\TWxUserInfoModel;
+use app\consumer\model\ConsumerPregnancyWeightModel;
+use app\consumer\model\AnswerModel;
+use app\consumer\model\WxConsumerInfoModel;
+use app\consumer\model\WxUserInfoModel;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
 use think\exception\DbException;
@@ -58,7 +58,7 @@ class RegisterLogic
 
         unset($weights);
 
-        $model = new TConsumerPregnancyWeightModel;
+        $model = new ConsumerPregnancyWeightModel;
 
         try {
             $model->saveAll($list);
@@ -97,7 +97,7 @@ class RegisterLogic
             ];
         }
 
-        $model = new TAnswerModel;
+        $model = new AnswerModel;
 
         try {
             $model->saveAll($list);
@@ -125,7 +125,7 @@ class RegisterLogic
      */
     public function getConsumerBy($openid)
     {
-        $userId = TWxUserInfoModel::where('openid', '=', $openid)
+        $userId = WxUserInfoModel::where('openid', '=', $openid)
             ->where('subscribe_status', '=', 1)
             ->where('user_type', '=', 1) // 0医生 1孕妇
             ->value('id');
@@ -134,8 +134,8 @@ class RegisterLogic
             return false;
         }
 
-        /* @var TWxConsumerInfoModel $consumer */
-        $consumer = TWxConsumerInfoModel::where('user_id', $userId)->find();
+        /* @var WxConsumerInfoModel $consumer */
+        $consumer = WxConsumerInfoModel::where('user_id', $userId)->find();
 
         if (is_null($consumer)) return false;
 
