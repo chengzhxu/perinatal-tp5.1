@@ -25,4 +25,46 @@ use think\Validate;
 class SysDictValidate extends Validate
 {
 
+    protected $rule = [
+        'name'        => 'require',
+        'code'        => 'require',
+        'description' => 'require',
+        'itemKey'     => 'require',
+        'dictId'      => 'require|int',
+        'itemValue'   => 'require',
+        'sort'        => 'require',
+    ];
+
+    protected $message = [
+        'name.require'        => '请输入名称',
+        'code.require'        => '请输入类型',
+        'description.require' => '请选择医院',
+        'itemKey.require'     => '请输入明细的键',
+        'dictId.require'      => '请输入字典id',
+        'itemValue.require'   => '请输入明细的值',
+        'sort.require'        => '请输入排序',
+        "id.require" => '字典id'
+    ];
+
+    protected $scene = [
+        //字典
+        'addDict'     => [
+            'name',
+            'code',
+            'description',
+        ],
+        //字典明细
+        'addDictItem' => [
+            'itemKey',
+            'dictId',
+            'itemValue',
+            'sort',
+        ],
+        'editDict'     => [
+            'name',
+            'code',
+            'description',
+        ]
+    ];
+
 }

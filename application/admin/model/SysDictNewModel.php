@@ -13,6 +13,7 @@
 namespace app\admin\model;
 
 
+use think\Db;
 use think\Model;
 
 /**
@@ -21,11 +22,44 @@ use think\Model;
  * @datetime    2019/8/6 13:38
  * @description : 字典模型层
  * @package     app\admin\model
+ * @property
  * @property string $name
  * @property string $code
  * @property string $description
+ * @property string $operate_remark
  */
 class SysDictNewModel extends Model
 {
 
+    protected $table = "t_sys_dict_new";
+
+    /**
+     * 方法描述 : 字典主表查询
+     *
+     * @param $data : 参数结果
+     * @return mixed
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/7 16:02
+     *
+     */
+    public function dictList($data) {
+        $map = [];
+        if (empty($data['name'])){
+            $map['name'] = ["like",'%'.$data['name'].'%'];
+        }
+        if (empty($data['code'])){
+            $map['code'] = ["like",'%'.$data['code'].'%'];
+        }
+        if (empty($data['description'])){
+            $map['description'] = ["like",'%'.$data['description'].'%'];
+        }
+
+      $res =   Db::name($this -> table)
+            -> where($map)
+            ->paginate($data["pageSize"], false, ['page' => $data["page"]])
+            -> order("id", "desc");
+
+      return $res;
+    }
 }
