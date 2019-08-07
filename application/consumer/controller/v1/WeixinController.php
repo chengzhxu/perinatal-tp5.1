@@ -170,7 +170,6 @@ class WeixinController
                 if (isset($sceneArray)) {
                     $relDoctorId = $sceneArray[1] == 'doctor' ? $sceneArray[2] : null;
                     $userInfo['rel_doctor_id'] = $relDoctorId;
-                    $userInfo['qrscene_active_offine'] = $sceneValue;
                 }
                 $this->operateUserInfo($userInfo); // 用户信息入库
 
@@ -180,6 +179,10 @@ class WeixinController
                     //qrscane_doctor_id  qrscane_hospital_id
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[2], $source_type, $conInfo[0]['id'], 2);
+                    model('Weixin')->updateCommon('t_wx_consumer_info',
+                        ['id' => $conInfo[0]['id'],'is_delete' => 0],
+                        ['rel_doctor_id' => $userInfo['rel_doctor_id']]
+                    );
                 } else {
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
@@ -297,9 +300,6 @@ class WeixinController
 
                     ];
 
-                    if (isset($infoArr['qrscene_active_offine']) && $infoArr['qrscene_active_offine'] != null) {
-                        $params['qrscene_active_offine'] = $infoArr['qrscene_active_offine'];
-                    }
                     break;
                 case 1: // 取关
                     $params = [
@@ -340,9 +340,6 @@ class WeixinController
                 'user_type'        => 1
             ];
 
-            if (isset($infoArr['qrscene_active_offine']) && $infoArr['qrscene_active_offine'] != null) {
-                $params['qrscene_active_offine'] = $infoArr['qrscene_active_offine'];
-            }
             trace($params);
             $params['user_type'] = 1;
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
@@ -364,7 +361,7 @@ class WeixinController
             'remark'           => $remark,
         ];
         //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
-        model('Weixin')->insertCommon('log_attention', $arr); // 数据写入 t_wx_attention_log 表
+        model('Weixin')->insertCommon('t_log_attention', $arr); // 数据写入 t_wx_attention_log 表
     }
 
     /*

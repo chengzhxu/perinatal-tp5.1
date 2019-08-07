@@ -113,12 +113,10 @@ class StudioController extends UserInfoController
             case 2 :
                 // 查询本人的妈妈列表
                 $base = [
-                    'attention.attention_source' => $this->userInfo['id'],
-                    'attention.source_type'      => 2,
-                    'attention.user_type'        => 2,
-                    'item.is_delete'             => 0,
-                    'attention.is_delete'        => 0,
-                    'illness.is_delete'          => 0,
+                    'attention_source' => $this->userInfo['id'],
+                    'source_type'      => 2,
+                    'user_type'        => 2,
+                    'is_delete'        => 0,
                 ];
                 // 查看我的病例
                 if ($data['type'] == 'myConsumer') {
@@ -422,7 +420,7 @@ class StudioController extends UserInfoController
     {
         /** 查询该组是否存在 */
         $itemValue =
-            model('Weixin')->queryCommon('sys_dict_item', ['item_key' => $itemKey, 'is_delete' => 0], 'item_value');
+            model('Weixin')->queryCommon('t_sys_dict_item', ['item_key' => $itemKey, 'is_delete' => 0], 'item_value');
         if (!empty($itemValue) && $itemValue['item_value'] != null) {
 
             /** 查询目标用户当前的组类型 */
@@ -439,7 +437,7 @@ class StudioController extends UserInfoController
                 );
                 /** 记录转组 */
                 model('')->insertCommon(
-                    'log_group',
+                    't_log_group',
                     [
                         'group_label'          => $itemKey,
                         'original_group_label' => $itemValue['item_value'],

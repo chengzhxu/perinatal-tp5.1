@@ -92,9 +92,9 @@ class Weixin
     public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
         $subSql = Db::connect('db_conf1')
-            ->name('sys_dict_item')
+            ->name('t_sys_dict_item')
             ->alias('di')
-            ->join('sys_dict_new dn', 'di.dict_id = dn.id')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
             ->where('dn.is_delete', 0)
@@ -113,7 +113,7 @@ class Weixin
             if (empty($params)) {  //微信回调的时候必须有参数值
                 return '0'; // 系统错误
             }
-            $sql = "SELECT id FROM log_push WHERE type = $type AND params = '" . $params
+            $sql = "SELECT id FROM t_log_push WHERE type = $type AND params = '" . $params
                 . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
             //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
             $res = Db::name('config')->query($sql);
@@ -129,7 +129,7 @@ class Weixin
             'params' => $params,  //'推送参数'
             'wxmsg_createtime' => $wxcreatetime,
         ];
-        $resinsert = Db::name('config')->name('log_push')->insert($data);
+        $resinsert = Db::name('config')->name('t_log_push')->insert($data);
         if (!empty($resinsert)) {
             return '1'; // insert ok
         } else {

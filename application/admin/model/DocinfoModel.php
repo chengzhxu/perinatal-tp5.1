@@ -37,7 +37,7 @@ class DocinfoModel
                       twui.sex AS sex')
             ->join('t_hospital th', 'twdi.hospital_id = th.id', 'LEFT')
             ->join('t_wx_user_info twui', 'twdi.user_id = twui.id', 'LEFT')
-            ->join('sys_dict_item sdi', 'twdi.positional_id = sdi.id', 'LEFT')
+            ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.id', 'LEFT')
             //->buildSql();
             //->select();
             ->paginate($pageSize, false, ['page' => $page])
