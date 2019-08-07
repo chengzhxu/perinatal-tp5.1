@@ -3,7 +3,7 @@
  * This is not a free software, can not be copied and/or distributed.
  *
  * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
- * @filename    UserController.php
+ * @filename    MyController.php
  * @author      Dylan.Zhou <Dylan.Zhou@doctopia.com.cn>
  * @datetime    2019-08-07 10:27
  * @license     http://www.doctopia.com.cn/
@@ -16,7 +16,7 @@ namespace app\consumer\controller\v1;
 use think\Controller;
 use think\response\Json;
 
-class UserController extends Controller
+class MyController extends Controller
 {
 
     /**

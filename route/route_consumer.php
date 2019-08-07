@@ -64,6 +64,16 @@ Route::group(':version/consumer', function () {
 
     });
 
+    // my
+    Route::group(['name' => 'my'], function () {
+
+        // 我的首页
+        Route::rule('/', 'consumer/:version.my/index', 'post');
+        // 我的-个人资料
+        Route::rule('info', 'consumer/:version.my/info', 'post');
+
+    });
+
 
 })->middleware('log');
 

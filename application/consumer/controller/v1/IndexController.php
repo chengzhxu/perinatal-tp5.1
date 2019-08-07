@@ -69,7 +69,7 @@ class IndexController extends Controller
     }
 
     /**
-     * 根据末次月经获取孕周
+     * 根据末次月经获取预产期
      *
      * @author   Dylan
      * @datetime 2019-08-06 17:52
@@ -79,7 +79,7 @@ class IndexController extends Controller
      */
     public function expectedDate(Request $request)
     {
-        $birthDate = $request->param('birth_date');
+        $lastMenstrual = $request->param('last_menstrual');
 
         $date = '2020-01-01';
 

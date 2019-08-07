@@ -151,7 +151,7 @@ class AuthController extends Controller
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function appraisal(Request $request, RegisterLogic $registerLogic)
+    public function evaluation(Request $request, RegisterLogic $registerLogic)
     {
 
         $data = $request->request();
