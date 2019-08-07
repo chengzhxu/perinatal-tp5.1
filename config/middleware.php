@@ -14,5 +14,5 @@
 // +----------------------------------------------------------------------
 return [
     // 默认中间件命名空间
-    'log' => 'app\\http\\middleware\\LogMiddleware',
+    'log' => 'app\\common\\middleware\\LogMiddleware',
 ];
