@@ -150,13 +150,11 @@ class AuthController extends Controller
      */
     public function evaluation(Request $request, RegisterLogic $registerLogic)
     {
-
         $data = $request->only(['baseInfo', 'questions']);
 
+        $baseInfo = isset($data['baseInfo']) ? \GuzzleHttp\json_decode($data['baseInfo'], true) : [];
 
-        $baseInfo = $data['baseInfo'];
-
-        $questions = $data['question'];
+        $questions = isset($data['questions']) ? \GuzzleHttp\json_decode($data['questions'], true) : [];
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
@@ -164,6 +162,7 @@ class AuthController extends Controller
             $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
             throw new FailureException($result);
         }
+
 
 
         $bmi = CalculatUtil::bmi($data['height'], $data['pregnancy_weight']);
