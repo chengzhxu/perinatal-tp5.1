@@ -44,7 +44,7 @@ class AuthController extends Controller
      */
     public function sendsms(Request $request)
     {
-        $data = $request->request();
+        $data = $request->param();
 
         // 1.参数验证
         $validate = new Validate;
@@ -90,7 +90,7 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
-        $data = $request->request();
+        $data = $request->param();
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate;
@@ -150,11 +150,11 @@ class AuthController extends Controller
      */
     public function evaluation(Request $request, RegisterLogic $registerLogic)
     {
-        $data = $request->only(['base_info', 'questions']);
+        $data = $request->param();
 
-        $baseInfo = isset($data['base_info']) ? \GuzzleHttp\json_decode($data['base_info'], true) : [];
+        $baseInfo = isset($data['base_info']) ? $data['base_info'] : [];
 
-        $questions = isset($data['questions']) ? \GuzzleHttp\json_decode($data['questions'], true) : [];
+        $questions = isset($data['questions']) ? $data['questions'] : [];
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
@@ -201,7 +201,7 @@ class AuthController extends Controller
         $model->height = $baseInfo['height'];
         $model->pregnancy_weight = $baseInfo['pregnancy_weight'];
         $model->now_weight = $baseInfo['now_weight'];
-        $model->group_label = $groupLabels[$groupItem];
+        $model->group_label = $groupItem;
         $model->save();
 
 
