@@ -49,6 +49,12 @@ class AdminLoginController extends Controller
     public function login(Request $request)
     {
         $data = $request->param();
+
+        $pages = $request->param('page',1);
+        $pageSize = $request->param('pageSize', 10);
+
+        var_dump($pages, $pageSize);exit;
+
         $validate = new SysUseValidate();
         //校验账号信息
         if (!$validate->scene('login')->check($data)) {
@@ -109,7 +115,7 @@ class AdminLoginController extends Controller
 
         $redis = RedisManager::getRedisConn();
 
-        $redis->set(sprintf(Constant::USER_INFO, $data['userName']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
+        $redis-> set(sprintf(Constant::USER_INFO, $data['userName']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
         //用户菜单信息
 
         return json_encode($jsonList); //返回给客户端token信息
@@ -126,7 +132,13 @@ class AdminLoginController extends Controller
     public function logout(BaseRequest $request)
     {
         //token信息
-        $token = $request -> header("token");
+        $userName = $request -> header("userName");
+
+        $redis = RedisManager::getRedisConn();
+
+        $redis -> del("$userName");
+
+        self::returnMsg(200, [], "注销成功");
     }
 
     /**

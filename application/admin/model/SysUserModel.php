@@ -29,6 +29,6 @@ use think\Model;
  */
 class SysUserModel extends Model
 {
-    protected $table = "sys_user";
+    protected $table = "t_sys_user";
 
 }

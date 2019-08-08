@@ -9,6 +9,8 @@
 // | Author: liu21st <liu21st@gmail.com>
 // +----------------------------------------------------------------------
 
+use think\facade\Route;
+
 Route::rule('v1/doctor/wx', 'v1/Weixin/index');
 
 
@@ -39,3 +41,18 @@ Route::rule(':version/admin/doctorRefused', 'admin/:version.docinfo/doctorRefuse
 Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSystemTime');
 //获取token
 Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
+
+
+Route::group(':version/admin/api', function () {
+
+    // 后台登陆
+    Route::rule('/login', 'admin/:version.adminLogin/login', 'post');
+
+    Route::rule('/jwtencode', 'admin/:version.adminLogin/jwtencode', 'post');
+
+    Route::rule('/jwtdecode', 'admin/:version.adminLogin/jwtdecode', 'get');
+
+    Route::rule('/decodeIncode', 'admin/:version.adminLogin/decodeIncode', 'get');
+
+    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get');
+});
