@@ -13,6 +13,8 @@
 // | 中间件配置
 // +----------------------------------------------------------------------
 return [
-    // 默认中间件命名空间
-    'log' => 'app\\common\\middleware\\LogMiddleware',
+    // 自定义日志
+    'log'   => 'app\\common\\middleware\\LogMiddleware',
+    // 微信token
+    'token' => 'app\\common\\middleware\\TokenMiddleware',
 ];

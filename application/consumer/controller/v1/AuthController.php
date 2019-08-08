@@ -138,7 +138,7 @@ class AuthController extends Controller
 
 
     /**
-     * 注册第二步
+     * 测评问卷
      *
      * @author   Dylan
      * @datetime 2019-07-31 10:53
@@ -150,9 +150,9 @@ class AuthController extends Controller
      */
     public function evaluation(Request $request, RegisterLogic $registerLogic)
     {
-        $data = $request->only(['baseInfo', 'questions']);
+        $data = $request->only(['base_info', 'questions']);
 
-        $baseInfo = isset($data['baseInfo']) ? \GuzzleHttp\json_decode($data['baseInfo'], true) : [];
+        $baseInfo = isset($data['base_info']) ? \GuzzleHttp\json_decode($data['base_info'], true) : [];
 
         $questions = isset($data['questions']) ? \GuzzleHttp\json_decode($data['questions'], true) : [];
 
@@ -163,48 +163,55 @@ class AuthController extends Controller
             throw new FailureException($result);
         }
 
+        $consumerId = 3;
+        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancy_weight']);
 
+        // 4.孕妇端归组 低危组、高危组、疾病组（提示）
+        $groupLabels = [
+            'low_risk_group' => '低危组',
+            'high_risk_group' => '高危组',
+            'disease_group' => '疾病组',
+        ];
 
-        $bmi = CalculatUtil::bmi($data['height'], $data['pregnancy_weight']);
-        $weights = CalculatUtil::curve($bmi);
+        $groupItem = 'low_risk_group';
+        foreach ($questions as $question) {
+            if ($question['code'] == 11) {
+                $groupItem = 'disease_group';
+                break;
+            }
 
+            if ($groupItem) break;
 
-        //        $anamnesis = $data['anamnesis'];
-        //        $genetic = $data['genetic'];
-        //        $pregnancy = $data['pregnancy'];
+            if (in_array($question['code'], [19, 31, 12, 13, 24])) {
+                $groupItem = 'high_risk_group';
+            }
+        }
 
+        if ($groupItem == 'low_risk_group') {
+            if ($bmi > 28) {
+                $groupItem = 'high_risk_group';
+            }
+        }
 
-        // 2.查询第一步注册的用户
-        $id = 3;
-
+        // 2.插入数据
         /* @var WxConsumerInfoModel $model */
-        $model = WxConsumerInfoModel::get($id);
-
-        $registerLogic->initConsumerPregnancyWeight($id, $weights);
-
-        // 3.插入
-
-        $model->gestational_week = $data['gestational_week'];
-        $model->last_menstrual = $data['last_menstrual'];
-        $model->height = $data['height'];
-        $model->pregnancy_weight = $data['pregnancy_weight'];
-        $model->now_weight = $data['now_weight'];
-        $model->fetus_number = $data['fetus_number'];
+        $model = WxConsumerInfoModel::get($consumerId);
+//        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
+        $model->last_menstrual = $baseInfo['last_menstrual'];
+        $model->height = $baseInfo['height'];
+        $model->pregnancy_weight = $baseInfo['pregnancy_weight'];
+        $model->now_weight = $baseInfo['now_weight'];
+        $model->group_label = $groupLabels[$groupItem];
         $model->save();
 
 
-        // 1.微信跳转，获取openid
+        // 3.插入测评答案数据
+        $registerLogic->answer($consumerId, $questions);
 
-        // 2.校验参数
-
-        // 3.测评数据处理
-
-        // 4.插入数据
 
         // 5.初始化孕期体重表
-
-        // 7.孕妇端归组 低危组、高危组、疾病组（提示）
-
+        $weights = CalculatUtil::curve($bmi);
+        $registerLogic->initConsumerPregnancyWeight($consumerId, $weights);
 
         return json(['msg' => '测评成功', 'code' => 0]);
     }

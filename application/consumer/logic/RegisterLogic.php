@@ -35,7 +35,7 @@ class RegisterLogic
      * @param $weights
      * @return bool
      */
-    public function initConsumerPregnancyWeight($consumerId, array $weights)
+    public function initConsumerPregnancyWeight($consumerId, $weights)
     {
         if (empty($consumerId)) {
             return false;
@@ -86,14 +86,11 @@ class RegisterLogic
         if (empty($data)) return false;
 
         $list = [];
-        $datetime = date("Y-m-d H:i:s");
         foreach ($data as $item) {
             $list[] = [
                 'consumer_id' => $consumerId,
                 'question_code' => $item['code'],
                 'answer' => $item['value'],
-                'create_time' => $datetime,
-
             ];
         }
 

@@ -22,6 +22,7 @@ use think\Model;
  * @property int $height
  * @property int $pregnancy_weight
  * @property int $now_weight
+ * @property string $group_label
  * @property int $fetus_number
  *
  */

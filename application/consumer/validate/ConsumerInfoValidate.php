@@ -22,7 +22,7 @@ class ConsumerInfoValidate extends Validate
         'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
         'registration_number' => 'require|alphaNum',
         'validate_code'       => 'require|length:4',
-        'gestational_week'    => 'require|integer|between:1,40',
+//        'gestational_week'    => 'require|integer|between:1,40',
         'last_menstrual'      => 'require|dateFormat:Y-m-d',
         'height'              => 'require|integer|between:100,200',
         'pregnancy_weight'    => 'require|integer|between:30,125',
@@ -38,7 +38,7 @@ class ConsumerInfoValidate extends Validate
         'mobile.unique'       => '手机号已经存在',
         'registration_number' => '请输入登记号',
         'validate_code'       => '请输入合法的验证码',
-        'gestational_week'    => '请输入合法的孕周',
+//        'gestational_week'    => '请输入合法的孕周',
         'last_menstrual'      => '请输入合法的末次生理期',
         'height'              => '请输入合法的身高',
         'pregnancy_weight'    => '请输入合法的孕前体重',
@@ -54,13 +54,12 @@ class ConsumerInfoValidate extends Validate
             'validate_code'
         ],
 
-        'next' => [
-            'gestational_week', // 孕周
+        'evaluation' => [
+//            'gestational_week', // 孕周
             'last_menstrual', // 末次生理期
             'height', // 身高
             'pregnancy_weight', // 孕前体重
             'now_weight', // 现在体重
-            'fetus_number' // 妊娠胎数
         ]
 
     ];
