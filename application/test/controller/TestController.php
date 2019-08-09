@@ -16,6 +16,7 @@ namespace app\test\controller;
 use app\test\model\PushModel;
 use app\test\model\TestModel;
 use app\utils\CommonUtil;
+use app\utils\DateUtil;
 use app\utils\Send;
 use think\Request;
 
@@ -95,8 +96,23 @@ class TestController
         $data =  $request -> param();
 
         //将下划线转换为驼峰式数组
-        $result = CommonUtil::lineToCamelCase($data);
+        $result = CommonUtil::camelCaseToLine($data);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/8/9 14:52
+     *
+     */
+    public function dateBefore($dateStr)
+    {
+
+        $date = DateUtil::dateBefore($dateStr, 1);
+
+        self::returnMsg(200, [] , $date);
     }
 }

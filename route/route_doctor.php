@@ -15,11 +15,18 @@
 use think\facade\Route;
 
 Route::group(':version/doctor',function (){
-    Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get'); //随访日历
-    Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get');   // 随访历史
-    Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get');   // 随访预约
-    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post');    // 添加随访
-    Route::rule('/visit/:id','doctor/:version.visit/delete','delete' ) -> pattern(['consumerId' => '\d+']); //删除随访
+    //随访日历
+    Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get|options');
+    // 随访历史
+    Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get|options');
+    // 随访预约
+    Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
+    // 添加随访
+    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
+    //删除随访
+    Route::rule('/visit/:id','doctor/:version.visit/delete','delete|options' ) -> pattern(['consumerId' => '\d+']);
+    //修改随访
+    Route::rule('/visit','doctor/:version.visit/editVisit','put|options' );
 
     Route::rule('/getWeixinCode', 'doctor/:version.wechat/getWeixinCode'); //获取code
     Route::rule('/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo'); //获取微信userInfo

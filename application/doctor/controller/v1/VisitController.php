@@ -13,10 +13,15 @@
 namespace app\doctor\controller\v1;
 
 
+use app\doctor\model\ConsumerVisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
+use app\utils\CommonUtil;
+use app\utils\DateUtil;
 use app\utils\Send;
+use think\db\exception\DataNotFoundException;
 use think\Request;
+use think\response\Json;
 
 /**
  * Class ConsumerVisitController
@@ -25,7 +30,7 @@ use think\Request;
  * @description : 随访记录
  * @package     app\doctor\controller\v1
  */
-class VisitController extends UserInfoController
+class VisitController //extends UserInfoController
 {
 
     use Send;
@@ -34,7 +39,7 @@ class VisitController extends UserInfoController
      * 方法描述 : 随访历史记录表
      *
      * @param Request $request : 请求参数
-     * @return \think\response\Json
+     * @return Json
      * @author   rule
      * @datetime 2019/7/30 17:49
      *
@@ -57,7 +62,7 @@ class VisitController extends UserInfoController
      * 方法描述 : 随访历史记录
      *
      * @param $consumerId : 妈妈id
-     * @return \think\response\Json
+     * @return Json
      * @author   rule
      * @datetime 2019/7/30 13:34
      *
@@ -83,7 +88,7 @@ class VisitController extends UserInfoController
      * 方法描述 : 随访预约
      *
      * @param $consumerId : 妈妈id
-     * @return \think\response\Json
+     * @return Json
      * @author   rule
      * @datetime 2019/7/30 13:34
      *
@@ -111,7 +116,8 @@ class VisitController extends UserInfoController
      * 3. 预约前1天推送通知
      *
      * @param Request $request : 请求参数
-     * @return \think\response\Json
+     * @return Json
+     * @throws \think\Exception
      * @author   rule
      * @datetime 2019/7/30 13:35
      *
@@ -122,35 +128,109 @@ class VisitController extends UserInfoController
             self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
         $input = json_decode($request->getContent(), true);
-
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('addVisit')->check($input)) {
 
             self::returnMsg(4400, [], $validate->getError());
         } else {
-            $param['consumer_id'] = $input['consumerId'];
-            $param['date'] = $input['date'];
-            $param['remark'] = $input['remark'];
-            $param['create_by'] = $input['doctorId'];
+            //驼峰转下划线
+            $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
 
-            $result = model('ConsumerVisitModel')->save($param);
-
+            $consumerVisitModel = new ConsumerVisitModel();
+            $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
-            $diff = date_diff($input['date'], $now);
-            if ($diff >= 7 && $diff < 3) {
+            //时间大小
+            $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
 
-                $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-                $wxPushnoticebatchModel->name = 'd';
+            $pushnoticebatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
 
-                WxPushnoticebatchModel::create();
+            $param['id'] = $result;
+            // 随访通知添加
+            self::addPushNoticeBatch($pushnoticebatchModelArray, $param);
+
+            if ($result >= 1) {
+
+                self::returnMsg(200, [], '添加随访记录成功');
+            } else {
+
+                self::returnMsg(111, [], $validate->getError());
+            }
+        }
+    }
+
+    /**
+     * 方法描述 : 医生编辑随访记录
+     * 1. 预约前7天推送通知；（以预约时间倒推）
+     * 2. 预约前3天推送通知；
+     * 3. 预约前1天推送通知
+     *
+     * @param Request $request : 请求参数
+     * @return Json
+     * @throws \think\Exception
+     * @author   rule
+     * @datetime 2019/7/30 13:35
+     *
+     */
+    public function editVisit(Request $request)
+    {
+        if ($request->contentType() !== 'application/json') {
+            self::returnMsg(406, [], ' The Content-Type is not app/json');
+        }
+        $input = json_decode($request->getContent(), true);
+
+        $validate = new ConsumerVisitValidate();
+        // 校验 不合法添加信息
+        if (!$validate->scene('editVisit')->check($input)) {
+
+            self::returnMsg(4400, [], $validate->getError());
+        } else {
+
+            $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
+            if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
+
+                self::returnMsg(4400, [], '随访记录已删除!');
             }
 
-            if ($result == 1) {
-                self::returnMsg(0, [], '添加随访记录成功');
+            //驼峰转下划线
+            $param = CommonUtil::camelCaseToLine($input);
+            $param['operate_remark'] = '修改随访记录';
+
+            // 更新
+            $consumerVisitModel = new ConsumerVisitModel();
+            $result = $consumerVisitModel->save($param, ['id' => $param['id']]);
+
+            // 不同一天修改通知信息
+            if ($param['appointment_date'] != $checkResult['appointment_date']) {
+                // 标识之前记录为业务删除状态
+                $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+                $wxPushnoticebatchModel->save(
+                    [
+                        'op_status'      => 1,
+                        'op_update_time' => date('Y-m-d H:i:s', time()),
+                    ],
+                    [
+                        'visit_id'  => $param['id'],
+                        'target_id' => $param['consumer_id'],
+                    ]
+                );
+
+                //妈妈端-随访推送 添加随访记录
+                $now = date('Y-m-d', time());
+                //时间大小
+                $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
+                $pushnoticebatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
+
+                self::addPushNoticeBatch($pushnoticebatchModelArray, $param);
+            }
+
+            if ($result >= 1) {
+
+                self::returnMsg(200, [], '修改随访记录成功');
             } else {
+
                 self::returnMsg(111, [], $validate->getError());
             }
         }
@@ -160,8 +240,8 @@ class VisitController extends UserInfoController
      * 方法描述 : 删除随访
      *
      * @param $id : 请求参数 id
-     * @return \think\response\Json
-     * @throws \think\db\exception\DataNotFoundException
+     * @return Json
+     * @throws DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      * @throws \think\Exception
@@ -175,18 +255,13 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $result = db('t_consumer_visit')
-            ->where('id', $id)
-            ->where('is_delete = 1')
-            ->find();
-        if (is_array($result)) {
+        $result = db('t_consumer_visit')->where('id', $id)->where('is_delete = 1')->find();
+        if (is_array($result) || $result['op_status' == 1]) {
 
             self::returnMsg(4400, [], '随访记录已删除!');
         }
 
-        $result = db('t_consumer_visit')
-            ->where('id', $id)
-            ->update(['is_delete' => 1]);
+        $result = db('t_consumer_visit')->where('id', $id)->update(['is_delete' => 1]);
         if ($result == 1) {
 
             self::returnMsg();
@@ -197,15 +272,56 @@ class VisitController extends UserInfoController
     }
 
     /**
-     * 方法描述
+     * 方法描述 : 随访预约日期
      *
-     * @param $date : 计算日期
+     * @param $num     : 比较大小
+     * @param $strDate : 当前日期
+     * @return array : 返回数组
      * @author   rule
-     * @datetime 2019/8/6 10:40
+     * @datetime 2019/8/9 17:13
      *
      */
-    private function calculationDate($date)
+    private function appointmentArray($num, $strDate)
     {
-        $now = date('', time);
+        $date = array();
+
+        if ($num >= 7) {
+            $date[0] = DateUtil::dateBefore($strDate, 1);
+            $date[1] = DateUtil::dateBefore($strDate, 3);
+            $date[2] = DateUtil::dateBefore($strDate, 7);
+        } elseif ($num >= 3 && $num < 7) {
+            $date[0] = DateUtil::dateBefore($strDate, 1);
+            $date[1] = DateUtil::dateBefore($strDate, 3);
+        } elseif ($num >= 0 && $num < 3) {
+
+            $date[0] = DateUtil::dateBefore($strDate, 1);
+        }
+
+        return $date;
+    }
+
+    /**
+     * 方法描述 : 添加随访通知信息
+     *
+     * @param $pushnoticebatchModelArray : 随访数组
+     * @param $param                     : 入参
+     * @author   rule
+     * @datetime 2019/8/9 19:10
+     *
+     */
+    private function addPushNoticeBatch($pushnoticebatchModelArray, $param)
+    {
+        //添加随访通知
+        for ($i = 0; $i < count($pushnoticebatchModelArray); $i++) {
+            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+            $wxPushnoticebatchModel->visit_id = $param['id'];
+            $wxPushnoticebatchModel->target_id = $param['consumer_id'];
+            $wxPushnoticebatchModel->user_type = 1;
+            $wxPushnoticebatchModel->operate_remark = "添加随访记录";
+            $wxPushnoticebatchModel->temp_id = 1;
+            $wxPushnoticebatchModel->push_time = $pushnoticebatchModelArray[$i];
+
+            $wxPushnoticebatchModel->save();
+        }
     }
 }
