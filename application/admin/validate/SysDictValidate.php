@@ -47,23 +47,31 @@ class SysDictValidate extends Validate
     ];
 
     protected $scene = [
-        //字典
+        //新增字典
         'addDict'     => [
             'name',
             'code',
             'description',
         ],
-        //字典明细
+        //新增字典明细
         'addDictItem' => [
             'itemKey',
             'dictId',
             'itemValue',
             'sort',
         ],
+        //编辑字典
         'editDict'     => [
             'name',
             'code',
             'description',
+        ],
+        //编辑字典明细
+        'editDictItem'     => [
+            'itemKey',
+            'dictId',
+            'itemValue',
+            'sort',
         ]
     ];
 

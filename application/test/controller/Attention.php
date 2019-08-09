@@ -10,7 +10,7 @@
  * @since       Version 1.0.0
  */
 
-namespace app\test\controller;
+namespace app\test\v1\controller;
 
 
 class Attention extends Controller

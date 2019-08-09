@@ -15,9 +15,17 @@ namespace app\test\controller;
 
 use app\test\model\PushModel;
 use app\test\model\TestModel;
+use app\utils\CommonUtil;
 use app\utils\Send;
 use think\Request;
 
+/**
+ * Class TestController
+ *
+ * @datetime    2019/8/9 13:18
+ * @description : 测试类
+ * @package     app\test\controller
+ */
 class TestController
 {
 
@@ -73,5 +81,22 @@ class TestController
 
         $queryRes = model('Weixin')->selectDocInfo('ofCoZ50n4bQrKRMs7kBFD2YDY3fk');
         return self::returnMsg(200, $queryRes);
+    }
+
+    /**
+     * 方法描述 : 下划线转驼峰
+     *
+     * @author   rule
+     * @datetime 2019/8/9 13:19
+     *
+     */
+    public function  convertUnderline(Request $request)
+    {
+        $data =  $request -> param();
+
+        //将下划线转换为驼峰式数组
+        $result = CommonUtil::lineToCamelCase($data);
+
+        self::returnMsg(200, $result);
     }
 }

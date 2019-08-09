@@ -274,8 +274,8 @@ class EvaluationController //extends UserInfoController
         )->find();
 
         //孕前身高，孕前体重 是否不同
-        $bmi = CalculatUtil::bmi($baseInfo['nowWeight'], $baseinfo['height']);
-        $gestationalWeek = CalculatUtil::gestationalWeek($baseinfo['lastMenstrual']);
+        $bmi = CalculatUtil::bmi($baseInfo['nowWeight'], $baseInfo['height']);
+        $gestationalWeek = CalculatUtil::gestationalWeek($baseInfo['lastMenstrual']);
 
         $baseInfo['gestational_week'] = $gestationalWeek;
         $baseInfo['bmi'] = $bmi;
@@ -296,23 +296,23 @@ class EvaluationController //extends UserInfoController
         }
 
         // 曲线是否重新生成
-        if ($dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['pregnancyWeight'
-            || $dataWxConsumerInfo['pregnancy_weight'] != $baseinfo['height']]
+        if ($dataWxConsumerInfo['pregnancy_weight'] != $baseInfo['pregnancyWeight'
+            || $dataWxConsumerInfo['pregnancy_weight'] != $baseInfo['height']]
         ) {
             // 更新原始曲线数据为1
             WxConsumerInfoModel::update(['op_status' => 1])->where(
                 [
-                    "consumer_id" => $baseinfo["consumerId"],
+                    "consumer_id" => $baseInfo["consumerId"],
                     "is_delete"   => 0,
                 ]
             );
             //新增新的曲线数据更新至库里
             $wxConsumerInfoModel->insertAllPregnancyWeightCurve(
                 self::dealPregnancyWeightCurve(
-                    $baseinfo["consumerId"],
-                    $baseinfo['height'],
-                    $baseinfo['pregnancyWeight'],
-                    $baseinfo['doctorId']
+                    $baseInfo["consumerId"],
+                    $baseInfo['height'],
+                    $baseInfo['pregnancyWeight'],
+                    $baseInfo['doctorId']
                 )
             );
         }

@@ -43,7 +43,7 @@ class SysDictNewModel extends Model
      * @datetime 2019/8/7 16:02
      *
      */
-    public function dictList($data) {
+    public function dictList($data, $page, $pageSize) {
         $map = [];
         if (empty($data['name'])){
             $map['name'] = ["like",'%'.$data['name'].'%'];
@@ -57,7 +57,7 @@ class SysDictNewModel extends Model
 
       $res =   Db::name($this -> table)
             -> where($map)
-            ->paginate($data["pageSize"], false, ['page' => $data["page"]])
+            ->paginate($pageSize, false, ['page' => $page])
             -> order("id", "desc");
 
       return $res;

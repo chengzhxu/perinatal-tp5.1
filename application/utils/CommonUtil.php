@@ -1,0 +1,142 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename    CommonUtil.php
+ * @author      rule.huang <rule.huang@doctopia.com.cn>
+ * @datetime    2019/8/9 11:53
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 1.0.0
+ */
+
+namespace app\utils;
+
+
+/**
+ * Class CommonUtil
+ *
+ * @datetime    2019/8/9 11:53
+ * @description :
+ * @package     app\utils
+ */
+class CommonUtil
+{
+
+    /**
+     * 方法描述 : 下划线转驼峰
+     *
+     * @param $str :
+     * @return string|string[]|null
+     * @author   rule
+     * @datetime 2019/8/9 11:53
+     *
+     */
+    static function convertUnderline1($str)
+    {
+        $str = preg_replace_callback(
+            '/([-_]+([a-z]{1}))/i',
+            function ($matches) {
+                return strtoupper($matches[2]);
+            },
+
+            $str
+        );
+
+        return $str;
+    }
+
+    /**
+     * 方法描述 : 驼峰转下划线
+     *
+     * @param $str
+     * @return string
+     * @author   rule
+     * @datetime 2019/8/9 11:54
+     *
+     */
+    static function humpToLine($str)
+    {
+        $str = str_replace("_", "", $str);
+        $str = preg_replace_callback(
+            '/([A-Z]{1})/',
+            function ($matches) {
+                return '_'.strtolower($matches[0]);
+            },
+            $str
+        );
+
+        return ltrim($str, "_");
+    }
+
+    /**
+     * 方法描述 : 将下划线命名数组转换为驼峰式命名数组
+     *
+     * @param      $arr     : 原数组
+     * @param bool $ucfirst : 首字母大小写，false 小写，TRUE 大写
+     * @return array : 原数组
+     * @author   rule
+     * @datetime 2019/8/9 13:31
+     *
+     */
+    public static function camelCase($arr, $ucfirst = false)
+    {
+        if (!is_array($arr)) {   //如果非数组原样返回
+            return $arr;
+        }
+        $temp = [];
+        $keys = '';
+        foreach ($arr as $key => $value) {
+            $key1 = self::convertUnderline($key, false);
+            $value1 = self::camelCase($value);
+            $temp[$key1] = $value1;
+        }
+
+        return $temp;
+    }
+
+    /**
+     * 方法描述 : 将驼峰式命名数组转换为下划线命名数组
+     *
+     * @param      $arr     : 原数组
+     * @param bool $ucfirst : 首字母大小写，false 小写，TRUE 大写
+     * @return array : 原数组
+     * @author   rule
+     * @datetime 2019/8/9 13:31
+     *
+     */
+    public static function lineToCamelCase($arr, $ucfirst = false)
+    {
+        if (!is_array($arr)) {   //如果非数组原样返回
+            return $arr;
+        }
+        $temp = [];
+        $keys = '';
+        foreach ($arr as $key => $value) {
+            $key1 = self::humpToLine($key, false);
+            $value1 = self::camelCase($value);
+            $temp[$key1] = $value1;
+        }
+
+        return $temp;
+    }
+
+    /**
+     * 方法描述 : 将下划线命名转换为驼峰式命名
+     *
+     * @param      $str
+     * @param bool $ucfirst
+     * @return mixed|string
+     * @author   rule
+     * @datetime 2019/8/9 13:33
+     *
+     */
+    public static function convertUnderline($str, $ucfirst = true)
+    {
+        $str = ucwords(str_replace('_', ' ', $str));
+        $str = str_replace(' ', '', lcfirst($str));
+
+        return $ucfirst ? ucfirst($str) : $str;
+    }
+
+}

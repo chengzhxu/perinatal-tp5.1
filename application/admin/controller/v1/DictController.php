@@ -13,6 +13,8 @@
 namespace app\admin\controller\v1;
 
 
+use app\admin\model\SysDictItemModel;
+use app\admin\model\SysDictNewModel;
 use app\admin\validate\SysDictValidate;
 use app\utils\Send;
 use think\Controller;
@@ -29,34 +31,48 @@ class DictController extends Controller
 {
 
     use Send;
+
     /**
      * 方法描述 : 字典主表查询
      *
      * @param Request $request
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/6 21:42
      *
      */
     public function dictList(Request $request)
     {
-        $pages = $request-> param('page',1);
+        $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
-        $data = $request -> param();
+        $data = $request->param();
 
-        self::returnMsg(200, $data);
+        $sysDictNewMode = new SysDictNewModel();
+        $result = $sysDictNewMode->dictList($data, $page, $pageSize);
+
+        self::returnMsg(200, $result);
     }
 
     /**
      * 方法描述 : 字典附表查询
      *
      * @param Request $request
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/6 21:44
      *
      */
-    public  function dictItemList(Request $request)
+    public function dictItemList(Request $request)
     {
 
+        $page = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+        $data = $request->param();
+
+        $sysDictItemModel = new SysDictItemModel();
+        $result = $sysDictItemModel->dictItemList($data, $page, $pageSize);
+
+        self::returnMsg(200, $result);
     }
 
     /**
@@ -69,13 +85,19 @@ class DictController extends Controller
      */
     public function addDict(Request $request)
     {
+        // 判断是否是json格式
+        if ($request->contentType() !== 'application/json') {
 
-        $data = $request -> param();
+            self::returnMsg(406, ' The Content-Type is not app/json');
+        }
+
+        $data = $request->param();
         $validate = new SysDictValidate();
-        if($validate -> scene("addDict") -> check($data)) {
+        if ($validate->scene("addDict")->check($data)) {
 
             self::returnMsg(111);
         }
+
 
     }
 
@@ -83,12 +105,37 @@ class DictController extends Controller
      * 方法描述 : 新增字典明细信息
      *
      * @param Request $request
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/6 21:46
-     *
      */
     public function addDictItem(Request $request)
     {
+
+        $data = $request->param();
+        $validate = new SysDictValidate();
+        //校验
+        if ($validate->scene("addDictItem")->check($data)) {
+
+            self::returnMsg(111);
+        }
+
+        // 检查key 是否存在存在不能添加
+        $isExist = SysDictNewModel::where(
+            [
+                'name'      => $data['name'],
+                'is_delete' => 0,
+            ]
+        )->find();
+
+        if (empty($isExist)) {
+
+            self::returnMsg(555);
+        }
+        //新增
+
 
     }
 
@@ -102,6 +149,11 @@ class DictController extends Controller
      */
     public function editDict(Request $request)
     {
+        // 判断是否是json格式
+        if ($request->contentType() !== 'application/json') {
+
+            self::returnMsg(406, ' The Content-Type is not application/json');
+        }
 
     }
 
@@ -115,6 +167,11 @@ class DictController extends Controller
      */
     public function editDictItem(Request $request)
     {
+        // 判断是否是json格式
+        if ($request->contentType() !== 'application/json') {
+
+            self::returnMsg(406, ' the Content-Type is not application/json');
+        }
 
     }
 

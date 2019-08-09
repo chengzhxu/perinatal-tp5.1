@@ -45,7 +45,7 @@ class SysDictItemModel extends Model
      * @datetime 2019/8/7 16:02
      *
      */
-    public function dictItemList($data) {
+    public function dictItemList($data, $page, $pageSize) {
         $map = [];
         if (empty($data['itemKey'])){
             $map['item_key'] = ["like",'%'.$data['itemKey'].'%'];
@@ -59,7 +59,7 @@ class SysDictItemModel extends Model
 
         $res =   Db::name($this -> table)
             -> where($map)
-            ->paginate($data["pageSize"], false, ['page' => $data["page"]])
+            ->paginate($pageSize, false, ['page' => $page])
             -> order("sort", "desc");
 
         return $res;
