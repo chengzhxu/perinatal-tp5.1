@@ -18,30 +18,26 @@ use Throwable;
 class BaseException extends Exception
 {
 
-    // HTTP 状态码
+    // 自定义错误码
     public $code;
-
-    //  自定义错误码
-    public $errorCode;
 
     // 错误信息
     public $msg;
 
-    public function __construct($params = [], $code = 0, Throwable $previous = null)
+    public function __construct($msg = '', $code = 0, Throwable $previous = null)
     {
-        // 如果传了 code
-        if (array_key_exists('code', $params)) {
-            $this->code = $params['code'];
-        }
+        $this->code = $code ?: 200;
 
-        // 如果传了 errorCode
-        if (array_key_exists('errorCode', $params)) {
-            $this->errorCode = $params['errorCode'];
-        }
+        $this->msg = $msg;
 
-        // 如果传了 msg
-        if (array_key_exists('msg', $params)) {
-            $this->msg = $params['msg'];
-        }
+//        // 如果传了 errorCode
+//        if (array_key_exists('errorCode', $params)) {
+//            $this->errorCode = $params['errorCode'];
+//        }
+//
+//        // 如果传了 msg
+//        if (array_key_exists('msg', $params)) {
+//            $this->msg = $params['msg'];
+//        }
     }
 }

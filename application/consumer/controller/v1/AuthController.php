@@ -19,6 +19,7 @@ use app\consumer\logic\RegisterLogic;
 use app\consumer\model\WxConsumerInfoModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\Request;
@@ -27,6 +28,8 @@ use think\Validate;
 
 class AuthController extends Controller
 {
+
+    use Send;
 
     // 验证失败是否抛出异常
     protected $failException = true;
@@ -152,15 +155,18 @@ class AuthController extends Controller
     {
         $data = $request->param();
 
-        $baseInfo = isset($data['base_info']) ? $data['base_info'] : [];
+        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
 
-        $questions = isset($data['questions']) ? $data['questions'] : [];
+        $questions = isset($data['questionList']) ? $data['questionList'] : [];
+
+        if (empty($baseInfo)) {
+            throw new FailureException(['errorCode' => 6001, 'msg' => '请输入测评信息']);
+        }
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
         if (!$validate->scene('evaluation')->check($baseInfo)) {
-            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
-            throw new FailureException($result);
+            throw new FailureException(['errorCode' => 6001, 'msg' => $validate->getError()]);
         }
 
         $consumerId = 3;
@@ -213,6 +219,6 @@ class AuthController extends Controller
         $weights = CalculatUtil::curve($bmi);
         $registerLogic->initConsumerPregnancyWeight($consumerId, $weights);
 
-        return json(['msg' => '测评成功', 'code' => 0]);
+        return json(['msg' => '测评成功', 'errorCode' => 0]);
     }
 }

@@ -15,6 +15,10 @@
 return [
     // 自定义日志
     'log'   => 'app\\common\\middleware\\LogMiddleware',
+
     // 微信token
     'token' => 'app\\common\\middleware\\TokenMiddleware',
+
+    // 跨域
+    'cors' => 'app\\common\\middleware\\CorsMiddleware',
 ];

@@ -10,6 +10,7 @@ class LogMiddleware
 {
     public function handle($request, \Closure $next)
     {
+        /* @var Request $request */
 
         // 添加中间件执行代码
 
@@ -33,17 +34,16 @@ class LogMiddleware
 
         Log::init($config);
 
-        $this->accessLog();
+        $this->accessLog($request);
 
         return $next($request);
     }
 
-    private function accessLog()
+    private function accessLog($request)
     {
         // 自定义日志
 
         /* @var Request $request */
-        $request = Request::instance();
 
         Log::info($request->param());
     }

@@ -13,15 +13,44 @@
 namespace app\common\middleware;
 
 
-use think\facade\Env;
-use think\facade\Log;
+use app\common\logic\redis\RedisManager;
+use app\utils\Send;
+use app\utils\Checkout;
 use think\facade\Request;
 
 class TokenMiddleware
 {
+
+    use Send;
+    use Checkout;
+
     public function handle($request, \Closure $next)
     {
         // Token验证
+
+        if (isset($_SERVER['HTTP_TOKEN'])) {
+            $redis = RedisManager::getRedisConn();
+            $openid = $redis->get($_SERVER['HTTP_TOKEN']);
+            if ($openid != false){
+                $userInfo = model('Weixin')->selectConInfo($openid);
+                if (empty($userInfo)) {
+                    self::returnMsg(4409);
+                }
+                $userInfo = $userInfo[0];
+                if ($userInfo['subscribe_status'] != 1) {
+                    self::returnMsg(4410);
+                }
+
+                $request->userInfo = $userInfo;
+
+            } else {
+                self::returnMsg(9999);
+            }
+        }else {
+            self::returnMsg(4400);
+        }
+
+        /* @var Request $request */
 
         return $next($request);
     }

@@ -21,7 +21,7 @@ use think\facade\Route;
 Route::group(':version/consumer', function () {
 
     // auth
-    Route::group(['method' => 'post'], function () {
+    Route::group(['method' => 'post|options'], function () {
 
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms');
@@ -33,14 +33,14 @@ Route::group(':version/consumer', function () {
     });
 
     // index
-    Route::group(['name' => 'index'], function () {
+    Route::group(['name' => 'index', 'method' => 'post|options'], function () {
 
         // 根据生日获得年龄
-        Route::rule('age', 'consumer/:version.index/age', 'post');
+        Route::rule('age', 'consumer/:version.index/age');
         // 根据末次月经获取孕周
-        Route::rule('gestational-week', 'consumer/:version.index/gestationalWeek', 'post');
+        Route::rule('gestational-week', 'consumer/:version.index/gestationalWeek');
         // 根据末次月经获取预产期
-        Route::rule('expected-date', 'consumer/:version.index/expectedDate', 'post');
+        Route::rule('expected-date', 'consumer/:version.index/expectedDate');
 
     });
 
@@ -75,7 +75,8 @@ Route::group(':version/consumer', function () {
     });
 
 
-})->middleware('log');
+})
+    ->middleware(['log', 'cors']);
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {
