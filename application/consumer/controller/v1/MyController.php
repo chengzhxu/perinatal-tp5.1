@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use think\Controller;
+use think\Request;
 use think\response\Json;
 
 class MyController extends Controller
@@ -40,11 +41,33 @@ class MyController extends Controller
      * @author   Dylan
      * @datetime 2019-08-07 10:29
      *
+     * @param  Request  $request
      * @return Json
      */
-    public function info()
+    public function info(Request $request)
     {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $params = $request->param();
         $data = [];
+
+        if ($request->isPost()) {
+            return json(['code' => 200, 'msg' => '']);
+        }
+
+
+        $data = [
+            'info' => [
+                'avatar' => 'http://thirdwx.qlogo.cn/mmopen/rtfRhxR1HEFWTTKBgHRK8KkoDur19DYo4q1r3LnPGPPrVfBAU2omny4GBxIdp1zXyrTpASiazB0eeYOMZcPtJTWrKIEkcxh9j/132',
+                'real_name' => 'ss',
+                'birth_date' => '1999-01-01',
+                'mobile' => '15155390732',
+                'educational_level' => '本科',
+            ]
+        ];
+
 
         return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
