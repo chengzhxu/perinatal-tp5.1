@@ -55,7 +55,7 @@ class MyController extends Controller
 
         if ($request->isPost()) {
 
-            $params = $request->param();
+            $params = $request->only(['birth_date', 'real_name', 'educational_level']);
 
             // TODO 校验
 
@@ -63,7 +63,6 @@ class MyController extends Controller
             $consumerInfo = WxConsumerInfoModel::whereIsDelete('=', 0)
                 ->where('id', $consumerId)
                 ->find();
-
 
             isset($params['birth_date']) && $consumerInfo->birth_date = $params['birth_date'];
             isset($params['real_name']) && $consumerInfo->real_name = $params['real_name'];
