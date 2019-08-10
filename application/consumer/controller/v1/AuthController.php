@@ -140,6 +140,15 @@ class AuthController extends Controller
         return json(['msg' => '注册成功', 'code' => 200]);
     }
 
+    /**
+     * 判断用户状态
+     *
+     * @author   Dylan
+     * @datetime 2019-08-10 14:30
+     *
+     * @param  Request  $request
+     * @return Json
+     */
     public function status(Request $request)
     {
         $userInfo = $request->userInfo;

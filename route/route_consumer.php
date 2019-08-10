@@ -55,24 +55,24 @@ Route::group(':version/consumer', function () {
     });
 
     // weight
-    Route::group(['name' => 'weight', 'method' => 'post|options'], function () {
+    Route::group(['name' => 'weight'], function () {
 
         // 体重首页
-        Route::rule('/', 'consumer/:version.weight/index');
+        Route::rule('/', 'consumer/:version.weight/index', 'get|options');
         // 每天体重
-        Route::rule('day', 'consumer/:version.weight/day');
+        Route::rule('day', 'consumer/:version.weight/day', 'post|options');
         // 体重曲线
-        Route::rule('curve', 'consumer/:version.weight/curve');
+        Route::rule('curve', 'consumer/:version.weight/curve', 'get|options');
 
     });
 
     // my
-    Route::group(['name' => 'my', 'method' => 'post|options'], function () {
+    Route::group(['name' => 'my'], function () {
 
         // 我的首页
-        Route::rule('/', 'consumer/:version.my/index', 'post');
+        Route::rule('/', 'consumer/:version.my/index', 'get|options');
         // 我的-个人资料
-        Route::rule('info', 'consumer/:version.my/info', 'post');
+        Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
 
     });
 

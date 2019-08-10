@@ -16,12 +16,13 @@ namespace app\consumer\model;
 use think\Model;
 
 /**
- * Class TConsumerPregnancyWeightModel
+ * Class ConsumerPregnancyWeightModel
  *
  * @package app\consumer\model
  */
 class ConsumerPregnancyWeightModel extends Model
 {
+
     // 孕期体重表
     protected $table = 't_consumer_pregnancy_weight';
 
