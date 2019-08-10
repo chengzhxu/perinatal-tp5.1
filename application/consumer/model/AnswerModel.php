@@ -15,6 +15,11 @@ namespace app\consumer\model;
 
 use think\Model;
 
+/**
+ * Class AnswerModel
+ *
+ * @package app\consumer\model
+ */
 class AnswerModel extends Model
 {
     // 微信用户表

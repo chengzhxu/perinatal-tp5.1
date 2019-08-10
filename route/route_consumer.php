@@ -23,6 +23,8 @@ Route::group(':version/consumer', function () {
     // auth
     Route::group(['method' => 'post|options'], function () {
 
+        // 判断用户状态
+        Route::rule('status', 'consumer/:version.auth/status');
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms');
         // 注册
@@ -76,7 +78,7 @@ Route::group(':version/consumer', function () {
 
 
 })
-    ->middleware(['log', 'cors']);
+    ->middleware(['log', 'cors', 'token']);
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {
