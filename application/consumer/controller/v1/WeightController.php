@@ -115,9 +115,9 @@ class WeightController extends Controller
         for ($i = 0; $i < 40; $i++) {
             $list[$i] = [
                 'week'               => $i + 1,
-                'weight_low_limit'   => $i + 1,
-                'weight_upper_limit' => $i + 2,
-                'weight_change' => $i + 0.5
+                'weight_low_limit'   => $i + 10,
+                'weight_upper_limit' => $i + 20,
+                'weight_change' => $i + 11.5
             ];
         }
 

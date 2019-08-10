@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\consumer\model\WxConsumerInfoModel;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -43,27 +44,43 @@ class MyController extends Controller
      *
      * @param  Request  $request
      * @return Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
     public function info(Request $request)
     {
-
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $params = $request->param();
-        $data = [];
-
         if ($request->isPost()) {
+
+            $params = $request->param();
+
+            // TODO 校验
+
+            /* @var WxConsumerInfoModel $consumerInfo */
+            $consumerInfo = WxConsumerInfoModel::whereIsDelete('=', 0)
+                ->where('id', $consumerId)
+                ->find();
+
+
+            isset($params['birth_date']) && $consumerInfo->birth_date = $params['birth_date'];
+            isset($params['real_name']) && $consumerInfo->real_name = $params['real_name'];
+            isset($params['educational_level']) && $consumerInfo->real_name = $params['educational_level'];
+
+            $consumerInfo->save();
+
             return json(['code' => 200, 'msg' => '']);
         }
 
 
         $data = [
             'info' => [
-                'avatar' => 'http://thirdwx.qlogo.cn/mmopen/rtfRhxR1HEFWTTKBgHRK8KkoDur19DYo4q1r3LnPGPPrVfBAU2omny4GBxIdp1zXyrTpASiazB0eeYOMZcPtJTWrKIEkcxh9j/132',
-                'real_name' => 'ss',
-                'birth_date' => '1999-01-01',
-                'mobile' => '15155390732',
+                'avatar'            => 'http://thirdwx.qlogo.cn/mmopen/rtfRhxR1HEFWTTKBgHRK8KkoDur19DYo4q1r3LnPGPPrVfBAU2omny4GBxIdp1zXyrTpASiazB0eeYOMZcPtJTWrKIEkcxh9j/132',
+                'real_name'         => 'ss',
+                'birth_date'        => '1999-01-01',
+                'mobile'            => '15155390732',
                 'educational_level' => '本科',
             ]
         ];
