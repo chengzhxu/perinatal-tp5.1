@@ -47,7 +47,7 @@ class IndexController extends Controller
 
         $age = birthday($birthDate, '-');
 
-        return json(['code' => 0, 'msg' => '', 'content' => ['age' => $age]]);
+        return json(['code' => 200, 'msg' => '', 'content' => ['age' => $age]]);
     }
 
     /**
@@ -65,7 +65,7 @@ class IndexController extends Controller
 
         $gestationalWeek = 20;
 
-        return json(['code' => 0, 'msg' => '', 'content' => ['gestational_week' => $gestationalWeek]]);
+        return json(['code' => 200, 'msg' => '', 'content' => ['gestational_week' => $gestationalWeek]]);
     }
 
     /**
@@ -83,6 +83,6 @@ class IndexController extends Controller
 
         $date = '2020-01-01';
 
-        return json(['code' => 0, 'msg' => '', 'content' => ['date' => $date]]);
+        return json(['code' => 200, 'msg' => '', 'content' => ['date' => $date]]);
     }
 }

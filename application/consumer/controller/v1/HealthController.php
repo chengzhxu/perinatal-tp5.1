@@ -35,7 +35,7 @@ class HealthController extends Controller
             'evaluation' => '测评结果'
         ];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 
 

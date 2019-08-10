@@ -79,7 +79,7 @@ class AuthController extends Controller
             ]
         );
 
-        return json(['code' => 0, 'msg' => '发送成功']);
+        return json(['code' => 200, 'msg' => '发送成功']);
     }
 
     /**
@@ -137,7 +137,7 @@ class AuthController extends Controller
             throw new FailureException($result);
         }
 
-        return json(['msg' => '注册成功', 'code' => 0]);
+        return json(['msg' => '注册成功', 'code' => 200]);
     }
 
     public function status(Request $request)
@@ -154,7 +154,7 @@ class AuthController extends Controller
             'evaluation_status' => empty($evaluationStatus) ? 0 : 1 //是否测评
         ];
 
-        return json(['msg' => '注册成功', 'code' => 0, 'content' => $data]);
+        return json(['msg' => '注册成功', 'code' => 200, 'content' => $data]);
     }
 
     /**

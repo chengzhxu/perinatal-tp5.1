@@ -31,9 +31,24 @@ class WeightController extends Controller
      */
     public function index(Request $request)
     {
-        $data = [];
+        $params = $request->param();
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        $params['month'] = '2019-08';
+
+
+        $list = [
+            ['date' => '2019-08-01', 'weight' => '50.11'],
+            ['date' => '2019-08-02', 'weight' => '50.12'],
+            ['date' => '2019-08-03', 'weight' => '50.13'],
+            ['date' => '2019-08-05', 'weight' => '51.12'],
+            ['date' => '2019-08-10', 'weight' => '52.12'],
+        ];
+
+        $data = [
+            'list' => $list
+        ];
+
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 
     /**
@@ -47,9 +62,17 @@ class WeightController extends Controller
      */
     public function day(Request $request)
     {
+
+        $params = $request->param();
+
+        $params['date'] = '2019-08-01';
+        $params['weight'] = '50.22';
+
         $data = [];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+
+
+        return json(['code' => 200, 'msg' => '操作成功', 'content' => []]);
     }
 
     /**
@@ -65,6 +88,6 @@ class WeightController extends Controller
     {
         $data = [];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 }

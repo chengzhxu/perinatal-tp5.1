@@ -47,7 +47,7 @@ Route::group(':version/consumer', function () {
     });
 
     // health
-    Route::group(['name' => 'health'], function () {
+    Route::group(['name' => 'health', 'method' => 'post|options'], function () {
 
         // 健康中心首页
         Route::rule('/', 'consumer/:version.health/index', 'post');
@@ -55,19 +55,19 @@ Route::group(':version/consumer', function () {
     });
 
     // weight
-    Route::group(['name' => 'weight'], function () {
+    Route::group(['name' => 'weight', 'method' => 'post|options'], function () {
 
         // 体重首页
-        Route::rule('/', 'consumer/:version.weight/index', 'post');
+        Route::rule('/', 'consumer/:version.weight/index');
         // 每天体重
-        Route::rule('day', 'consumer/:version.weight/day', 'post');
+        Route::rule('day', 'consumer/:version.weight/day');
         // 体重曲线
-        Route::rule('curve', 'consumer/:version.weight/curve', 'post');
+        Route::rule('curve', 'consumer/:version.weight/curve');
 
     });
 
     // my
-    Route::group(['name' => 'my'], function () {
+    Route::group(['name' => 'my', 'method' => 'post|options'], function () {
 
         // 我的首页
         Route::rule('/', 'consumer/:version.my/index', 'post');

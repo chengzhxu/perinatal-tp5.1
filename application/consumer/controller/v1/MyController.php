@@ -31,7 +31,7 @@ class MyController extends Controller
     {
         $data = [];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 
     /**
@@ -46,6 +46,6 @@ class MyController extends Controller
     {
         $data = [];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 }
