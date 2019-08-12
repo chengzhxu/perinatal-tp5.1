@@ -69,10 +69,9 @@ class VisitController //extends UserInfoController
      */
     public function getVisitHistory(Request $request)
     {
-        $pages = $request->param('page');
-        $pages = $pages ? $pages : 1;
-        $pageSize = $request->param('pageSize');
-        $pageSize = $pageSize ? $pageSize : 10;
+        $pages = $request->param('page',1);
+        $pageSize = $request->param('pageSize',10);
+
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
@@ -95,10 +94,9 @@ class VisitController //extends UserInfoController
      */
     public function getVisitFuture(Request $request)
     {
-        $pages = $request->param('page');
-        $pages = $pages ? $pages : 1;
-        $pageSize = $request->param('pageSize');
-        $pageSize = $pageSize ? $pageSize : 10;
+        $pages = $request->param('page',1 );
+        $pageSize = $request->param('pageSize', 10);
+
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 

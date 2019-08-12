@@ -27,6 +27,9 @@ use think\Model;
  * @property string $code
  * @property string $description
  * @property string $operate_remark
+ * @property string $create_by
+ * @property string $update_by
+ * @property int $op_status
  */
 class SysDictNewModel extends Model
 {

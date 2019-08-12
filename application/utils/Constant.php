@@ -89,5 +89,5 @@ class Constant
     const USER_GROUP = 'user_group';
 
     /**用户登陆信息*/
-    const USER_INFO = "user_id:%s";
+    const USER_INFO = "admin_api:user_id:%s";
 }

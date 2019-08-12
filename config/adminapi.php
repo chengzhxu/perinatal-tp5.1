@@ -17,7 +17,7 @@ use think\facade\Env;
  */
 return [
 
-    'tokenKey' =>  'armzp#keLgT',
-    'signKey' => 'rrV61LuR1tAjq95D'
+    'token_key' =>  'armzp#keLgT',
+    'sign_key' => 'rrV61LuR1tAjq95D'
 
 ];

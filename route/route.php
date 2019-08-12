@@ -55,4 +55,7 @@ Route::group(':version/admin/api', function () {
     Route::rule('/decodeIncode', 'admin/:version.adminLogin/decodeIncode', 'get');
 
     Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get');
+
+    //获取用户信息
+    Route::rule('/user', 'admin/:version.AdminUser/userInfo', 'get|option');
 });
