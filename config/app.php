@@ -174,9 +174,9 @@ return [
     // | Redis 服务器配置信息
     // +----------------------------------------------------------------------
     'yly_redis'   => [
-        'hostname' => '120.79.29.193',
-        'port'     => '6380',
-        'password' => 'NnsGPH^t%lV1',
+        'hostname' =>  Env::get('redis_test_home'),
+        'port'     => Env::get('redis_test_port'),
+        'password' =>Env::get('redis_test_password'),
     ],
 
     // 视图输出字符串内容替换

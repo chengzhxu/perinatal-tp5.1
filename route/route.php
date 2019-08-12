@@ -43,19 +43,30 @@ Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSys
 Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
 
 
+// 后台登陆
+Route::rule('/login', 'admin/:version.adminLogin/login', 'post');
+
+//后台登陆分组
 Route::group(':version/admin/api', function () {
-
-    // 后台登陆
-    Route::rule('/login', 'admin/:version.adminLogin/login', 'post');
-
-    Route::rule('/jwtencode', 'admin/:version.adminLogin/jwtencode', 'post');
-
-    Route::rule('/jwtdecode', 'admin/:version.adminLogin/jwtdecode', 'get');
-
-    Route::rule('/decodeIncode', 'admin/:version.adminLogin/decodeIncode', 'get');
-
-    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get');
-
     //获取用户信息
     Route::rule('/user', 'admin/:version.AdminUser/userInfo', 'get|option');
-});
+    //字典主表查询
+    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|option');
+    //字典附表查询
+    Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|option');
+    //新增字典
+    Route::rule('/dict', 'admin/:version.Dict/addDict', 'post|option');
+    //新增字典明细信息
+    Route::rule('/dict/item', 'admin/:version.Dict/addDictItem', 'post|option');
+    //修改字典信息
+    Route::rule('/dict', 'admin/:version.Dict/editDict', 'put|option');
+    //修改字典明细信息
+    Route::rule('/dict/item', 'admin/:version.Dict/editDictItem', 'get|option');
+    //删除主表信息
+    Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'get|option');
+    //删除字典明细信息
+    Route::rule('/dict/item/:id', 'admin/:version.Dict/delDictItem', 'get|option');
+
+
+
+}) ->middleware('log', 'admin','cros');
