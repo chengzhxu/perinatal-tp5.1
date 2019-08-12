@@ -31,9 +31,14 @@ class WxUserInfoModel extends Model
     // 微信用户表
     protected $table = 't_wx_user_info';
 
-    // 模型初始化
-    protected static function init()
+    const USER_TYPE_DOCTOR = 0;
+    const USER_TYPE_CONSUMER = 1;
+
+
+
+    public function wxConsumerInfo()
     {
-        //TODO:初始化内容
+        return $this->hasOne(WxConsumerInfoModel::class);
     }
+
 }

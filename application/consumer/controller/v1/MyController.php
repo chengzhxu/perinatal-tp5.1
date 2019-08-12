@@ -64,15 +64,27 @@ class MyController extends Controller
                 ->where('id', $consumerId)
                 ->find();
 
-            isset($params['birth_date']) && $consumerInfo->birth_date = $params['birth_date'];
-            isset($params['real_name']) && $consumerInfo->real_name = $params['real_name'];
-            isset($params['educational_level']) && $consumerInfo->real_name = $params['educational_level'];
+
+            if (isset($params['birth_date'])) {
+                $consumerInfo->birth_date = $params['birth_date'];
+            }
+
+            if (isset($params['real_name'])) {
+                $consumerInfo->real_name = $params['real_name'];
+            }
+
+            if (isset($params['educational_level'])) {
+                $consumerInfo->educational_level = $params['educational_level'];
+            }
 
             $consumerInfo->save();
 
             return json(['code' => 200, 'msg' => '']);
         }
 
+
+        // TODO 获取微信用户信息
+        $wxUser  = [];
 
         $data = [
             'info' => [
@@ -81,6 +93,7 @@ class MyController extends Controller
                 'birth_date'        => '1999-01-01',
                 'mobile'            => '15155390732',
                 'educational_level' => '本科',
+                'sex' => '0',
             ]
         ];
 

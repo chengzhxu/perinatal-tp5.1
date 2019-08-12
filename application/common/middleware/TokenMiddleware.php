@@ -26,8 +26,9 @@ class TokenMiddleware
 
     public function handle($request, \Closure $next)
     {
-        // Token验证
+        /* @var Request $request */
 
+        // Token验证
         if (isset($_SERVER['HTTP_TOKEN'])) {
             $redis = RedisManager::getRedisConn();
             $openid = $redis->get($_SERVER['HTTP_TOKEN']);
@@ -50,7 +51,6 @@ class TokenMiddleware
             self::returnMsg(4400);
         }
 
-        /* @var Request $request */
 
         return $next($request);
     }

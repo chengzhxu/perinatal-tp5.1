@@ -24,13 +24,13 @@ Route::group(':version/consumer', function () {
     Route::group(['method' => 'post|options'], function () {
 
         // 判断用户状态
-        Route::rule('status', 'consumer/:version.auth/status');
+        Route::rule('status', 'consumer/:version.auth/status')->middleware(['token']);
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms');
         // 注册
         Route::rule('register', 'consumer/:version.auth/register');
         // 测评信息
-        Route::rule('evaluation', 'consumer/:version.auth/evaluation');
+        Route::rule('evaluation', 'consumer/:version.auth/evaluation')->middleware(['token']);
 
     });
 
@@ -44,15 +44,15 @@ Route::group(':version/consumer', function () {
         // 根据末次月经获取预产期
         Route::rule('expected-date', 'consumer/:version.index/expectedDate');
 
-    });
+    })->middleware(['token']);
 
     // health
-    Route::group(['name' => 'health', 'method' => 'post|options'], function () {
+    Route::group(['name' => 'health'], function () {
 
         // 健康中心首页
-        Route::rule('/', 'consumer/:version.health/index', 'post');
+        Route::rule('/', 'consumer/:version.health/index', 'get|options');
 
-    });
+    })->middleware(['token']);
 
     // weight
     Route::group(['name' => 'weight'], function () {
@@ -64,7 +64,7 @@ Route::group(':version/consumer', function () {
         // 体重曲线
         Route::rule('curve', 'consumer/:version.weight/curve', 'get|options');
 
-    });
+    })->middleware(['token']);
 
     // my
     Route::group(['name' => 'my'], function () {
@@ -74,11 +74,11 @@ Route::group(':version/consumer', function () {
         // 我的-个人资料
         Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
 
-    });
+    })->middleware(['token']);
 
 
 })
-    ->middleware(['log', 'cors', 'token']);
+    ->middleware(['log', 'cors']);
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {

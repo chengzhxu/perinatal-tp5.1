@@ -18,6 +18,7 @@ use think\Model;
  * @property int $register_status
  *
  * @property string $birth_date
+ * @property string $educational_level
  *
  * @property int $gestational_week
  * @property int $last_menstrual
@@ -31,12 +32,21 @@ use think\Model;
  */
 class WxConsumerInfoModel extends Model
 {
+
     // 孕妇表
     protected $table = 't_wx_consumer_info';
 
-    // 模型初始化
-    protected static function init()
+    const GROUP_LABELS = [
+        'disease_group'    => '疾病组',
+        'high_risk_group'  => '高危组',
+        'other_risk_group' => '其他疾病组',
+        'low_risk_group'   => '低危组',
+    ];
+
+
+    public function wxUserInfo()
     {
-        //TODO:初始化内容
+        return $this->belongsTo(WxUserInfoModel::class, 'user_id');
     }
+
 }
