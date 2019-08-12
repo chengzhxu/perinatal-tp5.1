@@ -29,17 +29,17 @@ SELECT
    WHEN 1 THEN '男' 
    WHEN 2 THEN '女' 
    ELSE '保密' END AS sex, 
-   doctorInfo.birth_date birthDate, 
    doctorInfo.mobile, 
-   hospital.name, 
+   hospital.name hospitalName, 
    doctorInfo.department, 
    item.`item_value` positional, 
-   userInfo.head_img_url 
+   userInfo.head_img_url headImgUrl, 
+   doctorInfo.invite_consumer_qr_image inviteConsumerQrImage 
 FROM 
   t_wx_doctor_info doctorInfo 
   JOIN `t_wx_user_info` userInfo ON userInfo.id = doctorInfo.user_id  
   JOIN `t_hospital` hospital ON doctorInfo.hospital_id = hospital.id 
-  LEFT JOIN `t_sys_dict_item` item ON item.`id` = doctorInfo.positional_id 
+  LEFT JOIN `t_sys_dict_item` item ON item.`item_key` = doctorInfo.positional_id 
 WHERE doctorInfo.is_delete = 0 
   AND hospital.is_delete = 0 
   AND userInfo.is_delete = 0 

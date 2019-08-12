@@ -61,18 +61,22 @@ class SendsmsController extends UserInfoController
             }
 
             /** 检查sign , 并将sign insert 到数据库*/
-            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, $data['mobile'],1);
+            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, $data['mobile'], 1);
 
-            $randnum = randomkeys(4, true);
+            $randNum = randomkeys(4, true);
             $obj = new SendSmsUtil();
-            $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randnum]);
+            $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randNum]);
             $redis = RedisManager::getRedisConn();
-            $redis->set(sprintf(Constant::REDIS_MOBILE_PREFIX,$data['mobile'],$this->userInfo['openid']), $randnum, 300);
+            $redis->set(
+                sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $this->userInfo['openid']),
+                $randNum,
+                300
+            );
             model("Weixin")->insertCommon(
                 't_log_sms',
                 [
                     'mobile'         => $data['mobile'],
-                    'validate_code'  => $randnum,
+                    'validate_code'  => $randNum,
                     'sms_type'       => 0,
                     'result_content' => json_encode($content),
                     'ip'             => request()->ip(),

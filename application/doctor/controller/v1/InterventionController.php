@@ -1,0 +1,200 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2019/8/9 13:26
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\controller\v1;
+
+use app\common\model\Weixin;
+use app\doctor\model\InterventionModel;
+use app\doctor\validate\InterventionValidate;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\InterventionTemplateUtil;
+use think\Request;
+
+/**
+ * 描述：干预指导
+ * Class InterventionController
+ *
+ * @package app\doctor\controller\v1
+ */
+class InterventionController extends UserInfoController
+{
+    /**
+     * 方法描述 点击进入干预指导页面加载相应数据
+     *
+     * @author   zhd
+     * @date     2019-08-10 13:42:30
+     * @param consumerId 消费者id
+     */
+    public function queryInterventionInfo($consumerId)
+    {
+
+        $interventionModel = new InterventionModel();
+        /** 查询妈妈相关信息 */
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+        /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+
+            self::returnMsg(200, $consumerInfo);
+        }
+        /** 计算bmi */
+        $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
+        /** 计算热卡 */
+        $daily = CalculatUtil::dailylcal($consumerInfo['height'], ceil($bmi), $consumerInfo['lastMenstrual']);
+        /** 计算相应的干预指导模板值 */
+        $value = InterventionTemplateUtil::calculateTempValue($daily);
+        $target = 0;
+        if ($value != null && !empty($value)) {
+            if (is_array($value) && count($value) == 2) {
+                $value1 = $daily - $value[0]['item_value'];
+                $value2 = $value[1]['item_value'] - $daily;
+                if ($value1 > $value2) {
+                    $target = $value[1];
+                } else {
+                    $target = $value[0];
+                }
+            } else {
+                $target = $value['item_value'];
+            }
+        }
+
+        /** 查询模板值对应的干预数据 */
+        $weiXin = new Weixin();
+        $distribution = $weiXin->queryCommon(
+            't_nutrition_distribution',
+            ['template_type' => $target, 'is_delete' => 0],
+            'distribution_list distributionList,weight_ratio weightRatio,recipe'
+        );
+        $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+        $distribution['weightRatio'] = json_decode($distribution['weightRatio'], true);
+        $distribution['recipe'] = json_decode($distribution['recipe'], true);
+        $consumerInfo['bmi'] = ceil($bmi);
+        $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        /** 替换数值后的小数 */
+        $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
+        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
+        $consumerInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
+        $consumerInfo['weightDifference'] =
+            str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['weightDifference']);
+
+        $distribution['consumerInfo'] = $consumerInfo;
+        /** 热卡 */
+        $distribution['calorie'] = $target;
+        /** 查询gi列表 */
+        /*$giList = $weiXin->queryDataDict('nutrition_food', 1, 99);
+        $giArray = $giList->toArray();
+        $distribution['giList'] = $giArray['data'];*/
+
+        self::returnMsg(200, $distribution);
+    }
+
+    /**
+     * 方法描述 : 点击生成干预指导
+     *
+     * @author   zhd
+     * @date     2019-08-11 12:27:30
+     * @param
+     */
+    public function insertInterventionInfo()
+    {
+        $data = [
+            'consumer_id'             => input('consumerId'),
+            'physical_activity_level' => input('physicalActivityLevel'),
+            'fasting_plasma_glucose'  => input('fastingPlasmaGlucose'),
+            'one_hour_blood_glucose'  => input('oneHourBloodGlucose'),
+            'two_hour_blood_glucose'  => input('twoHourBloodGlucose'),
+            'total_heat'              => input('totalHeat'),
+            'gi_list'                 => input('giList'),
+            'gi_type'                 => input('giType'),
+        ];
+
+        $intervention = new InterventionValidate();
+        // 校验参数
+        if (!$intervention->scene('checkSign')->check($data)) {
+            self::returnMsg(4400, [], $intervention->getError());
+        }
+        $weiXin = new Weixin();
+        $giType = $weiXin->queryCommon(
+            't_sys_dict_item',
+            ['item_key' => $data['gi_type'], 'is_delete' => 0],
+            'item_value,item_value_1'
+        );
+        if (empty($giType)) {
+            self::returnMsg(5005);
+        }
+        //item_value = 上限值  item_value_1 = 下限值
+        $giList = explode(',', $data['gi_list']);
+        $result = [];
+        if (!empty($giList)) {
+            foreach ($giList as $item => $value) {
+                $dataTwo = [
+                    ['giList.food_type', '=', $value],
+                    ['giList.gi_value', '>=', $giType['item_value_1']],
+                    ['giList.gi_value', '<=', $giType['item_value']],
+                    ['giList.is_delete', '=', 0],
+                ];
+                $intervention = new InterventionModel();
+                $value = $intervention->selectGiList($dataTwo);
+                if (!empty($value)) {
+                    $key = $value[0]['foodType'];
+                    $result[$key] = $value;
+                }
+            }
+        }
+        /** 插入log记录表 */
+        $weiXin->insertCommon(
+            't_log_intervention',
+            [
+                'doctor_id'               => $this->userInfo['id'],
+                'consumer_id'             => $data['consumer_id'],
+                'physical_activity_level' => $data['physical_activity_level'],
+                'fasting_plasma_glucose'  => $data['fasting_plasma_glucose'],
+                'one_hour_blood_glucose'  => $data['one_hour_blood_glucose'],
+                'two_hour_blood_glucose'  => $data['two_hour_blood_glucose'],
+                'total_heat'              => $data['total_heat'],
+                'gi_list'                 => $data['gi_list'],
+                'gi_type'                 => $data['gi_type'],
+            ]
+        );
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 食物交换表
+     *
+     * @author   zhd
+     * @date     2019-08-12 11:12:30
+     * @param
+     * @name time
+     */
+    public function selectFoodExchange()
+    {
+        $data = [
+            'foodType' => input('foodType'),
+            'page'     => input('page'),
+            'pageSize' => input('pageSize'),
+            'foodName' => input('foodName'),
+        ];
+        if ($data['foodType'] == null) {
+            self::returnMsg(4400);
+        }
+        $intervention = new InterventionModel();
+        $foodList = $intervention->selectFoodList('', $data['foodName'], $data['page'], $data['pageSize']);
+
+        self::returnMsg(200, $foodList);
+    }
+}
