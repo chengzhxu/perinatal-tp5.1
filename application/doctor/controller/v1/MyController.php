@@ -33,7 +33,13 @@ class MyController extends UserInfoController
     public function getDoctorUserInfo()
     {
         /** 检查用户当前状态 */
-        $this->checkStatus($this->userInfo['verify_status']);
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
+        if ($this->userInfo['invite_consumer_qr_image'] == null) {
+            $this->myQrCode();
+        }
+        //$this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
         self::returnMsg(200, $res);
@@ -47,14 +53,10 @@ class MyController extends UserInfoController
      * @param
      * @name time
      */
-    public function myQrCode()
+    private function myQrCode()
     {
 
         // 查询是否存在已生成的二维码
-        if ($this->userInfo['invite_consumer_qr_image'] != null) {
-
-            self::returnMsg(200, ['inviteConsumerQrImage' => $this->userInfo['invite_consumer_qr_image']]);
-        }
         $scene = Constant::DOCTOR_QR_CODE.$this->userInfo['id'];
         $urlResult = $this->createParamTempQRCode($scene, 1);
         $urlResult = json_decode($urlResult, true);
@@ -66,7 +68,6 @@ class MyController extends UserInfoController
             ['invite_consumer_qr_image' => $url['msg']]
         );
 
-        self::returnMsg(200, ['inviteConsumerQrImage' => $url]);
     }
 
     /**
@@ -98,17 +99,25 @@ class MyController extends UserInfoController
 
     public function updatePassword() {
         $data = [
-            'password' => input('password')
+            'password' => input('password'),
+            'oldPassword' => input('oldPassword')
         ];
-        if ($data['password'] == null) {
+        if ($data['password'] == null || $data['oldPassword'] == null) {
             self::returnMsg(4400);
+        }
+        $passwordOld = md5($data['oldPassword'].$this->userInfo['salt']);
+        if ($passwordOld != $this->userInfo['password']) {
+            self::returnMsg(4400,[],'原密码错误');
+        }
+        if ($passwordOld == md5($data['password'].$this->userInfo['salt'])) {
+            self::returnMsg(4400,[],'新密码与旧密码不能一致');
         }
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
             self::returnMsg(4400);
         }
         /** 校验签名 */
         self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生修改密码');
-
+        unset($data['oldPassword']);
         $salt = randomkeys(8);
         $data['password'] = md5($data['password'].$salt);
         $data['salt'] = $salt;

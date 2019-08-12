@@ -254,7 +254,7 @@ class DictController extends Controller
     }
 
     /**
-     * 方法描述
+     * 方法描述 : 删除主表信息
      *
      * @param $id
      * @throws \think\db\exception\DataNotFoundException
@@ -288,7 +288,7 @@ class DictController extends Controller
     }
 
     /**
-     * 方法描述
+     * 方法描述 : 删除字典明细信息
      *
      * @param $id
      * @throws \think\db\exception\DataNotFoundException

@@ -1,0 +1,70 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename    AdminMiddleware.php
+ * @author      rule.huang <rule.huang@doctopia.com.cn>
+ * @datetime    2019/8/12 15:17
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 1.0.0
+ */
+
+namespace app\common\middleware;
+
+
+use app\utils\Constant;
+use Firebase\JWT\JWT;
+use think\facade\Cache;
+use think\facade\Config;
+
+/**
+ * Class AdminMiddleware
+ *
+ * @datetime    2019/8/12 15:17
+ * @description : 后台登陆中间件
+ * @package     app\common\middleware
+ */
+class AdminMiddleware
+{
+
+    /**
+     * 方法描述 : 用户信息校验
+     *
+     * @param          $request
+     * @param \Closure $next
+     * @return mixed
+     * @author   rule
+     * @datetime 2019/8/12 15:20
+     *
+     */
+    public function handle($request, \Closure $next)
+    {
+        $token = $request->header("token");
+        if (is_null($token)) {
+
+            self::returnMsg("999", [], 'token不能为空');
+        }
+
+        //解密数据
+        $key = Config::get("adminapi.token_key"); //key
+
+        //$jwt = JWT::encode($token, $key);
+
+        $decoded = JWT::decode($token, $key, array('HS256'));
+
+        //获取数据
+        $decoded_array = (array)$decoded;
+        //判断是否过期
+        $userName = $decoded_array['data']->userName;
+        $isExist = Cache::store('redis')->get(sprintf(Constant::USER_INFO, $userName));
+        if (empty($isExist)) {
+
+            self::returnMsg(999, [], '登陆已失效，请重新登陆');
+        }
+
+        $request->userInfo = $decoded_array['data'];
+
+        return $next($request);
+    }
+}

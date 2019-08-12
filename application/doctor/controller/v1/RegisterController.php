@@ -52,24 +52,30 @@ class RegisterController extends UserInfoController
                 self::returnMsg(4400);
             }
             /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生注册',0);
+            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生注册', 0);
 
             /** 校验手机号 */
             if (!$this->checkMobile($data['mobile'])) {
                 self::returnMsg(4401);
             }
-
+            $isId =
+                model('Weixin')->queryCommon('t_wx_doctor_info', ['mobile' => $data['mobile'], 'is_delete' => 0], 'id');
+            if (isset($isId['id']) && $isId['id'] != null && $isId['id'] != $this->userInfo['id']) {
+                self::returnMsg(4412);
+            }
             $obj = model('Weixin')->queryDataDict('msg_code');
             $objArray = $obj->toArray();
             trace($objArray);
             /** 检验验证码是否正确 */
             $redis = RedisManager::getRedisConn();
-            if (!$objArray['data'][0]['item_value'] == $data['validate_code']) {
-                $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX,$data['mobile'],$this->userInfo['openid']));
+            trace($objArray['data'][0]['item_value']);
+            if ($objArray['data'][0]['item_value'] != $data['validate_code']) {
+                $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $this->userInfo['openid']));
+                trace($code);
                 if ($code == null) {
                     self::returnMsg(4402);
                 }
-                if ($code != $data['validate_code']){
+                if ($code != $data['validate_code']) {
                     self::returnMsg(4403);
                 }
             }

@@ -13,6 +13,7 @@
 namespace app\admin\controller\v1;
 
 
+use app\utils\Constant;
 use app\utils\Send;
 use Firebase\JWT\JWT;
 use think\facade\Cache;
@@ -50,8 +51,8 @@ class AdminUserController
 
         //判断是否过期
         $userName = $decoded_array['data'] -> userName;
-        $isExist = Cache::store('redis') -> get($userName);
-        var_dump($isExist); exit;
+//        $isExist = Cache::store('redis') -> get('admin_api:user_id:admin');
+        $isExist = Cache::store('redis') -> get(sprintf(Constant::USER_INFO, $userName));
         if(!empty($isExist)) {
 
             self::returnMsg(200,(array)$decoded_array['data']);

@@ -167,7 +167,8 @@ class WeixinController
 
                 $userInfo = $this->getUserInfo($openid); // 从公众号获取用户信息
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']); // 记录attentionlog
-                if (isset($sceneArray)) {
+                if (isset($sceneArray) && count($sceneArray) > 1) {
+                    trace($sceneArray);
                     $relDoctorId = $sceneArray[1] == 'doctor' ? $sceneArray[2] : null;
                     $userInfo['rel_doctor_id'] = $relDoctorId;
                 }
@@ -179,10 +180,13 @@ class WeixinController
                     //qrscane_doctor_id  qrscane_hospital_id
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[2], $source_type, $conInfo[0]['id'], 2);
-                    model('Weixin')->updateCommon('t_wx_consumer_info',
-                        ['id' => $conInfo[0]['id'],'is_delete' => 0],
-                        ['rel_doctor_id' => $userInfo['rel_doctor_id']]
-                    );
+                    if ($userInfo['rel_doctor_id'] != null) {
+                        model('Weixin')->updateCommon('t_wx_consumer_info',
+                            ['id' => $conInfo[0]['id'],'is_delete' => 0],
+                            ['rel_doctor_id' => $userInfo['rel_doctor_id']]
+                        );
+                    }
+
                 } else {
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);

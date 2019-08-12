@@ -88,6 +88,14 @@ class Constant
     /** 数据字典用户组 */
     const USER_GROUP = 'user_group';
 
+    /** 数据字典疾病标签 */
+    const ILLNESS_LABEL = 'illness_label';
+
     /**用户登陆信息*/
     const USER_INFO = "admin_api:user_id:%s";
+
+    /** 低危组 */
+    const LOW_RISK_GROUP = 'low_risk_group';
+
+    const REPLACE_NUMBER = '.00';
 }

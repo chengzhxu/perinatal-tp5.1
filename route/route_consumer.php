@@ -76,9 +76,13 @@ Route::group(':version/consumer', function () {
 
     })->middleware(['token']);
 
+    //创建按钮
+    Route::group(['name' => 'menu'], function () {
 
-})
-    ->middleware(['log', 'cors']);
+        // 我的首页
+        Route::rule('/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
+    });
+})->middleware(['log', 'cors']);
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {

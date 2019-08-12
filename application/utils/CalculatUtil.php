@@ -26,8 +26,8 @@ class CalculatUtil
     /**
      * 方法描述 ： BMI计算公式
      *
-     * @param $height : 身高
-     * @param $weight : 体重
+     * @param $height : 身高 /  m
+     * @param $weight : 体重 /  kg
      * @return float|int
      * @author   rule
      * @datetime 2019/7/29 7:26
@@ -51,23 +51,40 @@ class CalculatUtil
      *   5.推送模版里面最接近计算结果的一个（四舍五入），并允许医生手动调整
      *   6.模版暂定1530、1620、1710、1800、1890、1980、2070、2160、2250、2340、2430、2520，一共12个（可能会增加）
      *
-     * @param $hight
+     * @param $hight 身高 / cm
+     * @param $bmi bmi
+     * @param $lastMenstrual 末次月经
      * @return float|int
      * @author   rule
      * @datetime 2019/7/29 0:49
      *
      */
-    public static function  dailylcal($height, $bmi, $coefficient) {
-        if($bmi < 18.5) {
-            $result = ($height - Constant::KCAL_EIGHT) * 35 * $coefficient;
-        }else if(18.5<= $bmi && $bmi < 24){
-            $result = ($height - Constant::KCAL_EIGHT) * 30;
-        } else if(24<= $bmi && $bmi < 28) {
-            $result = ($height - Constant::KCAL_EIGHT) * 25;
-        } else {
-            $result = ($height - Constant::KCAL_EIGHT) * 20;
+    public static function  dailylcal($height, $bmi, $lastMenstrual) {
+        $gestationalWeek = gestationalWeek($lastMenstrual);
+        $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
+        $week = $weekArray[0];
+        $standardWeight = $height - 105;
+        if($bmi < 12) {
+            $result = $standardWeight * 40;
+
+        } else if (12 <= $bmi && $bmi < 18.5){
+
+            $result = $standardWeight * (40 - ($bmi - 12) * (10 / 13));
+        } else if(18.5 <= $bmi && $bmi < 25) {
+
+            $result = $standardWeight * (35 - ($bmi - 18.5) * (10 / 13));
+        } else if(25 <= $bmi && $bmi < 30) {
+            $result = $standardWeight * (30 - ($bmi - 25));
+        } else if($bmi >= 30){
+            $result = $standardWeight * 25;
         }
 
+        if ($week >= 13) {
+            $result += 200;
+        }
+        if ($week >= 29) {
+            $result += 400;
+        }
         return $result;
     }
 
