@@ -17,4 +17,8 @@ Route::group('test', function () {
 
     //下划线转驼峰
     Route::rule('/convertUnderLine', 'test/test/convertUnderline', 'post');
+
+    Route::rule('/dateBefore/:dateStr', 'test/test/dateBefore', 'get');
+
+    Route::rule('/create/usePwd', 'test/AdminLoginTest/userPwd', 'get');
 });

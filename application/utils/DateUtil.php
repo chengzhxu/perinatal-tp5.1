@@ -26,17 +26,63 @@ class DateUtil
     /**
      * 方法描述 :
      *
+     * @param $startTime : 日期类型
+     * @param $endTime   : 日期类型
+     * @return \DateInterval|false
      * @author   rule
      * @datetime 2019/8/3 18:26
      *
      */
-    public static function dateDiff($date1, $date2) {
+    public static function dateDiff($startTime, $endTime)
+    {
 
-        return date_diff($date1, $date2);
+        return date_diff($startTime, $endTime);
     }
 
-    public static function oldThirdDate() {
+    public static function oldThirdDate()
+    {
 
         return date("Y-m-d H:i:s", strtotime("-3 day"));
+    }
+
+    /**
+     * 方法描述 : 字符串时间
+     * for example $startTime :  "2019-08-07"
+     *             $endTime   :  "2018-08-07"
+     *             $startTime - $endTime
+     *
+     * @param $startTime : 日期类型
+     * @param $endTime   : 日期类型
+     * @return \DateInterval|false
+     * @author   rule
+     * @datetime 2019/8/3 18:26
+     *
+     */
+    public static function strDateDiff($startTime, $endTime)
+    {
+        $date1 = date_create($startTime);
+        $date2 = date_create($endTime);
+        if($date1 < $date2) {
+
+            return -date_diff($date1, $date2)-> days;
+        }
+
+        return date_diff($date1, $date2)-> days;
+    }
+
+    /**
+     * 方法描述 ：
+     *  '2018-10-1 +1 day'
+     * @param $date
+     * @param $num
+     * @return false|string
+     * @author   rule
+     * @datetime 2019/8/9 14:48
+     *
+     */
+    public static function dateBefore($date, $num) {
+        $dateStr = sprintf("%s -%d day", $date, $num);
+
+        return date('Y-m-d', strtotime($dateStr));
     }
 }

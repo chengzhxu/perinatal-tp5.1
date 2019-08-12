@@ -12,21 +12,13 @@
 
 namespace app\common\exception;
 
+use app\utils\Error;
 use Exception;
 use think\exception\Handle;
-use think\Facade\Request;
+use think\facade\Request;
 
 class ExceptionHandle extends Handle
 {
-
-    // HTTP 状态码
-    public $code;
-
-    //  自定义错误码
-    public $errorCode;
-
-    // 错误信息
-    public $msg;
 
     public function render(Exception $e)
     {
@@ -35,12 +27,12 @@ class ExceptionHandle extends Handle
         // 参数验证错误
         if ($e instanceof BaseException) {
             $result = [
-                'msg'         => $e->msg,
-                'code'        => $e->errorCode,
+                'msg'         => $e->msg ?: Error::message($e->code),
+                'code'        => $e->code,
                 'request_url' => $request->url()
             ];
 
-            return json($result, $e->code);
+            return json($result, 200);
         }
 
         if (config('app_debug')) {

@@ -14,11 +14,13 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
-use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\logic\RegisterLogic;
+use app\consumer\model\AnswerModel;
 use app\consumer\model\WxConsumerInfoModel;
+use app\consumer\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\Request;
@@ -27,6 +29,8 @@ use think\Validate;
 
 class AuthController extends Controller
 {
+
+    use Send;
 
     // 验证失败是否抛出异常
     protected $failException = true;
@@ -75,7 +79,7 @@ class AuthController extends Controller
             ]
         );
 
-        return json(['code' => 0, 'msg' => '发送成功']);
+        return json(['code' => 200, 'msg' => '发送成功']);
     }
 
     /**
@@ -129,13 +133,38 @@ class AuthController extends Controller
         $model->save();
 
         if ($model->id) {
-            $result = ['msg' => '注册失败', 'code' => 1005000, 'code' => 500];
+            $result = ['msg' => '注册失败', 'errorC ode' => 1005000, 'code' => 500];
             throw new FailureException($result);
         }
 
-        return json(['msg' => '注册成功', 'code' => 0]);
+        return json(['msg' => '注册成功', 'code' => 200]);
     }
 
+    /**
+     * 判断用户状态
+     *
+     * @author   Dylan
+     * @datetime 2019-08-10 14:30
+     *
+     * @param  Request  $request
+     * @return Json
+     */
+    public function status(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        $evaluationStatus = AnswerModel::where('consumer_id', $userInfo['id'])
+            ->where('is_delete', '=', 0)
+            ->value('1');
+
+        $data = [
+            'register_status'   => $userInfo['register_status'], //是否注册
+            'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
+            'evaluation_status' => empty($evaluationStatus) ? 0 : 1 //是否测评
+        ];
+
+        return json(['msg' => '注册成功', 'code' => 200, 'content' => $data]);
+    }
 
     /**
      * 测评问卷
@@ -152,15 +181,18 @@ class AuthController extends Controller
     {
         $data = $request->param();
 
-        $baseInfo = isset($data['base_info']) ? $data['base_info'] : [];
+        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
 
-        $questions = isset($data['questions']) ? $data['questions'] : [];
+        $questions = isset($data['questionList']) ? $data['questionList'] : [];
+
+        if (empty($baseInfo)) {
+            throw new FailureException(['errorCode' => 6001, 'msg' => '请输入测评信息']);
+        }
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
         if (!$validate->scene('evaluation')->check($baseInfo)) {
-            $result = ['msg' => $validate->getError(), 'errorCode' => 100001, 'code' => 422];
-            throw new FailureException($result);
+            throw new FailureException(['errorCode' => 6001, 'msg' => $validate->getError()]);
         }
 
         $consumerId = 3;
@@ -168,9 +200,9 @@ class AuthController extends Controller
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
         $groupLabels = [
-            'low_risk_group' => '低危组',
+            'low_risk_group'  => '低危组',
             'high_risk_group' => '高危组',
-            'disease_group' => '疾病组',
+            'disease_group'   => '疾病组',
         ];
 
         $groupItem = 'low_risk_group';
@@ -180,7 +212,9 @@ class AuthController extends Controller
                 break;
             }
 
-            if ($groupItem) break;
+            if ($groupItem) {
+                break;
+            }
 
             if (in_array($question['code'], [19, 31, 12, 13, 24])) {
                 $groupItem = 'high_risk_group';
@@ -196,7 +230,7 @@ class AuthController extends Controller
         // 2.插入数据
         /* @var WxConsumerInfoModel $model */
         $model = WxConsumerInfoModel::get($consumerId);
-//        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
+        //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
         $model->last_menstrual = $baseInfo['last_menstrual'];
         $model->height = $baseInfo['height'];
         $model->pregnancy_weight = $baseInfo['pregnancy_weight'];
@@ -213,6 +247,6 @@ class AuthController extends Controller
         $weights = CalculatUtil::curve($bmi);
         $registerLogic->initConsumerPregnancyWeight($consumerId, $weights);
 
-        return json(['msg' => '测评成功', 'code' => 0]);
+        return json(['msg' => '测评成功', 'errorCode' => 0]);
     }
 }

@@ -27,6 +27,8 @@ class Error
            case 222: $msg = '更新失败'; break;
            case 333: $msg = '删除失败'; break;
            case 999: $msg = '信息异常'; break;
+           case 3301: $msg = '信息已删除！'; break;
+           case 444: $msg = '信息不存在';break;
            case 4400: $msg = '请求参数异常';break;
            case 4401: $msg = '手机号校验不合法';break;
            case 4402: $msg = '手机验证码失效,请重新发送验证码';break;

@@ -105,7 +105,7 @@ class CommonUtil
      * @datetime 2019/8/9 13:31
      *
      */
-    public static function lineToCamelCase($arr, $ucfirst = false)
+    public static function camelCaseToLine($arr, $ucfirst = false)
     {
         if (!is_array($arr)) {   //如果非数组原样返回
             return $arr;

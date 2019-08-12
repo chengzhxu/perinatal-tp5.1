@@ -23,6 +23,7 @@ use think\Model;
  * @property int $id
  * @property int $target_id
  * @property int $user_type
+ * @property int $visit_id
  * @property date $push_time
  * @property int $temp_id
  * @property string $operate_remark

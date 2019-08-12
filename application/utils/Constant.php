@@ -92,7 +92,7 @@ class Constant
     const ILLNESS_LABEL = 'illness_label';
 
     /**用户登陆信息*/
-    const USER_INFO = "user_id:%s";
+    const USER_INFO = "admin_api:user_id:%s";
 
     /** 低危组 */
     const LOW_RISK_GROUP = 'low_risk_group';

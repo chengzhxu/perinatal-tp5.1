@@ -17,6 +17,8 @@ use think\Model;
  * @property string $reg_time
  * @property int $register_status
  *
+ * @property string $birth_date
+ *
  * @property int $gestational_week
  * @property int $last_menstrual
  * @property int $height
@@ -25,6 +27,7 @@ use think\Model;
  * @property string $group_label
  * @property int $fetus_number
  *
+ * @method static Model whereIsDelete($operator, $value = null)
  */
 class WxConsumerInfoModel extends Model
 {

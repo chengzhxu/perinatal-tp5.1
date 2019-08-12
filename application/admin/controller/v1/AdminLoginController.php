@@ -50,16 +50,11 @@ class AdminLoginController extends Controller
     {
         $data = $request->param();
 
-        $pages = $request->param('page',1);
-        $pageSize = $request->param('pageSize', 10);
-
-        var_dump($pages, $pageSize);exit;
-
         $validate = new SysUseValidate();
         //校验账号信息
         if (!$validate->scene('login')->check($data)) {
 
-            self::returnMsg(999, [], $validate->getError());
+            self::returnMsg(999, $validate->getError(), '格式校验错误！');
         }
 
         //查询账号信息
@@ -71,15 +66,15 @@ class AdminLoginController extends Controller
             self::returnMsg(999, [], "用户信息不存在");
         }
         //截取字符串
-        $signKey = substr(Config::get("adminapi.signKey"), 2, 10);
-        $pwd = Md5($signKey.$data["user_pwd"]);
+        $signKey = substr(Config::get("adminapi.sign_key"), 2, 10);
+        $pwd = Md5($signKey.$data["userPwd"]);
         $userPwd = $sysUserModel['user_pwd'];
         if ($pwd != $userPwd) {
 
             self::returnMsg(999, [], "用户名密码不正确");
         }
         //key
-        $key = Config::get("adminapi.tokenKey");
+        $key = Config::get("adminapi.token_key");
         $time = time(); //当前时间
 
         //公用信息
@@ -118,7 +113,9 @@ class AdminLoginController extends Controller
         $redis-> set(sprintf(Constant::USER_INFO, $data['userName']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
         //用户菜单信息
 
-        return json_encode($jsonList); //返回给客户端token信息
+//        return json_encode($jsonList); //返回给客户端token信息
+
+        self::returnMsg(200,$jsonList,'请求成功');
     }
 
     /**
@@ -136,7 +133,7 @@ class AdminLoginController extends Controller
 
         $redis = RedisManager::getRedisConn();
 
-        $redis -> del("$userName");
+        //解密token信息获取key值信息        $redis -> del($userName);
 
         self::returnMsg(200, [], "注销成功");
     }

@@ -21,8 +21,10 @@ use think\facade\Route;
 Route::group(':version/consumer', function () {
 
     // auth
-    Route::group(['method' => 'post'], function () {
+    Route::group(['method' => 'post|options'], function () {
 
+        // 判断用户状态
+        Route::rule('status', 'consumer/:version.auth/status');
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms');
         // 注册
@@ -33,19 +35,19 @@ Route::group(':version/consumer', function () {
     });
 
     // index
-    Route::group(['name' => 'index'], function () {
+    Route::group(['name' => 'index', 'method' => 'post|options'], function () {
 
         // 根据生日获得年龄
-        Route::rule('age', 'consumer/:version.index/age', 'post');
+        Route::rule('age', 'consumer/:version.index/age');
         // 根据末次月经获取孕周
-        Route::rule('gestational-week', 'consumer/:version.index/gestationalWeek', 'post');
+        Route::rule('gestational-week', 'consumer/:version.index/gestationalWeek');
         // 根据末次月经获取预产期
-        Route::rule('expected-date', 'consumer/:version.index/expectedDate', 'post');
+        Route::rule('expected-date', 'consumer/:version.index/expectedDate');
 
     });
 
     // health
-    Route::group(['name' => 'health'], function () {
+    Route::group(['name' => 'health', 'method' => 'post|options'], function () {
 
         // 健康中心首页
         Route::rule('/', 'consumer/:version.health/index', 'post');
@@ -56,11 +58,11 @@ Route::group(':version/consumer', function () {
     Route::group(['name' => 'weight'], function () {
 
         // 体重首页
-        Route::rule('/', 'consumer/:version.weight/index', 'post');
+        Route::rule('/', 'consumer/:version.weight/index', 'get|options');
         // 每天体重
-        Route::rule('day', 'consumer/:version.weight/day', 'post');
+        Route::rule('day', 'consumer/:version.weight/day', 'post|options');
         // 体重曲线
-        Route::rule('curve', 'consumer/:version.weight/curve', 'post');
+        Route::rule('curve', 'consumer/:version.weight/curve', 'get|options');
 
     });
 
@@ -68,9 +70,9 @@ Route::group(':version/consumer', function () {
     Route::group(['name' => 'my'], function () {
 
         // 我的首页
-        Route::rule('/', 'consumer/:version.my/index', 'post');
+        Route::rule('/', 'consumer/:version.my/index', 'get|options');
         // 我的-个人资料
-        Route::rule('info', 'consumer/:version.my/info', 'post');
+        Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
 
     });
 

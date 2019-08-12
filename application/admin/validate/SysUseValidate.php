@@ -13,7 +13,7 @@
 namespace app\admin\validate;
 
 
-use think\facade\Validate;
+use think\Validate;
 
 /**
  * Class SysUseValidate
@@ -28,21 +28,17 @@ class SysUseValidate extends Validate
     protected $rule = [
         'userName'           => 'require',
         'userPwd'              => 'require',
-        'hospitalId' => 'require'
     ];
 
     protected $message = [
         'userName.require'   => '请输入账号',
         'userPwd.require'       => '请输入密码',
-        'hospitalId.require'      => '请选择医院'
     ];
 
     protected $scene = [
         'login' => [
-            'mobile',
-            'real_name',
-            'registration_number',
-            'validate_code'
+            'userName',
+            'userPwd',
         ],
     ];
 }

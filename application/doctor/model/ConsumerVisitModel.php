@@ -16,6 +16,18 @@ namespace app\doctor\model;
 use think\Db;
 use think\Model;
 
+/**
+ * Class ConsumerVisitModel
+ *
+ * @datetime    2019/8/9 18:56
+ * @description :
+ * @package     app\doctor\model
+ * @property   int $id
+ * @property   int $consumer_id
+ * @property   string $appointment_date
+ * @property   string $remark
+ * @property   string $operate_remark
+ */
 class ConsumerVisitModel extends Model
 {
 

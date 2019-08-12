@@ -13,6 +13,9 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\exception\FailureException;
+use app\consumer\model\ConsumerWeightModel;
+use app\consumer\validate\ConsumerWeightValidate;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -31,9 +34,24 @@ class WeightController extends Controller
      */
     public function index(Request $request)
     {
-        $data = [];
+        $params = $request->param();
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        $params['month'] = '2019-08';
+
+
+        $list = [
+            ['date' => '2019-08-01', 'weight' => '50.11'],
+            ['date' => '2019-08-02', 'weight' => '50.12'],
+            ['date' => '2019-08-03', 'weight' => '50.13'],
+            ['date' => '2019-08-05', 'weight' => '51.12'],
+            ['date' => '2019-08-10', 'weight' => '52.12'],
+        ];
+
+        $data = [
+            'list' => $list
+        ];
+
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 
     /**
@@ -44,12 +62,41 @@ class WeightController extends Controller
      *
      * @param  Request  $request
      * @return Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws FailureException
      */
     public function day(Request $request)
     {
-        $data = [];
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+        $params = $request->param();
+
+        $validate = new ConsumerWeightValidate;
+        if (!$validate->scene('day')->check($params)) {
+            throw new FailureException($validate->getError(), 6100);
+        }
+
+        $consumerWeight = ConsumerWeightModel::whereIsDelete('=', 0)
+            ->where('consumer_id', $consumerId)
+            ->where('record_date', $params['date'])
+            ->find();
+
+        if (is_null($consumerWeight)) {
+            $consumerWeight = new ConsumerWeightModel;
+        }
+
+        $consumerWeight->consumer_id = $consumerId;
+        $consumerWeight->record_date = $params['date'];
+        $consumerWeight->weight = $params['weight'];
+        $consumerWeight->record_remark = $params['remark'];
+        $consumerWeight->save();
+
+        // TODO 更改孕妇体重表
+
+        return json(['code' => 200, 'msg' => '操作成功', 'content' => []]);
     }
 
     /**
@@ -63,8 +110,22 @@ class WeightController extends Controller
      */
     public function curve(Request $request)
     {
-        $data = [];
 
-        return json(['code' => 0, 'msg' => '', 'content' => $data]);
+
+        for ($i = 0; $i < 40; $i++) {
+            $list[$i] = [
+                'week'               => $i + 1,
+                'weight_low_limit'   => $i + 10,
+                'weight_upper_limit' => $i + 20,
+                'weight_change' => $i + 11.5
+            ];
+        }
+
+
+        $data = [
+            'list' => $list
+        ];
+
+        return json(['code' => 200, 'msg' => '', 'content' => $data]);
     }
 }

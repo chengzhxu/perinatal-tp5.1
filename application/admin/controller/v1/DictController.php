@@ -16,6 +16,8 @@ namespace app\admin\controller\v1;
 use app\admin\model\SysDictItemModel;
 use app\admin\model\SysDictNewModel;
 use app\admin\validate\SysDictValidate;
+use app\utils\CommonUtil;
+use app\utils\Error;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -98,7 +100,17 @@ class DictController extends Controller
             self::returnMsg(111);
         }
 
+        $param = CommonUtil::camelCaseToLine($data);
+        $sysDictNewModel = new SysDictNewModel();
+        //更新信息
+        $sysDictNewModel->save(
+            $param,
+            [
+                "id" => $param['id'],
+            ]
+        );
 
+        self::returnMsg(200);
     }
 
     /**
@@ -134,18 +146,28 @@ class DictController extends Controller
 
             self::returnMsg(555);
         }
+
+        $param = CommonUtil::camelCaseToLine($data);
         //新增
+        $result = SysDictNewModel::create($param);
+        if ($result >= 1) {
 
+            self::returnMsg(200, [], '添加字典成功');
+        } else {
 
+            self::returnMsg(200, [], '添加失败');
+        }
     }
 
     /**
      * 方法描述 : 修改字典信息
      *
      * @param Request $request
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/6 21:46
-     *
      */
     public function editDict(Request $request)
     {
@@ -155,15 +177,39 @@ class DictController extends Controller
             self::returnMsg(406, ' The Content-Type is not application/json');
         }
 
+        $data = $request->param();
+        // 检查是否删除
+        $sysDictNewModel = SysDictNewModel::where(
+            [
+                "id" => $data['id'],
+            ]
+        )->find();
+        if ($sysDictNewModel['is_delete' == 1] || $sysDictNewModel['op_status'] == 1) {
+
+            self::returnMsg(3301, [], Error::message(3301));
+        }
+
+        //
+        $updateParam = CommonUtil::camelCaseToLine($data);
+        SysDictNewModel::save(
+            $updateParam,
+            [
+                'id' => $data['id'],
+            ]
+        );
+
+        self::returnMsg(200);
     }
 
     /**
      * 方法描述 : 修改字典明细信息
      *
      * @param Request $request
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/6 21:46
-     *
      */
     public function editDictItem(Request $request)
     {
@@ -172,32 +218,105 @@ class DictController extends Controller
 
             self::returnMsg(406, ' the Content-Type is not application/json');
         }
+        $data = $request->param();
 
+        // 检查是否删除
+        $sysDictNewModel = SysDictNewModel::where(
+            [
+                "id" => $data['dictId']
+            ]
+        )->find();
+
+        if ($sysDictNewModel['is_delete' == 1] || $sysDictNewModel['op_status'] == 1) {
+
+            self::returnMsg(9999, [], '字典已删除！');
+        }
+
+        $sysDictItemModel = SysDictItemModel::where([
+
+            'id' => $data['id']
+        ])->find();
+
+        if($sysDictItemModel['is_delete' == 1] || $sysDictItemModel['op_status'] == 1) {
+
+            self::returnMsg(9999, [], '字典明细已删除！');
+        }
+
+        $updateParam = CommonUtil::camelCaseToLine($data);
+        SysDictItemModel::save(
+            $updateParam,
+            [
+                'id' => $data['id'],
+            ]
+        );
+
+        self::returnMsg(200);
     }
 
     /**
      * 方法描述
      *
-     * @param Request $request
+     * @param $id
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\Exception
      * @author   rule
      * @datetime 2019/8/6 21:48
-     *
      */
-    public function delDict(Request $request)
+    public function delDict($id)
     {
 
+        $sysDictNewModel = SysDictNewModel::where('id', $id) -> find();
+        if ($sysDictNewModel['is_delete' == 1] || $sysDictNewModel['op_status'] == 1) {
+
+            self::returnMsg(3301, [], '字典信息已删除');
+        }
+
+        $updateFlag = SysDictNewModel::where('id', $id) -> update([
+            'op_status' => 1,
+            'op_update_time' => date('Y-m-d H:i:s', time())
+        ]);
+
+        if($updateFlag == 1) {
+
+            self::returnMsg(200);
+        } else {
+
+            self::returnMsg(222);
+        }
     }
 
     /**
      * 方法描述
      *
-     * @param Request $request
+     * @param $id
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\Exception
      * @author   rule
      * @datetime 2019/8/6 21:48
-     *
      */
-    public function delDictItem(Request $request)
+    public function delDictItem($id)
     {
+        $sysDictItemModel = SysDictItemModel::where('id', $id) -> find();
+        if ($sysDictItemModel['is_delete' == 1] || $sysDictItemModel['op_status'] == 1) {
 
+            self::returnMsg(3301, [], '字典信息已删除');
+        }
+
+        $updateFlag = SysDictItemModel::where('id', $id) -> update([
+            'op_status' => 1,
+            'op_update_time' => date('Y-m-d H:i:s', time())
+        ]);
+
+        if($updateFlag == 1) {
+
+            self::returnMsg(200);
+        } else {
+
+            self::returnMsg(222);
+        }
     }
 }
