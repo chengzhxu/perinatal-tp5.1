@@ -13,11 +13,9 @@
 // | 缓存设置
 // +----------------------------------------------------------------------
 
-use think\facade\Env;
-
 return [
     // 驱动方式
-    'type'   => 'File',
+    'type'   => 'complex',
     // 缓存保存目录
     'path'   => '',
     // 缓存前缀
@@ -25,11 +23,32 @@ return [
     // 缓存有效期 0表示永久缓存
     'expire' => 0,
 
+    // 默认文件缓存
+    'default' => [
+        'type'   => 'file',
+        // 全局缓存有效期（0为永久有效）
+        'expire' => 0,
+        // 缓存前缀
+        'prefix' => 'wc',
+        // 缓存目录
+        'path'   => app()->getRuntimePath().'cache',
+    ],
+
     // redis缓存
-    'redis'  => [
+    'redis'   => [
         // 驱动方式
-        'hostname' => '120.79.29.193',
+        'type'     => 'redis',
+        // 数据库
+        'select'   => 0,
+        // 全局缓存有效期（0为永久有效）
+        'expire'   => 0,
+        // 主机
+        'host'     => '120.79.29.193',
+        // 端口
         'port'     => 6380,
+        // 密码
         'password' => 'NnsGPH^t%lV1',
     ],
+
+
 ];
