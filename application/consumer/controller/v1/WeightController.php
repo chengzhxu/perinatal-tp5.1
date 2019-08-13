@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\consumer\model\ConsumerWeightModel;
+use app\consumer\repo\ConsumerPregnancyWeightRepo;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use think\Controller;
@@ -107,23 +108,19 @@ class WeightController extends Controller
      *
      * @param  Request  $request
      * @return Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
     public function curve(Request $request)
     {
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
 
-
-        for ($i = 0; $i < 40; $i++) {
-            $list[$i] = [
-                'week'               => $i + 1,
-                'weight_low_limit'   => $i + 10,
-                'weight_upper_limit' => $i + 20,
-                'weight_change' => $i + 11.5
-            ];
-        }
-
+        $curves = ConsumerPregnancyWeightRepo::getCurve($consumerId);
 
         $data = [
-            'list' => $list
+            'list' => $curves
         ];
 
         return json(['code' => 200, 'msg' => '', 'content' => $data]);
