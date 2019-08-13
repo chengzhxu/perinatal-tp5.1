@@ -18,7 +18,7 @@ class LogMiddleware
             // 日志记录方式，内置 file socket 支持扩展
             'type'        => 'File',
             // 日志保存目录
-            'path'        => Env::get('RUNTIME_PATH').'access',
+            'path'        => app()->getRuntimePath() . 'access/' . $request->module(),
             // 日志记录级别
             'level'       => [],
             // 单文件日志写入
