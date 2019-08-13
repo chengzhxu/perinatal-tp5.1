@@ -36,23 +36,23 @@ class InterventionTemplateUtil
      */
     public static function calculateTempValue($daily) {
         $weixin = new Weixin();
-        $temp = $weixin->queryDataDict('intervention_template',1,99);
+        $temp = $weixin->queryDataDict('intervention_template', 1, 99);
         $data = $temp->toArray();
         $tempList = $data['data'];
         $i = 0;
 
         if (!empty($tempList)) {
-            if ($daily <= $tempList[0]) {
+            if ($daily <= $tempList[0]['item_value']) {
                 return $tempList[0];
             }
-            if ($daily >= $tempList[count($tempList) -1]) {
+            if ($daily >= $tempList[count($tempList) -1]['item_value']) {
                 return $tempList[count($tempList) -1];
             }
         }
 
         if (!empty($tempList)) {
             while ($i <= count($tempList) - 1) {
-                if ($tempList[$i] <= $daily  && $daily <= $tempList[$i + 1]) {
+                if ($tempList[$i]['item_value'] <= $daily  && $daily <= $tempList[$i + 1]['item_value']) {
                     return [$tempList[$i],$tempList[$i + 1]];
                 } else {
                     $i++;

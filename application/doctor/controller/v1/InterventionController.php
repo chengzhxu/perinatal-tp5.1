@@ -19,7 +19,9 @@ use app\doctor\validate\InterventionValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
+use think\facade\Cache;
 use think\Request;
+use think\Validate;
 
 /**
  * 描述：干预指导
@@ -34,69 +36,139 @@ class InterventionController extends UserInfoController
      *
      * @author   zhd
      * @date     2019-08-10 13:42:30
-     * @param consumerId 消费者id
+     * @param consumerId             消费者id
+     * @param $physicalActivityLevel 体力活动水平
      */
-    public function queryInterventionInfo($consumerId)
+    public function queryInterventionInfo()
     {
-
+        $data = [
+            'consumerId'            => input('consumerId'),
+            'physicalActivityLevel' => input('physicalActivityLevel'),
+        ];
+        if ($data['consumerId'] == null) {
+            self::returnMsg(4400);
+        }
         $interventionModel = new InterventionModel();
         /** 查询妈妈相关信息 */
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
-
-            self::returnMsg(200, $consumerInfo);
+        if ($consumerInfo == Constant::OTHER_DISEASE_GROUPS) {
+            self::returnMsg(5006);
         }
-        /** 计算bmi */
-        $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-        /** 计算热卡 */
-        $daily = CalculatUtil::dailylcal($consumerInfo['height'], ceil($bmi), $consumerInfo['lastMenstrual']);
-        /** 计算相应的干预指导模板值 */
-        $value = InterventionTemplateUtil::calculateTempValue($daily);
-        $target = 0;
-        if ($value != null && !empty($value)) {
-            if (is_array($value) && count($value) == 2) {
-                $value1 = $daily - $value[0]['item_value'];
-                $value2 = $value[1]['item_value'] - $daily;
-                if ($value1 > $value2) {
-                    $target = $value[1];
-                } else {
-                    $target = $value[0];
-                }
-            } else {
-                $target = $value['item_value'];
-            }
-        }
-
-        /** 查询模板值对应的干预数据 */
-        $weiXin = new Weixin();
-        $distribution = $weiXin->queryCommon(
-            't_nutrition_distribution',
-            ['template_type' => $target, 'is_delete' => 0],
-            'distribution_list distributionList,weight_ratio weightRatio,recipe'
-        );
-        $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-        $distribution['weightRatio'] = json_decode($distribution['weightRatio'], true);
-        $distribution['recipe'] = json_decode($distribution['recipe'], true);
-        $consumerInfo['bmi'] = ceil($bmi);
-        $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
-        $consumerInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
+        /** 替换.00 */
+        $consumerInfo['pregnancyWeight'] =
+            str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
+        /** 替换.00 */
         $consumerInfo['weightDifference'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['weightDifference']);
 
-        $distribution['consumerInfo'] = $consumerInfo;
-        /** 热卡 */
-        $distribution['calorie'] = $target;
-        /** 查询gi列表 */
-        /*$giList = $weiXin->queryDataDict('nutrition_food', 1, 99);
-        $giArray = $giList->toArray();
-        $distribution['giList'] = $giArray['data'];*/
+        /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $data['physicalActivityLevel'] == null) {
+            /** 计算bmi */
+            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
+            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+
+            self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
+        }
+
+        /** 查询redis */
+        $interventionInfo = Cache::store('redis')->get(
+            sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $data['physicalActivityLevel'])
+        );
+
+        if ($interventionInfo == null) {
+            $weiXin = new Weixin();
+            /** 计算bmi */
+            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
+
+            /** 查询相应体力活动水平的值 */
+            $itemValue = $weiXin->queryCommon(
+                't_sys_dict_item',
+                ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0],
+                'item_value'
+            );
+
+            /** 计算热卡 */
+            $daily = CalculatUtil::dailylcal(
+                $consumerInfo['height'],
+                ceil($bmi),
+                $consumerInfo['lastMenstrual'],
+                $itemValue['item_value']
+            );
+            /** 计算相应的干预指导模板值 */
+            $value = InterventionTemplateUtil::calculateTempValue($daily);
+            $target = 0;
+            if ($value != null && !empty($value)) {
+                if (is_array($value) && count($value) == 2) {
+                    $value1 = $daily - $value[0]['item_value'];
+                    $value2 = $value[1]['item_value'] - $daily;
+                    if ($value1 > $value2) {
+                        $target = $value[1]['item_value'];
+                    } else {
+                        $target = $value[0]['item_value'];
+                    }
+                } else {
+                    $target = $value['item_value'];
+                }
+            }
+            /** 查询模板值对应的干预数据 */
+            $distribution = $weiXin->queryCommon(
+                't_nutrition_distribution',
+                ['template_type' => $target, 'is_delete' => 0],
+                'distribution_list distributionList,weight_ratio weightRatio,recipe'
+            );
+            $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+
+            $weightRatio = json_decode($distribution['weightRatio'], true);
+            foreach ($weightRatio['food'] as $item => $value) {
+                $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+            }
+
+            $distribution['weightRatio'] = $weightRatio;
+            $distribution['recipe'] = json_decode($distribution['recipe'], true);
+            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+
+            $distribution['consumerInfo'] = $consumerInfo;
+            /** 热卡 */
+            $distribution['calorie'] = $target;
+            /** 查询gi列表 */
+            $giList = $weiXin->queryDataDict('nutrition_food', 1, 99);
+            $giArray = $giList->toArray();
+            $distribution['giList'] = $giArray['data'];
+
+            Cache::store('redis')->set(
+                sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $data['physicalActivityLevel']),
+                $distribution,
+                360
+            );
+        } else {
+            $distribution = $interventionInfo;
+        }
+        /*if ($data['foodExchange'] != null) {
+            $foodArray = explode(',', $data['foodExchange']);
+            if (!empty($foodArray)) {
+                foreach ($foodArray as $item => $value) {
+                    $value = Cache::store('redis')->get(sprintf(Constant::REDIS_FOODEXCHANGE, $value));
+                    if ($value == null) {
+                        $res = $weiXin->queryCommon(
+                            't_log_food_exchang',
+                            ['operation_token' => $value,'is_delete' => 0],
+                            'value_list,food_type'
+                        );
+                        $foodList = explode(',',$res['value_list']);
+
+                        $distribution['foodExchange'][$res]
+                    }
+                }
+            }
+        }*/
 
         self::returnMsg(200, $distribution);
     }
@@ -196,5 +268,42 @@ class InterventionController extends UserInfoController
         $foodList = $intervention->selectFoodList('', $data['foodName'], $data['page'], $data['pageSize']);
 
         self::returnMsg(200, $foodList);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2019-08-12 19:14:30
+     * @param
+     * @name time
+     */
+    public function insertFoodExchange()
+    {
+        $data = [
+            'foodList' => input('foodList'),
+            'foodType' => input('foodType'),
+        ];
+        $validate = new Validate(
+            [
+                'foodList' => 'require',
+                'foodType' => 'require',
+            ]
+        );
+        if (!$validate->check($data)) {
+            self::returnMsg(4400);
+        }
+        $uuid = uuid();
+        $weiXin = new Weixin();
+        $weiXin->insertCommon(
+            't_log_food_exchang',
+            ['operation_token' => $uuid, 'value_list' => $data['foodList'], 'food_type' => $data['foodType']]
+        );
+        $uuid = str_replace('-', '', $uuid);
+        $result = [
+            'operationToken' => $uuid,
+        ];
+
+        self::returnMsg(200, $result);
     }
 }

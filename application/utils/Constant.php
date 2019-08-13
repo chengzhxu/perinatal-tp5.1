@@ -97,5 +97,17 @@ class Constant
     /** 低危组 */
     const LOW_RISK_GROUP = 'low_risk_group';
 
+    /** 其他疾病组 */
+    const OTHER_DISEASE_GROUPS = 'other_disease_groups';
+
     const REPLACE_NUMBER = '.00';
+
+    /** 干预缓存 */
+    const REDIS_INTERVENTION = 'intervention:%s:activity:%s';
+
+    /** redis consumer token */
+    const REDIS_CONSUMER_TOKEN = 'token:consumer:%s';
+
+    /** redis doctor token */
+    const REDIS_DOCTOR_TOKEN  = 'token:doctor:%s';
 }

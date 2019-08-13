@@ -151,28 +151,35 @@ class WeixinController
      * */
     public function handleEvent($object)
     {
-        $contentStr = ""; // 待回复信息
+        // 待回复信息
+        $contentStr = "";
         $toUsername = $object->ToUserName;
-        $openid = (string)$object->FromUserName; // 事件发送者openid
-        $createTime = (int)$object->CreateTime; // 事件消息创建时间
-
-        switch ($object->Event) { // 事件类型
-            case "subscribe": // 关注事件
-                if ($object->EventKey) { // 场景值
+        // 事件发送者openid
+        $openid = (string)$object->FromUserName;
+        // 事件消息创建时间
+        $createTime = (int)$object->CreateTime;
+        // 事件类型
+        switch ($object->Event) {
+            // 关注事件
+            case "subscribe":
+                // 场景值
+                if ($object->EventKey) {
                     $sceneValue = (string)$object->EventKey;
                     $sceneArray = explode('_', $sceneValue);
                 } else {
                     $sceneValue = '';
                 }
-
-                $userInfo = $this->getUserInfo($openid); // 从公众号获取用户信息
-                $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']); // 记录attentionlog
+                // 从公众号获取用户信息
+                $userInfo = $this->getUserInfo($openid);
+                // 记录attentionlog
+                $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
                 if (isset($sceneArray) && count($sceneArray) > 1) {
                     trace($sceneArray);
                     $relDoctorId = $sceneArray[1] == 'doctor' ? $sceneArray[2] : null;
                     $userInfo['rel_doctor_id'] = $relDoctorId;
                 }
-                $this->operateUserInfo($userInfo); // 用户信息入库
+                // 用户信息入库
+                $this->operateUserInfo($userInfo);
 
                 // TODO 场景值待处理
                 $conInfo = model('Weixin')->selectConInfo($openid);
@@ -181,8 +188,9 @@ class WeixinController
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[2], $source_type, $conInfo[0]['id'], 2);
                     if ($userInfo['rel_doctor_id'] != null) {
-                        model('Weixin')->updateCommon('t_wx_consumer_info',
-                            ['id' => $conInfo[0]['id'],'is_delete' => 0],
+                        model('Weixin')->updateCommon(
+                            't_wx_consumer_info',
+                            ['id' => $conInfo[0]['id'], 'is_delete' => 0],
                             ['rel_doctor_id' => $userInfo['rel_doctor_id']]
                         );
                     }
@@ -197,15 +205,18 @@ class WeixinController
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
                 ];
-                $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
+                // 查询待回复的文本信息
+                $contentStr = $this->querySendMsg($openid, $txtParams);
                 trace($contentStr);
                 if ($contentStr == null) {
                     $contentStr = '欢迎关注!!';
                 }
                 trace($contentStr);
                 break;
-            case "SCAN": // 带参二维码扫描事件
-                if ($object->EventKey) { // 场景值
+            // 带参二维码扫描事件
+            case "SCAN":
+                // 场景值
+                if ($object->EventKey) {
                     $sceneValue = (string)$object->EventKey;
                 } else {
                     $sceneValue = '';
@@ -219,15 +230,18 @@ class WeixinController
                     $source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
                     if ($source_type == 2) {
-                        model('Weixin')->updateCommon('t_wx_consumer_info',
-                            ['id' => $conInfo[0]['id'],'is_delete' => 0],['rel_doctor_id' => $sceneArray[1]]);
+                        model('Weixin')->updateCommon(
+                            't_wx_consumer_info',
+                            ['id' => $conInfo[0]['id'], 'is_delete' => 0],
+                            ['rel_doctor_id' => $sceneArray[1]]
+                        );
                     }
                 } else {
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
                 }
-
-                $this->insertAttentionLog($openid, 2, 3, $sceneValue); // 记录attentionlog
+                // 记录attentionlog
+                $this->insertAttentionLog($openid, 2, 3, $sceneValue);
                 // 组装查询参数
                 $txtParams = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
@@ -341,7 +355,7 @@ class WeixinController
                 'remark'           => $infoArr['remark'],
                 'groupid'          => $infoArr['groupid'],
                 'tagid_list'       => $infoArr['tagid_list'],
-                'user_type'        => 1
+                'user_type'        => 1,
             ];
 
             trace($params);

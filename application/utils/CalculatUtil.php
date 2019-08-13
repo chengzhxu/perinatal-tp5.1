@@ -59,31 +59,32 @@ class CalculatUtil
      * @datetime 2019/7/29 0:49
      *
      */
-    public static function  dailylcal($height, $bmi, $lastMenstrual) {
+    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0) {
         $gestationalWeek = gestationalWeek($lastMenstrual);
         $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
         $week = $weekArray[0];
         $standardWeight = $height - 105;
-        if($bmi < 12) {
-            $result = $standardWeight * 40;
+        $value = 1;
+        if($bmi < 18.5) {
+            $result = $standardWeight * (35 + $itemValue) * $value;
 
-        } else if (12 <= $bmi && $bmi < 18.5){
+        } else if (18.5 <= $bmi && $bmi < 24){
 
-            $result = $standardWeight * (40 - ($bmi - 12) * (10 / 13));
-        } else if(18.5 <= $bmi && $bmi < 25) {
+            $result = $standardWeight * ((35 + $itemValue) * $value - ($bmi - 18.5) * (10 / 11));
+        } else if(24 <= $bmi && $bmi < 28) {
 
-            $result = $standardWeight * (35 - ($bmi - 18.5) * (10 / 13));
-        } else if(25 <= $bmi && $bmi < 30) {
-            $result = $standardWeight * (30 - ($bmi - 25));
-        } else if($bmi >= 30){
-            $result = $standardWeight * 25;
+            $result = $standardWeight * ((30 + $itemValue) * $value - ($bmi - 24) * 1.25);
+        } else if(28 <= $bmi && $bmi < 32) {
+            $result = $standardWeight * ((25 + $itemValue) * $value - ($bmi - 25));
+        } else if($bmi >= 32){
+            $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
         if ($week >= 13) {
-            $result += 200;
+            $result += 300;
         }
         if ($week >= 29) {
-            $result += 400;
+            $result += 450;
         }
         return $result;
     }

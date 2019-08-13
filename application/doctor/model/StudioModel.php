@@ -55,7 +55,7 @@ class StudioModel
             ->where('consumerInfo.id in ('.$sql.')')
             ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
             ->field(
-                'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.age,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
+                'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
             )
             ->group('consumerInfo.id ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name')
             ->paginate($pageSize, false, ['page' => $page]);
@@ -97,7 +97,7 @@ class StudioModel
             )
             ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
             ->field(
-                'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
+                'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
             )
             ->group('consumerInfo.id')
             ->paginate($pageSize, false, ['page' => $page]);
@@ -138,7 +138,7 @@ class StudioModel
             ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) IS NOT NULL')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, 
-                consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
+                consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
                 (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel'
             )
             ->group('`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name')
@@ -181,7 +181,7 @@ class StudioModel
             ->where($base)
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, 
-                consumerInfo.age,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
+                consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
                 GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel,  (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel 
 '
             )
@@ -368,6 +368,7 @@ SELECT
   INSERT(consumerInfo.mobile,4,4,'****') mobile, 
   GROUP_CONCAT(item.`item_value`) illnessLabel, 
   item1.item_value groupLabel, 
+  consumerInfo.group_label groupLabelString, 
   consumerInfo.birth_date birthDate, 
   consumerInfo.registration_number registrationNumber,
   consumerInfo.last_menstrual lastMenstrual, 

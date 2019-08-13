@@ -48,6 +48,7 @@ class Error
            case 5003: $msg = '用户认证审核中';break;
            case 5004: $msg = '用户已认证成功';break;
            case 5005: $msg = '未知gi类型';break;
+           case 5006: $msg = '您的分组暂无干预指导';break;
            case 9999: $msg = '接口校验失败';break;
        }
        return $msg;
