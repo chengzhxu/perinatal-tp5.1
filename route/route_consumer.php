@@ -31,7 +31,7 @@ Route::group(':version/consumer', function () {
 
         Route::rule('register', 'consumer/:version.auth/register', 'get|options');
         // 测评信息
-        Route::rule('evaluation', 'consumer/:version.auth/evaluation');
+        Route::rule('evaluation', 'consumer/:version.auth/evaluation', 'post|options');
 
     });
 
