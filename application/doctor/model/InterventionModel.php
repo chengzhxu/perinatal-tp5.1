@@ -35,7 +35,7 @@ class InterventionModel
             ->field(
                 'real_name realName,age,profession,last_menstrual lastMenstrual,height
             ,pregnancy_weight pregnancyWeight,now_weight nowWeight,group_label groupLabel,
-            (now_weight - pregnancy_weight) as weightDifference'
+            (now_weight - pregnancy_weight) as weightDifference,is_evaluation isEvaluation'
             )
             ->find();
     }

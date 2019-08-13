@@ -53,7 +53,7 @@ class StudioModel
             ->where($base)
             ->where('consumerInfo.register_status = 1')
             ->where('consumerInfo.id in ('.$sql.')')
-            ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
+            ->where('consumerInfo.is_evaluation', '=', '1')
             ->field(
                 'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
             )
@@ -90,12 +90,12 @@ class StudioModel
             ->where($where)
             ->where($str)
             ->where($base)
+            ->where('consumerInfo.is_evaluation', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
                 .$where['attention_source']
                 .') AND s.source_type=2 AND s.attention_user=attention.attention_user AND s.is_delete=0 ) '
             )
-            ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
             )
@@ -122,6 +122,7 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete' => 0,
             'userInfo.is_delete'     => 0,
+            'consumerInfo.is_evaluation' => 1
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
@@ -135,7 +136,6 @@ class StudioModel
             ->where($data)
             ->where($str)
             ->where($isNull)
-            ->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) IS NOT NULL')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, 
                 consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
@@ -162,6 +162,7 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete' => 0,
             'userInfo.is_delete'     => 0,
+            //'consumerInfo.is_evaluation' => 0 //TODO
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
@@ -175,7 +176,6 @@ class StudioModel
             ->where(
                 "consumerInfo.id IN (SELECT DISTINCT attention_user FROM t_attention WHERE attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId AND is_delete = 0) AND `is_delete` = '0'  AND source_type = 2 AND user_type = 2)"
             )
-            //->where('(SELECT answer FROM t_answer tanswer WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
             ->where($isNull)
             ->where($str)
             ->where($base)
@@ -250,8 +250,7 @@ GROUP BY consumerInfo.`group_label` ',
             (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = $hospitalId) AND s.source_type = 2 AND 
             s.`user_type` = 2 AND s.attention_user=attention.attention_user AND s.is_delete=0 )"
             )
-            ->where('(SELECT answer FROM t_answer tanswer
-                WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
+            ->where('consumerInfo.is_evaluation = 1')
             ->field(
                 'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -281,8 +280,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
             ->where($where)
             ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
-            ->where('(SELECT answer FROM t_answer tanswer
-                WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
+            ->where('consumerInfo.is_evaluation = 1')
             ->field(
                 'consumerInfo.group_label item_key,count(distinct attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -306,8 +304,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->alias('consumerInfo')
             ->where($str)
             ->where('consumerInfo.is_delete = 0')
-            ->where('(SELECT answer FROM t_answer tanswer 
-                WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
+            ->where('consumerInfo.is_evaluation = 1')
             ->field('consumerInfo.group_label as item_key,count(1) as num')
             ->group('consumerInfo.group_label')
             ->select();
@@ -327,19 +324,16 @@ GROUP BY consumerInfo.`group_label` ',
     {
         $array = [
             'doctorInfo.is_delete'  => 0,
-            'attention.is_delete'   => 0,
-            'attention.source_type' => 2,
-            'attention.user_type'   => 2,
             'doctorInfo.id'         => $doctorId,
         ];
         return Db::name('config')
             ->name('t_wx_doctor_info')
             ->alias('doctorInfo')
-            ->join('t_attention attention', 'doctorInfo.id = attention.attention_source', 'left')
-            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user', 'left')
+            ->join('t_attention attention', 'doctorInfo.id = attention.attention_source 
+                    and attention.source_type = 2 and attention.user_type = 2 and attention.is_delete = 0', 'left')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user 
+                    and consumerInfo.is_evaluation = 0', 'left')
             ->where($array)
-            ->where('(SELECT answer FROM t_answer tanswer 
-                WHERE tanswer.consumer_id = consumerInfo.id LIMIT 1) is not null')
             ->field(
                 'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_source,
             attention.source_type,attention.attention_user,attention.user_type) as num'
@@ -369,6 +363,7 @@ SELECT
   GROUP_CONCAT(item.`item_value`) illnessLabel, 
   item1.item_value groupLabel, 
   consumerInfo.group_label groupLabelString, 
+  consumerInfo.is_evaluation isEvaluation, 
   consumerInfo.birth_date birthDate, 
   consumerInfo.registration_number registrationNumber,
   consumerInfo.last_menstrual lastMenstrual, 
