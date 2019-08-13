@@ -109,7 +109,7 @@ class AuthController extends Controller
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate;
-        if (!$validate->check($data)) {
+        if (!$validate->scene('register')->check($data)) {
             self::returnMsg(6120,[], $validate->getError());
         }
 
