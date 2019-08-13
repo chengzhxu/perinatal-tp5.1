@@ -16,7 +16,7 @@ namespace app\common\middleware;
 use app\common\logic\redis\RedisManager;
 use app\utils\Send;
 use app\utils\Checkout;
-use think\facade\Request;
+use think\Request;
 
 class TokenMiddleware
 {

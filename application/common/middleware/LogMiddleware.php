@@ -2,7 +2,6 @@
 
 namespace app\common\middleware;
 
-use think\facade\Env;
 use think\facade\Log;
 use think\facade\Request;
 
@@ -18,7 +17,7 @@ class LogMiddleware
             // 日志记录方式，内置 file socket 支持扩展
             'type'        => 'File',
             // 日志保存目录
-            'path'        => app()->getRuntimePath() . 'access/' . $request->module(),
+            'path'        => app()->getRuntimePath().'access/'.$request->module(),
             // 日志记录级别
             'level'       => [],
             // 单文件日志写入
