@@ -26,19 +26,41 @@ class SysUseValidate extends Validate
 {
 
     protected $rule = [
-        'userName'           => 'require',
-        'userPwd'              => 'require',
+        'username'     => 'require',
+        'password'     => 'require',
+        'userName'     => 'require',
+        'userPwd'      => 'require',
+        'userNickname' => 'require',
+        'mobile'       => 'require',
+        'id'           => 'require',
     ];
 
     protected $message = [
-        'userName.require'   => '请输入账号',
-        'userPwd.require'       => '请输入密码',
+        'username.require' => '请输入账号',
+        'password.require' => '请输入密码',
+        'userName.require' => '请输入用户名',
+        'userPwd.require'  => '请输入密码',
+        'userNickname.require'     => '请输入昵称',
+        'mobile.require'           => '请输入手机号',
+        'id.require'               => 'id未填写',
     ];
 
     protected $scene = [
         'login' => [
+            'username',
+            'password',
+        ],
+        'add'   => [
             'userName',
             'userPwd',
+            'userNickname',
+            'mobile',
+        ],
+        'edit'  => [
+            'id',
+            'userName',
+            'userNickname',
+            'mobile',
         ],
     ];
 }

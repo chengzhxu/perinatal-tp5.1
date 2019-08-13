@@ -15,8 +15,8 @@ namespace app\admin\controller\v1;
 use app\admin\model\SysUserModel;
 use app\admin\validate\SysUseValidate;
 use app\common\logic\redis\RedisManager;
+use app\utils\AdminSend;
 use app\utils\Constant;
-use app\utils\Send;
 use Firebase\JWT\JWT;
 use think\Controller;
 use think\facade\Config;
@@ -32,7 +32,7 @@ use think\Request;
 class AdminLoginController extends Controller
 {
 
-    use Send;
+    use AdminSend;
 
     /**
      * 方法描述 : 后台登陆
@@ -59,7 +59,7 @@ class AdminLoginController extends Controller
 
         //查询账号信息
         $sysUserModel =
-            SysUserModel::where(['is_delete' => 0, 'op_status' => 0, 'user_name' => $data["userName"]])->find();
+            SysUserModel::where(['is_delete' => 0, 'op_status' => 0, 'user_name' => $data["username"]])->find();
         //用户校验
         if (empty($sysUserModel)) {
 
@@ -67,7 +67,7 @@ class AdminLoginController extends Controller
         }
         //截取字符串
         $signKey = substr(Config::get("adminapi.sign_key"), 2, 10);
-        $pwd = Md5($signKey.$data["userPwd"]);
+        $pwd = Md5($signKey.$data["password"]);
         $userPwd = $sysUserModel['user_pwd'];
         if ($pwd != $userPwd) {
 
@@ -83,9 +83,9 @@ class AdminLoginController extends Controller
             'iss'  => 'http://wechat.doctopia.com.cn',
             'iat'  => $time, //签发时间
             'data' => [ //自定义信息，不要定义敏感信息
-                        'userid'      => 1,
-                        'hospital_id' => 1,
-                        'userName'    => $data['userName'],
+                        'userId'      => $sysUserModel['id'],
+                        'hospitalId' => 1,
+                        'userName'    => $data['username'],
             ],
         ];
 
@@ -102,18 +102,16 @@ class AdminLoginController extends Controller
         $refresh_token['exp'] = $time + Constant::TWO_HOURS;
 
         $jsonList = [
-            'access_token'  => JWT::encode($access_token, $key),
-            'refresh_token' => JWT::encode($refresh_token, $key),
-            'token_type'    => 'bearer',
+            'token'  => JWT::encode($access_token, $key),
+//            'refresh_token' => JWT::encode($refresh_token, $key),
+//            'token_type'    => 'bearer',
         ];
+
         Header("HTTP/1.1 201 Created");
 
         $redis = RedisManager::getRedisConn();
 
-        $redis-> set(sprintf(Constant::USER_INFO, $data['userName']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
-        //用户菜单信息
-
-//        return json_encode($jsonList); //返回给客户端token信息
+        $redis-> set(sprintf(Constant::USER_INFO, $data['username']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
 
         self::returnMsg(200,$jsonList,'请求成功');
     }

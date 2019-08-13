@@ -27,6 +27,8 @@ use think\Model;
  * @property   string $appointment_date
  * @property   string $remark
  * @property   string $operate_remark
+ * @property   int $is_delete
+ * @property   int $op_status
  */
 class ConsumerVisitModel extends Model
 {
@@ -36,12 +38,6 @@ class ConsumerVisitModel extends Model
     //绑定主键
     protected $pk = 'id';
 
-
-    // 模型初始化
-    public  function __construct()
-    {
-
-    }
 
     /**
      * 方法描述
@@ -86,7 +82,7 @@ class ConsumerVisitModel extends Model
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1" : "date_format(appointment_date, '%Y-%m-%d') < :date1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
-            -> field("id, remark, UNIX_TIMESTAMP(appointment_date) appointmentDate,create_by docId")
+            -> field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId")
             -> where ("consumer_id",$consumerId)
             -> whereRaw($where, ['date1' => $date])
             -> order('appointment_date desc')

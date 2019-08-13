@@ -49,6 +49,8 @@ class Error
            case 5004: $msg = '用户已认证成功';break;
            case 5005: $msg = '未知gi类型';break;
            case 9999: $msg = '接口校验失败';break;
+
+           case 6601: $msg = '用户信息已删除';break;
        }
        return $msg;
    }

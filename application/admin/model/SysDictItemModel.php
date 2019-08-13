@@ -28,6 +28,7 @@ use think\Model;
  * @property  string $item_value
  * @property  int $sort
  * @property  string $operate_remark
+ * @property int $create_by
  */
 class SysDictItemModel extends Model
 {

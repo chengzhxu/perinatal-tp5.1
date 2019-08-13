@@ -44,7 +44,7 @@ Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
 
 
 // 后台登陆
-Route::rule('/login', 'admin/:version.adminLogin/login', 'post');
+Route::rule(':version/admin/api/login', 'admin/:version.adminLogin/login', 'post');
 
 //后台登陆分组
 Route::group(':version/admin/api', function () {
@@ -54,19 +54,17 @@ Route::group(':version/admin/api', function () {
     Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|option');
     //字典附表查询
     Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|option');
-    //新增字典
-    Route::rule('/dict', 'admin/:version.Dict/addDict', 'post|option');
     //新增字典明细信息
     Route::rule('/dict/item', 'admin/:version.Dict/addDictItem', 'post|option');
+    //新增字典
+    Route::rule('/dict', 'admin/:version.Dict/addDict', 'post|option');
+    //修改字典明细信息
+    Route::rule('/dict/item', 'admin/:version.Dict/editDictItem', 'put|option');
     //修改字典信息
     Route::rule('/dict', 'admin/:version.Dict/editDict', 'put|option');
-    //修改字典明细信息
-    Route::rule('/dict/item', 'admin/:version.Dict/editDictItem', 'get|option');
-    //删除主表信息
-    Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'get|option');
     //删除字典明细信息
-    Route::rule('/dict/item/:id', 'admin/:version.Dict/delDictItem', 'get|option');
+    Route::rule('/dict/item/:id', 'admin/:version.Dict/delDictItem', 'delete|option');
+    //删除主表信息
+    Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'delete|option');
 
-
-
-}) ->middleware('log', 'admin','cros');
+}) ->middleware(['log', 'admin','cors']);

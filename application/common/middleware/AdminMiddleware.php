@@ -14,6 +14,7 @@ namespace app\common\middleware;
 
 
 use app\utils\Constant;
+use app\utils\Send;
 use Firebase\JWT\JWT;
 use think\facade\Cache;
 use think\facade\Config;
@@ -28,6 +29,7 @@ use think\facade\Config;
 class AdminMiddleware
 {
 
+    use Send;
     /**
      * 方法描述 : 用户信息校验
      *
@@ -50,9 +52,13 @@ class AdminMiddleware
         $key = Config::get("adminapi.token_key"); //key
 
         //$jwt = JWT::encode($token, $key);
+        try {
+            $decoded = JWT::decode($token, $key, array('HS256'));
 
-        $decoded = JWT::decode($token, $key, array('HS256'));
+        } catch (\Exception $e) {
 
+            self::returnMsg(999, [],  $e -> getMessage());
+        }
         //获取数据
         $decoded_array = (array)$decoded;
         //判断是否过期
@@ -63,7 +69,7 @@ class AdminMiddleware
             self::returnMsg(999, [], '登陆已失效，请重新登陆');
         }
 
-        $request->userInfo = $decoded_array['data'];
+        $request->adminUserInfo = (array)$decoded_array['data'];
 
         return $next($request);
     }
