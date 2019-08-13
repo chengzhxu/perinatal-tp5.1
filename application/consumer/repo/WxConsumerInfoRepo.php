@@ -25,7 +25,7 @@ class WxConsumerInfoRepo
      * @datetime 2019-08-12 19:31
      *
      * @param int $consumerId
-     * @return array|\PDOStatement|string|\think\Model|null
+     * @return array|string|WxConsumerInfoModel
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException

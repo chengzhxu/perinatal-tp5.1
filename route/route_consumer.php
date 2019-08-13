@@ -22,21 +22,19 @@ Route::group(':version/consumer', function () {
 
     // auth
     Route::group(['method' => 'post|options'], function () {
-
         // 判断用户状态
-        Route::rule('status', 'consumer/:version.auth/status')->middleware(['token']);
+        Route::rule('status', 'consumer/:version.auth/status');
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms');
         // 注册
         Route::rule('register', 'consumer/:version.auth/register');
         // 测评信息
-        Route::rule('evaluation', 'consumer/:version.auth/evaluation')->middleware(['token']);
+        Route::rule('evaluation', 'consumer/:version.auth/evaluation');
 
     });
 
     // index
     Route::group(['name' => 'index', 'method' => 'post|options'], function () {
-
         // 根据生日获得年龄
         Route::rule('age', 'consumer/:version.index/age');
         // 根据末次月经获取孕周
@@ -44,19 +42,16 @@ Route::group(':version/consumer', function () {
         // 根据末次月经获取预产期
         Route::rule('expected-date', 'consumer/:version.index/expectedDate');
 
-    })->middleware(['token']);
-
+    });
     // health
     Route::group(['name' => 'health'], function () {
-
         // 健康中心首页
         Route::rule('/', 'consumer/:version.health/index', 'get|options');
 
-    })->middleware(['token']);
+    });
 
     // weight
     Route::group(['name' => 'weight'], function () {
-
         // 体重首页
         Route::rule('/', 'consumer/:version.weight/index', 'get|options');
         // 每天体重
@@ -64,35 +59,37 @@ Route::group(':version/consumer', function () {
         // 体重曲线
         Route::rule('curve', 'consumer/:version.weight/curve', 'get|options');
 
-    })->middleware(['token']);
+    });
 
     // my
     Route::group(['name' => 'my'], function () {
-
         // 我的首页
         Route::rule('/', 'consumer/:version.my/index', 'get|options');
         // 我的-个人资料
         Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
 
-    })->middleware(['token']);
+    });
 
     //创建按钮
     Route::group(['name' => 'menu'], function () {
-
         // 我的首页
         Route::rule('/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
     });
-})->middleware(['log', 'cors']);
+
+})->middleware(['log', 'cors', 'token']);
+
+
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {
-
     //获取授权userInfo
     Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
     //微信事件接入
     Route::rule('/index', 'consumer/:version.weixin/index');
 
 })->middleware('log');
+
+
 
 //体重曲线
 Route::group(':version/consumer/evaluation', function () {
