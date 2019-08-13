@@ -21,6 +21,7 @@ use think\Model;
  *
  * @property int $hospital_id
  * @property string $real_name
+ * @property string $department
  * @property string $user_id
  *
  * @method Model whereIsDelete($operator, $value = null)

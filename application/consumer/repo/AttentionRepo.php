@@ -72,6 +72,7 @@ class AttentionRepo
                  $avatar = WxUserInfoModel::where('id', '=', $userId)->value('head_img_url');
                  $data['avatar'] = $avatar ?: '';
                  $data['doctor'] = $doctor->real_name;
+                 $data['department'] = $doctor->department;
                  $data['hospital'] = !is_null($doctor->hospital) ? $doctor->hospital->name : '';
              }
          }
