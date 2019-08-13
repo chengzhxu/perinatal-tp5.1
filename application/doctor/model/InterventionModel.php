@@ -65,7 +65,8 @@ class InterventionModel
             ->field('replace(fd_name," ","") fdName,
                            replace(water,".00","") weight,
                            replace(energy_kcal,".00","") energyKcal,
-                           ("http://120.79.29.193:8886/group1/M00/00/00/fwAAAVtoMWmAEhkSAAGNsLQwpslkj2.png") AS img ')
+                           ("http://120.79.29.193:8886/group1/M00/00/00/fwAAAVtoMWmAEhkSAAGNsLQwpslkj2.png") AS img,
+                            id')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 }

@@ -21,6 +21,7 @@ use app\utils\Constant;
 use app\utils\Error;
 use app\utils\Send;
 use app\utils\SendSmsUtil;
+use think\facade\Cache;
 use think\Request;
 use think\Validate;
 
@@ -66,8 +67,8 @@ class SendsmsController extends UserInfoController
             $randNum = randomkeys(4, true);
             $obj = new SendSmsUtil();
             $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randNum]);
-            $redis = RedisManager::getRedisConn();
-            $redis->set(
+
+            Cache::store('redis')->set(
                 sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $this->userInfo['openid']),
                 $randNum,
                 300

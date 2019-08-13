@@ -95,7 +95,7 @@ Route::group(
     function () {
         // 点击进入干预指导页面加载相应数据
         Route::rule(
-            '/queryInterventionInfo/:consumerId',
+            '/queryInterventionInfo',
             'doctor/:version.intervention/queryInterventionInfo',
             'get|options'
         );
@@ -103,6 +103,8 @@ Route::group(
         Route::rule('/insertInterventionInfo', 'doctor/:version.intervention/insertInterventionInfo', 'post|options');
         // 食物交换表
         Route::rule('/selectFoodExchange', 'doctor/:version.intervention/selectFoodExchange', 'get|options');
+        // 食物交换表
+        Route::rule('/insertFoodExchange', 'doctor/:version.intervention/insertFoodExchange', 'post|options');
     }
 )->middleware('log');
 

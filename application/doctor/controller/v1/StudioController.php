@@ -40,8 +40,8 @@ class StudioController extends UserInfoController
             'pageSize' => input('pageSize'),
             'search'   => input('search'),
             'type'     => input('type'),
-            'illness'   => input('itemKey') == 'all' ? '' : input('illness'),
-            'group'   => input('dictKey') == 'all' ? '' : input('group'),
+            'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
+            'group'    => input('dictKey') == 'all' ? '' : input('group'),
         ];
 
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
@@ -66,12 +66,11 @@ class StudioController extends UserInfoController
         /** 是否搜索框搜索 */
         $where = '';
         if ($data['search'] != null) {
-
             $where = 'consumerInfo.real_name like "%'.$data['search'].'%" or consumerInfo.mobile like "%'
                 .$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
         }
         switch ($permissions['permissions_value']) {
-            case 0 :
+            case 0:
                 // 查询全国所有的妈妈列表
                 if ($data['type'] == 'myConsumer') {
                     $isNull = 'consumerInfo.rel_doctor_id IS NOT NULL';
@@ -88,7 +87,7 @@ class StudioController extends UserInfoController
                     $data['pageSize']
                 );
                 break;
-            case 1 :
+            case 1:
                 // 查询本医院的妈妈列表
                 if ($data['type'] == 'myConsumer') {
                     $isNull = 'consumerInfo.rel_doctor_id IS NOT NULL';
@@ -112,7 +111,7 @@ class StudioController extends UserInfoController
                     );
                 }
                 break;
-            case 2 :
+            case 2:
                 // 查询本人的妈妈列表
                 $baseTwo = [
                     'attention_source' => $this->userInfo['id'],
@@ -154,6 +153,11 @@ class StudioController extends UserInfoController
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
                 } else {
                     $data[$item]['illnessLabelArray'] = [];
+                }
+                if ($value['birthDate'] != null) {
+                    $data[$item]['age'] = birthday($value['birthDate'], '-');
+                } else {
+                    $data[$item]['age'] = null;
                 }
             }
             $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
@@ -234,12 +238,12 @@ class StudioController extends UserInfoController
             "num"        => $hospitalNum,
             'sort'       => 0,
         ];
-        $i = 6;
+        $i = 7;
         foreach ($doctorGroupNumPlusOne as $item => $value) {
             $doctorGroupNumPlusOne[$item]['flag'] = $i;
             $i--;
         }
-        $i = 6;
+        $i = 7;
         foreach ($hospitalNumPlusOne as $item => $value) {
             $hospitalNumPlusOne[$item]['flag'] = $i;
             $i--;
@@ -312,7 +316,6 @@ class StudioController extends UserInfoController
         if (empty($res)) {
             self::returnMsg(4411);
         } else {
-
             // 查询改权限
             $permissions = model('Weixin')->queryCommon(
                 't_position_permissions',
@@ -323,6 +326,7 @@ class StudioController extends UserInfoController
             $flag = 0;
             /** 0 = 确认就诊不显示 */
             $value = 0;
+
             switch ($permissions['permissions_value']) {
                 case 1 :
                     $num = model('StudioModel')->countConsumerScan($this->userInfo['hospital_id'], $consumerId);
@@ -411,6 +415,13 @@ class StudioController extends UserInfoController
             $userInfo['department'] = $this->userInfo['department'];
             $userInfo['flag'] = $flag;
             $userInfo['value'] = $value;
+
+            /** 干预指导是否可点 0：不可点击 */
+            $intervention = 0;
+            if ($userInfo['groupLabel'] != '其他疾病组') {
+                $intervention = 1;
+            }
+            $userInfo['intervention'] = $intervention;
 
             $illnessArray = explode(',', $userInfo['illnessLabel']);
             foreach ($illnessArray as $item => $value) {
@@ -515,8 +526,8 @@ class StudioController extends UserInfoController
                 ['id' => $data['consumerId'], 'is_delete' => 0],
                 'group_label'
             );
-            if (empty($groupLabel) || $groupLabel['group_label'] == null ||
-                $groupLabel['group_label'] != $data['itemKey']
+            if (empty($groupLabel) || $groupLabel['group_label'] == null
+                || $groupLabel['group_label'] != $data['itemKey']
             ) {
                 model('Weixin')->updateCommon(
                     't_wx_consumer_info',
@@ -529,7 +540,7 @@ class StudioController extends UserInfoController
                     [
                         'group_label'          => $data['itemKey'],
                         'original_group_label' => $itemValue['item_value'],
-                        'consumer_id'           => $data['consumerId'],
+                        'consumer_id'          => $data['consumerId'],
                         'create_by'            => $this->userInfo['id'],
                     ]
                 );

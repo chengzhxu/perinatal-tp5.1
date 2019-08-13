@@ -13,14 +13,8 @@
 namespace app\consumer\logic;
 
 
-use app\consumer\model\TConsumerEvaluationModel;
-use app\consumer\model\ConsumerPregnancyWeightModel;
 use app\consumer\model\AnswerModel;
-use app\consumer\model\WxConsumerInfoModel;
-use app\consumer\model\WxUserInfoModel;
-use think\db\exception\DataNotFoundException;
-use think\db\exception\ModelNotFoundException;
-use think\exception\DbException;
+use app\consumer\model\ConsumerPregnancyWeightModel;
 
 class RegisterLogic
 {
@@ -46,12 +40,12 @@ class RegisterLogic
         }
 
         $list = [];
-        foreach($weights as &$weight) {
+        foreach ($weights as &$weight) {
             $list[] = [
-                'consumer_id' => $consumerId,
-                'pregnancy_weight' => 0,
-                'gestation_age' => $weight['week'],
-                'weight_low_limit' => $weight['lowestweight'],
+                'consumer_id'        => $consumerId,
+                'pregnancy_weight'   => 0,
+                'gestation_age'      => $weight['week'],
+                'weight_low_limit'   => $weight['lowestweight'],
                 'weight_upper_limit' => $weight['highestweight'],
             ];
         }
@@ -88,9 +82,9 @@ class RegisterLogic
         $list = [];
         foreach ($data as $item) {
             $list[] = [
-                'consumer_id' => $consumerId,
+                'consumer_id'   => $consumerId,
                 'question_code' => $item['code'],
-                'answer' => $item['value'],
+                'answer'        => $item['value'],
             ];
         }
 
@@ -105,40 +99,4 @@ class RegisterLogic
         return true;
 
     }
-
-
-
-    /**
-     * 是否注册过
-     *
-     * @author   Dylan
-     * @datetime 2019-08-01 19:45
-     *
-     * @param $openid
-     * @return float|string
-     * @throws DataNotFoundException
-     * @throws DbException
-     * @throws ModelNotFoundException
-     */
-    public function getConsumerBy($openid)
-    {
-        $userId = WxUserInfoModel::where('openid', '=', $openid)
-            ->where('subscribe_status', '=', 1)
-            ->where('user_type', '=', 1) // 0医生 1孕妇
-            ->value('id');
-
-        if (empty($userId)) {
-            return false;
-        }
-
-        /* @var WxConsumerInfoModel $consumer */
-        $consumer = WxConsumerInfoModel::where('user_id', $userId)->find();
-
-        if (is_null($consumer)) return false;
-
-        return $consumer;
-    }
-
-
-
 }
