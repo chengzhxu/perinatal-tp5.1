@@ -21,4 +21,7 @@ return [
 
     // 跨域
     'cors' => 'app\\common\\middleware\\CorsMiddleware',
+
+    // 后台
+    'admin' => 'app\\common\\middleware\\AdminMiddleware',
 ];

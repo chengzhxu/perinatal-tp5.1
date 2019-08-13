@@ -22,7 +22,6 @@ use think\Model;
  * @datetime    2019/8/6 13:38
  * @description : 字典模型层
  * @package     app\admin\model
- * @property
  * @property string $name
  * @property string $code
  * @property string $description
@@ -48,20 +47,20 @@ class SysDictNewModel extends Model
      */
     public function dictList($data, $page, $pageSize) {
         $map = [];
-        if (empty($data['name'])){
-            $map['name'] = ["like",'%'.$data['name'].'%'];
+        if (isset($data['name'])){
+            $map[] = ['name', "like",'%'.$data['name'].'%'];
         }
-        if (empty($data['code'])){
-            $map['code'] = ["like",'%'.$data['code'].'%'];
+        if (isset($data['code'])){
+            $map[] = ["code", "like",'%'.$data['code'].'%'];
         }
-        if (empty($data['description'])){
-            $map['description'] = ["like",'%'.$data['description'].'%'];
+        if (isset($data['description'])){
+            $map[] = ["description", "like",'%'.$data['description'].'%'];
         }
 
       $res =   Db::name($this -> table)
             -> where($map)
-            ->paginate($pageSize, false, ['page' => $page])
-            -> order("id", "desc");
+            -> order("id", "desc")
+            -> paginate($pageSize, false, ['page' => $page]);
 
       return $res;
     }

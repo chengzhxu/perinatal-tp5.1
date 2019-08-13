@@ -1,0 +1,46 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ *
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename    SysResModel.php
+ * @author      rule.huang <rule.huang@doctopia.com.cn>
+ * @datetime    2019/8/12 17:58
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 1.0.0
+ */
+
+namespace app\admin\model;
+
+
+use think\Model;
+
+/**
+ * Class SysResModel
+ *
+ * @datetime    2019/8/12 17:58
+ * @description :
+ * @package     app\admin\model
+ * @property int $res_id 资源id
+ * @property string $res_name  资源名称
+ * @property int $parent_id  父id，0为顶级
+ * @property int $res_type 资源类型：1菜单 2功能
+ * @property string $res_code  资源编码(唯一)
+ * @property string $res_url  url链接
+ * @property string $res_icon 菜单图标：class名称
+ * @property int $res_order  菜单排序
+ * @property int $res_state  资源状态：0禁用 1启用
+ * @property int $is_leaf  控制菜单展示，是否是叶子：0否 1是
+ * @property int $is_open  是否展开：0否 1是
+ * @property int $is_system  是否系统参数：0否 1是
+ * @property string $remark  备注
+ * @property int $create_user_id  创建人
+ * @property string $create_time  创建时间
+ * @property int $update_user_id  修改人
+ * @property string $update_time  修改时间
+*/
+class SysResModel extends Model
+{
+
+    protected $table = "t_sys_res";
+}
