@@ -203,12 +203,6 @@ class AuthController extends Controller
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupLabels = [
-            'low_risk_group'  => '低危组',
-            'high_risk_group' => '高危组',
-            'disease_group'   => '疾病组',
-        ];
-
         $groupItem = 'low_risk_group';
         foreach ($questions as $question) {
             if ($question['code'] == 11) {
