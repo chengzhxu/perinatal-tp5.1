@@ -42,4 +42,40 @@ class ConsumerWeightRepo
 
         return array_column($weights, 'weight');
     }
+
+    /**
+     *  获得月份的体重
+     *
+     * @author   Dylan
+     * @datetime 2019-08-13 14:34
+     *
+     * @param $consumerId
+     * @param  null  $yearMonth
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public static function getMonthWeight($consumerId, $yearMonth = null)
+    {
+        if (empty($yearMonth)) { // 默认当月
+            $startDate = date('Y-m-01');
+        } else {
+            $startDate = date('Y-m-01', strtotime($yearMonth));
+        }
+
+        $endDate = date('Y-m-01', strtotime($startDate . ' +1 month'));
+
+        $weights = ConsumerWeightModel::where('consumer_id', '=', $consumerId)
+            ->field(['record_date' => 'date', 'weight'])
+            ->where('is_delete', '=', 0)
+            ->where('record_date', '>=', $startDate)
+            ->where('record_date', '<', $endDate)
+            ->order('record_date', 'ASC')
+            ->select()
+            ->toArray();
+
+        return $weights;
+
+    }
 }

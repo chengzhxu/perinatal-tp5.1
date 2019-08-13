@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\consumer\model\ConsumerWeightModel;
+use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use think\Controller;
 use think\Request;
@@ -31,21 +32,22 @@ class WeightController extends Controller
      *
      * @param  Request  $request
      * @return Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
     public function index(Request $request)
     {
         $params = $request->param();
 
-        $params['month'] = '2019-08';
+        // TODO 校验参数
+        isset($params['date']) || $params['date'] = null;
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
 
 
-        $list = [
-            ['date' => '2019-08-01', 'weight' => '50.11'],
-            ['date' => '2019-08-02', 'weight' => '50.12'],
-            ['date' => '2019-08-03', 'weight' => '50.13'],
-            ['date' => '2019-08-05', 'weight' => '51.12'],
-            ['date' => '2019-08-10', 'weight' => '52.12'],
-        ];
+        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $params['date']);
 
         $data = [
             'list' => $list
