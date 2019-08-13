@@ -22,13 +22,13 @@ class ConsumerInfoValidate extends Validate
         'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
         'registration_number' => 'require|alphaNum',
         'validate_code'       => 'require|length:4',
-        //        'gestational_week'    => 'require|integer|between:1,40',
-        'lastMenstrual'       => 'require|dateFormat:Y-m-d',
-        'birthDate'           => 'require|dateFormat:Y-m-d',
-        'height'              => 'require|integer|between:100,200',
-        'pregnancyWeight'     => 'require|integer|between:30,125',
+
+        //  测评
+        'lastMenstrual'       => 'require|dateFormat:Y-m-d|checkLastMenstrual',
+        'birthDate'           => 'require|dateFormat:Y-m-d|before:2000-12-31|after:1960-01-01',
+        'height'              => 'require|integer|between:80,250',
+        'pregnancyWeight'     => 'require|integer|between:30,120',
         'nowWeight'           => 'require|integer|between:30,150',
-        'fetus_number'        => 'require|in:1,2,3'
     ];
 
     protected $message = [
@@ -39,13 +39,13 @@ class ConsumerInfoValidate extends Validate
         'mobile.unique'       => '手机号已经存在',
         'registration_number' => '请输入登记号',
         'validate_code'       => '请输入合法的验证码',
-        //        'gestational_week'    => '请输入合法的孕周',
-        'lastMenstrual'       => '请输入合法的末次生理期',
-        'birthDate'           => '请输入合法的出生日期',
-        'height'              => '请输入合法的身高',
-        'pregnancyWeight'     => '请输入合法的孕前体重',
-        'nowWeight'           => '请输入合法的现在体重',
-        'fetus_number'        => '请选择妊娠胎数'
+
+        //  测评
+        'lastMenstrual'   => '请输入合法的末次生理期',
+        'birthDate'       => '请输入合法的出生日期',
+        'height'          => '请输入合法的身高',
+        'pregnancyWeight' => '请输入合法的孕前体重',
+        'nowWeight'       => '请输入合法的现在体重',
     ];
 
     protected $scene = [
@@ -56,15 +56,20 @@ class ConsumerInfoValidate extends Validate
             'validate_code'
         ],
 
+        //  测评
         'evaluation' => [
-            //            'gestational_week', // 孕周
-            'lastMenstrual', // 末次生理期
-            'height', // 身高
-            'pregnancyWeight', // 孕前体重
-            'nowWeight', // 现在体重
+            'lastMenstrual',
+            'height',
+            'pregnancyWeight',
+            'nowWeight',
             'birthDate'
         ]
 
     ];
+
+    protected function checkLastMenstrual($value, $rule, $data = [])
+    {
+        return ($value < date('Y-m-d')) ? true : false;
+    }
 
 }

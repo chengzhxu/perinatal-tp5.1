@@ -175,7 +175,6 @@ class AuthController extends Controller
      *
      * @param  Request  $request
      * @param  RegisterLogic  $registerLogic
-     * @return Json
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -201,7 +200,7 @@ class AuthController extends Controller
             self::returnMsg(6131,[], $validate->getError());
         }
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancy_weight']);
+        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
         $groupLabels = [
@@ -236,10 +235,10 @@ class AuthController extends Controller
         /* @var WxConsumerInfoModel $model */
         $model = WxConsumerInfoRepo::getConsumerBy($consumerId);
         //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
-        $model->last_menstrual = $baseInfo['last_menstrual'];
+        $model->last_menstrual = $baseInfo['lastMenstrual'];
         $model->height = $baseInfo['height'];
-        $model->pregnancy_weight = $baseInfo['pregnancy_weight'];
-        $model->now_weight = $baseInfo['now_weight'];
+        $model->pregnancy_weight = $baseInfo['pregnancyWeight'];
+        $model->now_weight = $baseInfo['nowWeight'];
         $model->group_label = $groupItem;
         $model->save();
 
@@ -252,6 +251,6 @@ class AuthController extends Controller
         $weights = CalculatUtil::curve($bmi);
         $registerLogic->initConsumerPregnancyWeight($consumerId, $weights);
 
-        return json(['msg' => '测评成功', 'errorCode' => 0]);
+        self::returnMsg(200, [], '测评成功');
     }
 }
