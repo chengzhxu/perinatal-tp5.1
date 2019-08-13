@@ -38,14 +38,12 @@ class WeightController extends Controller
      */
     public function index(Request $request)
     {
-        $params = $request->param();
-
-        // TODO 校验参数
-        isset($params['date']) || $params['date'] = null;
-
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        $params = $request->param();
+        // TODO 校验参数
+        isset($params['date']) || $params['date'] = null;
 
         $list = ConsumerWeightRepo::getMonthWeight($consumerId, $params['date']);
 
