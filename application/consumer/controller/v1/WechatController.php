@@ -4,8 +4,10 @@ namespace app\consumer\controller\v1;
 
 use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
+use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
+use think\facade\Cache;
 use think\Session;
 
 class WechatController extends Controller
@@ -97,6 +99,12 @@ class WechatController extends Controller
         $redis = RedisManager::getRedisConn();
         $uuid = str_replace('-', '', uuid());
         $redis->set($uuid, $data['openid'], 86395);
+        $uuid = str_replace('-', '', uuid());
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_CONSUMER_TOKEN,$uuid),
+            $data['openid'],
+            86395
+        );
         model('Weixin')->insertCommon('t_log_token', ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0]);
         self::returnMsg(
             200,

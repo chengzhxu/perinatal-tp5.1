@@ -16,7 +16,9 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\Send;
+use think\facade\Cache;
 
 class UserInfoController
 {
@@ -30,8 +32,8 @@ class UserInfoController
             self::returnMsg();
         }
         if (isset($_SERVER['HTTP_TOKEN'])) {
-            $redis = RedisManager::getRedisConn();
-            $openid = $redis->get($_SERVER['HTTP_TOKEN']);
+
+            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_DOCTOR_TOKEN,$_SERVER['HTTP_TOKEN']));
             if ($openid != false){
                 $userInfo = model('Weixin')->selectDocInfo($openid);
                 if (empty($userInfo)) {

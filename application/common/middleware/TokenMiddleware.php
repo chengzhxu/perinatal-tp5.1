@@ -14,8 +14,10 @@ namespace app\common\middleware;
 
 
 use app\common\logic\redis\RedisManager;
+use app\utils\Constant;
 use app\utils\Send;
 use app\utils\Checkout;
+use think\facade\Cache;
 use think\Request;
 
 class TokenMiddleware
@@ -30,8 +32,7 @@ class TokenMiddleware
 
         // Token验证
         if (isset($_SERVER['HTTP_TOKEN'])) {
-            $redis = RedisManager::getRedisConn();
-            $openid = $redis->get($_SERVER['HTTP_TOKEN']);
+            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN,$_SERVER['HTTP_TOKEN']));
             if ($openid != false){
                 $userInfo = model('Weixin')->selectConInfo($openid);
                 if (empty($userInfo)) {

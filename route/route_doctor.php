@@ -17,18 +17,18 @@ use think\facade\Route;
 Route::group(
     ':version/doctor',
     function () {
-    //随访日历
-    Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get|options');
-    // 随访历史
-    Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get|options');
-    // 随访预约
-    Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
-    // 添加随访
-    Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
-    //删除随访
-    Route::rule('/visit/:id','doctor/:version.visit/delete','delete|options' ) -> pattern(['consumerId' => '\d+']);
-    //修改随访
-    Route::rule('/visit','doctor/:version.visit/editVisit','put|options' );
+        //随访日历
+        Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get|options');
+        // 随访历史
+        Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get|options');
+        // 随访预约
+        Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
+        // 添加随访
+        Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
+        //删除随访
+        Route::rule('/visit/:id', 'doctor/:version.visit/delete', 'delete|options')->pattern(['consumerId' => '\d+']);
+        //修改随访
+        Route::rule('/visit', 'doctor/:version.visit/editVisit', 'put|options');
 
         Route::rule('/getWeixinCode', 'doctor/:version.wechat/getWeixinCode'); //获取code
         Route::rule('/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo'); //获取微信userInfo
@@ -47,7 +47,7 @@ Route::group(
         //创建微信自定义菜单
         Route::rule('/menu/createWxMenu', 'doctor/:version.menu/createWxMenu', 'post|options');
         //微信发送模板消息定时任务
-        Route::rule('/sendWxTemplateMsg','doctor/:version.send/sendWxTemplateMsg','get|options');
+        Route::rule('/sendWxTemplateMsg', 'doctor/:version.send/sendWxTemplateMsg', 'get|options');
     }
 );
 
@@ -107,11 +107,17 @@ Route::group(
     ':version/doctor/intervention',
     function () {
         // 点击进入干预指导页面加载相应数据
-        Route::rule('/queryInterventionInfo/:consumerId', 'doctor/:version.intervention/queryInterventionInfo', 'get|options');
+        Route::rule(
+            '/queryInterventionInfo',
+            'doctor/:version.intervention/queryInterventionInfo',
+            'get|options'
+        );
         // 点击生成干预指导
         Route::rule('/insertInterventionInfo', 'doctor/:version.intervention/insertInterventionInfo', 'post|options');
         // 食物交换表
         Route::rule('/selectFoodExchange', 'doctor/:version.intervention/selectFoodExchange', 'get|options');
+        // 食物交换表
+        Route::rule('/insertFoodExchange', 'doctor/:version.intervention/insertFoodExchange', 'post|options');
     }
 )->middleware('log');
 

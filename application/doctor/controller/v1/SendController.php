@@ -18,7 +18,7 @@ use app\doctor\model\SendModel;
 
 /**
  * Class SendController
- * 描述：发送为微信消息
+ * 描述：发送微信模板消息
  *
  * @package app\doctor\controller\v1
  */
@@ -48,8 +48,8 @@ class SendController
             if (!empty($result)) {
                 foreach ($result as $item => $value) {
                     $templateMsg = json_decode($value['templateMsg'], true);
-                    $templateMsg['first'] = str_replace('{first}', '张厚德', $templateMsg['first']);
-                    $templateMsg['remark'] = str_replace('{remark}', '张厚德', $templateMsg['remark']);
+                    $templateMsg['first'] = str_replace('{first}', $value['realName'], $templateMsg['first']);
+                    $templateMsg['remark'] = str_replace('{remark}', $value['realName'], $templateMsg['remark']);
 
                     $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId'], "www");
                     $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);

@@ -17,6 +17,7 @@ namespace app\doctor\controller\v1;
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
+use think\facade\Cache;
 use think\facade\Request;
 use think\Validate;
 
@@ -67,10 +68,11 @@ class RegisterController extends UserInfoController
             $objArray = $obj->toArray();
             trace($objArray);
             /** 检验验证码是否正确 */
-            $redis = RedisManager::getRedisConn();
             trace($objArray['data'][0]['item_value']);
             if ($objArray['data'][0]['item_value'] != $data['validate_code']) {
-                $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $this->userInfo['openid']));
+                $code = Cache::store('redis')->get(
+                    sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $this->userInfo['openid'])
+                );
                 trace($code);
                 if ($code == null) {
                     self::returnMsg(4402);
