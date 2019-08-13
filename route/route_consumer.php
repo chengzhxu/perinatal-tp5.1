@@ -21,13 +21,15 @@ use think\facade\Route;
 Route::group(':version/consumer', function () {
 
     // auth
-    Route::group(['method' => 'post|options'], function () {
+    Route::group([], function () {
         // 判断用户状态
-        Route::rule('status', 'consumer/:version.auth/status');
+        Route::rule('status', 'consumer/:version.auth/status', 'post|options');
         // 发送短信
-        Route::rule('sendsms', 'consumer/:version.auth/sendsms');
+        Route::rule('sendsms', 'consumer/:version.auth/sendsms', 'post|options');
         // 注册
-        Route::rule('register', 'consumer/:version.auth/register');
+        Route::rule('register', 'consumer/:version.auth/register', 'post|options');
+
+        Route::rule('register', 'consumer/:version.auth/register', 'get|options');
         // 测评信息
         Route::rule('evaluation', 'consumer/:version.auth/evaluation');
 

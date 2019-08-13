@@ -20,6 +20,8 @@ use think\Model;
  * Class WxDoctorInfoModel
  *
  * @property int $hospital_id
+ * @property string $real_name
+ * @property string $user_id
  *
  * @method Model whereIsDelete($operator, $value = null)
  *
@@ -28,10 +30,10 @@ use think\Model;
 class WxDoctorInfoModel extends Model
 {
     // 医生表
-    protected $table = 't_doctor_info';
+    protected $table = 't_wx_doctor_info';
 
     public function hospital()
     {
-        return $this->belongsTo(HospitalModel::class);
+        return $this->belongsTo(HospitalModel::class, 'hospital_id');
     }
 }

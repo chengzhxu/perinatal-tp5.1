@@ -17,6 +17,7 @@ use app\common\exception\FailureException;
 use app\consumer\logic\RegisterLogic;
 use app\consumer\model\AnswerModel;
 use app\consumer\model\WxConsumerInfoModel;
+use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
@@ -104,12 +105,20 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
 
-        $data = $request->param();
+        $params = $request->param();
+
+        if ($request->isGet()) {
+
+            $data = AttentionRepo::getRegisterDoctorInfo($consumerId);
+
+            self::returnMsg(200, $data);
+        }
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate;
-        if (!$validate->scene('register')->check($data)) {
+        if (!$validate->scene('register')->check($params)) {
             self::returnMsg(6120,[], $validate->getError());
         }
 
@@ -118,21 +127,21 @@ class AuthController extends Controller
         $obj = model('Weixin')->queryDataDict('msg_code');
         $objArray = $obj->toArray();
         $redis = Cache::store('redis');
-        if ($objArray['data'][0]['item_value'] != $data['validate_code']) {
-            $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $userInfo['openid']));
+        if ($objArray['data'][0]['item_value'] != $params['validate_code']) {
+            $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX, $params['mobile'], $userInfo['openid']));
             if ($code == null) {
                 self::returnMsg(4402);
             }
-            if ($code != $data['validate_code']) {
+            if ($code != $params['validate_code']) {
                 self::returnMsg(4403);
             }
         }
 
         //  更新
         $model = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        $model->mobile = $data['mobile'];
-        $model->real_name = $data['real_name'];
-        $model->registration_number = $data['registration_number'];
+        $model->mobile = $params['mobile'];
+        $model->real_name = $params['real_name'];
+        $model->registration_number = $params['registration_number'];
         $model->reg_time = date("Y-m-d H:i:s");
         $model->register_status = 1;
 
