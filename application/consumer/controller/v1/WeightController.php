@@ -86,9 +86,9 @@ class WeightController extends Controller
 
         if (is_null($consumerWeight)) {
             $consumerWeight = new ConsumerWeightModel;
+            $consumerWeight->consumer_id = $consumerId;
         }
 
-        $consumerWeight->consumer_id = $consumerId;
         $consumerWeight->record_date = $params['date'];
         $consumerWeight->weight = $params['weight'];
         $consumerWeight->record_remark = $params['remark'];
