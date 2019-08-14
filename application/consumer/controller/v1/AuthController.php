@@ -14,20 +14,18 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
-use app\consumer\logic\RegisterLogic;
-use app\consumer\model\AnswerModel;
 use app\consumer\model\WxConsumerInfoModel;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\EvaluationService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use app\utils\SendSmsUtil;
-use think\facade\Cache;
 use think\Controller;
+use think\facade\Cache;
 use think\Request;
-use think\response\Json;
 use think\Validate;
 
 class AuthController extends Controller
@@ -62,7 +60,7 @@ class AuthController extends Controller
         );
 
         if (!$validate->check($data)) {
-            self::returnMsg(6110,[], $validate->getError());
+            self::returnMsg(6110, [], $validate->getError());
         }
 
         // 2.发送验证码
@@ -119,7 +117,7 @@ class AuthController extends Controller
         // 1.参数验证
         $validate = new ConsumerInfoValidate;
         if (!$validate->scene('register')->check($params)) {
-            self::returnMsg(6120,[], $validate->getError());
+            self::returnMsg(6120, [], $validate->getError());
         }
 
         // 2.验证码校验
@@ -178,12 +176,12 @@ class AuthController extends Controller
      * @datetime 2019-07-31 10:53
      *
      * @param  Request  $request
-     * @param  RegisterLogic  $registerLogic
+     * @param  EvaluationService  $evaluationService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function evaluation(Request $request, RegisterLogic $registerLogic)
+    public function evaluation(Request $request, EvaluationService $evaluationService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
@@ -195,13 +193,13 @@ class AuthController extends Controller
         $questions = isset($data['questionList']) ? $data['questionList'] : [];
 
         if (empty($baseInfo)) {
-            self::returnMsg(6130,[], '请输入测评信息');
+            self::returnMsg(6130, [], '请输入测评信息');
         }
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
         if (!$validate->scene('evaluation')->check($baseInfo)) {
-            self::returnMsg(6131,[], $validate->getError());
+            self::returnMsg(6131, [], $validate->getError());
         }
 
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
@@ -247,12 +245,12 @@ class AuthController extends Controller
 
 
         // 3.插入测评答案数据
-        $registerLogic->answer($consumerId, $questions);
+        $evaluationService->answer($consumerId, $questions);
 
 
         // 5.初始化孕期体重表
         $weights = CalculatUtil::curve($bmi);
-        $registerLogic->initConsumerPregnancyWeight($consumerId, $weights);
+        $evaluationService->initConsumerPregnancyWeight($consumerId, $weights);
 
         self::returnMsg(200, [], '测评成功');
     }
