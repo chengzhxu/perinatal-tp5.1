@@ -318,12 +318,20 @@ class WeixinController
                 'remark'           => $infoArr['remark'],
                 'groupid'          => $infoArr['groupid'],
                 'tagid_list'       => $infoArr['tagid_list'],
-                'user_type'        => 0
+                'user_type'        => 0,
 
             ];
             $params['user_type'] = 0;
-            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+            $userIdQuery = model('Weixin')->queryCommon(
+                't_wx_user_info',
+                ['openid' => $infoArr['openid'], 'is_delete' => 0,'user_type' => 0],
+                'id'
+            );
+            if (empty($userIdQuery) || $userIdQuery['id'] == null) {
+                $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
+                model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+            }
+            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userIdQuery['id']]);
         }
     }
 

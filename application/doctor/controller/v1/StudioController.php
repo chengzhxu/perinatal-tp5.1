@@ -66,6 +66,7 @@ class StudioController extends UserInfoController
         /** 是否搜索框搜索 */
         $where = '';
         if ($data['search'] != null) {
+
             $where = 'consumerInfo.real_name like "%'.$data['search'].'%" or consumerInfo.mobile like "%'
                 .$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
         }
@@ -177,6 +178,9 @@ class StudioController extends UserInfoController
      */
     public function countGroupNum()
     {
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
         /** 查询所有群类型 */
         $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
         $array = $group->toArray();
@@ -311,11 +315,16 @@ class StudioController extends UserInfoController
      */
     public function selectConsumerInfo($consumerId)
     {
-
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
             self::returnMsg(4411);
         } else {
+            if ($res[0]['isEvaluation'] == 0) {
+                self::returnMsg(6004);
+            }
             // 查询改权限
             $permissions = model('Weixin')->queryCommon(
                 't_position_permissions',
@@ -458,6 +467,20 @@ class StudioController extends UserInfoController
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
+        $consumerInfo = model('Weixin')->queryCommon(
+            't_wx_consumer_info',
+            ['id' => $data['consumerId'], 'is_delete' => 0],
+            'is_evaluation,register_status'
+        );
+        if ($consumerInfo['register_status'] == 0) {
+            self::returnMsg(5001);
+        }
+        if ($consumerInfo['is_evaluation'] == 0) {
+            self::returnMsg(6004);
+        }
         $res = model('Weixin')->queryCommon(
             't_attention',
             [
@@ -511,6 +534,10 @@ class StudioController extends UserInfoController
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
+
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
         /** 查询该组是否存在 */
         $itemValue =
             model('Weixin')->queryCommon(
@@ -524,8 +551,14 @@ class StudioController extends UserInfoController
             $groupLabel = model('Weixin')->queryCommon(
                 't_wx_consumer_info',
                 ['id' => $data['consumerId'], 'is_delete' => 0],
-                'group_label'
+                'group_label,is_evaluation,register_status'
             );
+            if ($groupLabel['register_status'] == 0) {
+                self::returnMsg(5001);
+            }
+            if ($groupLabel['is_evaluation'] == 0) {
+                self::returnMsg(6004);
+            }
             if (empty($groupLabel) || $groupLabel['group_label'] == null
                 || $groupLabel['group_label'] != $data['itemKey']
             ) {

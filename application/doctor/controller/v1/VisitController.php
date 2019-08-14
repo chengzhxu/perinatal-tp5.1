@@ -49,7 +49,6 @@ class VisitController extends UserInfoController
      */
     public function getVisitCalendar(Request $request)
     {
-        $date = '';
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
@@ -64,7 +63,7 @@ class VisitController extends UserInfoController
                 self::returnMsg(111, [],'随访预约已删除');
             }
 
-            $date = $check['create_time'];
+            $date = strtotime($check['create_time']);
         } else {
 
             $date = time();
@@ -301,7 +300,7 @@ class VisitController extends UserInfoController
             self::returnMsg(4400, [], '随访记录已删除!');
         }
 
-        $result = db('t_consumer_visit')->where('id', $id)->update(['is_delete' => 1]);
+        $result = db('t_consumer_visit')->where('id', $id)->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]);
         if ($result == 1) {
 
             self::returnMsg();

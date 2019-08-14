@@ -198,7 +198,7 @@ class SysUserController extends Controller
      * @datetime 2019/8/13 17:57
      *
      */
-    private function returnInfo($check, $message)
+    public static function returnInfo($check, $message)
     {
         if ($check >= 1) {
 
@@ -208,5 +208,4 @@ class SysUserController extends Controller
             self::returnMsg(111);
         }
     }
-
 }

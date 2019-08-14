@@ -13,23 +13,24 @@
 namespace app\admin\model;
 
 
+use think\Db;
 use think\Model;
 
 /**
  * Class SysRoleModel
  *
  * @datetime    2019/8/12 20:20
- * @description :
+ * @description : 角色模型
  * @package     app\admin\model
- * @property int $role_id int(11) NOT NULL COMMENT 角色id
- * @property string $role_name varchar(50) NOT NULL COMMENT 角色名称
- * @property int $role_state tinyint(4) DEFAULT 1 COMMENT 角色状态：0禁用 1启用
- * @property int $is_system tinyint(4) DEFAULT 0 COMMENT 是否系统参数：0否 1是
- * @property string $remark varchar(500) DEFAULT NULL COMMENT 备注
- * @property int $create_user_id int(11) DEFAULT NULL COMMENT 创建人
- * @property string $create_time datetime DEFAULT NULL COMMENT 创建时间
- * @property int $update_user_id int(11) DEFAULT NULL COMMENT 修改人
- * @property string $update_time datetime DEFAULT NULL COMMENT 修改时间
+ * @property int $role_id int(11)  角色id
+ * @property string $role_name COMMENT 角色名称
+ * @property int $role_state 角色状态：0禁用 1启用
+ * @property int $is_system 是否系统参数：0否 1是
+ * @property string $remark  备注
+ * @property int $create_user_id 创建人
+ * @property string $create_time 创建时间
+ * @property int $update_user_id 修改人
+ * @property string $update_time 修改时间
  */
 class SysRoleModel extends Model
 {
@@ -43,6 +44,7 @@ class SysRoleModel extends Model
      * @param $page
      * @param $pageSize
      * @return mixed
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/13 18:47
      *
@@ -56,7 +58,7 @@ class SysRoleModel extends Model
 
         $res =   Db::name($this -> table)
             -> where($map)
-            -> order("id", "desc")
+            -> order("role_id", "desc")
             -> paginate($pageSize, false, ['page' => $page]);
 
         return $res;

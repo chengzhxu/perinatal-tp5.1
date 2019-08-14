@@ -48,6 +48,9 @@ class InterventionController extends UserInfoController
         if ($data['consumerId'] == null) {
             self::returnMsg(4400);
         }
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
         $interventionModel = new InterventionModel();
         /** 查询妈妈相关信息 */
         $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
@@ -56,6 +59,9 @@ class InterventionController extends UserInfoController
         }
         if ($consumerInfo == Constant::OTHER_DISEASE_GROUPS) {
             self::returnMsg(5006);
+        }
+        if ($consumerInfo['isEvaluation'] == 0) {
+            self::returnMsg(6004);
         }
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
@@ -86,7 +92,6 @@ class InterventionController extends UserInfoController
             $weiXin = new Weixin();
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-
             /** 查询相应体力活动水平的值 */
             $itemValue = $weiXin->queryCommon(
                 't_sys_dict_item',
