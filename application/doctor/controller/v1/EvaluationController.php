@@ -13,9 +13,12 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
-use app\common\validate\ConsumerInfoValidate;
 use app\doctor\model\ConsumerPregnancyWeightModel;
 use app\doctor\model\WxDoctorInfoModel;
+use app\doctor\repo\AnswerRepo;
+use app\doctor\repo\WxConsumerInfoRepo;
+use app\doctor\service\EvaluationService;
+use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Error;
@@ -36,12 +39,102 @@ class EvaluationController extends UserInfoController
 
     use Send;
 
-    public function index($name = 123)
+    /**
+     * 测评
+     *
+     * @author   Dylan
+     * @datetime 2019-08-14 14:46
+     *
+     * @param $consumerId
+     * @throws DbException
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    public function index($consumerId)
     {
+        // 1.获取孕妇基本信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer)) {
+            self::returnMsg(5601);
+        }
 
-        $map["msg"] = "我是evaluation 入口文件";
+        $baseInfo = [
+            'height' => $consumer['height'],
+            'pregnancyWeight' => $consumer['pregnancy_weight'],
+            'nowWeight' => $consumer['now_weight'],
+            'lastMenstrual' => $consumer['last_menstrual'],
+            'registrationNumber' => $consumer['registration_number'],
+            'profession' => $consumer['profession'],
+            'birthDate' => $consumer['birth_date'],
+            'educationalLevel' => $consumer['educational_level'],
+            'bmi' => $consumer['bmi'],
+        ];
 
-        return self::returnMsg(200, $map);
+        // 2.获取答案列表
+        $questions = AnswerRepo::getConsumerAnswers($consumerId);
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $questions
+        ];
+
+        self::returnMsg(200, $data);
+    }
+
+
+    /**
+     * 方法描述
+     *
+     * @author   Dylan
+     * @datetime 2019-08-14 15:37
+     *
+     * @param  Request  $request
+     * @param $consumerId
+     * @throws DbException
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    public function form(Request $request, EvaluationService $evaluationService, $consumerId)
+    {
+        // 1.获取孕妇基本信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer)) {
+            self::returnMsg(5601);
+        }
+
+        $params = $request->param();
+
+        $baseInfo = $params['baseInfo'];
+        $questions = $params['questionList'];
+
+        // 1.参数校验
+        $validate = new ConsumerInfoValidate();
+        if (!$validate->scene('evaluation')->check($baseInfo)) {
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        // 2.更新孕妇端
+        $baseInfo['registration_number'] = $params['registrationNumber'];
+        $baseInfo['birth_date'] = $params['birthDate'];
+        $baseInfo['gestational_week'] = $params['gestationalWeek'];
+        $baseInfo['last_menstrual'] = $params['lastMenstrual'];
+        $baseInfo['educational_level'] = $params['educationalLevel'];
+        $baseInfo['household_income'] = $params['householdIncome'];
+        $baseInfo['height'] = $params['height'];
+        $baseInfo['pregnancy_weight'] = $params['pregnancyWeight'];
+        $baseInfo['now_weight'] = $params['nowWeight'];
+
+        WxConsumerInfoRepo::updateBaseInfo($consumer, $baseInfo);
+
+        // 3.更新下孕妇基本信息BMI, 体重曲线（孕周）
+
+        // 4.更新答案\更新答案日志
+        $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
+
+        // 5.更新疾病组
+
+
+        self::returnMsg(200);
     }
 
     /**
@@ -55,7 +148,7 @@ class EvaluationController extends UserInfoController
      * @author   rule
      * @datetime 2019/7/31 14:32
      */
-    public function question($consumerId)
+    public function question1($consumerId)
     {
         $map = [];
         // 判断请求的方式
@@ -106,15 +199,15 @@ class EvaluationController extends UserInfoController
             } else {
 
                 $param['registration_number'] = $input['registrationNumber'];
-                $param['birth_date'] = $input['birthDate'];
-                $param['gestational_week'] = $input['gestationalWeek'];
-                $param['last_menstrual'] = $input['lastMenstrual'];
-                $param['educational_level'] = $input['educationalLevel'];
-                $param['household_income'] = $input['householdIncome'];
-                $param['height'] = $input['height'];
-                $param['pregnancy_weight'] = $input['pregnancyWeight'];
-                $param['now_weight'] = $input['nowWeight'];
-                $param['rel_doctor_id'] = $input['doctorId'];
+//                $param['birth_date'] = $input['birthDate'];
+//                $param['gestational_week'] = $input['gestationalWeek'];
+//                $param['last_menstrual'] = $input['lastMenstrual'];
+//                $param['educational_level'] = $input['educationalLevel'];
+//                $param['household_income'] = $input['householdIncome'];
+//                $param['height'] = $input['height'];
+//                $param['pregnancy_weight'] = $input['pregnancyWeight'];
+//                $param['now_weight'] = $input['nowWeight'];
+//                $param['rel_doctor_id'] = $input['doctorId'];
 
                 $consumerId = $input['consumerId'];
 

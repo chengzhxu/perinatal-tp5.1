@@ -52,6 +52,8 @@ class Error
             case 5005:$msg = '未知gi类型';break;
             case 5006:$msg = '您的分组暂无干预指导';break;
 
+            // 医生端测评问卷
+            case 5601:$msg = '消费者不存在';break;
 
             //  孕妇端报错信息
             case 6601:$msg = '用户信息已删除';break;

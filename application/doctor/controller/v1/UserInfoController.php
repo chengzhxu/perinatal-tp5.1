@@ -31,24 +31,24 @@ class UserInfoController
         if (request()->isOptions()){
             self::returnMsg();
         }
-        if (isset($_SERVER['HTTP_TOKEN'])) {
-
-            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_DOCTOR_TOKEN,$_SERVER['HTTP_TOKEN']));
-            if ($openid != false){
-                $userInfo = model('Weixin')->selectDocInfo($openid);
-                if (empty($userInfo)) {
-                    self::returnMsg(4409);
-                }
-                $this->userInfo = $userInfo[0];
-                if ($this->userInfo['subscribe_status'] != 1) {
-                    self::returnMsg(4410);
-                }
-            } else {
-                self::returnMsg(9999);
-            }
-        }else {
-            self::returnMsg(4400);
-        }
+//        if (isset($_SERVER['HTTP_TOKEN'])) {
+//
+//            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_DOCTOR_TOKEN,$_SERVER['HTTP_TOKEN']));
+//            if ($openid != false){
+//                $userInfo = model('Weixin')->selectDocInfo($openid);
+//                if (empty($userInfo)) {
+//                    self::returnMsg(4409);
+//                }
+//                $this->userInfo = $userInfo[0];
+//                if ($this->userInfo['subscribe_status'] != 1) {
+//                    self::returnMsg(4410);
+//                }
+//            } else {
+//                self::returnMsg(9999);
+//            }
+//        }else {
+//            self::returnMsg(4400);
+//        }
 
     }
 }

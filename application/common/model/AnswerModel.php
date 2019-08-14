@@ -19,9 +19,13 @@ use think\Model;
  * Class AnswerModel
  *
  * @package app\consumer\model
+ *
+ * @property string $question_code
+ * @property string $answer
+ *
  */
 class AnswerModel extends Model
 {
-    // 微信用户表
+    // 测评答案最新表
     protected $table = 't_answer';
 }
