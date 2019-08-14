@@ -80,7 +80,14 @@ Route::group(':version/admin/api', function () {
         ]);
     //更新角色
     Route::rule('/role', 'admin/:version.SysRole/editRole', 'put|option');
-
     //删除角色
     Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|option') ->pattern(['consumerId' => '\d+']);
+    //资源新增更新
+    Route::rule("/res", "admin/:version.SysRes/addRes", "post|option");
+    //资源列表
+    Route::rule("/res/list", "admin/:version.SysRes/resList", "get|option");
+    //资源树
+    Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|option");
+    //单条资源信息
+    Route::rule("/res/:resId", "admin/:version.SysRes/geTres", "get|option") ->pattern(['consumerId' => '\d+']);
 }) ->middleware(['log', 'admin','cors']);

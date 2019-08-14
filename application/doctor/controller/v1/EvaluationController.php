@@ -21,6 +21,7 @@ use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\Error;
 use app\utils\Send;
@@ -60,18 +61,7 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        $baseInfo = [
-            'height' => $consumer['height'],
-            'pregnancyWeight' => $consumer['pregnancy_weight'],
-            'nowWeight' => $consumer['now_weight'],
-            'lastMenstrual' => $consumer['last_menstrual'],
-            'registrationNumber' => $consumer['registration_number'],
-            'profession' => $consumer['profession'],
-            'birthDate' => $consumer['birth_date'],
-            'educationalLevel' => $consumer['educational_level'],
-            'bmi' => $consumer['bmi'],
-        ];
-
+        $baseInfo = CommonUtil::camelCase($consumer ->toArray());
         // 2.获取答案列表
         $questions = AnswerRepo::getConsumerAnswers($consumerId);
 
