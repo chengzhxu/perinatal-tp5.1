@@ -134,8 +134,8 @@ class WeightController extends Controller
         );
 
         $data = [
-            'message' => $msg,
-            'list'    => $curves
+            'message'     => $msg,
+            'weightCurve' => $curves
         ];
 
         self::returnMsg(200, $data);
