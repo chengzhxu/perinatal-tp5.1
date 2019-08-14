@@ -19,7 +19,24 @@ use think\facade\Config;
 class WeightService
 {
 
-    public function dealweightcurve($bmi, $gestationAge, $weightChange)
+    /**
+     * 方法描述 : 当前其中提示语信息
+     *  不同BMI对应的增重显示
+     *   孕前BMI（kg/m2）        孕中晚期的体重增长率(kg/周）        总体体重增长范围（kg）
+     *   体重不足   <18.5                 0.44-0.58                       12.5-18
+     *    标准体重  18.5-24.9             0.35-0.50                       11.5-16
+     *    超重    25.0-29.9               0.23-0.33                       7-11.5
+     *    肥胖    ≥30.0                  0.17-0.27                        5-9
+     *
+     * @param $bmi : 身体质量指数
+     * @param $gestationAge : 孕周
+     * @param $weightChange : 改变值
+     * @return array
+     * @author   rule
+     * @datetime 2019/8/3 12:41
+     *
+     */
+    public function dealWeightCurve($bmi, $gestationAge, $weightChange)
     {
         $resultArray = [];
         // 孕早期

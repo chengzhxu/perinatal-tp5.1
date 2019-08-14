@@ -129,7 +129,7 @@ class WeightController extends Controller
         }
 
         $curveWeight = ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
-        $msg = $weightService->dealweightcurve(
+        $msg = $weightService->dealWeightCurve(
             $curveWeight['bmi'],
             $curveWeight['gestationAge'],
             $curveWeight['weightChange']
