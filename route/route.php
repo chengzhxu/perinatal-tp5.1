@@ -67,4 +67,10 @@ Route::group(':version/admin/api', function () {
     //删除主表信息
     Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'delete|option');
 
+
+    //角色列表
+    Route::rule('/role/list', 'admin/:version.SysRole/listRole', 'get|option');
+    //新增角色
+    Route::rule('/role', 'admin/:version.SysRole/addRole', 'post|option');
+
 }) ->middleware(['log', 'admin','cors']);

@@ -117,7 +117,7 @@ Route::group(
     }
 );
 
-//测评
+//随访预约
 Route::group(
     ':version/doctor',
     function () {

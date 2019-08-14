@@ -201,6 +201,7 @@ function curlRequest($url, $method, $headers, $params)
  *
  * @param
  * @name time
+ * @return array|null
  * @author   zhd
  * @date     2019-07-11 14:05:30
  */
@@ -221,6 +222,42 @@ function margeArray($arr)
                     'totalPage' => isset($array['last_page']) ? $array['last_page'] : null,
                 ],
                 'data' => $array['data'],
+            ];
+        }
+
+        return $data;
+    } else {
+        return null;
+    }
+}
+
+
+/**
+ * 方法描述 组装data数组
+ *
+ * @param
+ * @name time
+ * @return array|null
+ * @author   zhd
+ * @date     2019-07-11 14:05:30
+ */
+function margeArrayToCamelCase($arr)
+{
+
+    if (!empty($arr)) {
+        if (is_array($arr)) {
+            $data = $arr;
+
+        } else {
+            $array = $arr->toArray();
+            $data = [
+                'page' => [
+                    'page'      => isset($array['current_page']) ? $array['current_page'] : null,
+                    'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : null,
+                    'total'     => isset($array['total']) ? $array['total'] : null,
+                    'totalPage' => isset($array['last_page']) ? $array['last_page'] : null,
+                ],
+                'data' => \app\utils\CommonUtil::camelCase($array['data']),
             ];
         }
 

@@ -85,6 +85,7 @@ class ConsumerVisitModel extends Model
             -> field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId")
             -> where ("consumer_id",$consumerId)
             -> whereRaw($where, ['date1' => $date])
+            -> whereRaw('op_status = 0 and  is_delete = 0')
             -> order('appointment_date desc')
            // ->buildSql();
             -> paginate($pageSize, false, ['page' => $page]);

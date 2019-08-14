@@ -14,7 +14,9 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\SysRoleModel;
+use app\admin\validate\SysRoleValidate;
 use app\utils\AdminSend;
+use app\utils\CommonUtil;
 use think\Controller;
 use think\Request;
 
@@ -28,7 +30,9 @@ use think\Request;
 class SysRoleController extends Controller
 {
 
-    use AdminSend;    /**
+    use AdminSend;
+
+    /**
      * 方法描述 : 角色列表
      *
      * @author   rule
@@ -44,7 +48,7 @@ class SysRoleController extends Controller
         $sysRoleModel = new SysRoleModel();
         $result = $sysRoleModel->listRole($data, $page, $pageSize);
 
-        self::returnMsg(200, $result);
+        self::returnMsgToCamelCase(200, $result);
     }
 
     /**
@@ -54,11 +58,37 @@ class SysRoleController extends Controller
      * @datetime 2019/8/13 18:09
      *
      */
-    public function addRole()
+    public function addRole(Request $request)
     {
 
-        self:
+        self::checkJson($request);
 
+        $data = $request -> param();
+        //检查角色是否存在
+        $validate = new SysRoleValidate();
+        if (!$validate->scene('add')->check($data)) {
+
+            self::returnMsg(999, [], $validate->getError());
+        }
+        $userInfo = $request->adminUserInfo;
+
+        //检查是否存在
+        $checkRole = SysRoleModel::where(
+            [
+                'role_name' => $data['roleName'],
+            ]
+        ) ->find();
+
+        if (!empty($checkRole)) {
+            self::returnMsg(999, [], '角色信息已存在!');
+        }
+
+        $param = CommonUtil::camelCaseToLine($data);
+        $param['create_user_id'] = $userInfo['userId'];
+
+        SysRoleModel::create($param);
+
+        self::returnMsg(200, [],'新增角色成功');
     }
 
     /**
