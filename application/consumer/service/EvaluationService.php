@@ -3,22 +3,21 @@
  * This is not a free software, can not be copied and/or distributed.
  *
  * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
- * @filename    RegisterLogic.php
+ * @filename    EvaluationService.php
  * @author      Dylan.Zhou <Dylan.Zhou@doctopia.com.cn>
- * @datetime    2019-07-31 19:08
+ * @datetime    2019-08-14 14:20
  * @license     http://www.doctopia.com.cn/
  * @since       Version 1.0.0
  */
 
-namespace app\consumer\logic;
+namespace app\consumer\service;
 
 
 use app\consumer\model\AnswerModel;
 use app\consumer\model\ConsumerPregnancyWeightModel;
 
-class RegisterLogic
+class EvaluationService
 {
-
     /**
      * 初始化孕期体重表
      *
