@@ -53,9 +53,10 @@ class EvaluationController extends UserInfoController
      */
     public function index($consumerId)
     {
+
         // 1.获取孕妇基本信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer)) {
+        if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
 
@@ -90,6 +91,7 @@ class EvaluationController extends UserInfoController
      * @datetime 2019-08-14 15:37
      *
      * @param  Request  $request
+     * @param  EvaluationService  $evaluationService
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
@@ -99,7 +101,7 @@ class EvaluationController extends UserInfoController
     {
         // 1.获取孕妇基本信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer)) {
+        if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
 
