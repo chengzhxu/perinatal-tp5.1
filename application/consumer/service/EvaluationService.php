@@ -83,7 +83,7 @@ class EvaluationService
             $list[] = [
                 'consumer_id'   => $consumerId,
                 'question_code' => $item['code'],
-                'answer'        => $item['value'],
+                'answer'        => $item['answer'],
             ];
         }
 

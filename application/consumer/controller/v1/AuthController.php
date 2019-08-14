@@ -239,6 +239,7 @@ class AuthController extends Controller
         $model->height = $baseInfo['height'];
         $model->pregnancy_weight = $baseInfo['pregnancyWeight'];
         $model->now_weight = $baseInfo['nowWeight'];
+        $model->born_weight = $baseInfo['bornWeight'];
         $model->group_label = $groupItem;
         $model->is_evaluation = 1;
         $model->save();
