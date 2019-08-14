@@ -108,7 +108,7 @@ class SysResController extends Controller
      * @author   rule
      * @datetime 2019/8/14 13:40
      */
-    public function geTres($resId)
+    public function geTrees($resId)
     {
 
         $result = SysResModel::where(
@@ -258,6 +258,12 @@ class SysResController extends Controller
      */
     public function getMenuList(Request $request)
     {
+        $userInfo = $request-> adminUserInfo;
+        $data = $request -> param();
+        $data["userId"] = $userInfo["userId"];
+        $sysResModel = new SysResModel();
+        $result = $sysResModel ->getUserSubMenuList($data);
 
+        self::returnMsg(200, $result, '导航菜单列表');
     }
 }
