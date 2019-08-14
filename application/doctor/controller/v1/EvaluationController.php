@@ -13,7 +13,8 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
-use app\doctor\model\ConsumerPregnancyWeightModel;
+use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\service\WeightService;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -472,28 +473,28 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 : 妈妈体重曲线
      *
-     * @param $consumerId : 妈妈id
+     * @author   rule
+     * @datetime 2019/8/2 17:19
+     * @param $consumerId  : 妈妈id
+     * @param  WeightService  $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws DbException
-     * @author   rule
-     * @datetime 2019/8/2 17:19
      */
-    public function weightCurve($consumerId)
+    public function weightCurve(WeightService $weightService, $consumerId)
     {
         $map = [];
 
-        $consumerPregnancyWeightModel = new ConsumerPregnancyWeightModel();
-        $result = $consumerPregnancyWeightModel->weightCurve($consumerId);
+        $result = ConsumerPregnancyWeightRepo::weightCurve($consumerId);
         if (empty($result)) {
 
             self::returnMsg(444);
         }
-        $couveweight = $consumerPregnancyWeightModel->lastCurveWight($consumerId);
-        $resultarray = self::dealweightcurve($couveweight['bmi'], $couveweight['gestationAge'], $couveweight['weightChange']);
+        $couveweight = ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
+        $resultarray = $weightService->dealweightcurve($couveweight['bmi'], $couveweight['gestationAge'], $couveweight['weightChange']);
 
         $map['message'] = $resultarray;
-        $map['weightcurve'] = $result;
+        $map['weightCurve'] = $result;
 
         self::returnMsg(200, $map);
     }
