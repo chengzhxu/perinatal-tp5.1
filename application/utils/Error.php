@@ -51,6 +51,10 @@ class Error
            case 5006: $msg = '您的分组暂无干预指导';break;
            case 9999: $msg = '接口校验失败';break;
 
+           //  孕妇端
+           case 6131: $msg = '已经测评过，不能重复测评';break;
+
+
            case 6601: $msg = '用户信息已删除';break;
        }
        return $msg;
