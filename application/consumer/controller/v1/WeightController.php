@@ -80,8 +80,8 @@ class WeightController extends Controller
             throw new FailureException($validate->getError(), 6100);
         }
 
-        $consumerWeight = ConsumerWeightModel::whereIsDelete('=', 0)
-            ->where('consumer_id', $consumerId)
+        $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
+            ->where('is_delete', 0)
             ->where('record_date', $params['date'])
             ->find();
 
@@ -96,6 +96,13 @@ class WeightController extends Controller
         $consumerWeight->save();
 
         // TODO 更改孕妇体重表
+        // 判断是孕几周
+
+        $lastMenstrual = $userInfo['last_menstrual'];
+
+
+
+
 
         return json(['code' => 200, 'msg' => '操作成功', 'content' => []]);
     }

@@ -60,10 +60,9 @@ class MyController extends Controller
             // TODO 校验
 
             /* @var WxConsumerInfoModel $consumerInfo */
-            $consumerInfo = WxConsumerInfoModel::whereIsDelete('=', 0)
-                ->where('id', $consumerId)
+            $consumerInfo = WxConsumerInfoModel::where('id', $consumerId)
+                ->where('is_delete', 0)
                 ->find();
-
 
             if (isset($params['birth_date'])) {
                 $consumerInfo->birth_date = $params['birth_date'];
