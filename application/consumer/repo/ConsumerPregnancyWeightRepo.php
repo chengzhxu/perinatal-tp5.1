@@ -18,25 +18,4 @@ use app\common\model\ConsumerPregnancyWeightModel;
 class ConsumerPregnancyWeightRepo
 {
 
-    /**
-     * 获得孕妇曲线数据
-     *
-     * @author   Dylan
-     * @datetime 2019-08-13 15:07
-     *
-     * @param $consumerId
-     * @return array
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     */
-    public static function getCurve($consumerId)
-    {
-        return ConsumerPregnancyWeightModel::where('consumer_id', '=', $consumerId)
-            ->field(['gestation_age' => 'week', 'weight_change', 'weight_low_limit', 'weight_upper_limit'])
-            ->where('is_delete', '=', 0)
-            ->order('gestation_age', 'ASC')
-            ->select()
-            ->toArray();
-    }
 }

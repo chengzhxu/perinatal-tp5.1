@@ -15,15 +15,18 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\ConsumerWeightModel;
-use app\consumer\repo\ConsumerPregnancyWeightRepo;
+use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
+use app\utils\Send;
 use think\Controller;
 use think\Request;
-use think\response\Json;
 
 class WeightController extends Controller
 {
+
+    use Send;
 
     /**
      * 体重首页
@@ -32,7 +35,6 @@ class WeightController extends Controller
      * @datetime 2019-08-06 20:48
      *
      * @param  Request  $request
-     * @return Json
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -52,7 +54,7 @@ class WeightController extends Controller
             'list' => $list
         ];
 
-        return json(['code' => 200, 'msg' => '', 'content' => $data]);
+        self::returnMsg(200, $data);
     }
 
     /**
@@ -62,7 +64,6 @@ class WeightController extends Controller
      * @datetime 2019-08-06 20:49
      *
      * @param  Request  $request
-     * @return Json
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -100,11 +101,7 @@ class WeightController extends Controller
 
         $lastMenstrual = $userInfo['last_menstrual'];
 
-
-
-
-
-        return json(['code' => 200, 'msg' => '操作成功', 'content' => []]);
+        self::returnMsg(200, [], '记录成功');
     }
 
     /**
@@ -114,22 +111,33 @@ class WeightController extends Controller
      * @datetime 2019-08-06 20:50
      *
      * @param  Request  $request
-     * @return Json
+     * @param  WeightService  $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function curve(Request $request)
+    public function curve(Request $request, WeightService $weightService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $curves = ConsumerPregnancyWeightRepo::getCurve($consumerId);
+        $curves = ConsumerPregnancyWeightRepo::weightCurve($consumerId);
+        if (empty($curves)) {
+            self::returnMsg(444);
+        }
+
+        $curveWeight = ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
+        $msg = $weightService->dealweightcurve(
+            $curveWeight['bmi'],
+            $curveWeight['gestationAge'],
+            $curveWeight['weightChange']
+        );
 
         $data = [
-            'list' => $curves
+            'message' => $msg,
+            'list'    => $curves
         ];
 
-        return json(['code' => 200, 'msg' => '', 'content' => $data]);
+        self::returnMsg(200, $data);
     }
 }
