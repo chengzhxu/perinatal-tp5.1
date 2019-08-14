@@ -61,14 +61,14 @@ Route::group(
         Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+']);
         Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+']);
 
-//        //测评问卷测试
-//        Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get|options')->pattern(['bmi' => '\d+']);
-//        //测评问卷
-//        Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post|options');
-//        //医生查看妈妈体重曲线
-//        Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get|options')->pattern(
-//            ['consumerId' => '\d+']
-//        );
+        //测评问卷测试
+        Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get|options')->pattern(['bmi' => '\d+']);
+        //测评问卷
+        Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post|options');
+        //医生查看妈妈体重曲线
+        Route::rule('/consumer/weightCurve/:consumerId', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
+            ['consumerId' => '\d+']
+        );
     }
 )->middleware('log');
 

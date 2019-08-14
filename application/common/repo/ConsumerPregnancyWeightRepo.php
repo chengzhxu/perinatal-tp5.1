@@ -10,7 +10,7 @@
  * @since       Version 1.0.0
  */
 
-namespace app\common\Repo;
+namespace app\common\repo;
 
 
 use app\common\model\ConsumerPregnancyWeightModel;
