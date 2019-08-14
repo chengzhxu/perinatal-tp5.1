@@ -53,8 +53,10 @@ class Error
             case 5006:$msg = '您的分组暂无干预指导';break;
 
 
+            //  孕妇端报错信息
             case 6601:$msg = '用户信息已删除';break;
             case 6004:$msg = '请先完成问卷测评';break;
+            case 6131:$msg = '已经测评过，不能重复测评';break;
 
             case 8001:$msg = '角色已%s';break;
 
