@@ -14,7 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
-use app\consumer\model\ConsumerWeightModel;
+use app\common\model\ConsumerWeightModel;
 use app\consumer\repo\ConsumerPregnancyWeightRepo;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;

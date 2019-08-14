@@ -13,7 +13,7 @@
 namespace app\consumer\repo;
 
 
-use app\consumer\model\WxConsumerInfoModel;
+use app\common\model\WxConsumerInfoModel;
 
 class WxConsumerInfoRepo
 {

@@ -3,27 +3,31 @@
  * This is not a free software, can not be copied and/or distributed.
  *
  * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
- * @filename    ConsumerPregnancyWeightModel.php
+ * @filename    ConsumerVisitModel.php
  * @author      Dylan.Zhou <Dylan.Zhou@doctopia.com.cn>
- * @datetime    2019-07-31 20:19
+ * @datetime    2019-08-12 15:46
  * @license     http://www.doctopia.com.cn/
  * @since       Version 1.0.0
  */
 
-namespace app\consumer\model;
+namespace app\common\model;
 
 
 use think\Model;
 
 /**
- * Class ConsumerPregnancyWeightModel
+ * Class ConsumerVisitModel
  *
  * @package app\consumer\model
+ *
+ * @property string $appointment_date
+ *
+ * @method static Model whereIsDelete($operator, $value = null)
  */
-class ConsumerPregnancyWeightModel extends Model
+class ConsumerVisitModel extends Model
 {
+    // 随访记录表
+    protected $table = 't_consumer_visit';
 
-    // 孕期体重表
-    protected $table = 't_consumer_pregnancy_weight';
 
 }

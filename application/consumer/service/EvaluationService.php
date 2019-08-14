@@ -13,8 +13,8 @@
 namespace app\consumer\service;
 
 
-use app\consumer\model\AnswerModel;
-use app\consumer\model\ConsumerPregnancyWeightModel;
+use app\common\model\AnswerModel;
+use app\common\model\ConsumerPregnancyWeightModel;
 
 class EvaluationService
 {

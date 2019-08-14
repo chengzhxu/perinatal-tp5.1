@@ -13,8 +13,8 @@
 namespace app\consumer\repo;
 
 
-use app\consumer\model\WxConsumerInfoModel;
-use app\consumer\model\WxUserInfoModel;
+use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 
 class WxUserInfoRepo
 {

@@ -13,10 +13,10 @@
 namespace app\consumer\repo;
 
 
-use app\consumer\model\AttentionModel;
-use app\consumer\model\HospitalModel;
-use app\consumer\model\WxDoctorInfoModel;
-use app\consumer\model\WxUserInfoModel;
+use app\common\model\AttentionModel;
+use app\common\model\HospitalModel;
+use app\common\model\WxDoctorInfoModel;
+use app\common\model\WxUserInfoModel;
 
 class AttentionRepo
 {

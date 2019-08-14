@@ -13,7 +13,7 @@
 namespace app\consumer\repo;
 
 
-use app\consumer\model\ConsumerPregnancyWeightModel;
+use app\common\model\ConsumerPregnancyWeightModel;
 
 class ConsumerPregnancyWeightRepo
 {

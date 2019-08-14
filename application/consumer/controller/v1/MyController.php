@@ -13,7 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
-use app\consumer\model\WxConsumerInfoModel;
+use app\common\model\WxConsumerInfoModel;
 use app\consumer\repo\WxUserInfoRepo;
 use think\Controller;
 use think\Request;

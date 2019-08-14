@@ -13,10 +13,10 @@
 namespace app\consumer\controller\v1;
 
 
-use app\consumer\model\ConsumerVisitModel;
-use app\consumer\model\HospitalModel;
-use app\consumer\model\WxConsumerInfoModel;
-use app\consumer\model\WxDoctorInfoModel;
+use app\common\model\ConsumerVisitModel;
+use app\common\model\HospitalModel;
+use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxDoctorInfoModel;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;

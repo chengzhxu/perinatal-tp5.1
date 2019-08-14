@@ -14,7 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
-use app\consumer\model\WxConsumerInfoModel;
+use app\common\model\WxConsumerInfoModel;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\service\EvaluationService;
