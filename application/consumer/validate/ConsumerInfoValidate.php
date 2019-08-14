@@ -18,7 +18,7 @@ use think\Validate;
 class ConsumerInfoValidate extends Validate
 {
     protected $rule = [
-        'real_name'           => 'require|max:5',
+        'real_name'           => 'require|max:10',
         'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
         'registration_number' => 'require|alphaNum',
         'validate_code'       => 'require|length:4',
@@ -33,7 +33,7 @@ class ConsumerInfoValidate extends Validate
 
     protected $message = [
         'real_name.require'   => '请输入姓名',
-        'real_name.max'       => '姓名最多5个字符',
+        'real_name.max'       => '姓名最多10个字符',
         'mobile.require'      => '请输入手机号',
         'mobile.regex'        => '手机号格式不正确',
         'mobile.unique'       => '手机号已经存在',
