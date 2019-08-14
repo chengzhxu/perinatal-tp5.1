@@ -91,6 +91,7 @@ class StudioModel
             ->where($str)
             ->where($base)
             ->where('consumerInfo.is_evaluation', '=', '1')
+            ->where('consumerInfo.register_status', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
                 .$where['attention_source']
@@ -122,7 +123,8 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete' => 0,
             'userInfo.is_delete'     => 0,
-            'consumerInfo.is_evaluation' => 1
+            'consumerInfo.is_evaluation' => 1,
+            'consumerInfo.register_status' => 1
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
@@ -162,7 +164,8 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete' => 0,
             'userInfo.is_delete'     => 0,
-            //'consumerInfo.is_evaluation' => 0 //TODO
+            //'consumerInfo.is_evaluation' => 1 //TODO
+            //'consumerInfo.register_status' => 1
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
@@ -251,6 +254,7 @@ GROUP BY consumerInfo.`group_label` ',
             s.`user_type` = 2 AND s.attention_user=attention.attention_user AND s.is_delete=0 )"
             )
             ->where('consumerInfo.is_evaluation = 1')
+            ->where('consumerInfo.register_status = 1')
             ->field(
                 'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -281,6 +285,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->where($where)
             ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
             ->where('consumerInfo.is_evaluation = 1')
+            ->where('consumerInfo.register_status = 1')
             ->field(
                 'consumerInfo.group_label item_key,count(distinct attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -305,6 +310,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->where($str)
             ->where('consumerInfo.is_delete = 0')
             ->where('consumerInfo.is_evaluation = 1')
+            ->where('consumerInfo.register_status = 1')
             ->field('consumerInfo.group_label as item_key,count(1) as num')
             ->group('consumerInfo.group_label')
             ->select();
@@ -332,7 +338,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->join('t_attention attention', 'doctorInfo.id = attention.attention_source 
                     and attention.source_type = 2 and attention.user_type = 2 and attention.is_delete = 0', 'left')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user 
-                    and consumerInfo.is_evaluation = 0', 'left')
+                    and consumerInfo.is_evaluation = 1 and consumerInfo.register_status = 1', 'left')
             ->where($array)
             ->field(
                 'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_source,
@@ -378,6 +384,8 @@ FROM
   join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id 
 WHERE  userInfo.is_delete = 0 
    AND consumerInfo.`id` = ? 
+   and consumerInfo.register_status = 1 
+   and consumerInfo.is_evaluation = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
  consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url  ",
             [$consumerId]

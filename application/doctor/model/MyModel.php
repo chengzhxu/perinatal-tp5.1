@@ -25,7 +25,7 @@ class MyModel
             "
 SELECT 
    doctorInfo.real_name realName,
-   CASE userInfo.sex  
+   CASE doctorInfo.sex  
    WHEN 1 THEN '男' 
    WHEN 2 THEN '女' 
    ELSE '保密' END AS sex, 

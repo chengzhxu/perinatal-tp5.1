@@ -57,13 +57,13 @@ class InterventionModel
             ->select();
     }
 
-    public function selectFoodList($foodType, $foodName = '', $page = 1, $pageSize = 15)
+    public function selectFoodList($where, $page = 1, $pageSize = 15)
     {
         return Db::name('t_food_nutritional')
             ->where('is_delete', '=', '0')
-            ->where('fd_name', 'like', '%'.$foodName.'%')
+            ->where($where)
             ->field('replace(fd_name," ","") fdName,
-                           replace(water,".00","") weight,
+                           replace(edible,".00","") weight,
                            replace(energy_kcal,".00","") energyKcal,
                            ("http://120.79.29.193:8886/group1/M00/00/00/fwAAAVtoMWmAEhkSAAGNsLQwpslkj2.png") AS img,
                             id')

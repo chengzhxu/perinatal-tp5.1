@@ -64,5 +64,13 @@ class InterventionValidate extends Validate
             'gi_list',
             'gi_type',
         ],
+
+        'check' => [
+            'consumer_id',
+            'physical_activity_level',
+            'fasting_plasma_glucose',
+            'one_hour_blood_glucose',
+            'two_hour_blood_glucose',
+        ],
     ];
 }
