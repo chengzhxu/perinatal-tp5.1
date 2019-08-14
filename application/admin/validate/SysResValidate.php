@@ -60,22 +60,10 @@ class SysResValidate extends Validate
     ];
     protected $scene = [
         'add'  => [
-            'res_name',
-            'parent_id',
-            'res_type',
-            'res_code',
-            'res_url',
-            'res_icon',
-            'res_order',
-            'res_state',
-            'is_leaf',
-            'is_open',
-            'is_system',
-            'remark',
-            'create_user_id',
-            'create_time',
-            'update_user_id',
-            'update_time',
+            'resName',
+            'parentId',
+            'resType',
+            'resCode'
         ]
     ];
 }
