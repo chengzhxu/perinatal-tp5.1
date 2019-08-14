@@ -19,7 +19,7 @@ use think\Model;
  * Class SysResModel
  *
  * @datetime    2019/8/12 17:58
- * @description :
+ * @description : 资源树信息
  * @package     app\admin\model
  * @property int $res_id 资源id
  * @property string $res_name  资源名称

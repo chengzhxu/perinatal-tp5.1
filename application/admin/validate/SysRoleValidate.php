@@ -15,22 +15,38 @@ namespace app\admin\validate;
 
 use think\Validate;
 
-class SysRoleValidate extends Validate{
+/**
+ * Class SysRoleValidate
+ *
+ * @datetime    2019/8/14 11:05
+ * @description : 角色校验类
+ * @package     app\admin\validate
+ */
+class SysRoleValidate extends Validate
+{
 
     protected $rule = [
-        'roleName'     => 'require',
-        'roleState'     => 'require'
+        'roleName'  => 'require',
+        'roleState' => 'require',
+        'roleId'    => 'require',
     ];
 
     protected $message = [
-        'roleName.require' => '请输入账号',
-        'roleState.require' => '请输入密码'
+        'roleName.require'  => '请输入角色名称',
+        'roleState.require' => '请输入角色状态',
+        'roleId.require'    => '角色id没有填写',
     ];
 
     protected $scene = [
-        'add' => [
-            'roleName'
-        ]
+        'add'  => [
+            'roleName',
+            'roleState',
+        ],
+        'edit' => [
+            'roleId',
+            'roleName',
+            'roleState',
+        ],
     ];
 
 }

@@ -13,10 +13,14 @@
 namespace app\admin\controller\v1;
 
 
+use app\admin\model\SysDictNewModel;
 use app\admin\model\SysRoleModel;
+use app\admin\model\SysUserModel;
 use app\admin\validate\SysRoleValidate;
+use app\admin\validate\SysUseValidate;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
+use app\utils\Error;
 use think\Controller;
 use think\Request;
 
@@ -60,10 +64,9 @@ class SysRoleController extends Controller
      */
     public function addRole(Request $request)
     {
-
         self::checkJson($request);
 
-        $data = $request -> param();
+        $data = $request->param();
         //检查角色是否存在
         $validate = new SysRoleValidate();
         if (!$validate->scene('add')->check($data)) {
@@ -77,7 +80,7 @@ class SysRoleController extends Controller
             [
                 'role_name' => $data['roleName'],
             ]
-        ) ->find();
+        )->find();
 
         if (!empty($checkRole)) {
             self::returnMsg(999, [], '角色信息已存在!');
@@ -88,7 +91,7 @@ class SysRoleController extends Controller
 
         SysRoleModel::create($param);
 
-        self::returnMsg(200, [],'新增角色成功');
+        self::returnMsg(200, [], '新增角色成功');
     }
 
     /**
@@ -98,9 +101,44 @@ class SysRoleController extends Controller
      * @datetime 2019/8/13 18:09
      *
      */
-    public function editRole()
+    public function editRole(Request $request)
     {
+        self::checkJson($request);
 
+        $data = $request->param();
+        $userInfo = $request->adminUserInfo;
+
+        //检查角色是否存在
+        $validate = new SysRoleValidate();
+        if (!$validate->scene("add")->check($data)) {
+
+            self::returnMsg("999", [], $validate->getError());
+        }
+
+
+        $check = SysRoleModel::where(
+            [
+                'role_id'   => $data['roleId'],
+                'is_delete' => 0,
+            ]
+        )->find();
+        if ($check['is_delete'] == 1 || $check['op_status'] == 1) {
+
+            self::returnMsg(6601, [], Error::message(6601));
+        }
+
+        $param = CommonUtil::camelCaseToLine($data);
+        $param['update_user_id'] = $userInfo['userId'];
+
+        $sysRoleModel = new SysRoleModel();
+        $updateResult = $sysRoleModel->save(
+            $param,
+            [
+                "role_id" => $param["role_id"],
+            ]
+        );
+
+        self::returnInfo($updateResult, '更新角色信息成功!');
     }
 
     /**
@@ -110,9 +148,33 @@ class SysRoleController extends Controller
      * @datetime 2019/8/13 18:09
      *
      */
-    public function delRole()
+    public function delRole($roleId)
     {
+        $userInfo = \request()->adminUserInfo;
+        $sysRoleModel = SysRoleModel::where(
+            [
+                'role_id' => $roleId,
+            ]
+        )->find();
 
+        if ($sysRoleModel['is_delete'] == 1 || $sysRoleModel['op_status'] == 1) {
+
+            self::returnMsg(3301, [], '字典信息已删除');
+        }
+
+        $updateFlag = SysRoleModel::where(
+            [
+                'role_id' => $roleId,
+            ]
+        )->update(
+            [
+                'op_status'      => 1,
+                'op_update_time' => date('Y-m-d H:i:s', time()),
+                'update_user_id'      => $userInfo['userId'],
+            ]
+        );
+
+        self::returnInfo($updateFlag, '删除角色信息成功!');
     }
 
     /**
@@ -122,8 +184,27 @@ class SysRoleController extends Controller
      * @datetime 2019/8/13 18:09
      *
      */
-    public function enableRole()
+    public function enableRole($roleId, $roleState)
     {
+        $userInfo = \request()->adminUserInfo;
+        $sysRoleModel = SysRoleModel::where(
+            [
+                'role_id' => $roleId,
+            ]
+        )->find();
 
+        if ($sysRoleModel['is_delete'] == 1 || $sysRoleModel['op_status'] == 1) {
+
+            self::returnMsg(3301, [], '角色信息已删除');
+        }
+
+        if($roleState == $sysRoleModel['role_state'] && ($roleState == 1 || $roleState ==0)) {
+
+            self::returnMsg(8001, [], sprintf(Error::message(8001), $roleState ? "启用" : "禁用"));
+        }
+        //启用禁用
+        $updateFlag = SysRoleModel::where(['role_id' => $roleId,])->update(['role_state' => $roleState,'update_user_id' => $userInfo['userId']]);
+
+        self::returnInfo($updateFlag, sprintf(Error::message(8001), $roleState ? "启用" : "禁用"));
     }
 }
