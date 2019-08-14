@@ -157,20 +157,15 @@ class AuthController extends Controller
      * @datetime 2019-08-10 14:30
      *
      * @param  Request  $request
-     * @return Json
      */
     public function status(Request $request)
     {
         $userInfo = $request->userInfo;
 
-        $evaluationStatus = AnswerModel::where('consumer_id', $userInfo['id'])
-            ->where('is_delete', '=', 0)
-            ->value('1');
-
         $data = [
             'register_status'   => $userInfo['register_status'], //是否注册
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
-            'evaluation_status' => empty($evaluationStatus) ? 0 : 1 //是否测评
+            'evaluation_status' => $userInfo['is_evaluation'] //是否测评
         ];
 
         self::returnMsg(200, $data, '');

@@ -26,6 +26,7 @@ use think\Model;
  * @property int $pregnancy_weight
  * @property int $now_weight
  * @property string $group_label
+ * @property int $is_evaluation
  * @property int $fetus_number
  *
  * @method static Model whereIsDelete($operator, $value = null)
