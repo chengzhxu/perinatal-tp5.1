@@ -34,9 +34,9 @@ class ConsumerInfoValidate extends Validate
         'lastMenstrual'      => 'require|dateFormat:Y-m-d',
         'educationalLevel'   => 'require',
         'householdIncome'    => 'require',
-        'height'             => 'require|integer|between:0,300',
-        'pregnancyWeight'    => 'require|integer|between:0,200',
-        'nowWeight'          => 'require|integer|between:0,200',
+        'height'             => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:80,250',
+        'pregnancyWeight'    => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,120',
+        'nowWeight'          => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,150',
         'consumerId'         => 'require|integer'
     ];
 
