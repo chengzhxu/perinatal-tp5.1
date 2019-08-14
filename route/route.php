@@ -72,5 +72,15 @@ Route::group(':version/admin/api', function () {
     Route::rule('/role/list', 'admin/:version.SysRole/listRole', 'get|option');
     //新增角色
     Route::rule('/role', 'admin/:version.SysRole/addRole', 'post|option');
+    //启用禁用角色
+    Route::rule('/role/:roleId/enable/:roleState', 'admin/:version.SysRole/enableRole', 'put|option') ->pattern(
+        [
+            'consumerId' => '\d+',
+            'roleState' => '\d+'
+        ]);
+    //更新角色
+    Route::rule('/role', 'admin/:version.SysRole/editRole', 'put|option');
 
+    //删除角色
+    Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|option') ->pattern(['consumerId' => '\d+']);
 }) ->middleware(['log', 'admin','cors']);
