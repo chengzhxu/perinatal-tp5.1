@@ -63,6 +63,8 @@ class InterventionController extends UserInfoController
         if ($consumerInfo['isEvaluation'] == 0) {
             self::returnMsg(6004);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询干预指导页信息', 0);
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
@@ -197,40 +199,64 @@ class InterventionController extends UserInfoController
             'gi_list'                 => input('giList'),
             'gi_type'                 => input('giType'),
         ];
-
-        $intervention = new InterventionValidate();
-        // 校验参数
-        if (!$intervention->scene('checkSign')->check($data)) {
-            self::returnMsg(4400, [], $intervention->getError());
-        }
         $weiXin = new Weixin();
-        $giType = $weiXin->queryCommon(
-            't_sys_dict_item',
-            ['item_key' => $data['gi_type'], 'is_delete' => 0],
-            'item_value,item_value_1'
-        );
-        if (empty($giType)) {
-            self::returnMsg(5005);
+        if ($data['consumer_id'] != null) {
+            $groupLabel =
+                $weiXin->queryCommon(
+                    't_wx_consumer_info',
+                    ['id' => $data['consumer_id'], 'is_delete' => 0],
+                    'group_label'
+                );
+            $intervention = new InterventionValidate();
+            if ($groupLabel['group_label'] == Constant::LOW_RISK_GROUP) {
+                // 校验参数
+                if (!$intervention->scene('check')->check($data)) {
+                    self::returnMsg(4400, [], $intervention->getError());
+                }
+            } else {
+                // 校验参数
+                if (!$intervention->scene('checkSign')->check($data)) {
+                    self::returnMsg(4400, [], $intervention->getError());
+                }
+            }
+        } else {
+            self::returnMsg(4400);
         }
-        //item_value = 上限值  item_value_1 = 下限值
-        $giList = explode(',', $data['gi_list']);
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '生成干预指导报告', 0);
+        if ($data['gi_type'] != null) {
+            $giType = $weiXin->queryCommon(
+                't_sys_dict_item',
+                ['item_key' => $data['gi_type'], 'is_delete' => 0],
+                'item_value,item_value_1'
+            );
+            if (empty($giType)) {
+                self::returnMsg(5005);
+            }
+        }
         $result = [];
-        if (!empty($giList)) {
-            foreach ($giList as $item => $value) {
-                $dataTwo = [
-                    ['giList.food_type', '=', $value],
-                    ['giList.gi_value', '>=', $giType['item_value_1']],
-                    ['giList.gi_value', '<=', $giType['item_value']],
-                    ['giList.is_delete', '=', 0],
-                ];
-                $intervention = new InterventionModel();
-                $value = $intervention->selectGiList($dataTwo);
-                if (!empty($value)) {
-                    $key = $value[0]['foodType'];
-                    $result[$key] = $value;
+        //item_value = 上限值  item_value_1 = 下限值
+        if ($data['gi_list'] != null) {
+            $giList = explode(',', $data['gi_list']);
+
+            if (!empty($giList)) {
+                foreach ($giList as $item => $value) {
+                    $dataTwo = [
+                        ['giList.food_type', '=', $value],
+                        ['giList.gi_value', '>=', $giType['item_value_1']],
+                        ['giList.gi_value', '<=', $giType['item_value']],
+                        ['giList.is_delete', '=', 0],
+                    ];
+                    $intervention = new InterventionModel();
+                    $value = $intervention->selectGiList($dataTwo);
+                    if (!empty($value)) {
+                        $key = $value[0]['foodType'];
+                        $result[$key] = $value;
+                    }
                 }
             }
         }
+
         /** 插入log记录表 */
         $weiXin->insertCommon(
             't_log_intervention',
@@ -269,8 +295,18 @@ class InterventionController extends UserInfoController
         if ($data['foodType'] == null) {
             self::returnMsg(4400);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询食物交换表', 0);
         $intervention = new InterventionModel();
-        $foodList = $intervention->selectFoodList('', $data['foodName'], $data['page'], $data['pageSize']);
+        $where = [
+            ['category', '=', $data['foodType']],
+        ];
+
+        if ($data['foodName'] != null) {
+            $where[] = ['fd_name', 'like', '%'.$data['foodName'].'%'];
+        }
+        $foodList =
+            $intervention->selectFoodList($where, $data['page'], $data['pageSize']);
 
         self::returnMsg(200, $foodList);
     }

@@ -43,7 +43,8 @@ class StudioController extends UserInfoController
             'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
             'group'    => input('dictKey') == 'all' ? '' : input('group'),
         ];
-
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询工作室用户列表', 0);
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
         $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
@@ -181,6 +182,8 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询工作室筛选条件', 0);
         /** 查询所有群类型 */
         $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
         $array = $group->toArray();
@@ -318,6 +321,8 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询用户随访病例', 0);
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
             self::returnMsg(4411);
@@ -475,12 +480,17 @@ class StudioController extends UserInfoController
             ['id' => $data['consumerId'], 'is_delete' => 0],
             'is_evaluation,register_status'
         );
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
         if ($consumerInfo['register_status'] == 0) {
             self::returnMsg(5001);
         }
         if ($consumerInfo['is_evaluation'] == 0) {
             self::returnMsg(6004);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生确认就诊', 0);
         $res = model('Weixin')->queryCommon(
             't_attention',
             [
@@ -538,6 +548,9 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生转组', 0);
+
         /** 查询该组是否存在 */
         $itemValue =
             model('Weixin')->queryCommon(

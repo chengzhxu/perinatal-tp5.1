@@ -36,6 +36,8 @@ class MyController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生个人中心', 0);
         if ($this->userInfo['invite_consumer_qr_image'] == null) {
             $this->myQrCode();
         }
@@ -78,45 +80,42 @@ class MyController extends UserInfoController
      * @param
      * @name time
      */
-    public function chechStatus()
+    public function checkStatus()
     {
 
         if ($this->userInfo['verify_status'] == 0) {
-
             self::returnMsg(5001);
         } elseif ($this->userInfo['verify_status'] == 1) {
-
             self::returnMsg(5002);
         } elseif ($this->userInfo['verify_status'] == 2) {
-
             self::returnMsg(5003);
         } elseif ($this->userInfo['verify_status'] == 3) {
-
             self::returnMsg(5004);
         }
 
     }
 
-    public function updatePassword() {
+    public function updatePassword()
+    {
         $data = [
-            'password' => input('password'),
-            'oldPassword' => input('oldPassword')
+            'password'    => input('password'),
+            'oldPassword' => input('oldPassword'),
         ];
         if ($data['password'] == null || $data['oldPassword'] == null) {
             self::returnMsg(4400);
         }
         $passwordOld = md5($data['oldPassword'].$this->userInfo['salt']);
         if ($passwordOld != $this->userInfo['password']) {
-            self::returnMsg(4400,[],'原密码错误');
+            self::returnMsg(4400, [], '原密码错误');
         }
         if ($passwordOld == md5($data['password'].$this->userInfo['salt'])) {
-            self::returnMsg(4400,[],'新密码与旧密码不能一致');
+            self::returnMsg(4400, [], '新密码与旧密码不能一致');
         }
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
             self::returnMsg(4400);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生修改密码');
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生修改密码');
         unset($data['oldPassword']);
         $salt = randomkeys(8);
         $data['password'] = md5($data['password'].$salt);

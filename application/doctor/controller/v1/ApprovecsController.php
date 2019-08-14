@@ -33,61 +33,52 @@ class ApprovecsController extends UserInfoController
      */
     public function approve()
     {
-
-        if (request()->isPost()) {
-            if ($this->userInfo['verify_status'] != 1) {
-                self::returnMsg(4409);
-            }
-            $data = [
-                'real_name'     => input('realName'),
-                'hospital_id'   => input('hospitalId'),
-                'department'    => input('department'),
-                'positional_id' => input('positionalId'),
-            ];
-
-            $validate = new Validate(
-                [
-                    'real_name'     => 'require',
-                    'hospital_id'   => 'require',
-                    'department'    => 'require',
-                    'positional_id' => 'require',
-                ]
-            );
-            if (!$validate->check($data)) {
-                self::returnMsg(4400);
-            }
-            /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'医生认证',0);
-
-            $data['verify_status'] = 2;
-            /** 更改用户信息 */
-            model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
-
-            /** 更改用户认证时间 */
-            model("Weixin")->updateCommon(
-                't_doctor_verify_record',
-                ['doctor_id' => $this->userInfo['id']],
-                ['submit_verify_time' => date('Y-m-d H-i-s', time())]
-            );
-
-            $txtParams = [
-                'wechat_code' => 1, // 微信事件类型，1=关注
-                'push_type'   => 3,
-            ];
-            $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
-            trace($contentStr);
-            /** 发送模板消息 */
-            subSendCustomMsg($this->userInfo['openid'], $contentStr);
-
-            self::returnMsg(200);
-        } elseif (request()->isOptions()) {
-
-            self::returnMsg(200);
-        } else {
-            /** 校验用户的认证状态 */
-            $this->checkStatus($this->userInfo['verify_status']);
+        if ($this->userInfo['verify_status'] != 1) {
+            self::returnMsg(4409);
         }
+        $data = [
+            'real_name'     => input('realName'),
+            'hospital_id'   => input('hospitalId'),
+            'department'    => input('department'),
+            'positional_id' => input('positionalId'),
+            'sex'           => input('sex'),
+        ];
 
+        $validate = new Validate(
+            [
+                'real_name'     => 'require',
+                'hospital_id'   => 'require',
+                'department'    => 'require',
+                'positional_id' => 'require',
+                'sex'           => 'require'
+            ]
+        );
+        if (!$validate->check($data)) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生认证', 0);
+
+        $data['verify_status'] = 2;
+        /** 更改用户信息 */
+        model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
+
+        /** 更改用户认证时间 */
+        model("Weixin")->updateCommon(
+            't_doctor_verify_record',
+            ['doctor_id' => $this->userInfo['id']],
+            ['submit_verify_time' => date('Y-m-d H-i-s', time())]
+        );
+
+        $txtParams = [
+            'wechat_code' => 1, // 微信事件类型，1=关注
+            'push_type'   => 3,
+        ];
+        $contentStr = querySendMsg($this->userInfo['openid'], $txtParams);
+        trace($contentStr);
+        /** 发送模板消息 */
+        subSendCustomMsg($this->userInfo['openid'], $contentStr);
+
+        self::returnMsg(200);
     }
-
 }

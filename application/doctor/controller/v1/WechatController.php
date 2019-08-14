@@ -80,7 +80,7 @@ class WechatController extends Controller
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo($code)
+    /*public function getWeixinUserInfo($code)
     {
 
         $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
@@ -130,7 +130,7 @@ class WechatController extends Controller
                 'remark'           => $data['remark'],
                 'groupid'          => $data['groupid'],
                 'tagid_list'       => $data['tagid_list'],
-                'user_type'        => 0
+                'user_type'        => 0,
 
             ];
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
@@ -140,7 +140,7 @@ class WechatController extends Controller
         //$redis->set($uuid, $data['openid'], 86395);
         $uuid = str_replace('-', '', uuid());
         Cache::store('redis')->set(
-            sprintf(Constant::REDIS_DOCTOR_TOKEN,$uuid),
+            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
             $data['openid'],
             86395
         );
@@ -153,6 +153,61 @@ class WechatController extends Controller
                 'openid'     => $data['openid'],
                 'nickname'   => $data['nickname'],
                 'headImgUrl' => $data['headImgUrl'],
+            ]
+        );
+    }*/
+
+    /** 获取微信userInfo 信息 */
+    public function getWeixinUserInfo($code)
+    {
+        $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+        if (isset($data['errcode'])) {
+            self::returnMsg(400, [], $data['errmsg']);
+        }
+        $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);//获取微信用户信息
+        if (empty($data2)) {
+            self::returnMsg(4411);
+        }
+        // 从数据库获取用户信息
+        $userInfo =
+            model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid'], 'user_type' => 0], 'id');
+        //TODO 看后期是否允许只授权进入
+        if ($userInfo == null && $data != null) {
+            $params = [
+                'openid'       => $data2['openid'],
+                'unionid'      => $data2['unionid'],
+                'sex'          => $data2['sex'],
+                'nickname'     => $data2['nickname'],
+                'province'     => $data2['province'],
+                'city'         => $data2['city'],
+                'country'      => $data2['country'],
+                'head_img_url' => $data2['headimgurl'],
+                'user_type'    => 0,
+            ];
+            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
+            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+        }
+
+        $uuid = str_replace('-', '', uuid());
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
+            $data2['openid'],
+            86395
+        );
+        // 插入token分配表中
+        model('Weixin')->insertCommon(
+            't_log_token',
+            ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 0]
+        );
+        // 返回相关信息
+        self::returnMsg(
+            200,
+            [
+                'token'      => $uuid,
+                'unionid'    => $data2['unionid'],
+                'openid'     => $data2['openid'],
+                'nickname'   => $data2['nickname'],
+                'headImgUrl' => $data2['headimgurl'],
             ]
         );
     }
@@ -271,6 +326,31 @@ class WechatController extends Controller
             $data['tagid_list'] = $fan['tagid_list'];
         }
         //}
+        return $data;
+    }
+
+    /**
+     *
+     * 通过access_token openid 从工作平台获取UserInfo
+     *
+     * @return openid
+     */
+    public function getUserInfoTwo($access_token, $openid)
+    {
+        // 获取用户 信息
+        $url = $this->__CreateOauthUrlForUserinfo($access_token, $openid);
+        $ch = curl_init();//初始化curl
+        curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $res = curl_exec($ch);//运行curl，结果以jason形式返回
+        $data = json_decode($res, true);
+        curl_close($ch);
+        //获取用户是否关注了微信公众号， 再来判断是否提示用户 关注
+
         return $data;
     }
 

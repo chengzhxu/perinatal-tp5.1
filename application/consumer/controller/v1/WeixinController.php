@@ -321,7 +321,7 @@ class WeixinController
                     break;
                 case 1: // 取关
                     $params = [
-                        'subscribe_status' => 0,
+                        'subscribe_status' => 2,
                         'unsubscribe_time' => date('Y-m-d H:i:s', $infoArr['unsubscribe_time']),
                     ];
                     break;

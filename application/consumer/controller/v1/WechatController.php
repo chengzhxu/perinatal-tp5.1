@@ -43,77 +43,52 @@ class WechatController extends Controller
     /** 获取微信userInfo 信息 */
     public function getWeixinUserInfo($code)
     {
-
         $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
         if (isset($data['errcode'])) {
             self::returnMsg(400, [], $data['errmsg']);
         }
-        $data2 = $this->GetUserInfo($data['access_token'], $data['openid']);//获取微信用户信息
-        $data['nickname'] = empty($data2['nickname']) ? '微信用户' : trim($data2['nickname']);
-        $data['sex'] = $data2['sex'];
-        $data['headImgUrl'] = $data2['headimgurl'];
-        $data['subscribeStatus'] = $data2['subscribe'];
-        $data['province'] = $data2['province'];
-        $data['city'] = $data2['city'];
-        $data['country'] = $data2['country'];
-        $data['subscribe_time'] = $data2['subscribe_time'];
-        $data['subscribe_scene'] = $data2['subscribe_scene'];
-        $data['qr_scene'] = $data2['qr_scene'];
-        $data['qr_scene_str'] = $data2['qr_scene_str'];
-        $data['remark'] = $data2['remark'];
-        $data['groupid'] = $data2['groupid'];
-        $data['tagid_list'] = $data2['tagid_list'];
-        if (isset($data2['unionid'])) {
-            $data['unionid'] = $data2['unionid'];
+        $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);//获取微信用户信息
+        if (empty($data2)) {
+            self::returnMsg(4411);
         }
-
         // 从数据库获取用户信息
-        $userInfo = model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid']], 'id');
+        $userInfo =
+            model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data2['openid'], 'user_type' => 0], 'id');
 
         //TODO 看后期是否允许只授权进入
         if ($userInfo == null && $data != null) {
             $params = [
-                'openid'           => $data['openid'],
-                'unionid'          => isset($data['unionid']) ? $data['unionid'] : "",
-                'sex'              => $data['sex'],
-                'nickname'         => $data['nickname'],
-                'province'         => $data['province'],
-                'city'             => $data['city'],
-                'country'          => $data['country'],
-                'head_img_url'     => $data['headImgUrl'],
-                'subscribe_status' => $data['subscribeStatus'],
-                'subscribe_time'   => $data['subscribe_time'] != null ? date('Y-m-d H:i:s', $data['subscribe_time'])
-                    : null,
-                'subscribe_scene'  => $data['subscribe_scene'],
-                'qr_scene'         => $data['qr_scene'],
-                'qr_scene_str'     => $data['qr_scene_str'],
-                'remark'           => $data['remark'],
-                'groupid'          => $data['groupid'],
-                'tagid_list'       => $data['tagid_list'],
-                'user_type'        => 1
-
+                'openid'       => $data2['openid'],
+                'unionid'      => $data2['unionid'],
+                'sex'          => $data2['sex'],
+                'nickname'     => $data2['nickname'],
+                'province'     => $data2['province'],
+                'city'         => $data2['city'],
+                'country'      => $data2['country'],
+                'head_img_url' => $data2['headimgurl'],
+                'user_type'    => 1,
             ];
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+            model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
         }
-        $redis = RedisManager::getRedisConn();
-        $uuid = str_replace('-', '', uuid());
-        $redis->set($uuid, $data['openid'], 86395);
         $uuid = str_replace('-', '', uuid());
         Cache::store('redis')->set(
-            sprintf(Constant::REDIS_CONSUMER_TOKEN,$uuid),
-            $data['openid'],
+            sprintf(Constant::REDIS_CONSUMER_TOKEN, $uuid),
+            $data2['openid'],
             86395
         );
-        model('Weixin')->insertCommon('t_log_token', ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0]);
+        model('Weixin')->insertCommon(
+            't_log_token',
+            ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 1]
+        );
         self::returnMsg(
             200,
             [
                 'token'      => $uuid,
-                'unionid'    => $data['unionid'],
-                'openid'     => $data['openid'],
-                'nickname'   => $data['nickname'],
-                'headImgUrl' => $data['headImgUrl'],
+                'unionid'    => $data2['unionid'],
+                'openid'     => $data2['openid'],
+                'nickname'   => $data2['nickname'],
+                'headImgUrl' => $data2['headimgurl'],
             ]
         );
     }
@@ -232,6 +207,31 @@ class WechatController extends Controller
             $data['tagid_list'] = $fan['tagid_list'];
         }
         //}
+        return $data;
+    }
+
+    /**
+     *
+     * 通过access_token openid 从工作平台获取UserInfo
+     *
+     * @return openid
+     */
+    public function getUserInfoTwo($access_token, $openid)
+    {
+        // 获取用户 信息
+        $url = $this->__CreateOauthUrlForUserinfo($access_token, $openid);
+        $ch = curl_init();//初始化curl
+        curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $res = curl_exec($ch);//运行curl，结果以jason形式返回
+        $data = json_decode($res, true);
+        curl_close($ch);
+        //获取用户是否关注了微信公众号， 再来判断是否提示用户 关注
+
         return $data;
     }
 
