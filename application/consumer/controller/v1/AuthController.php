@@ -157,20 +157,15 @@ class AuthController extends Controller
      * @datetime 2019-08-10 14:30
      *
      * @param  Request  $request
-     * @return Json
      */
     public function status(Request $request)
     {
         $userInfo = $request->userInfo;
 
-        $evaluationStatus = AnswerModel::where('consumer_id', $userInfo['id'])
-            ->where('is_delete', '=', 0)
-            ->value('1');
-
         $data = [
             'register_status'   => $userInfo['register_status'], //是否注册
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
-            'evaluation_status' => empty($evaluationStatus) ? 0 : 1 //是否测评
+            'evaluation_status' => $userInfo['is_evaluation'] //是否测评
         ];
 
         self::returnMsg(200, $data, '');
@@ -237,12 +232,17 @@ class AuthController extends Controller
         // 2.更新数据
         /* @var WxConsumerInfoModel $model */
         $model = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if ($model->is_evaluation == 1) {
+            self::returnMsg(6131);
+        }
+
         //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
         $model->last_menstrual = $baseInfo['lastMenstrual'];
         $model->height = $baseInfo['height'];
         $model->pregnancy_weight = $baseInfo['pregnancyWeight'];
         $model->now_weight = $baseInfo['nowWeight'];
         $model->group_label = $groupItem;
+        $model->is_evaluation = 1;
         $model->save();
 
 

@@ -57,15 +57,15 @@ class HealthController extends Controller
 
 
         // 2.健康指导
-        $evaluation =
+//        $evaluation =
 
         /* 3.随访记录 */
         $visit = [];
         $visit['list'] = [];
         $visit['hospital'] = '';
 
-        $consumerVisits = ConsumerVisitModel::whereIsDelete('=', 0)
-            ->where('consumer_id', $consumerId)
+        $consumerVisits = ConsumerVisitModel::where('consumer_id', $consumerId)
+            ->where('is_delete', 0)
             ->order('id', 'DESC')
             ->limit(3)
             ->select();

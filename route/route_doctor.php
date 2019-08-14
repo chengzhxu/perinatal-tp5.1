@@ -58,15 +58,15 @@ Route::group(
     ':version/doctor/evaluation',
     function () {
         //查询测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get')->pattern(
+        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/question', 'get|options')->pattern(
             ['consumerId' => '\d+']
         );
         //测评问卷测试
-        Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get')->pattern(['bmi' => '\d+']);
+        Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get|options')->pattern(['bmi' => '\d+']);
         //测评问卷
-        Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post');
+        Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post|options');
         //医生查看妈妈体重曲线
-        Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get')->pattern(
+        Route::rule('/consumer/weightcurve/:consumerId', 'doctor/:version.evaluation/weightcurve', 'get|options')->pattern(
             ['consumerId' => '\d+']
         );
     }

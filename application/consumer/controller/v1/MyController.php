@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\consumer\model\WxConsumerInfoModel;
+use app\consumer\repo\WxUserInfoRepo;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -60,10 +61,9 @@ class MyController extends Controller
             // TODO 校验
 
             /* @var WxConsumerInfoModel $consumerInfo */
-            $consumerInfo = WxConsumerInfoModel::whereIsDelete('=', 0)
-                ->where('id', $consumerId)
+            $consumerInfo = WxConsumerInfoModel::where('id', $consumerId)
+                ->where('is_delete', 0)
                 ->find();
-
 
             if (isset($params['birth_date'])) {
                 $consumerInfo->birth_date = $params['birth_date'];
@@ -84,16 +84,16 @@ class MyController extends Controller
 
 
         // TODO 获取微信用户信息
-        $wxUser  = [];
+        $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
         $data = [
             'info' => [
-                'avatar'            => 'http://thirdwx.qlogo.cn/mmopen/rtfRhxR1HEFWTTKBgHRK8KkoDur19DYo4q1r3LnPGPPrVfBAU2omny4GBxIdp1zXyrTpASiazB0eeYOMZcPtJTWrKIEkcxh9j/132',
-                'real_name'         => 'ss',
-                'birth_date'        => '1999-01-01',
-                'mobile'            => '15155390732',
-                'educational_level' => '本科',
-                'sex' => '0',
+                'avatar'            => $wxUser['head_img_url'],
+                'real_name'         => $userInfo['real_name'],
+                'birth_date'        => $userInfo['birth_date'],
+                'mobile'            => $userInfo['mobile'],
+                'educational_level' => $userInfo['educational_level'],
+                'sex'               => $wxUser['sex'],
             ]
         ];
 
