@@ -17,6 +17,7 @@ namespace app\doctor\controller\v1;
 
 use app\utils\Constant;
 use app\utils\QrCodeUtil;
+use app\utils\RemarkUtil;
 
 class MyController extends UserInfoController
 {
@@ -37,7 +38,14 @@ class MyController extends UserInfoController
             self::returnMsg(4409);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生个人中心', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('getDoctorUserInfo'),
+            0
+        );
         if ($this->userInfo['invite_consumer_qr_image'] == null) {
             $this->myQrCode();
         }
@@ -98,7 +106,7 @@ class MyController extends UserInfoController
     public function updatePassword()
     {
         $data = [
-            'password'    => input('password'),
+            'password' => input('password'),
             'oldPassword' => input('oldPassword'),
         ];
         if ($data['password'] == null || $data['oldPassword'] == null) {
@@ -118,7 +126,13 @@ class MyController extends UserInfoController
             self::returnMsg(4400);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生修改密码');
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('updatePassword')
+        );
         unset($data['oldPassword']);
         $salt = randomkeys(8);
         $data['password'] = md5($data['password'].$salt);

@@ -1,6 +1,7 @@
 <?php
 /**
  * This is not a free software, can not be copied and/or distributed.
+ *
  * @author      zhd <Kirito.chen@doctopia.com.cn>
  * Created by   PhpStorm
  * @date        2019/5/14 11:51
@@ -15,6 +16,7 @@ namespace app\doctor\controller\v1;
 
 use app\doctor\validate\WxBaseInterFaceValidate;
 use app\utils\BaseUtil;
+use app\utils\RemarkUtil;
 
 /**
  * Class WxbaseinterfaceController
@@ -25,20 +27,46 @@ use app\utils\BaseUtil;
  */
 class WxbaseinterfaceController extends UserInfoController
 {
-
-    public function jsSdk(){
+    /**
+     * 方法描述 获取微信JsSdk
+     *
+     * @author   zhd
+     * @date     2019-08-15 15:06:30
+     * @param
+     * @name time
+     */
+    public function jsSdk()
+    {
         $data = [
-            'url' => input('url'),
-            'list' => input('list')
+            'url'      => input('url'),
+            'list'     => input('list'),
+            'userType' => input('userType'),
         ];
         $checkOut = new WxBaseInterFaceValidate();
         if (!$checkOut->scene('checkSign')->check($data)) {
-
             self::returnMsg(4400, [], $checkOut->getError());
         }
-        $signPackage = BaseUtil::jsSdk($data['url'],$data['list']);
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            $data['userType'],
+            RemarkUtil::remark('jsSdk')
+        );
 
-        self::returnMsg(200,$signPackage);
+        if ($data['userType'] = 1) {
+            $config = model('Weixin')->queryCommon(
+                't_wx_config',
+                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
+                '*'
+            );
+            $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], $config);
+        } else {
+            $signPackage = BaseUtil::jsSdk($data['url'], $data['list']);
+        }
+
+        self::returnMsg(200, $signPackage);
     }
 
 }

@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Validate;
 
@@ -39,11 +40,18 @@ class SelectController extends UserInfoController
                 'pageSize'     => input('pageSize'),
                 'hospitalName' => input('hospitalName'),
                 'province'     => input('province'),
-                'city'         => input('city')
+                'city'         => input('city'),
             ];
             trace($data);
             /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'查询医院',0);
+            self::checkSign(
+                $this->userInfo['unionid'],
+                $this->userInfo['openid'],
+                __METHOD__,
+                0,
+                RemarkUtil::remark('selectHospital'),
+                0
+            );
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }
@@ -95,7 +103,14 @@ class SelectController extends UserInfoController
             }
 
             /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'],$this->userInfo['openid'],__METHOD__,0,'查询字典-'.$subType,0);
+            self::checkSign(
+                $this->userInfo['unionid'],
+                $this->userInfo['openid'],
+                __METHOD__,
+                0,
+                RemarkUtil::remark('selectDictItem').'-'.$subType,
+                0
+            );
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }

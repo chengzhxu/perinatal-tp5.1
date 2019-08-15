@@ -87,12 +87,6 @@ class SendsmsController extends UserInfoController
             );
 
             self::returnMsg(200);
-        } elseif (request()->isOptions()) {
-
-            self::returnMsg(200);
-        } else {
-
-            self::returnMsg(405);
         }
 
     }

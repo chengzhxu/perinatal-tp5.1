@@ -17,6 +17,7 @@ namespace app\doctor\controller\v1;
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use think\facade\Cache;
 use think\facade\Request;
 use think\Validate;
@@ -56,7 +57,14 @@ class RegisterController extends UserInfoController
             self::returnMsg(4413);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生注册', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('register'),
+            0
+        );
 
         /** 校验手机号 */
         if (!$this->checkMobile($data['mobile'])) {
