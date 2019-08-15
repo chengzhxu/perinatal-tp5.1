@@ -14,7 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\WxUserInfoModel;
-use app\doctor\validate\JsjdkValidate;
+use app\consumer\validate\JsjdkValidate;
 use app\utils\BaseUtil;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;

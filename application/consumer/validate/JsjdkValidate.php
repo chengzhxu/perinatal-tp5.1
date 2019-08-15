@@ -10,7 +10,7 @@
  * @since       Version 1.0.0
  */
 
-namespace app\doctor\validate;
+namespace app\consumer\validate;
 
 
 use think\Validate;
@@ -27,18 +27,16 @@ class JsjdkValidate extends Validate
 
     protected $rule = [
         'url'      => 'require',
-        'userType' => 'require',
     ];
 
     protected $message = [
-        'url.require'      => '签名已失效',
-        'userType.require' => '用户类型必传',
+        'url'      => '签名已失效',
     ];
 
     /**
      * @var array 场景校验
      */
     protected $scene = [
-        'checkSign' => ['url', 'userType'],
+        'checkSign' => ['url'],
     ];
 }

@@ -161,9 +161,9 @@ class AuthController extends Controller
         $userInfo = $request->userInfo;
 
         $data = [
-            'register_status'   => $userInfo['register_status'], //是否注册
+            'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
-            'evaluation_status' => $userInfo['is_evaluation'] //是否测评
+            'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0 //是否测评
         ];
 
         self::returnMsg(200, $data, '');
