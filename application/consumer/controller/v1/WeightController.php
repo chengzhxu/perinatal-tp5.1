@@ -16,7 +16,8 @@ namespace app\consumer\controller\v1;
 use app\common\exception\FailureException;
 use app\common\model\ConsumerWeightModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
-use app\common\service\WeightService;
+use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use app\utils\Send;
@@ -64,12 +65,14 @@ class WeightController extends Controller
      * @datetime 2019-08-06 20:49
      *
      * @param  Request  $request
+     * @param  WeightService  $weightService
+     * @throws FailureException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
-     * @throws FailureException
+     * @throws \think\Exception
      */
-    public function day(Request $request)
+    public function day(Request $request, WeightService $weightService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
@@ -80,6 +83,9 @@ class WeightController extends Controller
         if (!$validate->scene('day')->check($params)) {
             throw new FailureException($validate->getError(), 6100);
         }
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
 
         $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
@@ -98,10 +104,7 @@ class WeightController extends Controller
 
         // TODO 更改孕妇体重表
         // 判断是孕几周
-
-        $lastMenstrual = $userInfo['last_menstrual'];
-
-
+        $weightService->changePregnancyWeight($consumer, $params['date'], $params['weight']);
 
         self::returnMsg(200, [], '记录成功');
     }
@@ -113,17 +116,17 @@ class WeightController extends Controller
      * @datetime 2019-08-06 20:50
      *
      * @param  Request  $request
-     * @param  WeightService  $weightService
+     * @param  \app\common\service\WeightService  $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function curve(Request $request, WeightService $weightService)
+    public function curve(Request $request, \app\common\service\WeightService $weightService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $curves = ConsumerPregnancyWeightRepo::weightCurve($consumerId);
+        $curves = $weightService->getCurves($consumerId);
         if (empty($curves)) {
             self::returnMsg(444);
         }
