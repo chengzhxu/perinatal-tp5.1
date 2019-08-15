@@ -48,6 +48,5 @@ class UserInfoController
         } else {
             self::returnMsg(4400);
         }
-
     }
 }

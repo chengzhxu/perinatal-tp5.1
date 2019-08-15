@@ -36,7 +36,7 @@ Route::group(
         //微信发送模板消息定时任务
         Route::rule('/sendWxTemplateMsg', 'doctor/:version.send/sendWxTemplateMsg', 'get|options');
     }
-);
+)->middleware('log');
 
 //个人中心
 Route::group(

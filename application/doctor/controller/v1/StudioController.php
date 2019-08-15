@@ -50,7 +50,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('RemarkUtil'),
+            RemarkUtil::remark('motherList'),
             0
         );
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
@@ -155,7 +155,7 @@ class StudioController extends UserInfoController
         //trace($result);
         $resArray = $result->toArray();
         $data = $resArray['data'];
-        trace($data);
+        //trace($data);
         $page = [];
         if (!empty($data)) {
             foreach ($data as $item => $value) {
@@ -313,7 +313,7 @@ class StudioController extends UserInfoController
      */
     private function countNum($array)
     {
-        trace($array);
+        //trace($array);
         $count = 0;
         foreach ($array as $item => $value) {
             $count += $value['num'];

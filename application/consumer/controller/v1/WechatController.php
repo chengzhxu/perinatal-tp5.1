@@ -76,9 +76,13 @@ class WechatController extends Controller
             model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
         }
         if ($userInfo != null && $data != null) {
-            $conId = model('Weixin')->queryCommon('t_wx_consumer_info', ['user_id' => $userId, 'is_delete' => 0], 'id');
+            $conId = model('Weixin')->queryCommon(
+                't_wx_consumer_info',
+                ['user_id' => $userInfo['id'], 'is_delete' => 0],
+                'id'
+            );
             if (empty($conId) || $conId['id'] == null) {
-                model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
+                model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userInfo['id']]);
             }
         }
         $uuid = str_replace('-', '', uuid());
