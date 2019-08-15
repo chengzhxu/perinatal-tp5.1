@@ -51,6 +51,10 @@ class RegisterController extends UserInfoController
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
             self::returnMsg(4400);
         }
+        // 校验密码中是否存在汉字
+        if (preg_match(Constant::CHECK_CHINESE, $data['password']) != 0) {
+            self::returnMsg(4413);
+        }
         /** 校验签名 */
         self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生注册', 0);
 

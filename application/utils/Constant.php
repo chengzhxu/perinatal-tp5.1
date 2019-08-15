@@ -19,6 +19,9 @@ class Constant
     /** 检验手机号正则 */
     const CHECK_MOBILE = "/^1(?:3\\d|4[4-9]|5[0-35-9]|6[67]|7[013-8]|8\\d|9\\d)\\d{8}$/";
 
+    /** 校验字符中是否存在汉字 */
+    const CHECK_CHINESE = '/[\x{4e00}-\x{9fa5}]/u';
+
     /** 发送验证码url */
     const  OSS_SMS_SEND_URL = 'dysmsapi.aliyuncs.com';
 

@@ -47,6 +47,8 @@ class SysResModel extends Model
 
     protected $table = "t_sys_res";
 
+    protected $sysUserRoleTable = "sys_user_role";
+
     /**
      * 方法描述
      *
@@ -69,6 +71,37 @@ class SysResModel extends Model
             ->where($map)
             ->order("res_order", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
+
+        return $res;
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/8/14 21:10
+     *
+     */
+    public function getUserSubMenuList($data) {
+        $map = [];
+        if (isset($data['userId'])) {
+            $map[] = ['r.user_id', "=", $data['userId']];
+        }
+
+        if (isset($data['parentId'])) {
+            $map[] = ['t.parent_id', "=", $data['parentId']];
+        }
+
+        $res = Db::name($this->table)
+            ->alias("t")
+            ->join("sys_role_res rm", "t.res_id = rm.res_id","left")
+            ->join("sys_user_role r", "r.role_id = rm.role_id", "left")
+            ->join("sys_role sr", "sr.role_id = rm.role_id","left")
+            ->whereRaw("t.res_state = 1 AND sr.role_state = 1")
+            ->where($map)
+            ->order(" t.res_order", "desc")
+            ->select()
+            ->toArray();
 
         return $res;
     }

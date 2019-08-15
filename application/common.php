@@ -132,8 +132,8 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
  *
  * @param string $url    请求Url
  * @param string $method 请求方式
- * @param array /string $headers Headers信息
- * @param array /string $params 请求参数
+ * @param        array   /string $headers Headers信息
+ * @param        array   /string $params 请求参数
  * @return 返回的
  */
 function curlRequest($url, $method, $headers, $params)
@@ -434,16 +434,17 @@ function uuid()
  * @author   zhd
  * @date     2019-08-05 15:25:30
  * @param    * @param $openid
- * @param $content 推送的文本信息
+ * @param $content  推送的文本信息
  * @param $openid
  * @param $content
  * @param $userType 0:推送给医生 1:推送给消费者
  * @return bool|mixed|type
  */
-function subSendCustomMsg($openid, $content,$userType = 0)
+function subSendCustomMsg($openid, $content, $userType = 0)
 {
     if ($userType == 1) {
-        $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+        $config =
+            model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
         $wechatObj = new WechatUtilNew($config);
     } else {
         $wechatObj = new WechatUtilNew();
@@ -451,7 +452,7 @@ function subSendCustomMsg($openid, $content,$userType = 0)
 
     $access_token = $wechatObj->getAccessToken(); // 获取公众号的基础access_token
 
-    $url = sprintf(\app\utils\WxUrlConstant::SEND_CUSTOM_MESSAGE,$access_token);
+    $url = sprintf(\app\utils\WxUrlConstant::SEND_CUSTOM_MESSAGE, $access_token);
     $params = [
         "touser"  => $openid,
         "msgtype" => "text",

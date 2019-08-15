@@ -208,4 +208,27 @@ class SysUserController extends Controller
             self::returnMsg(111);
         }
     }
+
+    /**
+     * 方法描述 : 设置用户角色
+     *
+     * @param Request $request
+     * @author   rule
+     * @datetime 2019/8/14 21:38
+     *
+     */
+    public function addRole(Request $request) {
+
+    }
+
+    /**
+     * 方法描述 : 当前用户列表
+     *
+     * @author   rule
+     * @datetime 2019/8/14 21:39
+     *
+     */
+    public function roleList() {
+
+    }
 }

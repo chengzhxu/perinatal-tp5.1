@@ -89,5 +89,7 @@ Route::group(':version/admin/api', function () {
     //资源树
     Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|option");
     //单条资源信息
-    Route::rule("/res/:resId", "admin/:version.SysRes/geTres", "get|option") ->pattern(['consumerId' => '\d+']);
-}) ->middleware(['log', 'admin','cors']);
+    Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|option") ->pattern(['consumerId' => '\d+']);
+    //获取导航菜单列表
+    Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|option") ->pattern(['consumerId' => '\d+']);
+}) ->middleware(['log', 'cors', 'admin']);
