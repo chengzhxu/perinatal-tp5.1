@@ -33,8 +33,6 @@ class WxConsumerInfoRepo
     public static function getConsumerBy($consumerId)
     {
         $consumer = WxConsumerInfoModel::where('id', '=', $consumerId)
-            ->field("age, registration_number, birth_date, gestational_week, profession, last_menstrual, due_date, educational_level,
-            now_weight, height, pregnancy_weight, bmi, born_weight")
             ->where('is_delete', '=', 0)
             ->find();
 
