@@ -40,7 +40,6 @@ class WxbaseinterfaceController extends UserInfoController
         $data = [
             'url'      => input('url'),
             'list'     => input('list'),
-            'userType' => input('userType'),
         ];
         $checkOut = new WxBaseInterFaceValidate();
         if (!$checkOut->scene('checkSign')->check($data)) {
@@ -51,20 +50,10 @@ class WxbaseinterfaceController extends UserInfoController
             $this->userInfo['unionid'],
             $this->userInfo['openid'],
             __METHOD__,
-            $data['userType'],
+            0,
             RemarkUtil::remark('jsSdk')
         );
-
-        if ($data['userType'] = 1) {
-            $config = model('Weixin')->queryCommon(
-                't_wx_config',
-                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
-                '*'
-            );
-            $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], $config);
-        } else {
-            $signPackage = BaseUtil::jsSdk($data['url'], $data['list']);
-        }
+        $signPackage = BaseUtil::jsSdk($data['url'], $data['list']);
 
         self::returnMsg(200, $signPackage);
     }
