@@ -35,9 +35,9 @@ class ConsumerPregnancyWeightRepo
     {
         $res = Db::name("t_consumer_pregnancy_weight")
             ->field("
-            ROUND(weight_low_limit,2) lowLimit,
-            ROUND(weight_upper_limit,2) upperLimit,
-            ROUND(ifnull(weight_change,0),2) weightChange,
+            weight_low_limit AS lowLimit,
+            weight_upper_limit AS upperLimit,
+            weight_change AS weightChange,
             pregnancy_weight pregnancyWeight,
             gestation_age gestationAge"
             )
