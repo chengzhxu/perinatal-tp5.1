@@ -11,29 +11,10 @@
 
 use think\facade\Route;
 
-Route::rule('v1/doctor/wx', 'v1/Weixin/index');
-
-
-//消费者测评
-Route::rule(':version/consumer/evaluations', 'consumer/:version.evaluation/add', 'post');
-Route::rule(':version/consumer/evaluations', 'consumer/:version.evaluation/edit', 'put');
-Route::rule(':version/consumer/evaluations/:name', 'consumer/:version.evaluation/index', 'get');
-Route::rule(':version/consumer/evaluations/:id', 'consumer/:version.evaluation/delete', 'delete');
-
-//
-//Route::rule(':version/doctor/index', 'doctor/:version.Weixin/index');
-
 
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
 Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
-
-//后台
-Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get');
-Route::rule(':version/admin/docinfo', 'admin/:version.docinfo/get', 'get');
-Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch');
-Route::rule(':version/admin/doctorPass', 'admin/:version.docinfo/doctorPass', 'put');
-Route::rule(':version/admin/doctorRefused', 'admin/:version.docinfo/doctorRefused', 'put');
 
 
 //token
@@ -42,54 +23,70 @@ Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSys
 //获取token
 Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
 
-
 // 后台登陆
 Route::rule(':version/admin/api/login', 'admin/:version.adminLogin/login', 'post');
 
 //后台登陆分组
 Route::group(':version/admin/api', function () {
+    //员工选择角色列表
+    Route::rule("/user/role", "admin/:version.SysUser/roleList", "get|options");
+    //获取员工信息
+    Route::rule("/user/:id", "admin/:version.SysUser/findUser", "get|options")->pattern(['id' => '\d+']);
     //获取用户信息
-    Route::rule('/user', 'admin/:version.AdminUser/userInfo', 'get|option');
-    //字典主表查询
-    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|option');
-    //字典附表查询
-    Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|option');
-    //新增字典明细信息
-    Route::rule('/dict/item', 'admin/:version.Dict/addDictItem', 'post|option');
-    //新增字典
-    Route::rule('/dict', 'admin/:version.Dict/addDict', 'post|option');
-    //修改字典明细信息
-    Route::rule('/dict/item', 'admin/:version.Dict/editDictItem', 'put|option');
-    //修改字典信息
-    Route::rule('/dict', 'admin/:version.Dict/editDict', 'put|option');
-    //删除字典明细信息
-    Route::rule('/dict/item/:id', 'admin/:version.Dict/delDictItem', 'delete|option');
-    //删除主表信息
-    Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'delete|option');
+    Route::rule('/user', 'admin/:version.AdminUser/userInfo', 'get|options');
+    //添加员工信息
+    Route::rule("/user", "admin/:version.SysUser/addUser", "post|options");
+    //修改员工信息
+    Route::rule("/user", "admin/:version.SysUser/editUser", "put|options");
+    //删除员工信息
+    Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
 
+    //字典主表查询
+    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|options');
+    //字典附表查询
+    Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|options');
+    //新增字典明细信息
+    Route::rule('/dict/item', 'admin/:version.Dict/addDictItem', 'post|options');
+    //新增字典
+    Route::rule('/dict', 'admin/:version.Dict/addDict', 'post|options');
+    //修改字典明细信息
+    Route::rule('/dict/item', 'admin/:version.Dict/editDictItem', 'put|options');
+    //修改字典信息
+    Route::rule('/dict', 'admin/:version.Dict/editDict', 'put|options');
+    //删除字典明细信息
+    Route::rule('/dict/item/:id', 'admin/:version.Dict/delDictItem', 'delete|options');
+    //删除主表信息
+    Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'delete|options');
 
     //角色列表
-    Route::rule('/role/list', 'admin/:version.SysRole/listRole', 'get|option');
+    Route::rule('/role/list', 'admin/:version.SysRole/listRole', 'get|options');
     //新增角色
-    Route::rule('/role', 'admin/:version.SysRole/addRole', 'post|option');
+    Route::rule('/role', 'admin/:version.SysRole/addRole', 'post|options');
     //启用禁用角色
-    Route::rule('/role/:roleId/enable/:roleState', 'admin/:version.SysRole/enableRole', 'put|option') ->pattern(
+    Route::rule('/role/:roleId/enable/:roleState', 'admin/:version.SysRole/enableRole', 'put|options') ->pattern(
         [
             'consumerId' => '\d+',
             'roleState' => '\d+'
         ]);
     //更新角色
-    Route::rule('/role', 'admin/:version.SysRole/editRole', 'put|option');
+    Route::rule('/role', 'admin/:version.SysRole/editRole', 'put|options');
     //删除角色
-    Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|option') ->pattern(['consumerId' => '\d+']);
+    Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|options') ->pattern(['consumerId' => '\d+']);
     //资源新增更新
-    Route::rule("/res", "admin/:version.SysRes/addRes", "post|option");
+    Route::rule("/res", "admin/:version.SysRes/addRes", "post|options");
     //资源列表
-    Route::rule("/res/list", "admin/:version.SysRes/resList", "get|option");
+    Route::rule("/res/list", "admin/:version.SysRes/resList", "get|options");
     //资源树
-    Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|option");
+    Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|options");
     //单条资源信息
-    Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|option") ->pattern(['consumerId' => '\d+']);
+    Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|options") ->pattern(['consumerId' => '\d+']);
     //获取导航菜单列表
-    Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|option") ->pattern(['consumerId' => '\d+']);
+    Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|options") ->pattern(['consumerId' => '\d+']);
+    //医院信息
+    Route::rule(':version/admin/hospital', 'admin/:version.hospital/get', 'get|options');
+    Route::rule(':version/admin/docinfo', 'admin/:version.docinfo/get', 'get|options');
+    Route::rule(':version/admin/qrcode', 'admin/:version.qrcode/patch', 'patch|options');
+    Route::rule(':version/admin/doctorPass', 'admin/:version.docinfo/doctorPass', 'put|options');
+    Route::rule(':version/admin/doctorRefused', 'admin/:version.docinfo/doctorRefused', 'put|options');
+
 }) ->middleware(['log', 'cors', 'admin']);

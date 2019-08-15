@@ -33,5 +33,4 @@ class SysUserRoleModel extends Model
 {
 
     protected $table = "t_sys_user_role";
-
 }
