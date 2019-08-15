@@ -334,7 +334,7 @@ function getPage($page, $pageSize, $total)
  * @author   zhd
  * @date     2019-07-24 10:16:30
  */
-function birthday($birthday, $symbol)
+function birthday($birthday, $symbol = '-')
 {
     list($by, $bm, $bd) = explode($symbol, $birthday);
     $cm = date('n');
