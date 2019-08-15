@@ -322,7 +322,7 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询用户随访病例', 0);
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生查询用户病例', 0);
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
             self::returnMsg(4411);

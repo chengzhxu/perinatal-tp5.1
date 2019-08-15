@@ -46,7 +46,7 @@ class WechatUtilNew extends WxCommon
     public function __construct($config = null)
     {
         if ($config === null) {
-            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal'], '*');
+            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal','is_delete' => 0], '*');
         }
         $this->config = $config;
 

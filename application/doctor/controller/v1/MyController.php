@@ -80,7 +80,7 @@ class MyController extends UserInfoController
      * @param
      * @name time
      */
-    public function checkStatus()
+    public function chechStatus()
     {
 
         if ($this->userInfo['verify_status'] == 0) {
@@ -103,6 +103,9 @@ class MyController extends UserInfoController
         ];
         if ($data['password'] == null || $data['oldPassword'] == null) {
             self::returnMsg(4400);
+        }
+        if (preg_match(Constant::CHECK_CHINESE, $data['password']) != 0) {
+            self::returnMsg(4413);
         }
         $passwordOld = md5($data['oldPassword'].$this->userInfo['salt']);
         if ($passwordOld != $this->userInfo['password']) {
