@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use function Sodium\increment;
 use think\Request;
 use think\Validate;
@@ -44,7 +45,14 @@ class StudioController extends UserInfoController
             'group'    => input('dictKey') == 'all' ? '' : input('group'),
         ];
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询工作室用户列表', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('RemarkUtil'),
+            0
+        );
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
         $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
@@ -183,7 +191,14 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询工作室筛选条件', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('countGroupNum'),
+            0
+        );
         /** 查询所有群类型 */
         $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
         $array = $group->toArray();
@@ -322,7 +337,14 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生查询用户病例', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('selectConsumerInfo'),
+            0
+        );
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
             self::returnMsg(4411);
@@ -490,7 +512,14 @@ class StudioController extends UserInfoController
             self::returnMsg(6004);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生确认就诊', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('confirmDiagnosis'),
+            0
+        );
         $res = model('Weixin')->queryCommon(
             't_attention',
             [
@@ -549,7 +578,14 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生转组', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('updateGroupLabel'),
+            0
+        );
 
         /** 查询该组是否存在 */
         $itemValue =

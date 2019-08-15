@@ -19,6 +19,7 @@ use app\doctor\validate\InterventionValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
+use app\utils\RemarkUtil;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
@@ -64,7 +65,14 @@ class InterventionController extends UserInfoController
             self::returnMsg(6004);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询干预指导页信息', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('queryInterventionInfo'),
+            0
+        );
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
@@ -223,7 +231,14 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '生成干预指导报告', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('insertInterventionInfo'),
+            0
+        );
         if ($data['gi_type'] != null) {
             $giType = $weiXin->queryCommon(
                 't_sys_dict_item',
@@ -296,7 +311,14 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '查询食物交换表', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('selectFoodExchange'),
+            0
+        );
         $intervention = new InterventionModel();
         $where = [
             ['category', '=', $data['foodType']],

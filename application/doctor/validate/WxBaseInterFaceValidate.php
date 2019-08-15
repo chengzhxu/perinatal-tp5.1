@@ -22,21 +22,23 @@ use think\Validate;
  * @description : weixin校验
  * @package     app\doctor\validate
  */
-class WxBaseInterFaceValidate  extends Validate
+class WxBaseInterFaceValidate extends Validate
 {
 
     protected $rule = [
-        'url' => 'require',
+        'url'      => 'require',
+        'userType' => 'require',
     ];
 
     protected $message = [
-        'url.require' => '签名已失效',
+        'url.require'      => '签名已失效',
+        'userType.require' => '用户类型必传',
     ];
 
     /**
      * @var array 场景校验
      */
     protected $scene = [
-        'checkSign'   =>  ['url']
+        'checkSign' => ['url', 'userType'],
     ];
 }

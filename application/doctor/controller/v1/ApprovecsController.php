@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Validate;
 
@@ -50,14 +51,21 @@ class ApprovecsController extends UserInfoController
                 'hospital_id'   => 'require',
                 'department'    => 'require',
                 'positional_id' => 'require',
-                'sex'           => 'require'
+                'sex'           => 'require',
             ]
         );
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, '医生认证', 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('approve'),
+            0
+        );
 
         $data['verify_status'] = 2;
         /** 更改用户信息 */
