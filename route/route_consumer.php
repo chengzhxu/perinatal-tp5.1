@@ -78,6 +78,12 @@ Route::group(':version/consumer', function () {
         Route::rule('/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
     });
 
+    //微信jssdk
+    Route::group(['name' => 'jsjdk'], function () {
+        //微信jssdk
+        Route::rule('/', 'consumer/:version.jsjdk/index', 'get|options');
+    });
+
 })->middleware(['log', 'cors', 'token']);
 
 
