@@ -170,7 +170,11 @@ class WechatController extends Controller
         }
         // 从数据库获取用户信息
         $userInfo =
-            model('Weixin')->queryCommon('t_wx_user_info', ['openid' => $data['openid'], 'user_type' => 0], 'id');
+            model('Weixin')->queryCommon(
+                't_wx_user_info',
+                ['openid' => $data['openid'], 'user_type' => 0, 'is_delete' => 0],
+                'id'
+            );
         //TODO 看后期是否允许只授权进入
         if ($userInfo == null && $data != null) {
             $params = [
@@ -187,7 +191,12 @@ class WechatController extends Controller
             $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
             model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
         }
-
+        if ($userInfo != null && $data != null) {
+            $docId = model('Weixin')->queryCommon('t_wx_doctor_info', ['user_id' => $userId, 'is_delete' => 0], 'id');
+            if (empty($docId) || $docId['id'] == null) {
+                model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+            }
+        }
         $uuid = str_replace('-', '', uuid());
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
