@@ -13,6 +13,7 @@
 namespace app\admin\model;
 
 
+use think\Db;
 use think\Model;
 
 /**
@@ -21,26 +22,87 @@ use think\Model;
  * @datetime    2019/8/12 17:58
  * @description : 资源树信息
  * @package     app\admin\model
- * @property int $res_id 资源id
- * @property string $res_name  资源名称
- * @property int $parent_id  父id，0为顶级
- * @property int $res_type 资源类型：1菜单 2功能
- * @property string $res_code  资源编码(唯一)
- * @property string $res_url  url链接
- * @property string $res_icon 菜单图标：class名称
- * @property int $res_order  菜单排序
- * @property int $res_state  资源状态：0禁用 1启用
- * @property int $is_leaf  控制菜单展示，是否是叶子：0否 1是
- * @property int $is_open  是否展开：0否 1是
- * @property int $is_system  是否系统参数：0否 1是
- * @property string $remark  备注
- * @property int $create_user_id  创建人
- * @property string $create_time  创建时间
- * @property int $update_user_id  修改人
- * @property string $update_time  修改时间
-*/
+ * @property int    $res_id          资源id
+ * @property string $res_name        资源名称
+ * @property int    $parent_id       父id，0为顶级
+ * @property int    $res_type        资源类型：1菜单 2功能
+ * @property string $res_code        资源编码(唯一)
+ * @property string $res_url         url链接
+ * @property string $res_icon        菜单图标：class名称
+ * @property int    $res_order       菜单排序
+ * @property int    $res_state       资源状态：0禁用 1启用
+ * @property int    $is_leaf         控制菜单展示，是否是叶子：0否 1是
+ * @property int    $is_open         是否展开：0否 1是
+ * @property int    $is_system       是否系统参数：0否 1是
+ * @property string $remark          备注
+ * @property int    $create_user_id  创建人
+ * @property string $create_time     创建时间
+ * @property int    $update_user_id  修改人
+ * @property string $update_time     修改时间
+ * @property int    $op_status       业务操作状态（0:默认 1:删除）
+ * @property string $op_update_time  业务更新时间
+ */
 class SysResModel extends Model
 {
 
     protected $table = "t_sys_res";
+
+    protected $sysUserRoleTable = "sys_user_role";
+
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/8/14 17:34
+     *
+     */
+    public function resList($data, $page, $pageSize)
+    {
+        $map = [];
+        if (isset($data['resId'])) {
+            $map[] = ['res_id', "=", $data['resId']];
+        }
+
+        if (isset($data['parentId'])) {
+            $map[] = ['parent_id', "=", $data['parentId']];
+        }
+
+        $res = Db::name($this->table)
+            ->where($map)
+            ->order("res_order", "desc")
+            ->paginate($pageSize, false, ['page' => $page]);
+
+        return $res;
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/8/14 21:10
+     *
+     */
+    public function getUserSubMenuList($data) {
+        $map = [];
+        if (isset($data['userId'])) {
+            $map[] = ['r.user_id', "=", $data['userId']];
+        }
+
+        if (isset($data['parentId'])) {
+            $map[] = ['t.parent_id', "=", $data['parentId']];
+        }
+
+        $res = Db::name($this->table)
+            ->alias("t")
+            ->join("sys_role_res rm", "t.res_id = rm.res_id","left")
+            ->join("sys_user_role r", "r.role_id = rm.role_id", "left")
+            ->join("sys_role sr", "sr.role_id = rm.role_id","left")
+            ->whereRaw("t.res_state = 1 AND sr.role_state = 1")
+            ->where($map)
+            ->order(" t.res_order", "desc")
+            ->select()
+            ->toArray();
+
+        return $res;
+    }
 }

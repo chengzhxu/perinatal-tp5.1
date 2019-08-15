@@ -26,9 +26,9 @@ class ConsumerInfoValidate extends Validate
         //  测评
         'lastMenstrual'       => 'require|dateFormat:Y-m-d|checkLastMenstrual',
         'birthDate'           => 'require|dateFormat:Y-m-d|before:2000-12-31|after:1960-01-01',
-        'height'              => 'require|integer|between:80,250',
-        'pregnancyWeight'     => 'require|integer|between:30,120',
-        'nowWeight'           => 'require|integer|between:30,150',
+        'height'              => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:80,250',
+        'pregnancyWeight'     => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,120',
+        'nowWeight'           => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,150',
     ];
 
     protected $message = [

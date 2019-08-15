@@ -101,6 +101,8 @@ class WeightController extends Controller
 
         $lastMenstrual = $userInfo['last_menstrual'];
 
+
+
         self::returnMsg(200, [], '记录成功');
     }
 
@@ -127,7 +129,7 @@ class WeightController extends Controller
         }
 
         $curveWeight = ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
-        $msg = $weightService->dealweightcurve(
+        $msg = $weightService->dealWeightCurve(
             $curveWeight['bmi'],
             $curveWeight['gestationAge'],
             $curveWeight['weightChange']

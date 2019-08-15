@@ -21,4 +21,6 @@ Route::group('test', function () {
     Route::rule('/dateBefore/:dateStr', 'test/test/dateBefore', 'get');
 
     Route::rule('/create/usePwd', 'test/AdminLoginTest/userPwd', 'get');
+
+    Route::rule('/type', 'test/TypeTest/typeTest', 'get');
 });
