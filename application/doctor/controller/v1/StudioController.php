@@ -289,8 +289,6 @@ class StudioController extends UserInfoController
                 foreach ($numArray as $item => $value) {
                     if ($v['item_key'] == $value['item_key']) {
                         $arrayGroupHos[$i]['num'] = $value['num'];
-                    } else {
-                        $arrayGroupHos[$i]['num'] = 0;
                     }
                 }
             }
@@ -316,6 +314,9 @@ class StudioController extends UserInfoController
         //trace($array);
         $count = 0;
         foreach ($array as $item => $value) {
+            if (!isset($value['num'])) {
+                $value['num'] = 0;
+            }
             $count += $value['num'];
         }
         return $count;

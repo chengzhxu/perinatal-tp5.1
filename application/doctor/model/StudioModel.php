@@ -164,8 +164,8 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete' => 0,
             'userInfo.is_delete'     => 0,
-            //'consumerInfo.is_evaluation' => 1 //TODO
-            //'consumerInfo.register_status' => 1
+            'consumerInfo.is_evaluation' => 1, //TODO
+            'consumerInfo.register_status' => 1
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
