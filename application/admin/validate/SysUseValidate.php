@@ -58,7 +58,6 @@ class SysUseValidate extends Validate
         ],
         'edit'  => [
             'id',
-            'userName',
             'userNickname',
             'mobile',
         ],

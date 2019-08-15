@@ -10,8 +10,16 @@ namespace app\admin\controller\v1;
 
 use app\utils\Send;
 use think\Controller;
+use think\exception\DbException;
 use think\Request;
 
+/**
+ * Class HospitalController
+ *
+ * @datetime    2019/8/15 14:12
+ * @description :
+ * @package     app\admin\controller\v1
+ */
 class HospitalController extends Controller
 {
     use Send;
@@ -23,15 +31,13 @@ class HospitalController extends Controller
 
     /**
      * @param Request $request
+     * @throws DbException
      */
     public function get(Request $request)
     {
-        $id = $request->param('id');
-        $id = $id ? $id : 0;
-        $pages = $request->param('page');
-        $pages = $pages ? $pages : 1;
-        $pageSize = $request->param('pageSize');
-        $pageSize = $pageSize ? $pageSize : 10;
+        $id = $request->param('id', 0);
+        $pages = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
 
         if ($id === 0) {
             $where = ['is_delete' => 0];
@@ -39,6 +45,7 @@ class HospitalController extends Controller
         } else {
             $data['data'] = model("HospitalModel")->hospitalInfo($id);
         }
+
         return self::returnMsg(200, $data);
     }
 

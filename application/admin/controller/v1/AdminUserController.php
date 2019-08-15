@@ -33,6 +33,7 @@ class AdminUserController
     use Send;
 
     public function userInfo(Request $request) {
+        var_dump(123456);exit;
         $token = $request -> header("token");
         if(is_null($token)) {
 
