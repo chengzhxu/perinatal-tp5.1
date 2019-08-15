@@ -29,14 +29,14 @@ class ConsumerInfoValidate extends Validate
      */
     protected $rule = [
         'registrationNumber' => 'require',
-        'birthDate'          => 'require',
         'gestationalWeek'    => 'require',
-        'lastMenstrual'      => 'require|dateFormat:Y-m-d',
         'educationalLevel'   => 'require',
         'householdIncome'    => 'require',
+        'lastMenstrual'      => 'require|dateFormat:Y-m-d|checkLastMenstrual',
+        'birthDate'          => 'require|dateFormat:Y-m-d|checkBirthDate',
         'height'             => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:80,250',
-        'pregnancyWeight'    => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,120',
-        'nowWeight'          => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,150',
+        'pregnancyWeight'    => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,250',
+        'nowWeight'          => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,250',
         'consumerId'         => 'require|integer'
     ];
 
@@ -68,4 +68,43 @@ class ConsumerInfoValidate extends Validate
             'nowWeight',
         ],
     ];
+
+    /**
+     * 验证生理周期
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 14:59
+     *
+     * @param $value
+     * @param $rule
+     * @param  array  $data
+     * @return bool
+     */
+    protected function checkLastMenstrual($value, $rule, $data = [])
+    {
+        return ($value < date('Y-m-d')) ? true : false;
+    }
+
+    /**
+     * 验证出生日期
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 14:59
+     *
+     * @param $value
+     * @param $rule
+     * @param  array  $data
+     * @return bool
+     */
+    protected function checkBirthDate($value, $rule, $data = [])
+    {
+        if ($value >= date('Y-m-d')) {
+            return false;
+        }
+
+        $age = birthday($value, '-');
+
+        return ($age < 15 || $age > 60) ? false : true;
+    }
+
 }
