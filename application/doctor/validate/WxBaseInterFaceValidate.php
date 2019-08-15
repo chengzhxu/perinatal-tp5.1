@@ -27,18 +27,16 @@ class WxBaseInterFaceValidate extends Validate
 
     protected $rule = [
         'url'      => 'require',
-        'userType' => 'require',
     ];
 
     protected $message = [
         'url.require'      => '签名已失效',
-        'userType.require' => '用户类型必传',
     ];
 
     /**
      * @var array 场景校验
      */
     protected $scene = [
-        'checkSign' => ['url', 'userType'],
+        'checkSign' => ['url'],
     ];
 }

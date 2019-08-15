@@ -25,7 +25,7 @@ class SendSmsUtil
         //$this->request         = $request;
         $this->accessKeyId     = config('app.oss_sms_config.accessKeyId');
         $this->accessKeySecret = config('app.oss_sms_config.accessKeySecret');
-        $this->SignName        = config('app.oss_sms_config.SignName');
+        $this->signName        = config('app.oss_sms_config.sign_name');
     }
 
     /**
@@ -63,7 +63,7 @@ class SendSmsUtil
         }
 
         if (!$signName) {
-            $signName = $this->SignName;
+            $signName = $this->signName;
         }
 
         if ($templateParam) {

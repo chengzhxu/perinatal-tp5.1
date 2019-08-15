@@ -167,7 +167,7 @@ return [
     'oss_sms_config' => [
         'accessKeyId' => 'LTAIHLw0T2DsH71I',                            //测试
         'accessKeySecret' => 'HckUrRh8J0EnfDmRNayxpjjLJnbqqS',          //测试
-        'SignName' => '壹零医',                                      //测试
+        'sign_name' => '围产营养在线管理工具',                                      //测试
     ],
 
     // +----------------------------------------------------------------------

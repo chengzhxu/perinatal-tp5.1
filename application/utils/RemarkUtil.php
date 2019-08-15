@@ -46,7 +46,8 @@ class RemarkUtil
             'countGroupNum'          => '查询工作室筛选条件',
             'selectConsumerInfo'     => '医生查询用户病例',
             'confirmDiagnosis'       => '医生确认就诊',
-            'updateGroupLabel'       => '医生转组'
+            'approve'                => '医生认证',
+            'updateGroupLabel'       => '医生转组',
         ];
 
         return $array[$key];

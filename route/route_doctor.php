@@ -51,7 +51,7 @@ Route::group(
         // 医生修改密码
         Route::rule('/updatePassword', 'doctor/:version.my/updatePassword', 'put|options');
     }
-);
+)->middleware('log');
 
 // 测评问卷
 Route::group(

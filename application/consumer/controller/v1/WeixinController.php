@@ -368,8 +368,9 @@ class WeixinController
             if (empty($userIdQuery) || $userIdQuery['id'] == null) {
                 $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
                 model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
+            } else {
+                model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userIdQuery['id']]);
             }
-            model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userIdQuery['id']]);
         }
     }
 

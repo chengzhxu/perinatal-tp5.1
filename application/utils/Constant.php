@@ -26,7 +26,7 @@ class Constant
     const  OSS_SMS_SEND_URL = 'dysmsapi.aliyuncs.com';
 
     /** 短信模板id */
-    const TEMPLATE_ID = 'SMS_140930072';
+    const TEMPLATE_ID = 'SMS_172595324';
 
     /** 生成签名时所需的盐 */
     const SIGN_SALT = 'super101star';
