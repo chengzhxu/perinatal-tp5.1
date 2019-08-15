@@ -39,11 +39,28 @@ class WeightService
         return array_map(function ($item){
             if (is_null($item['weightChange'] || $item['weightChange'] === '')) {
                 $item['weightChange'] = '';
-            } else if ($item['weightChange'] < 0) {
+            } else if ($item['weightChange'] < 0 || $item['weightChange'] == '0.00') {
                 $item['weightChange'] = 0;
             }
             return $item;
         }, $curves);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 15:43
+     *
+     * @param $consumerId
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function lastCurveWight($consumerId)
+    {
+        return ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
     }
 
 
