@@ -478,7 +478,7 @@ class EvaluationController extends UserInfoController
     {
         $map = [];
 
-        $result = ConsumerPregnancyWeightRepo::weightCurve($consumerId);
+        $result = $weightService->getCurves($consumerId);
         if (empty($result)) {
 
             self::returnMsg(444);

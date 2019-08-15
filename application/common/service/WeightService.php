@@ -13,11 +13,39 @@
 namespace app\common\service;
 
 
+use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\utils\Constant;
 use think\facade\Config;
 
 class WeightService
 {
+
+    /**
+     * 获得孕妇的体重曲线
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 15:33
+     *
+     * @param $consumerId
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getCurves($consumerId)
+    {
+        $curves = ConsumerPregnancyWeightRepo::weightCurve($consumerId);
+
+        return array_map(function ($item){
+            if (is_null($item['weightChange'] || $item['weightChange'] === '')) {
+                $item['weightChange'] = '';
+            } else if ($item['weightChange'] < 0) {
+                $item['weightChange'] = 0;
+            }
+            return $item;
+        }, $curves);
+    }
+
 
     /**
      * 方法描述 : 当前其中提示语信息
