@@ -2,6 +2,7 @@
 
 namespace app\common\model;
 
+use think\Db;
 use think\Model;
 
 
@@ -49,6 +50,33 @@ class WxConsumerInfoModel extends Model
     public function wxUserInfo()
     {
         return $this->belongsTo(WxUserInfoModel::class, 'user_id');
+    }
+
+    /**
+     * 方法描述
+     *
+     * @param $consumerId : 妈妈id
+     * @return array : 返回数组
+     * @throws \think\Exception
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/15 18:47
+     *
+     */
+    public function getOpenId($consumerId) {
+        $res = Db::name($this -> table)
+            ->alias("t")
+            ->field("t1.openid openId, t1.nickname nickname")
+            ->join("t_wx_user_info t1", "t.user_id = t1.id", "inner")
+            ->where([
+                "t.id" => $consumerId
+            ])
+            ->find()
+            ->toArray();
+
+        return$res;
     }
 
 }

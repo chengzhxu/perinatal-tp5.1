@@ -13,7 +13,9 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\WxConsumerInfoModel;
 use app\doctor\model\ConsumerVisitModel;
+use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\CommonUtil;
@@ -55,12 +57,12 @@ class VisitController extends UserInfoController
             return self::returnMsg(999, [], "患者信息不存在");
         }
 
-        $id = $request -> param("id");
-        if(isset($id)) {
-            $check = ConsumerVisitModel::where('id' ,$id)-> find();
-            if($check['is_delete'] == 1 || $check['op_status'] == 1) {
+        $id = $request->param("id");
+        if (isset($id)) {
+            $check = ConsumerVisitModel::where('id', $id)->find();
+            if ($check['is_delete'] == 1 || $check['op_status'] == 1) {
 
-                self::returnMsg(111, [],'随访预约已删除');
+                self::returnMsg(111, [], '随访预约已删除');
             }
 
             $date = strtotime($check['create_time']);
@@ -69,19 +71,19 @@ class VisitController extends UserInfoController
             $date = time();
         }
 
-        $date =  date('Y-m',  $date);
+        $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitCalendar($consumerId, $date);
 
         $resMap = [];
 
-        $resMap['consumerId'] =  $consumerId;
-        if(!empty($check)) {
-            $resMap['appointmentDate'] =  $check['appointment_date'];
-            $resMap['id'] =  $check['id'];
+        $resMap['consumerId'] = $consumerId;
+        if (!empty($check)) {
+            $resMap['appointmentDate'] = $check['appointment_date'];
+            $resMap['id'] = $check['id'];
         }
 
-        $resMap['calendar'] =  $result;
+        $resMap['calendar'] = $result;
 
         self::returnMsg(200, $resMap);
     }
@@ -99,8 +101,8 @@ class VisitController extends UserInfoController
      */
     public function getVisitHistory(Request $request)
     {
-        $pages = $request->param('page',1);
-        $pageSize = $request->param('pageSize',10);
+        $pages = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
 
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
@@ -126,7 +128,7 @@ class VisitController extends UserInfoController
      */
     public function getVisitFuture(Request $request)
     {
-        $pages = $request->param('page',1 );
+        $pages = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $consumerId = $request->param('consumerId');
@@ -159,11 +161,11 @@ class VisitController extends UserInfoController
             self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
         $input = json_decode($request->getContent(), true);
-        if(!isset($inputp['id'])) {
+        if (!isset($input['id'])) {
             $input['id'] = null;
         }
 
-        $input['createBy'] =  $this->userInfo['id'];
+        $input['createBy'] = $this->userInfo['id'];
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
@@ -171,6 +173,12 @@ class VisitController extends UserInfoController
 
             self::returnMsg(4400, [], $validate->getError());
         } else {
+            $now = time();
+            $appointmentDate = strtotime($input['appointmentDate']);
+            if ($appointmentDate - $now < 0) {
+
+                self::returnMsg(999, [], '预约时间选择错误');
+            }
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
@@ -185,6 +193,8 @@ class VisitController extends UserInfoController
             $pushNoticeBatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
 
             $param['id'] = $result;
+            //$openid, $content, $userType = 0
+            self::sendVisitContent($input['createBy'], $input['consumerId'],$input['appointmentDate']);
             // 随访通知添加
             self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
@@ -218,7 +228,7 @@ class VisitController extends UserInfoController
         }
         $input = json_decode($request->getContent(), true);
 
-        $input['createBy'] =  $this->userInfo['id'];
+        $input['createBy'] = $this->userInfo['id'];
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
@@ -226,6 +236,12 @@ class VisitController extends UserInfoController
 
             self::returnMsg(4400, [], $validate->getError());
         } else {
+            $now = time();
+            $appointmentDate = strtotime($input['appointmentDate']);
+            if ($appointmentDate - $now < 0) {
+
+                self::returnMsg(999, [], '预约时间选择错误');
+            }
 
             $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
             if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
@@ -300,7 +316,9 @@ class VisitController extends UserInfoController
             self::returnMsg(4400, [], '随访记录已删除!');
         }
 
-        $result = db('t_consumer_visit')->where('id', $id)->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]);
+        $result = db('t_consumer_visit')->where('id', $id)->update(
+            ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
+        );
         if ($result == 1) {
 
             self::returnMsg();
@@ -361,6 +379,32 @@ class VisitController extends UserInfoController
             $wxPushnoticebatchModel->push_time = $pushnoticebatchModelArray[$i];
 
             $wxPushnoticebatchModel->save();
+        }
+    }
+
+    /**
+     * 方法描述 : 发送通知
+     *
+     * @param $id         : 医生id
+     * @param $consumerId : 妈妈id
+     * @throws DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\Exception
+     * @author   rule
+     * @datetime 2019/8/15 18:31
+     */
+    private function sendVisitContent($id, $consumerId, $appointmentDate)
+    {
+
+        $doctorInfo = WxDoctorInfoModel::where(["id" => $id])->find();
+
+        $wxConsumerInfoModel = new WxConsumerInfoModel();
+        $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
+
+        if (!empty($doctorInfo)) {
+
+            subSendCustomMsg($consumerInfo['openId'], sprintf("医生：%s,在：%s预约您随访，请抽空参加！"));
         }
     }
 }
