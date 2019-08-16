@@ -35,6 +35,11 @@ class AttentionRepo
      */
     public static function getRegisterDoctorInfo($consumerId)
     {
+        $data = [
+            'avatar' => '',
+            'hospital' => '',
+            'department' => ''
+        ];
 
         $attention = AttentionModel::where('attention_user', $consumerId)
             ->field(['source_type', 'attention_source'])
@@ -43,13 +48,9 @@ class AttentionRepo
             ->order('attention_time', 'DESC')
             ->find();
 
-        if (empty($attention)) return null;
+        if (empty($attention)) return $data;
 
-        $data = [
-            'avatar' => '',
-            'hospital' => '',
-            'doctor' => ''
-        ];
+
 
          if ($attention['source_type'] == AttentionModel::SOURCE_TYPE_HOSPITAL) {
              $hospitalId = $attention['attention_source'];
@@ -71,7 +72,7 @@ class AttentionRepo
                  $userId = $doctor->user_id;
                  $avatar = WxUserInfoModel::where('id', '=', $userId)->value('head_img_url');
                  $data['avatar'] = $avatar ?: '';
-                 $data['doctor'] = $doctor->real_name;
+//                 $data['doctor'] = $doctor->real_name;
                  $data['department'] = $doctor->department;
                  $data['hospital'] = !is_null($doctor->hospital) ? $doctor->hospital->name : '';
              }

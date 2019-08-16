@@ -19,7 +19,7 @@ class ConsumerWeightValidate extends Validate
 {
     protected $rule = [
         'date|日期'   => 'require|dateFormat:Y-m-d',
-        'weight|体重' => 'require|integer|between:30,150',
+        'weight|体重' => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,150',
         'remark|备注' => 'chsDash',
     ];
 

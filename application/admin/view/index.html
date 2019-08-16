@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <link rel="icon" href="__PUBLIC__/favicon.ico">
+    <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="__PUBLIC__/static/layui/css/layui.css" media="all" />
     <link rel="stylesheet" href="__PUBLIC__/static/css/index.css" media="all" />
 </head>
@@ -87,15 +88,11 @@
         </div>
         <div class="navBar layui-side-scroll" id="navBar">
             <ul class="layui-nav layui-nav-tree">
-                <li class="layui-nav-item layui-this layui-nav-itemed">
-                    <a href="javascript:;" data-url="admin/main"><i class="layui-icon" data-icon=""></i><cite>后台首页1</cite></a>
-<!--                    <dl class="layui-nav-child">-->
-<!--                        <dd><a data-url="/v1/admin/api/docinfo"><i class="layui-icon" data-icon=""></i><cite>404页面</cite></a></dd>-->
-<!--                        <dd><a data-url="page/login/login.html" target="_blank"><i class="layui-icon" data-icon=""></i><cite>登录</cite></a></dd>-->
-<!--                    </dl>-->
+                <li class="layui-nav-item layui-this">
+                    <a href="javascript:;" data-url="admin/main"><i class="layui-icon" data-icon=""></i><cite>后台首页</cite></a>
                 </li>
-                <li class="layui-nav-item">
-                    <a href="javascript:;" data-url="/admin/newList"><i class="layui-icon" data-icon=""></i><cite>文章列表</cite></a>
+                <li class="layui-nav-item layui-this">
+                    <a href="javascript:;" data-url="admin/newList"><i class="layui-icon" data-icon=""></i><cite>后台首页</cite></a>
                 </li>
             </ul>
         </div>
@@ -118,7 +115,7 @@
             </ul>
             <div class="layui-tab-content clildFrame">
                 <div class="layui-tab-item layui-show">
-                    <iframe src="/admin/newsList"></iframe>
+                    <iframe src="/admin/main"></iframe>
                 </div>
             </div>
         </div>
@@ -133,6 +130,8 @@
 <div class="site-tree-mobile"><i class="layui-icon">&#xe602;</i></div>
 <div class="site-mobile-shade"></div>
 
-<script type="text/javascript" src="__PUBLIC__/static/layui/layui.all.js"></script>
+<script type="text/javascript" src="__PUBLIC__/static/layui/layui.js"></script>
+<script type="text/javascript" src="__PUBLIC__/static/js/index.js?v={:time()}"></script>
+<script type="text/javascript" src="__PUBLIC__/static/js/cache.js?v={:time()}"></script>
 </body>
 </html>

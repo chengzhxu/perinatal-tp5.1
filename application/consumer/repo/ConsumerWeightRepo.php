@@ -14,8 +14,9 @@ namespace app\consumer\repo;
 
 
 use app\common\model\ConsumerWeightModel;
+use app\common\repo\ConsumerWeightRepo as base;
 
-class ConsumerWeightRepo
+class ConsumerWeightRepo extends base
 {
 
     /**
