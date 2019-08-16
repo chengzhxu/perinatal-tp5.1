@@ -15,4 +15,8 @@ use think\facade\Route;
 Route::view('hello','admin@hello');
 Route::view('admin/login','admin@login');
 Route::view('admin/main','admin@main');
+
+Route::view('admin/newsList','admin@newsList');
+Route::view('admin/newsAdd','admin@newsAdd');
+
 Route::view('admin','admin@index');
