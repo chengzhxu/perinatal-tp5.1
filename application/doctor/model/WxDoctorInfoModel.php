@@ -37,4 +37,5 @@ use think\Model;
 class WxDoctorInfoModel extends Model
 {
 
+    protected $table = "t_wx_doctor_info";
 }

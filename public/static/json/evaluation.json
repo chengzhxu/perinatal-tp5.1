@@ -1,0 +1,73 @@
+{
+  "genetic": {
+    "diabetes": {
+      "relation": "1"
+    },
+    "hypertension": {
+      "relation": "1"
+    }
+  },
+  "anamnesis": {
+    "hbs": {
+      "year": 1
+    },
+    "vvc": {
+      "times": 1
+    },
+    "pcos": {
+      "year": 4
+    },
+    "anemia": {
+      "year": 1
+    },
+    "diabetes": {
+      "type": 0,
+      "year": 4,
+      "is_cured": 0
+    },
+    "hyperlipemia": {
+      "year": 4
+    },
+    "hypertension": {
+      "year": 4
+    },
+    "hypothyroidism": {
+      "year": 4
+    },
+    "other_ illness": {
+      "name": "自恋",
+      "year": 1
+    },
+    "hyperthyroidism": {
+      "year": 4
+    }
+  },
+  "pregnancy": {
+    "term_birth": {
+      "date": "2019-01-01",
+      "method": 1,
+      "reason": "足月分娩原因"
+    },
+    "malformation": {
+      "instruction": "畸形说明"
+    },
+    "pregnancy_times": 1,
+    "premature_birth": {
+      "times": 1,
+      "reason": "早产原因"
+    },
+    "super_low_birth": {
+      "weight": "4000"
+    },
+    "macrosomia_birth": {
+      "weight": "4000"
+    },
+    "medium_induction": {
+      "times": 1,
+      "reason": "中期引产原因"
+    },
+    "production_times": 1,
+    "natural_abortion_times": 1,
+    "arrested_fetal_development_times": 1
+  }
+}

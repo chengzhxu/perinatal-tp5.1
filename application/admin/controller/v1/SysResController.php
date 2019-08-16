@@ -110,7 +110,6 @@ class SysResController extends Controller
      */
     public function geTrees($resId)
     {
-
         $result = SysResModel::where(
             [
                 "res_id"    => $resId,
@@ -123,7 +122,7 @@ class SysResController extends Controller
             self::returnMsg(999, [], '资源信息已被删除或已删除');
         }
 
-        self::returnMsg(200, $result, '资源信息');
+        self::returnMsg(200, CommonUtil::camelCase($result), '资源信息');
     }
 
     /**

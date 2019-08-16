@@ -9,10 +9,35 @@ namespace app\admin\model;
 
 
 use think\Db;
+use think\Model;
 
-class HospitalModel
+
+/**
+ * Class HospitalModel
+ *
+ * @datetime    2019/8/15 17:57
+ * @description :
+ * @package     app\admin\model
+ * @property  int $id 自增ID
+ * @property string $name 医院名称
+ * @property string $province 省份
+ * @property string $city  城市
+ * @property string $area 区域
+ * @property string $create_by  创建人
+ * @property string $update_by 更新人
+ * @property int $sort 排序
+ * @property string $qrcode_doctor_url  邀请医生二维码
+ * @property string $qrcode_consumer_url  邀请妈妈二维码
+ * @property int $sup_hospital_id 上级医院id
+ * @property string $create_time  创建时间
+ * @property int $is_delete 0:正常 1:删除
+ * @property string $delete_time 删除时间
+ * @property string $operate_remark  操作备注
+ * @property string $update_time
+ */
+class HospitalModel extends Model
 {
-    private $hospital_table = 't_hospital';
+    protected $table = 't_hospital';
 
     /**
      * @param $where ['id'=>1,'is_delete'=>0]
@@ -24,7 +49,7 @@ class HospitalModel
     public function get($where, $pageSize = '', $page = '')
     {
         $res = Db::name('config')
-            ->name($this->hospital_table)
+            ->name($this->table)
             ->where($where)
             ->field('id,name,province,city,area,sup_hospital_id,qrcode_doctor_url,qrcode_consumer_url')
             ->order('sort,create_time desc')
@@ -43,7 +68,7 @@ class HospitalModel
     public function getHospital($where)
     {
         $res = Db::name('config')
-            ->name($this->hospital_table)
+            ->name($this->table)
             ->where($where)
             ->field('id,name,province,city,area,sup_hospital_id,qrcode_doctor_url,qrcode_consumer_url')
             ->order('create_time desc,sort')
