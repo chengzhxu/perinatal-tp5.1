@@ -9,16 +9,28 @@ namespace app\admin\model;
 
 
 use think\Db;
+use think\Model;
 
-class DocinfoModel
+class DocinfoModel extends Model
 {
-    private $hospital_table = 't_hospital';
-    private $docInfo_table = 't_wx_doctor_info';
+    protected $table = 't_wx_doctor_info';
 
+    /**
+     * 方法描述 : 查询医生信息
+     *
+     * @param mixed  $where
+     * @param string $page
+     * @param string $pageSize
+     * @return mixed|\think\Paginator
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/16 19:20
+     *
+     */
     public function get($where, $page = '', $pageSize = '')
     {
         $res = Db::name('config')
-            ->name($this->docInfo_table)
+            ->name($this->table)
             ->alias('twdi')
             ->where($where)
             ->field(' twdi.id,
@@ -31,17 +43,16 @@ class DocinfoModel
                       twdi.user_id,
                       twdi.verify_status AS status,
                       twdi.invite_consumer_qr_image AS image,
-                      th.name AS hospital,
+                      th.name AS hospitalName,
                       sdi.item_value AS positional,
                       twui.subscribe_time AS subscribe_time,
                       twui.sex AS sex')
             ->join('t_hospital th', 'twdi.hospital_id = th.id', 'LEFT')
-            ->join('t_wx_user_info twui', 'twdi.user_id = twui.id', 'LEFT')
+            ->join('t_wx_user_info twui', 'twdi.user_id = twui.id', 'inner')
             ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.id', 'LEFT')
-            //->buildSql();
-            //->select();
-            ->paginate($pageSize, false, ['page' => $page])
-            ->toArray();
+//            -> buildSql();
+            ->paginate($pageSize, false, ['page' => $page]);
+//        echo $res;exit;
         return $res;
     }
 
