@@ -72,11 +72,7 @@ Route::group(':version/consumer', function () {
 
     });
 
-    //创建按钮
-    Route::group(['name' => 'menu'], function () {
-        // 我的首页
-        Route::rule('/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
-    });
+
 
     //微信jssdk
     Route::group(['name' => 'jsjdk'], function () {
@@ -86,6 +82,9 @@ Route::group(':version/consumer', function () {
 
 })->middleware(['log', 'cors', 'token']);
 
+
+//创建按钮
+Route::rule(':version/consumer/menu/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
 
 
 //微信事件接入

@@ -115,7 +115,7 @@ Route::group(
         //获取医护端jssdk
         Route::rule('/jsSdk', 'doctor/:version.wxbaseinterface/jsSdk', 'get|options');
     }
-);
+)->middleware('log');
 
 //随访预约
 Route::group(
