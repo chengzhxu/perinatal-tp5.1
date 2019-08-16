@@ -15,9 +15,10 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\EvaluationService;
+use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
-use app\consumer\service\EvaluationService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -177,11 +178,12 @@ class AuthController extends Controller
      *
      * @param  Request  $request
      * @param  EvaluationService  $evaluationService
+     * @param  WeightService  $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function evaluation(Request $request, EvaluationService $evaluationService)
+    public function evaluation(Request $request, EvaluationService $evaluationService, WeightService $weightService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
@@ -205,53 +207,32 @@ class AuthController extends Controller
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = 'low_risk_group';
-        foreach ($questions as $question) {
-            if ($question['code'] == 11) {
-                $groupItem = 'disease_group';
-                break;
-            }
-
-            if ($groupItem) {
-                break;
-            }
-
-            if (in_array($question['code'], [19, 31, 12, 13, 24])) {
-                $groupItem = 'high_risk_group';
-            }
-        }
-
-        if ($groupItem == 'low_risk_group') {
-            if ($bmi > 28) {
-                $groupItem = 'high_risk_group';
-            }
-        }
+        $groupItem = $evaluationService->getGroupLabel($consumerId, $questions, $baseInfo);
 
         // 2.更新数据
         /* @var WxConsumerInfoModel $model */
-        $model = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if ($model->is_evaluation == 1) {
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer) || $consumer->is_evaluation == 1) {
             self::returnMsg(6131);
         }
 
         //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
-        $model->last_menstrual = $baseInfo['lastMenstrual'];
-        $model->height = $baseInfo['height'];
-        $model->pregnancy_weight = $baseInfo['pregnancyWeight'];
-        $model->now_weight = $baseInfo['nowWeight'];
-        $model->born_weight = $baseInfo['bornWeight'];
-        $model->group_label = $groupItem;
-        $model->is_evaluation = 1;
-        $model->save();
+        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->height = $baseInfo['height'];
+        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
+        $consumer->now_weight = $baseInfo['nowWeight'];
+        $consumer->born_weight = $baseInfo['bornWeight'];
+        $consumer->group_label = $groupItem;
+        $consumer->is_evaluation = 1;
+        $consumer->save();
 
 
         // 3.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
 
 
-        // 5.初始化孕期体重表
-        $weights = CalculatUtil::curve($bmi);
-        $evaluationService->initConsumerPregnancyWeight($consumerId, $weights);
+        // 4.初始化孕期体重表
+        $weightService->resetCurve($model, $bmi);
 
         self::returnMsg(200, [], '测评成功');
     }

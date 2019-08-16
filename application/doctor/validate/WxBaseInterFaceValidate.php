@@ -30,7 +30,7 @@ class WxBaseInterFaceValidate extends Validate
     ];
 
     protected $message = [
-        'url.require'      => '签名已失效',
+        'url.require'      => 'url不能未空',
     ];
 
     /**

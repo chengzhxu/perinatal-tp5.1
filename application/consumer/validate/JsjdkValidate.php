@@ -30,7 +30,7 @@ class JsjdkValidate extends Validate
     ];
 
     protected $message = [
-        'url'      => '签名已失效',
+        'url'      => 'url参数失败',
     ];
 
     /**

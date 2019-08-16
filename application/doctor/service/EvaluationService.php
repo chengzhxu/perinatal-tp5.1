@@ -47,7 +47,8 @@ class EvaluationService
             if ($item['answer'] == $answerModel->answer) continue;
             $answerOld = $answerModel->answer;
             $answerModel->answer = $item['answer'];
-            if ($answerModel->save()) { // 更新成功后更新日志
+            $answerModel->save();
+            if ($answerOld != $answerModel->answer) { // 更新成功后更新日志
                 $log = [
                     'doctor_id' => $doctorId,
                     'consumer_id' => $consumer->id,
