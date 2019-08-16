@@ -96,7 +96,7 @@ class CalculatUtil
      *
      * @param $pregnancyweight
      * @param $pregnancyheight
-     * @return string
+     * @return array
      *
      * a)BMI    <18.5（当下超过高限，提示增重过多，低于低限提示增重过少）
      *      i.拐点高限2，低限0.5（高y=(1/6)x   低y=(1/24)x   0<=x<13）

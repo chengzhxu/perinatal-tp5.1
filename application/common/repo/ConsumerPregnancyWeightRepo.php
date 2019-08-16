@@ -20,6 +20,25 @@ class ConsumerPregnancyWeightRepo
 {
 
     /**
+     * 更新孕妇体重数据
+     *
+     * @author   Dylan
+     * @datetime 2019-08-16 16:23
+     *
+     * @param $data
+     * @param $where
+     * @return int|string
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
+    public static function updateData($data, $where)
+    {
+        $where['is_delete'] = 0;
+
+        return ConsumerPregnancyWeightModel::where($where)->update($data);
+    }
+
+    /**
      * 方法描述 : 体重曲线信息查询
      *
      * @param $consumerId : 妈妈id

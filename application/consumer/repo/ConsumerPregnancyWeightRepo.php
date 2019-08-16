@@ -61,7 +61,7 @@ class ConsumerPregnancyWeightRepo extends base
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public static function updateWeightChange(WxConsumerInfoModel $consumer, $gestationAge, $weight)
+    public static function updateConsumerWeightChange(WxConsumerInfoModel $consumer, $gestationAge, $weight)
     {
         $consumerId = $consumer->id;
 

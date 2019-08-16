@@ -13,12 +13,113 @@
 namespace app\common\service;
 
 
+use app\common\model\ConsumerPregnancyWeightModel;
+use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\repo\ConsumerWeightRepo;
+use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\facade\Config;
 
 class WeightService
 {
+    /**
+     * 记录体重后，要重新计算孕妇体重表中的t_consumer_pregnancy_weight
+     * 字段pregnancy_weight和weight_change
+     *
+     * @author   Dylan
+     * @datetime 2019-08-14 20:55
+     * @param  WxConsumerInfoModel  $consumer
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\Exception
+     */
+    public function resetWeight(WxConsumerInfoModel $consumer)
+    {
+        $consumerId = $consumer->id;
+
+        // 1.先重新计算每次孕周的体重
+        // 1.1获得每天记录的体重
+        $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId);
+
+        $lastMenstrual = $consumer->last_menstrual;
+        $startDate = date_create($lastMenstrual);
+
+
+        $weekWeights = [];
+        foreach ($consumerWeights as $consumerWeight) {
+            //            DateUtil::strDateDiff()
+            $endDate = date_create($consumerWeight['record_date']);
+            $days = date_diff($endDate, $startDate)->days;
+
+            // 计算孕周
+            if ($days % 7 === 0) {
+                $gestationAge = $days/7 + 1;
+            } else {
+                $gestationAge = floor($days/7) + 1;
+            }
+
+            $weekWeights[$gestationAge] = $consumerWeight['weight'];
+        }
+
+        $lastWeek = 0;
+        for($week = 1; $week <= 40; $week++) { // 40周
+            if(!isset($weekWeights[$week])) {
+                $weightChange = 0;
+                 $pregnancyWeight = null;
+            } else {
+                 $pregnancyWeight = $weekWeights[$week];
+                if ($week == 1) {
+                    $weightChange = $pregnancyWeight - $consumer->pregnancy_weight;
+                } else {
+                    $weightChange = $lastWeek > 0 ? $pregnancyWeight - $weekWeights[$lastWeek] : $pregnancyWeight - $consumer->pregnancy_weight;
+                }
+
+                $lastWeek = $week;
+            }
+
+            // TODO 更新数据
+            ConsumerPregnancyWeightRepo::updateData(
+                ['pregnancy_weight' => $pregnancyWeight, 'weight_change' => $weightChange],
+                ['consumer_id' => $consumerId]
+            );
+        }
+    }
+
+    public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
+    {
+        $weights = CalculatUtil::curve($bmi);
+
+        $consumerId = $consumer->id;
+
+        if (empty($consumerId)) return false;
+
+        if (empty($weights)) return false;
+
+        $list = [];
+        foreach ($weights as &$weight) {
+            $list[] = [
+                'consumer_id'        => $consumerId,
+                'pregnancy_weight'   => 0,
+                'gestation_age'      => $weight['week'],
+                'weight_low_limit'   => $weight['lowestweight'],
+                'weight_upper_limit' => $weight['highestweight'],
+            ];
+        }
+
+        unset($weights);
+
+        $model = new ConsumerPregnancyWeightModel;
+
+        try {
+            $model->saveAll($list);
+        } catch (\Exception $e) {
+            return false;
+        }
+
+        return true;
+    }
 
     /**
      * 获得孕妇的体重曲线
@@ -47,7 +148,7 @@ class WeightService
     }
 
     /**
-     * 方法描述
+     * 获得最新一次的体重数据
      *
      * @author   Dylan
      * @datetime 2019-08-15 15:43
