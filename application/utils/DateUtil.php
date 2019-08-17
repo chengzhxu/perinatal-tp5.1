@@ -23,13 +23,6 @@ namespace app\utils;
 class DateUtil
 {
 
-
-    public static function expectedDate($date)
-    {
-        return date("Y-m-d", strtotime("+280 days", strtotime($date)));
-    }
-
-
     /**
      * 方法描述 :
      *
