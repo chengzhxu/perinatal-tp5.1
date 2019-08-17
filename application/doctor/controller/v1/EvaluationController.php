@@ -12,6 +12,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
@@ -59,7 +60,7 @@ class EvaluationController extends UserInfoController
 
         $baseInfo['age'] = birthday($consumer->birth_date);
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
-        $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
+        $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         // 2.获取答案列表
@@ -110,7 +111,7 @@ class EvaluationController extends UserInfoController
 
         $oldConsumer = clone $consumer;
 
-        $bmi = (int)CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
+        $bmi = (int)CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 
@@ -190,16 +191,22 @@ class EvaluationController extends UserInfoController
     {
         $map = [];
 
-        $result = $weightService->getCurves($consumerId);
-        if (empty($result)) {
+        /* @var WxConsumerInfoModel $model */
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-            self::returnMsg(444);
-        }
-        $couveweight = $weightService->lastCurveWight($consumerId);
-        $resultarray = $weightService->dealWeightCurve($couveweight['bmi'], $couveweight['gestationAge'], $couveweight['weightChange']);
+        $curves = $weightService->getCurves($consumerId);
 
-        $map['message'] = $resultarray;
-        $map['weightCurve'] = $result;
+        $curveWeight = $weightService->lastCurveWight($consumerId);
+        $bmi = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+
+        $msg = $weightService->dealWeightCurve(
+            $bmi,
+            $curveWeight['gestationAge'],
+            $curveWeight['weightChange']
+        );
+
+        $map['message'] = join(";", $msg);
+        $map['weightCurve'] = $curves;
 
         self::returnMsg(200, $map);
     }

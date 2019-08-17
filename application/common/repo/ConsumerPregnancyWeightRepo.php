@@ -115,7 +115,7 @@ class ConsumerPregnancyWeightRepo
     public static function lastCurveWight($consumerId)
     {
         $res = Db::name("t_wx_consumer_info")
-            ->field("	t.bmi,round(w.weight_change, 2) weightChange,w.gestation_age gestationAge,w.id wid ")
+            ->field("	round(w.weight_change, 2) weightChange,w.gestation_age gestationAge,w.id wid ")
             ->alias("t")
             ->join("t_consumer_pregnancy_weight w", "t.id = w.consumer_id ")
             ->where("w.weight_change IS NOT NULL AND w.is_delete = 0 ")

@@ -15,11 +15,13 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\ConsumerWeightModel;
+use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
+use app\utils\CalculatUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -126,14 +128,16 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        /* @var WxConsumerInfoModel $model */
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
         $curves = $weightService->getCurves($consumerId);
-        if (empty($curves)) {
-            self::returnMsg(444);
-        }
 
         $curveWeight = $weightService->lastCurveWight($consumerId);
+        $bmi = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+
         $msg = $weightService->dealWeightCurve(
-            $curveWeight['bmi'],
+            $bmi,
             $curveWeight['gestationAge'],
             $curveWeight['weightChange']
         );
