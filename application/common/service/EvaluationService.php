@@ -161,7 +161,16 @@ class EvaluationService
     {
         ConsumerIllnessRepo::deleteIllness($consumer->id);
 
-        ConsumerIllnessRepo::addIllness($consumer->id, $illnesses);
+        $data = [];
+        foreach ($illnesses as $illness) {
+            $data[] = [
+                'consumer_id' => $consumer->id,
+                'illness_label' => $illness,
+            ];
+        }
+
+
+        ConsumerIllnessRepo::addIllness($consumer->id, $data);
     }
 
 

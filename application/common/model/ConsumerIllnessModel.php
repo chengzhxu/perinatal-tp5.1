@@ -20,7 +20,7 @@ use think\Model;
  *
  * @package app\common\model
  *
- * @property int $consumerId;
+ * @property int $consumer_id;
  * @property string $illness_label;
  * @property int $op_status;
  */
