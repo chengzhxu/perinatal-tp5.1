@@ -66,7 +66,7 @@ class EvaluationService
      * @param $bmi
      * @return string
      */
-    public function getGroupLabel($consumerId, $questions, $bmi)
+    public function getGroupLabel($questions, $bmi)
     {
         $groupItem = 'low_risk_group';
         foreach ($questions as $question) {

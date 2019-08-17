@@ -99,7 +99,7 @@ class WeightController extends Controller
 
         $consumerWeight->record_date = $params['date'];
         $consumerWeight->weight = $params['weight'];
-        $consumerWeight->record_remark = $params['remark'];
+        isset($params['remark']) && $consumerWeight->record_remark = $params['remark'];
         $consumerWeight->save();
 
         // TODO 更改孕妇体重表

@@ -368,6 +368,20 @@ function gestationalWeek($lastMenstrual)
 }
 
 /**
+ * 获得预产期
+ *
+ * @author   Dylan
+ * @datetime 2019-08-17 14:22
+ *
+ * @param $date
+ * @return false|string
+ */
+function expectedDate($date)
+{
+    return date("Y-m-d", strtotime("+280 days", strtotime($date)));
+}
+
+/**
  *  将xml转换为数组
  *
  * @param string $xml xml字符串

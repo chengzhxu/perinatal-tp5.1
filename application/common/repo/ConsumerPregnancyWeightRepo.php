@@ -19,6 +19,35 @@ use think\Db;
 class ConsumerPregnancyWeightRepo
 {
 
+
+    /**
+     * 所得孕妇孕周所有的数据
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 17:10
+     *
+     * @param $consumerId
+     * @param  array  $where
+     * @param  array  $orderBy
+     * @return \think\db\Query
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public static function getConsumerPregnancyWeight($consumerId, $where = [], $orderBy = [])
+    {
+        $where[] = ['is_delete', '=', 0];
+
+        $query = ConsumerPregnancyWeightModel::where('consumer_id', $consumerId)
+            ->where($where);
+
+        if (!empty($orderBy)) {
+            $query->order($orderBy);
+        }
+
+        return $query->find();
+    }
+
     /**
      * 更新孕妇体重数据
      *
@@ -33,7 +62,11 @@ class ConsumerPregnancyWeightRepo
      */
     public static function updateData($data, $where)
     {
-        $where['is_delete'] = 0;
+        if (isset($where[0])) {
+            $where[] = ['is_delete', '=', 0];
+        } else {
+            $where['is_delete'] = 0;
+        }
 
         return ConsumerPregnancyWeightModel::where($where)->update($data);
     }

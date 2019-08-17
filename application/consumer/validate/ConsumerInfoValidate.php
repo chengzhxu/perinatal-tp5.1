@@ -100,7 +100,7 @@ class ConsumerInfoValidate extends Validate
 
         $age = birthday($value, '-');
 
-        return ($age < 15 || $age > 60) ? false : true;
+        return ($age < 14 || $age > 60) ? false : true;
     }
 
 }

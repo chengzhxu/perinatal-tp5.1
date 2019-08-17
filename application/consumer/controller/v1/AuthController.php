@@ -207,7 +207,7 @@ class AuthController extends Controller
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = $evaluationService->getGroupLabel($consumerId, $questions, $baseInfo);
+        $groupItem = $evaluationService->getGroupLabel($questions, $baseInfo);
 
         // 2.更新数据
         /* @var WxConsumerInfoModel $model */
@@ -218,12 +218,15 @@ class AuthController extends Controller
 
         //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
         $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->birth_date = $baseInfo['birthDate'];
         $consumer->height = $baseInfo['height'];
         $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
         $consumer->now_weight = $baseInfo['nowWeight'];
         $consumer->born_weight = $baseInfo['bornWeight'];
         $consumer->group_label = $groupItem;
         $consumer->is_evaluation = 1;
+        $consumer->profession = $baseInfo['profession'];
+        $consumer->educational_level = $baseInfo['educationalLevel'];
         $consumer->save();
 
 
@@ -232,8 +235,24 @@ class AuthController extends Controller
 
 
         // 4.初始化孕期体重表
-        $weightService->resetCurve($model, $bmi);
+        $weightService->resetCurve($consumer, $bmi);
 
         self::returnMsg(200, [], '测评成功');
+    }
+
+
+    /**
+     * 方法描述
+     *
+     * @author   Dylan
+     * @datetime 2019-08-16 19:42
+     *
+     * @param  Request  $request
+     */
+    public function  evaluationResult(Request $request)
+    {
+        $data = ['txt' => '亲爱的孕妈妈，恭喜您，根据测评结果，您属于妊娠糖尿病的低危人群<br /> 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：<br />孕妈妈：增加早产、先兆子痫、剖宫产和肩难产等高危妊娠的风险，以及远期患II型糖尿病的风险；<br />宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患II型糖尿病的风险也增加<br />保持良好的孕期血糖有助于胎儿的良好生长发育，减少发育缺陷，降低各类感染风险<br />请您继续保持良好饮食习惯，适当运动，祝宝宝茁壮成长'];
+
+        self::returnMsg(200, $data);
     }
 }

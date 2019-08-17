@@ -15,6 +15,7 @@ use think\Model;
  * @property string $mobile
  * @property string $real_name
  * @property string $registration_number
+ * @property string $profession
  * @property string $reg_time
  * @property int $register_status
  *

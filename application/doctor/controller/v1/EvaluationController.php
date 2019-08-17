@@ -114,7 +114,6 @@ class EvaluationController extends UserInfoController
         $data = [];
         $baseInfo['registration_number'] = $params['baseInfo']['registrationNumber'];
         $baseInfo['birth_date'] = $params['baseInfo']['birthDate'];
-        $baseInfo['gestational_week'] = $params['baseInfo']['gestationalWeek'];
         $baseInfo['last_menstrual'] = $params['baseInfo']['lastMenstrual'];
         $baseInfo['educational_level'] = $params['baseInfo']['educationalLevel'];
         $baseInfo['household_income'] = $params['baseInfo']['householdIncome'];
@@ -134,7 +133,7 @@ class EvaluationController extends UserInfoController
 
 
         // 4.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = (new \app\common\service\EvaluationService())->getGroupLabel($consumerId, $questions, $bmi);
+        $groupItem = (new \app\common\service\EvaluationService())->getGroupLabel($questions, $bmi);
 
         if ($groupItem == 'low_risk_group') {
             if ($bmi > 28) {
