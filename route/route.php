@@ -82,11 +82,12 @@ Route::group(':version/admin/api', function () {
     Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|options") ->pattern(['consumerId' => '\d+']);
     //获取导航菜单列表
     Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|options") ->pattern(['consumerId' => '\d+']);
+
     //医院信息
     Route::rule('/hospital', 'admin/:version.hospital/get', 'get|options');
-    Route::rule('/docinfo', 'admin/:version.docinfo/get', 'get|options');
+    Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');
     Route::rule('/qrcode', 'admin/:version.qrcode/patch', 'patch|options');
-    Route::rule('/doctorPass', 'admin/:version.docinfo/doctorPass', 'put|options');
+    Route::rule('/doctorPass', 'admin/:version.DocInfo/doctorPass', 'put|options');
     Route::rule('/doctorRefused', 'admin/:version.docinfo/doctorRefused', 'put|options');
 
 }) ->middleware(['log', 'cors', 'admin']);

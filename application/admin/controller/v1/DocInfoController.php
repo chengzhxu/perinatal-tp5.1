@@ -8,38 +8,45 @@
 namespace app\admin\controller\v1;
 
 
-use app\utils\Send;
+use app\admin\model\DocinfoModel;
+use app\admin\model\HospitalModel;
+use app\utils\AdminSend;
+use app\utils\CommonUtil;
 use think\Controller;
 use think\Request;
 use think\Validate;
 
-class DocinfoController extends Controller
+class DocInfoController extends Controller
 {
-    use Send;
+    use AdminSend;
 
     public function get(Request $request)
     {
+
+
+        $userInfo = $request->adminUserInfo;
+        // 获取医院信息
         $name = $request->param('name');
         //$name = '张厚德';
         $mobile = $request->param('mobile');
         $type = $request->param('type');
         $hospital = $request->param('hospital');
         //$hospital = "人民医院";
-        $hospitalId = $request->param('hospitalId');
-        $hospitalId = 1;
+//        $hospitalId = $request->param('hospitalId');
+        $hospitalId = $userInfo['hospitalId'];
         $startTime = $request->param('startTime');
         //$startTime = '2019-07-01';
         $endTime = $request->param('endTime');
         //$endTime = '2019-08-31';
-        $pages = $request->param('page');
-        $pages = $pages ? $pages : 1;
-        $pageSize = $request->param('pageSize');
-        $pageSize = $pageSize ? $pageSize : 10;
-        $hospitalArr = model("HospitalModel")->hospitalInfo($hospitalId, 2);
+        $pages = $request->param('page',1);
+        $pageSize = $request->param('pageSize', 10);
+        $hospitalModel =  new HospitalModel();
+        $hospitalArr = $hospitalModel->hospitalInfo($hospitalId, 2);
         $where = [
             ['twdi.is_delete', '=', 0],
-            ['twdi.hospital_id', 'in', $hospitalArr],
+//            ['twdi.hospital_id', 'in', $hospitalArr],
         ];
+        $docInfoModel = new DocinfoModel();
         if ($name || $mobile || $type || $hospital || $startTime) {
             if ($name) {
                 array_push($where, ['twdi.real_name', 'like', "%".$name."%"]);
@@ -61,11 +68,14 @@ class DocinfoController extends Controller
                 array_push($where, ['twui.subscribe_time', '>=', $startTime]);
                 array_push($where, ['twui.subscribe_time', '<=', $endTime]);
             }
-            $data = model("DocinfoModel")->get($where, $pages, $pageSize);
+
+            $data = $docInfoModel -> get($where, $pages, $pageSize);
         } else {
-            $data = model("DocinfoModel")->get($where, $pages, $pageSize);
+
+            $data = $docInfoModel ->get($where, $pages, $pageSize);
         }
-        return self::returnMsg(200, $data);
+
+        return self::returnMsgToCamelCase(200, CommonUtil::camelCase($data));
     }
 
     /**
@@ -77,13 +87,19 @@ class DocinfoController extends Controller
      * @name  time
      * @param $doctorId
      */
-    public function doctorPass()
+    public function doctorPass(Request $request)
     {
+        $userInfo = $request->adminUserInfo;
+
+        $param = $request -> param();
+
         $data = [
-            'doctorId' => input('doctorId'),
-            'createBy'  => input('createBy')
+            'doctorId' => $param['doctorId'],
+            'createBy'  => $userInfo['userId']
         ];
-        $doc = model('DocinfoModel')->getDoctorInfo($data['doctorId']);
+
+        $docinfoModel =  new DocinfoModel();
+        $doc =$docinfoModel -> getDoctorInfo($data['doctorId']);
         if (empty($doc) || $doc['verify_status'] == null) {
             self::returnMsg(4410);
         }

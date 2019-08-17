@@ -73,8 +73,7 @@ class WxConsumerInfoModel extends Model
             ->where([
                 "t.id" => $consumerId
             ])
-            ->find()
-            ->toArray();
+            ->find();
 
         return$res;
     }

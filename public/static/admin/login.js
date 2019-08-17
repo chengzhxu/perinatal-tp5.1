@@ -4,8 +4,7 @@ layui.use(['form','layer','jquery'],function(){
     $ = layui.jquery;
 
     //登录按钮
-    form.on("submit(login)",function(data){
-
+    form.on("submit(login)",function(){
         $.ajax({
             url:"/v1/admin/api/login",
             type:'post',

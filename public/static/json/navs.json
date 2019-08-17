@@ -1,9 +1,9 @@
 {
 	"contentManagement": [
 		{
-			"title": "文章列表1",
+			"title": "医生审核",
 			"icon": "icon-text",
-			"href": "/admin/newsList",
+			"href": "/admin/doctor",
 			"spread": false
 		},
 		{

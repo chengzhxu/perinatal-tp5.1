@@ -161,9 +161,6 @@ class VisitController extends UserInfoController
             self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
         $input = json_decode($request->getContent(), true);
-        if (!isset($input['id'])) {
-            $input['id'] = null;
-        }
 
         $input['createBy'] = $this->userInfo['id'];
 
@@ -179,11 +176,13 @@ class VisitController extends UserInfoController
 
                 self::returnMsg(999, [], '预约时间选择错误');
             }
+
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
 
             $consumerVisitModel = new ConsumerVisitModel();
+            self::checkConsumerVisitIsExist($param['consumer_id'],  $input['createBy'],$param['appointment_date']);
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
@@ -194,7 +193,7 @@ class VisitController extends UserInfoController
 
             $param['id'] = $result;
             //$openid, $content, $userType = 0
-            self::sendVisitContent($input['createBy'], $input['consumerId'],$input['appointmentDate']);
+            self::sendVisitContent($input['createBy'], $input['consumerId'],$input['appointmentDate'], $this ->userInfo['real_name']);
             // 随访通知添加
             self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
@@ -230,6 +229,8 @@ class VisitController extends UserInfoController
 
         $input['createBy'] = $this->userInfo['id'];
 
+        $input['createBy'] = 1 ;
+
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('editVisit')->check($input)) {
@@ -247,6 +248,11 @@ class VisitController extends UserInfoController
             if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
 
                 self::returnMsg(4400, [], '随访记录已删除!');
+            }
+
+            if($checkResult['appointment_date'] != $appointmentDate) {
+
+                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'],$input['appointmentDate']);
             }
 
             //驼峰转下划线
@@ -394,7 +400,7 @@ class VisitController extends UserInfoController
      * @author   rule
      * @datetime 2019/8/15 18:31
      */
-    private function sendVisitContent($id, $consumerId, $appointmentDate)
+    private function sendVisitContent($id, $consumerId, $appointmentDate, $realName)
     {
 
         $doctorInfo = WxDoctorInfoModel::where(["id" => $id])->find();
@@ -404,7 +410,23 @@ class VisitController extends UserInfoController
 
         if (!empty($doctorInfo)) {
 
-            subSendCustomMsg($consumerInfo['openId'], sprintf("医生：%s,在：%s预约您随访，请抽空参加！"));
+            subSendCustomMsg($consumerInfo['openId'], sprintf("医生：%s,在：%s预约您随访，请抽空参加！",$realName, $appointmentDate), 1);
         }
+    }
+
+    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate) {
+
+          $result =   ConsumerVisitModel::where([
+                "appointment_date" => $appointmentDate,
+                "consumer_id" => $conusmerId,
+                "create_by" => $docId,
+                "is_delete" => 0,
+               "op_status" => 0
+            ])->find();
+
+          if(!empty($result)) {
+
+              self::returnMsg(999, [], '不能同一天同一个患者预约 多次！');
+          }
     }
 }
