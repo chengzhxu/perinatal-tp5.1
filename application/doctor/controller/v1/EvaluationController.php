@@ -137,7 +137,7 @@ class EvaluationController extends UserInfoController
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || $oldConsumer->height != $consumer->height) {
 
-            $weightService->resetCurve($consumer, $bmi);
+            $weightService->resetCurve($consumer, $bmi, true);
         }
 
         // 6.生理周期修改
@@ -148,37 +148,6 @@ class EvaluationController extends UserInfoController
         self::returnMsg(200);
     }
 
-    /**
-     * 方法描述 : 查询测评问卷
-     *
-     *
-     * @param $consumerId : 妈妈id
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws DbException
-     * @author   rule
-     * @datetime 2019/7/31 14:32
-     */
-    public function question1($consumerId)
-    {
-        $map = [];
-        // 判断请求的方式
-        if (request()->isGet()) {
-            $wxConsumerInfoModel = new WxConsumerInfoModel();
-            // 基础信息
-            $result = $wxConsumerInfoModel->question($consumerId);
-            //妈妈问卷信息
-            $question = $wxConsumerInfoModel->questionByConsumerId($consumerId);
-
-            $map['baseInfo'] = $result;
-            $map['questionlist'] = $question;
-
-            self::returnMsg(200, $map);
-        } else {
-
-            self::returnMsg(400);
-        }
-    }
 
     /**
      *  方法描述 : 测评信息测试

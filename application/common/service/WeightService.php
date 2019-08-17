@@ -87,6 +87,19 @@ class WeightService
         }
     }
 
+    /**
+     * 重置孕妇体重的上限和下限
+     *
+     * @author   Dylan
+     * @datetime 2019-08-17 15:00
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param $bmi
+     * @param  bool  $isUpdate
+     * @return bool
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
     public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
     {
         $weights = CalculatUtil::curve($bmi);
@@ -97,25 +110,36 @@ class WeightService
 
         if (empty($weights)) return false;
 
-        $list = [];
-        foreach ($weights as &$weight) {
-            $list[] = [
-                'consumer_id'        => $consumerId,
-                'pregnancy_weight'   => 0,
-                'gestation_age'      => $weight['week'],
-                'weight_low_limit'   => $weight['lowestweight'],
-                'weight_upper_limit' => $weight['highestweight'],
-            ];
-        }
+        if ($isUpdate) {
+            foreach ($weights as &$weight) {
+                $data = [
+                    'weight_low_limit' => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
+                ];
 
-        unset($weights);
+                ConsumerPregnancyWeightRepo::updateData($data, ['consumer_id' => $consumerId, 'gestation_age' => $weight['week']]);
+            }
+        } else {
+            $list = [];
+            foreach ($weights as &$weight) {
+                $list[] = [
+                    'consumer_id'        => $consumerId,
+                    'pregnancy_weight'   => 0,
+                    'gestation_age'      => $weight['week'],
+                    'weight_low_limit'   => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
+                ];
+            }
 
-        $model = new ConsumerPregnancyWeightModel;
+            unset($weights);
 
-        try {
-            $model->saveAll($list);
-        } catch (\Exception $e) {
-            return false;
+            $model = new ConsumerPregnancyWeightModel;
+
+            try {
+                $model->saveAll($list);
+            } catch (\Exception $e) {
+                return false;
+            }
         }
 
         return true;
