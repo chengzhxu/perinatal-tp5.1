@@ -101,51 +101,39 @@ class EvaluationController extends UserInfoController
 
         $params = $request->param();
 
-        $params['baseInfo'];
+        $baseInfo = $params['baseInfo'];
         $questions = $params['questionList'];
 
         // 1.参数校验
         $validate = new ConsumerInfoValidate();
-        if (!$validate->scene('evaluation')->check($params['baseInfo'])) {
+        if (!$validate->scene('evaluation')->check($baseInfo)) {
             self::returnMsg(4400, [], $validate->getError());
         }
 
-        // 2.更新孕妇端
-        $data = [];
-        $baseInfo['registration_number'] = $params['baseInfo']['registrationNumber'];
-        $baseInfo['birth_date'] = $params['baseInfo']['birthDate'];
-        $baseInfo['last_menstrual'] = $params['baseInfo']['lastMenstrual'];
-        $baseInfo['educational_level'] = $params['baseInfo']['educationalLevel'];
-        $baseInfo['household_income'] = $params['baseInfo']['householdIncome'];
-        $baseInfo['height'] = $params['baseInfo']['height'];
-        $baseInfo['pregnancy_weight'] = $params['baseInfo']['pregnancyWeight'];
-        $baseInfo['now_weight'] = $params['baseInfo']['nowWeight'];
+        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
+
+        // 2.孕妇端归组 低危组、高危组、疾病组（提示）
+        $groupItem = (new \app\common\service\EvaluationService())->getGroupLabel($questions, $bmi);
 
 
-        $bmi = CalculatUtil::bmi($params['baseInfo']['height'], $params['baseInfo']['pregnancyWeight']);
-        $baseInfo['bmi'] = $bmi;
-        WxConsumerInfoRepo::updateBaseInfo($consumer, $baseInfo);
+        // 3. 更新孕妇端数据
+        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
+        $consumer->birth_date = $baseInfo['birthDate'];
+        $consumer->height = $baseInfo['height'];
+        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
+        $consumer->now_weight = $baseInfo['nowWeight'];
+        $consumer->born_weight = $baseInfo['bornWeight'];
+        $consumer->group_label = $groupItem;
+        $consumer->profession = $baseInfo['profession'];
+        $consumer->educational_level = $baseInfo['educationalLevel'];
+        $consumer->save();
 
-        // 3.更新下孕妇基本信息BMI, 体重曲线（孕周）
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
 
-
-        // 4.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = (new \app\common\service\EvaluationService())->getGroupLabel($questions, $bmi);
-
-        if ($groupItem == 'low_risk_group') {
-            if ($bmi > 28) {
-                $groupItem = 'high_risk_group';
-            }
-        }
-
-        $consumer->group_label = $groupItem;
-        $consumer->save();
-
         // 5.重置孕妇体重数据
-        // 如果更新BMI=>体重上线和下线
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || $oldConsumer->height != $consumer->height) {
 
