@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\doctor\model\SendModel;
+use app\utils\Constant;
 
 /**
  * Class SendController
@@ -47,11 +48,15 @@ class SendController
             $result = $send->selectSendConsumerList($pushTime);
             if (!empty($result)) {
                 foreach ($result as $item => $value) {
-                    $templateMsg = json_decode($value['templateMsg'], true);
-                    $templateMsg['first'] = str_replace('{first}', $value['realName'], $templateMsg['first']);
-                    $templateMsg['remark'] = str_replace('{remark}', $value['realName'], $templateMsg['remark']);
+                    if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
+                        $templateMsg = json_decode($value['templateMsg'], true);
+                        $templateMsg['keyword2'] =
+                            str_replace('{keyword2}', $value['keyword2'], $templateMsg['keyword2']);
+                        $templateMsg['keyword3'] =
+                            str_replace('{keyword3}', $value['keyword3'], $templateMsg['keyword3']);
+                    }
 
-                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId'], "www");
+                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId'], "www.baidu.com");
                     $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
                     if (!$fp) {
                         trace($fp);
@@ -70,10 +75,8 @@ class SendController
             }
 
             $endTime = time();
-            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.$startTime - $endTime.' /s');
+            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.($startTime - $endTime));
         }
-
-
     }
 
     /**

@@ -113,4 +113,7 @@ class Constant
 
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN  = 'token:doctor:%s';
+
+    /** 随访微信模板 */
+    const VISIT_TEMPLATE = 'visit_template';
 }

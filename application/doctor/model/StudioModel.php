@@ -32,7 +32,7 @@ class StudioModel
      * @param $where
      * @return \think\Paginator
      */
-    public function selectMotherListForDoctor($where,$base, $str, $page = 1, $pageSize = 15)
+    public function selectMotherListForDoctor($where, $base, $str, $page = 1, $pageSize = 15)
     {
 
         $sql = Db::name('config')
@@ -44,20 +44,31 @@ class StudioModel
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id 
-                and illness.is_delete = 0 ','left')
-            ->join('t_sys_dict_item item','item.item_key = illness.illness_label and item.is_delete = 0
-            and item.item_value_1 = consumerInfo.group_label ','left')
-            ->join('t_wx_user_info userInfo','userInfo.id = consumerInfo.user_id')
+            ->join(
+                't_consumer_illness illness',
+                'illness.consumer_id = consumerInfo.id 
+                and illness.is_delete = 0 ',
+                'left'
+            )
+            ->join(
+                't_sys_dict_item item',
+                'item.item_key = illness.illness_label and item.is_delete = 0
+            and item.item_value_1 = consumerInfo.group_label ',
+                'left'
+            )
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where($str)
             ->where($base)
             ->where('consumerInfo.register_status = 1')
             ->where('consumerInfo.id in ('.$sql.')')
             ->where('consumerInfo.is_evaluation', '=', '1')
+            ->where('userInfo.subscribe_status', '=', '1')
             ->field(
                 'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel '
             )
-            ->group('consumerInfo.id ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name')
+            ->group(
+                'consumerInfo.id ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name'
+            )
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
@@ -81,17 +92,26 @@ class StudioModel
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id 
-                    and illness.is_delete = 0', 'left')
+            ->join(
+                't_consumer_illness illness',
+                'illness.consumer_id = consumerInfo.id 
+                    and illness.is_delete = 0',
+                'left'
+            )
             ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
-            ->join('t_sys_dict_item item', 'item.`id` = illness.`illness_label` 
-            and item.item_value_1 = consumerInfo.group_label and illness.is_delete = 0', 'left ')
+            ->join(
+                't_sys_dict_item item',
+                'item.`id` = illness.`illness_label` 
+            and item.item_value_1 = consumerInfo.group_label and illness.is_delete = 0',
+                'left '
+            )
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->where($where)
             ->where($str)
             ->where($base)
             ->where('consumerInfo.is_evaluation', '=', '1')
             ->where('consumerInfo.register_status', '=', '1')
+            ->where('userInfo.subscribe_status', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
                 .$where['attention_source']
@@ -121,19 +141,27 @@ class StudioModel
     public function selectMotherListNational($data, $str, $isNull, $page = 1, $pageSize = 15)
     {
         $where = [
-            'consumerInfo.is_delete' => 0,
-            'userInfo.is_delete'     => 0,
-            'consumerInfo.is_evaluation' => 1,
-            'consumerInfo.register_status' => 1
+            'consumerInfo.is_delete'       => 0,
+            'userInfo.is_delete'           => 0,
+            'userInfo.subscribe_status'    => 1,
+            'consumerInfo.is_evaluation'   => 1,
+            'consumerInfo.register_status' => 1,
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_consumer_illness illness',
-                'illness.consumer_id = consumerInfo.id and illness.is_delete = 0', 'left')
+            ->join(
+                't_consumer_illness illness',
+                'illness.consumer_id = consumerInfo.id and illness.is_delete = 0',
+                'left'
+            )
             ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
-            ->join('t_sys_dict_item item', 'item.`item_key` = illness.`illness_label` and item.is_delete = 0 
-            and item.item_value_1 = consumerInfo.group_label', 'left ')
+            ->join(
+                't_sys_dict_item item',
+                'item.`item_key` = illness.`illness_label` and item.is_delete = 0 
+            and item.item_value_1 = consumerInfo.group_label',
+                'left '
+            )
             ->where($where)
             ->where($data)
             ->where($str)
@@ -143,7 +171,9 @@ class StudioModel
                 consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
                 (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel'
             )
-            ->group('`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name')
+            ->group(
+                '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name'
+            )
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
@@ -162,19 +192,28 @@ class StudioModel
     public function selectMotherListHospital($hospitalId, $base, $str, $isNull, $page = 1, $pageSize = 15)
     {
         $where = [
-            'consumerInfo.is_delete' => 0,
-            'userInfo.is_delete'     => 0,
-            'consumerInfo.is_evaluation' => 1, //TODO
-            'consumerInfo.register_status' => 1
+            'consumerInfo.is_delete'       => 0,
+            'userInfo.is_delete'           => 0,
+            'userInfo.subscribe_status'    => 1,
+            'consumerInfo.is_evaluation'   => 1, //TODO
+            'consumerInfo.register_status' => 1,
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id  
-                    AND `illness`.`is_delete` = 0 ', 'left')
+            ->join(
+                't_consumer_illness illness',
+                'illness.consumer_id = consumerInfo.id  
+                    AND `illness`.`is_delete` = 0 ',
+                'left'
+            )
             ->join('t_wx_user_info userInfo', 'userInfo.`id` = consumerInfo.`user_id`')
-            ->join('t_sys_dict_item item', 'item.`item_key` = illness.`illness_label` AND `item`.`is_delete` = 0 
-            and item.item_value_1 = consumerInfo.group_label ', 'left ')
+            ->join(
+                't_sys_dict_item item',
+                'item.`item_key` = illness.`illness_label` AND `item`.`is_delete` = 0 
+            and item.item_value_1 = consumerInfo.group_label ',
+                'left '
+            )
             ->where($where)
             ->where(
                 "consumerInfo.id IN (SELECT DISTINCT attention_user FROM t_attention WHERE attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId AND is_delete = 0) AND `is_delete` = '0'  AND source_type = 2 AND user_type = 2)"
@@ -188,8 +227,10 @@ class StudioModel
                 GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel,  (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE consumer_id = consumerInfo.id AND itemill.item_value_1 = consumerInfo.`group_label`) illnessLabel 
 '
             )
-            ->group('`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name')
-            ->paginate($pageSize, false,['page' => $page]);
+            ->group(
+                '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.age,consumerInfo.real_name'
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 
     /**
@@ -247,6 +288,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user', 'LEFT')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)
             ->where(
                 "NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN 
@@ -255,6 +297,7 @@ GROUP BY consumerInfo.`group_label` ',
             )
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
+            ->where('userInfo.subscribe_status = 1')
             ->field(
                 'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -282,10 +325,12 @@ GROUP BY consumerInfo.`group_label` ',
             ->name('t_attention')
             ->alias('attention')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.id')
             ->where($where)
             ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
+            ->where('userInfo.subscribe_status = 1')
             ->field(
                 'consumerInfo.group_label item_key,count(distinct attention.`attention_source`,
             attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
@@ -307,10 +352,12 @@ GROUP BY consumerInfo.`group_label` ',
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($str)
             ->where('consumerInfo.is_delete = 0')
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
+            ->where('userInfo.subscribe_status = 1')
             ->field('consumerInfo.group_label as item_key,count(1) as num')
             ->group('consumerInfo.group_label')
             ->select();
@@ -329,16 +376,23 @@ GROUP BY consumerInfo.`group_label` ',
     public function countGroupNumDoctor($doctorId)
     {
         $array = [
-            'doctorInfo.is_delete'  => 0,
-            'doctorInfo.id'         => $doctorId,
+            'attention.attention_source' => $doctorId,
+            'attention.source_type'      => 2,
+            'attention.user_type'        => 2,
+            'attention.is_delete'        => 0,
         ];
         return Db::name('config')
-            ->name('t_wx_doctor_info')
-            ->alias('doctorInfo')
-            ->join('t_attention attention', 'doctorInfo.id = attention.attention_source 
-                    and attention.source_type = 2 and attention.user_type = 2 and attention.is_delete = 0', 'left')
-            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user 
-                    and consumerInfo.is_evaluation = 1 and consumerInfo.register_status = 1', 'left')
+            ->name('t_attention')
+            ->alias('attention')
+            ->join(
+                't_wx_consumer_info consumerInfo',
+                'consumerInfo.id = attention.attention_user 
+                    and consumerInfo.is_evaluation = 1 and consumerInfo.register_status = 1'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0 and userInfo.subscribe_status = 1'
+            )
             ->where($array)
             ->field(
                 'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_source,
@@ -386,6 +440,7 @@ WHERE  userInfo.is_delete = 0
    AND consumerInfo.`id` = ? 
    and consumerInfo.register_status = 1 
    and consumerInfo.is_evaluation = 1 
+   and userInfo.subscribe_status = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
  consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url  ",
             [$consumerId]
@@ -406,7 +461,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             'source_type'    => 2,
             'user_type'      => 2,
             'attention_user' => $consumerId,
-            'is_delete'      => 0
+            'is_delete'      => 0,
         ];
         return Db::name('config')
             ->name('t_attention')

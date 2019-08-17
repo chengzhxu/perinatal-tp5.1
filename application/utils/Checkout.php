@@ -117,22 +117,4 @@ trait Checkout
             );
         }
     }
-
-    /** 校验用户的认证状态 */
-    public function checkStatus($status)
-    {
-        if ($status == 0) {
-            //TODO 跳转注册页
-        } elseif ($status == 1) {
-            //TODO 跳转认证页
-        } elseif ($status == 2) {
-            //TODO 跳转正在审核页
-        } elseif ($status == 3) {
-            //TODO 跳转认证成功页
-        } else {
-            //TODO 跳转认证页
-        }
-
-    }
-
 }

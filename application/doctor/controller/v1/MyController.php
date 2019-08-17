@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\utils\Constant;
+use app\utils\Error;
 use app\utils\QrCodeUtil;
 use app\utils\RemarkUtil;
 
@@ -88,19 +89,17 @@ class MyController extends UserInfoController
      * @param
      * @name time
      */
-    public function chechStatus()
+    public function checkStatus()
     {
-
         if ($this->userInfo['verify_status'] == 0) {
-            self::returnMsg(5001);
+            self::returnMsg(200, ['code' => 5001]);
         } elseif ($this->userInfo['verify_status'] == 1) {
-            self::returnMsg(5002);
+            self::returnMsg(200, ['code' => 5002]);
         } elseif ($this->userInfo['verify_status'] == 2) {
-            self::returnMsg(5003);
+            self::returnMsg(200, ['code' => 5003]);
         } elseif ($this->userInfo['verify_status'] == 3) {
-            self::returnMsg(5004);
+            self::returnMsg(200, ['code' => 5004]);
         }
-
     }
 
     public function updatePassword()
