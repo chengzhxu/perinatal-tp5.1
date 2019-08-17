@@ -15,10 +15,21 @@ namespace app\common\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\common\repo\ConsumerIllnessRepo;
+use app\common\repo\LogGroupRepo;
 
 class EvaluationService
 {
+
+    private $userType = null;
+
+    public function init($userType)
+    {
+        $this->userType = $userType;
+
+        return $this;
+    }
 
     /**
      * 插入答案
@@ -63,12 +74,13 @@ class EvaluationService
      * @author   Dylan
      * @datetime 2019-08-16 17:08
      *
+     * @param  WxConsumerInfoModel  $consumer
      * @param $questionList
      * @param $bmi
      * @param $age
      * @return array
      */
-    public function getGroupLabel($questionList, $bmi, $age)
+    public function getGroupLabel(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
     {
 // 11 糖尿病
 
@@ -121,6 +133,9 @@ class EvaluationService
         (isset($questions[12]) && $questions[12] == 1) && $illnesses[] = 'high_blood_pressure';
         (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
 
+        if ($this->userType === WxUserInfoModel::USER_TYPE_DOCTOR) { // 医生修改添加日志
+            LogGroupRepo::addLogGroup($consumer->id, $groupItem, $consumer->group_label);
+        }
 
         return [$groupItem, $illnesses];
     }

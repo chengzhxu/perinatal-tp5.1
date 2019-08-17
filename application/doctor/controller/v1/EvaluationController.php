@@ -12,6 +12,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\WxUserInfoModel;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -90,14 +91,6 @@ class EvaluationController extends UserInfoController
      */
     public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId)
     {
-        // 1.获取孕妇基本信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || empty($consumer->is_evaluation)) {
-            self::returnMsg(5601);
-        }
-
-        $oldConsumer = clone $consumer;
-
         $params = $request->param();
 
         $baseInfo = $params['baseInfo'];
@@ -109,12 +102,20 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
+        // 获取孕妇基本信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer) || empty($consumer->is_evaluation)) {
+            self::returnMsg(5601);
+        }
+
+        $oldConsumer = clone $consumer;
+
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($questions, $bmi, $age);
+        list($groupItem, $illnesses) = $evaluationService->init(WxUserInfoModel::USER_TYPE_DOCTOR)->getGroupLabel($consumer, $questions, $bmi, $age);
         // 更新疾病标签
         $evaluationService->doIllness($consumerId, $illnesses);
 

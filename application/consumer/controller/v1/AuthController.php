@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
 use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
@@ -205,12 +206,19 @@ class AuthController extends Controller
             self::returnMsg(6131, [], $validate->getError());
         }
 
+        // 1.获取孕妇基本信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer) || empty($consumer->is_evaluation)) {
+            self::returnMsg(5601);
+        }
+
+
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($questions, $bmi, $age);
+        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
         // 更新疾病标签
         $evaluationService->doIllness($consumerId, $illnesses);
 

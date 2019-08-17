@@ -43,9 +43,9 @@ class WxConsumerInfoModel extends Model
 
     const GROUP_LABELS = [
         'disease_group'    => '疾病组',
-        'high_risk_group'  => '高危组',
+        'high_risk_group'  => 'GDM高危组',
         'other_risk_group' => '其他疾病组',
-        'low_risk_group'   => '低危组',
+        'low_risk_group'   => 'GDM低危组',
     ];
 
     const DISEASE_GROUP = 'disease_group';

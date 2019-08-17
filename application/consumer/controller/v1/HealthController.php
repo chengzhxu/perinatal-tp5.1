@@ -15,8 +15,10 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\ConsumerVisitModel;
 use app\common\model\HospitalModel;
+use app\common\model\LogGroupModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxDoctorInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -55,6 +57,15 @@ class HealthController extends Controller
         $gestationalWeek = $consumer['last_menstrual'] ? gestationalWeek($consumer['last_menstrual']) : '';
         list($gestationalWeek, ) = explode('周', $gestationalWeek);
 
+
+        /* @var LogGroupModel $logGroup */
+        $logGroup = LogGroupRepo::getLogGroup($consumerId);
+
+        if (empty($logGroup)) {
+            $isGroupChange = 0;
+        } else {
+            $isGroupChange = ($logGroup->group_label === $logGroup->original_group_label) ? 0 : 1;
+        }
 
         // 2.健康指导
 //        $evaluation =
@@ -100,7 +111,8 @@ class HealthController extends Controller
                 'avatar' => $avatar,
                 'real_name' => $realName,
                 'gestational_week' => $gestationalWeek,
-                'group_label' => $groupLabel
+                'group_label' => $groupLabel,
+                'is_group_change' => $isGroupChange
             ],
 
             'evaluation' => [
