@@ -59,7 +59,7 @@ class EvaluationController extends UserInfoController
 
         $baseInfo['age'] = birthday($consumer->birth_date);
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
-        $baseInfo['bmi'] = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
+        $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         // 2.获取答案列表
@@ -110,14 +110,14 @@ class EvaluationController extends UserInfoController
 
         $oldConsumer = clone $consumer;
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
+        $bmi = (int)CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses) = $evaluationService->init(WxUserInfoModel::USER_TYPE_DOCTOR)->getGroupLabel($consumer, $questions, $bmi, $age);
         // 更新疾病标签
-        $evaluationService->doIllness($consumerId, $illnesses);
+        $evaluationService->doIllness($consumer, $illnesses);
 
 
         // 3. 更新孕妇端数据

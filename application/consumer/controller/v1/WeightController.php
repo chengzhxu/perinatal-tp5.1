@@ -139,7 +139,7 @@ class WeightController extends Controller
         );
 
         $data = [
-            'message'     => $msg,
+            'message'     => join(";", $msg),
             'weightCurve' => $curves
         ];
 

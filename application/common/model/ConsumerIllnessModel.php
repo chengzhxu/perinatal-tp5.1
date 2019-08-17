@@ -15,6 +15,15 @@ namespace app\common\model;
 
 use think\Model;
 
+/**
+ * Class ConsumerIllnessModel
+ *
+ * @package app\common\model
+ *
+ * @property int $consumerId;
+ * @property string $illness_label;
+ * @property int $op_status;
+ */
 class ConsumerIllnessModel extends Model
 {
 

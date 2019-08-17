@@ -83,7 +83,7 @@ class EvaluationController extends UserInfoController
         $couveweight = $consumerPregnancyWeightModel->lastCurveWight($consumerId);
         $resultarray = self::dealweightcurve($couveweight['bmi'], $couveweight['gestationAge'], $couveweight['weightChange']);
 
-        $map['message'] = $resultarray;
+        $map['message'] = join(";", $resultarray);
         $map['weightcurve'] = $result;
 
         self::returnMsg(200, $map);

@@ -207,29 +207,25 @@ class AuthController extends Controller
         }
 
         // 1.获取孕妇基本信息
+        /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || empty($consumer->is_evaluation)) {
-            self::returnMsg(5601);
+        if (empty($consumer) || $consumer->is_evaluation == 1) {
+            self::returnMsg(6131);
         }
 
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
+        $bmi = (int)CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
         // 更新疾病标签
-        $evaluationService->doIllness($consumerId, $illnesses);
+        $evaluationService->doIllness($consumer, $illnesses);
 
 
 
         // 3.更新数据
-        /* @var WxConsumerInfoModel $model */
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || $consumer->is_evaluation == 1) {
-            self::returnMsg(6131);
-        }
 
         $consumer->last_menstrual = $baseInfo['lastMenstrual'];
         $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
@@ -262,10 +258,26 @@ class AuthController extends Controller
      * @datetime 2019-08-16 19:42
      *
      * @param  Request  $request
+     * @param  EvaluationService  $evaluationService
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
-    public function  evaluationResult(Request $request)
+    public function evaluationResult(Request $request, EvaluationService $evaluationService)
     {
-        $data = ['txt' => '亲爱的孕妈妈，恭喜您，根据测评结果，您属于妊娠糖尿病的低危人群<br /> 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：<br />孕妈妈：增加早产、先兆子痫、剖宫产和肩难产等高危妊娠的风险，以及远期患II型糖尿病的风险；<br />宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患II型糖尿病的风险也增加<br />保持良好的孕期血糖有助于胎儿的良好生长发育，减少发育缺陷，降低各类感染风险<br />请您继续保持良好饮食习惯，适当运动，祝宝宝茁壮成长'];
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        // 1.获取孕妇基本信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer) || empty($consumer->is_evaluation)) {
+            self::returnMsg(5601);
+        }
+
+
+        $txt  =$evaluationService->getSuggestion($consumer);
+
+        $data = ['txt' => $txt];
 
         self::returnMsg(200, $data);
     }

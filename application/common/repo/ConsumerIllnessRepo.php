@@ -19,6 +19,24 @@ class ConsumerIllnessRepo
 {
 
     /**
+     * 获得孕妇端的疾病标签
+     *
+     * @author   Dylan
+     * @datetime 2019-08-17 18:42
+     *
+     * @param $consumerId
+     * @return array
+     */
+    public static function getIllnessLabel($consumerId)
+    {
+        return ConsumerIllnessModel::where('consumer_id', $consumerId)
+            ->where('op_status', 0)
+            ->where('is_delete', 0)
+            ->column('illness_label');
+    }
+
+
+    /**
      * 先清除用户的所有疾病标签
      *
      * @author   Dylan
