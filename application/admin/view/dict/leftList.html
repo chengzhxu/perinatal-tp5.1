@@ -1,0 +1,75 @@
+{layout name="layout" /}
+
+<style>
+    .fsh-rightPanel .fsh-rightPanelOne-left{position:relative;float:left;width:650px;height:100%;border:1px solid #ccc;overflow:auto;margin-right:10px;padding:20px 10px 10px 10px;box-sizing:border-box}
+    .fsh-rightPanel .fsh-rightPanelOne-right{position:relative;overflow:auto;border:1px solid #ccc;height:100%;padding:20px 10px 10px 10px;box-sizing:border-box}
+    .fsh-rightPanel .leftPanel-title-fixed,.fsh-rightPanel .rightPanel-title-fixed{position:absolute;top:10px;left:20px;font-size:18px;display:inline-block;line-height:20px;background:#fff;color:#333;padding:0 20px;z-index:10}
+    .fsh-rightPanel .rightPanel-title-fixed{left:650px}
+</style>
+<div class="fsh-rightPanel pad-t-20">
+    <span class="leftPanel-title-fixed">数据字典管理</span>
+    <span class="rightPanel-title-fixed">详细</span>
+
+    <!--左侧布局-->
+    <div class="fsh-rightPanelOne-left" >
+        <div class="layui-form fsh-operation">
+            <div id="list_form" class="layui-form fsh-operation">
+                <blockquote class="site-text layui-elem-quote">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <div class="layui-input-inline">
+                                <input name="code" type="text" autocomplete="off" placeholder="类型/描述/名称"
+                                       class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn" id="searchleft"><i class="iconfont icon-sousuo"></i>查询</button>
+                        </div>
+                    </div>
+                </blockquote>
+            </div>
+            <div class="layui-form-item">
+                <button class="layui-btn layui-btn-normal" id="dict_new_add">
+                    <i class="iconfont icon-iconjia"></i>添加
+                </button>
+                <!--   <button class="layui-btn layui-btn-warm" id="dict_new_edit">
+                       <i class="iconfont icon-bianji1"></i>修改
+                   </button>
+                   <button class="layui-btn layui-btn-danger" id="dict_new_delete">
+                       <i class="iconfont icon-delete"></i>删除
+                   </button>-->
+            </div>
+        </div>
+        <!--  <input type="hidden" id="parentNoSave" value="">
+          <ul id="ztree" class="ztree"></ul>-->
+        <table id="list_table_left" class="layui-hide" lay-filter="list_table_left"></table>
+    </div>
+
+    <!--右侧布局容器-->
+    <div class="fsh-rightPanelOne-right">
+        <div id="list_form_one" class="layui-form fsh-operation">
+            <blockquote class="site-text layui-elem-quote">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-input-inline">
+                            <input name="code" type="text" autocomplete="off" placeholder="标签/键值" id="itemKey"
+                                   class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn" id="searchright"><i class="iconfont icon-sousuo"></i>查询</button>
+                    </div>
+                </div>
+            </blockquote>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-normal" id="dict_item_add">
+                <i class="iconfont icon-iconjia"></i>添加健值
+            </button>
+        </div>
+        <!--主表格-->
+        <table id="list_table_right" class="layui-hide" lay-filter="list_table_right"></table>
+    </div>
+</div>
+<!--页面js-->
+<script type="text/javascript" src="__PUBLIC__/static/js/admin/dictnew.js"></script>

@@ -1,37 +1,22 @@
 {
 	"contentManagement": [
 		{
+			"title": "员工管理",
+			"icon": "icon-text",
+			"href": "/admin/user/list",
+			"spread": false
+		},
+		{
 			"title": "医生审核",
 			"icon": "icon-text",
 			"href": "/admin/doctor",
 			"spread": false
 		},
 		{
-			"title": "图片管理",
-			"icon": "&#xe634;",
-			"href": "page/img/images.html",
+			"title": "字典管理",
+			"icon": "icon-text",
+			"href": "/admin/dict/list",
 			"spread": false
-		},
-		{
-			"title": "其他页面",
-			"icon": "&#xe630;",
-			"href": "",
-			"spread": false,
-			"children": [
-				{
-					"title": "404页面",
-					"icon": "&#xe61c;",
-					"href": "page/404.html",
-					"spread": false
-				},
-				{
-					"title": "登录",
-					"icon": "&#xe609;",
-					"href": "page/login/login.html",
-					"spread": false,
-					"target": "_blank"
-				}
-			]
 		}
 	]
 }

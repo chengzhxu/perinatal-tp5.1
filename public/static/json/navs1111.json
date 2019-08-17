@@ -1,0 +1,24 @@
+{
+	"contentManagement": [
+		{
+			"title": "员工管理",
+			"icon": "icon-text",
+			"href": "/admin/user",
+			"spread": false
+		},
+		{
+			"title": "医生审核",
+			"icon": "icon-text",
+			"href": "/admin/doctor",
+			"spread": false
+		},
+		{
+			"title": "字典管理",
+			"icon": "icon-text",
+			"href": "/admin/dict",
+			"spread": false
+		}
+	]
+}
+
+

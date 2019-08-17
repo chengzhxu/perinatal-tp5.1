@@ -12,11 +12,17 @@
 
 use think\facade\Route;
 
-Route::view('hello','admin@hello');
 Route::view('admin/login','admin@login');
 Route::view('admin/main','admin@main');
 
 Route::view('admin/doctor','admin@doctor');
 Route::view('admin/newsAdd','admin@newsAdd');
 
+/**字典*/
+Route::view('admin/dict/list','admin@dict/leftList');
+/**员工*/
+Route::view('admin/user/list','admin@user/list');
+Route::view('admin/user/add','admin@user/template/add');
+
 Route::view('admin','admin@index');
+

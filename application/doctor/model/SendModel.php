@@ -27,23 +27,37 @@ class SendModel
     public function selectSendConsumerList($pushTime)
     {
         $date = [
-            'pushBatch.is_delete'   => 0,
-            'userInfo.is_delete'    => 0,
-            'pushBatch.user_type'   => 1,
-            'pushBatch.push_time'   => $pushTime
+            'pushBatch.is_delete' => 0,
+            'userInfo.is_delete'  => 0,
+            'pushBatch.user_type' => 1,
+            'pushBatch.push_time' => $pushTime,
         ];
 
         return Db::name('t_wx_pushnoticebatch')
             ->alias('pushBatch')
-            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = pushBatch.target_id')
+            ->join(
+                't_wx_consumer_info consumerInfo',
+                'consumerInfo.id = pushBatch.target_id and pushBatch.op_status= 0 and pushBatch.is_delete = 0'
+            )
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join('t_sys_dict_item item', 'item.item_key = pushBatch.temp_id')
+            ->join(
+                't_sys_dict_item item',
+                'item.item_key = pushBatch.temp_id and item.is_delete = 0 and item.op_status = 0'
+            )
+            ->join(
+                't_consumer_visit visit',
+                'visit.id = pushBatch.visit_id and visit.is_delete = 0 and visit.op_status = 0'
+            )
+            ->join('t_wx_doctor_info doctorInfo','doctorInfo.id = visit.create_by and doctorInfo.is_delete = 0')
             ->where($date)
-            ->field('userInfo.openid, 
+            ->field(
+                'userInfo.openid, 
                            pushBatch.temp_id tempId, 
                            item.item_value templateMsg,
                            item.item_value_1 templateId,
-                           consumerInfo.real_name realName')
+                           doctorInfo.real_name keyword2,
+                           visit.appointment_date keyword3'
+            )
             ->select();
 
 

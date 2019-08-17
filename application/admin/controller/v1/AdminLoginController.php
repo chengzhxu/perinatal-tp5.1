@@ -78,19 +78,19 @@ class AdminLoginController extends Controller
         $key = Config::get("adminapi.token_key");
         $time = time(); //当前时间
 
-        $hospitalInfo = HospitalModel::where(["id" => 1]) ->find();
+        $hospitalInfo = HospitalModel::where(["id" => 1])->find();
         //公用信息
         $token = [
             //签发者 可选
             'iss'  => 'http://wechat.doctopia.com.cn',
             'iat'  => $time, //签发时间
             'data' => [ //自定义信息，不要定义敏感信息
-                        'userId'      => $sysUserModel['id'],
-                        'hospitalId' => 1,
-                        'userName'    => $data['username'],
+                        'userId'       => $sysUserModel['id'],
+                        'hospitalId'   => 1,
+                        'userName'     => $data['username'],
                         'hospitalName' => $hospitalInfo["name"],
                         'userNickName' => $sysUserModel['user_nickname'],
-                        'mobile' => $sysUserModel['mobile']
+                        'mobile'       => $sysUserModel['mobile'],
             ],
         ];
 
@@ -107,18 +107,22 @@ class AdminLoginController extends Controller
         $refresh_token['exp'] = $time + Constant::TWO_HOURS;
 
         $jsonList = [
-            'token'  => JWT::encode($access_token, $key),
-//            'refresh_token' => JWT::encode($refresh_token, $key),
-//            'token_type'    => 'bearer',
+            'token' => JWT::encode($access_token, $key),
+            //            'refresh_token' => JWT::encode($refresh_token, $key),
+            //            'token_type'    => 'bearer',
         ];
 
         Header("HTTP/1.1 201 Created");
 
         $redis = RedisManager::getRedisConn();
 
-        $redis-> set(sprintf(Constant::USER_INFO, $data['username']), JWT::encode($access_token, $key), Constant::TWO_HOURS);
+        $redis->set(
+            sprintf(Constant::USER_INFO, $data['username']),
+            JWT::encode($access_token, $key),
+            Constant::TWO_HOURS
+        );
 
-        self::returnMsg(200,$jsonList,'请求成功');
+        self::returnMsg(200, $jsonList, '请求成功');
     }
 
     /**
@@ -129,14 +133,19 @@ class AdminLoginController extends Controller
      * @datetime 2019/8/6 20:59
      *
      */
-    public function logout(BaseRequest $request)
+    public function logout(Request $request)
     {
         //token信息
-        $userName = $request -> header("userName");
+        $token = $request->header("token");
 
         $redis = RedisManager::getRedisConn();
 
-        //解密token信息获取key值信息        $redis -> del($userName);
+        $userInfo= self::jwtDecodeUserInfo($token);
+
+        $key = ((array)$userInfo['data'])["userName"];
+
+        //删除key
+        $redis->del(sprintf(Constant::USER_INFO, $key));
 
         self::returnMsg(200, [], "注销成功");
     }
@@ -185,46 +194,53 @@ class AdminLoginController extends Controller
 
 
     /**
-     * 方法描述 : 解密token
+     * 方法描述 : 解密token 获取用户keyId
      *
-     * @param Request $request
+     * @param $token : 用户token
+     * @return array
      * @author   rule
      * @datetime 2019/8/6 14:54
      *
      */
-    public function jwtdecode(Request $request)
+    public function jwtDecodeUserInfo($token)
     {
-
-        $key = Config::get("adminapi.tokenKey"); //key
-
-        $token = $request->header("token");
-
-        //$jwt = JWT::encode($token, $key);
+        $key = Config::get("adminapi.token_key"); //key
 
         $decoded = JWT::decode($token, $key, array('HS256'));
 
         $decoded_array = (array)$decoded;
 
-        self::returnMsg(200, $decoded_array);
-
+        return $decoded_array;
     }
 
+    /**
+     * 方法描述 : 加密
+     *
+     * @author   rule
+     * @datetime 2019/8/17 10:22
+     *
+     */
     public function decodeIncode()
     {
         $key = Config::get("adminapi.tokenKey"); //key
         $token = [
-            'iss'  => 'http://www.helloweba.net', //签发者 可选
-            'iat'  => time(), //签发时间
-            'data' => [ //自定义信息，不要定义敏感信息
+            //签发者 可选
+            'iss'  => 'http://www.helloweba.net',
+            //签发时间
+            'iat'  => time(),
+            //自定义信息，不要定义敏感信息
+            'data' => [
                         'userid'      => 1,
                         'hospital_id' => 1,
                         'userName'    => "zhangsan",
             ],
         ];
-
-        $access_token = $token; // access_token
-        $access_token['scopes'] = 'role_access'; //token标识，请求接口的token
-        $access_token['exp'] = time() + 7200; //access_token过期时间,这里设置2个小时
+        // access_token
+        $access_token = $token;
+        //token标识，请求接口的token
+        $access_token['scopes'] = 'role_access';
+        //access_token过期时间,这里设置2个小时
+        $access_token['exp'] = time() + 7200;
 
         $jwt = JWT::encode($access_token, $key);
         $decoded = JWT::decode($jwt, $key, array('HS256'));

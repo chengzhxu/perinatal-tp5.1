@@ -16,7 +16,6 @@ use think\facade\Route;
 Route::rule('test/push/:id', 'test/Test/push', 'get');
 Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
 
-
 //token
 //获取系统时间
 Route::rule(':version/doctor/token/getSystemTime', 'doctor/:version.token/getSystemTime');
@@ -26,10 +25,16 @@ Route::rule(':version/doctor/token/getToken', 'doctor/:version.token/getToken');
 // 后台登陆
 Route::rule(':version/admin/api/login', 'admin/:version.adminLogin/login', 'post');
 
+// 注销登陆
+Route::rule(':version/admin/api/logout', 'admin/:version.adminLogin/logout', 'post');
+
+
 //后台登陆分组
 Route::group(':version/admin/api', function () {
     //员工选择角色列表
     Route::rule("/user/role", "admin/:version.SysUser/roleList", "get|options");
+    //员工列表
+    Route::rule("/user/list", "admin/:version.SysUser/listUser", "get|options");
     //获取员工信息
     Route::rule("/user/:id", "admin/:version.SysUser/findUser", "get|options")->pattern(['id' => '\d+']);
     //获取用户信息
@@ -40,6 +45,7 @@ Route::group(':version/admin/api', function () {
     Route::rule("/user", "admin/:version.SysUser/editUser", "put|options");
     //删除员工信息
     Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
+
 
     //字典主表查询
     Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|options');

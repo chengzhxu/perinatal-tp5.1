@@ -11,7 +11,14 @@ namespace app\admin\model;
 use think\Db;
 use think\Model;
 
-class DocinfoModel extends Model
+/**
+ * Class DocinfoModel
+ *
+ * @datetime    2019/8/17 10:14
+ * @description :
+ * @package     app\admin\model
+ */
+class DocInfoModel extends Model
 {
     protected $table = 't_wx_doctor_info';
 

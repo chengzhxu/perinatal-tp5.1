@@ -1,0 +1,162 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i>姓名</label>
+            <div class="layui-input-block">
+                <input type="text" name="userNickname" placeholder="请输入姓名" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 性别</label>
+            <div class="layui-input-block">
+                <input type="radio" name="userSex" value="1" title="男" checked>
+                <input type="radio" name="userSex" value="2" title="女">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 员工类型</label>
+            <div class="layui-input-block">
+                <input type="radio" name="userType" value="2" title="专业顾问">
+                <input type="radio" name="userType" value="1" title="内部员工" checked>
+                <input type="radio" name="userType" value="3" title="门店员工">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 手机号码</label>
+            <div class="layui-input-block">
+                <input type="text" autocomplete="off" name="userMobile" lay-verify="required|phone" placeholder="请输入手机号"
+                       class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"> 生日</label>
+            <div class="layui-input-block">
+                <input type="text" name="userBirth" class="layui-input starttime" id="userBirth" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"> 籍贯</label>
+            <div class="layui-input-block">
+                <input type="text" name="userBirthPlace" class="layui-input" id="userBirthPlace">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 入职时间</label>
+            <div class="layui-input-block">
+                <input type="text" name="entryTime" class="layui-input starttime" id="entryTime" lay-verify="required" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">离职时间</label>
+            <div class="layui-input-block">
+                <input type="text" name="leaveTime" class="layui-input starttime" id="leaveTime" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 状态</label>
+            <div class="layui-input-block">
+                <select id="userState" name="userState" lay-filter="partnerList" lay-verify="required">
+                    <option value="1" aria-checked="true">启用</option>
+                    <option value="0" >禁用</option>
+                    <option value="2" >锁定</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 后台账号</label>
+            <div class="layui-input-block">
+                <input type="radio" lay-filter="isUser" name="isUser" value="1" title="需要" checked>
+                <input type="radio" lay-filter="isUser" name="isUser" value="0" title="不需要">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">登录名</label>
+            <div class="layui-input-block">
+                <input type="text" autocomplete="off" name="userName" placeholder="请输入登录名"
+                       class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">初始密码</label>
+            <div class="layui-input-block">
+                <input type="text" autocomplete="off" name="userPwd" value="123456" placeholder="请输入初始密码"
+                       class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">是否自动认证通过</label>
+            <div class="layui-input-block">
+                <input type="radio" name="isAutoVerify" value="1" title="是" id="is">
+                <input type="radio" name="isAutoVerify" value="0" title="否" id="no" checked>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">活动开始时间</label>
+            <div class="layui-input-block">
+                <input type="text" name="activityStartTime" id="activityStartTime" class="layui-input starttime" placeholder="起始时间" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">活动结束时间</label>
+            <div class="layui-input-block">
+                <input type="text" name="activityEndTime" id="activityEndTime" class="layui-input starttime" placeholder="结束时间" readonly>
+            </div>
+        </div>
+    </div>
+</form>
+<script src="/js/plugin/jquery-2.2.4.min.js"></script>
+<script>
+    layui.use(['laydate','layer','form'], function() {
+        var layer = layui.layer;
+        //绑定多个日期
+        var laydate = layui.laydate;
+        var form=layui.form;
+        //同时绑定多个
+        lay('.starttime').each(function () {
+            lay('.starttime').each(function () {
+                laydate.render({
+                    elem: this,
+                    trigger: 'click',
+                    type: 'datetime'
+                });
+            });
+        });
+    });
+ /*   layui.use(['form', "treeselect"], function () {
+        layui.treeselect({
+            elem: "#add_form select[name=orgNo]",
+            name: ["orgNo", "parentNo", "orgName"],
+            data: "/sys/user/getorgselectdata",//可以是treedata，也可以是 获取treedata的URL地址
+            showRadioFilter: function (v) {
+                if (v.parentNo == "-1") {
+                    return false
+                }
+            }
+        });
+    });*/
+    //alert($("input[name='isAutoVerify']:checked").val())
+    //function dis(){
+
+        $("#is").click(function () {
+            alert("1")
+            if($("input[name='isAutoVerify']:checked").val() == 0){
+                alert("2")
+                $("#activityStartTime").attr('disabled',true);
+                $("#activityEndTime").attr('disabled',true);
+            }else {
+                alert("3")
+                $("#activityStartTime").attr('disabled',false);
+                $("#activityEndTime").attr('disabled',false);
+            }
+        })
+
+
+        /*alert($("input[name='isAutoVerify']:checked").val())
+        $("input[name='isAutoVerify']:checked").click(function () {
+            alert("4564646")
+        })*/
+    //};
+    //dis();
+
+</script>

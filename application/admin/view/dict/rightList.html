@@ -1,0 +1,39 @@
+{layout name="layout" /}
+
+<div class="fsh-rightPanel pad-t-20">
+
+    <form id="list_form" class="hide">
+        <input type="hidden" name="parentNo">
+        <input type="hidden" name="dictNo">
+    </form>
+
+    <span class="leftPanel-title-fixed">字典管理</span>
+    <span class="rightPanel-title-fixed">详细</span>
+
+    <!--左侧布局-->
+    <div class="fsh-rightPanel-left" >
+        <div class="layui-form fsh-operation">
+            <div class="layui-form-item">
+                <button class="layui-btn layui-btn-normal" id="dict_add">
+                    <i class="iconfont icon-iconjia"></i>添加
+                </button>
+                <button class="layui-btn layui-btn-warm" id="dict_edit">
+                    <i class="iconfont icon-bianji1"></i>修改
+                </button>
+                <button class="layui-btn layui-btn-danger" id="dict_delete">
+                    <i class="iconfont icon-delete"></i>删除
+                </button>
+            </div>
+        </div>
+        <input type="hidden" id="parentNoSave" value="">
+        <ul id="ztree" class="ztree"></ul>
+    </div>
+
+    <!--右侧布局容器-->
+    <div class="fsh-rightPanel-right">
+        <!--主表格-->
+        <table id="list_table" class="layui-hide" lay-filter="mainList"></table>
+    </div>
+</div>
+<!--页面js-->
+<script src="/js/src/sys/dict/dict.js"></script>
