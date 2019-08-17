@@ -32,26 +32,28 @@ class AdminUserController
 
     use Send;
 
+    /**
+     * 方法描述 : 获取用户数据
+     *
+     * @param Request $request : 请求参数
+     * @author   rule
+     * @datetime 2019/8/17 10:49
+     *
+     */
     public function userInfo(Request $request) {
         $token = $request -> header("token");
         if(is_null($token)) {
 
             self::returnMsg("999",[],'token不能为空');
         }
-
         //解密数据
         $key = Config::get("adminapi.token_key"); //key
-
-        //$jwt = JWT::encode($token, $key);
-
         $decoded = JWT::decode($token, $key, array('HS256'));
-
         //获取数据
         $decoded_array = (array)$decoded;
 
         //判断是否过期
         $userName = $decoded_array['data'] -> userName;
-//        $isExist = Cache::store('redis') -> get('admin_api:user_id:admin');
         $isExist = Cache::store('redis') -> get(sprintf(Constant::USER_INFO, $userName));
         if(!empty($isExist)) {
 

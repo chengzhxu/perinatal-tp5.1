@@ -55,7 +55,7 @@ class DictController extends Controller
         $sysDictNewMode = new SysDictNewModel();
         $result = $sysDictNewMode->dictList($data, $page, $pageSize);
 
-        self::returnMsg(200, $result);
+        self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }
 
     /**
@@ -77,7 +77,7 @@ class DictController extends Controller
         $sysDictItemModel = new SysDictItemModel();
         $result = $sysDictItemModel->dictItemList($data, $page, $pageSize);
 
-        self::returnMsg(200, $result);
+        self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }
 
     /**

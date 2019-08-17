@@ -381,7 +381,7 @@ class VisitController extends UserInfoController
             $wxPushnoticebatchModel->target_id = $param['consumer_id'];
             $wxPushnoticebatchModel->user_type = 1;
             $wxPushnoticebatchModel->operate_remark = "添加随访记录";
-            $wxPushnoticebatchModel->temp_id = 1;
+            $wxPushnoticebatchModel->temp_id = "visit_template";
             $wxPushnoticebatchModel->push_time = $pushnoticebatchModelArray[$i];
 
             $wxPushnoticebatchModel->save();

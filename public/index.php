@@ -13,7 +13,7 @@
 namespace think;
 
 
-define('SITE_URL', 'http://perinatal-tp51.cc');
+define('SITE_URL', 'http://www.test123.com/');
 // 加载基础文件
 require __DIR__ . '/../thinkphp/base.php';
 

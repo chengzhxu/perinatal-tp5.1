@@ -17,14 +17,18 @@ layui.use(['form','layer','jquery'],function(){
             success: function (data) {
                 console.log(data);
                 if(data.code == 200) {
-
-                    Cookies.set("token", data.content.token);
+                    // Cookies.set("token", data.content.token);
+                    localStorage.setItem("token", data.content.token);
                     window.location.href = url2;
+                } else {
+
+                    layer.msg(data.msg);
                 }
 
             },
-            error: function () {
-                console.log('eee');
+            error: function (data) {
+
+              layer.msg(data.responseJSON.msg);
             }
         })
 

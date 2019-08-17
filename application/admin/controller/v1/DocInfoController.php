@@ -8,7 +8,7 @@
 namespace app\admin\controller\v1;
 
 
-use app\admin\model\DocinfoModel;
+use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
@@ -22,8 +22,6 @@ class DocInfoController extends Controller
 
     public function get(Request $request)
     {
-
-
         $userInfo = $request->adminUserInfo;
         // 获取医院信息
         $name = $request->param('name');
@@ -46,7 +44,7 @@ class DocInfoController extends Controller
             ['twdi.is_delete', '=', 0],
 //            ['twdi.hospital_id', 'in', $hospitalArr],
         ];
-        $docInfoModel = new DocinfoModel();
+        $docInfoModel = new DocInfoModel();
         if ($name || $mobile || $type || $hospital || $startTime) {
             if ($name) {
                 array_push($where, ['twdi.real_name', 'like', "%".$name."%"]);
@@ -81,11 +79,9 @@ class DocInfoController extends Controller
     /**
      * 方法描述
      *
+     * @param Request $request
      * @author   zhd
      * @date     2019-08-05 19:27:30
-     * @param    * @param $doctorId 医生id
-     * @name  time
-     * @param $doctorId
      */
     public function doctorPass(Request $request)
     {
@@ -98,8 +94,8 @@ class DocInfoController extends Controller
             'createBy'  => $userInfo['userId']
         ];
 
-        $docinfoModel =  new DocinfoModel();
-        $doc =$docinfoModel -> getDoctorInfo($data['doctorId']);
+        $docInfoModel =  new DocInfoModel();
+        $doc =$docInfoModel -> getDoctorInfo($data['doctorId']);
         if (empty($doc) || $doc['verify_status'] == null) {
             self::returnMsg(4410);
         }
@@ -135,14 +131,20 @@ class DocInfoController extends Controller
      * @param
      * @name time
      */
-    public function doctorRefused()
+    public function doctorRefused(Request $request)
     {
 
-        $data = [
-            'doctorId'      => input('doctorId'),
-            'refusedString' => input('refusedString'),
-            'create_by'     => input('createBy'),
-        ];
+        $userInfo = $request->adminUserInfo;
+
+        $data = $request -> param();
+//        $data = [
+//            'doctorId'      => input('doctorId'),
+//            'refusedString' => input('refusedString'),
+//            'create_by'     => input('createBy'),
+//        ];
+
+        $data['create_by'] = $userInfo['userId'];
+
         $validate = new Validate(
             [
                 'doctorId'      => 'require',

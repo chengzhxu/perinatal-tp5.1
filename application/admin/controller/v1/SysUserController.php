@@ -226,7 +226,7 @@ class SysUserController extends Controller
         $sysUserModel = new SysUserModel();
         $result = $sysUserModel->listUser($data, $page, $pageSize);
 
-        self::returnMsg(200, $result);
+        self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }
 
     /**
