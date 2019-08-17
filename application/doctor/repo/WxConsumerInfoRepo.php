@@ -38,19 +38,4 @@ class WxConsumerInfoRepo
 
         return $consumer;
     }
-
-    /**
-     * 更新孕妇基础信息
-     *
-     * @author   Dylan
-     * @datetime 2019-08-14 15:42
-     *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param $baseInfo
-     * @return bool
-     */
-    public static function updateBaseInfo(WxConsumerInfoModel $consumer, $baseInfo)
-    {
-        return $consumer->allowField(true)->save($baseInfo);
-    }
 }

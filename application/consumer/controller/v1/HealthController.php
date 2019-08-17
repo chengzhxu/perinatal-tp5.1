@@ -66,6 +66,7 @@ class HealthController extends Controller
 
         $consumerVisits = ConsumerVisitModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
+            ->where('op_status', 0)
             ->order('id', 'DESC')
             ->limit(3)
             ->select();

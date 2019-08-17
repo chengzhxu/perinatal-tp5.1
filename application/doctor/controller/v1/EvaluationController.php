@@ -12,21 +12,15 @@
 
 namespace app\doctor\controller\v1;
 
-use app\common\model\WxConsumerInfoModel;
-use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\service\WeightService;
-use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
-use app\utils\Constant;
-use app\utils\Error;
 use app\utils\Send;
 use think\exception\DbException;
-use think\facade\Config;
 use think\Request;
 
 /**
@@ -117,8 +111,12 @@ class EvaluationController extends UserInfoController
 
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
+        $age = birthday($baseInfo['birthDate']);
+
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = (new \app\common\service\EvaluationService())->getGroupLabel($questions, $bmi);
+        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($questions, $bmi, $age);
+        // 更新疾病标签
+        $evaluationService->doIllness($consumerId, $illnesses);
 
 
         // 3. 更新孕妇端数据

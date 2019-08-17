@@ -101,7 +101,7 @@ class Constant
     const LOW_RISK_GROUP = 'low_risk_group';
 
     /** 其他疾病组 */
-    const OTHER_DISEASE_GROUPS = 'other_disease_groups';
+    const OTHER_DISEASE_GROUPS = 'other_disease_group';
 
     const REPLACE_NUMBER = '.00';
 

@@ -14,6 +14,8 @@ namespace app\common\service;
 
 
 use app\common\model\AnswerModel;
+use app\common\model\WxConsumerInfoModel;
+use app\common\repo\ConsumerIllnessRepo;
 
 class EvaluationService
 {
@@ -61,36 +63,88 @@ class EvaluationService
      * @author   Dylan
      * @datetime 2019-08-16 17:08
      *
-     * @param $consumerId
-     * @param $questions
+     * @param $questionList
      * @param $bmi
-     * @return string
+     * @param $age
+     * @return array
      */
-    public function getGroupLabel($questions, $bmi)
+    public function getGroupLabel($questionList, $bmi, $age)
     {
-        $groupItem = 'low_risk_group';
-        foreach ($questions as $question) {
-            if ($question['questionCode'] == 11) {
-                $groupItem = 'disease_group';
-                break;
-            }
+// 11 糖尿病
 
-            if ($groupItem === 'disease_group') {
-                break;
-            }
+// $bmi >= 28
+// $age >= 35
+// 19 多囊卵巢综合症PCOS 1
+// 31 妊娠糖尿病  1
+// 28 是否有巨大儿分娩（大于4kg或8斤） 1
+// 41 请选择此次妊娠胎数 >1
 
-            if (in_array($question['questionCode'], [19, 31, 12, 13, 24])) {
-                $groupItem = 'high_risk_group';
-            }
+// 12 高血压
+// 13 高血脂症
+
+        $groupItem = WxConsumerInfoModel::LOW_RISK_GROUP;
+
+        $questions = [];
+        foreach ($questionList as $question) {
+            $questions[$question['questionCode']] = $question['answer'];
         }
 
-        if ($groupItem == 'low_risk_group') {
-            if ($bmi > 28) {
-                $groupItem = 'high_risk_group';
-            }
+        $illnesses = [];
+        if (isset($questions[11]) && $questions[11] == 1) {
+
+            $groupItem = WxConsumerInfoModel::DISEASE_GROUP;
+
+        } else if ($bmi >=28 || $age >= 35
+            || (isset($questions[19]) && $questions[19] == 1)
+            || (isset($questions[31]) && $questions[31] == 1)
+            || (isset($questions[28]) && $questions[28] == 1)
+            || (isset($questions[41]) && $questions[41] >  1) ) {
+
+            $groupItem = WxConsumerInfoModel::HIGH_RISK_GROUP;
+
+        } else if ((isset($questions[12]) && $questions[12] == 1)
+            || (isset($questions[13]) && $questions[13] == 1)) {
+
+            $groupItem = WxConsumerInfoModel::OTHER_RISK_GROUP;
+
         }
 
-        return $groupItem;
+        (isset($questions[11]) && $questions[11] == 1) && $illnesses[] = 'diabetes';
+
+        $bmi >= 28 && $illnesses[] = 'fat';
+        $age >= 35 && $illnesses[] = 'advanced_age';
+        (isset($questions[19]) && $questions[19] == 1) && $illnesses[] = 'polycystic_ovary_syndrome';
+        (isset($questions[31]) && $questions[31] == 1) && $illnesses[] = 'history_gdm';
+        (isset($questions[28]) && $questions[28] == 1) && $illnesses[] = 'giant_birth_history';
+        (isset($questions[41]) && $questions[41] >  1) && $illnesses[] = 'multiplets';
+
+        (isset($questions[12]) && $questions[12] == 1) && $illnesses[] = 'high_blood_pressure';
+        (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
+
+
+        return [$groupItem, $illnesses];
+    }
+
+
+    /**
+     * 疾病标签
+     *
+     * @author   Dylan
+     * @datetime 2019-08-17 17:13
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param  array  $illnesses
+     * @throws \think\Exception
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\exception\PDOException
+     */
+    public function doIllness(WxConsumerInfoModel $consumer, $illnesses = [])
+    {
+        ConsumerIllnessRepo::deleteIllness($consumer->id);
+
+        ConsumerIllnessRepo::addIllness($consumer->id, $illnesses);
     }
 
 }

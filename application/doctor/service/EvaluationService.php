@@ -16,8 +16,9 @@ namespace app\doctor\service;
 use app\common\model\AnswerModel;
 use app\common\model\WxConsumerInfoModel;
 use app\doctor\repo\AnswerLogRepo;
+use app\common\service\EvaluationService as base;
 
-class EvaluationService
+class EvaluationService extends base
 {
 
     /**

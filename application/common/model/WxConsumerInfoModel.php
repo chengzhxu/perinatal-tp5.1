@@ -48,6 +48,11 @@ class WxConsumerInfoModel extends Model
         'low_risk_group'   => '低危组',
     ];
 
+    const DISEASE_GROUP = 'disease_group';
+    const HIGH_RISK_GROUP = 'high_risk_group';
+    const OTHER_RISK_GROUP = 'other_risk_group';
+    const LOW_RISK_GROUP = 'low_risk_group';
+
 
     public function wxUserInfo()
     {

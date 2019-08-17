@@ -182,6 +182,7 @@ class AuthController extends Controller
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @throws \think\Exception
      */
     public function evaluation(Request $request, EvaluationService $evaluationService, WeightService $weightService)
     {
@@ -206,8 +207,14 @@ class AuthController extends Controller
 
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
+        $age = birthday($baseInfo['birthDate']);
+
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        $groupItem = $evaluationService->getGroupLabel($questions, $baseInfo);
+        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($questions, $bmi, $age);
+        // 更新疾病标签
+        $evaluationService->doIllness($consumerId, $illnesses);
+
+
 
         // 3.更新数据
         /* @var WxConsumerInfoModel $model */
@@ -232,7 +239,6 @@ class AuthController extends Controller
 
         // 3.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
-
 
         // 4.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);
