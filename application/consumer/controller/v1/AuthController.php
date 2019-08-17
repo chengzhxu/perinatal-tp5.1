@@ -206,18 +206,18 @@ class AuthController extends Controller
 
         $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
 
-        // 4.孕妇端归组 低危组、高危组、疾病组（提示）
+        // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         $groupItem = $evaluationService->getGroupLabel($questions, $baseInfo);
 
-        // 2.更新数据
+        // 3.更新数据
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         if (empty($consumer) || $consumer->is_evaluation == 1) {
             self::returnMsg(6131);
         }
 
-        //        $model->gestational_week = $baseInfo['gestational_week']; // 孕周通过计算获得
         $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
         $consumer->birth_date = $baseInfo['birthDate'];
         $consumer->height = $baseInfo['height'];
         $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];

@@ -376,7 +376,7 @@ function gestationalWeek($lastMenstrual)
  * @param $date
  * @return false|string
  */
-function expectedDate($date)
+function dueDate($date)
 {
     return date("Y-m-d", strtotime("+280 days", strtotime($date)));
 }

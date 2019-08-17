@@ -24,6 +24,7 @@ use think\Model;
  *
  * @property int $gestational_week
  * @property int $last_menstrual
+ * @property int $due_date
  * @property int $height
  * @property int $pregnancy_weight
  * @property int $now_weight

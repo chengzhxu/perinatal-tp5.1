@@ -36,7 +36,7 @@ class WeightService
     public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
     {
         if ($date < $consumer->last_menstrual) return false;
-        if ($date > expectedDate($consumer->last_menstrual)) return false;
+        if ($date > dueDate($consumer->last_menstrual)) return false;
 
         $consumerId = $consumer->id;
 
