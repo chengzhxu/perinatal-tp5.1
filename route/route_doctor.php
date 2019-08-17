@@ -57,15 +57,11 @@ Route::group(
 Route::group(
     ':version/doctor/evaluation',
     function () {
-        //查询测评问卷
+        // 查询测评问卷
         Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+']);
+        // 修改测评问卷
         Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+']);
-
-        //测评问卷测试
-        Route::rule('/:bmi', 'doctor/:version.evaluation/getBmi', 'get|options')->pattern(['bmi' => '\d+']);
-        //测评问卷
-        Route::rule('/consumer', 'doctor/:version.evaluation/edit', 'put|post|options');
-        //医生查看妈妈体重曲线
+        // 医生查看妈妈体重曲线
         Route::rule('/consumer/weightCurve/:consumerId', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
             ['consumerId' => '\d+']
         );
