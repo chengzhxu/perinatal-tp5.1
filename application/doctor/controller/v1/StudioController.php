@@ -622,7 +622,7 @@ class StudioController extends UserInfoController
                     't_log_group',
                     [
                         'group_label'          => $data['itemKey'],
-                        'original_group_label' => $itemValue['item_value'],
+                        'original_group_label' => $groupLabel['group_label'],
                         'consumer_id'          => $data['consumerId'],
                         'create_by'            => $this->userInfo['id'],
                     ]

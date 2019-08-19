@@ -56,7 +56,7 @@ class SendController
                             str_replace('{keyword3}', $value['keyword3'], $templateMsg['keyword3']);
                     }
 
-                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId'], "www.baidu.com");
+                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
                     $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
                     if (!$fp) {
                         trace($fp);
@@ -92,12 +92,12 @@ class SendController
      * @param $url    点击跳转的url
      * @return array
      */
-    private function jsonTemplate($openid, $data, $tplId, $url)
+    private function jsonTemplate($openid, $data, $tplId)
     {
         $template = array(
             'touser'      => $openid,
             'template_id' => $tplId,
-            'url'         => $url,
+            //'url'         => $url,
             'data'        => $this->commonData($data),
         );
 

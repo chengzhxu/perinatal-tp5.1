@@ -58,7 +58,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        if ($consumerInfo == Constant::OTHER_DISEASE_GROUPS) {
+        if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }
         if ($consumerInfo['isEvaluation'] == 0) {
@@ -89,6 +89,7 @@ class InterventionController extends UserInfoController
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = ceil($bmi);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+            $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }

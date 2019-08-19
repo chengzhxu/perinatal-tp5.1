@@ -9,6 +9,7 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\QrcodeModel;
+use app\common\model\Weixin;
 use app\utils\QrCodeUtil;
 use app\utils\Send;
 use think\Controller;
@@ -30,26 +31,54 @@ class QrcodeController extends Controller
         //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码
         $type = $request->patch('type');
         if (empty($id) || empty($type)) {
-            return self::returnMsg(4400);
+            self::returnMsg(4400);
         }
+        $weiXin = new Weixin();
+        $res = [];
+        switch ($type) {
+            case 1:
+                $res = $weiXin->queryCommon(
+                    't_wx_doctor_info',
+                    ['id' => $id, 'is_delete' => 0],
+                    'invite_consumer_qr_image qrCode'
+                );
+                break;
+            case 2:
+                $res = $weiXin->queryCommon(
+                    't_hospital',
+                    ['id' => $id, 'is_delete' => 0],
+                    'qrcode_doctor_url qrCode'
+                );
+                break;
 
+            case 3:
+                $res = $weiXin->queryCommon(
+                    't_hospital',
+                    ['id' => $id, 'is_delete' => 0],
+                    'qrcode_consumer_url qrCode'
+                );
+                break;
+        }
+        if (!empty($res) && $res['qrCode'] != null) {
+            self::returnMsg(200,['qrCode' => $res['qrCode']]);
+        }
         $obj = new QrcodeModel();
         switch ($type) {
             //医生招募患者二维码
             case 1:
-                $sceneVal = 'doctor_' . $id;
+                $sceneVal = 'doctor_'.$id;
                 $table = 't_wx_doctor_info';
                 $qrcodVar = 'invite_consumer_qr_image';
                 break;
             //医院招募医生二维码
             case 2:
-                $sceneVal = 'hospital_' . $id;
+                $sceneVal = 'hospital_'.$id;
                 $table = 't_hospital';
                 $qrcodVar = 'qrcode_doctor_url';
                 break;
             //医院招募患者二维码
             case 3:
-                $sceneVal = 'hospital_' . $id;
+                $sceneVal = 'hospital_'.$id;
                 $table = 't_hospital';
                 $qrcodVar = 'qrcode_consumer_url';
                 break;
@@ -65,9 +94,9 @@ class QrcodeController extends Controller
         $obj->setData([$qrcodVar => $url['msg']]);
         $result = $obj->updateInfo();
         if ($result) {
-            return self::returnMsg(200);
+            self::returnMsg(200, ['qrCode' => $url['msg']]);
         } else {
-            return self::returnMsg(222);
+            self::returnMsg(222);
         }
 
     }
