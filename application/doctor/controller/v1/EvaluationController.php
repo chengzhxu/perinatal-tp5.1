@@ -138,6 +138,9 @@ class EvaluationController extends UserInfoController
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
+        // 记录测评结果
+        $txt  = $evaluationService->getSuggestion($consumer);
+        $evaluationService->addResult($consumer, $txt);
 
         // 5.重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight

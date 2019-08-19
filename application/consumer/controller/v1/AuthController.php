@@ -242,11 +242,15 @@ class AuthController extends Controller
         $consumer->save();
 
 
-        // 3.插入测评答案数据
+        // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
+        // 记录测评结果
+        $txt  = $evaluationService->getSuggestion($consumer);
+        $evaluationService->addResult($consumer, $txt);
 
-        // 4.初始化孕期体重表
+        // 5.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);
+
 
         self::returnMsg(200, [], '测评成功');
     }
@@ -275,8 +279,11 @@ class AuthController extends Controller
             self::returnMsg(5601);
         }
 
-
-        $txt  =$evaluationService->getSuggestion($consumer);
+        $txt = '';
+        $evaluationResult  = $evaluationService->getResult($consumer);;
+        if (!empty($evaluationResult)) {
+            $txt = $evaluationResult->evaluation_txt;
+        }
 
         $data = ['txt' => $txt];
 

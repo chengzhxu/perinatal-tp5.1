@@ -17,6 +17,7 @@ use app\common\model\AnswerModel;
 use app\common\model\LogGroupModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\repo\ConsumerEvaluationResultRepo;
 use app\common\repo\ConsumerIllnessRepo;
 use app\common\repo\LogGroupRepo;
 
@@ -120,7 +121,7 @@ class EvaluationService
         } else if ((isset($questions[12]) && $questions[12] == 1)
             || (isset($questions[13]) && $questions[13] == 1)) {
 
-            $groupItem = WxConsumerInfoModel::OTHER_RISK_GROUP;
+            $groupItem = WxConsumerInfoModel::OTHER_DISEASE_GROUP;
 
         }
 
@@ -210,7 +211,7 @@ class EvaluationService
         }
 
         // 获取疾病标签
-        if (in_array($consumer->group_label, [ WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_RISK_GROUP])) {
+        if (in_array($consumer->group_label, [ WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
             $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
 
         }
@@ -253,9 +254,11 @@ class EvaluationService
                 }
             }
 
+            $msgStr = join('<br />', $msg);
+
             $txt = "亲爱的孕妈妈，根据测评结果，您是妊娠糖尿病的高危人群，亟需引起重视：
 因为您存在以下高危因素（根据用户入组条件显示对应内容）：
-{$msg}
+{$msgStr}
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 孕妈妈：增加早产、先兆子痫、剖宫产和肩难产等高危妊娠的风险，以及远期患II型糖尿病的风险；
@@ -272,7 +275,7 @@ class EvaluationService
 
 请您保持良好饮食习惯，适当运动，祝宝宝茁壮成长';
 
-        } else if ($consumer->group_label === WxConsumerInfoModel::OTHER_RISK_GROUP) {
+        } else if ($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP) {
 
             if (count($consumerIllnesses) === 2) {
                 $txt = '亲爱的孕妈妈，您患有高血压和高脂血症，亟需引起重视
@@ -322,7 +325,41 @@ class EvaluationService
 
         }
 
-        return $txt;
+        return str_replace("\n", "<br />", $txt);
+    }
+
+    /**
+     * 新增测评结果记录
+     *
+     * @author   Dylan
+     * @datetime 2019-08-19 16:16
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param $txt
+     * @param  array  $keyword
+     * @return bool
+     */
+    public function addResult(WxConsumerInfoModel $consumer, $txt, $keyword = [])
+    {
+        return ConsumerEvaluationResultRepo::add($consumer->id, $txt, $keyword);
+    }
+
+
+    /**
+     * 获得测评结果记录
+     *
+     * @author   Dylan
+     * @datetime 2019-08-19 16:17
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @return \app\common\model\ConsumerEvaluationResultModel|array|\PDOStatement|string|\think\Model
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getResult(WxConsumerInfoModel $consumer)
+    {
+        return ConsumerEvaluationResultRepo::get($consumer->id);
     }
 
 }

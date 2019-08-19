@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\utils\Send;
 use think\Controller;
@@ -63,9 +64,7 @@ class MyController extends Controller
             // TODO 校验
 
             /* @var WxConsumerInfoModel $consumerInfo */
-            $consumerInfo = WxConsumerInfoModel::where('id', $consumerId)
-                ->where('is_delete', 0)
-                ->find();
+            $consumerInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
             if (isset($params['birth_date'])) {
                 $consumerInfo->birth_date = $params['birth_date'];
@@ -82,6 +81,7 @@ class MyController extends Controller
             if (isset($params['sex']) && in_array($params['sex'], [WxConsumerInfoModel::SEX_MALE, WxConsumerInfoModel::SEX_FEMALE])) {
                 $consumerInfo->sex = $params['sex'];
             }
+
             $consumerInfo->save();
 
             self::returnMsg(200, []);
