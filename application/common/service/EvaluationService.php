@@ -206,14 +206,15 @@ class EvaluationService
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊
 ';
             }
+        }
 
+        if (!empty($txt)) {
             return $txt;
         }
 
         // 获取疾病标签
-        if (in_array($consumer->group_label, [ WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
+        if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
             $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
-
         }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
@@ -257,7 +258,7 @@ class EvaluationService
             $msgStr = join('<br />', $msg);
 
             $txt = "亲爱的孕妈妈，根据测评结果，您是妊娠糖尿病的高危人群，亟需引起重视：
-因为您存在以下高危因素（根据用户入组条件显示对应内容）：
+因为您存在以下高危因素：
 {$msgStr}
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：

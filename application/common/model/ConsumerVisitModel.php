@@ -21,6 +21,7 @@ use think\Model;
  * @package app\consumer\model
  *
  * @property string $appointment_date
+ * @property string $remark
  *
  */
 class ConsumerVisitModel extends Model

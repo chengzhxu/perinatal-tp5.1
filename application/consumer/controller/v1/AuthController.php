@@ -209,9 +209,9 @@ class AuthController extends Controller
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || $consumer->is_evaluation == 1) {
-            self::returnMsg(6131);
-        }
+//        if (empty($consumer) || $consumer->is_evaluation == 1) {
+//            self::returnMsg(6131);
+//        }
 
 
         $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
@@ -246,6 +246,7 @@ class AuthController extends Controller
         $evaluationService->answer($consumerId, $questions);
         // 记录测评结果
         $txt  = $evaluationService->getSuggestion($consumer);
+
         $evaluationService->addResult($consumer, $txt);
 
         // 5.初始化孕期体重表

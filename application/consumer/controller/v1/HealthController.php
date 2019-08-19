@@ -56,7 +56,7 @@ class HealthController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $realName = $consumer->real_name;
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer['group_label']];
-        $gestationalWeek = $consumer['last_menstrual'] ? gestationalWeek($consumer->last_menstrual) : '';
+        $gestationalAge = $consumer['last_menstrual'] ? gestationalWeek($consumer->last_menstrual) : '';
 //        list($gestationalWeek, ) = explode('周', $gestationalWeek);
 
 
@@ -88,13 +88,13 @@ class HealthController extends Controller
             ->where('is_delete', 0)
             ->where('op_status', 0)
             ->order('id', 'DESC')
-            ->limit(3)
             ->select();
 
         if (!$consumerVisits->isEmpty()) {
             /* @var ConsumerVisitModel $consumerVisit  */
             foreach ($consumerVisits as $consumerVisit) {
-                $visit['list'][] = '您预约的' . $consumerVisit->appointment_date . '到医院随访听课';
+                $remark = !empty($consumerVisit->remark) ? $consumerVisit->remark : '随访';
+                $visit['list'][] = '您预约的' . $consumerVisit->appointment_date . ' ' . $remark;
             }
 
             //获取最新的随访记录的所在医院
@@ -119,7 +119,7 @@ class HealthController extends Controller
             'baseInfo' => [
                 'avatar' => $avatar,
                 'real_name' => $realName,
-                'gestational_week' => $gestationalWeek,
+                'gestational_age' => $gestationalAge,
                 'group_label' => $groupLabel,
                 'is_group_change' => $isGroupChange
             ],

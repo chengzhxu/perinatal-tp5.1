@@ -28,15 +28,16 @@ class LogGroupRepo
      *
      * @param $consumerId
      * @param $groupLabel
+     * @param $originGroupLabel
      * @param  int  $createBy
      * @return bool
      */
-    public static function addLogGroup($consumerId, $groupLabel, $createBy = 0)
+    public static function addLogGroup($consumerId, $groupLabel, $originGroupLabel, $createBy = 0)
     {
         $model = new LogGroupModel();
         $model->consumer_id = $consumerId;
         $model->group_label = $groupLabel;
-        $model->original_group_label = WxConsumerInfoModel::GROUP_LABELS[$groupLabel];
+        $model->original_group_label = $originGroupLabel;
         $createBy && $model->create_by = $createBy;
 
         return $model->save();
