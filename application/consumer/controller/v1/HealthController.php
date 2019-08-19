@@ -72,12 +72,17 @@ class HealthController extends Controller
         // 2.健康指导
 
         $txt = '';
+        $keyword = [];
         $evaluationResult  = $evaluationService->getResult($consumer);;
 
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
+            $keyword = $evaluationResult->evaluation_keyword;
         }
-        $evaluation = ['txt' => $txt];
+        $evaluation = [
+            'txt' => $txt,
+            'keyword' => $keyword
+        ];
 
         /* 3.随访记录 */
         $visit = [];
@@ -87,7 +92,7 @@ class HealthController extends Controller
         $consumerVisits = ConsumerVisitModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
             ->where('op_status', 0)
-            ->order('id', 'DESC')
+            ->order(['appointment_date' => 'ASC'])
             ->select();
 
         if (!$consumerVisits->isEmpty()) {

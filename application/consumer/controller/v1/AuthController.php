@@ -245,9 +245,9 @@ class AuthController extends Controller
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
         // 记录测评结果
-        $txt  = $evaluationService->getSuggestion($consumer);
+        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
 
-        $evaluationService->addResult($consumer, $txt);
+        $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 5.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);

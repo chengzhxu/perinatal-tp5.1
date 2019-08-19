@@ -15,6 +15,8 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\service\EvaluationService;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use function Sodium\increment;
@@ -552,14 +554,13 @@ class StudioController extends UserInfoController
      *
      * @author   zhd
      * @date     2019-07-27 16:06:30
-     * @param    * @param $consumerId
-     * @param $itemId
-     * @name  time
-     * @param $consumerId 消费者id
-     * @param $itemId     组id
-     * @return \think\response\Json
+     * @param  EvaluationService  $evaluationService
+     * @return void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      */
-    public function updateGroupLabel()
+    public function updateGroupLabel(EvaluationService $evaluationService)
     {
         $data = [
             'consumerId' => input('consumerId'),
@@ -617,6 +618,16 @@ class StudioController extends UserInfoController
                     ['id' => $data['consumerId'], 'is_delete' => 0],
                     ['group_label' => $data['itemKey']]
                 );
+
+                /**
+                 * @author Dylan
+                 */
+                $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
+                // 更新文案
+                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
+                $evaluationService->addResult($consumer, $txt, $keyword);
+
+
                 /** 记录转组 */
                 model('Weixin')->insertCommon(
                     't_log_group',

@@ -177,7 +177,20 @@ class EvaluationService
     }
 
 
-    public function getSuggestion(WxConsumerInfoModel $consumer)
+    /**
+     *
+     *
+     * @author   Dylan
+     * @datetime 2019-08-19 20:42
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param  bool  $isChange 医生是否直接变更组别
+     * @return array|string
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getSuggestion(WxConsumerInfoModel $consumer, $isChange = false)
     {
         $consumerId = $consumer->id;
 
@@ -185,9 +198,12 @@ class EvaluationService
         $logGroup = LogGroupRepo::getLogGroup($consumerId);
 
         $txt = '';
-        if (!empty($logGroup)) {
-            if ($logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP && $logGroup->original_group_label !==  WxConsumerInfoModel::DISEASE_GROUP) {
-                $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
+        $keyword = [];
+        if (!$isChange) {
+            if (!empty($logGroup)) {
+                if ($logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP && $logGroup->original_group_label !==  WxConsumerInfoModel::DISEASE_GROUP) {
+                    $keyword = ['妊娠糖尿病'];
+                    $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
                 
                 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
@@ -196,8 +212,9 @@ class EvaluationService
 
 因此，请您及时到营养门诊就诊，按医生指导管理饮食、体重，监测孕期血糖情况，并定期复诊
 ';
-            } else if ($logGroup->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->original_group_label ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
-                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
+                } else if ($logGroup->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->original_group_label ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
+                    $keyword = ['妊娠糖尿病'];
+                    $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
@@ -205,19 +222,26 @@ class EvaluationService
 
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊
 ';
+                }
+            }
+
+            if (!empty($txt)) {
+                return $txt;
             }
         }
 
-        if (!empty($txt)) {
-            return $txt;
+        // 获取疾病标签
+        if (!$isChange) {
+            if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
+                $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
+            }
+        } else {
+            $consumerIllnesses = [];
         }
 
-        // 获取疾病标签
-        if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
-            $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
-        }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
+            $keyword = ['糖尿病'];
             $txt = '亲爱的孕妈妈，您已患有糖尿病，需要引起重视
 
 
@@ -255,10 +279,11 @@ class EvaluationService
                 }
             }
 
-            $msgStr = join('<br />', $msg);
+            $keyword = $msg;
+
+            $msgStr = !empty($msg) ? "因为您存在以下高危因素：<br />" . join('<br />', $msg) : '';
 
             $txt = "亲爱的孕妈妈，根据测评结果，您是妊娠糖尿病的高危人群，亟需引起重视：
-因为您存在以下高危因素：
 {$msgStr}
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
@@ -277,8 +302,8 @@ class EvaluationService
 请您保持良好饮食习惯，适当运动，祝宝宝茁壮成长';
 
         } else if ($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP) {
-
-            if (count($consumerIllnesses) === 2) {
+            $keyword = ['高血压', '高脂血症'];
+            if (count($consumerIllnesses) === 2 || count($consumerIllnesses) === 0) {
                 $txt = '亲爱的孕妈妈，您患有高血压和高脂血症，亟需引起重视
 
 孕期高血压可增加孕妇日后心血管疾病和慢性肾脏疾病的风险，
@@ -297,6 +322,7 @@ class EvaluationService
 ';
 
             } else if (in_array('high_blood_pressure', $consumerIllnesses)) {
+                $keyword = ['高血压'];
                 $txt = '亲爱的孕妈妈，您患有高血压，亟需引起重视
 
 孕期高血压可增加孕妇日后心血管疾病和慢性肾脏疾病的风险。对胎儿生长发育也会造成影响
@@ -311,6 +337,7 @@ class EvaluationService
 ';
 
             } else if (in_array('hyperlipidemia', $consumerIllnesses)) {
+                $keyword = ['高脂血症'];
                 $txt = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视
 
 孕期高脂血症，可增加母亲本身心血管疾病的风险，还与妊娠期糖尿病（GDM）存在关联，甚至会对胎儿造成不良影响
@@ -326,7 +353,9 @@ class EvaluationService
 
         }
 
-        return str_replace("\n", "<br />", $txt);
+        $txt = str_replace("\n", "<br />", $txt);
+
+        return [$txt, $keyword];
     }
 
     /**
