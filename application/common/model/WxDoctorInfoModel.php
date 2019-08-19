@@ -24,8 +24,6 @@ use think\Model;
  * @property string $department
  * @property string $user_id
  *
- * @method Model whereIsDelete($operator, $value = null)
- *
  * @package app\consumer\model
  */
 class WxDoctorInfoModel extends Model

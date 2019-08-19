@@ -22,8 +22,6 @@ use think\Model;
  * @property string $openid
  * @property string $unionid
  *
- * @method static Model whereIsDelete($operator, $value = null)
- *
  * @package app\consumer\model
  */
 class WxUserInfoModel extends Model

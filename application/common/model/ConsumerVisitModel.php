@@ -22,7 +22,6 @@ use think\Model;
  *
  * @property string $appointment_date
  *
- * @method static Model whereIsDelete($operator, $value = null)
  */
 class ConsumerVisitModel extends Model
 {

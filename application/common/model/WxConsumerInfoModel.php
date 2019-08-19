@@ -33,7 +33,6 @@ use think\Model;
  * @property int $is_evaluation
  * @property int $fetus_number
  *
- * @method static Model whereIsDelete($operator, $value = null)
  */
 class WxConsumerInfoModel extends Model
 {
@@ -44,7 +43,7 @@ class WxConsumerInfoModel extends Model
     const GROUP_LABELS = [
         'disease_group'    => '疾病组',
         'high_risk_group'  => 'GDM高危组',
-        'other_risk_group' => '其他疾病组',
+        'other_disease_group' => '其他疾病组',
         'low_risk_group'   => 'GDM低危组',
     ];
 
