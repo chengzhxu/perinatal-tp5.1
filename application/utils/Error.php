@@ -40,7 +40,7 @@ class Error
             case 4406:$msg = '验证码发送频繁，该ip已被限制';break;
             case 4407:$msg = '非法请求';break;
             case 4408:$msg = 'Token 无效或者已经失效';break;
-            case 4409:$msg = '状态不合法';break;
+            case 4409:$msg = '状态不合法，请先关注公众号';break;
             case 4410:$msg = '未关注公众号，请先关注公众号';break;
             case 4411:$msg = '用户信息为空';break;
             case 4412:$msg = '手机号已存在';break;

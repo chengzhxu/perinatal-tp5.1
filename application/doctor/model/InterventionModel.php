@@ -33,7 +33,7 @@ class InterventionModel
         return Db::name('t_wx_consumer_info')
             ->where('id', '=', $consumerId)
             ->field(
-                'real_name realName,age,profession,last_menstrual lastMenstrual,height
+                'real_name realName,profession,birth_date birthDate,last_menstrual lastMenstrual,height
             ,pregnancy_weight pregnancyWeight,now_weight nowWeight,group_label groupLabel,
             (now_weight - pregnancy_weight) as weightDifference,is_evaluation isEvaluation'
             )
@@ -53,7 +53,7 @@ class InterventionModel
         return Db::name('t_gi_list')
             ->alias('giList')
             ->where($data)
-            ->field('giList.food_type foodType,giList.food_name foodName,giList.gi_value giValue')
+            ->field('giList.food_type foodType,giList.food_name foodName,replace(giList.gi_value,".00","") giValue')
             ->select();
     }
 
