@@ -214,7 +214,7 @@ class AuthController extends Controller
         }
 
 
-        $bmi = (int)CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
+        $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
 
         $age = birthday($baseInfo['birthDate']);
 

@@ -95,6 +95,8 @@ class EvaluationService
 // 12 高血压
 // 13 高血脂症
 
+        $bmi = intval($bmi);
+
         $groupItem = WxConsumerInfoModel::LOW_RISK_GROUP;
 
         $questions = [];
