@@ -624,7 +624,7 @@ class StudioController extends UserInfoController
                  */
                 $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
                 // 更新文案
-                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
+                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, true);
                 $evaluationService->addResult($consumer, $txt, $keyword);
 
 
