@@ -27,9 +27,7 @@ Route::group(':version/consumer', function () {
         // 发送短信
         Route::rule('sendsms', 'consumer/:version.auth/sendsms', 'post|options');
         // 注册
-        Route::rule('register', 'consumer/:version.auth/register', 'post|options');
-
-        Route::rule('register', 'consumer/:version.auth/register', 'get|options');
+        Route::rule('register', 'consumer/:version.auth/register', 'get|post|options');
         // 测评信息
         Route::rule('evaluation', 'consumer/:version.auth/evaluation', 'post|options');
         // 测评结果

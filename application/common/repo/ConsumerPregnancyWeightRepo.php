@@ -96,6 +96,7 @@ class ConsumerPregnancyWeightRepo
             ->whereRaw("is_delete = 0")
             ->where("consumer_id", $consumerId)
             ->order("gestation_age", 'asc')
+            ->limit(40)
             ->select();
 
         return $res;

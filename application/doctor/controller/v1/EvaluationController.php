@@ -58,11 +58,12 @@ class EvaluationController extends UserInfoController
         }
 
 
+        $baseInfo = CommonUtil::camelCase($consumer->toArray());
+
         $baseInfo['age'] = birthday($consumer->birth_date);
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
-        $baseInfo = CommonUtil::camelCase($consumer->toArray());
         // 2.获取答案列表
         $questions = AnswerRepo::getConsumerAnswers($consumerId);
 

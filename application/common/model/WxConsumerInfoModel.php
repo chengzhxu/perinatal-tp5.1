@@ -14,6 +14,7 @@ use think\Model;
  * @property int $id
  * @property string $mobile
  * @property string $real_name
+ * @property int $sex
  * @property string $registration_number
  * @property string $profession
  * @property string $reg_time
@@ -51,6 +52,9 @@ class WxConsumerInfoModel extends Model
     const HIGH_RISK_GROUP = 'high_risk_group';
     const OTHER_RISK_GROUP = 'other_risk_group';
     const LOW_RISK_GROUP = 'low_risk_group';
+
+    const SEX_MALE = 1;
+    const SEX_FEMALE = 2;
 
 
     public function wxUserInfo()

@@ -15,12 +15,15 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
 use app\consumer\repo\WxUserInfoRepo;
+use app\utils\Send;
 use think\Controller;
 use think\Request;
 use think\response\Json;
 
 class MyController extends Controller
 {
+
+    use Send;
 
     /**
      * 我的-首页
@@ -44,7 +47,6 @@ class MyController extends Controller
      * @datetime 2019-08-07 10:29
      *
      * @param  Request  $request
-     * @return Json
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -77,9 +79,12 @@ class MyController extends Controller
                 $consumerInfo->educational_level = $params['educational_level'];
             }
 
+            if (isset($params['sex']) && in_array($params['sex'], [WxConsumerInfoModel::SEX_MALE, WxConsumerInfoModel::SEX_FEMALE])) {
+                $consumerInfo->sex = $params['sex'];
+            }
             $consumerInfo->save();
 
-            return json(['code' => 200, 'msg' => '']);
+            self::returnMsg(200, []);
         }
 
 
@@ -93,11 +98,10 @@ class MyController extends Controller
                 'birth_date'        => $userInfo['birth_date'],
                 'mobile'            => $userInfo['mobile'],
                 'educational_level' => $userInfo['educational_level'],
-                'sex'               => $wxUser['sex'],
+                'sex'               => $userInfo['sex'],
             ]
         ];
 
-
-        return json(['code' => 200, 'msg' => '', 'content' => $data]);
+        self::returnMsg(200, $data);
     }
 }
