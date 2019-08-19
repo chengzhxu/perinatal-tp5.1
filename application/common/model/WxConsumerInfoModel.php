@@ -33,7 +33,6 @@ use think\Model;
  * @property int $is_evaluation
  * @property int $fetus_number
  *
- * @method static Model whereIsDelete($operator, $value = null)
  */
 class WxConsumerInfoModel extends Model
 {

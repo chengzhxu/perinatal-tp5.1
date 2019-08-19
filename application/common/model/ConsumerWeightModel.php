@@ -26,9 +26,6 @@ use think\Model;
  * @property string $record_remark
  * @property int $is_delete
  *
- *
- * @method static Model whereIsDelete($operator, $value = null)
- *
  * @package app\consumer\model
  */
 class ConsumerWeightModel extends Model
