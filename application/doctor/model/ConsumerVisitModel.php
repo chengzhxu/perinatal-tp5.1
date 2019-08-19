@@ -54,9 +54,10 @@ class ConsumerVisitModel extends Model
      */
     public function getVisitCalendar($consumerId, $date)
     {
-        $where["consumer_id"] = $consumerId;
+        $where["create_by"] = $consumerId;
         $data = Db::name("t_consumer_visit")
             -> field("YEAR(appointment_date) year, month(appointment_date) month, day(appointment_date) day, count(1) count")
+            -> whereRaw("is_delete = 0 and op_status = 0")
             -> whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             -> where($where)
             -> group("appointment_date")
@@ -78,7 +79,7 @@ class ConsumerVisitModel extends Model
      * @datetime 2019/7/29 19:32
      *
      */
-    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '') {
+    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn) {
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1" : "date_format(appointment_date, '%Y-%m-%d') < :date1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
@@ -86,7 +87,7 @@ class ConsumerVisitModel extends Model
             -> where ("consumer_id",$consumerId)
             -> whereRaw($where, ['date1' => $date])
             -> whereRaw('op_status = 0 and  is_delete = 0')
-            -> order('appointment_date desc')
+            -> order('appointment_date', $orderColumn)
            // ->buildSql();
             -> paginate($pageSize, false, ['page' => $page]);
 

@@ -9,7 +9,7 @@
 		{
 			"title": "医生审核",
 			"icon": "icon-text",
-			"href": "/admin/doctor",
+			"href": "/admin/doctor/list",
 			"spread": false
 		},
 		{

@@ -48,6 +48,7 @@ class DictController extends Controller
      */
     public function dictList(Request $request)
     {
+//        var_dump(222);exit;
         $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
         $data = $request->param();
@@ -69,13 +70,14 @@ class DictController extends Controller
      */
     public function dictItemList(Request $request)
     {
-
+//        var_dump(111);exit;
         $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
         $data = $request->param();
 
         $sysDictItemModel = new SysDictItemModel();
         $result = $sysDictItemModel->dictItemList($data, $page, $pageSize);
+//        var_dump($result);exit;
 
         self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }

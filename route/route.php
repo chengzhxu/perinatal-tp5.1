@@ -46,11 +46,11 @@ Route::group(':version/admin/api', function () {
     //删除员工信息
     Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
 
-
-    //字典主表查询
-    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|options');
     //字典附表查询
     Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|options');
+    //字典主表查询
+    Route::rule('/dict/list', 'admin/:version.Dict/dictList', 'get|options');
+
     //新增字典明细信息
     Route::rule('/dict/item', 'admin/:version.Dict/addDictItem', 'post|options');
     //新增字典
@@ -93,7 +93,7 @@ Route::group(':version/admin/api', function () {
     Route::rule('/hospital', 'admin/:version.hospital/get', 'get|options');
     Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');
     Route::rule('/qrcode', 'admin/:version.qrcode/patch', 'patch|options');
-    Route::rule('/doctorPass', 'admin/:version.DocInfo/doctorPass', 'put|options');
-    Route::rule('/doctorRefused', 'admin/:version.docinfo/doctorRefused', 'put|options');
+    Route::rule('/doctor/pass', 'admin/:version.DocInfo/doctorPass', 'put|options');
+    Route::rule('/doctor/refused', 'admin/:version.DocInfo/doctorRefused', 'put|options');
 
 }) ->middleware(['log', 'cors', 'admin']);

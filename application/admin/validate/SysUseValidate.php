@@ -26,8 +26,6 @@ class SysUseValidate extends Validate
 {
 
     protected $rule = [
-        'username'     => 'require',
-        'password'     => 'require',
         'userName'     => 'require',
         'userPwd'      => 'require',
         'userNickname' => 'require',
@@ -36,8 +34,6 @@ class SysUseValidate extends Validate
     ];
 
     protected $message = [
-        'username.require' => '请输入账号',
-        'password.require' => '请输入密码',
         'userName.require' => '请输入用户名',
         'userPwd.require'  => '请输入密码',
         'userNickname.require'     => '请输入昵称',

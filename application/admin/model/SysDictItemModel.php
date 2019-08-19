@@ -14,6 +14,7 @@ namespace app\admin\model;
 
 
 
+use think\Db;
 use think\Model;
 
 /**
@@ -48,20 +49,23 @@ class SysDictItemModel extends Model
      */
     public function dictItemList($data, $page, $pageSize) {
         $map = [];
-        if (empty($data['itemKey'])){
+        if (!empty($data['itemKey'])){
             $map['item_key'] = ["like",'%'.$data['itemKey'].'%'];
         }
-        if (empty($data['itemValue'])){
+        if (!empty($data['itemValue'])){
             $map['item_value'] = ["like",'%'.$data['itemValue'].'%'];
         }
-        if (empty($data['operateRemark'])){
+        if (!empty($data['operateRemark'])){
             $map['operate_remark'] = ["like",'%'.$data['operateRemark'].'%'];
+        }
+        if (!empty($data['dictId'])){
+            $map['dict_id'] = $data['dictId'];
         }
 
         $res =   Db::name($this -> table)
             -> where($map)
-            ->paginate($pageSize, false, ['page' => $page])
-            -> order("sort", "desc");
+            -> order("sort", "desc")
+            ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
     }

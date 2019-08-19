@@ -14,12 +14,12 @@
         background-color: darkseagreen;
     }
 </style>
-<div class="fsh-rightPanel">
-    <div id="list_form" class="layui-form fsh-operation">
+<form id="list_form" class="layui-form" action="">
+    <div class="fsh-rightPanel">
         <blockquote class="site-text layui-elem-quote">
             <div class="layui-form-item">
                 <div class="layui-inline">
-                    <label class="layui-form-label">姓名：</label>
+                    <label class="layui-form-label">账号：</label>
                     <div class="layui-input-inline">
                         <input name="userNickname" type="text" autocomplete="off"
                                class="layui-input">
@@ -52,18 +52,9 @@
             <button class="layui-btn layui-btn-normal" id="user_add">
                 <i class="iconfont icon-iconjia"></i>添加
             </button>
-            <button class="layui-btn layui-btn-warm" id="user_reset">
-                <i class="iconfont icon-bianji1"></i>重置密码(123456)
-            </button>
-            <button class="layui-btn layui-btn-danger" id="user_del">
-                <i class="iconfont icon-delete"></i>删除
-            </button>
-            <button class="layui-btn layui-btn-danger" id="user_dimission" style="background-color: #00B83F">
-                <i class="iconfont icon-delete"></i>离职
-            </button>
         </div>
     </div>
-    <table id="mainList" class="layui-hide" lay-filter="mainList"></table>
-</div>
+</form>
+<table id="mainList" class="layui-hide" lay-filter="mainList"></table>
 
 <script type="text/javascript" src="__PUBLIC__/static/js/admin/user.js"></script>
