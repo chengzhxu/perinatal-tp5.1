@@ -92,6 +92,7 @@ class HealthController extends Controller
         $consumerVisits = ConsumerVisitModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
             ->where('op_status', 0)
+            ->where('appointment_date', '>=', date('Y-m-d'))
             ->order(['appointment_date' => 'ASC'])
             ->select();
 
