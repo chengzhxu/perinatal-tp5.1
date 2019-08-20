@@ -12,5 +12,8 @@
 return [
 
     // 孕妇端推送
-    \app\consumer\command\PushCommand::class
+
+
+    // 医生端 微信推送
+    \app\doctor\command\SendWxTemplateMsg::class
 ];
