@@ -167,6 +167,9 @@ class WeightService
             } else if ($item['weightChange'] < 0 || $item['weightChange'] == '0.00') {
                 $item['weightChange'] = 0;
             }
+
+            $item['gestationAge'] = strval($item['gestationAge']);
+
             return $item;
 
         }, $curves);
