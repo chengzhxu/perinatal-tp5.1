@@ -360,9 +360,11 @@ function gestationalWeek($lastMenstrual)
     $curr = strtotime(date('Y-m-d', time()));
     $last = strtotime($lastMenstrual);
     $time = $curr - $last;
-    $dayAll = $time / Constant::TWO_HOURS;
+    $dayAll = $time / Constant::TWO_HOURS + 1;
     $day = $dayAll % Constant::WEEK;
-    $week = ($dayAll - $day) / Constant::WEEK + 1;
+    $week = ($dayAll - $day) / Constant::WEEK;
+
+    if ($week == 0) return ($week + 1).Constant::WEEK_DAY;
 
     return $day > 0 ? $week.Constant::WEEK_DAY.$day.Constant::DAY : $week.Constant::WEEK_DAY;
 }
