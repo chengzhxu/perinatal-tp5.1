@@ -226,7 +226,7 @@ class EvaluationService
             }
 
             if (!empty($txt)) {
-                return $txt;
+                return [$txt, $keyword];
             }
         }
 
