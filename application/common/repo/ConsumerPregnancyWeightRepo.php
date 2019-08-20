@@ -87,11 +87,11 @@ class ConsumerPregnancyWeightRepo
     {
         $res = Db::name("t_consumer_pregnancy_weight")
             ->field("
+            gestation_age gestationAge,
             weight_low_limit AS lowLimit,
-            weight_upper_limit AS upperLimit,
             weight_change AS weightChange,
-            pregnancy_weight pregnancyWeight,
-            gestation_age gestationAge"
+            weight_upper_limit AS upperLimit,
+            pregnancy_weight pregnancyWeight"
             )
             ->whereRaw("is_delete = 0")
             ->where("consumer_id", $consumerId)
