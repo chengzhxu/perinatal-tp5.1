@@ -60,6 +60,11 @@ class EvaluationController extends UserInfoController
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
 
+        $baseInfo['height'] = floatval($baseInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($baseInfo['pregnancyWeight']);
+        $baseInfo['nowWeight'] = floatval($baseInfo['nowWeight']);
+        $baseInfo['bornWeight'] = floatval($baseInfo['bornWeight']);
+
         $baseInfo['age'] = birthday($consumer->birth_date);
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
