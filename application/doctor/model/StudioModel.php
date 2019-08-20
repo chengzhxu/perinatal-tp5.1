@@ -285,16 +285,19 @@ GROUP BY consumerInfo.`group_label` ',
     public function countGroupNumForHospital($hospitalId)
     {
         $where = [
-            'consumerInfo.is_delete'       => 0,
+            'consumerInfo.is_delete' => 0,
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='.$hospitalId)
+            ->join(
+                't_attention attention',
+                'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='
+                .$hospitalId
+            )
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)
             ->where(
-
                 "NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN 
             (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = $hospitalId) AND s.source_type = 2 AND 
             s.`user_type` = 2 AND s.attention_user=attention.attention_user AND s.is_delete=0 )"
@@ -303,8 +306,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->where('consumerInfo.register_status = 1')
             ->where('userInfo.subscribe_status = 1')
             ->field(
-                'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_source`,
-            attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
+                'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_user`,attention.`user_type`) num'
             )
             ->group('consumerInfo.group_label')
             ->select();
@@ -336,8 +338,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->where('consumerInfo.register_status = 1')
             ->where('userInfo.subscribe_status = 1')
             ->field(
-                'consumerInfo.group_label item_key,count(distinct attention.`attention_source`,
-            attention.`source_type`,attention.`attention_user`,attention.`user_type`) num'
+                'consumerInfo.group_label item_key,count(distinct attention.`attention_user`,attention.`user_type`) num'
             )
             ->group('consumerInfo.group_label')
             ->select();
@@ -399,8 +400,7 @@ GROUP BY consumerInfo.`group_label` ',
             )
             ->where($array)
             ->field(
-                'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_source,
-            attention.source_type,attention.attention_user,attention.user_type) as num'
+                'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_user,attention.user_type) as num'
             )
             ->group('consumerInfo.group_label')
             ->select();

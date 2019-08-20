@@ -267,25 +267,6 @@ function margeArrayToCamelCase($arr)
     }
 }
 
-/**
- * 接口授权验证
- */
-function validToken($token)
-{
-    if (empty($token)) {
-
-        Send::returnMsg(407);
-    }
-
-    // 验证 token 是否存在或有效
-    $validResObj = new \app\doctor\model\TokenModel();
-    $validRes = $validResObj->validateToken($token);
-
-    if (!$validRes) {
-        Send::returnMsg(408);
-    }
-}
-
 /*
  * 获取待推送的文本内容
  * */

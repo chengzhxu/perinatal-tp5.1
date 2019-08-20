@@ -539,6 +539,11 @@ class StudioController extends UserInfoController
                     'source_type'      => 2,
                 ]
             );
+            model('Weixin')->updateCommon(
+                't_wx_consumer_info',
+                ['id' => $data['consumerId'], 'is_delete' => 0],
+                ['rel_doctor_id' => $this->userInfo['id']]
+            );
         }
 
         self::returnMsg();
@@ -549,7 +554,7 @@ class StudioController extends UserInfoController
      *
      * @author   zhd
      * @date     2019-07-27 16:06:30
-     * @param  EvaluationService  $evaluationService
+     * @param  EvaluationService $evaluationService
      * @return void
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -619,7 +624,7 @@ class StudioController extends UserInfoController
                  */
                 $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
                 // 更新文案
-                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, true);
+                list($txt, $keyword) = $evaluationService->getSuggestion($consumer, true);
                 $evaluationService->addResult($consumer, $txt, $keyword);
 
 
