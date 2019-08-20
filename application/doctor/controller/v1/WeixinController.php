@@ -176,8 +176,6 @@ class WeixinController
                 $docInfo = model('Weixin')->selectDocInfo($openid);
                 if ($sceneValue != '') {
                     $sceneArray = explode('_', $sceneValue);
-                    $hospitalId = $sceneArray[2];
-                    //qrscane_hospital_id
                     $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[2], $source_type, $docInfo[0]['id'], 1);
                 } else {
@@ -208,7 +206,6 @@ class WeixinController
                 trace($docInfo);
                 if ($sceneValue != '') {
                     $sceneArray = explode('_', $sceneValue);
-                    //doctor_id  hospital_id
                     $source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
                     $this->insertAttention($sceneArray[1], $source_type, $docInfo[0]['id'], 1);
                 } else {

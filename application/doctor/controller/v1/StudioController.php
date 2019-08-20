@@ -362,7 +362,7 @@ class StudioController extends UserInfoController
             $value = 0;
 
             switch ($permissions['permissions_value']) {
-                case 1 :
+                case 1:
                     $num = model('StudioModel')->countConsumerScan($this->userInfo['hospital_id'], $consumerId);
                     $countCon = model('Weixin')->selectInfoById(
                         't_attention',
@@ -390,14 +390,14 @@ class StudioController extends UserInfoController
                         );
                         if ($count != 0) {
                             $value = 1;
-                            $flag = 1;
                         }
 
                     } else {
                         if ($countCon == 0) {
                             $value = 1;
+                        } else {
+                            $flag = 1;
                         }
-                        $flag = 1;
                     }
                     break;
                 case 2:

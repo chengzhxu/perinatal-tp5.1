@@ -61,8 +61,6 @@ class SendWxTemplateMsg extends Command
         $count = 0;
         $startTime = time();
         if ($date['userType'] == 1) {
-
-            $weixinModel = new Weixin();
             $config = (new Weixin())->queryCommon(
                 't_wx_config',
                 ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
