@@ -71,6 +71,8 @@ class WeightService
 
         if (empty($consumerWeight)) return false;
 
+        $weight = $consumerWeight['weight'];
+
         // 更新当前孕周的体重
         $where = [];
         $where[] = ['consumer_id', '=', $consumerId];
