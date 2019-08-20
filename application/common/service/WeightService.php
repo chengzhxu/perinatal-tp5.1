@@ -283,7 +283,7 @@ class WeightService
                     }
                     //0.35-0.50
                 } else {
-                    if ($bmi <= Constant::LIMIT_BIM && $bmi <= 24.9) {
+                    if ($bmi >= Constant::LIMIT_BIM && $bmi <= 24.9) {
                         if ($weightChange > 0.50) {
                             $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
                             $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.35-0.50', '11.5-16'], Config::get('corveweight.late.conmmon.overweight.key2'));
@@ -301,7 +301,7 @@ class WeightService
                         }
                         //0.23-0.33
                     } else {
-                        if (25 <= $bmi && $bmi <= 29.9) {
+                        if ($bmi >=25  && $bmi <= 29.9) {
                             if ($weightChange > 0.50) {
                                 $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.overweight.key1'));
                                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.23-0.33', '7-11.5'], Config::get('corveweight.late.conmmon.overweight.key2'));
