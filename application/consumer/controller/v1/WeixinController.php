@@ -364,7 +364,7 @@ class WeixinController
                     $params['user_type'] = 1;
                     $userIdQuery = model('Weixin')->queryCommon(
                         't_wx_user_info',
-                        ['openid' => $infoArr['openid'], 'is_delete' => 0,'user_type' => 1],
+                        ['openid' => $infoArr['openid'], 'is_delete' => 0, 'user_type' => 1],
                         'id,subscribe_status'
                     );
                     if (!empty($userIdQuery) && $userIdQuery['subscribe_status'] != 1) {
@@ -376,9 +376,15 @@ class WeixinController
                     }
                     if (empty($userIdQuery) || $userIdQuery['id'] == null) {
                         $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-                        model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
+                        model('Weixin')->insertCommon(
+                            't_wx_consumer_info',
+                            ['user_id' => $userId, 'sex' => $infoArr['sex']]
+                        );
                     } else {
-                        model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userIdQuery['id']]);
+                        model('Weixin')->insertCommon(
+                            't_wx_consumer_info',
+                            ['user_id' => $userIdQuery['id'], 'sex' => $infoArr['sex']]
+                        );
                     }
                     break;
                 case 1:

@@ -48,6 +48,7 @@ class RemarkUtil
             'confirmDiagnosis'       => '医生确认就诊',
             'approve'                => '医生认证',
             'updateGroupLabel'       => '医生转组',
+            'insertFoodExchange'     => '记录食物交换log'
         ];
 
         return $array[$key];

@@ -34,6 +34,9 @@ class StudioModel
      */
     public function selectMotherListForDoctor($where, $base, $str, $page = 1, $pageSize = 15)
     {
+        $where['source_type'] = 2;
+        $where['user_type'] = 2;
+        $where['is_delete'] = 0;
 
         $sql = Db::name('config')
             ->name('t_attention')
@@ -89,6 +92,10 @@ class StudioModel
      */
     public function selectMotherListForHospital($where, $base, $str, $page = 1, $pageSize = 15)
     {
+        $where['attention.source_type'] = 1;
+        $where['attention.user_type'] = 2;
+        $where['attention.is_delete'] = 0;
+
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -114,7 +121,7 @@ class StudioModel
             ->where('userInfo.subscribe_status', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
-                .$where['attention_source']
+                .$where['attention.attention_source']
                 .') AND s.source_type=2 AND s.attention_user=attention.attention_user AND s.is_delete=0 ) '
             )
             ->field(
@@ -278,16 +285,12 @@ GROUP BY consumerInfo.`group_label` ',
     public function countGroupNumForHospital($hospitalId)
     {
         $where = [
-            'consumerInfo.register_status' => 1,
             'consumerInfo.is_delete'       => 0,
-            'attention.is_delete'          => 0,
-            'attention.attention_source'   => $hospitalId,
-            'attention.source_type'        => 1,
         ];
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user', 'LEFT')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='.$hospitalId,'left')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)
             ->where(
@@ -325,7 +328,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->name('t_attention')
             ->alias('attention')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
-            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where($where)
             ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
             ->where('consumerInfo.is_evaluation = 1')

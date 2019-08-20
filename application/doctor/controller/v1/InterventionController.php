@@ -45,6 +45,7 @@ class InterventionController extends UserInfoController
         $data = [
             'consumerId'            => input('consumerId'),
             'physicalActivityLevel' => input('physicalActivityLevel'),
+            'operationToken'        => input('operationToken'),
         ];
         if ($data['consumerId'] == null) {
             self::returnMsg(4400);
@@ -82,14 +83,13 @@ class InterventionController extends UserInfoController
         /** 替换.00 */
         $consumerInfo['weightDifference'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['weightDifference']);
-
+        $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $data['physicalActivityLevel'] == null) {
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = ceil($bmi);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
-            $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
@@ -162,29 +162,24 @@ class InterventionController extends UserInfoController
             Cache::store('redis')->set(
                 sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $data['physicalActivityLevel']),
                 $distribution,
-                360
+                600
             );
         } else {
             $distribution = $interventionInfo;
         }
-        /*if ($data['foodExchange'] != null) {
-            $foodArray = explode(',', $data['foodExchange']);
-            if (!empty($foodArray)) {
-                foreach ($foodArray as $item => $value) {
-                    $value = Cache::store('redis')->get(sprintf(Constant::REDIS_FOODEXCHANGE, $value));
-                    if ($value == null) {
-                        $res = $weiXin->queryCommon(
-                            't_log_food_exchang',
-                            ['operation_token' => $value,'is_delete' => 0],
-                            'value_list,food_type'
-                        );
-                        $foodList = explode(',',$res['value_list']);
 
-                        $distribution['foodExchange'][$res]
-                    }
+        if ($data['operationToken'] != null) {
+            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+                $list =
+                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+                trace($list);
+                if ($list != null) {
+                    $arr = json_decode($list, true);
+                    $food = json_decode($arr['foodList'], true);
+                    $distribution['foodList'][$value] = $food;
                 }
             }
-        }*/
+        }
 
         self::returnMsg(200, $distribution);
     }
@@ -303,10 +298,11 @@ class InterventionController extends UserInfoController
     public function selectFoodExchange()
     {
         $data = [
-            'foodType' => input('foodType'),
-            'page'     => input('page'),
-            'pageSize' => input('pageSize'),
-            'foodName' => input('foodName'),
+            'foodType'       => input('foodType'),
+            'page'           => input('page'),
+            'pageSize'       => input('pageSize'),
+            'foodName'       => input('foodName'),
+            'operationToken' => input('operationToken'),
         ];
         if ($data['foodType'] == null) {
             self::returnMsg(4400);
@@ -330,12 +326,43 @@ class InterventionController extends UserInfoController
         }
         $foodList =
             $intervention->selectFoodList($where, $data['page'], $data['pageSize']);
+        $result = [];
+        if ($data['operationToken'] != null) {
+            $foodArr = $foodList->toArray();
+            $foodArray = $foodArr['data'];
+            if (!empty($foodArray) && $foodArray != null) {
+                $list = Cache::store('redis')->get(
+                    sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $data['foodType'])
+                );
+                if ($list != null && $list != false) {
+                    $arr = json_decode($list, true);
+                    $array = json_decode($arr['foodList'], true);
+                    $flag = 0;
+                    foreach ($foodArray as $item => $value) {
+                        foreach ($array as $item1 => $value1) {
+                            if ($value['fdName'] == $value1['fdName']) {
+                                $flag = 1;
+                                continue;
+                            }
+                        }
+                        $foodArray[$item]['flag'] = $flag;
+                        $flag = 0;
+                    }
+                    $data['page'] = $data['page'] == null ? 1 : $data['page'];
+                    $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+                    $result = [
+                        'data' => $foodArray,
+                        'page' => getPage($data['page'], $data['pageSize'], count($foodArray))
+                    ];
+                }
+            }
+        }
 
-        self::returnMsg(200, $foodList);
+        self::returnMsg(200, $result == null ? $foodList : $result);
     }
 
     /**
-     * 方法描述
+     * 方法描述 记录食物交换表
      *
      * @author   zhd
      * @date     2019-08-12 19:14:30
@@ -345,29 +372,35 @@ class InterventionController extends UserInfoController
     public function insertFoodExchange()
     {
         $data = [
-            'foodList' => input('foodList'),
-            'foodType' => input('foodType'),
+            'foodList'       => input('foodList'),
+            'foodType'       => input('foodType'),
+            'operationToken' => input('operationToken'),
         ];
         $validate = new Validate(
             [
-                'foodList' => 'require',
-                'foodType' => 'require',
+                'foodList'       => 'require',
+                'foodType'       => 'require',
+                'operationToken' => 'require',
             ]
         );
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
-        $uuid = uuid();
-        $weiXin = new Weixin();
-        $weiXin->insertCommon(
-            't_log_food_exchang',
-            ['operation_token' => $uuid, 'value_list' => $data['foodList'], 'food_type' => $data['foodType']]
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark('insertFoodExchange'),
+            0
         );
-        $uuid = str_replace('-', '', $uuid);
-        $result = [
-            'operationToken' => $uuid,
-        ];
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $data['foodType']),
+            json_encode($data),
+            600
+        );
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200);
     }
 }

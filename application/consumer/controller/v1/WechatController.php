@@ -82,7 +82,10 @@ class WechatController extends Controller
                 'id'
             );
             if (empty($conId) || $conId['id'] == null) {
-                model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userInfo['id']]);
+                model('Weixin')->insertCommon(
+                    't_wx_consumer_info',
+                    ['user_id' => $userInfo['id'], 'sex' => $data2['sex']]
+                );
             }
         }
         $uuid = str_replace('-', '', uuid());
