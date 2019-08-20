@@ -59,7 +59,7 @@ class MyController extends Controller
 
         if ($request->isPost()) {
 
-            $params = $request->only(['birth_date', 'real_name', 'educational_level']);
+            $params = $request->only(['birth_date', 'real_name', 'educational_level', 'sex']);
 
             // TODO 校验
 

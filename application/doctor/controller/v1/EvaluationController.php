@@ -38,7 +38,7 @@ class EvaluationController extends UserInfoController
     use Send;
 
     /**
-     * 测评
+     * 查看孕妇的测评问卷
      *
      * @author   Dylan
      * @datetime 2019-08-14 14:46
@@ -82,7 +82,7 @@ class EvaluationController extends UserInfoController
 
 
     /**
-     * 方法描述
+     * 修改孕妇的测评问卷
      *
      * @author   Dylan
      * @datetime 2019-08-14 15:37
