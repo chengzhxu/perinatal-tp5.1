@@ -38,4 +38,41 @@ class WxConsumerInfoRepo
 
         return $consumer;
     }
+
+    /**
+     * 方法描述
+     *
+     * @author   Dylan
+     * @datetime 2019-08-20 22:19
+     *
+     * @param $where
+     * @param  array  $orderBy
+     * @param  int  $limit
+     * @return array|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public static function getConsumers($where, $orderBy = [], $limit = 0)
+    {
+        if (isset($where[0])) {
+            $where[] = ['is_delete', '=', 0];
+        } else {
+            $where['is_delete'] = 0;
+        }
+
+        $query = WxConsumerInfoModel::where($where);
+
+        if ($orderBy) {
+            $query->order($orderBy);
+        }
+
+        if ($limit) {
+            $query->limit($limit);
+        }
+
+        return $query->select();
+
+
+    }
 }

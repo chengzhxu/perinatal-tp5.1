@@ -17,6 +17,7 @@ use app\common\exception\FailureException;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
+use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
@@ -180,12 +181,14 @@ class AuthController extends Controller
      * @param  Request  $request
      * @param  EvaluationService  $evaluationService
      * @param  WeightService  $weightService
+     * @param  PushService  $pushService
+     * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
-     * @throws \think\Exception
+     * @throws \think\exception\PDOException
      */
-    public function evaluation(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    public function evaluation(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
@@ -251,6 +254,10 @@ class AuthController extends Controller
 
         // 5.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);
+
+        // 6.推送数据
+        $pushService->addWeight($consumer);
+
 
 
         self::returnMsg(200, [], '测评成功');

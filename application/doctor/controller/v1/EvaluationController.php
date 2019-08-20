@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -90,13 +91,15 @@ class EvaluationController extends UserInfoController
      * @param  Request  $request
      * @param  EvaluationService  $evaluationService
      * @param  WeightService  $weightService
+     * @param  PushService  $pushService
      * @param $consumerId
      * @throws DbException
+     * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\Exception
+     * @throws \think\exception\PDOException
      */
-    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId)
+    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService, $consumerId)
     {
         $params = $request->param();
 
@@ -158,6 +161,9 @@ class EvaluationController extends UserInfoController
         if ($oldConsumer->last_menstrual != $consumer->last_menstrual) {
             $weightService->resetWeight($consumer);
         }
+
+        // 6.推送数据
+        $pushService->addWeight($consumer);
 
         self::returnMsg(200);
     }

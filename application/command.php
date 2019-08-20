@@ -11,8 +11,8 @@
 
 return [
 
-    // 孕妇端推送
-
+    // 孕妇端推送 获取体重推送数据
+    \app\consumer\command\WeightPushDataCommand::class,
 
     // 医生端 微信推送
     \app\doctor\command\SendWxTemplateMsg::class
