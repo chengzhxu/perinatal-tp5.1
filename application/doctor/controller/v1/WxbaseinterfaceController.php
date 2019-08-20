@@ -53,7 +53,7 @@ class WxbaseinterfaceController extends UserInfoController
             0,
             RemarkUtil::remark('jsSdk')
         );
-        $signPackage = BaseUtil::jsSdk($data['url'], $data['list']);
+        $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], null, 0);
 
         self::returnMsg(200, $signPackage);
     }

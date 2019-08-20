@@ -16,6 +16,7 @@
 
 namespace app\common\logic\wechat;
 
+use app\utils\Constant;
 use think\Db;
 use think\Facade\Cache;
 use app\common\logic\redis\RedisManager;
@@ -46,7 +47,8 @@ class WechatUtilNew extends WxCommon
     public function __construct($config = null)
     {
         if ($config === null) {
-            $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal','is_delete' => 0], '*');
+            $config =
+                model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal', 'is_delete' => 0], '*');
         }
         $this->config = $config;
 
@@ -80,9 +82,13 @@ class WechatUtilNew extends WxCommon
         }
 
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
-        $redis->set($wechat['wechat_code'] == 'perinatal'
-            ? config("app.yly_wxoauth.doctor_wechat_code")
-            : config("app.yly_wxoauth.consumer_wechat_code"), $access_token, 7000);
+        $redis->set(
+            $wechat['wechat_code'] == 'perinatal'
+                ? config("app.yly_wxoauth.doctor_wechat_code")
+                : config("app.yly_wxoauth.consumer_wechat_code"),
+            $access_token,
+            7000
+        );
         return $access_token;
     }
 
@@ -100,9 +106,13 @@ class WechatUtilNew extends WxCommon
         }
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
         $redis = RedisManager::getRedisConn();
-        $redis->set($wechat['wechat_code'] == 'perinatal'
-            ? config("app.yly_wxoauth.doctor_wechat_code")
-            : config("app.yly_wxoauth.consumer_wechat_code"), $access_token, 7000);
+        $redis->set(
+            $wechat['wechat_code'] == 'perinatal'
+                ? config("app.yly_wxoauth.doctor_wechat_code")
+                : config("app.yly_wxoauth.consumer_wechat_code"),
+            $access_token,
+            7000
+        );
         return $access_token;
     }
 
@@ -1035,24 +1045,44 @@ class WechatUtilNew extends WxCommon
      */
     public function getTicket($type = 'jsapi')
     {
-        $key = 'weixin_ticket_'.$type;
-        $redis = RedisManager::getRedisConn();
-        $ticket = $redis->get($key);
-        if (!empty($ticket)) {
+        $ticket = Cache::store('redis')->get(sprintf(Constant::WEIXIN_JS_TICKET, 'doctor'));
+        if ($ticket != null && $ticket != '' && $ticket != false) {
             return $ticket;
         }
 
         if (!$access_token = $this->getAccessToken()) {
             return false;
         }
-        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET,$access_token,$type);
+        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
         $return = $this->requestAndCheck($url, 'GET');
 
 
         if ($return === false) {
             return false;
         }
-        $redis->set($key,$ticket,7000);
+        Cache::store('redis')->set(sprintf(Constant::WEIXIN_JS_TICKET, 'doctor'), $return['ticket'], 7000);
+        //Cache::set($key, $return['ticket'], 7000);
+        return $return['ticket'];
+    }
+
+    public function getTicketConsumer($type = 'jsapi')
+    {
+        $ticket = Cache::store('redis')->get(sprintf(Constant::WEIXIN_JS_TICKET, 'consumer'));
+        if ($ticket != null && $ticket != '' && $ticket != false) {
+            return $ticket;
+        }
+
+        if (!$access_token = $this->getAccessToken()) {
+            return false;
+        }
+        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
+        $return = $this->requestAndCheck($url, 'GET');
+
+
+        if ($return === false) {
+            return false;
+        }
+        Cache::store('redis')->set(sprintf(Constant::WEIXIN_JS_TICKET, 'consumer'), $return['ticket'], 7000);
         //Cache::set($key, $return['ticket'], 7000);
         return $return['ticket'];
     }
@@ -1107,10 +1137,14 @@ class WechatUtilNew extends WxCommon
     }
 
 
-    public function getSignJsPackageNew($url = '', $list)
+    public function getSignJsPackageNew($url = '', $list, $userType)
     {
+        if ($userType == 0) {
+            $ticket = $this->getTicket();
+        } else {
+            $ticket = $this->getTicketConsumer();
+        }
 
-        $ticket = $this->getTicket();
 
         if ($ticket === false) {
             return false;

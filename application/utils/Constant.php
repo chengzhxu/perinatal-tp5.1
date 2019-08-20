@@ -114,6 +114,24 @@ class Constant
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN  = 'token:doctor:%s';
 
+    /** 食物交换表 */
+    const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
+
+    /** 微信 ticket */
+    const WEIXIN_JS_TICKET = 'weixin:js:ticket:%s';
+
     /** 随访微信模板 */
     const VISIT_TEMPLATE = 'visit_template';
+
+    /** 食物交换类别 */
+    const FOOD_EXCHANGE_TYPE = [
+        'bean_class',
+        'fruit_class',
+        'meat_eggs',
+        'milk_class',
+        'nuts_class',
+        'oil_class',
+        'valley_potato',
+        'vegetables_class'
+    ];
 }

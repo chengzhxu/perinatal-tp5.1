@@ -63,8 +63,8 @@ class InterventionModel
             ->where('is_delete', '=', '0')
             ->where($where)
             ->field('replace(fd_name," ","") fdName,
-                           replace(edible,".00","") weight,
-                           replace(energy_kcal,".00","") energyKcal,
+                           round(edible,0) weight,
+                           round(energy_kcal,2) energyKcal,
                            ("http://120.79.29.193:8886/group1/M00/00/00/fwAAAVtoMWmAEhkSAAGNsLQwpslkj2.png") AS img,
                             id')
             ->paginate($pageSize, false, ['page' => $page]);

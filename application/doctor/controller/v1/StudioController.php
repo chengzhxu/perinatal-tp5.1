@@ -116,6 +116,7 @@ class StudioController extends UserInfoController
                 if ($data['type'] == 'newConsumer') {
                     $base['attention_source'] = $this->userInfo['hospital_id'];
                     $result = model('StudioModel')->selectMotherListForHospital(
+                        ['attention.attention_source' => $this->userInfo['hospital_id']],
                         $base,
                         $where,
                         $data['page'],
@@ -125,16 +126,10 @@ class StudioController extends UserInfoController
                 break;
             case 2:
                 // 查询本人的妈妈列表
-                $baseTwo = [
-                    'attention_source' => $this->userInfo['id'],
-                    'source_type'      => 2,
-                    'user_type'        => 2,
-                    'is_delete'        => 0,
-                ];
                 // 查看我的病例
                 if ($data['type'] == 'myConsumer') {
                     $result = model('StudioModel')->selectMotherListForDoctor(
-                        $baseTwo,
+                        ['attention_source' => $this->userInfo['id']],
                         $base,
                         $where,
                         $data['page'],
@@ -145,7 +140,7 @@ class StudioController extends UserInfoController
                 if ($data['type'] == 'newConsumer') {
                     $baseTwo['attention_source'] = $this->userInfo['hospital_id'];
                     $result = model('StudioModel')->selectMotherListForHospital(
-                        $baseTwo,
+                        ['attention.attention_source' => $this->userInfo['hospital_id']],
                         $base,
                         $where,
                         $data['page'],
