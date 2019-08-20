@@ -57,6 +57,8 @@ class VisitController extends UserInfoController
             return self::returnMsg(999, [], "患者信息不存在");
         }
 
+        $createBy = $this->userInfo['id'];
+
         $id = $request->param("id");
         if (isset($id)) {
             $check = ConsumerVisitModel::where('id', $id)->find();
@@ -73,7 +75,7 @@ class VisitController extends UserInfoController
 
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitCalendar($consumerId, $date);
+        $result = $consumerVisitModel->getVisitCalendar($createBy, $date);
 
         $resMap = [];
 
@@ -81,6 +83,7 @@ class VisitController extends UserInfoController
         if (!empty($check)) {
             $resMap['appointmentDate'] = $check['appointment_date'];
             $resMap['id'] = $check['id'];
+            $resMap['remark'] = $check['remark'];
         }
 
         $resMap['calendar'] = $result;
@@ -110,7 +113,7 @@ class VisitController extends UserInfoController
             self::returnMsg(999, [], "患者信息不存在");
         }
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages);
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc");
 
         self::returnMsg(200, $result);
     }
@@ -138,7 +141,7 @@ class VisitController extends UserInfoController
         }
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages);
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc");
         self::returnMsg(200, $result);
     }
 
@@ -164,6 +167,8 @@ class VisitController extends UserInfoController
 
         $input['createBy'] = $this->userInfo['id'];
 
+//        $input['createBy'] = 1;
+
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('addVisit')->check($input)) {
@@ -173,8 +178,15 @@ class VisitController extends UserInfoController
             $now = time();
             $appointmentDate = strtotime($input['appointmentDate']);
             if ($appointmentDate - $now < 0) {
-
-                self::returnMsg(999, [], '预约时间选择错误');
+                self::returnMsg(999, [], '当前日期不能预约');
+//                $strTime = date('Y-m-d', time());
+//                if($strTime == $input['appointmentDate']) {
+//
+//                    self::returnMsg(999, [], '当前日期不能预约');
+//                } else {
+//
+//                    self::returnMsg(999, [], '预约时间选择错误');
+//                }
             }
 
             //驼峰转下划线
@@ -229,8 +241,6 @@ class VisitController extends UserInfoController
 
         $input['createBy'] = $this->userInfo['id'];
 
-        $input['createBy'] = 1 ;
-
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('editVisit')->check($input)) {
@@ -242,6 +252,14 @@ class VisitController extends UserInfoController
             if ($appointmentDate - $now < 0) {
 
                 self::returnMsg(999, [], '预约时间选择错误');
+//                $strTime = date('Y-m-d', time());
+//                if($strTime == $input['appointmentDate']) {
+//
+//                    self::returnMsg(999, [], '当前日期不能预约');
+//                } else {
+//
+//                    self::returnMsg(999, [], '预约时间选择错误');
+//                }
             }
 
             $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
@@ -426,7 +444,7 @@ class VisitController extends UserInfoController
 
           if(!empty($result)) {
 
-              self::returnMsg(999, [], '不能同一天同一个患者预约 多次！');
+              self::returnMsg(999, [], '不能重复预约！');
           }
     }
 }

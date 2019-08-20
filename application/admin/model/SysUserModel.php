@@ -63,12 +63,21 @@ class SysUserModel extends Model
     public function listUser($data, $page, $pageSize)
     {
         $map = [];
-        if (isset($data['name'])){
+        if (!empty($data['name'])){
             $map[] = ['name', "like",'%'.$data['name'].'%'];
+        }
+
+        if (!empty($data['userNickname'])){
+            $map[] = ['user_nickname', "like",'%'.$data['userNickname'].'%'];
+        }
+
+        if (!empty($data['userState'])){
+            $map[] = ['user_state', $data['userState']];
         }
 
         $res =   Db::name($this -> table)
             -> where($map)
+            ->where("is_delete = 0 and op_status = 0")
             -> order("id", "desc")
             -> paginate($pageSize, false, ['page' => $page]);
 

@@ -25,7 +25,7 @@ jQuery.ajaxSetup({
         //判断是否登录
         if (sessionState == 'notLogin') {
             layer.msg('请先登录系统', {shift: -1}, function () {
-                location.href = "/views/login.html";
+                location.href = "/admin/login";
             });
         }
     }
@@ -275,6 +275,116 @@ function showDialog(params) {
 
     return index;
 }
+
+
+function showDialogByGet(params) {
+    var index = null;
+    if (!params.width) {
+        params.width = 700;// 默认宽度
+    }
+    if (!params.height) {
+        params.height = 500;// 默认高度
+    }
+    if (!util.isDefined(params.btn)) {
+        params.btn = ['确认', '取消'];// 默认按钮名称
+    }
+
+    if (params.template) {
+        //获取模板
+
+        $.ajax({
+            url: getTemplatePath(params.template),
+            method: 'get',
+            dataType: 'html',
+            async: false,//异步加载
+            success: function (html) {
+                //打开窗口
+                index = layer.open({
+                    type: 1//0（信息框，默认）1（页面层）2（iframe层）3（加载层）4（tips层）
+                    , title: params.title
+                    , area: [params.width + 'px', params.height + 'px']
+                    , content: template.render(html, params.htmlData)
+                    , btn: params.btn
+                    , yes: function (index, layero) {
+                        if (util.isFunction(params.yes)) {
+                            //回调函数
+                            params.yes(index, layero, layer);
+                        } else {
+                            if (params.saveUrl) {
+                                //注：先注册监听事件：监听提交，验证通过才会执行此方法
+                                layui.form.on('submit(*)', function (data) {
+                                    var field = data.field || {};
+                                    if (util.isFunction(params.beforeSubmit)) {
+                                        var res = params.beforeSubmit(field);
+                                        if (res == false) {
+                                            return false;
+                                        }
+                                        res != true && (field = res);
+                                    }
+                                    ajax({
+                                        url: params.saveUrl,
+                                        headers: {token: localStorage.getItem("token")},
+                                        data: field,
+                                        async: false,
+                                        success: function (result) {
+                                            console.log(result)
+                                            if (result.success) {
+                                                layer.close(index);
+                                                layer.msg(result.msg);
+                                                //刷新列表
+                                                params.tableObj && reloadTable(params.tableObj);
+                                                //执行完成回调
+                                                params.submited && util.isFunction(params.submited) && params.submited();
+                                            } else {
+                                                showAlert(result.msg);
+                                            }
+                                        }
+                                    });
+                                    return false;
+                                });
+
+                                //表单验证
+                                // layui.form.validate();//默认form名称为add_form（可不填写）
+                            }
+                        }
+                    },
+                    btn2: function (index, layero) {
+                        if (util.isFunction(params.btn2)) {
+                            //回调函数
+                            params.btn2(index, layero);
+                        } else {
+                            layer.close(index);
+                        }
+                    },
+                    cancel: function (index, layero) {
+                        if (util.isFunction(params.cancel)) {
+                            //回调函数
+                            params.cancel(index, layero);
+                        } else {
+                            layer.close(index);
+                        }
+                    },
+                    success: function (layero, index) {
+                        if (util.isFunction(params.success)) {
+                            //回调函数
+                            params.success(index, layero);
+                        }
+                        layui.form && layui.form.render();
+                    },
+                    end: function (layero, index) {
+                        if (util.isFunction(params.end)) {
+                            //回调函数
+                            params.end(index, layero);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    return index;
+}
+
 
 /**
  * 弹出小窗口
@@ -539,4 +649,73 @@ function initZtree(treeid, setting, data) {
         // && setting.callback.onClick({}, treeid, node);
     }
     return treeObj;
+}
+
+/**
+ * form 表单转json
+ */
+$.fn.parseForm=function(){
+    var serializeObj={};
+    var array=this.serializeArray();
+    var str=this.serialize();
+    $(array).each(function(){
+        if(serializeObj[this.name]){
+            if($.isArray(serializeObj[this.name])){
+                serializeObj[this.name].push(this.value);
+            }else{
+                serializeObj[this.name]=[serializeObj[this.name],this.value];
+            }
+        }else{
+            serializeObj[this.name]=this.value;
+        }
+    });
+    return serializeObj;
+};
+
+/**
+ * form 表单转json
+ */
+$.fn.serializeObject = function()
+{
+    var o = {};
+    var a = this.serializeArray();
+    $.each(a, function() {
+        if (o[this.name]) {
+            if (!o[this.name].push) {
+                o[this.name] = [o[this.name]];
+            }
+            o[this.name].push(this.value || '');
+        } else {
+            o[this.name] = this.value || '';
+        }
+    });
+    return o;
+};
+
+function confirmDelete(tip, url,tableObj) {
+    showConfirm(tip, function (index) {
+        if (!$(".layui-layer-btn0").hasClass("layui-btn-disabled")) {
+            $(".layui-layer-btn0").addClass("layui-btn-disabled");
+            layer.close(index);
+            layer.msg('处理中...', {shade: [0.8, '#393D49'], time: 60 * 60 * 1000});
+            $.ajax({
+                type: "delete",
+                url: url,
+                headers: {token: localStorage.getItem("token")},
+                success: function (result) {
+                    if (result.code == 200) {
+                        layer.msg("操作成功");
+                        reloadTable(tableObj);
+                    } else {
+                        layer.msg(result.msg);
+                        reloadTable(tableObj);
+                    }
+                },
+                error: function (data) {
+
+                    layer.msg(data.responseJSON.msg)
+                }
+            })
+        }
+    }, 0);
 }

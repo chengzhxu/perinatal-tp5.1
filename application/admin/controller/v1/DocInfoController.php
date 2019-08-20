@@ -22,12 +22,14 @@ class DocInfoController extends Controller
 
     public function get(Request $request)
     {
+
+//        var_dump($request -> get());exit;
         $userInfo = $request->adminUserInfo;
         // 获取医院信息
         $name = $request->param('name');
         //$name = '张厚德';
         $mobile = $request->param('mobile');
-        $type = $request->param('type');
+        $type = $request->param('status');
         $hospital = $request->param('hospital');
         //$hospital = "人民医院";
 //        $hospitalId = $request->param('hospitalId');
@@ -45,6 +47,7 @@ class DocInfoController extends Controller
 //            ['twdi.hospital_id', 'in', $hospitalArr],
         ];
         $docInfoModel = new DocInfoModel();
+
         if ($name || $mobile || $type || $hospital || $startTime) {
             if ($name) {
                 array_push($where, ['twdi.real_name', 'like', "%".$name."%"]);
@@ -54,7 +57,7 @@ class DocInfoController extends Controller
                 array_push($where, ['twdi.mobile', 'like', "%".$mobile."%"]);
             }
 
-            if ($type) {
+            if ($type && $type != -1) {
                 array_push($where, ['twdi.verify_status', '=', $type]);
             }
 
@@ -67,9 +70,11 @@ class DocInfoController extends Controller
                 array_push($where, ['twui.subscribe_time', '<=', $endTime]);
             }
 
+//            var_dump('a1111', $where);
+
             $data = $docInfoModel -> get($where, $pages, $pageSize);
         } else {
-
+//            var_dump('b2222', $where);
             $data = $docInfoModel ->get($where, $pages, $pageSize);
         }
 
@@ -133,18 +138,9 @@ class DocInfoController extends Controller
      */
     public function doctorRefused(Request $request)
     {
-
         $userInfo = $request->adminUserInfo;
-
         $data = $request -> param();
-//        $data = [
-//            'doctorId'      => input('doctorId'),
-//            'refusedString' => input('refusedString'),
-//            'create_by'     => input('createBy'),
-//        ];
-
         $data['create_by'] = $userInfo['userId'];
-
         $validate = new Validate(
             [
                 'doctorId'      => 'require',
@@ -155,7 +151,8 @@ class DocInfoController extends Controller
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
-        $doc = model('DocinfoModel')->getDoctorInfo($data['doctorId']);
+        $docInfoModel = new DocInfoModel();
+        $doc = $docInfoModel -> getDoctorInfo($data['doctorId']);
         if ($doc['verify_status'] != 2) {
             self::returnMsg(4409);
         }

@@ -1,160 +1,34 @@
-<div class="fsh-pop">
+<form class="fsh-pop-edit">
     <div id="add_form" class="layui-form">
-        <input type="hidden" name="userId" value="<%=userId%>">
+        <input type="hidden" name="id" value="{$Think.get.id}">
         <div class="layui-form-item">
-            <label class="layui-form-label"> 姓名</label>
+            <label class="layui-form-label"> 昵称</label>
             <div class="layui-input-block">
-                <input type="text" name="userNickname" value="<%=userNickname%>" placeholder="请输入姓名" class="layui-input" lay-verify="required">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 性别</label>
-            <div class="layui-input-block">
-                <input type="radio" name="userSex" value="1" title="男" <%=userSex=="1"?"checked":""%> >
-                <input type="radio" name="userSex" value="2" title="女" <%=userSex=="2"?"checked":""%> >
+                <input type="text" name="userNickname"  value = "{$Think.get.userName}" placeholder="请输入昵称"  class="layui-input" lay-verify="required">
             </div>
         </div>
         <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 手机号码</label>
             <div class="layui-input-block">
-                <input type="text" name=userMobile value="<%=userMobile%>" placeholder="请输入手机号码" class="layui-input" lay-verify="required|phone">
+                <input type="text" name="mobile"  value = "{$Think.get.mobile}" placeholder="请输入手机号码" class="layui-input" lay-verify="required|phone">
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 员工类型</label>
-            <div class="layui-input-block">
-                <input type="radio" name="userType" readonly="readonly" value="2" title="专业顾问" <%=userType=="2"?"checked":""%>>
-                <input type="radio" name="userType" readonly="readonly" value="1" title="内部员工" <%=userType=="1"?"checked":""%>>
-                <input type="radio" name="userType" readonly="readonly" value="3" title="门店员工" <%=userType=="3"?"checked":""%>>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"> 生日</label>
-            <div class="layui-input-block">
-                <input type="text" name="userBirth" value="<%=userBirth%>" class="layui-input starttime" id="userBirth" readonly>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"> 籍贯</label>
-            <div class="layui-input-block">
-                <input type="text" name="userBirthPlace" value="<%=userBirthPlace%>" class="layui-input" id="userBirthPlace" >
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 入职时间</label>
-            <div class="layui-input-block">
-                <input type="text" name="entryTime" value="<%=entryTime%>" class="layui-input starttime" id="entryTime" lay-verify="required" readonly>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"> 离职时间</label>
-            <div class="layui-input-block">
-                <input type="text" name="leaveTime" value="<%=leaveTime%>" class="layui-input starttime" id="leaveTime" readonly>
-            </div>
-        </div>
-
-        <!--<div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 手机号</label>
-            <div class="layui-input-block">
-                <input type="text" name="userMobile" value="<%=userMobile%>" lay-verify="required|phone" autocomplete="off"
-                       placeholder="请输入手机号" class="layui-input">
-            </div>
-        </div>-->
-       <!-- <div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 所属机构</label>
-            <div class="layui-input-block">
-                <select name="orgNo" lay-verify="required" placeholder="请选择所属机构" lay-ignore data-value="<%=orgNo%>"></select>
-            </div>
-        </div>-->
-       <!-- <div class="layui-form-item">
-            <label class="layui-form-label"> 邮箱</label>
-            <div class="layui-input-block">
-                <input type="text" name="userEmail" value="<%=userEmail%>" lay-verify="email" autocomplete="off"
-                       placeholder="请输入邮箱" class="layui-input">
-            </div>
-        </div>-->
         <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 状态</label>
             <div class="layui-input-block">
                 <select id="userState" name="userState" lay-filter="partnerList" lay-verify="required">
-                    <option value="1">启用</option>
-                    <option value="0" <%=userState=="0"?"selected":""%> >禁用</option>
-                    <option value="2" <%=userState=="2"?"selected":""%> >锁定</option>
+                    <option value="1" {$Think.get.userState == 1 ? "checked" : ""} >启用</option>
+                    <option value="0" {$Think.get.userState == 0 ? "checked" : ""}>禁用</option>
+                    <option value="2" {$Think.get.userState == 2 ? "checked" : ""}>锁定</option>
                 </select>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">是否自动认证通过</label>
-            <div class="layui-input-block">
-                <input type="radio" name="isAutoVerify" value="1" title="是" <%=isAutoVerify=="1"?"checked":""%> >
-                <input type="radio" name="isAutoVerify" value="0" title="否" <%=isAutoVerify=="0"?"checked":""%> >
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">活动开始时间</label>
-            <div class="layui-input-block">
-                <input type="text" name="activityStartTime" value="<%=activityStartTime%>"  class="layui-input starttime" placeholder="起始时间" readonly>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">活动结束时间</label>
-            <div class="layui-input-block">
-                <input type="text" name="activityEndTime" value="<%=activityEndTime%>"  class="layui-input starttime" placeholder="结束时间" readonly>
-            </div>
-        </div>
-        <input type="text" name="isUser" value="<%=isUser%>" hidden>
-        <input type="text" name="userName" value="<%=userName%>" hidden>
-        <!--<div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i> 后台账号</label>
-            <div class="layui-input-block">
-                <input type="radio" name="isUser" value="1" title="需要" <%=isUser=="1"?"checked":""%>>
-                <input type="radio" name="isUser" value="0" title="不需要" <%=isUser=="0"?"checked":""%>>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">登录名</label>
-            <div class="layui-input-block">
-                <input type="text" autocomplete="off" name="userName" value="<%=userName%>" readonly placeholder=""
-                       class="layui-input">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><i>*</i>初始密码</label>
-            <div class="layui-input-block">
-                <input type="password" autocomplete="off" name="userPwd" lay-verify="required" value="<%=userPwd%>" placeholder="请输入初始密码"
-                       class="layui-input">
-            </div>
-        </div>-->
-     <!--   <div class="layui-form-item layui-form-text">
-            <label class="layui-form-label">备注</label>
-            <div class="layui-input-block">
-                <textarea name="remark" maxlength="200" placeholder="请输入内容"
-                          class="layui-textarea"><%=remark%></textarea>
-            </div>
-        </div>-->
     </div>
-</div>
+</form>
+
 <script>
-    layui.use(['form', "treeselect",'laydate','layer'], function () {
-        var layer = layui.layer;
-        var laydate = layui.laydate;
-        layui.treeselect({
-            elem: "#add_form select[name=orgNo]",
-            name: ["orgNo", "parentNo", "orgName"],
-            data: "/sys/user/getorgselectdata",//可以是treedata，也可以是 获取treedata的URL地址
-            showRadioFilter: function (v) {
-                if (v.parentNo == "-1") {
-                    return false
-                }
-            }
-        });
-        lay('.starttime').each(function () {
-            laydate.render({
-                elem: this,
-                trigger: 'click',
-                type: 'datetime'
-            });
-        });
-    });
+    var id = "{$Think.get.v}";
+    // 1. $.ajax()
+    // 2. $("#id").val()
 
 </script>

@@ -14,6 +14,8 @@ namespace think;
 
 
 define('SITE_URL', 'http://www.test123.com/');
+//define('SITE_URL', 'https://testwc.doctopia.com.cn/');
+
 // 加载基础文件
 require __DIR__ . '/../thinkphp/base.php';
 

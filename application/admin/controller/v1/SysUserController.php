@@ -51,7 +51,7 @@ class SysUserController extends Controller
         // 判断是否是json格式
         if ($request->contentType() !== 'application/json') {
 
-            self::returnMsg(406, ' The Content-Type is not application/json');
+            self::returnMsg(406, [],' The Content-Type is not application/json');
         }
         //当前用户信息
         $userInfo = $request->adminUserInfo;

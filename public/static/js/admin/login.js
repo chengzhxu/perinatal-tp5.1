@@ -1,24 +1,26 @@
-layui.use(['form','layer','jquery'],function(){
+layui.use(['form', 'layer', 'jquery'], function () {
     var form = layui.form,
         layer = parent.layer === undefined ? layui.layer : top.layer
     $ = layui.jquery;
 
     //登录按钮
-    form.on("submit(login)",function(){
+    form.on("submit(login)", function () {
         $.ajax({
-            url:"/v1/admin/api/login",
-            type:'post',
-            cache : false,
-            dataType:'json',
-            data:{
-                username:$('#username').val(),
-                password:$('#password').val(),
+            url: "/v1/admin/api/login",
+            type: 'post',
+            cache: false,
+            dataType: 'json',
+            data: {
+                username: $('#username').val(),
+                password: $('#password').val(),
             },
             success: function (data) {
                 console.log(data);
-                if(data.code == 200) {
+                if (data.code == 200) {
                     // Cookies.set("token", data.content.token);
                     localStorage.setItem("token", data.content.token);
+                    getUserInfo(data.content.token);
+
                     window.location.href = url2;
                 } else {
 
@@ -28,7 +30,7 @@ layui.use(['form','layer','jquery'],function(){
             },
             error: function (data) {
 
-              layer.msg(data.responseJSON.msg);
+                layer.msg("验证码错误");
             }
         })
 
@@ -36,19 +38,39 @@ layui.use(['form','layer','jquery'],function(){
     })
 
     //表单输入效果
-    $(".loginBody .input-item").click(function(e){
+    $(".loginBody .input-item").click(function (e) {
         e.stopPropagation();
         $(this).addClass("layui-input-focus").find(".layui-input").focus();
     })
-    $(".loginBody .layui-form-item .layui-input").focus(function(){
+    $(".loginBody .layui-form-item .layui-input").focus(function () {
         $(this).parent().addClass("layui-input-focus");
     })
-    $(".loginBody .layui-form-item .layui-input").blur(function(){
+    $(".loginBody .layui-form-item .layui-input").blur(function () {
         $(this).parent().removeClass("layui-input-focus");
-        if($(this).val() != ''){
+        if ($(this).val() != '') {
             $(this).parent().addClass("layui-input-active");
-        }else{
+        } else {
             $(this).parent().removeClass("layui-input-active");
         }
     })
 })
+
+/**
+ * 用户信息
+ * @param token
+ */
+function getUserInfo(token) {
+    $.ajax({
+        url: "/v1/admin/api/user",
+        headers: {token: token},
+        type: 'get',
+        success: function (data) {
+
+            localStorage.setItem("userInfo", data);
+        },
+        error: function (data) {
+            console.log(data);
+        }
+    })
+}
+
