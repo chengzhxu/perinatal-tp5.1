@@ -186,7 +186,8 @@ class EvaluationController extends UserInfoController
         }
 
         // 6.生理周期修改
-        if ($oldConsumer->last_menstrual != $consumer->last_menstrual) {
+        if ($oldConsumer->last_menstrual != $consumer->last_menstrual
+            || $oldConsumer->pregnancy_weight != $consumer->pregnancy_weight) {
             $weightService->resetWeight($consumer);
         }
 
