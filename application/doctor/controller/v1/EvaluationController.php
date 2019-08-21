@@ -21,8 +21,10 @@ use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
+use app\utils\Checkout;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\exception\DbException;
 use think\Request;
@@ -38,6 +40,7 @@ class EvaluationController extends UserInfoController
 {
 
     use Send;
+    use Checkout;
 
     /**
      * 查看孕妇的测评问卷
@@ -45,12 +48,13 @@ class EvaluationController extends UserInfoController
      * @author   Dylan
      * @datetime 2019-08-14 14:46
      *
+     * @param  Request  $request
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function index($consumerId)
+    public function index(Request $request, $consumerId)
     {
 
         // 1.获取孕妇基本信息
@@ -58,6 +62,17 @@ class EvaluationController extends UserInfoController
         if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
+
+        $userInfo = $this->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
@@ -68,7 +83,7 @@ class EvaluationController extends UserInfoController
         $baseInfo['bornWeight'] = floatval($baseInfo['bornWeight']);
 
         $baseInfo['age'] = birthday($consumer->birth_date);
-        $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
+        $baseInfo['gestationalWeek'] = dueDate($consumer->last_menstrual) < date('Y-m-d') ? '40周' : gestationalWeek($consumer->last_menstrual);
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         // 2.获取答案列表
@@ -118,6 +133,17 @@ class EvaluationController extends UserInfoController
         if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
+
+        $userInfo = $this->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $oldConsumer = clone $consumer;
 
@@ -175,14 +201,27 @@ class EvaluationController extends UserInfoController
      *
      * @author   rule
      * @datetime 2019/8/2 17:19
+     * @param  Request  $request
      * @param  WeightService  $weightService
      * @param $consumerId  : 妈妈id
+     * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws DbException
      */
-    public function weightCurve(WeightService $weightService, $consumerId)
+    public function weightCurve(Request $request, WeightService $weightService, $consumerId)
     {
+        $userInfo = $this->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
+
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 

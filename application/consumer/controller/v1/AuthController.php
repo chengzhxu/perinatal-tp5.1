@@ -14,10 +14,13 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
+use app\common\model\WxUserInfoModel;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
@@ -29,7 +32,7 @@ class AuthController extends Controller
 {
 
     use Send;
-
+    use Checkout;
 
 
     /**
@@ -57,6 +60,15 @@ class AuthController extends Controller
         if (!$validate->check($data)) {
             self::returnMsg(6110, [], $validate->getError());
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         // 2.发送验证码
         $randNum = randomkeys(4, true);
@@ -130,6 +142,15 @@ class AuthController extends Controller
             }
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
         //  更新
         $model = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
         $model->mobile = $params['mobile'];
@@ -154,6 +175,15 @@ class AuthController extends Controller
     public function status(Request $request)
     {
         $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $data = [
             'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册

@@ -66,7 +66,7 @@ Route::group(
             ['consumerId' => '\d+']
         );
     }
-)->middleware('log');
+)->middleware(['log', 'sign']);
 
 // 工作室
 Route::group(

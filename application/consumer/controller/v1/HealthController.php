@@ -18,11 +18,13 @@ use app\common\model\HospitalModel;
 use app\common\model\LogGroupModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxDoctorInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\utils\RemarkUtil;
 use think\Controller;
 use think\exception\DbException;
 use think\Request;
@@ -49,16 +51,23 @@ class HealthController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = $wxUser['head_img_url'];
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $realName = $consumer->real_name;
-        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer['group_label']];
-        $gestationalAge = $consumer['last_menstrual'] ? gestationalWeek($consumer->last_menstrual) : '';
-//        list($gestationalWeek, ) = explode('周', $gestationalWeek);
-
+        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+        $gestationalAge = dueDate($consumer->last_menstrual) < date('Y-m-d') ? '40周' : gestationalWeek($consumer->last_menstrual);;
 
         /* @var LogGroupModel $logGroup */
         $logGroup = LogGroupRepo::getLogGroup($consumerId);

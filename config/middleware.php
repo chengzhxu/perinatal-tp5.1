@@ -19,6 +19,9 @@ return [
     // 微信token
     'token' => 'app\\common\\middleware\\TokenMiddleware',
 
+    // sign
+    'sign' => \app\common\middleware\SignMiddleware::class,
+
     // 跨域
     'cors' => 'app\\common\\middleware\\CorsMiddleware',
 

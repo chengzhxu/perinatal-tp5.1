@@ -14,12 +14,15 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
+use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -28,7 +31,7 @@ class EvaluationController extends Controller
 {
 
     use Send;
-
+    use Checkout;
 
     /**
      * 测评问卷
@@ -73,6 +76,15 @@ class EvaluationController extends Controller
         if (empty($consumer) || $consumer->is_evaluation == 1) {
             self::returnMsg(6131);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
 
         $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
@@ -145,6 +157,15 @@ class EvaluationController extends Controller
         if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $txt = '';
         $evaluationResult  = $evaluationService->getResult($consumer);;

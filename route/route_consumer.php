@@ -85,7 +85,7 @@ Route::group(':version/consumer', function () {
         Route::rule('/', 'consumer/:version.jsjdk/index', 'get|options');
     });
 
-})->middleware(['log', 'cors', 'token']);
+})->middleware(['log', 'cors', 'token', 'sign']);
 
 
 //创建按钮

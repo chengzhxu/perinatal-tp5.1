@@ -16,13 +16,16 @@ namespace app\consumer\controller\v1;
 use app\common\exception\FailureException;
 use app\common\model\ConsumerWeightModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use app\utils\CalculatUtil;
+use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -31,6 +34,7 @@ class WeightController extends Controller
 {
 
     use Send;
+    use Checkout;
 
     /**
      * 体重首页
@@ -47,6 +51,15 @@ class WeightController extends Controller
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $params = $request->param();
         // TODO 校验参数
@@ -69,7 +82,6 @@ class WeightController extends Controller
      *
      * @param  Request  $request
      * @param  WeightService  $weightService
-     * @throws FailureException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -84,8 +96,17 @@ class WeightController extends Controller
 
         $validate = new ConsumerWeightValidate;
         if (!$validate->scene('day')->check($params)) {
-            throw new FailureException($validate->getError(), 6100);
+            self::returnMsg(6100, [], $validate->getError());
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -128,6 +149,15 @@ class WeightController extends Controller
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);

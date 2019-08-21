@@ -14,8 +14,11 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -25,6 +28,7 @@ class MyController extends Controller
 {
 
     use Send;
+    use Checkout;
 
     /**
      * 我的-首页
@@ -61,7 +65,14 @@ class MyController extends Controller
 
             $params = $request->only(['birth_date', 'real_name', 'educational_level', 'sex']);
 
-            // TODO 校验
+            /** 校验签名 */
+            self::checkSign(
+                $userInfo['unionid'],
+                $userInfo['openid'],
+                __METHOD__,
+                WxUserInfoModel::USER_TYPE_CONSUMER,
+                RemarkUtil::remark($request->moduleControllerAction)
+            );
 
             /* @var WxConsumerInfoModel $consumerInfo */
             $consumerInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -87,8 +98,15 @@ class MyController extends Controller
             self::returnMsg(200, []);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
-        // TODO 获取微信用户信息
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
         $data = [

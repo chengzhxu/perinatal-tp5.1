@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use think\Collection;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -28,6 +29,7 @@ class IndexController extends Controller
      */
     public function isRegister()
     {
+        $a = '1'.'2';
 
 
     }
@@ -43,6 +45,8 @@ class IndexController extends Controller
      */
     public function age(Request $request)
     {
+        $c = Collection::make($items = []);
+
         $birthDate = $request->param('birth_date');
 
         $age = birthday($birthDate, '-');
