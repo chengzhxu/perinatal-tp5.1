@@ -50,27 +50,27 @@ class RemarkUtil
             'updateGroupLabel'       => '医生转组',
             'insertFoodExchange'     => '记录食物交换log',
 
-            'doctor/evaluation/index-get' => '医生端-查看孕妇问卷',
-            'doctor/evaluation/form-post' => '医生端-修改孕妇问卷',
-            'doctor/evaluation/weightCurve-get' => '医生端-查看孕妇曲线',
+            'doctor-evaluation-index-get' => '医生端-查看孕妇问卷',
+            'doctor-evaluation-form-post' => '医生端-修改孕妇问卷',
+            'doctor-evaluation-weightCurve-get' => '医生端-查看孕妇曲线',
 
             // 孕妇端
-            'consumer/auth/status-post' => '孕妇端-获取用户状态',
-            'consumer/auth/sendsms-post' => '孕妇端-发送短信',
-            'consumer/auth/register-get' => '孕妇端-注册-医院数据',
-            'consumer/auth/register-post' => '孕妇端-注册-提交',
-            'consumer/evaluation/index-post' => '孕妇端-测评',
-            'consumer/evaluation/indexResult-get' => '孕妇端-测评结果',
-            'consumer/health/index-get' => '孕妇端-健康中心首页',
-            'consumer/weight/index-get' => '孕妇端-体重',
-            'consumer/weight/day-post' => '孕妇端-体重修改',
-            'consumer/weight/curve-get' => '孕妇端-体重曲线',
-            'consumer/my/info-get' => '孕妇端-个人资料-显示',
-            'consumer/my/info-post' => '孕妇端-个人资料-修改',
+            'consumer-auth-status-post' => '孕妇端-获取用户状态',
+            'consumer-auth-sendsms-post' => '孕妇端-发送短信',
+            'consumer-auth-register-get' => '孕妇端-注册-医院数据',
+            'consumer-auth-register-post' => '孕妇端-注册-提交',
+            'consumer-evaluation-index-post' => '孕妇端-测评',
+            'consumer-evaluation-indexResult-get' => '孕妇端-测评结果',
+            'consumer-health-index-get' => '孕妇端-健康中心首页',
+            'consumer-weight-index-get' => '孕妇端-体重',
+            'consumer-weight-day-post' => '孕妇端-体重修改',
+            'consumer-weight-curve-get' => '孕妇端-体重曲线',
+            'consumer-my-info-get' => '孕妇端-个人资料-显示',
+            'consumer-my-info-post' => '孕妇端-个人资料-修改',
 
         ];
 
-        return $array[$key];
+        return isset($array[$key]) ? $array[$key] : '';
     }
 
 }
