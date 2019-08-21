@@ -146,6 +146,56 @@ class WeightService
     }
 
     /**
+     * 获得体重曲线的所有数据
+     *
+     * @author   Dylan
+     * @datetime 2019-08-21 14:48
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function weightCurves(WxConsumerInfoModel $consumer)
+    {
+        $consumerId = $consumer->id;
+
+        $curves = $this->getCurves($consumerId);
+
+        $curveWeight = $this->lastCurveWight($consumerId);
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $bmi = round($bmi, 2);
+
+        $msg = $this->dealWeightCurveMsg(
+            $bmi,
+            $curveWeight['gestationAge'],
+            $curveWeight['weightChange']
+        );
+
+
+        if ($bmi < Constant::LIMIT_BIM) {
+            $bmiRange = '适用于bmi< ' . Constant::LIMIT_BIM;
+        } elseif ($bmi < 25) {
+            $bmiRange = '适用于bmi在 ' . Constant::LIMIT_BIM . '-' . 25;
+        } elseif ($bmi < Constant::MAX_BIM) {
+            $bmiRange = '适用于bmi在 ' . 25 . '-' . Constant::MAX_BIM;
+        } else {
+            $bmiRange = '适用于bmi> ' . Constant::MAX_BIM;
+        }
+
+
+        $data = [
+            'message'     => join(";", $msg),
+            'weightCurve' => $curves,
+            'bmiRange' => $bmiRange
+        ];
+
+        return $data;
+    }
+
+
+    /**
      * 获得孕妇的体重曲线
      *
      * @author   Dylan
@@ -210,7 +260,7 @@ class WeightService
      * @datetime 2019/8/3 12:41
      *
      */
-    public function dealWeightCurve($bmi, $gestationAge, $weightChange)
+    public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange)
     {
         $resultArray = [];
         // 孕早期

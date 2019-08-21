@@ -22,6 +22,7 @@ use app\consumer\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -131,21 +132,7 @@ class WeightController extends Controller
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $curves = $weightService->getCurves($consumerId);
-
-        $curveWeight = $weightService->lastCurveWight($consumerId);
-        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
-
-        $msg = $weightService->dealWeightCurve(
-            round($bmi, 2),
-            $curveWeight['gestationAge'],
-            $curveWeight['weightChange']
-        );
-
-        $data = [
-            'message'     => join(";", $msg),
-            'weightCurve' => $curves,
-        ];
+        $data = $weightService->weightCurves($consumer);
 
         self::returnMsg(200, $data);
     }

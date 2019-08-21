@@ -22,6 +22,7 @@ use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use app\utils\Send;
 use think\exception\DbException;
 use think\Request;
@@ -181,26 +182,12 @@ class EvaluationController extends UserInfoController
      */
     public function weightCurve(WeightService $weightService, $consumerId)
     {
-        $map = [];
-
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $curves = $weightService->getCurves($consumerId);
+        $data = $weightService->weightCurves($consumer);
 
-        $curveWeight = $weightService->lastCurveWight($consumerId);
-        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
-
-        $msg = $weightService->dealWeightCurve(
-            round($bmi, 2),
-            $curveWeight['gestationAge'],
-            $curveWeight['weightChange']
-        );
-
-        $map['message'] = join(";", $msg);
-        $map['weightCurve'] = $curves;
-
-        self::returnMsg(200, $map);
+        self::returnMsg(200, $data);
     }
 
 }
