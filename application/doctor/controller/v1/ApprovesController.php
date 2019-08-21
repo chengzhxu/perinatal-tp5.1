@@ -19,7 +19,7 @@ use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Validate;
 
-class ApprovecsController extends UserInfoController
+class ApprovesController extends UserInfoController
 {
     use Checkout;
 
