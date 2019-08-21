@@ -44,13 +44,18 @@ class WeightService
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId);
 
         $lastMenstrual = $consumer->last_menstrual;
+        $pregnancyWeight = $consumer->pregnancy_weight;
         $startDate = date_create($lastMenstrual);
 
 
         $weekWeights = [];
         foreach ($consumerWeights as $consumerWeight) {
-            //            DateUtil::strDateDiff()
+
+            if ($consumerWeight['record_date'] < $lastMenstrual) continue;
+            if ($consumerWeight['record_date'] > dueDate($lastMenstrual)) continue;
+
             $endDate = date_create($consumerWeight['record_date']);
+
             $days = date_diff($endDate, $startDate)->days;
 
             // 计算孕周
@@ -63,28 +68,21 @@ class WeightService
             $weekWeights[$gestationAge] = $consumerWeight['weight'];
         }
 
-        $lastWeek = 0;
-        for($week = 1; $week <= 40; $week++) { // 40周
-            if(!isset($weekWeights[$week])) {
-                $weightChange = 0;
-                 $pregnancyWeight = null;
-            } else {
-                 $pregnancyWeight = $weekWeights[$week];
-                if ($week == 1) {
-                    $weightChange = $pregnancyWeight - $consumer->pregnancy_weight;
-                } else {
-                    $weightChange = $lastWeek > 0 ? $pregnancyWeight - $weekWeights[$lastWeek] : $pregnancyWeight - $consumer->pregnancy_weight;
-                }
+        // 重置孕妇孕周体重数据
+        ConsumerPregnancyWeightRepo::updateData(
+            ['pregnancy_weight' => 0.00, 'weight_change' => null],
+            ['consumer_id' => $consumerId]
+        );
 
-                $lastWeek = $week;
-            }
-
-            // TODO 更新数据
+        // 重新赋值新的数据
+        foreach ($weekWeights as $week => $value) {
+            $weightChange = $value - $pregnancyWeight;
             ConsumerPregnancyWeightRepo::updateData(
-                ['pregnancy_weight' => $pregnancyWeight, 'weight_change' => $weightChange],
-                ['consumer_id' => $consumerId]
+                ['pregnancy_weight' => $value, 'weight_change' => $weightChange],
+                ['consumer_id' => $consumerId, 'gestation_age' => $week]
             );
         }
+
     }
 
     /**
