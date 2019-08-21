@@ -77,10 +77,10 @@ class WeightService
         $where = [];
         $where[] = ['consumer_id', '=', $consumerId];
         $where[] = ['gestation_age', '=', $gestationAge];
-        $flag = ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $weight], $where);
 
-        // 更新体重变化
-        return $flag && ConsumerPregnancyWeightRepo::updateWeightChange($consumer, $gestationAge, $weight);
+        $weightChange = $weight - $consumer->pregnancy_weight;
+
+        return ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $weight, 'weight_change' => $weightChange], $where);
     }
 
 }

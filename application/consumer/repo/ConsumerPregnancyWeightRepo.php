@@ -18,56 +18,5 @@ use app\common\repo\ConsumerPregnancyWeightRepo as base;
 
 class ConsumerPregnancyWeightRepo extends base
 {
-    /**
-     * 方法描述
-     *
-     * @author   Dylan
-     * @datetime 2019-08-15 11:25
-     *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param $gestationAge
-     * @param $weight
-     * @return int|string
-     * @throws \think\Exception
-     * @throws \think\exception\PDOException
-     */
-    public static function updateWeightChange(WxConsumerInfoModel $consumer, $gestationAge, $weight)
-    {
-        $consumerId = $consumer->id;
-        $weightChange = null;
-        $flagPrev = false;
-
-        if ($gestationAge == 1) {
-            $weightChange = $weight - $consumer->pregnancy_weight;
-        } else {
-            $where = [];
-            $where[] = ['gestation_age', '=', $gestationAge - 1];
-            $where[] = ['pregnancy_weight', '>','0.00'];
-            $prevConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where);
-
-            if (!empty($prevConsumerPregnancyWeight)) {
-                $weightChange = $weight - $prevConsumerPregnancyWeight['pregnancy_weight'];
-            }
-        }
-
-
-        !is_null($weightChange) && $flagPrev = ConsumerPregnancyWeightRepo::updateData(['weight_change' => $weightChange], ['consumer_id' => $consumerId, 'gestation_age' => $gestationAge]);
-
-
-        if ($gestationAge == 40) return $flagPrev;
-
-        // 下个孕周
-        $where = [];
-        $where[] = ['gestation_age', '=', $gestationAge + 1];
-        $where[] = ['pregnancy_weight', '>','0.00'];
-        $nextConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where);
-
-        if (!empty($nextConsumerPregnancyWeight)) {
-            $weightChange = $nextConsumerPregnancyWeight['pregnancy_weight'] - $weight;
-            return ConsumerPregnancyWeightRepo::updateData(['weight_change' => $weightChange], ['consumer_id' => $consumerId, 'gestation_age' => $gestationAge + 1]);
-        }
-
-        return $flagPrev;
-    }
 
 }
