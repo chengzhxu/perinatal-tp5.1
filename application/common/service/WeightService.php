@@ -176,9 +176,9 @@ class WeightService
         if ($bmi < Constant::LIMIT_BIM) {
             $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
         } elseif ($bmi < 25) {
-            $bmiRange = $str . '在 ' . Constant::LIMIT_BIM . '-' . '24.9';
+            $bmiRange = $str . '在 ' . Constant::LIMIT_BIM . '-' . 25;
         } elseif ($bmi < Constant::MAX_BIM) {
-            $bmiRange = $str . '在 ' . 25 . '-' . '29.9';
+            $bmiRange = $str . '在 ' . 25 . '-' . Constant::MAX_BIM;
         } else {
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
