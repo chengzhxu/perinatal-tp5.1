@@ -34,33 +34,33 @@ class ConsumerPregnancyWeightRepo extends base
     public static function updateWeightChange(WxConsumerInfoModel $consumer, $gestationAge, $weight)
     {
         $consumerId = $consumer->id;
+        $weightChange = null;
+        $flagPrev = false;
 
         if ($gestationAge == 1) {
             $weightChange = $weight - $consumer->pregnancy_weight;
         } else {
             $where = [];
-            $where[] = ['gestation_age', '<', $gestationAge];
+            $where[] = ['gestation_age', '=', $gestationAge - 1];
             $where[] = ['pregnancy_weight', '>','0.00'];
-            $orderBy = ['gestation_age' => 'DESC'];
-            $prevConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where, $orderBy);
+            $prevConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where);
 
-            if (empty($prevConsumerPregnancyWeight)) {
-                $weightChange = $weight - $consumer->pregnancy_weight;
-            } else {
+            if (!empty($prevConsumerPregnancyWeight)) {
                 $weightChange = $weight - $prevConsumerPregnancyWeight['pregnancy_weight'];
             }
         }
 
-        $flagPrev = ConsumerPregnancyWeightRepo::updateData(['weight_change' => $weightChange], ['consumer_id' => $consumerId, 'gestation_age' => $gestationAge]);
+
+        !is_null($weightChange) && $flagPrev = ConsumerPregnancyWeightRepo::updateData(['weight_change' => $weightChange], ['consumer_id' => $consumerId, 'gestation_age' => $gestationAge]);
+
 
         if ($gestationAge == 40) return $flagPrev;
 
         // 下个孕周
         $where = [];
-        $where[] = ['gestation_age', '>', $gestationAge];
+        $where[] = ['gestation_age', '=', $gestationAge + 1];
         $where[] = ['pregnancy_weight', '>','0.00'];
-        $orderBy = ['gestation_age' => 'ASC'];
-        $nextConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where, $orderBy);
+        $nextConsumerPregnancyWeight = ConsumerPregnancyWeightRepo::getConsumerPregnancyWeight($consumerId, $where);
 
         if (!empty($nextConsumerPregnancyWeight)) {
             $weightChange = $nextConsumerPregnancyWeight['pregnancy_weight'] - $weight;
