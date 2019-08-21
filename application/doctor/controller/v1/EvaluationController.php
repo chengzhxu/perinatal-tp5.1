@@ -169,35 +169,12 @@ class EvaluationController extends UserInfoController
     }
 
     /**
-     * 方法描述 检查分组
-     * -- 高危险组
-     * 肥胖        bmi > 28
-     * 多囊卵巢综合症    19
-     * 前次GDM史         31
-     * 高脂血症          13
-     * 高血压            12
-     * 多胎              39
-     * 妊娠 糖尿病       31
-     * -- 疾病组
-     * 糖尿病            11   如果含有11 疾病组
-
-     *  [19, 31,13,12,39]
-     *  [11] 疾病组
-     * @author   rule
-     * @datetime 2019/8/6 11:48
-     *
-     */
-    private function checkGroup() {
-
-    }
-
-    /**
      * 方法描述 : 妈妈体重曲线
      *
      * @author   rule
      * @datetime 2019/8/2 17:19
-     * @param $consumerId  : 妈妈id
      * @param  WeightService  $weightService
+     * @param $consumerId  : 妈妈id
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws DbException
@@ -212,10 +189,10 @@ class EvaluationController extends UserInfoController
         $curves = $weightService->getCurves($consumerId);
 
         $curveWeight = $weightService->lastCurveWight($consumerId);
-        $bmi = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         $msg = $weightService->dealWeightCurve(
-            $bmi,
+            round($bmi, 2),
             $curveWeight['gestationAge'],
             $curveWeight['weightChange']
         );

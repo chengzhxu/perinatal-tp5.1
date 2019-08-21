@@ -134,10 +134,10 @@ class WeightController extends Controller
         $curves = $weightService->getCurves($consumerId);
 
         $curveWeight = $weightService->lastCurveWight($consumerId);
-        $bmi = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         $msg = $weightService->dealWeightCurve(
-            $bmi,
+            round($bmi, 2),
             $curveWeight['gestationAge'],
             $curveWeight['weightChange']
         );
