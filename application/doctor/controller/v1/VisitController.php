@@ -20,6 +20,7 @@ use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\db\exception\DataNotFoundException;
 use think\Request;
@@ -73,6 +74,10 @@ class VisitController extends UserInfoController
             $date = time();
         }
 
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+            RemarkUtil::remark(__FUNCTION__), 0);
+
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitCalendar($createBy, $date);
@@ -112,6 +117,10 @@ class VisitController extends UserInfoController
 
             self::returnMsg(999, [], "患者信息不存在");
         }
+
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+            RemarkUtil::remark(__FUNCTION__), 0);
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc");
 
@@ -139,6 +148,10 @@ class VisitController extends UserInfoController
 
             self::returnMsg(999, [], "患者信息不存在");
         }
+
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+            RemarkUtil::remark(__FUNCTION__), 0);
 
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc");
@@ -188,6 +201,10 @@ class VisitController extends UserInfoController
 //                    self::returnMsg(999, [], '预约时间选择错误');
 //                }
             }
+
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+                RemarkUtil::remark(__FUNCTION__), 0);
 
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
@@ -268,6 +285,10 @@ class VisitController extends UserInfoController
                 self::returnMsg(4400, [], '随访记录已删除!');
             }
 
+            /** 校验签名 */
+            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+                RemarkUtil::remark(__FUNCTION__), 0);
+
             if($checkResult['appointment_date'] != $appointmentDate) {
 
                 self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'],$input['appointmentDate']);
@@ -339,6 +360,10 @@ class VisitController extends UserInfoController
 
             self::returnMsg(4400, [], '随访记录已删除!');
         }
+
+        /** 校验签名 */
+        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
+            RemarkUtil::remark(__FUNCTION__), 0);
 
         $result = db('t_consumer_visit')->where('id', $id)->update(
             ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
