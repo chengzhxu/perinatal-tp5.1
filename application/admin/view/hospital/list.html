@@ -1,0 +1,56 @@
+{layout name="layout" /}
+
+<body class="childrenBody">
+<style>
+    .layui-form-item .layui-inline {
+        margin-bottom: 0px;
+        margin-right: 0px;
+    }
+    .layui-myline{
+        width: 20%;margin-left: 0px;margin-right: 0px;margin-bottom: 0px;margin-top: 0px;
+    }
+    .layui-form-item{
+        margin-top: 15px;
+        margin-left: 20px ;
+    }
+    .layui-form-label{
+        padding-left: 0px;padding-right: 0px;
+    }
+    .layui-input-block{
+        margin-left: 90px;
+    }
+    .layui-myblock{
+        margin-left: 30px;
+    }
+
+    .layui-table tbody tr:hover{
+        background-color: darkseagreen;
+    }
+</style>
+
+<form id="list_form" class="layui-form" action="">
+    <div class="layui-form-item">
+        <div class="layui-inline layui-myline">
+            <label class="layui-form-label">医院名称：</label>
+            <div class="layui-input-block">
+                <input type="text" name="name" autocomplete="off" class="layui-input" placeholder="请输入医院名称">
+            </div>
+        </div>
+        <div class="layui-inline layui-myline">
+            <label class="layui-form-label">省份：</label>
+            <div class="layui-input-block">
+                <input type="text" name="province" autocomplete="off" class="layui-input" placeholder="请输入省份名称">
+            </div>
+        </div>
+        <div class="layui-inline">
+            <div class="layui-input-block layui-myblock">
+                <button type="button" class="layui-btn btn-primary" id="search">搜索</button>
+                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+        </div>
+    </div>
+</form>
+<table id="mainList" class="layui-hide" lay-filter="mainList"></table>
+
+<script type="text/javascript" src="__PUBLIC__/static/js/jquery.form.js"></script>
+<script type="text/javascript" src="__PUBLIC__/static/js/admin/hospital.js?v={:time()}"></script>

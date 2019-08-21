@@ -15,6 +15,13 @@ use app\utils\Send;
 use think\Controller;
 use think\Request;
 
+/**
+ * Class QrcodeController
+ *
+ * @datetime    2019/8/20 14:56
+ * @description : 二维码
+ * @package     app\admin\controller\v1
+ */
 class QrcodeController extends Controller
 {
     use QrCodeUtil;

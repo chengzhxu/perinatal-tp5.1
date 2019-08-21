@@ -11,7 +11,7 @@ layui.use(['layer', 'table', 'form'], function () {
     //表单重新渲染
     form.render();
 
-    var tableObjLeft = table.render({
+    tableObjLeft = table.render({
         id: 'list_table_left',
         elem: '#list_table_left',
         url: '/v1/admin/api/dict/list',
@@ -36,7 +36,7 @@ layui.use(['layer', 'table', 'form'], function () {
         }
         , page: true
         , limits: [10, 20, 30]
-        , limit: 5 //每页默认显示的数量
+        , limit: 10 //每页默认显示的数量
         , response: {
             statusCode: 200 //重新规定成功的状态码为 200，table 组件默认为 0
         }
@@ -62,13 +62,14 @@ layui.use(['layer', 'table', 'form'], function () {
 
     // 检索
     $("#searchleft").click(function () {
+
         reloadTable(tableObjLeft);
     });
 
-    // 检索
     $("#searchright").click(function () {
+
         dataRight(dictId, $("#itemKey").val());
-        // reloadTable(tableObjRight, $("#list_form_one").val());
+         // reloadTable(tableObjRight, $("#list_form_one").val());
     });
 
     //监听工具条
@@ -290,10 +291,6 @@ layui.use(['layer', 'table', 'form'], function () {
         });
     });
 
-    //查询数据
-    $('#query').on('click', function () {
-        reloadTable(tableObj);
-    });
 
     function dataRight(dictId, itemKey) {
          tableObjLeft = table.render({

@@ -8,6 +8,8 @@
 namespace app\admin\controller\v1;
 
 
+use app\admin\model\HospitalModel;
+use app\utils\AdminSend;
 use app\utils\Send;
 use think\Controller;
 use think\exception\DbException;
@@ -22,7 +24,7 @@ use think\Request;
  */
 class HospitalController extends Controller
 {
-    use Send;
+    use AdminSend;
 
     public function __construct(Request $request)
     {
@@ -36,17 +38,24 @@ class HospitalController extends Controller
     public function get(Request $request)
     {
         $id = $request->param('id', 0);
+        $name = $request->param('name');
+        $data = $request -> param();
         $pages = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
+        $hospitalModel = new HospitalModel();
+
+        $id  = 0;
         if ($id === 0) {
             $where = ['is_delete' => 0];
-            $data = model("HospitalModel")->get($where, $pageSize, $pages);
+
+            $data = $hospitalModel -> get($where, $pageSize, $pages, $data);
         } else {
-            $data['data'] = model("HospitalModel")->hospitalInfo($id);
+
+            $data['data'] = $hospitalModel -> hospitalInfoByDoctor($id,$name,1);
         }
 
-        return self::returnMsg(200, $data);
+        return self::returnMsgToCamelCase(200, $data);
     }
 
 

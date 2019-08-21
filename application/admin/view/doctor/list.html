@@ -37,7 +37,7 @@
             </div>
         </div>
         <div class="layui-inline layui-myline">
-            <label class="layui-form-label">推送阶段：</label>
+            <label class="layui-form-label">状态：</label>
             <div class="layui-input-block">
                 <!--0:未注册,1:未认证,2.认证审核中,3.认证成功,4.认证失败-->
                 <select name="status" lay-verify="required">
@@ -60,4 +60,4 @@
 <table id="mainList" class="layui-hide" lay-filter="mainList"></table>
 
 <script type="text/javascript" src="__PUBLIC__/static/js/jquery.form.js"></script>
-<script type="text/javascript" src="__PUBLIC__/static/js/admin/doctor.js"></script>
+<script type="text/javascript" src="__PUBLIC__/static/js/admin/doctor.js?v={:time()}"></script>

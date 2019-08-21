@@ -30,7 +30,7 @@ layui.use(['form', 'layer', 'jquery'], function () {
             },
             error: function (data) {
 
-                layer.msg("验证码错误");
+                layer.msg(data.responseJSON.msg);
             }
         })
 

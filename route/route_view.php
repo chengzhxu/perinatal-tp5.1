@@ -18,6 +18,7 @@ Route::view('admin/main','admin@main');
 //医生管理
 Route::view('admin/doctor/list','admin@doctor/list');
 Route::view('admin/doctor/refuse','admin@doctor/template/refuse');
+Route::view('admin/doctor/qrcode','admin@doctor/template/qrcode');
 
 Route::view('admin/newsAdd','admin@newsAdd');
 
@@ -27,6 +28,13 @@ Route::view('admin/dict/list','admin@dict/leftList');
 Route::view('admin/user/list','admin@user/list');
 Route::view('admin/user/add','admin@user/template/add');
 Route::view('admin/user/edit','admin@user/template/edit');
+
+//医院信息
+Route::view('admin/hospital/list','admin@hospital/list');
+
+
+//角色管理
+Route::view('admin/role/list','admin@role/list');
 
 Route::view('admin','admin@index');
 

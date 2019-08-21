@@ -1,0 +1,87 @@
+{layout name="layout" /}
+<body class="childrenBody">
+<style>
+    .layui-form-label {
+        padding-left: 0px;
+    }
+
+    .layui-form-item {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .layui-table tbody tr:hover {
+        background-color: darkseagreen;
+    }
+</style>
+<!--<form id="list_form" class="layui-form" action="">-->
+<!--    <div class="fsh-rightPanel">-->
+<!--        <blockquote class="site-text layui-elem-quote">-->
+<!--            <div class="layui-form-item">-->
+<!--                <div class="layui-inline">-->
+<!--                    <label class="layui-form-label">角色：</label>-->
+<!--                    <div class="layui-input-inline">-->
+<!--                        <input name="rolName" type="text" autocomplete="off"-->
+<!--                               class="layui-input" placeholder="请输入角色">-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="layui-inline">-->
+<!--                    <label class="layui-form-label">状态：</label>-->
+<!--                    <div class="layui-input-inline">-->
+<!--                        <select id="userState" name="userState" lay-filter="statusList">-->
+<!--                            <option value="">全部</option>-->
+<!--                            <option value="1">启用</option>-->
+<!--                            <option value="0">禁用</option>-->
+<!--                            <option value="2">锁定</option>-->
+<!--                        </select>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="layui-inline">-->
+<!--                    <button class="layui-btn" id="query"><i class="iconfont icon-sousuo"></i>查询</button>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </blockquote>-->
+<!--        <div class="layui-form-item">-->
+<!--            <button class="layui-btn layui-btn-normal" id="user_add">-->
+<!--                <i class="iconfont icon-iconjia"></i>添加-->
+<!--            </button>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--    <table id="mainList" class="layui-hide" lay-filter="mainList"></table>-->
+<!--</form>-->
+
+<div class="fsh-rightPanel">
+    <div id="list_form" class="layui-form fsh-operation">
+        <blockquote class="site-text layui-elem-quote">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label">角色名称：</label>
+                    <div class="layui-input-inline">
+                        <input name="roleName" type="text" autocomplete="off"
+                               class="layui-input" placeholder="请输入角色名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">状态：</label>
+                    <div class="layui-input-inline">
+                        <select id="roleState" name="roleState" lay-filter="statusList">
+                            <option value="">全部</option>
+                            <option value="1">启用</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn" id="query"><i class="iconfont icon-sousuo"></i>查询</button>
+                </div>
+            </div>
+        </blockquote>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-normal" id="user_add">
+                <i class="iconfont icon-iconjia"></i>添加
+            </button>
+        </div>
+    </div>
+    <table id="mainList" class="layui-hide" lay-filter="mainList"></table>
+</div>
+<script type="text/javascript" src="__PUBLIC__/static/js/admin/role.js?v={:time()}"></script>
