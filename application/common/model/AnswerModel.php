@@ -20,7 +20,8 @@ use think\Model;
  *
  * @package app\consumer\model
  *
- * @property string $question_code
+ * @property int $consumer_id
+ * @property int $question_code
  * @property string $answer
  *
  */

@@ -25,18 +25,27 @@ class AnswerRepo
      * @datetime 2019-08-14 15:11
      *
      * @param $consumerId
+     * @param  array  $field
      * @return array|\PDOStatement|string|\think\Model|null
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getConsumerAnswers($consumerId)
+    public static function getConsumerAnswers($consumerId, $field = [])
     {
-        $answers = AnswerModel::where('consumer_id', $consumerId)
-            ->field(['question_code' => 'questionCode', 'answer'])
-            ->where('is_delete', 0)
-            ->select()
-            ->toArray();
+        $query = AnswerModel::where('consumer_id', $consumerId);
+
+        if ($field) {
+            $query->field($field);
+        }
+
+        $query->where('is_delete', 0);
+
+        $answers = $query->select();
+
+        if ($field) {
+            $answers = $answers->toArray();
+        }
 
         return $answers;
     }

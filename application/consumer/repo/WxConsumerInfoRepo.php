@@ -72,7 +72,5 @@ class WxConsumerInfoRepo
         }
 
         return $query->select();
-
-
     }
 }

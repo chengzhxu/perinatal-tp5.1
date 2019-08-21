@@ -71,7 +71,7 @@ class EvaluationController extends UserInfoController
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         // 2.获取答案列表
-        $questions = AnswerRepo::getConsumerAnswers($consumerId);
+        $questions = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
 
         $data = [
             'baseInfo' => $baseInfo,

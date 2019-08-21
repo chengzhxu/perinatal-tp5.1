@@ -41,22 +41,33 @@ class EvaluationService extends base
             if (empty($item['answer'])) continue;
 
             /* @var AnswerModel $answerModel */
-            $answerModel = AnswerModel::where('question_code',  $item['questionCode'])
+            $answerModel = AnswerModel::where('consumer_id', $consumer->id)
+                ->where('question_code',  $item['questionCode'])
                 ->where('is_delete', 0)
                 ->find();
 
-            if ($item['answer'] == $answerModel->answer) continue;
-            $answerOld = $answerModel->answer;
+            if (is_null($answerModel)) {
+                $answerOld = '';
+                $answerModel = new AnswerModel;
+                $answerModel->consumer_id = $consumer->id;
+                $answerModel->question_code = $item['questionCode'];
+
+            } else {
+                if ($item['answer'] == $answerModel->answer) continue;
+                $answerOld = $answerModel->answer;
+            }
+
             $answerModel->answer = $item['answer'];
-            $answerModel->save();
-            if ($answerOld != $answerModel->answer) { // 更新成功后更新日志
+
+            if ($answerModel->save()) { // 更新成功后更新日志
                 $log = [
                     'doctor_id' => $doctorId,
                     'consumer_id' => $consumer->id,
                     'question_code' => $item['questionCode'],
                     'answer' => $item['answer'],
-                    'answer_old' => $answerOld,
+                    'answer_old' => $answerOld
                 ];
+
                 AnswerLogRepo::addLog($log);
             }
         }
