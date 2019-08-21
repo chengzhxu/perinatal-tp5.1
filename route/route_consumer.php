@@ -95,13 +95,3 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/index', 'consumer/:version.weixin/index');
 
 })->middleware('log');
-
-
-
-//体重曲线
-Route::group(':version/consumer/evaluation', function () {
-    //测评问卷
-    Route::rule('/:consumerId', 'consumer/:version.evaluation/weight', 'get')->pattern(['consumerId' => '\d+']);
-    //测评问卷
-    Route::rule('/weightcurve/:consumerId', 'consumer/:version.evaluation/weightCurve', 'get')->pattern(['consumerId' => '\d+']);
-});
