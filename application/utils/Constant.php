@@ -117,11 +117,20 @@ class Constant
     /** 食物交换表 */
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 
+    /** 热卡模板 */
+    const REDIS_HOT_CARD_TEMPLATE = 'hotcard:template:%s';
+
+    /** 查询食物交换表模板 */
+    const REDIS_FOOD_EXCHANGE_TEMPLATE = 'food:exchange:template';
+
     /** 微信 ticket */
     const WEIXIN_JS_TICKET = 'weixin:js:ticket:%s';
 
     /** 随访微信模板 */
     const VISIT_TEMPLATE = 'visit_template';
+
+    /** 体重微信模板 */
+    const WEIGHT_TEMPLATE = 'weight_template';
 
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [

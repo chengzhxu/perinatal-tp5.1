@@ -92,7 +92,7 @@ Route::group(':version/admin/api', function () {
     //医院信息
     Route::rule('/hospital', 'admin/:version.hospital/get', 'get|options');
     Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');
-    Route::rule('/qrcode', 'admin/:version.qrcode/patch', 'patch|options');
+    Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');
     Route::rule('/doctor/pass', 'admin/:version.DocInfo/doctorPass', 'put|options');
     Route::rule('/doctor/refused', 'admin/:version.DocInfo/doctorRefused', 'put|options');
 

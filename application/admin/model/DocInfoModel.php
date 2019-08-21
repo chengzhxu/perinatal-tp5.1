@@ -58,6 +58,7 @@ class DocInfoModel extends Model
             ->join('t_wx_user_info twui', 'twdi.user_id = twui.id', 'inner')
             ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.id', 'LEFT')
 //            -> buildSql();
+            -> order("twdi.id", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
 //        echo $res;exit;
         return $res;

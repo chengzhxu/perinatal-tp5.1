@@ -7,9 +7,21 @@
 			"spread": false
 		},
 		{
+			"title": "角色管理",
+			"icon": "icon-text",
+			"href": "/admin/role/list",
+			"spread": false
+		},
+		{
 			"title": "医生审核",
 			"icon": "icon-text",
 			"href": "/admin/doctor/list",
+			"spread": false
+		},
+		{
+			"title": "医院管理",
+			"icon": "icon-text",
+			"href": "/admin/hospital/list",
 			"spread": false
 		},
 		{

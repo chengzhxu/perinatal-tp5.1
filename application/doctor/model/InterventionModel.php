@@ -69,4 +69,19 @@ class InterventionModel
                             id')
             ->paginate($pageSize, false, ['page' => $page]);
     }
+
+    public function queryDataDict($queryType, $sort = 'asc')
+    {
+        $subSql = Db::connect('db_conf1')
+            ->name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->order('sort', $sort)
+            ->field('di.item_value,di.item_value_1,di.item_value_2')
+            ->select();
+        return $subSql;
+    }
 }

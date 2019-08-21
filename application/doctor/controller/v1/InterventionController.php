@@ -113,7 +113,7 @@ class InterventionController extends UserInfoController
             /** 计算热卡 */
             $daily = CalculatUtil::dailylcal(
                 $consumerInfo['height'],
-                ceil($bmi),
+                round($bmi, 2),
                 $consumerInfo['lastMenstrual'],
                 $itemValue['item_value']
             );
@@ -148,7 +148,7 @@ class InterventionController extends UserInfoController
 
             $distribution['weightRatio'] = $weightRatio;
             $distribution['recipe'] = json_decode($distribution['recipe'], true);
-            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $distribution['consumerInfo'] = $consumerInfo;
@@ -172,7 +172,6 @@ class InterventionController extends UserInfoController
             foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
                 $list =
                     Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
-                trace($list);
                 if ($list != null) {
                     $arr = json_decode($list, true);
                     $food = json_decode($arr['foodList'], true);
@@ -180,6 +179,20 @@ class InterventionController extends UserInfoController
                 }
             }
         }
+
+        /** 查询食物交换表模板 */
+        $result = $interventionModel->queryDataDict('food_exchange_template');
+        $template = [];
+        foreach ($result as $item => $value) {
+            if (isset($template[$value['item_value_1']])) {
+                $template[$value['item_value_1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value_2']];
+            } else {
+                $template[$value['item_value_1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value_2']];
+            }
+        }
+        $distribution['foodTemplateList'] = $template;
 
         self::returnMsg(200, $distribution);
     }
@@ -352,7 +365,7 @@ class InterventionController extends UserInfoController
                     $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
                     $result = [
                         'data' => $foodArray,
-                        'page' => getPage($data['page'], $data['pageSize'], count($foodArray))
+                        'page' => getPage($data['page'], $data['pageSize'], count($foodArray)),
                     ];
                 }
             }
@@ -403,4 +416,44 @@ class InterventionController extends UserInfoController
 
         self::returnMsg(200);
     }
+
+    /**
+     * 方法描述 根据热卡模板值查询相应模板
+     *
+     * @author   zhd
+     * @date     2019-08-21 14:20:30
+     * @param    $hotCardValue 热卡模板值
+     */
+    public function selectHotCardTemplate($hotCardValue)
+    {
+        /** 查询缓存 */
+        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
+        if ($temp == null || $temp == false) {
+            $weiXin = new Weixin();
+            $distribution = $weiXin->queryCommon(
+                't_nutrition_distribution',
+                ['template_type' => $hotCardValue, 'is_delete' => 0],
+                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe'
+            );
+            if (!empty($distribution)) {
+                $weightRatio = json_decode($distribution['weightRatio'], true);
+                foreach ($weightRatio['food'] as $item => $value) {
+                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                }
+                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['weightRatio'] = $weightRatio;
+                /** 添加入缓存 */
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
+                    $distribution,
+                    43200
+                );
+            }
+        } else {
+            $distribution = $temp;
+        }
+        self::returnMsg(200, $distribution);
+    }
+
 }

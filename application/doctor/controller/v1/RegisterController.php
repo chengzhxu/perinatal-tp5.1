@@ -30,7 +30,7 @@ class RegisterController extends UserInfoController
     {
 
         if ($this->userInfo['verify_status'] != 0) {
-            self::returnMsg(4409);
+            self::returnMsg(4409, [], '您已注册成功');
         }
         $data = [
             'mobile'        => input('mobile'),

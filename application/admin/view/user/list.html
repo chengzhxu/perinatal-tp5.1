@@ -1,5 +1,5 @@
 {layout name="layout" /}
-
+<body class="childrenBody">
 <style>
     .layui-form-label {
         padding-left: 0px;
@@ -14,15 +14,15 @@
         background-color: darkseagreen;
     }
 </style>
-<form id="list_form" class="layui-form" action="">
-    <div class="fsh-rightPanel">
+<div class="fsh-rightPanel">
+    <div id="list_form" class="layui-form fsh-operation">
         <blockquote class="site-text layui-elem-quote">
             <div class="layui-form-item">
                 <div class="layui-inline">
                     <label class="layui-form-label">账号：</label>
                     <div class="layui-input-inline">
                         <input name="userNickname" type="text" autocomplete="off"
-                               class="layui-input">
+                               class="layui-input" placeholder="请输入账号">
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -39,12 +39,12 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">手机号码:</label>
                     <div class="layui-input-inline">
-                        <input name="userMobile" type="text" autocomplete="off"
-                               class="layui-input">
+                        <input name="mobile" type="text" autocomplete="off"
+                               class="layui-input" placeholder="请输入手机号">
                     </div>
                 </div>
                 <div class="layui-inline">
-                    <button class="layui-btn" id="query"><i class="iconfont icon-sousuo"></i>查询</button>
+                    <button class="layui-btn" id="search"><i class="iconfont icon-sousuo"></i>查询</button>
                 </div>
             </div>
         </blockquote>
@@ -54,7 +54,6 @@
             </button>
         </div>
     </div>
-</form>
-<table id="mainList" class="layui-hide" lay-filter="mainList"></table>
-
+    <table id="mainList" class="layui-hide" lay-filter="mainList"></table>
+</div>
 <script type="text/javascript" src="__PUBLIC__/static/js/admin/user.js"></script>

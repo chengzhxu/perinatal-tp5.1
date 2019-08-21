@@ -16,23 +16,23 @@ use think\Model;
  * Class HospitalModel
  *
  * @datetime    2019/8/15 17:57
- * @description :
+ * @description : 医院信息
  * @package     app\admin\model
- * @property  int $id 自增ID
- * @property string $name 医院名称
- * @property string $province 省份
- * @property string $city  城市
- * @property string $area 区域
- * @property string $create_by  创建人
- * @property string $update_by 更新人
- * @property int $sort 排序
- * @property string $qrcode_doctor_url  邀请医生二维码
+ * @property  int   $id                   自增ID
+ * @property string $name                 医院名称
+ * @property string $province             省份
+ * @property string $city                 城市
+ * @property string $area                 区域
+ * @property string $create_by            创建人
+ * @property string $update_by            更新人
+ * @property int    $sort                 排序
+ * @property string $qrcode_doctor_url    邀请医生二维码
  * @property string $qrcode_consumer_url  邀请妈妈二维码
- * @property int $sup_hospital_id 上级医院id
- * @property string $create_time  创建时间
- * @property int $is_delete 0:正常 1:删除
- * @property string $delete_time 删除时间
- * @property string $operate_remark  操作备注
+ * @property int    $sup_hospital_id      上级医院id
+ * @property string $create_time          创建时间
+ * @property int    $is_delete            0:正常 1:删除
+ * @property string $delete_time          删除时间
+ * @property string $operate_remark       操作备注
  * @property string $update_time
  */
 class HospitalModel extends Model
@@ -40,21 +40,28 @@ class HospitalModel extends Model
     protected $table = 't_hospital';
 
     /**
-     * @param $where ['id'=>1,'is_delete'=>0]
+     * @param $where    ['id'=>1,'is_delete'=>0]
      * @param $pageSize 当前页数
-     * @param $page 当前页码
+     * @param $page     当前页码
      * @return \think\Paginator
      * @throws \think\exception\DbException
      */
-    public function get($where, $pageSize = '', $page = '')
+    public function get($where, $pageSize = '', $page = '', $data)
     {
+        if (!empty($data['name'])) {
+            $where[] = ['name', "like", '%'.$data['name'].'%'];
+        }
+        if (!empty($data['province'])) {
+            $where[] = ['province', "like", '%'.$data['province'].'%'];
+        }
+
         $res = Db::name('config')
             ->name($this->table)
             ->where($where)
             ->field('id,name,province,city,area,sup_hospital_id,qrcode_doctor_url,qrcode_consumer_url')
-            ->order('sort,create_time desc')
-            ->paginate($pageSize, false, ['page' => $page])
-            ->toArray();
+            ->order('sort desc, create_time desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+
         return $res;
     }
 
@@ -65,7 +72,28 @@ class HospitalModel extends Model
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function getHospital($where)
+    public function getHospital($where, $pageSize, $page)
+    {
+        $res = Db::name('config')
+            ->name($this->table)
+            ->where($where)
+            ->field('id,name,province,city,area,sup_hospital_id,qrcode_doctor_url,qrcode_consumer_url')
+            ->order('create_time desc,sort')
+            ->paginate($pageSize, false, ['page' => $page]);
+
+        //            ->select();
+
+        return $res;
+    }
+
+    /**
+     * @param $where
+     * @return array|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getHospitalByDoctor($where)
     {
         $res = Db::name('config')
             ->name($this->table)
@@ -73,26 +101,27 @@ class HospitalModel extends Model
             ->field('id,name,province,city,area,sup_hospital_id,qrcode_doctor_url,qrcode_consumer_url')
             ->order('create_time desc,sort')
             ->select();
+
         return $res;
     }
 
 
     /**
-     * @param $id
+     * @param     $id
      * @param int $type type:1：返回医院信息 2：只返回需要的医院id数组
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function hospitalInfo($id, $type = 1)
+    public function hospitalInfo($id, $name, $type = 1, $pageSize, $pages)
     {
         $flag = true;
         $where = ['is_delete' => 0, 'id' => $id];
         $idlist = [];
         $list = [];
 
-        $data = $this->getHospital($where);
+        $data = $this->getHospitalByDoctor($where);
         foreach ($data as $k => $v) {
             $idlist[] = $v['id'];
             $list[] = $v['id'];
@@ -101,10 +130,11 @@ class HospitalModel extends Model
         while ($flag) {
             $where = [
                 ['is_delete', '=', 0],
-                ['sup_hospital_id', 'in', $idlist]
+                ['sup_hospital_id', 'in', $idlist],
+                ['name', 'like', "%{$name}%"],
             ];
             //没有退出查询
-            $data = $this->getHospital($where);
+            $data = $this->getHospital($where, $pageSize, $pages);
             if (empty($data)) {
                 $flag = false;
             } else {
@@ -125,11 +155,67 @@ class HospitalModel extends Model
         } else {
             $hosWhere = [
                 ['is_delete', '=', 0],
-                ['id', 'in', $list]
+                ['id', 'in', $list],
             ];
-            //获取医院信息
-            return $this->getHospital($hosWhere);
-        }
 
+            //获取医院信息
+            return $this->getHospital($hosWhere, $pageSize, $pages);
+        }
+    }
+
+    /**
+     * @param     $id
+     * @param int $type type:1：返回医院信息 2：只返回需要的医院id数组
+     * @return array|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function hospitalInfoByDoctor($id, $type = 1)
+    {
+        $flag = true;
+        $where = ['is_delete' => 0, 'id' => $id];
+        $idlist = [];
+        $list = [];
+
+        $data = $this->getHospitalByDoctor($where);
+        foreach ($data as $k => $v) {
+            $idlist[] = $v['id'];
+            $list[] = $v['id'];
+        }
+        //查看子级医院是否
+        while ($flag) {
+            $where = [
+                ['is_delete', '=', 0],
+                ['sup_hospital_id', 'in', $idlist],
+            ];
+            //没有退出查询
+            $data = $this->getHospitalByDoctor($where);
+            if (empty($data)) {
+                $flag = false;
+            } else {
+                //有 替换之前查询的条件
+                $idlist = [];
+                foreach ($data as $k => $v) {
+                    $idlist[] = $v['id'];
+                    array_push($list, $v['id']);
+                }
+            }
+            if (empty($data)) {
+                $flag = false;
+            }
+        };
+
+        if ($type == 2) {
+            return $list;
+        } else {
+            $hosWhere = [
+                ['is_delete', '=', 0],
+                ['id', 'in', $list],
+            ];
+
+            //获取医院信息
+            return $this->getHospitalByDoctor($hosWhere);
+        }
     }
 }

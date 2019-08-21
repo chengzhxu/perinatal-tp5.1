@@ -24,7 +24,7 @@ Route::group(
         //注册
         Route::rule('/register', 'doctor/:version.register/register', 'post|options');
         //认证
-        Route::rule('/approve', 'doctor/:version.approvecs/approve', 'post|options');
+        Route::rule('/approve', 'doctor/:version.Approves/approve', 'post|options');
         //查询医院列表
         Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get|options');
         //查询职务列表
@@ -101,6 +101,8 @@ Route::group(
         Route::rule('/selectFoodExchange', 'doctor/:version.intervention/selectFoodExchange', 'get|options');
         // 食物交换表
         Route::rule('/insertFoodExchange', 'doctor/:version.intervention/insertFoodExchange', 'post|options');
+        // 根据热卡模板值查询相应模板
+        Route::rule('/selectHotCardTemplate/:hotCardValue', 'doctor/:version.intervention/selectHotCardTemplate', 'get|options');
     }
 )->middleware('log');
 

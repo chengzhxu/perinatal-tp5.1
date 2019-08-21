@@ -52,8 +52,12 @@ class SysRoleModel extends Model
     public function listRole($data, $page, $pageSize)
     {
         $map = [];
-        if (isset($data['roleName'])){
+        if (!empty($data['roleName'])){
             $map[] = ['role_name', "like",'%'.$data['roleName'].'%'];
+        }
+
+        if (!empty($data['roleState'])){
+            $map[] = ['role_state', "=", $data['roleState']];
         }
 
         $res =   Db::name($this -> table)

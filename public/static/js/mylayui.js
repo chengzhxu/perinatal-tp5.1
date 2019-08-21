@@ -153,6 +153,13 @@ function showConfirm(content, okCallBack, icon, cancelCallBack) {
     return index;
 }
 
+function showConfirm2(content, okCallBack, cancelCallBack) {
+
+    layer.confirm(content, {
+        btn: ['确定','取消'] //按钮
+    }, okCallBack, cancelCallBack);
+}
+
 /**
  * 弹出窗口
  *
@@ -691,31 +698,3 @@ $.fn.serializeObject = function()
     });
     return o;
 };
-
-function confirmDelete(tip, url,tableObj) {
-    showConfirm(tip, function (index) {
-        if (!$(".layui-layer-btn0").hasClass("layui-btn-disabled")) {
-            $(".layui-layer-btn0").addClass("layui-btn-disabled");
-            layer.close(index);
-            layer.msg('处理中...', {shade: [0.8, '#393D49'], time: 60 * 60 * 1000});
-            $.ajax({
-                type: "delete",
-                url: url,
-                headers: {token: localStorage.getItem("token")},
-                success: function (result) {
-                    if (result.code == 200) {
-                        layer.msg("操作成功");
-                        reloadTable(tableObj);
-                    } else {
-                        layer.msg(result.msg);
-                        reloadTable(tableObj);
-                    }
-                },
-                error: function (data) {
-
-                    layer.msg(data.responseJSON.msg)
-                }
-            })
-        }
-    }, 0);
-}

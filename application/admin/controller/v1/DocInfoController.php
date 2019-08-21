@@ -41,7 +41,7 @@ class DocInfoController extends Controller
         $pages = $request->param('page',1);
         $pageSize = $request->param('pageSize', 10);
         $hospitalModel =  new HospitalModel();
-        $hospitalArr = $hospitalModel->hospitalInfo($hospitalId, 2);
+        $hospitalArr = $hospitalModel->hospitalInfoByDoctor($hospitalId, 2);
         $where = [
             ['twdi.is_delete', '=', 0],
 //            ['twdi.hospital_id', 'in', $hospitalArr],
