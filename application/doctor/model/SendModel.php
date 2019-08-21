@@ -56,7 +56,8 @@ class SendModel
                            item.item_value templateMsg,
                            item.item_value_1 templateId,
                            doctorInfo.real_name keyword2,
-                           visit.appointment_date keyword3'
+                           visit.appointment_date keyword3,
+                           consumerInfo.real_name first'
             )
             ->select();
 

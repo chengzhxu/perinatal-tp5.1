@@ -29,9 +29,9 @@ class SendWxTemplateMsg extends Command
     protected function configure()
     {
         // 指令配置
-       $this->setName('doctor:sendWxTemplateMsg')
-           ->addOption('userType', null, Option::VALUE_REQUIRED, '用户类型 0=医生端 1=孕妇端')
-           ->setDescription('医生端 微信模板信息推送');
+        $this->setName('doctor:sendWxTemplateMsg')
+            ->addOption('userType', null, Option::VALUE_REQUIRED, '用户类型 0=医生端 1=孕妇端')
+            ->setDescription('医生端 微信模板信息推送');
         // 设置参数
 
     }
@@ -47,9 +47,6 @@ class SendWxTemplateMsg extends Command
         }
 
         $this->send($userType);
-
-        $output->writeln('推送成功');
-        return;
     }
 
     private function send($userType)
@@ -80,6 +77,16 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword2}', $value['keyword2'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
                             str_replace('{keyword3}', $value['keyword3'], $templateMsg['keyword3']);
+                    }
+
+                    if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
+                        $templateMsg = json_decode($value['templateMsg'], true);
+                        $templateMsg['first'] =
+                            str_replace('{first}', $value['first'], $templateMsg['first']);
+                        $templateMsg['keyword2'] =
+                            str_replace('{keyword2}', '2019-08-21', $templateMsg['keyword2']);
+                        $templateMsg['keyword3'] =
+                            str_replace('{keyword3}', $value['first'], $templateMsg['keyword3']);
                     }
 
                     $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);

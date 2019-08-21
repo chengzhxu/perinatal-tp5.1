@@ -101,6 +101,8 @@ Route::group(
         Route::rule('/selectFoodExchange', 'doctor/:version.intervention/selectFoodExchange', 'get|options');
         // 食物交换表
         Route::rule('/insertFoodExchange', 'doctor/:version.intervention/insertFoodExchange', 'post|options');
+        // 根据热卡模板值查询相应模板
+        Route::rule('/selectHotCardTemplate/:hotCardValue', 'doctor/:version.intervention/selectHotCardTemplate', 'get|options');
     }
 )->middleware('log');
 
