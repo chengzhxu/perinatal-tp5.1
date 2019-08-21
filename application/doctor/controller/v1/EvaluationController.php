@@ -122,6 +122,7 @@ class EvaluationController extends UserInfoController
         $oldConsumer = clone $consumer;
 
         $bmi = CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
+        $bmi = round($bmi, 2);
 
         $age = birthday($baseInfo['birthDate']);
 

@@ -14,15 +14,9 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
-use app\common\model\WxConsumerInfoModel;
-use app\common\model\WxUserInfoModel;
-use app\common\service\EvaluationService;
-use app\common\service\PushService;
-use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
-use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use app\utils\SendSmsUtil;
@@ -36,8 +30,6 @@ class AuthController extends Controller
 
     use Send;
 
-    // 验证失败是否抛出异常
-    protected $failException = true;
 
 
     /**
@@ -171,130 +163,5 @@ class AuthController extends Controller
 
         self::returnMsg(200, $data, '');
     }
-
-    /**
-     * 测评问卷
-     *
-     * @author   Dylan
-     * @datetime 2019-07-31 10:53
-     *
-     * @param  Request  $request
-     * @param  EvaluationService  $evaluationService
-     * @param  WeightService  $weightService
-     * @param  PushService  $pushService
-     * @throws \think\Exception
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     * @throws \think\exception\PDOException
-     */
-    public function evaluation(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
-    {
-        $userInfo = $request->userInfo;
-        $consumerId = $userInfo['id'];
-
-        $data = $request->param();
-
-        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
-
-        $questions = isset($data['questionList']) ? $data['questionList'] : [];
-
-        if (empty($baseInfo)) {
-            self::returnMsg(6130, [], '请输入测评信息');
-        }
-
-        // 1.参数验证
-        $validate = new ConsumerInfoValidate();
-        if (!$validate->scene('evaluation')->check($baseInfo)) {
-            self::returnMsg(6131, [], $validate->getError());
-        }
-
-        // 1.获取孕妇基本信息
-        /* @var WxConsumerInfoModel $model */
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || $consumer->is_evaluation == 1) {
-            self::returnMsg(6131);
-        }
-
-
-        $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
-
-        $age = birthday($baseInfo['birthDate']);
-
-        // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
-        // 更新疾病标签
-        $evaluationService->doIllness($consumer, $illnesses);
-
-
-
-        // 3.更新数据
-
-        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
-        $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
-        $consumer->birth_date = $baseInfo['birthDate'];
-        $consumer->height = $baseInfo['height'];
-        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
-        $consumer->now_weight = $baseInfo['nowWeight'];
-        $consumer->born_weight = $baseInfo['bornWeight'];
-        $consumer->group_label = $groupItem;
-        $consumer->profession = $baseInfo['profession'];
-        $consumer->educational_level = $baseInfo['educationalLevel'];
-        $consumer->is_evaluation = 1;
-
-        $consumer->save();
-
-
-        // 4.插入测评答案数据
-        $evaluationService->answer($consumerId, $questions);
-        // 记录测评结果
-        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
-
-        $evaluationService->addResult($consumer, $txt, $keyword);
-
-        // 5.初始化孕期体重表
-        $weightService->resetCurve($consumer, $bmi);
-
-        // 6.推送数据
-        $pushService->addWeight($consumer);
-
-
-
-        self::returnMsg(200, [], '测评成功');
-    }
-
-
-    /**
-     * 方法描述
-     *
-     * @author   Dylan
-     * @datetime 2019-08-16 19:42
-     *
-     * @param  Request  $request
-     * @param  EvaluationService  $evaluationService
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     */
-    public function evaluationResult(Request $request, EvaluationService $evaluationService)
-    {
-        $userInfo = $request->userInfo;
-        $consumerId = $userInfo['id'];
-
-        // 1.获取孕妇基本信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || empty($consumer->is_evaluation)) {
-            self::returnMsg(5601);
-        }
-
-        $txt = '';
-        $evaluationResult  = $evaluationService->getResult($consumer);;
-        if (!empty($evaluationResult)) {
-            $txt = $evaluationResult->evaluation_txt;
-        }
-
-        $data = ['txt' => $txt];
-
-        self::returnMsg(200, $data);
-    }
 }
+

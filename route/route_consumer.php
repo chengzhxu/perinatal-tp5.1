@@ -28,10 +28,15 @@ Route::group(':version/consumer', function () {
         Route::rule('sendsms', 'consumer/:version.auth/sendsms', 'post|options');
         // 注册
         Route::rule('register', 'consumer/:version.auth/register', 'get|post|options');
+
+    });
+
+    // evaluation
+    Route::group([], function () {
         // 测评信息
-        Route::rule('evaluation', 'consumer/:version.auth/evaluation', 'post|options');
+        Route::rule('evaluation', 'consumer/:version.evaluation/index', 'post|options');
         // 测评结果
-        Route::rule('evaluation-result', 'consumer/:version.auth/evaluationResult', 'get|options');
+        Route::rule('evaluation-result', 'consumer/:version.evaluation/indexResult', 'get|options');
 
     });
 
