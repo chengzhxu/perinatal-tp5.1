@@ -24,14 +24,18 @@ use app\common\service\EvaluationService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\utils\Checkout;
 use app\utils\RemarkUtil;
+use app\utils\Send;
 use think\Controller;
 use think\exception\DbException;
 use think\Request;
-use think\response\Json;
 
 class HealthController extends Controller
 {
+
+    use Send;
+    use Checkout;
 
     /**
      * 健康中心首页
@@ -41,7 +45,6 @@ class HealthController extends Controller
      *
      * @param  Request  $request
      * @param  EvaluationService  $evaluationService
-     * @return Json
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -147,7 +150,7 @@ class HealthController extends Controller
             ]
         ];
 
-        return json(['code' => 200, 'msg' => '', 'content' => $data]);
+        self::returnMsg(200, $data);
     }
 
 
