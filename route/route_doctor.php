@@ -24,7 +24,7 @@ Route::group(
         //注册
         Route::rule('/register', 'doctor/:version.register/register', 'post|options');
         //认证
-        Route::rule('/approve', 'doctor/:version.approvecs/approve', 'post|options');
+        Route::rule('/approve', 'doctor/:version.Approves/approve', 'post|options');
         //查询医院列表
         Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get|options');
         //查询职务列表
