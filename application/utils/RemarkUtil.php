@@ -23,11 +23,11 @@ class RemarkUtil
     /**
      * 方法描述 获取remark值
      *
-     * @author   zhd
-     * @date     2019-08-15 14:54:30
      * @param    * @param $key
      * @param $key
      * @return mixed
+     * @author   zhd
+     * @date     2019-08-15 14:54:30
      */
     public static function remark($key)
     {
@@ -50,23 +50,30 @@ class RemarkUtil
             'updateGroupLabel'       => '医生转组',
             'insertFoodExchange'     => '记录食物交换log',
 
-            'doctor-evaluation-index-get' => '医生端-查看孕妇问卷',
-            'doctor-evaluation-form-post' => '医生端-修改孕妇问卷',
-            'doctor-evaluation-weightCurve-get' => '医生端-查看孕妇曲线',
+            'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
+            'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
+            'doctor-evaluation-weightCurve-get'   => '医生端-查看孕妇曲线',
 
             // 孕妇端
-            'consumer-auth-status-post' => '孕妇端-获取用户状态',
-            'consumer-auth-sendsms-post' => '孕妇端-发送短信',
-            'consumer-auth-register-get' => '孕妇端-注册-医院数据',
-            'consumer-auth-register-post' => '孕妇端-注册-提交',
-            'consumer-evaluation-index-post' => '孕妇端-测评',
+            'consumer-auth-status-post'           => '孕妇端-获取用户状态',
+            'consumer-auth-sendsms-post'          => '孕妇端-发送短信',
+            'consumer-auth-register-get'          => '孕妇端-注册-医院数据',
+            'consumer-auth-register-post'         => '孕妇端-注册-提交',
+            'consumer-evaluation-index-post'      => '孕妇端-测评',
             'consumer-evaluation-indexResult-get' => '孕妇端-测评结果',
-            'consumer-health-index-get' => '孕妇端-健康中心首页',
-            'consumer-weight-index-get' => '孕妇端-体重',
-            'consumer-weight-day-post' => '孕妇端-体重修改',
-            'consumer-weight-curve-get' => '孕妇端-体重曲线',
-            'consumer-my-info-get' => '孕妇端-个人资料-显示',
-            'consumer-my-info-post' => '孕妇端-个人资料-修改',
+            'consumer-health-index-get'           => '孕妇端-健康中心首页',
+            'consumer-weight-index-get'           => '孕妇端-体重',
+            'consumer-weight-day-post'            => '孕妇端-体重修改',
+            'consumer-weight-curve-get'           => '孕妇端-体重曲线',
+            'consumer-my-info-get'                => '孕妇端-个人资料-显示',
+            'consumer-my-info-post'               => '孕妇端-个人资料-修改',
+            'getVisitCalendar'                    => '医生端-随访日历',
+            'getVisitHistory'                     => '医生端-随访历史记录',
+            'getVisitFuture'                      => '医生端-随访预约',
+            'addVisit'                            => '医生端-医生添加随访记录',
+            'editVisit'                           => '医生端-医生编辑随访记录',
+            'delete'                              => '医生端-删除随访',
+            'appointmentArray'                    => '医生端-随访预约日期',
 
         ];
 
