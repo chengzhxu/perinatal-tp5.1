@@ -268,10 +268,9 @@ class InterventionController extends UserInfoController
         }
         $result = [];
         //item_value = 上限值  item_value_1 = 下限值
-        $giTypeArr = explode(',', $giType['item_value2']);
         if ($data['gi_list'] != null) {
             $giList = explode(',', $data['gi_list']);
-
+            $giTypeArr = explode(',', $giType['item_value2']);
             if (!empty($giList)) {
                 foreach ($giList as $item => $value) {
                     $dataTwo = [
