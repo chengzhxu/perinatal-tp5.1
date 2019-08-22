@@ -46,9 +46,14 @@ class SendModel
             )
             ->join(
                 't_consumer_visit visit',
-                'visit.id = pushBatch.visit_id and visit.is_delete = 0 and visit.op_status = 0'
+                'visit.id = pushBatch.visit_id and visit.is_delete = 0 and visit.op_status = 0',
+                'left'
             )
-            ->join('t_wx_doctor_info doctorInfo','doctorInfo.id = visit.create_by and doctorInfo.is_delete = 0')
+            ->join(
+                't_wx_doctor_info doctorInfo',
+                'doctorInfo.id = visit.create_by and doctorInfo.is_delete = 0',
+                'left'
+            )
             ->where($date)
             ->field(
                 'userInfo.openid, 
