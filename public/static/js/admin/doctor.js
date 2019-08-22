@@ -15,7 +15,6 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '医生数据',
         cols: [[
-            {type: 'checkbox'},
             {type: 'numbers', title: '序号', width: 50},
             {field: 'name', title: '姓名', width: 120},
             {field: 'department', title: '部门', width: 150},

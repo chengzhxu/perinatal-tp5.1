@@ -16,6 +16,7 @@ namespace app\admin\controller\v1;
 use app\admin\model\SysDictItemModel;
 use app\admin\model\SysDictNewModel;
 use app\admin\validate\SysDictValidate;
+use app\common\model\SysDictModel;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
 use app\utils\Error;
@@ -48,7 +49,7 @@ class DictController extends Controller
      */
     public function dictList(Request $request)
     {
-//        var_dump(222);exit;
+        //        var_dump(222);exit;
         $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
         $data = $request->param();
@@ -70,14 +71,14 @@ class DictController extends Controller
      */
     public function dictItemList(Request $request)
     {
-//        var_dump(111);exit;
+        //        var_dump(111);exit;
         $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
         $data = $request->param();
 
         $sysDictItemModel = new SysDictItemModel();
         $result = $sysDictItemModel->dictItemList($data, $page, $pageSize);
-//        var_dump($result);exit;
+        //        var_dump($result);exit;
 
         self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }
@@ -86,29 +87,43 @@ class DictController extends Controller
      * 方法描述 : 新增字典
      *
      * @param Request $request
+     * @throws DataNotFoundException
+     * @throws DbException
+     * @throws ModelNotFoundException
      * @author   rule
      * @datetime 2019/8/6 21:46
-     *
      */
     public function addDict(Request $request)
     {
         // 判断是否是json格式
         if ($request->contentType() !== 'application/json') {
 
-            self::returnMsg(406, ' The Content-Type is not app/json');
+            self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
 
         $userInfo = $request->adminUserInfo;
         $data = $request->param();
 
         $validate = new SysDictValidate();
-        if ($validate->scene("addDict")->check($data)) {
+        if (!$validate->scene("addDict")->check($data)) {
 
             self::returnMsg(111, $validate->getError(), '格式校验错误！');
         }
 
+        $isExist = SysDictNewModel::where(['is_delete' => 0, 'op_status' => 0])
+            -> where(function ($query) use($data){
+                $query->whereOr( [
+                    'code' => $data['code'],
+                    'name' => $data['name'],
+                ]);
+            })->find();
+        if (!empty($isExist)) {
+
+            self::returnMsg(555, [], 'name 已存在 或 code 码已存在');
+        }
+
         $param = CommonUtil::camelCaseToLine($data);
-        $param['create_by'] = $userInfo['userid'];
+        $param['create_by'] = $userInfo['userId'];
         $sysDictNewModel = new SysDictNewModel();
         //新增
         $sysDictNewModel->save($param);
@@ -131,32 +146,39 @@ class DictController extends Controller
         // 判断是否是json格式
         if ($request->contentType() !== 'application/json') {
 
-            self::returnMsg(406, ' The Content-Type is not app/json');
+            self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
         $userInfo = $request->adminUserInfo;
         $data = $request->param();
         $validate = new SysDictValidate();
         //校验
-        if ($validate->scene("addDictItem")->check($data)) {
+        if (!$validate->scene("addDictItem")->check($data)) {
 
-            self::returnMsg(111);
+            self::returnMsg(111, [], $validate->getError());
         }
 
         // 检查key 是否存在存在不能添加
-        $isExist = SysDictNewModel::where(
-            [
-                'id'        => $data['dictId'],
-                'is_delete' => 0,
-            ]
-        )->find();
-
+        $isExist = SysDictNewModel::where(['id' => $data['dictId'], 'is_delete' => 0, 'op_status' => 0])->find();
         if (empty($isExist)) {
 
             self::returnMsg(555);
         }
 
+        $isItemExist = SysDictItemModel::where(['is_delete' => 0, 'op_status' => 0])
+            -> where(function ($query) use($data){
+                $query->whereOr(  [
+                    'sort'     => $data['sort'],
+                    'item_key' => $data['itemKey'],
+                ]);
+            })->find();
+
+        if (!empty($isItemExist)) {
+
+            self::returnMsg(555, [], 'itemKey 或 sort 已被占用');
+        }
+
         $param = CommonUtil::camelCaseToLine($data);
-        $param['create_by'] = $userInfo['userid'];
+        $param['create_by'] = $userInfo['userId'];
         //新增
         $sysDictItemModel = new SysDictItemModel();
         $result = $sysDictItemModel->save($param);
@@ -184,7 +206,7 @@ class DictController extends Controller
         // 判断是否是json格式
         if ($request->contentType() !== 'application/json') {
 
-            self::returnMsg(406, ' The Content-Type is not application/json');
+            self::returnMsg(406, [], ' The Content-Type is not application/json');
         }
 
         $userInfo = $request->adminUserInfo;
@@ -202,7 +224,7 @@ class DictController extends Controller
         }
 
         $updateParam = CommonUtil::camelCaseToLine($data);
-        $updateParam['update_by'] = $userInfo['userid'];
+        $updateParam['update_by'] = $userInfo['userId'];
         $sysDictNewModel->save(
             $updateParam,
             [
@@ -228,7 +250,7 @@ class DictController extends Controller
         // 判断是否是json格式
         if ($request->contentType() !== 'application/json') {
 
-            self::returnMsg(406, ' the Content-Type is not application/json');
+            self::returnMsg(406, [], ' the Content-Type is not application/json');
         }
         $data = $request->param();
         $userInfo = $request->adminUserInfo;
@@ -258,7 +280,7 @@ class DictController extends Controller
         }
 
         $updateParam = CommonUtil::camelCaseToLine($data);
-        $updateParam['update_by'] = $userInfo['userid'];
+        $updateParam['update_by'] = $userInfo['userId'];
         $sysDictItemModel->save(
             $updateParam,
             [
@@ -294,7 +316,7 @@ class DictController extends Controller
             [
                 'op_status'      => 1,
                 'op_update_time' => date('Y-m-d H:i:s', time()),
-                'update_by'      => $userInfo['userid'],
+                'update_by'      => $userInfo['userId'],
             ]
         );
 

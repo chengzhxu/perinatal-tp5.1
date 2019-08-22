@@ -13,7 +13,6 @@
 namespace app\admin\model;
 
 
-
 use think\Db;
 use think\Model;
 
@@ -23,13 +22,13 @@ use think\Model;
  * @datetime    2019/8/6 22:00
  * @description : 数据字典条目
  * @package     app\admin\model
- * @property  int $id
- * @property  int $dict_id dictId
+ * @property  int    $id
+ * @property  int    $dict_id dictId
  * @property  string $item_key
  * @property  string $item_value
- * @property  int $sort
+ * @property  int    $sort
  * @property  string $operate_remark
- * @property int $create_by
+ * @property int     $create_by
  */
 class SysDictItemModel extends Model
 {
@@ -47,24 +46,23 @@ class SysDictItemModel extends Model
      * @datetime 2019/8/7 16:02
      *
      */
-    public function dictItemList($data, $page, $pageSize) {
+    public function dictItemList($data, $page, $pageSize)
+    {
         $map = [];
-        if (!empty($data['itemKey'])){
-            $map['item_key'] = ["like",'%'.$data['itemKey'].'%'];
-        }
-        if (!empty($data['itemValue'])){
-            $map['item_value'] = ["like",'%'.$data['itemValue'].'%'];
-        }
-        if (!empty($data['operateRemark'])){
-            $map['operate_remark'] = ["like",'%'.$data['operateRemark'].'%'];
-        }
-        if (!empty($data['dictId'])){
-            $map['dict_id'] = $data['dictId'];
+        if (!empty($data['code'])) {
+            $map[] = ['item_key', "like", '%'.$data['code'].'%'];
+            $map[] = ['item_value', "like", '%'.$data['code'].'%'];
         }
 
-        $res =   Db::name($this -> table)
-            -> where($map)
-            -> order("sort", "desc")
+        $res = Db::name($this->table)
+            ->where('dict_id', $data['dictId'])
+            ->whereRaw("is_delete = 0 and op_status = 0")
+            ->where(
+                function ($query) use ($map) {
+                    $query->whereOr($map);
+                }
+            )
+            ->order("sort", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;

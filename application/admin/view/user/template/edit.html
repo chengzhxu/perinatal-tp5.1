@@ -1,31 +1,27 @@
 <form class="fsh-pop-edit">
     <div id="add_form" class="layui-form">
-        <input type="hidden" name="id" value="{$Think.get.id}">
+        <input type="hidden" name="id" value="<%=id%>">
         <div class="layui-form-item">
             <label class="layui-form-label"> 昵称</label>
             <div class="layui-input-block">
-                <input type="text" name="userNickname"  value = "{$Think.get.userName}" placeholder="请输入昵称"  class="layui-input" lay-verify="required">
+                <input type="text" name="userNickname"  value = "<%=userNickname%>" placeholder="请输入昵称"  class="layui-input" lay-verify="required">
             </div>
         </div>
         <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 手机号码</label>
             <div class="layui-input-block">
-                <input type="text" name="mobile"  value = "{$Think.get.mobile}" placeholder="请输入手机号码" class="layui-input" lay-verify="required|phone">
+                <input type="text" name="mobile"  value = "<%=mobile%>" placeholder="请输入手机号码" class="layui-input" lay-verify="required|phone">
             </div>
         </div>
         <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 状态</label>
             <div class="layui-input-block">
                 <select id="userState" name="userState" lay-filter="partnerList" lay-verify="required">
-                    <option value="1" {$Think.get.userState == 1 ? "checked" : ""} >启用</option>
-                    <option value="0" {$Think.get.userState == 0 ? "checked" : ""}>禁用</option>
-                    <option value="2" {$Think.get.userState == 2 ? "checked" : ""}>锁定</option>
+                    <option value="1">启用</option>
+                    <option value="0" <%=userState=="0"?"selected":""%> >禁用</option>
+                    <option value="2" <%=userState=="2"?"selected":""%> >锁定</option>
                 </select>
             </div>
         </div>
     </div>
 </form>
-
-<script>
-    var id = "{$Think.get.v}";
-</script>
