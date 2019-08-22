@@ -19,7 +19,7 @@ class ConsumerInfoValidate extends Validate
 {
     protected $rule = [
         'real_name'           => 'require|max:10',
-        'mobile'              => 'require|regex:1[3-8]{1}[0-9]{9}|unique:t_wx_consumer_info',
+        'mobile'              => 'require|regex:1[3-9]{1}[0-9]{9}|unique:t_wx_consumer_info',
         'registration_number' => 'alphaNum',
         'validate_code'       => 'require|length:4',
 

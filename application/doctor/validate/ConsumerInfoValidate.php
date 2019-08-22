@@ -28,14 +28,15 @@ class ConsumerInfoValidate extends Validate
      * @var array 规则，信息
      */
     protected $rule = [
-        'registrationNumber' => 'require',
-        'gestationalWeek'    => 'require',
-        'educationalLevel'   => 'require',
+        'registrationNumber' => 'alphaNum', // 字母和数字
+        'educationalLevel'   => 'chsAlpha', // 汉字、字母
+
         'lastMenstrual'      => 'require|dateFormat:Y-m-d|checkLastMenstrual',
         'birthDate'          => 'require|dateFormat:Y-m-d|checkBirthDate',
         'height'             => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:80,250',
         'pregnancyWeight'    => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,250',
         'nowWeight'          => 'require|reg:([1-9][0-9]*)+(.[0-9]{1,2})?|between:30,250',
+
         'consumerId'         => 'require|integer'
     ];
 
