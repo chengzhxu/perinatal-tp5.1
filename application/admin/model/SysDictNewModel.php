@@ -28,7 +28,7 @@ use think\Model;
  * @property string $operate_remark
  * @property string $create_by
  * @property string $update_by
- * @property int $op_status
+ * @property int    $op_status
  */
 class SysDictNewModel extends Model
 {
@@ -45,23 +45,28 @@ class SysDictNewModel extends Model
      * @datetime 2019/8/7 16:02
      *
      */
-    public function dictList($data, $page, $pageSize) {
+    public function dictList($data, $page, $pageSize)
+    {
         $map = [];
-        if (isset($data['name'])){
-            $map[] = ['name', "like",'%'.$data['name'].'%'];
-        }
-        if (isset($data['code'])){
-            $map[] = ["code", "like",'%'.$data['code'].'%'];
-        }
-        if (isset($data['description'])){
-            $map[] = ["description", "like",'%'.$data['description'].'%'];
+
+        if (!empty($data['code'])) {
+            $map = [
+                ["code", "like", '%'.$data['code'].'%'],
+                ['name', "like", '%'.$data['code'].'%'],
+                ["description", "like", '%'.$data['code'].'%']
+            ];
         }
 
-      $res =   Db::name($this -> table)
-            -> where($map)
+        $res = Db::name($this->table)
+            -> where("is_delete = 0 and op_status = 0")
+            -> where(function ($query) use($map){
+                $query->whereOr($map);
+            })
             -> order("id", "desc")
+//            ->buildSql();
             -> paginate($pageSize, false, ['page' => $page]);
 
-      return $res;
+//        echo $res; exit;
+        return $res;
     }
 }

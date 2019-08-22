@@ -13,12 +13,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         url: '/v1/admin/api/user/list',
         headers: {token: localStorage.getItem("token")},
         toolbar: true,
-        title: '医生数据',
+        title: '员工数据',
         cols: [[
             {type: 'numbers', title: '序号', width: 80},
-            {field: 'userName', title: '账号', width: 120, sort: true,align:'center'},
-            {field: 'userNickname', title: '昵称', width: 150, sort: true,align:'center'},
-            {field: 'mobile', title: '手机号', width: 150, sort: true, align:'center',totalRow: true},
+            {field: 'userName', title: '账号', width: 120, sort: true, align: 'center'},
+            {field: 'userNickname', title: '昵称', width: 150, sort: true, align: 'center'},
+            {field: 'mobile', title: '手机号', width: 150, sort: true, align: 'center', totalRow: true},
             {
                 field: 'userState', title: '状态', width: 100, sort: true, totalRow: true, templet: function (d) {
                     if (d.userState == 0) {
@@ -61,9 +61,13 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             return {
                 "code": res.code, //解析接口状态
                 "msg": res.msg, //解析提示文本
-                "count": res.content.page.totalPage, //解析数据长度
+                "count": res.content.page.total, //解析数据长度
                 "data": res.content.data //解析数据列表
             };
+        },
+        done: function (res, curr, count) {
+            $(".layui-table th").css("font-weight", "bold");// 设定表格标题字体加粗
+            $(".layui-table th").css('background-color', '#BCBCBC');//设定表格标题背景色
         }
     });
 
@@ -92,11 +96,11 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
         //修改
         if (layEvent === 'edit') {
-            var edittemplate = '/admin/user/edit?userName=' + data.userName + "&mobile=" + data.mobile + "&userState=" + data.userState + "&id=" + data.id;
+            var edittemplate = '/admin/user/edit';
 
             edit(
                 "修改",
-                edittemplate, "/v1/admin/api/user", '', ['确认', '取消'], tableObj, 400, 400)
+                edittemplate, "/v1/admin/api/user", data, ['确认', '取消'], tableObj, 400, 400)
         }
 
 
@@ -209,6 +213,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             title: title,
             template: template,
             tableObj: tableObj,
+            htmlData: data,
             yes: function (index, layero, layerInstance) {
                 var datas = $(".fsh-pop-edit").parseForm();
                 console.log(datas);
@@ -226,11 +231,13 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                             layerInstance.closeAll()
                             reloadTable(tableObj);
                         } else {
+
                             layer.msg(result.msg);
                         }
                     },
                     error: function (data) {
-                        layer.msg(data.msg);
+                        
+                        layer.msg(data.responseJSON.msg);
                     }
                 })
             },

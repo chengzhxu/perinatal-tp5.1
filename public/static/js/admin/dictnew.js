@@ -21,7 +21,7 @@ layui.use(['layer', 'table', 'form'], function () {
         cols: [[
             {type: 'numbers', title: "序号", width: 50, event: 'setSign'}
             , {field: 'name', title: '名称', width: 140, align: 'center', event: 'setSign'}
-            , {field: 'code', title: '类型', width: 150, align: 'center', event: 'setSign'}
+            , {field: 'code', title: '类型', width: 200, align: 'center', event: 'setSign'}
             , {field: 'description', title: '描述', width: 100, align: 'center', event: 'setSign'}
             , {
                 field: 'lock', title: '操作', width: 150, templet: function (d) {
@@ -78,21 +78,24 @@ layui.use(['layer', 'table', 'form'], function () {
             , layEvent = obj.event; //获得 lay-event 对应的值
         //修改
         if (layEvent === 'edit') {
-            var indexL = showDialog({
+            var indexL = showDialogByGet({
                 title: '修改'
-                , template: 'edit'
-                , width: 400
-                , height: 400
+                , template: '/admin/dict/edit'
+                , width: 500
+                , height: 500
                 , htmlData: data,
                 yes: function (index, layero) {
                     if ($("input[name=name]").val() == null || $("input[name=name]").val() == '') {
                         return layer.msg("请填写名称");
                     }
-                    var datas = $(".myForm").serialize();
+                    var datas = $(".myForm").parseForm();
                     $.ajax({
-                        type: "POST",
-                        url: '/sys/dict/new/save',
-                        data: datas,
+                        type: "PUT",
+                        url: '/v1/admin/api/dict',
+                        headers: {token: localStorage.getItem("token")},
+                        contentType: 'application/json',
+                        dataType: "json",
+                        data: JSON.stringify(datas),
                         success: function (result) {
                             if (result.code == 200) {
                                 layer.msg("操作成功");
@@ -111,12 +114,12 @@ layui.use(['layer', 'table', 'form'], function () {
         }
 
         if (layEvent === 'delete') {
-            var data = {"id": data.id, "code": data.code};
+            // var data = {"id": data.id, "code": data.code};
             showConfirm('确认删除么？', function () {
                 $.ajax({
-                    type: "POST",
-                    url: '/sys/dict/new/delete',
-                    data: data,
+                    type: "DELETE",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/dict/' + data.id,
                     success: function (result) {
                         if (result.code == 200) {
                             layer.msg("操作成功");
@@ -126,12 +129,15 @@ layui.use(['layer', 'table', 'form'], function () {
                             reloadTable(tableObjLeft);
                         }
                     },
-                    error: function () {
-                        layer.msg("操作异常");
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
                     }
                 })
             }, 0);
         }
+
+
         if (layEvent === 'setSign') {
             dictId = data.id;
             dictData = {"dictId": dictId};
@@ -148,13 +154,13 @@ layui.use(['layer', 'table', 'form'], function () {
         }
     });
 
-    table.on('tool(mainListright)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+    table.on('tool(list_table_right)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
         var data = obj.data //获得当前行数据
             , layEvent = obj.event; //获得 lay-event 对应的值
-        if (layEvent === 'edit') {
-            var indexR = showDialog({
+        if (layEvent === 'item-edit') {
+            var indexR = showDialogByGet({
                 title: '修改'
-                , template: 'itemedit'
+                , template: '/admin/dictItem/edit'
                 , width: 800
                 , height: 500
                 , htmlData: data,
@@ -165,15 +171,18 @@ layui.use(['layer', 'table', 'form'], function () {
                     if ($("input[name=itemValue]").val() == null || $("input[name=itemValue]").val() == '') {
                         return layer.msg("请填写键值");
                     }
-                    if ($("input[name=sortValue]").val() == null || $("input[name=sortValue]").val() == '') {
+                    if ($("input[name=sort]").val() == null || $("input[name=sort]").val() == '') {
                         return layer.msg("请填写排序");
                     }
 
-                    var datas = $(".myForm").serialize();
+                    var datas = $(".myForm").parseForm();
                     $.ajax({
-                        type: "POST",
-                        url: '/sys/dict/new/saveDict',
-                        data: datas,
+                        type: "PUT",
+                        url: '/v1/admin/api/dict/item',
+                        headers: {token: localStorage.getItem("token")},
+                        contentType: 'application/json',
+                        dataType: "json",
+                        data: JSON.stringify(datas),
                         success: function (result) {
                             if (result.code == 200) {
                                 layer.msg("操作成功");
@@ -183,8 +192,8 @@ layui.use(['layer', 'table', 'form'], function () {
                                 layer.msg(result.msg);
                             }
                         },
-                        error: function () {
-                            layer.msg("操作异常");
+                        error: function (data) {
+                            layer.msg(data.responseJSON.msg);
                         }
                     })
                 }
@@ -192,13 +201,13 @@ layui.use(['layer', 'table', 'form'], function () {
         }
         ;
 
-        if (layEvent === 'delete') {
+        if (layEvent === 'item-delete') {
             var data = {"id": data.id, "code": data.code};
             showConfirm('确认删除么？', function () {
                 $.ajax({
-                    type: "POST",
-                    url: '/sys/dict/new/updateItem',
-                    data: data,
+                    type: "DELETE",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/dict/item/' + data.id ,
                     success: function (result) {
                         if (result.code == 200) {
                             layer.msg("操作成功");
@@ -208,8 +217,8 @@ layui.use(['layer', 'table', 'form'], function () {
                             dataRight(dictId, '');
                         }
                     },
-                    error: function () {
-                        layer.msg("操作异常");
+                    error: function (data) {
+                        layer.msg(data.responseJSON.msg);
                     }
                 })
             }, 0);
@@ -217,24 +226,27 @@ layui.use(['layer', 'table', 'form'], function () {
     });
     // 顶部 [添加]和[删除]操作事件
     $("#dict_new_add").click(function () {
-        var indexL = showDialog({
+        var indexL = showDialogByGet({
             title: '添加数据字典'
-            , template: 'add'
-            , width: 400
-            , height: 400,
+            , template: '/admin/dict/add'
+            , width: 500
+            , height: 500,
             yes: function (index, layero) {
                 //校验
                 if ($("input[name=name]").val() == null || $("input[name=name]").val() == '') {
                     return layer.msg("请填写名称");
                 }
-                if ($("input[name=code1]").val() == null || $("input[name=code1]").val() == '') {
-                    return layer.msg("请填写类型");
-                }
-                var datas = $(".myForm").serialize();
+                    // if ($("input[name=code]").val() == null || $("input[name=code]").val() == '') {
+                //                     //     return layer.msg("请填写类型");
+                //                     // }
+                var datas = $(".myForm").parseForm();
                 $.ajax({
                     type: "POST",
-                    url: '/sys/dict/new/save',
-                    data: datas,
+                    url: '/v1/admin/api/dict',
+                    headers: {token: localStorage.getItem("token")},
+                    contentType: 'application/json',
+                    dataType: "json",
+                    data: JSON.stringify(datas),
                     success: function (result) {
                         if (result.code == 200) {
                             layer.msg("操作成功");
@@ -244,8 +256,9 @@ layui.use(['layer', 'table', 'form'], function () {
                             layer.msg(result.msg);
                         }
                     },
-                    error: function () {
-                        layer.msg("操作异常");
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
                     }
                 });
             }
@@ -253,9 +266,9 @@ layui.use(['layer', 'table', 'form'], function () {
     });
 
     $("#dict_item_add").click(function () {
-        var indexR = showDialog({
+        var indexR = showDialogByGet({
             title: '添加键值'
-            , template: 'itemadd'
+            , template: '/admin/dictItem/add'
             , width: 800
             , height: 500
             , htmlData: dictData,
@@ -266,14 +279,17 @@ layui.use(['layer', 'table', 'form'], function () {
                 if ($("input[name=itemValue]").val() == null || $("input[name=itemValue]").val() == '') {
                     return layer.msg("请填写键值");
                 }
-                if ($("input[name=sortValue]").val() == null || $("input[name=sortValue]").val() == '') {
+                if ($("input[name=sort]").val() == null || $("input[name=sort]").val() == '') {
                     return layer.msg("请填写排序");
                 }
-                var datas = $(".myForm").serialize();
+                var datas = $(".myForm").parseForm();
                 $.ajax({
                     type: "POST",
-                    url: '/sys/dict/new/saveDict',
-                    data: datas,
+                    url: '/v1/admin/api/dict/item',
+                    headers: {token: localStorage.getItem("token")},
+                    contentType: 'application/json',
+                    dataType: "json",
+                    data: JSON.stringify(datas),
                     success: function (result) {
                         if (result.code == 200) {
                             layer.msg("操作成功");
@@ -283,8 +299,9 @@ layui.use(['layer', 'table', 'form'], function () {
                             layer.msg(result.msg);
                         }
                     },
-                    error: function () {
-                        layer.msg("操作异常");
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
                     }
                 })
             }
@@ -293,23 +310,23 @@ layui.use(['layer', 'table', 'form'], function () {
 
 
     function dataRight(dictId, itemKey) {
-         tableObjLeft = table.render({
+        tableObjRight = table.render({
             id: 'list_table_right',
             elem: '#list_table_right'
             , url: '/v1/admin/api/dict/item/list'
             ,headers: {token: localStorage.getItem("token")}
-            ,where:{'dictId':dictId,"itemKey":itemKey}
+            ,where:{'dictId':dictId,"code":itemKey}
             ,toolbar: true
             ,title: '医生数据'
             ,cols: [[
                   {type: 'numbers', title: "序号", width: 50}
                 , {field: 'itemKey', title: '标签', width: 140, align: 'center'}
-                , {field: 'itemValue', title: '键值', width: 100, align: 'center'}
+                , {field: 'itemValue', title: '键值', width: 200, align: 'center'}
                 , {field: 'sort', title: '排序', width: 70, align: 'center'}
                 , {
                     field: 'lock', title: '操作', width: 150, templet: function (d) {
-                        return '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="edit">修改</button>' +
-                            '<button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="delete">删除</button>';
+                        return '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="item-edit">修改</button>' +
+                            '<button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="item-delete">删除</button>';
                     }, unresize: true, align: 'center',
                 }
             ]],

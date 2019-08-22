@@ -22,8 +22,18 @@ Route::view('admin/doctor/qrcode','admin@doctor/template/qrcode');
 
 Route::view('admin/newsAdd','admin@newsAdd');
 
-/**字典*/
+//字典列表
 Route::view('admin/dict/list','admin@dict/leftList');
+//字典添加页面
+Route::view('admin/dict/add','admin@dict/template/add');
+//字典编辑页面
+Route::view('admin/dict/edit','admin@dict/template/edit');
+//字典明细添加页面
+Route::view('admin/dictItem/add','admin@dict/template/itemadd');
+//字典明细编辑页面
+Route::view('admin/dictItem/edit','admin@dict/template/itemedit');
+
+
 /**员工*/
 Route::view('admin/user/list','admin@user/list');
 Route::view('admin/user/add','admin@user/template/add');

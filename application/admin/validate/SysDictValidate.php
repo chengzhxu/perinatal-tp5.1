@@ -30,7 +30,7 @@ class SysDictValidate extends Validate
         'code'        => 'require',
         'description' => 'require',
         'itemKey'     => 'require',
-        'dictId'      => 'require|int',
+        'dictId'      => 'require',
         'itemValue'   => 'require',
         'sort'        => 'require',
     ];
