@@ -78,7 +78,7 @@ class HealthController extends Controller
         if (empty($logGroup)) {
             $isGroupChange = 0;
         } else {
-            $isGroupChange = ($logGroup->group_label === $logGroup->original_group_label) ? 0 : 1;
+            $isGroupChange = $logGroup->is_group_change ? 1 : 0;
         }
 
         // 2.健康指导
