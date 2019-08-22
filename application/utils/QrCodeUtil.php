@@ -80,7 +80,7 @@ trait QrCodeUtil
     {
         // 上传骑牛云 并移除当前图片信息
         // 合成图片
-        $logo = config('view_replace_str')['__STATIC__'].'/images/101_logo.png';
+        $logo = config('view_replace_str')['__STATIC__'].'/images/wc_logo2.jpg';
         $poster_local = $this->thumb($url, $logo, 430, 430);
         $name = explode('/', $poster_local);
         // 七牛云上传

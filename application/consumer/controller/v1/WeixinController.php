@@ -211,7 +211,6 @@ class WeixinController
                 if ($contentStr == null) {
                     $contentStr = '欢迎关注!!';
                 }
-                trace($contentStr);
                 break;
             // 带参二维码扫描事件
             case "SCAN":
@@ -446,7 +445,11 @@ class WeixinController
         if ($userInfoDB['register_status'] == 0) {
             $paramsArr['push_type'] = 1;
         } elseif ($userInfoDB['register_status'] == 1) {
-            $paramsArr['push_type'] = 2;
+            if ($userInfoDB['is_evaluation'] == 0) {
+                $paramsArr['push_type'] = 6;
+            } else {
+                return null;
+            }
         }
         // 继续组装查询参数
         $paramsArr['is_delete'] = 0;
