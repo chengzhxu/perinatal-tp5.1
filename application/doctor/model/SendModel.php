@@ -54,10 +54,11 @@ class SendModel
                 'userInfo.openid, 
                            pushBatch.temp_id tempId, 
                            item.item_value templateMsg,
-                           item.item_value_1 templateId,
-                           doctorInfo.real_name keyword2,
-                           visit.appointment_date keyword3,
-                           consumerInfo.real_name first'
+                           item.item_value1 templateId,
+                           doctorInfo.real_name doctorRealName,
+                           visit.appointment_date appointmentDate,
+                           consumerInfo.real_name consumerRealName,
+                           pushBatch.weight_last_time weightLastTime'
             )
             ->select();
 

@@ -51,7 +51,7 @@ class WxbaseinterfaceController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('jsSdk')
+            RemarkUtil::remark(__FUNCTION__)
         );
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], null, 0);
 

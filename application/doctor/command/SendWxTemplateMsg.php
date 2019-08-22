@@ -38,6 +38,8 @@ class SendWxTemplateMsg extends Command
 
     protected function execute(Input $input, Output $output)
     {
+        trace('推送开始');
+
         $userType = $input->getOption('userType');
 
 
@@ -77,19 +79,19 @@ class SendWxTemplateMsg extends Command
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
                         $templateMsg = json_decode($value['templateMsg'], true);
                         $templateMsg['keyword2'] =
-                            str_replace('{keyword2}', $value['keyword2'], $templateMsg['keyword2']);
+                            str_replace('{keyword2}', $value['doctorRealName'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
-                            str_replace('{keyword3}', $value['keyword3'], $templateMsg['keyword3']);
+                            str_replace('{keyword3}', $value['appointmentDate'], $templateMsg['keyword3']);
                     }
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
                         $templateMsg = json_decode($value['templateMsg'], true);
                         $templateMsg['first'] =
-                            str_replace('{first}', $value['first'], $templateMsg['first']);
+                            str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
                         $templateMsg['keyword2'] =
-                            str_replace('{keyword2}', '2019-08-21', $templateMsg['keyword2']);
+                            str_replace('{keyword2}', $value['weightLastTime'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
-                            str_replace('{keyword3}', $value['first'], $templateMsg['keyword3']);
+                            str_replace('{keyword3}', $value['consumerRealName'], $templateMsg['keyword3']);
                     }
 
                     $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
@@ -111,7 +113,7 @@ class SendWxTemplateMsg extends Command
             }
 
             $endTime = time();
-            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.($startTime - $endTime));
+            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.($endTime - $startTime));
         }
     }
 

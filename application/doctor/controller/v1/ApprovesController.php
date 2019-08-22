@@ -63,7 +63,7 @@ class ApprovesController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('approve'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
 

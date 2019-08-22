@@ -80,7 +80,7 @@ class InterventionModel
             ->where('di.is_delete', 0)
             ->where('dn.is_delete', 0)
             ->order('sort', $sort)
-            ->field('di.item_value,di.item_value_1,di.item_value_2')
+            ->field('di.item_value,di.item_value1,di.item_value2')
             ->select();
         return $subSql;
     }

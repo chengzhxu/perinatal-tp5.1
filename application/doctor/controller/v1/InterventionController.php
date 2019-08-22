@@ -71,7 +71,7 @@ class InterventionController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('queryInterventionInfo'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         /** 替换数值后的小数 */
@@ -149,7 +149,15 @@ class InterventionController extends UserInfoController
             $distribution['weightRatio'] = $weightRatio;
             $distribution['recipe'] = json_decode($distribution['recipe'], true);
             $consumerInfo['bmi'] = round($bmi, 2);
-            $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+            $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+            $weekDay = explode(Constant::WEEK_DAY, $gestationalWeek);
+            if ($weekDay[0] == 0) {
+                $consumerInfo['gestationalWeek'] = '1'.Constant::WEEK_DAY;
+            } elseif ($weekDay[0] >= 40) {
+                $consumerInfo['gestationalWeek'] = '40'.Constant::WEEK_DAY;
+            } else {
+                $consumerInfo['gestationalWeek'] = $gestationalWeek;
+            }
 
             $distribution['consumerInfo'] = $consumerInfo;
             /** 热卡 */
@@ -184,12 +192,12 @@ class InterventionController extends UserInfoController
         $result = $interventionModel->queryDataDict('food_exchange_template');
         $template = [];
         foreach ($result as $item => $value) {
-            if (isset($template[$value['item_value_1']])) {
-                $template[$value['item_value_1']][] =
-                    ['fdName' => $value['item_value'], 'weight' => $value['item_value_2']];
+            if (isset($template[$value['item_value1']])) {
+                $template[$value['item_value1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
             } else {
-                $template[$value['item_value_1']][] =
-                    ['fdName' => $value['item_value'], 'weight' => $value['item_value_2']];
+                $template[$value['item_value1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
             }
         }
         $distribution['foodTemplateList'] = $template;
@@ -245,14 +253,14 @@ class InterventionController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('insertInterventionInfo'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         if ($data['gi_type'] != null) {
             $giType = $weiXin->queryCommon(
                 't_sys_dict_item',
                 ['item_key' => $data['gi_type'], 'is_delete' => 0],
-                'item_value,item_value_1'
+                'item_value,item_value1'
             );
             if (empty($giType)) {
                 self::returnMsg(5005);
@@ -326,7 +334,7 @@ class InterventionController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('selectFoodExchange'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         $intervention = new InterventionModel();
@@ -405,7 +413,7 @@ class InterventionController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('insertFoodExchange'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         Cache::store('redis')->set(
@@ -426,6 +434,15 @@ class InterventionController extends UserInfoController
      */
     public function selectHotCardTemplate($hotCardValue)
     {
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
         /** 查询缓存 */
         $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
         if ($temp == null || $temp == false) {

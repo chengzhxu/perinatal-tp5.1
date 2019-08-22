@@ -44,7 +44,7 @@ class MyController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('getDoctorUserInfo'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         if ($this->userInfo['invite_consumer_qr_image'] == null) {
@@ -130,7 +130,7 @@ class MyController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('updatePassword')
+            RemarkUtil::remark(__FUNCTION__)
         );
         unset($data['oldPassword']);
         $salt = randomkeys(8);
