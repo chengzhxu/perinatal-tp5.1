@@ -131,13 +131,13 @@ class HealthController extends Controller
 
         /* 4.体重信息 */
         $weights = ConsumerWeightRepo::get7DayWeight($consumerId);
-        if (count($weights) > 0 && count($weights) < 7) {
-            $endWeight = end($weights);
-            for ($i=0; $i<7; $i++) {
-                if (isset($weights[$i])) continue;
-                $weights[$i] = $endWeight;
-            }
+
+        $endWeight = count($weights) > 0 ? end($weights) : 0;
+        for ($i=0; $i<7; $i++) {
+            if (isset($weights[$i])) continue;
+            $weights[$i] = $endWeight;
         }
+
         $weight = isset($weights[0]) ? $weights[0] : '';
 
         $data = [
