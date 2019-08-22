@@ -52,7 +52,7 @@ class WxPushnoticebatchRepo
         $model->user_type = WxUserInfoModel::USER_TYPE_CONSUMER;
         $model->temp_id = 'weight_template';
         $model->push_time = $pushTime;
-        $model->last_weight_time = $lastWeightDate;
+        $model->last_weight_date = $lastWeightDate;
 
         return $model->save();
     }
@@ -63,21 +63,38 @@ class WxPushnoticebatchRepo
      * @author   Dylan
      * @datetime 2019-08-22 11:00
      *
+     * @param $where
+     * @param  array  $orderBy
+     * @param  int  $limit
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getTodayWeightTemplates()
+    public static function getTodayWeightPushNoticeBatch($where, $orderBy = [], $limit = 0)
     {
-        $templates = WxPushnoticebatchModel::where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
+
+        if (isset($where[0])) {
+            $where[] = ['is_delete', '=', 0];
+        } else {
+            $where['is_delete'] = 0;
+        }
+
+        $query = WxPushnoticebatchModel::where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
             ->where('push_time', date('Y-m-d'))
             ->where('temp_id', 'weight_template')
             ->where('op_status', 0)
-            ->where('is_delete', 0)
-            ->select();
+            ->where($where);
 
-        return $templates;
+        if ($orderBy) {
+            $query->order($orderBy);
+        }
+
+        if ($limit) {
+            $query->limit($limit);
+        }
+
+        return $query->select();
     }
 
 }

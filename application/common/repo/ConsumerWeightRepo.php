@@ -34,7 +34,11 @@ class ConsumerWeightRepo
      */
     public static function getConsumerWeight($consumerId, $where = [], $orderBy = [])
     {
-        $where[] = ['is_delete', '=', 0];
+        if (isset($where[0])) {
+            $where[] = ['is_delete', '=', 0];
+        } else {
+            $where['is_delete'] = 0;
+        }
 
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->field(['record_date', 'weight'])
