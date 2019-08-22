@@ -53,7 +53,7 @@ class AuthController extends Controller
         $validate = new Validate;
         $validate->rule(
             [
-                'mobile|手机号' => 'require|regex:1[3-8]{1}[0-9]{9}'
+                'mobile|手机号' => 'require|regex:1[3-9]{1}[0-9]{9}'
             ]
         );
 

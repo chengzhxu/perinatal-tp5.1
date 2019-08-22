@@ -59,6 +59,7 @@ class Error
 
             //  孕妇端报错信息
             case 6601:$msg = '用户信息已删除';break;
+            case 6602:$msg = '用户信息保存失败';break;
             case 6004:$msg = '请先完成问卷测评';break;
             case 6131:$msg = '已经测评过，不能重复测评';break;
 

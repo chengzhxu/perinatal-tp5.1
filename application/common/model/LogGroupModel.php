@@ -24,6 +24,7 @@ use think\Model;
  * @property int $create_by
  * @property string $group_label
  * @property string $original_group_label
+ * @property int $is_group_change
  */
 class LogGroupModel extends Model
 {

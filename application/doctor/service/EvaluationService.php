@@ -15,14 +15,36 @@ namespace app\doctor\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\doctor\repo\AnswerLogRepo;
 use app\common\service\EvaluationService as base;
+use think\Collection;
 
 class EvaluationService extends base
 {
 
     /**
-     * 方法描述
+     * 如果孕妇的group_label转组
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 17:46
+     *
+     * @param $consumerId
+     * @param $groupLabel
+     * @param $oldGroupLabel
+     * @param  int  $doctorId
+     * @param  int  $isGroupChange
+     * @return bool
+     */
+    public function changeGroupLabel($consumerId, $groupLabel, $oldGroupLabel, $doctorId = 0, $isGroupChange = 0)
+    {
+        if ($groupLabel === $oldGroupLabel) return false;
+
+        return LogGroupRepo::addLogGroup($consumerId, $groupLabel, $oldGroupLabel, $doctorId, $isGroupChange);
+    }
+
+    /**
+     * 更新答案
      *
      * @author   Dylan
      * @datetime 2019-08-14 16:07
@@ -33,45 +55,78 @@ class EvaluationService extends base
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @throws \Exception
      */
     public function updateAnswers(WxConsumerInfoModel $consumer, $doctorId, $questions)
     {
-        foreach ($questions as $item) {
 
-            if (empty($item['answer'])) continue;
+        $consumerId = $consumer->id;
 
-            /* @var AnswerModel $answerModel */
-            $answerModel = AnswerModel::where('consumer_id', $consumer->id)
-                ->where('question_code',  $item['questionCode'])
-                ->where('is_delete', 0)
-                ->find();
+        $collection = \think\Collection::make($questions);
+        $questions = $collection->column('answer', 'questionCode');
+        $questionCodes = $collection->column('questionCode');
 
-            if (is_null($answerModel)) {
-                $answerOld = '';
-                $answerModel = new AnswerModel;
-                $answerModel->consumer_id = $consumer->id;
-                $answerModel->question_code = $item['questionCode'];
+        $answers = AnswerModel::where('consumer_id', $consumer->id)
+            ->where('is_delete', 0)
+            ->select();
 
+        /* @var AnswerModel $answerModel */
+        // 更新 删除
+        foreach ($answers as $answerModel) {
+            $answerOld = $answerModel->answer;
+            $questionCode = $answerModel->question_code;
+
+            if (in_array($answerModel->question_code, $questionCodes)) {
+                if ($questions[$answerModel->question_code] === $answerModel->answer) continue;
+                $answerModel->answer = $questions[$answerModel->question_code];
+                // 更新
+                $answerModel->save() && $this->addAnswerLog($doctorId, $consumerId, $questionCode, '', $answerOld);
             } else {
-                if ($item['answer'] == $answerModel->answer) continue;
-                $answerOld = $answerModel->answer;
-            }
-
-            $answerModel->answer = $item['answer'];
-
-            if ($answerModel->save()) { // 更新成功后更新日志
-                $log = [
-                    'doctor_id' => $doctorId,
-                    'consumer_id' => $consumer->id,
-                    'question_code' => $item['questionCode'],
-                    'answer' => $item['answer'],
-                    'answer_old' => $answerOld
-                ];
-
-                AnswerLogRepo::addLog($log);
+                // 删除
+                $answerModel->delete() && $this->addAnswerLog($doctorId, $consumerId, $questionCode, '', $answerOld);
             }
         }
+
+        // 新增
+        $oldQuestionCodes = $answers->column('question_code');
+        $diffQuestionCodes = \think\Collection::make($questionCodes)->diff($oldQuestionCodes);
+        $diffQuestionCodes = $diffQuestionCodes->toArray();
+        
+        foreach ($diffQuestionCodes as $questionCode) {
+            $answerModel = new AnswerModel;
+            $answerModel->consumer_id = $consumerId;
+            $answerModel->question_code = $questionCode;
+            $answerModel->answer = $questions[$questionCode];
+            $answerModel->save() && $this->addAnswerLog($doctorId, $consumerId, $questionCode, $questions[$questionCode], '');
+        }
+
     }
+
+    /**
+     * 问题答案日志
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 17:12
+     *
+     * @param $doctorId
+     * @param $consumerId
+     * @param $questionCode
+     * @param $answer
+     * @param $answerOld
+     */
+    public function addAnswerLog($doctorId, $consumerId, $questionCode, $answer, $answerOld)
+    {
+        $log = [
+            'doctor_id' => $doctorId,
+            'consumer_id' => $consumerId,
+            'question_code' => $questionCode,
+            'answer' => $answer,
+            'answer_old' => $answerOld
+        ];
+
+        AnswerLogRepo::addLog($log);
+    }
+
 
 
 }

@@ -30,15 +30,17 @@ class LogGroupRepo
      * @param $groupLabel
      * @param $originGroupLabel
      * @param  int  $createBy
+     * @param $isGroupChange
      * @return bool
      */
-    public static function addLogGroup($consumerId, $groupLabel, $originGroupLabel, $createBy = 0)
+    public static function addLogGroup($consumerId, $groupLabel, $originGroupLabel, $createBy = 0, $isGroupChange = 0)
     {
         $model = new LogGroupModel();
         $model->consumer_id = $consumerId;
         $model->group_label = $groupLabel;
         $model->original_group_label = $originGroupLabel;
         $createBy && $model->create_by = $createBy;
+        $model->is_group_change = $isGroupChange;
 
         return $model->save();
     }
@@ -50,14 +52,16 @@ class LogGroupRepo
      * @datetime 2019-08-17 17:32
      *
      * @param $consumerId
+     * @param  array  $where
      * @return array|\PDOStatement|string|\think\Model|null
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getLogGroup($consumerId)
+    public static function getLogGroup($consumerId, $where = [])
     {
         return LogGroupModel::where('consumer_id', $consumerId)
+            ->where($where)
             ->where('is_delete', 0)
             ->order(['id' => 'DESC'])
             ->find();
