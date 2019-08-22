@@ -14,28 +14,9 @@ namespace app\doctor\repo;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\WxConsumerInfoRepo as base;
 
-class WxConsumerInfoRepo
+class WxConsumerInfoRepo extends base
 {
 
-    /**
-     *  获取孕妇信息
-     *
-     * @author   Dylan
-     * @datetime 2019-08-12 19:31
-     *
-     * @param int $consumerId
-     * @return array|string|WxConsumerInfoModel
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     */
-    public static function getConsumerBy($consumerId)
-    {
-        $consumer = WxConsumerInfoModel::where('id', '=', $consumerId)
-            ->where('is_delete', '=', 0)
-            ->find();
-
-        return $consumer;
-    }
 }

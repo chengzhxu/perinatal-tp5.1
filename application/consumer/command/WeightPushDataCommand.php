@@ -2,11 +2,13 @@
 
 namespace app\consumer\command;
 
+use app\common\repo\ConsumerWeightRepo;
 use app\common\service\PushService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use think\console\Command;
 use think\console\Input;
 use think\console\Output;
+use think\Db;
 
 class WeightPushDataCommand extends Command
 {
@@ -40,6 +42,8 @@ class WeightPushDataCommand extends Command
         $limit = 100;
         $startId = 0;
 
+        $pushService = new PushService();
+
         while(true) {
             $where = [];
             $where[] = ['id', '>', $startId];
@@ -50,11 +54,20 @@ class WeightPushDataCommand extends Command
 
             foreach($consumers as $consumer) {
                 echo $consumer->id . PHP_EOL;
-                (new PushService())->addWeight($consumer);
+                $pushService->addWeight($consumer);
             }
 
             $startId = $consumer->id;
+
+            // TODO  断开重连
         }
+
+
+
+
+
+        // 判断用户是否记了体重
+        $pushService->updateTodayConsumerWeightDates();
 
         return;
     }

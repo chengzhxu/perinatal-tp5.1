@@ -27,17 +27,18 @@ class WxPushnoticebatchRepo
      * @datetime 2019-08-20 22:47
      *
      * @param $consumerId
-     * @param $date
+     * @param $pushTime
+     * @param $lastWeightDate
      * @return bool
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function addConsumerWeightTemplate($consumerId, $date)
+    public static function addConsumerWeightTemplate($consumerId, $pushTime, $lastWeightDate)
     {
         $model = WxPushnoticebatchModel::where('target_id', $consumerId)
             ->where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
-            ->where('push_time', $date)
+            ->where('push_time', $pushTime)
             ->where('temp_id', 'weight_template')
             ->where('is_delete', 0)
             ->find();
@@ -50,8 +51,33 @@ class WxPushnoticebatchRepo
         $model->target_id = $consumerId;
         $model->user_type = WxUserInfoModel::USER_TYPE_CONSUMER;
         $model->temp_id = 'weight_template';
-        $model->push_time = $date;
+        $model->push_time = $pushTime;
+        $model->last_weight_time = $lastWeightDate;
 
         return $model->save();
     }
+
+    /**
+     * 获得今天所有推送的数据
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 11:00
+     *
+     * @return array|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public static function getTodayWeightTemplates()
+    {
+        $templates = WxPushnoticebatchModel::where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
+            ->where('push_time', date('Y-m-d'))
+            ->where('temp_id', 'weight_template')
+            ->where('op_status', 0)
+            ->where('is_delete', 0)
+            ->select();
+
+        return $templates;
+    }
+
 }

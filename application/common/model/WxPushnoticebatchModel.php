@@ -24,6 +24,8 @@ use think\Model;
  * @property int $user_type
  * @property int $temp_id
  * @property string $push_time
+ * @property string $last_weight_time
+ * @property int $op_status
  */
 class WxPushnoticebatchModel extends Model
 {

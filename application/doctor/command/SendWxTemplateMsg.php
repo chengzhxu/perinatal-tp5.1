@@ -47,6 +47,9 @@ class SendWxTemplateMsg extends Command
         }
 
         $this->send($userType);
+
+
+        $output->writeln('推送成功');
     }
 
     private function send($userType)
