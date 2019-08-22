@@ -41,11 +41,12 @@ class WxConsumerInfoModel extends Model
     // 孕妇表
     protected $table = 't_wx_consumer_info';
 
+    // 不能替换顺序！！！
     const GROUP_LABELS = [
-        'disease_group'    => '疾病组',
-        'high_risk_group'  => 'GDM高危组',
+        'low_risk_group'      => 'GDM低危组',
         'other_disease_group' => '其他疾病组',
-        'low_risk_group'   => 'GDM低危组',
+        'high_risk_group'     => 'GDM高危组',
+        'disease_group'       => '疾病组',
     ];
 
     const DISEASE_GROUP = 'disease_group';

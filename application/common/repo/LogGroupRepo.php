@@ -40,7 +40,7 @@ class LogGroupRepo
         $model->group_label = $groupLabel;
         $model->original_group_label = $originGroupLabel;
         $createBy && $model->create_by = $createBy;
-        $model->is_group_change = $isGroupChange;
+        $model->is_group_change = $isGroupChange ? 1 : 0;
 
         return $model->save();
     }

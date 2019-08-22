@@ -40,6 +40,7 @@ class WxPushnoticebatchRepo
             ->where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
             ->where('push_time', $pushTime)
             ->where('temp_id', 'weight_template')
+            ->where('op_status', 0)
             ->where('is_delete', 0)
             ->find();
 

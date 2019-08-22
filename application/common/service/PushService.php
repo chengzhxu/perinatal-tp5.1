@@ -70,7 +70,7 @@ class PushService
         $endDate = date_create(date('Y-m-d'));
         $days = date_diff($endDate, $startDate)->days + 1;
 
-        if ($days)
+        if ($days > 280) return;
 
         $day = $days % 7;
         $week = ($days - $day) / 7 + 1;

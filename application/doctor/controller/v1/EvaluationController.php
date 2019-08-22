@@ -141,14 +141,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-//        /** 校验签名 */
-//        self::checkSign(
-//            $userInfo['unionid'],
-//            $userInfo['openid'],
-//            __METHOD__,
-//            WxUserInfoModel::USER_TYPE_DOCTOR,
-//            RemarkUtil::remark($request->moduleControllerAction)
-//        );
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $oldConsumer = clone $consumer;
 
@@ -182,10 +182,16 @@ class EvaluationController extends UserInfoController
 
         // 6.如果转组
         if ($consumer->group_label !== $oldConsumer->group_label) {
+
+            // 判断是否从高网低转
+            $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
+            $key = array_search($consumer->group_label, $groupLabelKeys);
+            $keyOld = array_search($oldConsumer->group_label,$groupLabelKeys);
+
             // 6.1孕妇端转组日志
-            $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], true);
+            $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], $key > $keyOld);
             // 6.2健康指导建议
-            list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, $oldConsumer->group_label);
+            list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, ($key > $keyOld) ? $oldConsumer->group_label : false);
             $evaluationService->addResult($consumer, $txt, $keyword);
         }
 
