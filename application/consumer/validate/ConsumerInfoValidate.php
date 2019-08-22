@@ -20,7 +20,7 @@ class ConsumerInfoValidate extends Validate
     protected $rule = [
         'real_name'           => 'require|max:10',
         'mobile'              => 'require|regex:1[3-9]{1}[0-9]{9}|unique:t_wx_consumer_info',
-        'registration_number' => 'alphaNum',
+        'registration_number' => 'chsAlphaNum',
         'validate_code'       => 'require|length:4',
 
         //  测评
@@ -37,7 +37,7 @@ class ConsumerInfoValidate extends Validate
         'mobile.require'      => '请输入手机号',
         'mobile.regex'        => '手机号格式不正确',
         'mobile.unique'       => '手机号已经存在',
-        'registration_number' => '请输入登记号',
+        'registration_number' => '请输入合法的登记号',
         'validate_code'       => '请输入合法的验证码',
 
         //  测评

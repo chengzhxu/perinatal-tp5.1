@@ -28,8 +28,8 @@ class ConsumerInfoValidate extends Validate
      * @var array 规则，信息
      */
     protected $rule = [
-        'registrationNumber' => 'alphaNum', // 字母和数字
-        'educationalLevel'   => 'chsAlpha', // 汉字、字母
+        'registrationNumber' => 'chsAlphaNum', // 字母和数字
+        'educationalLevel'   => 'chsAlphaNum', // 汉字、字母
 
         'lastMenstrual'      => 'require|dateFormat:Y-m-d|checkLastMenstrual',
         'birthDate'          => 'require|dateFormat:Y-m-d|checkBirthDate',
@@ -44,14 +44,15 @@ class ConsumerInfoValidate extends Validate
      * @var array 状态信息
      */
     protected $message = [
-        'birthDate.require'       => '出生年月日必填',
-        'gestationalWeek.require' => '孕周必填',
-        'lastMenstrual.require'   => '末次生理期必填',
-        'registrationNumber'      => '建党登记号必填',
+        'registrationNumber'      => '请输入合法的登记号',
         'educationalLevel'        => '文化程度必填',
+
+        'birthDate.require'       => '出生年月日必填',
+        'lastMenstrual.require'   => '末次生理期必填',
         'height'                  => '身高必填',
         'pregnancyWeight'         => '孕前体重必填',
         'nowWeight'               => '现在体重必填',
+
         'consumerId'              => 'id必填'
     ];
 
@@ -96,13 +97,11 @@ class ConsumerInfoValidate extends Validate
      */
     protected function checkBirthDate($value, $rule, $data = [])
     {
-        if ($value >= date('Y-m-d')) {
-            return false;
-        }
+        if ($value >= date('Y-m-d')) return false;
 
         $age = birthday($value, '-');
 
-        return ($age < 15 || $age > 60) ? false : true;
+        return ($age < 14 || $age > 60) ? false : true;
     }
 
 }
