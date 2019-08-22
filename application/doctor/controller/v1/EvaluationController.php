@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
@@ -140,14 +141,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        /** 校验签名 */
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_DOCTOR,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
         $oldConsumer = clone $consumer;
 
@@ -157,12 +158,9 @@ class EvaluationController extends UserInfoController
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->init(WxUserInfoModel::USER_TYPE_DOCTOR)->getGroupLabel($consumer, $questions, $bmi, $age);
-        // 更新疾病标签
-        $evaluationService->doIllness($consumer, $illnesses);
+        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
 
-
-        // 3. 更新孕妇端数据
+        // 3. 更新孕妇端基本数据
         $consumer->last_menstrual = $baseInfo['lastMenstrual'];
         $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
         $consumer->birth_date = $baseInfo['birthDate'];
@@ -178,18 +176,28 @@ class EvaluationController extends UserInfoController
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
-        // 记录测评结果
-        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
-        $evaluationService->addResult($consumer, $txt, $keyword);
 
-        // 5.重置孕妇体重数据
+        // 5.更新疾病标签
+        $evaluationService->doIllness($consumer, $illnesses);
+
+        // 6.如果转组
+        if ($consumer->group_label !== $oldConsumer->group_label) {
+            // 6.1孕妇端转组日志
+            $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], true);
+            // 6.2健康指导建议
+            list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, $oldConsumer->group_label);
+            $evaluationService->addResult($consumer, $txt, $keyword);
+        }
+
+        // 7 重置数据
+        // 7.1重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || $oldConsumer->height != $consumer->height) {
 
             $weightService->resetCurve($consumer, $bmi, true);
         }
 
-        // 6.生理周期修改
+        // 7.2.生理周期导致孕周变化
         if ($oldConsumer->last_menstrual != $consumer->last_menstrual
             || $oldConsumer->pregnancy_weight != $consumer->pregnancy_weight) {
             $weightService->resetWeight($consumer);

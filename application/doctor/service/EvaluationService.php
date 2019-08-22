@@ -15,12 +15,33 @@ namespace app\doctor\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\doctor\repo\AnswerLogRepo;
 use app\common\service\EvaluationService as base;
 use think\Collection;
 
 class EvaluationService extends base
 {
+
+    /**
+     * 如果孕妇的group_label转组
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 17:46
+     *
+     * @param $consumerId
+     * @param $groupLabel
+     * @param $oldGroupLabel
+     * @param  int  $doctorId
+     * @param  int  $isGroupChange
+     * @return bool
+     */
+    public function changeGroupLabel($consumerId, $groupLabel, $oldGroupLabel, $doctorId = 0, $isGroupChange = 0)
+    {
+        if ($groupLabel === $oldGroupLabel) return false;
+
+        return LogGroupRepo::addLogGroup($consumerId, $groupLabel, $oldGroupLabel, $doctorId, $isGroupChange);
+    }
 
     /**
      * 更新答案
@@ -34,6 +55,7 @@ class EvaluationService extends base
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @throws \Exception
      */
     public function updateAnswers(WxConsumerInfoModel $consumer, $doctorId, $questions)
     {

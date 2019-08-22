@@ -137,11 +137,6 @@ class EvaluationService
         (isset($questions[12]) && $questions[12] == 1) && $illnesses[] = 'high_blood_pressure';
         (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
 
-        if ($this->userType === WxUserInfoModel::USER_TYPE_DOCTOR) { // 医生修改添加日志
-            LogGroupRepo::addLogGroup($consumer->id, $groupItem, $consumer->group_label);
-        }
-
-
         return [$groupItem, $illnesses];
     }
 
@@ -154,6 +149,7 @@ class EvaluationService
      *
      * @param  WxConsumerInfoModel  $consumer
      * @param  array  $illnesses
+     * @return bool|\think\Collection
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -172,8 +168,7 @@ class EvaluationService
             ];
         }
 
-
-        ConsumerIllnessRepo::addIllness($consumer->id, $data);
+        return ConsumerIllnessRepo::addIllness($consumer->id, $data);
     }
 
 
@@ -184,37 +179,33 @@ class EvaluationService
      * @datetime 2019-08-19 20:42
      *
      * @param  WxConsumerInfoModel  $consumer
-     * @param  bool  $isChange 医生是否直接变更组别
+     * @param  bool  $originalGroupLabel
      * @return array|string
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
      */
-    public function getSuggestion(WxConsumerInfoModel $consumer, $isChange = false)
+    public function getSuggestion(WxConsumerInfoModel $consumer, $originalGroupLabel = false)
     {
         $consumerId = $consumer->id;
-
-        /* @var LogGroupModel $logGroup */
-        $logGroup = LogGroupRepo::getLogGroup($consumerId);
+        $isChange = $originalGroupLabel ? true : false;
 
         $txt = '';
         $keyword = [];
-        if (!$isChange) {
-            if (!empty($logGroup)) {
-                if ($logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP && $logGroup->original_group_label !==  WxConsumerInfoModel::DISEASE_GROUP) {
-                    $keyword = ['妊娠糖尿病'];
-                    $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
-                
-                
+        if ($isChange) {
+            if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP && $originalGroupLabel !==  WxConsumerInfoModel::DISEASE_GROUP) {
+                $keyword = ['妊娠糖尿病'];
+                $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
+            
+            
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加
 
 因此，请您及时到营养门诊就诊，按医生指导管理饮食、体重，监测孕期血糖情况，并定期复诊
 ';
-                } else if ($logGroup->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->original_group_label ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
-                    $keyword = ['妊娠糖尿病'];
-                    $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
+            } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $originalGroupLabel ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
+                $keyword = ['妊娠糖尿病'];
+                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
@@ -222,23 +213,16 @@ class EvaluationService
 
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊
 ';
-                }
-            }
-
-            if (!empty($txt)) {
-                return [$txt, $keyword];
             }
         }
+
+        if (!empty($txt)) return [$txt, $keyword];
 
         // 获取疾病标签
-        if (!$isChange) {
-            if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
-                $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
-            }
-        } else {
-            $consumerIllnesses = [];
+        $consumerIllnesses = [];
+        if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
+            $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
         }
-
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
             $keyword = ['糖尿病'];

@@ -624,7 +624,7 @@ class StudioController extends UserInfoController
                  */
                 $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
                 // 更新文案
-                list($txt, $keyword) = $evaluationService->getSuggestion($consumer, true);
+                list($txt, $keyword) = $evaluationService->getSuggestion($consumer);
                 $evaluationService->addResult($consumer, $txt, $keyword);
 
 
@@ -635,8 +635,7 @@ class StudioController extends UserInfoController
                         'group_label'          => $data['itemKey'],
                         'original_group_label' => $groupLabel['group_label'],
                         'consumer_id'          => $data['consumerId'],
-                        'create_by'            => $this->userInfo['id'],
-                        'is_group_change'      => 1
+                        'create_by'            => $this->userInfo['id']
                     ]
                 );
             }
