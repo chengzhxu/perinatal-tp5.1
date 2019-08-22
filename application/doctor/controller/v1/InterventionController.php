@@ -163,7 +163,7 @@ class InterventionController extends UserInfoController
             /** 热卡 */
             $distribution['calorie'] = $target;
             /** 查询gi列表 */
-            $giList = $weiXin->queryDataDict('nutrition_food', 1, 99);
+            $giList = $weiXin->queryDataDict('gi_list', 1, 99);
             $giArray = $giList->toArray();
             $distribution['giList'] = $giArray['data'];
 
@@ -260,7 +260,7 @@ class InterventionController extends UserInfoController
             $giType = $weiXin->queryCommon(
                 't_sys_dict_item',
                 ['item_key' => $data['gi_type'], 'is_delete' => 0],
-                'item_value,item_value1'
+                'item_value,item_value1,item_value2'
             );
             if (empty($giType)) {
                 self::returnMsg(5005);
@@ -268,6 +268,7 @@ class InterventionController extends UserInfoController
         }
         $result = [];
         //item_value = 上限值  item_value_1 = 下限值
+        $giTypeArr = explode(',', $giType['item_value2']);
         if ($data['gi_list'] != null) {
             $giList = explode(',', $data['gi_list']);
 
@@ -275,8 +276,8 @@ class InterventionController extends UserInfoController
                 foreach ($giList as $item => $value) {
                     $dataTwo = [
                         ['giList.food_type', '=', $value],
-                        ['giList.gi_value', '>=', $giType['item_value_1']],
-                        ['giList.gi_value', '<=', $giType['item_value']],
+                        ['giList.gi_value', $giTypeArr[1], $giType['item_value1']],
+                        ['giList.gi_value', $giTypeArr[0], $giType['item_value']],
                         ['giList.is_delete', '=', 0],
                     ];
                     $intervention = new InterventionModel();

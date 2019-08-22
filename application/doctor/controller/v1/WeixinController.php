@@ -187,7 +187,6 @@ class WeixinController
                 $txtParams = [
                     'wechat_code'  => 1, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
-                    'push_type'    => 1,
                 ];
                 $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
                 if ($contentStr == null) {
@@ -214,7 +213,15 @@ class WeixinController
                 }
 
                 $this->insertAttentionLog($openid, 1, 3, $sceneValue); // 记录attentionlog
-                $contentStr = "感谢扫描~~~";
+                // 组装查询参数
+                $txtParams = [
+                    'wechat_code'  => 1, // 微信事件类型，1=关注
+                    'wechat_event' => 3, //1:关注 2:扫码
+                ];
+                $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
+                if ($contentStr == null) {
+                    $contentStr = '感谢扫描!!';
+                }
                 break;
             case "unsubscribe": // 取关事件
                 $this->insertAttentionLog($openid, 1, 2, ''); // 记录attentionlog
@@ -399,12 +406,8 @@ class WeixinController
             $paramsArr['push_type'] = 1;
         } elseif ($userInfoDB[0]['verify_status'] == 1) {
             $paramsArr['push_type'] = 2;
-        } elseif ($userInfoDB[0]['verify_status'] == 2) {
-            $paramsArr['push_type'] = 3;
-        } elseif ($userInfoDB[0]['verify_status'] == 3) {
-            $paramsArr['push_type'] = 4;
-        } elseif ($userInfoDB[0]['verify_status'] == 4) {
-            $paramsArr['push_type'] = 5;
+        } else {
+            return null;
         }
         // 继续组装查询参数
         $paramsArr['is_delete'] = 0;
