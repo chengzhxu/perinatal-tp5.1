@@ -52,7 +52,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('motherList'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
@@ -193,7 +193,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('countGroupNum'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         /** 查询所有群类型 */
@@ -340,7 +340,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('selectConsumerInfo'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
@@ -515,7 +515,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('confirmDiagnosis'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
         $res = model('Weixin')->queryCommon(
@@ -585,7 +585,7 @@ class StudioController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('updateGroupLabel'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
 

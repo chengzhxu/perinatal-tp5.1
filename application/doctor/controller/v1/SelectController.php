@@ -49,7 +49,7 @@ class SelectController extends UserInfoController
                 $this->userInfo['openid'],
                 __METHOD__,
                 0,
-                RemarkUtil::remark('selectHospital'),
+                RemarkUtil::remark(__FUNCTION__),
                 0
             );
             if ($data['page'] == null) {
@@ -108,7 +108,7 @@ class SelectController extends UserInfoController
                 $this->userInfo['openid'],
                 __METHOD__,
                 0,
-                RemarkUtil::remark('selectDictItem').'-'.$subType,
+                RemarkUtil::remark(__FUNCTION__).'-'.$subType,
                 0
             );
             if ($data['page'] == null) {

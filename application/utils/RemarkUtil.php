@@ -49,6 +49,7 @@ class RemarkUtil
             'approve'                => '医生认证',
             'updateGroupLabel'       => '医生转组',
             'insertFoodExchange'     => '记录食物交换log',
+            'selectHotCardTemplate'  => '查询相应热卡模板',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',

@@ -62,7 +62,7 @@ class RegisterController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             0,
-            RemarkUtil::remark('register'),
+            RemarkUtil::remark(__FUNCTION__),
             0
         );
 

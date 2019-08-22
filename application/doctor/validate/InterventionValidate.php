@@ -28,9 +28,9 @@ class InterventionValidate extends Validate
     protected $rule = [
         'consumer_id'             => 'require',
         'physical_activity_level' => 'require',
-        'fasting_plasma_glucose'  => 'require|between:0,999',
-        'one_hour_blood_glucose'  => 'require|between:0,999',
-        'two_hour_blood_glucose'  => 'require|between:0,999',
+        'fasting_plasma_glucose'  => 'between:0,999',
+        'one_hour_blood_glucose'  => 'between:0,999',
+        'two_hour_blood_glucose'  => 'between:0,999',
         'total_heat'              => 'require',
         'gi_list'                 => 'require',
         'gi_type'                 => 'require',
