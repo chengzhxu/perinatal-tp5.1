@@ -54,12 +54,12 @@ class PushService
         $new3Timestamp = strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
-        $lastWeightDate = date('Y-m-d', strtotime("+".($addDays + 7)." days", strtotime($lastMenstrual)));
+        $weightLastTime = date('Y-m-d', strtotime("+".($addDays + 7)." days", strtotime($lastMenstrual)));
 
         $consumerId = $consumer->id;
 
         foreach ($dateArr as $value) {
-            WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $lastWeightDate);
+            WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $weightLastTime);
         }
 
     }

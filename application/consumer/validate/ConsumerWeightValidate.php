@@ -25,7 +25,7 @@ class ConsumerWeightValidate extends Validate
 
 
     protected $message = [
-
+        'date.checkDate' => '大于当前时间不可添加'
     ];
 
     protected $scene = [

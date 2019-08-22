@@ -59,20 +59,24 @@ class EvaluationController extends UserInfoController
 
         // 1.获取孕妇基本信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || empty($consumer->is_evaluation)) {
+        if (empty($consumer)) {
             self::returnMsg(5601);
+        }
+
+        if (empty($consumer->is_evaluation)) {
+            self::returnMsg(5602);
         }
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        /** 校验签名 */
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_DOCTOR,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
@@ -136,14 +140,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        /** 校验签名 */
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_DOCTOR,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
         $oldConsumer = clone $consumer;
 

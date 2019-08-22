@@ -28,13 +28,13 @@ class WxPushnoticebatchRepo
      *
      * @param $consumerId
      * @param $pushTime
-     * @param $lastWeightDate
+     * @param $weightLastTime
      * @return bool
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function addConsumerWeightTemplate($consumerId, $pushTime, $lastWeightDate)
+    public static function addConsumerWeightTemplate($consumerId, $pushTime, $weightLastTime)
     {
         $model = WxPushnoticebatchModel::where('target_id', $consumerId)
             ->where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
@@ -52,7 +52,7 @@ class WxPushnoticebatchRepo
         $model->user_type = WxUserInfoModel::USER_TYPE_CONSUMER;
         $model->temp_id = 'weight_template';
         $model->push_time = $pushTime;
-        $model->last_weight_date = $lastWeightDate;
+        $model->weight_last_time = $weightLastTime;
 
         return $model->save();
     }

@@ -341,13 +341,14 @@ function gestationalWeek($lastMenstrual)
     $curr = strtotime(date('Y-m-d', time()));
     $last = strtotime($lastMenstrual);
     $time = $curr - $last;
-    $dayAll = $time / Constant::TWO_HOURS + 1;
-    $day = $dayAll % Constant::WEEK;
-    $week = ($dayAll - $day) / Constant::WEEK + 1;
+    $dayAll = $time / Constant::TWO_HOURS + 1; //17
+    $day = $dayAll % Constant::WEEK; //3
+    if($day == 0) $day = 7;
+    $week = ($dayAll - $day) / Constant::WEEK + 1; //2
 
     if($week == 40) return $week.Constant::WEEK_DAY;
 
-    return $week.Constant::WEEK_DAY.($day + 1).Constant::DAY;
+    return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
 /**
