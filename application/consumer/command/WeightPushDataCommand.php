@@ -67,8 +67,6 @@ class WeightPushDataCommand extends Command
             // TODO  数据库断开重连
         }
 
-
-
         $output->writeln('push consumer success');
 
         echo PHP_EOL;
@@ -80,7 +78,7 @@ class WeightPushDataCommand extends Command
         while(true) {
             $where = [];
             $where[] = ['id', '>', $startTemplateId];
-            $templates = WxPushnoticebatchRepo::getTodayWeightTemplates($where, $orderBy, $limit);
+            $templates = WxPushnoticebatchRepo::getTodayWeightPushNoticeBatch($where, $orderBy, $limit);
 
             if ($templates->isEmpty()) break;
 

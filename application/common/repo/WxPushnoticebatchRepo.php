@@ -71,7 +71,7 @@ class WxPushnoticebatchRepo
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getTodayWeightTemplates($where, $orderBy = [], $limit = 0)
+    public static function getTodayWeightPushNoticeBatch($where, $orderBy = [], $limit = 0)
     {
 
         if (isset($where[0])) {
