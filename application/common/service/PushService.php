@@ -14,9 +14,6 @@ namespace app\common\service;
 
 
 use app\common\model\WxConsumerInfoModel;
-use app\common\model\WxPushnoticebatchModel;
-use app\common\repo\ConsumerWeightRepo;
-use app\common\repo\WxConsumerInfoRepo;
 use app\common\repo\WxPushnoticebatchRepo;
 
 class PushService
@@ -38,7 +35,7 @@ class PushService
     public function addWeight(WxConsumerInfoModel $consumer)
     {
         $lastMenstrual = $consumer->last_menstrual;
-        
+
         $startDate = date_create($lastMenstrual);
         $endDate = date_create(date('Y-m-d'));
         $days = date_diff($endDate, $startDate)->days + 1;
@@ -57,45 +54,15 @@ class PushService
         $new3Timestamp = strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
-        $lastWeightDate = strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual));
+        $lastWeightDate = date('Y-m-d', strtotime("+".($addDays + 7)." days", strtotime($lastMenstrual)));
 
         $consumerId = $consumer->id;
 
-       foreach ($dateArr as $value) {
-           WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $lastWeightDate);
-       }
+        foreach ($dateArr as $value) {
+            WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $lastWeightDate);
+        }
 
     }
 
-    /**
-     * 更新
-     *
-     * @author   Dylan
-     * @datetime 2019-08-22 11:06
-     *
-     * @return array|\PDOStatement|string|\think\Collection
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     */
-    public function updateTodayConsumerWeightDates()
-    {
-        $templates = WxPushnoticebatchRepo::getTodayWeightTemplates();
-
-
-
-
-        /* @var WxPushnoticebatchModel $template  */
-        foreach ($templates as $template) {
-
-            $consumer = ConsumerWeightRepo::getConsumerWeight($template->target_id);
-
-            $template->op_status = 1;
-            $template->save();
-         }
-
-
-        return $templates;
-    }
 
 }

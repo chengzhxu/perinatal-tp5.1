@@ -2,7 +2,10 @@
 
 namespace app\consumer\command;
 
+use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxPushnoticebatchModel;
 use app\common\repo\ConsumerWeightRepo;
+use app\common\repo\WxPushnoticebatchRepo;
 use app\common\service\PushService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use think\console\Command;
@@ -40,34 +43,63 @@ class WeightPushDataCommand extends Command
 
         $orderBy = ['id' => 'ASC'];
         $limit = 100;
-        $startId = 0;
 
         $pushService = new PushService();
 
+        $startConsumerId = 0;
+        // 记录下个孕周第1天 第3天 第6天
         while(true) {
             $where = [];
-            $where[] = ['id', '>', $startId];
+            $where[] = ['id', '>', $startConsumerId];
 
             $consumers = WxConsumerInfoRepo::getConsumers($where, $orderBy, $limit);
 
             if ($consumers->isEmpty()) break;
 
+            /* @var WxConsumerInfoModel $consumer */
             foreach($consumers as $consumer) {
                 echo $consumer->id . PHP_EOL;
                 $pushService->addWeight($consumer);
             }
 
-            $startId = $consumer->id;
+            $startConsumerId = $consumer->id;
 
-            // TODO  断开重连
+            // TODO  数据库断开重连
         }
 
 
 
+        $output->writeln('push consumer success');
 
+        echo PHP_EOL;
+        echo PHP_EOL;
+        echo PHP_EOL;
 
-        // 判断用户是否记了体重
-        $pushService->updateTodayConsumerWeightDates();
+        $startTemplateId = 0;
+        // 如果今天已经记了体重，那就不要推送了
+        while(true) {
+            $where = [];
+            $where[] = ['id', '>', $startTemplateId];
+            $templates = WxPushnoticebatchRepo::getTodayWeightTemplates($where, $orderBy, $limit);
+
+            if ($templates->isEmpty()) break;
+
+            /* @var WxPushnoticebatchModel $template  */
+            foreach ($templates as $template) {
+                echo $template->id . PHP_EOL;
+                $consumerWeight = ConsumerWeightRepo::getConsumerWeight($template->target_id, ['record_date' => $template->push_time]);
+                if (is_null($consumerWeight)) continue;
+
+                $template->op_status = 1;
+                $template->save();
+            }
+
+            $startTemplateId = $template->id;
+
+            // TODO  数据库断开重连
+        }
+
+        $output->writeln('push template success');
 
         return;
     }
