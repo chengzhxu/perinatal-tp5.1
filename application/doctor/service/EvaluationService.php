@@ -23,7 +23,7 @@ class EvaluationService extends base
 {
 
     /**
-     * 方法描述
+     * 更新答案
      *
      * @author   Dylan
      * @datetime 2019-08-14 16:07
@@ -80,6 +80,18 @@ class EvaluationService extends base
 
     }
 
+    /**
+     * 问题答案日志
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 17:12
+     *
+     * @param $doctorId
+     * @param $consumerId
+     * @param $questionCode
+     * @param $answer
+     * @param $answerOld
+     */
     public function addAnswerLog($doctorId, $consumerId, $questionCode, $answer, $answerOld)
     {
         $log = [
