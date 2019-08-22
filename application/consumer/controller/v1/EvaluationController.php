@@ -127,7 +127,7 @@ class EvaluationController extends Controller
         $weightService->resetCurve($consumer, $bmi);
 
         // 6.推送数据
-        $pushService->addWeight($consumer);
+        $pushService->addWeightTemplate($consumer);
 
 
 

@@ -203,8 +203,12 @@ class EvaluationController extends UserInfoController
             $weightService->resetWeight($consumer);
         }
 
-        // 6.推送数据
-        $pushService->addWeight($consumer);
+        // 8.推送数据
+        if ($oldConsumer->last_menstrual != $consumer->last_menstrual) {
+            $pushService->clearWeightTemplate($consumer);
+            $pushService->addWeightTemplate($consumer);
+        }
+
 
         self::returnMsg(200);
     }

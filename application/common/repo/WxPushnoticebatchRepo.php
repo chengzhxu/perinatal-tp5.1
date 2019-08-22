@@ -73,18 +73,36 @@ class WxPushnoticebatchRepo
      */
     public static function getTodayWeightPushNoticeBatch($where, $orderBy = [], $limit = 0)
     {
+        $where[] = ['push_time', '=', date('Y-m-d')];
 
+        return self::getWeightPushNoticeBatchList($where, $orderBy, $limit);
+    }
+
+    /**
+     * 获得所有推送的数据
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 19:52
+     *
+     * @param $where
+     * @param  array  $orderBy
+     * @param  int  $limit
+     * @return array|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public static function getWeightPushNoticeBatchList($where, $orderBy = [], $limit = 0)
+    {
         if (isset($where[0])) {
+            $where[]  = ['temp_id', '=','weight_template'];
             $where[] = ['is_delete', '=', 0];
         } else {
+            $where['temp_id']  = 'weight_template';
             $where['is_delete'] = 0;
         }
 
-        $query = WxPushnoticebatchModel::where('user_type', WxUserInfoModel::USER_TYPE_CONSUMER)
-            ->where('push_time', date('Y-m-d'))
-            ->where('temp_id', 'weight_template')
-            ->where('op_status', 0)
-            ->where($where);
+        $query = WxPushnoticebatchModel::where($where);
 
         if ($orderBy) {
             $query->order($orderBy);

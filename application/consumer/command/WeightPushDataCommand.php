@@ -4,6 +4,7 @@ namespace app\consumer\command;
 
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxPushnoticebatchModel;
+use app\common\model\WxUserInfoModel;
 use app\common\repo\ConsumerWeightRepo;
 use app\common\repo\WxPushnoticebatchRepo;
 use app\common\service\PushService;
@@ -59,7 +60,7 @@ class WeightPushDataCommand extends Command
             /* @var WxConsumerInfoModel $consumer */
             foreach($consumers as $consumer) {
                 echo $consumer->id . PHP_EOL;
-                $pushService->addWeight($consumer);
+                $pushService->addWeightTemplate($consumer);
             }
 
             $startConsumerId = $consumer->id;
@@ -78,6 +79,7 @@ class WeightPushDataCommand extends Command
         while(true) {
             $where = [];
             $where[] = ['id', '>', $startTemplateId];
+            $where[]  = ['user_type', '=', WxUserInfoModel::USER_TYPE_CONSUMER];
             $templates = WxPushnoticebatchRepo::getTodayWeightPushNoticeBatch($where, $orderBy, $limit);
 
             if ($templates->isEmpty()) break;

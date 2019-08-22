@@ -27,6 +27,7 @@ use app\consumer\repo\WxUserInfoRepo;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Collection;
 use think\Controller;
 use think\exception\DbException;
 use think\Request;
@@ -131,14 +132,13 @@ class HealthController extends Controller
 
         /* 4.体重信息 */
         $weights = ConsumerWeightRepo::get7DayWeight($consumerId);
-
-        $endWeight = count($weights) > 0 ? end($weights) : 0;
-        for ($i=0; $i<7; $i++) {
-            if (isset($weights[$i])) continue;
-            $weights[$i] = $endWeight;
-        }
-
         $weight = isset($weights[0]) ? $weights[0] : '';
+        $countWeights = count($weights);
+        if ($countWeights > 0 && $countWeights < 7) {
+            for ($i=0; $i<7-$countWeights; $i++) {
+                array_unshift($weights, 0);
+            }
+        }
 
         $data = [
             'baseInfo' => [

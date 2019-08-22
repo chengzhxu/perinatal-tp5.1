@@ -14,10 +14,39 @@ namespace app\common\service;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxPushnoticebatchModel;
+use app\common\model\WxUserInfoModel;
 use app\common\repo\WxPushnoticebatchRepo;
 
 class PushService
 {
+
+    /**
+     * 操作
+     *
+     * @author   Dylan
+     * @datetime 2019-08-22 20:00
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function clearWeightTemplate(WxConsumerInfoModel $consumer)
+    {
+        $where = [];
+        $where[] = ['target_id', '=',$consumer->id];
+        $where[] = ['user_type', '=', WxUserInfoModel::USER_TYPE_CONSUMER];
+        $where[] = ['push_time', '>=', date('Y-m-d')];
+
+        $templates = WxPushnoticebatchRepo::getWeightPushNoticeBatchList($where);
+
+        /* @var WxPushnoticebatchModel $template */
+        foreach ($templates as $template) {
+            $template->op_status = 1;
+            $template->save();
+        }
+    }
 
     /**
      * // 计算新的孕周第1天
@@ -32,13 +61,16 @@ class PushService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function addWeight(WxConsumerInfoModel $consumer)
+    public function addWeightTemplate(WxConsumerInfoModel $consumer)
     {
         $lastMenstrual = $consumer->last_menstrual;
+        $consumerId = $consumer->id;
 
         $startDate = date_create($lastMenstrual);
         $endDate = date_create(date('Y-m-d'));
         $days = date_diff($endDate, $startDate)->days + 1;
+
+        if ($days)
 
         $day = $days % 7;
         $week = ($days - $day) / 7 + 1;
@@ -56,7 +88,7 @@ class PushService
 
         $weightLastTime = date('Y-m-d', strtotime("+".($addDays + 7)." days", strtotime($lastMenstrual)));
 
-        $consumerId = $consumer->id;
+
 
         foreach ($dateArr as $value) {
             WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $weightLastTime);
