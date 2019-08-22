@@ -345,7 +345,9 @@ function gestationalWeek($lastMenstrual)
     $day = $dayAll % Constant::WEEK;
     $week = ($dayAll - $day) / Constant::WEEK + 1;
 
-    return $day > 0 ? $week.Constant::WEEK_DAY.$day.Constant::DAY : $week.Constant::WEEK_DAY;
+    if($week == 40) return $week.Constant::WEEK_DAY;
+
+    return $week.Constant::WEEK_DAY.($day + 1).Constant::DAY;
 }
 
 /**
