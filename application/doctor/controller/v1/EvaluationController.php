@@ -141,14 +141,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-//        /** 校验签名 */
-//        self::checkSign(
-//            $userInfo['unionid'],
-//            $userInfo['openid'],
-//            __METHOD__,
-//            WxUserInfoModel::USER_TYPE_DOCTOR,
-//            RemarkUtil::remark($request->moduleControllerAction)
-//        );
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
 
         $oldConsumer = clone $consumer;
 
