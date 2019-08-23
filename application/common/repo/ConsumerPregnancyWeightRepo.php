@@ -122,8 +122,8 @@ class ConsumerPregnancyWeightRepo
             ->where("w.weight_change IS NOT NULL AND w.is_delete = 0 ")
             ->where("w.consumer_id", $consumerId)
             ->order("w.id", "desc")
-            ->limit(1)
-            ->find();
+            ->limit(2)
+            ->select();
 
         return $res;
     }

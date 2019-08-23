@@ -161,14 +161,31 @@ class WeightService
 
         $curves = $this->getCurves($consumerId);
 
-        $curveWeight = $this->lastCurveWight($consumerId);
+        $curveWeights = $this->lastCurveWight($consumerId);
+
+        if (empty($curveWeights)) {
+            return [
+                'message'     => '',
+                'lastCurveWight' => [],
+                'weightCurve' => [],
+            ];
+        }
+
+        if (count($curveWeights) == 1) {
+            $curveWeight = $curveWeights[0];
+            $weightChange = $curveWeight['weightChange'] - $consumer->pregnancy_weight;
+        } else {
+            list($prevCurveWeight, $curveWeight) = $curveWeights;
+            $weightChange = abs($curveWeight['weightChange'] - $prevCurveWeight['weightChange']);
+        }
+
         $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
 
         $msg = $this->dealWeightCurveMsg(
             $bmi,
             $curveWeight['gestationAge'],
-            $curveWeight['weightChange']
+            $weightChange
         );
 
         $str = '适用于BMI';
@@ -185,8 +202,9 @@ class WeightService
 
         $data = [
             'message'     => join(";", $msg),
+            'bmiRange' => $bmiRange,
+            'lastCurveWight' => $curveWeight,
             'weightCurve' => $curves,
-            'bmiRange' => $bmiRange
         ];
 
         return $data;
