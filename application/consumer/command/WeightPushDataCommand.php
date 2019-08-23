@@ -41,6 +41,7 @@ class WeightPushDataCommand extends Command
      */
     protected function execute(Input $input, Output $output)
     {
+        $currentDate = date('Y-m-d');
 
         $orderBy = ['id' => 'ASC'];
         $limit = 100;
@@ -87,7 +88,15 @@ class WeightPushDataCommand extends Command
             /* @var WxPushnoticebatchModel $template  */
             foreach ($templates as $template) {
                 echo $template->id . PHP_EOL;
-                $consumerWeight = ConsumerWeightRepo::getConsumerWeight($template->target_id, ['record_date' => $template->push_time]);
+                /* @var WxConsumerInfoModel $consumer */
+                $consumer = WxConsumerInfoRepo::getConsumerBy($template->target_id);
+                if (is_null($consumer)) continue;
+
+                list($startWeekDate, $endWeekDate) = $this->getBetweenDate($consumer->last_menstrual, $currentDate);
+                $where = [];
+                $where[] = ['record_date', '>=', $startWeekDate];
+                $where[] = ['record_date', '<', $endWeekDate];
+                $consumerWeight = ConsumerWeightRepo::getConsumerWeight($template->target_id, $where);
                 if (is_null($consumerWeight)) continue;
 
                 $template->op_status = 1;
@@ -102,5 +111,30 @@ class WeightPushDataCommand extends Command
         $output->writeln('push template success');
 
         return;
+    }
+
+
+    private function getBetweenDate($lastMenstrual, $date)
+    {
+        // 1.根据日期，计算是那一次孕周
+        $startDate = date_create($lastMenstrual);
+        $endDate = date_create($date);
+        $days = date_diff($endDate, $startDate)->days;
+        // 末次生理期=孕1周的第一天
+
+        // 计算孕周
+        if ($days % 7 === 0) {
+            $gestationAge = $days/7 + 1;
+        } else {
+            $gestationAge = intval(floor($days/7)) + 1;
+        }
+
+        $prevDays = ($gestationAge - 1) * 7;
+        $nextDays = $gestationAge * 7;
+
+        $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($lastMenstrual)));
+        $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($lastMenstrual)));
+
+        return [$startWeekDate, $endWeekDate];
     }
 }
