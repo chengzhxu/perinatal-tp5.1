@@ -159,13 +159,26 @@ class WeightService
     {
         $consumerId = $consumer->id;
 
-        $curves = $this->getCurves($consumerId);
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $bmi = round($bmi, 2);
+
+        $str = '适用于BMI';
+        if ($bmi < Constant::LIMIT_BIM) {
+            $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
+        } elseif ($bmi < 25) {
+            $bmiRange = $str . '在 ' . Constant::LIMIT_BIM . '-' . 25;
+        } elseif ($bmi < Constant::MAX_BIM) {
+            $bmiRange = $str . '在 ' . 25 . '-' . Constant::MAX_BIM;
+        } else {
+            $bmiRange = $str . '> ' . Constant::MAX_BIM;
+        }
 
         $curveWeights = $this->lastCurveWight($consumerId);
 
         if (empty($curveWeights)) {
             return [
                 'message'     => '',
+                'bmiRange' => $bmiRange,
                 'lastCurveWight' => [],
                 'weightCurve' => [],
             ];
@@ -179,26 +192,13 @@ class WeightService
             $weightChange = abs($curveWeight['weightChange'] - $prevCurveWeight['weightChange']);
         }
 
-        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
-        $bmi = round($bmi, 2);
-
         $msg = $this->dealWeightCurveMsg(
             $bmi,
             $curveWeight['gestationAge'],
             $weightChange
         );
 
-        $str = '适用于BMI';
-
-        if ($bmi < Constant::LIMIT_BIM) {
-            $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
-        } elseif ($bmi < 25) {
-            $bmiRange = $str . '在 ' . Constant::LIMIT_BIM . '-' . 25;
-        } elseif ($bmi < Constant::MAX_BIM) {
-            $bmiRange = $str . '在 ' . 25 . '-' . Constant::MAX_BIM;
-        } else {
-            $bmiRange = $str . '> ' . Constant::MAX_BIM;
-        }
+        $curves = $this->getCurves($consumerId);
 
         $data = [
             'message'     => join(";", $msg),
