@@ -134,7 +134,7 @@ class HealthController extends Controller
         $weights = ConsumerWeightRepo::get7DayWeight($consumerId);
         $weight = isset($weights[0]) ? $weights[0] : '';
         $countWeights = count($weights);
-        if ($countWeights > 0 && $countWeights < 7) {
+        if ($countWeights < 7) {
             for ($i=0; $i<7-$countWeights; $i++) {
                 array_unshift($weights, 0);
             }
