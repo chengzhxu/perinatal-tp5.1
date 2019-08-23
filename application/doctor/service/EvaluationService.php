@@ -38,9 +38,6 @@ class EvaluationService extends base
      */
     public function changeGroupLabel($consumerId, $groupLabel, $oldGroupLabel, $doctorId = 0, $isGroupChange = false)
     {
-
-        // 如果高危组转高危组
-
         return LogGroupRepo::addLogGroup($consumerId, $groupLabel, $oldGroupLabel, $doctorId, $isGroupChange);
     }
 

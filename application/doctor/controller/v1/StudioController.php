@@ -15,6 +15,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Constant;
@@ -623,8 +624,13 @@ class StudioController extends UserInfoController
                  * @author Dylan
                  */
                 $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
+
+                $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
+                $key = array_search($data['itemKey'], $groupLabelKeys);
+                $keyOld = array_search($groupLabel['group_label'],$groupLabelKeys);
+
                 // 更新文案
-                list($txt, $keyword) = $evaluationService->getSuggestion($consumer);
+                list($txt, $keyword) = $evaluationService->getSuggestion($consumer, ($key > $keyOld) ? $groupLabel['group_label'] : false);
                 $evaluationService->addResult($consumer, $txt, $keyword);
 
 
@@ -635,7 +641,8 @@ class StudioController extends UserInfoController
                         'group_label'          => $data['itemKey'],
                         'original_group_label' => $groupLabel['group_label'],
                         'consumer_id'          => $data['consumerId'],
-                        'create_by'            => $this->userInfo['id']
+                        'create_by'            => $this->userInfo['id'],
+                        'is_group_change'      => $key > $keyOld
                     ]
                 );
             }

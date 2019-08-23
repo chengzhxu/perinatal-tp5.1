@@ -39,6 +39,6 @@ class WxPushRuleRepo
             ->where('is_delete', 0)
             ->find();
 
-        return !is_null($model) ? $model->push_title : '';
+        return !is_null($model) ? $model->push_content : '';
     }
 }
