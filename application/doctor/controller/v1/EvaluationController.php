@@ -141,14 +141,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        /** 校验签名 */
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_DOCTOR,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
         $oldConsumer = clone $consumer;
 
@@ -181,15 +181,11 @@ class EvaluationController extends UserInfoController
         $evaluationService->doIllness($consumer, $illnesses);
 
         // 6.如果转组
-        // 判断是否从高网低转
-        $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
-        $key = array_search($consumer->group_label, $groupLabelKeys);
-        $keyOld = array_search($oldConsumer->group_label,$groupLabelKeys);
 
         // 6.1孕妇端转组日志
-        $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], $key > $keyOld);
+        $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], 0);
         // 6.2健康指导建议
-        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, ($key > $keyOld) ? $oldConsumer->group_label : false);
+        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 7 重置数据
@@ -201,13 +197,13 @@ class EvaluationController extends UserInfoController
         }
 
         // 7.2.生理周期导致孕周变化
-        if ($oldConsumer->last_menstrual != $consumer->last_menstrual
-            || $oldConsumer->pregnancy_weight != $consumer->pregnancy_weight) {
+        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
+            || $oldConsumer->pregnancy_weight !== $consumer->pregnancy_weight) {
             $weightService->resetWeight($consumer);
         }
 
         // 8.推送数据
-        if ($oldConsumer->last_menstrual != $consumer->last_menstrual) {
+        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual) {
             $pushService->clearWeightTemplate($consumer);
             $pushService->addWeightTemplate($consumer);
         }

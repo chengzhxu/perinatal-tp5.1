@@ -74,7 +74,8 @@ class PushService
         if ($days > 273) return;
 
         $day = $days % 7;
-        $week = ($days - $day) / 7 + 1;
+        $week = ($days - $day) / 7; // 判断是在孕几周
+        $day > 0 && $week++;
         $addDays = $week * 7;
 
         $dateArr = [];

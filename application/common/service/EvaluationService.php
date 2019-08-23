@@ -179,19 +179,17 @@ class EvaluationService
      * @datetime 2019-08-19 20:42
      *
      * @param  WxConsumerInfoModel  $consumer
+     * @param  bool  $isAlter
      * @param  bool  $originalGroupLabel
      * @return array|string
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
      */
-    public function getSuggestion(WxConsumerInfoModel $consumer, $originalGroupLabel = false)
+    public function getSuggestion(WxConsumerInfoModel $consumer, $isAlter = false, $originalGroupLabel = false)
     {
         $consumerId = $consumer->id;
-        $isChange = $originalGroupLabel ? true : false;
 
         $txt = '';
         $keyword = [];
-        if ($isChange) {
+        if ($originalGroupLabel) {
             if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP && $originalGroupLabel !==  WxConsumerInfoModel::DISEASE_GROUP) {
                 $keyword = ['妊娠糖尿病'];
                 $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
@@ -220,8 +218,10 @@ class EvaluationService
 
         // 获取疾病标签
         $consumerIllnesses = [];
-        if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
-            $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
+        if (!$isAlter) {
+            if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
+                $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
+            }
         }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
