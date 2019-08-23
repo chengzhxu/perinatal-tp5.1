@@ -134,7 +134,7 @@ class WeightService
             $model = new ConsumerPregnancyWeightModel;
 
             try {
-                $model->saveAll($list);
+                $model->insertAll($list);
             } catch (\Exception $e) {
                 return false;
             }

@@ -25,6 +25,7 @@ use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
+use think\facade\Debug;
 use think\Request;
 
 class EvaluationController extends Controller
@@ -51,6 +52,8 @@ class EvaluationController extends Controller
      */
     public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
+        Debug::remark('begin');
+
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
@@ -94,10 +97,6 @@ class EvaluationController extends Controller
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
-        // 更新疾病标签
-        $evaluationService->doIllness($consumer, $illnesses);
-
-
 
         // 3.更新数据
 
@@ -118,22 +117,25 @@ class EvaluationController extends Controller
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
-        // 记录测评结果
-        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
 
+        // 5.更新疾病标签
+        $evaluationService->doIllness($consumer, $illnesses);
+
+        // 6.记录测评结果
+        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
-        // 5.初始化孕期体重表
+        // 7.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);
 
-        // 6.推送数据
+        // 8.推送记体重数据
         $pushService->addWeightTemplate($consumer);
 
 
+        Debug::remark('end');
 
-        self::returnMsg(200, [], '测评成功');
+        self::returnMsg(200, [Debug::getRangeTime('begin','end').'s'], '测评成功');
     }
-
 
     /**
      * 测评结果
