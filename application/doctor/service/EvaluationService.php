@@ -33,12 +33,13 @@ class EvaluationService extends base
      * @param $groupLabel
      * @param $oldGroupLabel
      * @param  int  $doctorId
-     * @param  int  $isGroupChange
+     * @param  bool  $isGroupChange
      * @return bool
      */
-    public function changeGroupLabel($consumerId, $groupLabel, $oldGroupLabel, $doctorId = 0, $isGroupChange = 0)
+    public function changeGroupLabel($consumerId, $groupLabel, $oldGroupLabel, $doctorId = 0, $isGroupChange = false)
     {
-        if ($groupLabel === $oldGroupLabel) return false;
+
+        // 如果高危组转高危组
 
         return LogGroupRepo::addLogGroup($consumerId, $groupLabel, $oldGroupLabel, $doctorId, $isGroupChange);
     }

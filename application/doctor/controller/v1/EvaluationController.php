@@ -181,19 +181,16 @@ class EvaluationController extends UserInfoController
         $evaluationService->doIllness($consumer, $illnesses);
 
         // 6.如果转组
-        if ($consumer->group_label !== $oldConsumer->group_label) {
+        // 判断是否从高网低转
+        $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
+        $key = array_search($consumer->group_label, $groupLabelKeys);
+        $keyOld = array_search($oldConsumer->group_label,$groupLabelKeys);
 
-            // 判断是否从高网低转
-            $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
-            $key = array_search($consumer->group_label, $groupLabelKeys);
-            $keyOld = array_search($oldConsumer->group_label,$groupLabelKeys);
-
-            // 6.1孕妇端转组日志
-            $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], $key > $keyOld);
-            // 6.2健康指导建议
-            list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, ($key > $keyOld) ? $oldConsumer->group_label : false);
-            $evaluationService->addResult($consumer, $txt, $keyword);
-        }
+        // 6.1孕妇端转组日志
+        $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], $key > $keyOld);
+        // 6.2健康指导建议
+        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, ($key > $keyOld) ? $oldConsumer->group_label : false);
+        $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 7 重置数据
         // 7.1重置孕妇体重数据

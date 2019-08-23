@@ -17,6 +17,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxPushnoticebatchModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\WxPushnoticebatchRepo;
+use app\common\repo\WxPushRuleRepo;
 
 class PushService
 {
@@ -70,7 +71,7 @@ class PushService
         $endDate = date_create(date('Y-m-d'));
         $days = date_diff($endDate, $startDate)->days + 1;
 
-        if ($days > 280) return;
+        if ($days > 273) return;
 
         $day = $days % 7;
         $week = ($days - $day) / 7 + 1;
@@ -94,6 +95,22 @@ class PushService
             WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $weightLastTime);
         }
 
+    }
+
+    /**
+     *  获得测评推送话术
+     *
+     * @author   Dylan
+     * @datetime 2019-08-23 14:48
+     *
+     * @return mixed|string
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getEvaluationResultPushTitle()
+    {
+          return  WxPushRuleRepo::getEvaluationResultTitle();
     }
 
 
