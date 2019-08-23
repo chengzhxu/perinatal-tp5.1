@@ -642,7 +642,7 @@ class StudioController extends UserInfoController
                         'original_group_label' => $groupLabel['group_label'],
                         'consumer_id'          => $data['consumerId'],
                         'create_by'            => $this->userInfo['id'],
-                        'is_group_change'      => $key > $keyOld
+                        'is_group_change'      => $key > $keyOld ? 1 : 0
                     ]
                 );
             }
