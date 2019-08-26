@@ -74,7 +74,7 @@ class WxPushnoticebatchRepo
      */
     public static function getTodayWeightPushNoticeBatch($where, $orderBy = [], $limit = 0)
     {
-        $where[] = ['push_time', '=', date('Y-m-d')];
+        $where[] = ['push_time', '>=', date('Y-m-d')];
 
         return self::getWeightPushNoticeBatchList($where, $orderBy, $limit);
     }

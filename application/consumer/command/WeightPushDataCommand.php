@@ -84,19 +84,33 @@ class WeightPushDataCommand extends Command
             $templates = WxPushnoticebatchRepo::getTodayWeightPushNoticeBatch($where, $orderBy, $limit);
 
             if ($templates->isEmpty()) break;
-
+            $consumers = [];
             /* @var WxPushnoticebatchModel $template  */
             foreach ($templates as $template) {
-                echo $template->id . PHP_EOL;
+                $targetId = $template->target_id;
+                echo 'template id=' . $template->id . PHP_EOL;
                 /* @var WxConsumerInfoModel $consumer */
-                $consumer = WxConsumerInfoRepo::getConsumerBy($template->target_id);
+                if (isset($consumers[$targetId])) {
+                    $consumer = $consumers[$targetId];
+                } else {
+                    $consumer = WxConsumerInfoRepo::getConsumerBy($targetId);
+                }
+
+                $consumers[$targetId] = $consumer;
                 if (is_null($consumer)) continue;
 
+                echo 'template consumerId=' . $consumer->id . PHP_EOL;
+                echo '===template' . PHP_EOL;
+
                 list($startWeekDate, $endWeekDate) = $this->getBetweenDate($consumer->last_menstrual, $currentDate);
+
+                // 只处理推送日期在（新的孕周）
+                if ($template->push_time >= $endWeekDate) continue;
+
                 $where = [];
-                $where[] = ['record_date', '>=', $startWeekDate];
+                $where[] = ['record_date', '>=', $currentDate];
                 $where[] = ['record_date', '<', $endWeekDate];
-                $consumerWeight = ConsumerWeightRepo::getConsumerWeight($template->target_id, $where);
+                $consumerWeight = ConsumerWeightRepo::getConsumerWeight($targetId, $where);
                 if (is_null($consumerWeight)) continue;
 
                 $template->op_status = 1;
@@ -129,8 +143,8 @@ class WeightPushDataCommand extends Command
             $gestationAge = intval(floor($days/7)) + 1;
         }
 
-        $prevDays = ($gestationAge - 1) * 7;
-        $nextDays = $gestationAge * 7;
+        $prevDays = $gestationAge * 7;
+        $nextDays = ($gestationAge + 1) * 7;
 
         $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($lastMenstrual)));
         $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($lastMenstrual)));
