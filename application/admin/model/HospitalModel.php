@@ -9,7 +9,9 @@ namespace app\admin\model;
 
 
 use think\Db;
+use think\exception\DbException;
 use think\Model;
+use think\Paginator;
 
 
 /**
@@ -40,11 +42,12 @@ class HospitalModel extends Model
     protected $table = 't_hospital';
 
     /**
-     * @param $where    ['id'=>1,'is_delete'=>0]
-     * @param $pageSize 当前页数
-     * @param $page     当前页码
-     * @return \think\Paginator
-     * @throws \think\exception\DbException
+     * @param        $where    ['id'=>1,'is_delete'=>0]
+     * @param string $pageSize 当前页数
+     * @param string $page     当前页码
+     * @param        $data     数据
+     * @return Paginator
+     * @throws DbException
      */
     public function get($where, $pageSize = '', $page = '', $data)
     {
@@ -70,7 +73,7 @@ class HospitalModel extends Model
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      */
     public function getHospital($where, $pageSize, $page)
     {
@@ -91,7 +94,7 @@ class HospitalModel extends Model
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      */
     public function getHospitalByDoctor($where)
     {
@@ -112,7 +115,7 @@ class HospitalModel extends Model
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      */
     public function hospitalInfo($id, $name, $type = 1, $pageSize, $pages)
     {
@@ -169,7 +172,7 @@ class HospitalModel extends Model
      * @return array|\PDOStatement|string|\think\Collection
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
+     * @throws DbException
      */
     public function hospitalInfoByDoctor($id, $type = 1)
     {
@@ -217,5 +220,35 @@ class HospitalModel extends Model
             //获取医院信息
             return $this->getHospitalByDoctor($hosWhere);
         }
+    }
+
+    /**
+     * 方法描述 : 医院信息
+     *
+     * @param $data : 数据
+     * @param $page : 分页
+     * @param $pageSize : 每页多少条
+     * @return Paginator
+     * @throws DbException
+     * @author   rule
+     * @datetime 2019/8/23 17:58
+     *
+     */
+    public function hospitalList($data, $page, $pageSize) {
+        $map = [];
+        if (!empty($data['name'])) {
+            $map[] = ['name', "like", '%'.$data['name'].'%'];
+        }
+        if (!empty($data['province'])) {
+            $map[] = ['province', "like", '%'.$data['province'].'%'];
+        }
+
+        $res = Db::name($this->table)
+            ->where($map)
+            ->where("is_delete = 0 and op_status = 0")
+            ->order("id", "desc")
+            ->paginate($pageSize, false, ['page' => $page]);
+
+        return $res;
     }
 }

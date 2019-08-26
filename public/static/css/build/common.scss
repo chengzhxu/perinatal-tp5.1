@@ -1,0 +1,269 @@
+//基础
+@import "/static/css/modules/base";
+
+//已组件化模块
+@import "/static/css/modules/component/treeselect";
+@import "/static/css/modules/component/ztree";
+@import "/static/css/modules/component/select2";
+@import "/static/css/modules/component/form";
+@import "/static/css/modules/component/buttons";
+@import "/static/css/modules/component/pagination";
+
+//布局
+@import "/static/css/modules/resetlayui";
+@import "/static/css/modules/layout";
+@import "/static/css/modules/fsh-back";
+
+//输出reset样式
+@include reset();
+//输出基础样式
+@include baseClass();
+
+
+// 编辑器
+.layui-layedit-tool .iconfont{
+  position: relative;
+  width: 32px;
+  height: 30px;
+  line-height: 30px;
+  margin: 3px 5px;
+  color: #777;
+  cursor: pointer;
+  border-radius: 2px;
+  display: inline-block;
+  vertical-align: middle;
+  text-align: center;
+  font-size: 18px;
+}
+.layui-layedit-tool .iconfont input {
+  position: absolute;
+  font-size: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .01;
+  filter: Alpha(opacity=1);
+  cursor: pointer;
+}
+
+.layui-tab-title li.layui-this {
+  border: 1px solid #5eaee3;
+  color: #5eaee3;
+  border-bottom: 0;
+  background: #fff;
+}
+.chart-content {
+  background: rgb(255, 255, 255);
+  padding: 16px 16px 0px;
+  margin-bottom: 32px;
+}
+
+.chart {
+  height: 350px;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  position: relative;
+  background: transparent;
+  background: #fff;
+}
+
+.wxmp-card-wrap {
+  margin-left: -20px;
+  margin-right: -20px;
+  > div {
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-bottom: 32px;
+  }
+}
+
+.wxmp-card {
+  height: 108px;
+  cursor: pointer;
+  font-size: 12px;
+  position: relative;
+  overflow: hidden;
+  color: #666;
+  background: #fff;
+  -webkit-box-shadow: 4px 4px 40px rgba(0, 0, 0, 0.05);
+  box-shadow: 4px 4px 40px rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.05);
+  .card-panel-description {
+    float: right;
+    font-weight: bold;
+    margin: 26px;
+    margin-left: 0px;
+    .card-panel-text {
+      line-height: 18px;
+      color: rgba(0, 0, 0, 0.45);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .card-panel-num {
+      font-size: 20px;
+    }
+  }
+  &:hover {
+    .iconfont {
+      color: #fff !important;
+      &.icon-pic {
+        background: #40c9c6;
+      }
+      &.icon-tongji {
+        background: #36a3f7;
+      }
+      &.icon-daohang-gongzhonghaotixing {
+        background: #f4516c;
+      }
+      &.icon-yonghutouxiang {
+        background: #34bfa3;
+      }
+    }
+  }
+
+  .iconfont {
+    font-size: 48px;
+    float: left;
+    margin: 14px 0 0 14px;
+    padding: 16px;
+    -webkit-transition: all 0.38s ease-out;
+    transition: all 0.38s ease-out;
+    border-radius: 6px;
+    &.icon-pic {
+      color: #40c9c6;
+    }
+    &.icon-tongji {
+      color: #36a3f7;
+    }
+    &.icon-daohang-gongzhonghaotixing {
+      color: #f4516c;
+    }
+    &.icon-yonghutouxiang {
+      color: #34bfa3;
+    }
+  }
+}
+
+.layui-layedit {
+  background: #fff;
+}
+
+.wxmp-doclist {
+  float: left;
+  width: 320px;
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  .content {
+    > div {
+      @include clear-after();
+      border-bottom: 1px solid #ccc;
+      width: 100%;
+      p {
+        box-sizing: border-box;
+        padding: 0 10px;
+      }
+      &.main, &.item {
+        &.active {
+          border: 1px solid red;
+        }
+      }
+      &.main {
+        position: relative;
+        height: 180px;
+        img {
+          //980*554-320*180
+
+          //145*145
+          width: 100%;
+          height: 100%;
+        }
+        p {
+          position: absolute;
+          left: 0;
+          bottom: 10px;
+          width: 100%;
+          font-size: 14px;
+          line-height: 25px;
+          height: 25px;
+          color: #333;
+          overflow: hidden;
+        }
+      }
+      &.item {
+        position: relative;
+        height: 70px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        img {
+          width: 50px;
+          height: 50px;
+          float: right;
+          margin-right: 10px;
+        }
+        p {
+          overflow: hidden;
+          font-size: 14px;
+          line-height: 50px;
+          height: 50px;
+          color: #333;
+        }
+        &:hover {
+          button {
+            display: block;
+          }
+        }
+        button {
+          display: none;
+          position: absolute;
+          top: 20px;
+          right: 10px;
+        }
+
+        //.mask{
+        //  display: none;
+        //  position: absolute;
+        //  top:0;
+        //  left:0;
+        //  bottom: 0;
+        //  right: 0;
+        //  background: rgba(0,0,0,.3);
+        //  text-align: center;
+        //  line-height: 70px;
+        //  button{
+        //    //margin-top: 10px;
+        //    //margin-left: 30px;
+        //  }
+        //}
+      }
+    }
+  }
+  > .add {
+    text-align: center;
+    line-height: 100px;
+    height: 100px;
+    border: 0;
+    .iconfont {
+      font-size: 30px;
+      cursor: pointer;
+    }
+  }
+}
+.layui-tab-item{
+  position: relative;
+}
+.search-chart{
+  width: 100%;
+  text-align: right;
+  position: absolute;
+  top: 0;
+  z-index: 999;
+  padding: 10px 10px;
+  box-sizing: border-box;
+}
+
+
+
+
+

@@ -16,9 +16,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         title: '医院数据',
         cols: [[
             {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left',},
-            {field: 'roleName', title: '角色名称', width: 200, sort: true, align:'center', edit: 'text'},
+            {field: 'roleName', title: '角色名称', width: 200, sort: true, align: 'center', edit: 'text'},
             {
-                field: 'roleState', title: '角色状态', width: 150, sort: true, align:'center', edit: 'text', templet: function (d) {
+                field: 'roleState', title: '角色状态', width: 150, sort: true, align: 'center', edit: 'text', templet: function (d) {
                     if (d.roleState == 0) {
 
                         return '禁用';
@@ -28,20 +28,16 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
                 }
             },
-            {
-                field: 'isSystem', title: '是否系统参数', width: 150, sort: true,align:'center', edit: 'text', templet: function (d) {
-                    if (d.isSystem == 0) {
-
-                        return '是';
-                    } else {
-
-                        return "是";
-                    }
-                }
-            },
             {field: 'remark', title: '备注', width: 150, sort: true, edit: 'text'},
-            {field: 'createUserId', title: '创建人', width: 150, sort: true,align:'center', edit: 'text'},
+            {field: 'createUserId', title: '创建人', width: 150, sort: true, align: 'center', edit: 'text'},
             {field: 'createTime', title: '创建时间', width: 200, sort: true, edit: 'text'},
+            {
+                field: 'lock', title: '操作', width: 150, templet: function (d) {
+                    return d.isSystem == '1' ?
+                        '<button class="layui-btn layui-btn-warm layui-btn-sm layui-btn-disabled" disabled="disabled" lay-event="detail">修改</button>' + '<button class="layui-btn layui-btn-warm layui-btn-sm layui-btn-disabled" disabled="disabled" lay-event="authorization">授权</button>' :
+                        '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="detail">修改</button>' + '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="authorization">授权</button>';
+                }, unresize: true, align: 'center'
+            }
         ]],
         request: {
             pageName: 'page',
@@ -84,6 +80,101 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
         $("input[name='name']").val("");
         $("input[type='text']").val("");
+    });
+
+    //监听工具条
+    table.on('tool(mainList)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+        var data = obj.data //获得当前行数据
+            , layEvent = obj.event; //获得 lay-event 对应的值
+
+        if (layEvent === 'detail') {
+            showDialogByGet({
+                  title: '修改'
+                , headers: {token: localStorage.getItem("token")}
+                , template: '/admin/role/edit'
+                , tableObj: tableObj
+                , width: 500
+                , height: 400
+                , htmlData: data
+                , yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-pop").parseForm();
+                    console.log(datas);
+                    $.ajax({
+                        type: "PUT",
+                        method: 'PUT',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/role',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                }
+            })
+        } else if (layEvent === 'authorization') {
+
+            showDialogByGet({
+                title: '授权'
+                , template: '/admin/role/authorization'
+                , saveUrl: '/v1/admin/api/res/tree'
+                , tableObj: tableObj
+                , width: 400
+                , height: 500
+                , htmlData: data
+            })
+        }
+    });
+
+    // 添加角色
+    $("#role_add").click(function () {
+        showDialogByGet({
+            title: '添加'
+            , template: '/admin/role/add'
+            , method: "get"
+            , saveUrl: ''
+            , tableObj: tableObj
+            , width: 500
+            , height: 400
+            , yes: function (index, layero, layerInstance) {
+                var datas = $(".fsh-pop").parseForm();
+                console.log(datas)
+                $.ajax({
+                    type: "POST",
+                    method: 'post',
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/role',
+                    data: JSON.stringify(datas),
+                    contentType: 'application/json',
+                    dataType: "json",
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg(result.msg);
+                            layerInstance.closeAll()
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                        }
+                    },
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
+                    }
+                })
+            },
+        })
     });
 });
 

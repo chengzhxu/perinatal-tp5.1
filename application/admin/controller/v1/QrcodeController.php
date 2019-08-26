@@ -105,6 +105,5 @@ class QrcodeController extends Controller
         } else {
             self::returnMsg(222);
         }
-
     }
 }

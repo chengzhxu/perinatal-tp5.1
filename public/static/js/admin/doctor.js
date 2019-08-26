@@ -55,7 +55,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'mobile', title: '手机号', width: 150, sort: true},
             {
                 field: 'lock', title: '操作', width: 370, templet: function (d) {
-                    var a = '<button class="layui-btn layui-btn-sm edit" lay-event="look">查看</button>', b, c;
+                    var b, c, e;
                     if (d.status == 2) {
 
                         b = '<button class="layui-btn layui-btn-sm" lay-event="verify" >确认通过</button>';
@@ -65,7 +65,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                         c = '<button class="layui-btn layui-btn-sm layui-btn-disabled" disabled >确认拒绝</button>';
                     }
 
-                    var e ='<button class="layui-btn layui-btn-sm confirm" lay-event="cusQrcode" >邀请妈妈二维码</button>';
+                    if(d.status == 3) {
+
+                         e ='<button class="layui-btn layui-btn-sm confirm" lay-event="cusQrcode" >邀请妈妈二维码</button>';
+                    } else {
+                         e = '<button class="layui-btn layui-btn-sm layui-btn-disabled" disabled >邀请妈妈二维码</button>';
+                    }
 
                     return  b + c + e;
                 }, unresize: true, align: 'center'
@@ -145,8 +150,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
                 },
                 error: function (data) {
-
-                    layer.msg(data.responseJSON.msg);
+                    console.log(data)
+                    layer.msg("二维码生成错误");
                 }
             });
         }

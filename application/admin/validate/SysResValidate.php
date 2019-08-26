@@ -37,7 +37,8 @@ class SysResValidate extends Validate
         'isLeaf'   => 'require|number',
         'isOpen'   => 'require|number',
         'isSystem' => 'require',
-        'remark'    => 'require',
+        'remark'   => 'require',
+        'resId'    => 'require',
     ];
 
     protected $message = [
@@ -56,14 +57,23 @@ class SysResValidate extends Validate
         'isOpen.require'   => '是否展开：0否 1是必填',
         'isOpen.number'    => '是否展开：0否 1是为数字',
         'isSystem.require' => '是否系统参数：0否 1是必填',
-        'remark.require'    => '备注必填',
+        'remark.require'   => '备注必填',
+        'resId.require'    => 'resId 必填',
     ];
+    
     protected $scene = [
         'add'  => [
             'resName',
             'parentId',
             'resType',
-            'resCode'
-        ]
+            'resCode',
+        ],
+        'edit' => [
+            'resName',
+            'parentId',
+            'resType',
+            'resCode',
+            'resId'
+        ],
     ];
 }

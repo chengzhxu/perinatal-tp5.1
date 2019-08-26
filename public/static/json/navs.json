@@ -29,6 +29,12 @@
 			"icon": "icon-text",
 			"href": "/admin/dict/list",
 			"spread": false
+		},
+		{
+			"title": "资源管理",
+			"icon": "icon-text",
+			"href": "/admin/res/list",
+			"spread": false
 		}
 	]
 }

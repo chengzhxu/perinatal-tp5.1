@@ -106,10 +106,10 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
         // 设置角色
         if (layEvent === 'settingRoles') {
-            showDialog({
+            showDialogByGet({
                 title: '设置角色'
-                , template: 'admin/user/edit'
-                , saveUrl: '/sys/user/setuserrole'
+                , template: '/admin/user/setUserRole'
+                , saveUrl: '/v1/admin/api/user/role'
                 , tableObj: tableObj
                 , width: 400
                 , height: 500
@@ -236,7 +236,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                         }
                     },
                     error: function (data) {
-                        
+
                         layer.msg(data.responseJSON.msg);
                     }
                 })

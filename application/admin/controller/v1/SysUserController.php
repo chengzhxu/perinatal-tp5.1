@@ -300,4 +300,28 @@ class SysUserController extends Controller
 
         self::returnMsg(200, $resultList, '角色列表');
     }
+
+
+    /**
+     * 方法描述 : 设置用户角色
+     *
+     * @param Request $request : 请求参数
+     * @author   rule
+     * @datetime 2019/8/22 17:29
+     *
+     */
+    public function saveUserRole(Request $request)
+    {
+
+        $data = $request->param();
+        $userInfo = $request->adminUserInfo;
+        $sysUserRoleModel = new SysUserRoleModel();
+
+        $data['create_by'] = $userInfo['userId'];
+        $data['create_time'] = date('Y-m-d', time());
+
+        $sysUserRoleModel::create($data);
+
+        self::returnMsg(200);
+    }
 }

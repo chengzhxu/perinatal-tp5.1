@@ -16,8 +16,10 @@ namespace app\common\middleware;
 use app\utils\Constant;
 use app\utils\Send;
 use Firebase\JWT\JWT;
+use think\Controller;
 use think\facade\Cache;
 use think\facade\Config;
+use think\Request;
 
 /**
  * Class AdminMiddleware
@@ -30,6 +32,7 @@ class AdminMiddleware
 {
 
     use Send;
+
     /**
      * 方法描述 : 用户信息校验
      *
@@ -42,10 +45,17 @@ class AdminMiddleware
      */
     public function handle($request, \Closure $next)
     {
-        $token = $request->header("token");
-        if (is_null($token)) {
+        /* @var Request $request */
+        if ($request->isAjax()) {
+            $token = $request->header("token");
+        } else {
+            $token = $request->cookie('token');
+        }
 
-            self::returnMsg("999", [], 'token不能为空');
+
+        if (is_null($token)) {
+            return $this->doRequest($request, 'token不能为空');
+//            self::returnMsg("999", [], 'token不能为空');
         }
 
         //解密数据
@@ -56,8 +66,7 @@ class AdminMiddleware
             $decoded = JWT::decode($token, $key, array('HS256'));
 
         } catch (\Exception $e) {
-
-            self::returnMsg(999, [],  $e -> getMessage());
+            return $this->doRequest($request, $e -> getMessage());
         }
         //获取数据
         $decoded_array = (array)$decoded;
@@ -65,12 +74,32 @@ class AdminMiddleware
         $userName = $decoded_array['data']->userName;
         $isExist = Cache::store('redis')->get(sprintf(Constant::USER_INFO, $userName));
         if (empty($isExist)) {
-
-            self::returnMsg(999, [], '登陆已失效，请重新登陆');
+            return $this->doRequest($request, '登陆已失效，请重新登陆');
+//            self::returnMsg(999, [], '登陆已失效，请重新登陆');
         }
 
         $request->adminUserInfo = (array)$decoded_array['data'];
 
         return $next($request);
+    }
+
+        /**
+         * 方法描述
+         *
+         * @param $request
+         * @param $msg
+         * @return \think\response\Redirect
+         * @author   rule
+         * @datetime 2019/8/26 10:16
+         */
+    private function doRequest($request, $msg)
+    {
+        /* @var Request $request */
+
+        if ($request->isAjax()) {
+            self::returnMsg(999, [], $msg);
+        }
+
+        return redirect('/admin/login');
     }
 }

@@ -27,4 +27,5 @@ return [
 
     // 后台
     'admin' => 'app\\common\\middleware\\AdminMiddleware',
+//    'adminHeader' => 'app\\common\\middleware\\AdminHeaderMiddleware',
 ];
