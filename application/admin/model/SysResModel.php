@@ -59,11 +59,11 @@ class SysResModel extends Model
     public function resList($data, $page, $pageSize)
     {
         $map = [];
-        if (isset($data['resId'])) {
+        if (!empty($data['resId'])) {
             $map[] = ['res_id', "=", $data['resId']];
         }
 
-        if (isset($data['parentId'])) {
+        if (!empty($data['parentId'])) {
             $map[] = ['parent_id', "=", $data['parentId']];
         }
 
@@ -84,25 +84,24 @@ class SysResModel extends Model
      */
     public function getUserSubMenuList($data) {
         $map = [];
-        if (isset($data['userId'])) {
+        if (empty($data['userId'])) {
             $map[] = ['r.user_id', "=", $data['userId']];
-        }
-
-        if (isset($data['parentId'])) {
-            $map[] = ['t.parent_id', "=", $data['parentId']];
         }
 
         $res = Db::name($this->table)
             ->alias("t")
-            ->join("sys_role_res rm", "t.res_id = rm.res_id","left")
-            ->join("sys_user_role r", "r.role_id = rm.role_id", "left")
-            ->join("sys_role sr", "sr.role_id = rm.role_id","left")
-            ->whereRaw("t.res_state = 1 AND sr.role_state = 1")
+            ->distinct(true)
+            ->field("t.res_id, t.res_name, t.parent_id,t.res_type, t.res_code, t.res_url, t.res_icon,t.res_order,
+                   t.res_state, t.is_leaf, t.is_open, t.is_system, t.remark")
+            ->join("t_sys_role_res rm", "t.res_id = rm.res_id","left")
+            ->join("t_sys_user_role r", "r.role_id = rm.role_id", "left")
+            ->join("t_sys_role sr", "sr.role_id = rm.role_id","left")
+            ->whereRaw("t.res_state = 1 AND sr.role_state = 1 and t.is_delete = 0 and t.op_status = 0")
             ->where($map)
-            ->order(" t.res_order", "desc")
-            ->select()
-            ->toArray();
-
+//            ->order(" t.res_order", "desc")
+//            -> buildSql();
+            ->select();
+//        echo $res; exit;
         return $res;
     }
 }

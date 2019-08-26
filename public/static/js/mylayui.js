@@ -196,6 +196,7 @@ function showDialog(params) {
         $.ajax({
             url: getTemplatePath(params.template),
             dataType: 'html',
+            method:params.method,
             async: false,//异步加载
             success: function (html) {
                 //打开窗口
@@ -211,8 +212,10 @@ function showDialog(params) {
                             params.yes(index, layero);
                         } else {
                             if (params.saveUrl) {
+                                console.log(params.htmlData,111111)
                                 //注：先注册监听事件：监听提交，验证通过才会执行此方法
                                 layui.form.on('submit(*)', function (data) {
+                                    console.log(2)
                                     var field = data.field || {};
                                     if (util.isFunction(params.beforeSubmit)) {
                                         var res = params.beforeSubmit(field);
@@ -242,7 +245,7 @@ function showDialog(params) {
                                 });
 
                                 //表单验证
-                                layui.form.validate();//默认form名称为add_form（可不填写）
+                                // layui.form.validate();//默认form名称为add_form（可不填写）
                             }
                         }
                     },
@@ -302,6 +305,7 @@ function showDialogByGet(params) {
         $.ajax({
             url: getTemplatePath(params.template),
             method: 'get',
+            headers: {token: localStorage.getItem("token")},
             dataType: 'html',
             async: false,//异步加载
             success: function (html) {

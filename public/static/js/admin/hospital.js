@@ -10,7 +10,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     var tableObj = table.render({
         id: 'mainList',
         elem: '#mainList',
-        url: '/v1/admin/api/hospital',
+        url: '/v1/admin/api/hospital/list',
         headers: {token: localStorage.getItem("token")},
         toolbar: true,
         title: '医院数据',
@@ -29,6 +29,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             limitName: 'pageSize'
         }
         , page: true
+        , limits: [10, 20, 30]
+        , limit: 10 //每页默认显示的数量
         , response: {
             statusCode: 200 //重新规定成功的状态码为 200，table 组件默认为 0
         }
@@ -36,7 +38,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             return {
                 "code": res.code, //解析接口状态
                 "msg": res.msg, //解析提示文本
-                "count": res.content.page.totalPage, //解析数据长度
+                "count": res.content.page.total, //解析数据长度
                 "data": res.content.data //解析数据列表
             };
         }

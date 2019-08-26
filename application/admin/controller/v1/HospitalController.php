@@ -9,7 +9,9 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\HospitalModel;
+use app\admin\model\SysUserModel;
 use app\utils\AdminSend;
+use app\utils\CommonUtil;
 use app\utils\Send;
 use think\Controller;
 use think\exception\DbException;
@@ -58,5 +60,37 @@ class HospitalController extends Controller
         return self::returnMsgToCamelCase(200, $data);
     }
 
+
+    /**
+     * 方法描述
+     *
+     * @param Request $request
+     * @throws DbException
+     * @author   rule
+     * @datetime 2019/8/23 17:46
+     *
+     */
+    public function hospitalList(Request $request) {
+        $page = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+        $data = $request->param();
+
+        $hospitalModel = new HospitalModel();
+        $result = $hospitalModel->hospitalList($data, $page, $pageSize);
+
+        self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
+    }
+
+    /**
+     * 方法描述 : 添加医院信息
+     *
+     * @param Request $request
+     * @author   rule
+     * @datetime 2019/8/23 19:12
+     *
+     */
+    public function add(Request $request) {
+
+    }
 
 }

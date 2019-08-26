@@ -1,0 +1,32 @@
+.fsh-rightPanel {
+    height: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow: auto;
+}
+
+.pad-t-20 {
+    padding-top: 20px !important;
+}
+
+
+.fsh-rightPanel .fsh-rightPanel-right {
+    position: relative;
+    overflow: auto;
+    border: 1px solid #ccc;
+    height: 100%;
+    padding: 20px 10px 10px 10px;
+    box-sizing: border-box;
+}
+
+.fsh-rightPanel .fsh-rightPanel-left {
+    position: relative;
+    float: left;
+    width: 320px;
+    height: 100%;
+    border: 1px solid #ccc;
+    overflow: auto;
+    margin-right: 10px;
+    padding: 20px 10px 10px 10px;
+    box-sizing: border-box;
+}

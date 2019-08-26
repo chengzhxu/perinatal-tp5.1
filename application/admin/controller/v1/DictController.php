@@ -164,7 +164,7 @@ class DictController extends Controller
             self::returnMsg(555);
         }
 
-        $isItemExist = SysDictItemModel::where(['is_delete' => 0, 'op_status' => 0])
+        $isItemExist = SysDictItemModel::where(['is_delete' => 0, 'op_status' => 0, "dict_id" => $data['dictId']])
             -> where(function ($query) use($data){
                 $query->whereOr(  [
                     'sort'     => $data['sort'],

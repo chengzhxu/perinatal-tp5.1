@@ -17,7 +17,7 @@ layui.use(['form', 'layer', 'jquery'], function () {
             success: function (data) {
                 console.log(data);
                 if (data.code == 200) {
-                    // Cookies.set("token", data.content.token);
+                    Cookies.set("token", data.content.token);
                     localStorage.setItem("token", data.content.token);
                     getUserInfo(data.content.token);
 

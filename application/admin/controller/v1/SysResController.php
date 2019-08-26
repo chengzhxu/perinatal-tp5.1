@@ -14,11 +14,10 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\SysResModel;
-use app\admin\model\SysRoleModel;
+use app\admin\validate\SysResValidate;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
-use phpDocumentor\Reflection\Types\Self_;
 use think\Controller;
 use think\exception\DbException;
 use think\Request;
@@ -46,7 +45,7 @@ class SysResController extends Controller
     public function resList(Request $request)
     {
         $page = $request->param('page', 1);
-        $pageSize = $request->param('pageSize', 10);
+        $pageSize = $request->param('pageSize', 100);
         $data = $request->param();
 
         $sysResModel = new SysResModel();
@@ -65,11 +64,16 @@ class SysResController extends Controller
      */
     public function resTree(Request $request)
     {
-        $list = SysResModel::where(['is_delete' => 0, 'op_status' => 0])->select()->toArray();
+        $list = SysResModel::where(['is_delete' => 0, 'op_status' => 0])->
+        field(
+            "res_id id, parent_id pId, res_name name"
+        ) -> select()->toArray();
 
         $resList = CommonUtil::camelCase($list);
 
-        self::returnMsg(200, self::classificationMenu($resList, AdminConstant::ADMIN_MENU_ROOT, 0), '成功');
+        //self::returnMsg(200, self::classificationMenu($resList, AdminConstant::ADMIN_MENU_ROOT, 0), '成功');
+
+        self::returnMsg(200, $resList, '成功');
     }
 
     /**
@@ -138,8 +142,15 @@ class SysResController extends Controller
         $data = $request->param();
 
         $userInfo = \request()->adminUserInfo;
+
+        //检查角色是否存在
+        $validate = new SysResValidate();
         //新增删除判断
-        if (!isset($data['resId'])) {
+        if (empty($data['resId'])) {
+            if (!$validate->scene("add")->check($data)) {
+
+                self::returnMsg("999", [], $validate->getError());
+            }
             //资源id判断
             self::checkName($data);
 
@@ -150,6 +161,10 @@ class SysResController extends Controller
 
             self::returnMsg(200, [], '新增菜单成功！');
         } else {
+            if (!$validate->scene("edit")->check($data)) {
+
+                self::returnMsg("999", [], $validate->getError());
+            }
             $sysResModel = SysResModel::where(['res_id' => $data['resId']])->find();
             //            var_dump($data['resName'], $sysResModel['res_name']);exit;
             if ($data['resName'] != $sysResModel['res_name']) {
@@ -219,15 +234,18 @@ class SysResController extends Controller
     /**
      * 方法描述 : 检查是否存在子节点，存在提示
      *
-     * @author   rule
+     * @param $id id
+     * @throws DbException
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
      * @datetime 2019/8/14 13:41
-     *
+     * @author   rule
      */
     public function delRes($id)
     {
         //检查
         $check = SysResModel::where(['res_id' => $id])->find();
-        if (empty($check) && ($check['is_delete'] || $check['op_status'])) {
+        if (empty($check) && ($check['is_delete'] == 1 || $check['op_status'] == 1)) {
 
             self::returnMsg(999, [], '资源信息已删除');
         }
@@ -262,7 +280,8 @@ class SysResController extends Controller
         $data["userId"] = $userInfo["userId"];
         $sysResModel = new SysResModel();
         $result = $sysResModel ->getUserSubMenuList($data);
-
-        self::returnMsg(200, $result, '导航菜单列表');
+        //self::returnMsg(200, self::classificationMenu($result, AdminConstant::ADMIN_MENU_ROOT, 0)
+        self::returnMsg(200, self::returnMsg(200, self::classificationMenu(CommonUtil::camelCase($result), AdminConstant::ADMIN_MENU_ROOT, 0), '导航菜单列表'));
+        //self::returnMsg(200, self::returnMsg(200, CommonUtil::camelCase($result), '导航菜单列表'));
     }
 }

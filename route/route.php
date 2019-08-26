@@ -45,6 +45,8 @@ Route::group(':version/admin/api', function () {
     Route::rule("/user", "admin/:version.SysUser/editUser", "put|options");
     //删除员工信息
     Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
+    //设置用户角色
+    Route::rule("/user/role", "admin/:version.SysUser/saveUserRole", "post|options");
 
     //字典附表查询
     Route::rule('/dict/item/list', 'admin/:version.Dict/dictItemList', 'get|options');
@@ -77,18 +79,24 @@ Route::group(':version/admin/api', function () {
     //更新角色
     Route::rule('/role', 'admin/:version.SysRole/editRole', 'put|options');
     //删除角色
-    Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|options') ->pattern(['consumerId' => '\d+']);
+    Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|options') ->pattern(['roleId' => '\d+']);
     //资源新增更新
     Route::rule("/res", "admin/:version.SysRes/addRes", "post|options");
     //资源列表
     Route::rule("/res/list", "admin/:version.SysRes/resList", "get|options");
     //资源树
     Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|options");
-    //单条资源信息
-    Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|options") ->pattern(['consumerId' => '\d+']);
     //获取导航菜单列表
-    Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|options") ->pattern(['consumerId' => '\d+']);
+    Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|options");
+    //单条资源信息
+    Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|options") ->pattern(['resId' => '\d+']);
+    //资源更新
+    Route::rule("/res", "admin/:version.SysRes/editRes", "put|options");
+    //删除资源信息
+    Route::rule("/res/:resId", "admin/:version.SysRes/delRes", "delete|options") ->pattern(['resId' => '\d+']);
 
+
+    Route::rule('/hospital/list', 'admin/:version.hospital/hospitalList', 'get|options');
     //医院信息
     Route::rule('/hospital', 'admin/:version.hospital/get', 'get|options');
     Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');
@@ -96,4 +104,4 @@ Route::group(':version/admin/api', function () {
     Route::rule('/doctor/pass', 'admin/:version.DocInfo/doctorPass', 'put|options');
     Route::rule('/doctor/refused', 'admin/:version.DocInfo/doctorRefused', 'put|options');
 
-}) ->middleware(['log', 'cors', 'admin']);
+}) ->middleware(['log', 'admin']);

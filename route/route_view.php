@@ -10,41 +10,62 @@
  * @since       Version 1.0.0
  */
 
+use think\facade\Request;
 use think\facade\Route;
 
+//登陆
 Route::view('admin/login','admin@login');
-Route::view('admin/main','admin@main');
 
-//医生管理
-Route::view('admin/doctor/list','admin@doctor/list');
-Route::view('admin/doctor/refuse','admin@doctor/template/refuse');
-Route::view('admin/doctor/qrcode','admin@doctor/template/qrcode');
+Route::group([], function (){
 
-Route::view('admin/newsAdd','admin@newsAdd');
+    Route::view('admin/main','admin@main');
 
-//字典列表
-Route::view('admin/dict/list','admin@dict/leftList');
-//字典添加页面
-Route::view('admin/dict/add','admin@dict/template/add');
-//字典编辑页面
-Route::view('admin/dict/edit','admin@dict/template/edit');
-//字典明细添加页面
-Route::view('admin/dictItem/add','admin@dict/template/itemadd');
-//字典明细编辑页面
-Route::view('admin/dictItem/edit','admin@dict/template/itemedit');
+    //医生管理
+    Route::view('admin/doctor/list','admin@doctor/list');
+    Route::view('admin/doctor/refuse','admin@doctor/template/refuse');
+    Route::view('admin/doctor/qrcode','admin@doctor/template/qrcode');
 
+    Route::view('admin/newsAdd','admin@newsAdd');
 
-/**员工*/
-Route::view('admin/user/list','admin@user/list');
-Route::view('admin/user/add','admin@user/template/add');
-Route::view('admin/user/edit','admin@user/template/edit');
-
-//医院信息
-Route::view('admin/hospital/list','admin@hospital/list');
+    //字典列表
+    Route::view('admin/dict/list','admin@dict/leftList');
+    //字典添加页面
+    Route::view('admin/dict/add','admin@dict/template/add');
+    //字典编辑页面
+    Route::view('admin/dict/edit','admin@dict/template/edit');
+    //字典明细添加页面
+    Route::view('admin/dictItem/add','admin@dict/template/itemadd');
+    //字典明细编辑页面
+    Route::view('admin/dictItem/edit','admin@dict/template/itemedit');
 
 
-//角色管理
-Route::view('admin/role/list','admin@role/list');
+    /**员工*/
+    Route::view('admin/user/list','admin@user/list');
+    Route::view('admin/user/add','admin@user/template/add');
+    Route::view('admin/user/edit','admin@user/template/edit');
+    Route::view('admin/user/setUserRole','admin@user/template/setuserrole');
 
-Route::view('admin','admin@index');
+    Route::view('admin/user/userInfo','admin@user/template/userInfo');
+
+    //医院信息
+    Route::view('admin/hospital/list','admin@hospital/list');
+
+    //资源管理
+    Route::view('admin/res/list','admin@res/list');
+    //新增
+    Route::view('admin/res/add','admin@res/template/add');
+    //编辑
+    Route::view('admin/res/edit','admin@res/template/edit');
+
+    //角色管理
+    Route::view('admin/role/list','admin@role/list')->middleware(['admin']);
+    Route::view('admin/role/add','admin@role/template/add');
+    Route::view('admin/role/edit','admin@role/template/edit');
+    Route::view('admin/role/authorization','admin@role/template/authorization');
+
+    Route::view('admin','admin@index');
+
+})->middleware(['log', 'admin']);
+
+
 

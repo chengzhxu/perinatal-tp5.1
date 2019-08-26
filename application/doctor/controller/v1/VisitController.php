@@ -75,8 +75,14 @@ class VisitController extends UserInfoController
         }
 
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-            RemarkUtil::remark(__FUNCTION__), 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
@@ -119,8 +125,14 @@ class VisitController extends UserInfoController
         }
 
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-            RemarkUtil::remark(__FUNCTION__), 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc");
 
@@ -150,8 +162,14 @@ class VisitController extends UserInfoController
         }
 
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-            RemarkUtil::remark(__FUNCTION__), 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc");
@@ -180,7 +198,7 @@ class VisitController extends UserInfoController
 
         $input['createBy'] = $this->userInfo['id'];
 
-//        $input['createBy'] = 1;
+        //        $input['createBy'] = 1;
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
@@ -192,26 +210,32 @@ class VisitController extends UserInfoController
             $appointmentDate = strtotime($input['appointmentDate']);
             if ($appointmentDate - $now < 0) {
                 self::returnMsg(999, [], '当前日期不能预约');
-//                $strTime = date('Y-m-d', time());
-//                if($strTime == $input['appointmentDate']) {
-//
-//                    self::returnMsg(999, [], '当前日期不能预约');
-//                } else {
-//
-//                    self::returnMsg(999, [], '预约时间选择错误');
-//                }
+                //                $strTime = date('Y-m-d', time());
+                //                if($strTime == $input['appointmentDate']) {
+                //
+                //                    self::returnMsg(999, [], '当前日期不能预约');
+                //                } else {
+                //
+                //                    self::returnMsg(999, [], '预约时间选择错误');
+                //                }
             }
 
             /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-                RemarkUtil::remark(__FUNCTION__), 0);
+            self::checkSign(
+                $this->userInfo['unionid'],
+                $this->userInfo['openid'],
+                __METHOD__,
+                0,
+                RemarkUtil::remark(__FUNCTION__),
+                0
+            );
 
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
 
             $consumerVisitModel = new ConsumerVisitModel();
-            self::checkConsumerVisitIsExist($param['consumer_id'],  $input['createBy'],$param['appointment_date']);
+            self::checkConsumerVisitIsExist($param['consumer_id'], $input['createBy'], $param['appointment_date']);
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
@@ -222,7 +246,12 @@ class VisitController extends UserInfoController
 
             $param['id'] = $result;
             //$openid, $content, $userType = 0
-            self::sendVisitContent($input['createBy'], $input['consumerId'],$input['appointmentDate'], $this ->userInfo['real_name']);
+            self::sendVisitContent(
+                $input['createBy'],
+                $input['consumerId'],
+                $input['appointmentDate'],
+                $this->userInfo['real_name']
+            );
             // 随访通知添加
             self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
@@ -268,15 +297,15 @@ class VisitController extends UserInfoController
             $appointmentDate = strtotime($input['appointmentDate']);
             if ($appointmentDate - $now < 0) {
 
-                self::returnMsg(999, [], '预约时间选择错误');
-//                $strTime = date('Y-m-d', time());
-//                if($strTime == $input['appointmentDate']) {
-//
-//                    self::returnMsg(999, [], '当前日期不能预约');
-//                } else {
-//
-//                    self::returnMsg(999, [], '预约时间选择错误');
-//                }
+                self::returnMsg(999, [], '当前日期不能预约');
+                //                $strTime = date('Y-m-d', time());
+                //                if($strTime == $input['appointmentDate']) {
+                //
+                //                    self::returnMsg(999, [], '当前日期不能预约');
+                //                } else {
+                //
+                //                    self::returnMsg(999, [], '预约时间选择错误');
+                //                }
             }
 
             $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
@@ -286,12 +315,18 @@ class VisitController extends UserInfoController
             }
 
             /** 校验签名 */
-            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-                RemarkUtil::remark(__FUNCTION__), 0);
+            self::checkSign(
+                $this->userInfo['unionid'],
+                $this->userInfo['openid'],
+                __METHOD__,
+                0,
+                RemarkUtil::remark(__FUNCTION__),
+                0
+            );
 
-            if($checkResult['appointment_date'] != $appointmentDate) {
+            if ($checkResult['appointment_date'] != $appointmentDate) {
 
-                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'],$input['appointmentDate']);
+                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate']);
             }
 
             //驼峰转下划线
@@ -306,14 +341,13 @@ class VisitController extends UserInfoController
             if ($param['appointment_date'] != $checkResult['appointment_date']) {
                 // 标识之前记录为业务删除状态
                 $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-                $wxPushnoticebatchModel->save(
+                $wxPushnoticebatchModel->update(
                     [
                         'op_status'      => 1,
                         'op_update_time' => date('Y-m-d H:i:s', time()),
                     ],
                     [
-                        'visit_id'  => $param['id'],
-                        'target_id' => $param['consumer_id'],
+                        'visit_id' => $param['id'],
                     ]
                 );
 
@@ -362,11 +396,28 @@ class VisitController extends UserInfoController
         }
 
         /** 校验签名 */
-        self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0,
-            RemarkUtil::remark(__FUNCTION__), 0);
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $result = db('t_consumer_visit')->where('id', $id)->update(
             ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
+        );
+
+        $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+        $wxPushnoticebatchModel->update(
+            [
+                'op_status'      => 1,
+                'op_update_time' => date('Y-m-d H:i:s', time()),
+            ],
+            [
+                'visit_id' => $id,
+            ]
         );
         if ($result == 1) {
 
@@ -453,23 +504,30 @@ class VisitController extends UserInfoController
 
         if (!empty($doctorInfo)) {
 
-            subSendCustomMsg($consumerInfo['openId'], sprintf("医生：%s,在：%s预约您随访，请抽空参加！",$realName, $appointmentDate), 1);
+            subSendCustomMsg(
+                $consumerInfo['openId'],
+                sprintf("医生：%s,在：%s预约您随访，请抽空参加！", $realName, $appointmentDate),
+                1
+            );
         }
     }
 
-    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate) {
+    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate)
+    {
 
-          $result =   ConsumerVisitModel::where([
+        $result = ConsumerVisitModel::where(
+            [
                 "appointment_date" => $appointmentDate,
-                "consumer_id" => $conusmerId,
-                "create_by" => $docId,
-                "is_delete" => 0,
-               "op_status" => 0
-            ])->find();
+                "consumer_id"      => $conusmerId,
+                "create_by"        => $docId,
+                "is_delete"        => 0,
+                "op_status"        => 0,
+            ]
+        )->find();
 
-          if(!empty($result)) {
+        if (!empty($result)) {
 
-              self::returnMsg(999, [], '不能重复预约！');
-          }
+            self::returnMsg(999, [], '不能重复预约！');
+        }
     }
 }

@@ -17,7 +17,7 @@ namespace app\utils;
 class AdminConstant
 {
     /**根目录*/
-  const ADMIN_MENU_ROOT = -1;
+  const ADMIN_MENU_ROOT = 8;
 
   /**一级目录*/
   const ADMIN_MENU_PARENT = 1;
