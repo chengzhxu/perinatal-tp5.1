@@ -252,7 +252,7 @@ class EvaluationService
                         $msg[] = '多囊卵巢综合症PCOS';
                         break;
                     case 'history_gdm':
-                        $msg[] = '妊娠糖尿病';
+                        $msg[] = '妊娠糖尿病史';
                         break;
                     case 'giant_birth_history':
                         $msg[] = '巨大儿分娩史';
