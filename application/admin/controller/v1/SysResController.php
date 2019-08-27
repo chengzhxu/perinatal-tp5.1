@@ -141,7 +141,7 @@ class SysResController extends Controller
         self::checkJson($request);
         $data = $request->param();
 
-        $userInfo = \request()->adminUserInfo;
+        $userInfo = $request ->adminUserInfo;
 
         //检查角色是否存在
         $validate = new SysResValidate();
@@ -250,25 +250,25 @@ class SysResController extends Controller
             self::returnMsg(999, [], '资源信息已删除');
         }
 
-        $userInfo = \request()->param();
-        $checkCount = SysResModel::where(["parent_id" => $id,])->count("id");
+        $userInfo = request() -> adminUserInfo;
+        $checkCount = SysResModel::where(["parent_id" => $id,])->count("res_id");
         if ($checkCount > 0) {
 
             self::returnMsg(999, [], '请先删除子节点');
         }
 
         $updateFlag = SysResModel::update(
-            ['op_status' => 1, 'update_user_id' => $userInfo['userId']],
+            ['op_status' => 1, 'update_user_id' => $userInfo['userId'], 'op_update_time' => date('Y-m-d H:i:s', time())],
             ['res_id' => $id]
         );
 
-        self::returnInfo($updateFlag, [], '新增角色成功');
+        self::returnMsg(200, [], '删除成功');
     }
 
     /**
      * 方法描述 : 获取导航菜单列表
      *
-     * @param Request $request
+     * @param Request $request : 请求参数
      * @author   rule
      * @datetime 2019/8/14 13:42
      *
@@ -283,5 +283,25 @@ class SysResController extends Controller
         //self::returnMsg(200, self::classificationMenu($result, AdminConstant::ADMIN_MENU_ROOT, 0)
         self::returnMsg(200, self::returnMsg(200, self::classificationMenu(CommonUtil::camelCase($result), AdminConstant::ADMIN_MENU_ROOT, 0), '导航菜单列表'));
         //self::returnMsg(200, self::returnMsg(200, CommonUtil::camelCase($result), '导航菜单列表'));
+    }
+
+
+    /**
+     * 方法描述 : 获取当前用户信息
+     *
+     * @author   rule
+     * @datetime 2019/8/27 15:25
+     *
+     */
+    public function getCurUserMenu(Request $request)
+    {
+
+        $userInfo = $request-> adminUserInfo;
+
+        $sysResModel = new SysResModel();
+
+        $data = $sysResModel-> getCurUserMenu($userInfo['roleId']);
+
+        self::returnMsg(200, CommonUtil::camelCase($data));
     }
 }

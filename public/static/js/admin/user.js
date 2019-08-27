@@ -19,6 +19,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'userName', title: '账号', width: 120, sort: true, align: 'center'},
             {field: 'userNickname', title: '昵称', width: 150, sort: true, align: 'center'},
             {field: 'mobile', title: '手机号', width: 150, sort: true, align: 'center', totalRow: true},
+            {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center', totalRow: true},
             {
                 field: 'userState', title: '状态', width: 100, sort: true, totalRow: true, templet: function (d) {
                     if (d.userState == 0) {
@@ -109,11 +110,36 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             showDialogByGet({
                 title: '设置角色'
                 , template: '/admin/user/setUserRole'
-                , saveUrl: '/v1/admin/api/user/role'
                 , tableObj: tableObj
                 , width: 400
                 , height: 500
-                , htmlData: data
+                , htmlData: data,
+                yes: function (index, layero, layerInstance) {
+                    var datas = $("#add_form").parseForm();
+                    console.log(datas)
+                    $.ajax({
+                        type: "POST",
+                        method: 'POST',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/user/role',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                }
             })
         }
     });
@@ -179,6 +205,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             tableObj: tableObj,
             yes: function (index, layero, layerInstance) {
                 var datas = $(".fsh-pop").parseForm();
+                // 删除元素
+                delete datas.name;
+                console.log(datas)
                 $.ajax({
                     type: "POST",
                     method: 'post',
@@ -213,7 +242,6 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             title: title,
             template: template,
             tableObj: tableObj,
-            htmlData: data,
             yes: function (index, layero, layerInstance) {
                 var datas = $(".fsh-pop-edit").parseForm();
                 console.log(datas);

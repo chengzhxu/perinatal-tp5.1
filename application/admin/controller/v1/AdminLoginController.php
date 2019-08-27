@@ -14,6 +14,7 @@ namespace app\admin\controller\v1;
 
 use app\admin\model\HospitalModel;
 use app\admin\model\SysUserModel;
+use app\admin\model\SysUserRoleModel;
 use app\admin\validate\SysUseValidate;
 use app\common\logic\redis\RedisManager;
 use app\utils\AdminSend;
@@ -79,6 +80,14 @@ class AdminLoginController extends Controller
         $time = time(); //当前时间
 
         $hospitalInfo = HospitalModel::where(["id" => 1])->find();
+
+        //当前角色id
+
+        $roleData = SysUserRoleModel::where(['user_id' => $sysUserModel['id']]) ->find();
+        if(!empty($roleData)) {
+
+            $roleId = $roleData['role_id'];
+        }
         //公用信息
         $token = [
             //签发者 可选
@@ -91,6 +100,7 @@ class AdminLoginController extends Controller
                         'hospitalName' => $hospitalInfo["name"],
                         'userNickName' => $sysUserModel['user_nickname'],
                         'mobile'       => $sysUserModel['mobile'],
+                        'roleId'       => $roleId
             ],
         ];
 

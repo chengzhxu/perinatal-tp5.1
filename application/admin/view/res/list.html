@@ -1,0 +1,43 @@
+{layout name="layout" /}
+
+<body class="childrenBody">
+<link rel="stylesheet" href="__PUBLIC__/static/css/res.css" />
+<div class="fsh-rightPanel pad-t-20">
+
+    <form id="list_form" class="hide">
+        <input type="hidden" name="parentId">
+        <input type="hidden" name="resId">
+    </form>
+
+    <span class="leftPanel-title-fixed">资源管理</span>
+    <span class="rightPanel-title-fixed">详细</span>
+
+    <!--左侧布局-->
+    <div class="fsh-rightPanel-left">
+        <div class="layui-form fsh-operation">
+            <div class="layui-form-item" id="tool_action">
+                <button class="layui-btn layui-btn-normal" id="res_add">
+                    <i class="iconfont icon-iconjia"></i>添加
+                </button>
+                <button class="layui-btn layui-btn-warm" id="res_edit">
+                    <i class="iconfont icon-bianji1"></i>修改
+                </button>
+                <button class="layui-btn layui-btn-danger" id="res_delete">
+                    <i class="iconfont icon-delete"></i>删除
+                </button>
+            </div>
+        </div>
+        <input type="hidden" id="parentIdSave" value="">
+        <ul id="ztree" class="ztree"></ul>
+    </div>
+
+
+    <!--右侧布局容器-->
+    <div class="fsh-rightPanel-right">
+        <!--主操作台-->
+        <!--主表格-->
+        <table id="list_table" class="layui-hide" lay-filter="mainList"></table>
+    </div>
+    <!--页面js-->
+    <script type="text/javascript" src="__PUBLIC__/static/js/admin/res.js?v={:time()}"></script>
+</div>

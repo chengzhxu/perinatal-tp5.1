@@ -69,6 +69,7 @@ class SysResModel extends Model
 
         $res = Db::name($this->table)
             ->where($map)
+            ->whereRaw('is_delete = 0 and op_status = 0')
             ->order("res_order", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
 
@@ -82,7 +83,8 @@ class SysResModel extends Model
      * @datetime 2019/8/14 21:10
      *
      */
-    public function getUserSubMenuList($data) {
+    public function getUserSubMenuList($data)
+    {
         $map = [];
         if (empty($data['userId'])) {
             $map[] = ['r.user_id', "=", $data['userId']];
@@ -91,17 +93,42 @@ class SysResModel extends Model
         $res = Db::name($this->table)
             ->alias("t")
             ->distinct(true)
-            ->field("t.res_id, t.res_name, t.parent_id,t.res_type, t.res_code, t.res_url, t.res_icon,t.res_order,
-                   t.res_state, t.is_leaf, t.is_open, t.is_system, t.remark")
-            ->join("t_sys_role_res rm", "t.res_id = rm.res_id","left")
+            ->field(
+                "t.res_id, t.res_name, t.parent_id,t.res_type, t.res_code, t.res_url, t.res_icon,t.res_order,
+                   t.res_state, t.is_leaf, t.is_open, t.is_system, t.remark"
+            )
+            ->join("t_sys_role_res rm", "t.res_id = rm.res_id", "left")
             ->join("t_sys_user_role r", "r.role_id = rm.role_id", "left")
-            ->join("t_sys_role sr", "sr.role_id = rm.role_id","left")
+            ->join("t_sys_role sr", "sr.role_id = rm.role_id", "left")
             ->whereRaw("t.res_state = 1 AND sr.role_state = 1 and t.is_delete = 0 and t.op_status = 0")
             ->where($map)
-//            ->order(" t.res_order", "desc")
-//            -> buildSql();
+            //            ->order(" t.res_order", "desc")
+            //            -> buildSql();
             ->select();
-//        echo $res; exit;
+
+        //        echo $res; exit;
+        return $res;
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   rule
+     * @datetime 2019/8/27 15:27
+     *
+     */
+    public function getCurUserMenu($roleId)
+    {
+        $res = Db::name($this->table)
+            ->field('sr.res_name title, "icon-text" icon, sr.res_url href, "false" spread')
+            ->alias('sr')
+            ->join('t_sys_role_res srr', 'sr.res_id = srr.res_id', 'left')
+            ->whereRaw('sr.is_delete = 0 and sr.op_status = 0 and sr.parent_id != -1')
+            ->where(['srr.role_id' => $roleId])
+            ->order('sr.res_order', 'asc')
+            ->select();
+
+//        var_dump( $res); exit;
         return $res;
     }
 }

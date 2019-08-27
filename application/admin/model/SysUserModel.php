@@ -81,9 +81,13 @@ class SysUserModel extends Model
         }
 
         $res = Db::name($this->table)
+            -> field("u.*, sr.role_name")
+            ->alias('u')
+            -> join("t_sys_user_role ur", "u.id = ur.user_id","left")
+            -> join("t_sys_role sr","ur.role_id = sr.role_id","left")
             ->where($map)
-            ->where("is_delete = 0 and op_status = 0")
-            ->order("id", "desc")
+            ->where("u.is_delete = 0 and u.op_status = 0")
+            ->order("u.id", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;

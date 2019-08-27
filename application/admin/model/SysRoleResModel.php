@@ -28,4 +28,5 @@ use think\Model;
 class SysRoleResModel extends Model
 {
 
+    protected $table = "t_sys_role_res";
 }

@@ -73,6 +73,11 @@ class SysUserController extends Controller
         if (!empty($checkMobile)) {
             self::returnMsg(999, [], '手机号信息已存在');
         }
+
+        $checkHospitalId = SysUserModel::where(["hospital_id" => $data['hospitalId'], "is_delete" => 0, "op_status" => 0])->find();
+        if (!empty($checkHospitalId)) {
+            self::returnMsg(999, [], '医院信息已存在');
+        }
         $param = CommonUtil::camelCaseToLine($data);
 
         //密码加密  截取字符串
@@ -306,21 +311,29 @@ class SysUserController extends Controller
      * 方法描述 : 设置用户角色
      *
      * @param Request $request : 请求参数
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/8/22 17:29
-     *
      */
     public function saveUserRole(Request $request)
     {
-
-        $data = $request->param();
+        $data = $request->post();
         $userInfo = $request->adminUserInfo;
         $sysUserRoleModel = new SysUserRoleModel();
+
+        $data = CommonUtil::camelCaseToLine($data);
+        $check = $sysUserRoleModel -> where(['user_id' => $data['user_id']]) -> find();
+        if(!empty($check)) {
+
+            $data['id'] = $check['id'];
+        }
 
         $data['create_by'] = $userInfo['userId'];
         $data['create_time'] = date('Y-m-d', time());
 
-        $sysUserRoleModel::create($data);
+        $sysUserRoleModel-> save($data);
 
         self::returnMsg(200);
     }

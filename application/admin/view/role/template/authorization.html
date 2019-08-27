@@ -1,0 +1,78 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form" style="display: none;">
+        <input type="text" name="roleId" value="<%=roleId%>">
+        <input type="text" name="resIds">
+    </div>
+    <ul id="authorization" class="ztree"></ul>
+</form>
+<script>
+    layui.use(['layer', 'table', 'form'], function () {
+        var layer = layui.layer;
+        var $ = layui.$;
+        var setting = {
+            data: {
+                key: {
+                    title: "t"
+                },
+                simpleData: {
+                    enable: true
+                }
+            },
+            check: {
+                enable: true,
+                chkStyle: "checkbox",
+                chkboxType: { "Y": "ps", "N": "ps" }
+            },
+            view: {
+                showIcon: true,
+                showTitle: false
+            },
+            callback: {
+                onCheck: zTreeOnCheck
+            }
+        };
+
+        //获取左侧ztree
+        getZtree();
+
+        function zTreeOnCheck(event, treeId, treeNode) {
+            var treeObj = $.fn.zTree.getZTreeObj("authorization");
+            var nodes = treeObj.getCheckedNodes(true);
+            var resIds = "";
+            for (var i = 0; i < nodes.length; i++) {
+                var id = nodes[i].id;
+                resIds += id + ",";
+            }
+
+            $(".fsh-pop input[name=resIds]").val(resIds);
+        }
+
+        function getZtree() {
+            var roleId = $("input[name='roleId']").val();
+            $.ajax({
+                url: '/v1/admin/api/role/getResList',
+                method: "get",
+                headers: {token: localStorage.getItem("token")},
+                data: {"roleId": roleId},
+                contentType:"application/json",
+                dataType: "json",
+                success: function (result) {
+                    if (result.code == 200) {
+                        var zNodes = result.content;
+                        // 参考
+                        // zNodes = [
+                        //     {"id": 1, "pId": 0, "name": "test1"},
+                        //     {"id": 11, "pId": 1, "name": "test11"},
+                        //     {"id": 12, "pId": 1, "name": "test12"},
+                        //     {"id": 111, "pId": 11, "name": "test111"},
+                        // ];
+
+                        var treeObj = $.fn.zTree.init($("#authorization"), setting, zNodes);
+                        treeObj.expandAll(true);
+                    }
+                },
+            });
+        }
+
+    });
+</script>
