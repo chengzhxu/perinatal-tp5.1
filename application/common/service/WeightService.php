@@ -172,14 +172,16 @@ class WeightService
         } else {
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
+        $curves = $this->getCurves($consumerId);
 
         $curveWeight = $this->lastCurveWight($consumerId);
+
         if (empty($curveWeight)) {
             return [
                 'message'     => '',
                 'bmiRange' => $bmiRange,
                 'lastCurveWight' => [],
-                'weightCurve' => [],
+                'weightCurve' => $curves,
             ];
         }
 
@@ -191,7 +193,7 @@ class WeightService
             $curveWeight['upperLimit']
         );
 
-        $curves = $this->getCurves($consumerId);
+
 
         $data = [
             'message'     => join(";", $msg),
