@@ -16,6 +16,7 @@
 
 namespace app\common\logic\wechat;
 
+use app\common\model\Weixin;
 use app\utils\Constant;
 use think\Db;
 use think\Facade\Cache;
@@ -48,7 +49,7 @@ class WechatUtilNew extends WxCommon
     {
         if ($config === null) {
             $config =
-                model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal', 'is_delete' => 0], '*');
+                Weixin::getInstance()->queryCommon('t_wx_config', ['wechat_code' => 'perinatal', 'is_delete' => 0], '*');
         }
         $this->config = $config;
 
@@ -132,11 +133,11 @@ class WechatUtilNew extends WxCommon
             $this->config['web_expires'] = 0;
             //Db::connect('db_conf1')->table('t_wx_config')->isUpdate(true,['id' => $wechat['id']])->save(['web_expires' => 0]);
             //Db::name('config')->name('t_wx_config')->where('id', $wechat['id'])->save(['web_expires' => 0]);
-            model('Weixin')->updateCommon('t_wx_config', ['id' => $wechat['id']], ['web_expires' => 0]);
+            Weixin::getInstance()->updateCommon('t_wx_config', ['id' => $wechat['id']], ['web_expires' => 0]);
             return false;
         }
         $web_expires = time() + 7000; // 提前200秒过期
-        model('Weixin')->updateCommon(
+        Weixin::getInstance()->updateCommon(
             't_wx_config',
             ['id' => $wechat['id']],
             ['web_access_token' => $return['access_token'], 'web_expires' => $web_expires]

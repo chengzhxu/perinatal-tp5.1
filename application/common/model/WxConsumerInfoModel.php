@@ -9,7 +9,7 @@ use think\Model;
 /**
  * Class TWxConsumerInfoModel
  *
- * @package app\app\model\consumer\model
+ * @package app\consumer\model
  *
  * @property int $id
  * @property string $mobile

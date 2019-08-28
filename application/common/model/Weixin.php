@@ -16,6 +16,18 @@ use think\Db;
 
 class Weixin
 {
+
+    private static $instance;
+
+    static function getInstance()
+    {
+        if (false == (self::$instance instanceof self)) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
+    }
+
     /*
      * 通用查询方法
      * */
