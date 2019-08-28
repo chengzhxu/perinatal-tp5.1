@@ -261,6 +261,10 @@ class HospitalController extends Controller
     {
 
         $userInfo = request()->adminUserInfo;
+        if($id == $userInfo['hospitalId']) {
+
+            self::returnMsg(999, [], '当前账号绑定的医院信息不能删除！');
+        }
         if ($id != 0) {
             $hospitalArr = self::tree(self::hospitalAll(), $id);
             if (count($hospitalArr) > 0) {

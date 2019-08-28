@@ -7,6 +7,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     //表单重新渲染
     form.render();
 
+    var userInfo = JSON.parse(localStorage.getItem("userInfo"));
+
     var tableObj = table.render({
         id: 'mainList',
         elem: '#mainList',
@@ -16,19 +18,28 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         title: '医院数据',
         cols: [[
             {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left',},
-            {field: 'name', title: '医院名称', width: 200, sort: true, edit: 'text'},
-            {field: 'province', title: '省份', width: 150, sort: true, edit: 'text'},
+            {field: 'name', title: '医院名称', width: 200, sort: true},
+            {field: 'province', title: '省份', width: 150, sort: true},
             {field: 'city', title: '城市', width: 150, sort: true},
             {field: 'area', title: '区域', width: 150, sort: true},
             {field: 'subName', title: '上级医院', width: 150, sort: true},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 200, templet: function (d) {
+                field: 'lock', title: '操作', width: 200, templet: function (data) {
                     var b, c, d;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
 
-                    d = '<button class="layui-btn  layui-btn-danger layui-btn-sm" lay-event="subDel" >删除</button>';
+                    console.log(data.id)
+
+                    if(data.id == userInfo.hospitalId) {
+
+                        d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
+                    } else {
+
+                        d = '<button class="layui-btn  layui-btn-danger layui-btn-sm" lay-event="subDel" >删除</button>';
+                    }
+
                     return c + b + d;
                 }, unresize: true, align: 'center'
             },
