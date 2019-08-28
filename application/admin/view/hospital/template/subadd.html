@@ -1,0 +1,35 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 医院名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="name" lay-verify="required" maxlength="20" placeholder="请输入医院名称" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i>省份</label>
+            <div class="layui-input-block">
+                <input name="province"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i>城市</label>
+            <div class="layui-input-block">
+                <input name="city"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i>区域</label>
+            <div class="layui-input-block">
+                <input name="area"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i>上级医院</label>
+            <div class="layui-input-block">
+                <input name="subHospitalName" value="<%=name%>" readonly lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+            </div>
+        </div>
+        <input name="supHospitalId"  type="hidden" value="<%=id%>" lay-verify="required" class="layui-input"/>
+    </div>
+</form>

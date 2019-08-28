@@ -119,7 +119,6 @@ class SysRoleController extends Controller
             self::returnMsg("999", [], $validate->getError());
         }
 
-
         $check = SysRoleModel::where(
             [
                 'role_id'   => $data['roleId'],

@@ -79,7 +79,15 @@ class AdminLoginController extends Controller
         $key = Config::get("adminapi.token_key");
         $time = time(); //当前时间
 
-        $hospitalInfo = HospitalModel::where(["id" => 1])->find();
+        $hospitalInfo = HospitalModel::where(["id" => $sysUserModel['hospital_id']])->find();
+        if(!empty($hospitalInfo)) {
+
+            $hospitalId = $sysUserModel['hospital_id'];
+            $hospitalName = $hospitalInfo['name'];
+        } else {
+            $hospitalId = 0;
+            $hospitalName = '围产医院';
+        }
 
         //当前角色id
 
@@ -95,9 +103,9 @@ class AdminLoginController extends Controller
             'iat'  => $time, //签发时间
             'data' => [ //自定义信息，不要定义敏感信息
                         'userId'       => $sysUserModel['id'],
-                        'hospitalId'   => 1,
+                        'hospitalId'   => $hospitalId,
                         'userName'     => $data['username'],
-                        'hospitalName' => $hospitalInfo["name"],
+                        'hospitalName' => $hospitalName,
                         'userNickName' => $sysUserModel['user_nickname'],
                         'mobile'       => $sysUserModel['mobile'],
                         'roleId'       => $roleId
