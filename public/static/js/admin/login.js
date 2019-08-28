@@ -65,8 +65,10 @@ function getUserInfo(token) {
         headers: {token: token},
         type: 'get',
         success: function (data) {
+            if(data.code == 200) {
 
-            localStorage.setItem("userInfo", data);
+                localStorage.setItem("userInfo", JSON.stringify(data.content));
+            }
         },
         error: function (data) {
             console.log(data);

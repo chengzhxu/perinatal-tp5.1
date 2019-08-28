@@ -61,6 +61,9 @@ class SysRoleModel extends Model
         }
 
         $res =   Db::name($this -> table)
+            ->alias("t")
+            -> field("t.*, u.user_nickname")
+            ->join("t_sys_user u", "t.create_user_id = u.id", "inner")
             -> where($map)
             -> order("role_id", "desc")
             -> paginate($pageSize, false, ['page' => $page]);

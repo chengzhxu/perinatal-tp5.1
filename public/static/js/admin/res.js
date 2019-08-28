@@ -118,22 +118,27 @@ layui.use(['layer', 'table', 'form'], function () {
                 }
             })
         }
+        // 删除
         if (layEvent === 'delete') {
-            var obj = {"resId": data.resId};
-            showConfirm('确认删除？', function () {
+            showConfirm('确认删除？', function (index) {
                 $.ajax({
                     type: "DELETE",
-                    url: '/sys/res/delete',
-                    data: obj,
+                    method: 'DELETE',
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/res/' + data.resId,
                     success: function (result) {
-                        layer.msg(result.msg);
-                        if (result.success) {
+                        if (result.code == 200) {
+                            layer.close(index)
                             reloadTable(tableObj);
                             getZtree();
+                        } else {
+
+                            layer.msg(result.msg);
                         }
                     },
-                    error: function () {
-                        layer.msg("删除异常");
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
                     }
                 })
             }, 0);
@@ -207,12 +212,12 @@ layui.use(['layer', 'table', 'form'], function () {
         //         //     return;
         //         // }
         $.ajax({
-            method:"GET",
+            method: "GET",
             url: '/v1/admin/api/res/' + node.id,
             headers: {token: localStorage.getItem("token")},
             contentType: 'application/json',
             success: function (result) {
-                if (result == 200) {
+                if (result.code == 200) {
                     showDialogByGet({
                         title: '修改'
                         , template: '/admin/res/edit'
@@ -251,6 +256,9 @@ layui.use(['layer', 'table', 'form'], function () {
                             getZtree();
                         }
                     });
+                } else {
+
+                    layer.msg(result.msg)
                 }
             },
             error: function (data) {
@@ -264,7 +272,6 @@ layui.use(['layer', 'table', 'form'], function () {
 
     $("#res_delete").click(function () {
         var nodes = ztreeObj.getSelectedNodes();
-        console.log(nodes);
         if (nodes.length == 0) {
             layer.msg("请选择节点");
             return;
@@ -274,27 +281,30 @@ layui.use(['layer', 'table', 'form'], function () {
             layer.msg("根节点不能删除");
             return;
         }
-        if (node.attrs.sysFlag == '1') {
-            layer.msg("系统数据禁止删除");
-            return;
-        }
+        // if (node.attrs.isSystem == '1') {
+        //     layer.msg("系统数据禁止删除");
+        //     return;
+        // }
 
-
-        var obj = {"resId": node.id};
-        showConfirm('确认删除？', function () {
+        showConfirm('确认删除？', function (index) {
             $.ajax({
-                type: "GET",
-                url: '/sys/res/delete',
-                data: obj,
+                type: "DELETE",
+                method: 'DELETE',
+                headers: {token: localStorage.getItem("token")},
+                url: '/v1/admin/api/res/' + node.id,
                 success: function (result) {
-                    layer.msg(result.msg);
-                    if (result.success) {
+                    if (result.code == 200) {
+                        layer.close(index)
                         reloadTable(tableObj);
                         getZtree();
+                    } else {
+
+                        layer.msg(result.msg);
                     }
                 },
-                error: function () {
-                    layer.msg("删除异常");
+                error: function (data) {
+
+                    layer.msg(data.responseJSON.msg);
                 }
             })
         }, 0);
@@ -302,6 +312,7 @@ layui.use(['layer', 'table', 'form'], function () {
 
     //查询数据
     $('#query').on('click', function () {
+
         reloadTable(tableObj);
     });
 

@@ -17,8 +17,14 @@ namespace app\utils;
 class AdminConstant
 {
     /**根目录*/
-  const ADMIN_MENU_ROOT = 8;
+    const ADMIN_MENU_ROOT = 8;
 
-  /**一级目录*/
-  const ADMIN_MENU_PARENT = 1;
+    /**一级目录*/
+    const ADMIN_MENU_PARENT = 1;
+
+    /**最大值*/
+    const PAGE_SIZE_MAX = 9999;
+
+    /**分页*/
+    const PAGE_MIN = 1;
 }

@@ -22,7 +22,6 @@ class DocInfoController extends Controller
 
     public function get(Request $request)
     {
-
 //        var_dump($request -> get());exit;
         $userInfo = $request->adminUserInfo;
         // 获取医院信息
