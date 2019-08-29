@@ -172,16 +172,28 @@ class WeightService
         } else {
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
+        $curves = $this->getCurves($consumerId);
 
         $curveWeight = $this->lastCurveWight($consumerId);
+
         if (empty($curveWeight)) {
             return [
                 'message'     => '',
                 'bmiRange' => $bmiRange,
                 'lastCurveWight' => [],
-                'weightCurve' => [],
+                'weightCurve' => $curves,
             ];
         }
+
+        $curve = [
+            "gestationAge"    => "0",
+            "lowLimit"        => "0",
+            "weightChange"    => "0",
+            "upperLimit"      => "0",
+            "pregnancyWeight" => "0.00"
+        ];
+
+        array_unshift($curves, $curve);
 
         $msg = $this->dealWeightCurveMsg(
             $bmi,
@@ -191,7 +203,7 @@ class WeightService
             $curveWeight['upperLimit']
         );
 
-        $curves = $this->getCurves($consumerId);
+
 
         $data = [
             'message'     => join(";", $msg),

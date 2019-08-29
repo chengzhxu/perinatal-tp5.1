@@ -1,0 +1,40 @@
+<form class="myForm">
+    <div id="add_form" class="layui-form">
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="dictId" value="<%=dictId%>">
+        </div>
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="id" value="<%=id%>">
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 标签</label>
+            <div class="layui-input-block">
+                <input type="text" name="itemKey"   value="<%=itemKey%>"maxlength="255" lay-verify="required" placeholder="请输入名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 键值</label>
+            <div class="layui-input-block">
+                <input type="text" name="itemValue"  value="<%=itemValue%>" maxlength="255" lay-verify="required" placeholder="请输入字典类型" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 排序</label>
+            <div class="layui-input-block">
+                <input type="text" name="sort"  value="<%=sort%>" maxlength="30" lay-verify="required" placeholder="请输入字典分类描述" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">Value1</label>
+            <div class="layui-input-block">
+                <input type="text" name="itemValues1"  value="<%=itemValues1%>" maxlength="500" placeholder="请输入字典分类Value1" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">Value2</label>
+            <div class="layui-input-block">
+                <input type="text" name="itemValues2"  value="<%=itemValues2%>" maxlength="500" placeholder="请输入字典分类Value2" class="layui-input">
+            </div>
+        </div>
+    </div>
+</form>

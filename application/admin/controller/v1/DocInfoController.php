@@ -22,8 +22,7 @@ class DocInfoController extends Controller
 
     public function get(Request $request)
     {
-
-//        var_dump($request -> get());exit;
+        //        var_dump($request -> get());exit;
         $userInfo = $request->adminUserInfo;
         // 获取医院信息
         $name = $request->param('name');
@@ -31,21 +30,33 @@ class DocInfoController extends Controller
         $mobile = $request->param('mobile');
         $type = $request->param('status');
         $hospital = $request->param('hospital');
-        //$hospital = "人民医院";
-//        $hospitalId = $request->param('hospitalId');
+        // $hospital = "人民医院";
+        // $hospitalId = $request->param('hospitalId');
         $hospitalId = $userInfo['hospitalId'];
         $startTime = $request->param('startTime');
         //$startTime = '2019-07-01';
         $endTime = $request->param('endTime');
         //$endTime = '2019-08-31';
-        $pages = $request->param('page',1);
+        $pages = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
-        $hospitalModel =  new HospitalModel();
-        $hospitalArr = $hospitalModel->hospitalInfoByDoctor($hospitalId, 2);
-        $where = [
-            ['twdi.is_delete', '=', 0],
-//            ['twdi.hospital_id', 'in', $hospitalArr],
-        ];
+        $hospitalModel = new HospitalModel();
+        if ($hospitalId == 0) {
+            $where = [
+                ['twdi.is_delete', '=', 0],
+            ];
+        } else {
+
+//            var_dump($hospitalId);exit;
+            //$hospitalArr = $hospitalModel->hospitalInfoByDoctor($hospitalId, 2);
+            $hospitalArr = self::tree(self::hospitalAll(), $hospitalId);
+            array_push($hospitalArr, $hospitalId);
+//            var_dump($hospitalArr);exit;
+            $where = [
+                ['twdi.is_delete', '=', 0],
+                ['twdi.hospital_id', 'in', $hospitalArr],
+            ];
+        }
+
         $docInfoModel = new DocInfoModel();
 
         if ($name || $mobile || $type || $hospital || $startTime) {
@@ -70,12 +81,9 @@ class DocInfoController extends Controller
                 array_push($where, ['twui.subscribe_time', '<=', $endTime]);
             }
 
-//            var_dump('a1111', $where);
-
-            $data = $docInfoModel -> get($where, $pages, $pageSize);
+            $data = $docInfoModel->get($where, $pages, $pageSize);
         } else {
-//            var_dump('b2222', $where);
-            $data = $docInfoModel ->get($where, $pages, $pageSize);
+            $data = $docInfoModel->get($where, $pages, $pageSize);
         }
 
         return self::returnMsgToCamelCase(200, CommonUtil::camelCase($data));
@@ -92,15 +100,15 @@ class DocInfoController extends Controller
     {
         $userInfo = $request->adminUserInfo;
 
-        $param = $request -> param();
+        $param = $request->param();
 
         $data = [
             'doctorId' => $param['doctorId'],
-            'createBy'  => $userInfo['userId']
+            'createBy' => $userInfo['userId'],
         ];
 
-        $docInfoModel =  new DocInfoModel();
-        $doc =$docInfoModel -> getDoctorInfo($data['doctorId']);
+        $docInfoModel = new DocInfoModel();
+        $doc = $docInfoModel->getDoctorInfo($data['doctorId']);
         if (empty($doc) || $doc['verify_status'] == null) {
             self::returnMsg(4410);
         }
@@ -111,7 +119,7 @@ class DocInfoController extends Controller
         model('Weixin')->updateCommon(
             't_doctor_verify_record',
             ['doctor_id' => $data['doctorId'], 'is_delete' => 0],
-            ['verify_time' => date('Y-m-d H:i:s', time()),'verify_by' => $data['createBy']]
+            ['verify_time' => date('Y-m-d H:i:s', time()), 'verify_by' => $data['createBy']]
         );
         // 修改医生info记录
         model('Weixin')->updateCommon(
@@ -131,15 +139,15 @@ class DocInfoController extends Controller
     /**
      * 方法描述 医生认证被拒绝
      *
-     * @author   zhd
-     * @date     2019-08-06 20:27:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-06 20:27:30
      */
     public function doctorRefused(Request $request)
     {
         $userInfo = $request->adminUserInfo;
-        $data = $request -> param();
+        $data = $request->param();
         $data['create_by'] = $userInfo['userId'];
         $validate = new Validate(
             [
@@ -152,7 +160,7 @@ class DocInfoController extends Controller
             self::returnMsg(4400);
         }
         $docInfoModel = new DocInfoModel();
-        $doc = $docInfoModel -> getDoctorInfo($data['doctorId']);
+        $doc = $docInfoModel->getDoctorInfo($data['doctorId']);
         if ($doc['verify_status'] != 2) {
             self::returnMsg(4409);
         }
@@ -179,9 +187,43 @@ class DocInfoController extends Controller
         );
         $content = querySendMsg($doc['openid'], ['push_type' => 5, 'wechat_code' => 1]);
         trace($content);
-        $res = subSendCustomMsg($doc['openid'], sprintf($content,$data['refusedString']), 0);
+        $res = subSendCustomMsg($doc['openid'], sprintf($content, $data['refusedString']), 0);
         trace('医生拒绝发送客服消息...');
         trace($res);
         self::returnMsg();
+    }
+
+    private function tree($array, $pid)
+    {
+        $tree = array();
+        foreach ($array as $key => $value) {
+            if ($value['sup_hospital_id'] == $pid) {
+                $value['child'] = self::tree($array, $value['id']);
+                if (!$value['child']) {
+                    unset($value['child']);
+                }
+                $tree[] = $value['id'];
+            }
+        }
+
+        return $tree;
+    }
+
+    /**
+     * 方法描述 : 医院信息
+     *
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/27 20:29
+     *
+     */
+    public function hospitalAll()
+    {
+        $hospital = new HospitalModel();
+        $data = $hospital->hospitalAll();
+
+        return $data;
     }
 }

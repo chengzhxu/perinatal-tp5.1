@@ -7,6 +7,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     //表单重新渲染
     form.render();
 
+    var userInfo = JSON.parse(localStorage.getItem("userInfo"));
+
     var tableObj = table.render({
         id: 'mainList',
         elem: '#mainList',
@@ -16,13 +18,43 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         title: '医院数据',
         cols: [[
             {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left',},
-            {field: 'name', title: '医院名称', width: 200, sort: true, edit: 'text'},
-            {field: 'province', title: '省份', width: 150, sort: true, edit: 'text'},
+            {field: 'name', title: '医院名称', width: 200, sort: true},
+            {field: 'province', title: '省份', width: 150, sort: true},
             {field: 'city', title: '城市', width: 150, sort: true},
             {field: 'area', title: '区域', width: 150, sort: true},
-            {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true },
-            {field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, sort: true},
-            {field: 'qrcodeConsumerUrl', title: '邀请妈妈二维码', width: 150, sort: true}
+            {field: 'subName', title: '上级医院', width: 150, sort: true},
+            // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
+            {
+                field: 'lock', title: '操作', width: 200, templet: function (data) {
+                    var b, c, d;
+                    b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
+                    c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
+
+                    console.log(data.id)
+
+                    if(data.id == userInfo.hospitalId) {
+
+                        d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
+                    } else {
+
+                        d = '<button class="layui-btn  layui-btn-danger layui-btn-sm" lay-event="subDel" >删除</button>';
+                    }
+
+                    return c + b + d;
+                }, unresize: true, align: 'center'
+            },
+            {
+                field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, sort: true, templet: function (d) {
+
+                    return '<button class="layui-btn layui-btn-sm qrcodeDoctorUrl"  lay-event="qrcodeDoctorUrl">邀请医生二维码</button>';
+                }
+            },
+            {
+                field: 'qrcodeConsumerUrl', title: '邀请妈妈二维码', width: 150, templet: function (d) {
+
+                    return '<button class="layui-btn layui-btn-sm qrcodeConsumerUrl" lay-event="qrcodeConsumerUrl">邀请妈妈二维码</button>';
+                }
+            }
         ]],
         request: {
             pageName: 'page',
@@ -51,7 +83,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         reloadTable(tableObj);
     });
 
-    $("#search").click(function () {
+    $("#query").click(function () {
         reloadTable(tableObj);
     });
 
@@ -59,6 +91,197 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
         $("input[name='name']").val("");
         $("input[type='text']").val("");
+    });
+
+    // 监听表格信息
+    table.on('tool(mainList)', function (obj) { //注：tool是工具条事件名，mainList是table原始容器的属性 lay-filter="对应的值"
+        var data = obj.data; //获得当前行数据
+        var layEvent = obj.event; //获得 lay-event 对应的值
+
+        if (layEvent === 'qrcodeDoctorUrl') {
+            var obj = {"id": data.id, "type": "2"};
+            console.log(obj)
+            $.ajax({
+                type: "PATCH",
+                method: "PATCH",
+                headers: {token: localStorage.getItem("token")},
+                url: '/v1/admin/api/qrcode',
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(obj),
+                success: function (result) {
+                    if (result.code == 200) {
+                        var title = '邀请医生<br/>二维码';
+                        var template = '/admin/doctor/qrcode?v=' + result.content.qrCode;
+                        var url = '';
+                        show(title, template, url, result.content.qrCode);
+                    } else {
+                        layer.msg(result.msg);
+                    }
+                },
+                error: function (data) {
+                    console.log(data)
+                    layer.msg("二维码生成错误");
+                }
+            });
+        } else if (layEvent === 'qrcodeConsumerUrl') {
+            var obj = {"id": data.id, "type": "3"};
+            $.ajax({
+                type: "PATCH",
+                method: "PATCH",
+                headers: {token: localStorage.getItem("token")},
+                url: '/v1/admin/api/qrcode',
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(obj),
+                success: function (result) {
+                    if (result.code == 200) {
+                        var title = '邀请妈妈<br/>二维码';
+                        var template = '/admin/doctor/qrcode?v=' + result.content.qrCode;
+                        var url = '';
+                        show(title, template, url, result.content.qrCode);
+                    } else {
+                        layer.msg(result.msg);
+                    }
+                },
+                error: function (data) {
+                    console.log(data)
+                    layer.msg("二维码生成错误");
+                }
+            });
+        } else if(layEvent == 'subAdd') {
+            showDialogByGet({
+                title: '添加'
+                , template: '/admin/hospital/subAdd'
+                , method: "get"
+                , saveUrl: ''
+                , tableObj: tableObj
+                , width: 500
+                , height: 400
+                , htmlData: data
+                , yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-pop").parseForm();
+                    delete  datas.subHospitalName;
+                    console.log(datas)
+                    $.ajax({
+                        type: "POST",
+                        method: 'post',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/hospital',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                },
+            })
+        } else if(layEvent == 'subEdit') {
+            showDialogByGet({
+                title: '添加'
+                , template: '/admin/hospital/edit'
+                , method: "get"
+                , saveUrl: ''
+                , tableObj: tableObj
+                , width: 500
+                , height: 400
+                , htmlData: data
+                , yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-pop").parseForm();
+                    delete  datas.subHospitalName;
+                    console.log(datas)
+                    $.ajax({
+                        type: "PUT",
+                        method: 'PUT',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/hospital',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                },
+            })
+        } else if(layEvent = 'subDel') {
+            showConfirm('确认删除么？', function (index) {
+                $.ajax({
+                    type: "DELETE",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/hospital/' + data.id,
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg("操作成功");
+                            layer.close(index);
+                            reloadTable(tableObjLeft);
+                        } else {
+                            layer.msg(result.msg);
+                            reloadTable(tableObjLeft);
+                        }
+                    },
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
+                    }
+                })
+            }, 0);
+        }
+    });
+
+    // 顶部 [添加]和[删除]操作事件
+    $("#hospital_add").click(function () {
+        var indexL = showDialogByGet({
+            title: '添加医院'
+            , template: '/admin/hospital/add'
+            , width: 500
+            , height: 500,
+            yes: function (index, layero, layerInstance) {
+                var datas = $(".fsh-pop").parseForm();
+                $.ajax({
+                    type: "POST",
+                    url: '/v1/admin/api/hospital',
+                    headers: {token: localStorage.getItem("token")},
+                    contentType: 'application/json',
+                    dataType: "json",
+                    data: JSON.stringify(datas),
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg("操作成功");
+                            layerInstance.closeAll()
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                        }
+                    },
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
+                    }
+                });
+            }
+        });
     });
 });
 

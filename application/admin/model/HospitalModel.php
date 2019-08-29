@@ -237,18 +237,50 @@ class HospitalModel extends Model
     public function hospitalList($data, $page, $pageSize) {
         $map = [];
         if (!empty($data['name'])) {
-            $map[] = ['name', "like", '%'.$data['name'].'%'];
+            $map[] = ['t1.name', "like", '%'.$data['name'].'%'];
         }
         if (!empty($data['province'])) {
-            $map[] = ['province', "like", '%'.$data['province'].'%'];
+            $map[] = ['t1.province', "like", '%'.$data['province'].'%'];
+        }
+        if(!empty($data['id'])) {
+            $map[] = ['t1.id', "in", $data['id']];
+        }
+        if(!empty($data['subName'])) {
+            $map[] = ['t2.name', "like", '%'.$data['subName'].'%'];
         }
 
         $res = Db::name($this->table)
+            -> alias("t1")
+            -> field("t1.*, t2.name subName")
+            -> join("t_hospital t2", "t1.sup_hospital_id = t2.id", "left")
             ->where($map)
-            ->where("is_delete = 0 and op_status = 0")
-            ->order("id", "desc")
+            ->where("t1.is_delete = 0 and t1.op_status = 0")
+            ->order("t1.id", "desc")
             ->paginate($pageSize, false, ['page' => $page]);
 
+//        echo $res; exit;
+
+        return $res;
+    }
+
+    /**
+     * 方法描述  : 所有医院信息
+     *
+     *
+     * @return array
+     * @throws DbException
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @author   rule
+     * @datetime 2019/8/27 20:27
+     *
+     */
+    public function hospitalAll() {
+        $res = Db::name($this->table)
+            ->where("is_delete = 0 and op_status = 0")
+            ->select();
+
+//        var_dump($res); exit;
         return $res;
     }
 }

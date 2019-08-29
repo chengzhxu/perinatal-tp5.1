@@ -49,6 +49,14 @@ Route::group([], function (){
 
     //医院信息
     Route::view('admin/hospital/list','admin@hospital/list');
+    //医院信息添加
+    Route::view('admin/hospital/add','admin@hospital/template/add');
+    //含有上级医院的信息
+    Route::view('admin/hospital/subAdd','admin@hospital/template/subadd');
+    //修改
+    Route::view('admin/hospital/edit','admin@hospital/template/edit');
+
+
 
     //资源管理
     Route::view('admin/res/list','admin@res/list');

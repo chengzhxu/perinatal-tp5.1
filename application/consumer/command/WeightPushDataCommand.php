@@ -82,13 +82,14 @@ class WeightPushDataCommand extends Command
             $where[] = ['id', '>', $startTemplateId];
             $where[]  = ['user_type', '=', WxUserInfoModel::USER_TYPE_CONSUMER];
             $templates = WxPushnoticebatchRepo::getTodayWeightPushNoticeBatch($where, $orderBy, $limit);
-
-            if ($templates->isEmpty()) break;
+            if ($templates->isEmpty()) return;
             $consumers = [];
+            $betweenDates = [];
             /* @var WxPushnoticebatchModel $template  */
             foreach ($templates as $template) {
                 $targetId = $template->target_id;
-                echo 'template id=' . $template->id . PHP_EOL;
+                $output->writeln('template id=' . $template->id );
+                $output->writeln('template consumerId=' . $targetId);
                 /* @var WxConsumerInfoModel $consumer */
                 if (isset($consumers[$targetId])) {
                     $consumer = $consumers[$targetId];
@@ -99,22 +100,27 @@ class WeightPushDataCommand extends Command
                 $consumers[$targetId] = $consumer;
                 if (is_null($consumer)) continue;
 
-                echo 'template consumerId=' . $consumer->id . PHP_EOL;
-                echo '===template' . PHP_EOL;
+                $output->writeln('===template' . PHP_EOL . PHP_EOL . PHP_EOL);
 
-                list($startWeekDate, $endWeekDate) = $this->getBetweenDate($consumer->last_menstrual, $currentDate);
+                if (isset($betweenDates[$targetId])) {
+                    list($startWeekDate, $endWeekDate) = $betweenDates[$targetId];
+                } else {
+                    list($startWeekDate, $endWeekDate) = $betweenDates[$targetId] = $this->getBetweenDate($consumer->last_menstrual, $currentDate);
+                }
 
-                // 只处理推送日期在（新的孕周）
+                // 只处理推送日期在（当前孕周）
                 if ($template->push_time >= $endWeekDate) continue;
 
                 $where = [];
-                $where[] = ['record_date', '>=', $currentDate];
+                $where[] = ['record_date', '>=', $startWeekDate];
                 $where[] = ['record_date', '<', $endWeekDate];
                 $consumerWeight = ConsumerWeightRepo::getConsumerWeight($targetId, $where);
+                var_dump($consumerWeight);
                 if (is_null($consumerWeight)) continue;
 
                 $template->op_status = 1;
                 $template->save();
+                $output->writeln('template id=' . $template->id . ', success');
             }
 
             $startTemplateId = $template->id;
@@ -138,9 +144,9 @@ class WeightPushDataCommand extends Command
 
         // 计算孕周
         if ($days % 7 === 0) {
-            $gestationAge = $days/7 + 1;
+            $gestationAge = $days/7;
         } else {
-            $gestationAge = intval(floor($days/7)) + 1;
+            $gestationAge = intval(floor($days/7));
         }
 
         $prevDays = $gestationAge * 7;

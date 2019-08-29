@@ -85,10 +85,10 @@ class PushService
         $new3Timestamp = strtotime("+".($addDays + 2)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
-        $new3Timestamp = strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual));
+        $new3Timestamp = strtotime("+".($addDays + 5)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
-        $weightLastTime = date('Y-m-d', strtotime("+".($addDays + 7)." days", strtotime($lastMenstrual)));
+        $weightLastTime = date('Y-m-d', strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual)));
 
 
 

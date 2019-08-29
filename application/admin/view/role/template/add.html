@@ -1,0 +1,27 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 角色名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="roleName" lay-verify="required" maxlength="20" placeholder="请输入角色名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 状态</label>
+            <div class="layui-input-block">
+                <select id="roleStateList" name="roleState" lay-filter="roleStateList" lay-verify="required">
+                    <!--<option value="">请选择角色状态</option>-->
+                    <option value="1">启用</option>
+                    <option value="0">禁用</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">备注</label>
+            <div class="layui-input-block">
+                <textarea name="remark" maxlength="100" placeholder="请输入内容" class="layui-textarea"></textarea>
+            </div>
+        </div>
+    </div>
+</form>

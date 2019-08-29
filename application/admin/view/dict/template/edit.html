@@ -1,0 +1,28 @@
+<form class="myForm">
+    <div id="add_form" class="layui-form">
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="id" value="<%=id%>">
+        </div>
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="parentNo" value="<%=id%>">
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="name"  value="<%=name%>" maxlength="50" lay-verify="required" placeholder="请输入名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 类型</label>
+            <div class="layui-input-block">
+                <input type="text" name="code"  value="<%=code%>" maxlength="50" lay-verify="required" placeholder="请输入字典类型" class="layui-input layui-btn-disabled" disabled>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"> 描述</label>
+            <div class="layui-input-block">
+                <input type="text" name="description"  value="<%=description%>" maxlength="30" placeholder="请输入字典分类描述" class="layui-input">
+            </div>
+        </div>
+    </div>
+</form>

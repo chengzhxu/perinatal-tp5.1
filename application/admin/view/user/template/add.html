@@ -1,3 +1,6 @@
+<script type="text/javascript" src="__PUBLIC__/static/layui/layui.all.js"></script>
+<link rel="stylesheet" href="__PUBLIC__/static/layui/css/layui.css"/>
+<script type="text/javascript" src="__PUBLIC__/static/js/tableSelect.js"></script>
 <form class="fsh-pop">
     <div id="add_form" class="layui-form">
         <div class="layui-form-item">
@@ -26,15 +29,76 @@
             </div>
         </div>
         <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 归属医院</label>
+            <div class="layui-input-block">
+                <input type="text" name="name" placeholder="请输入医院名称" autocomplete="off" class="layui-input" id="demo2">
+            </div>
+        </div>
+        <input type="hidden" name="hospitalId"  autocomplete="off" class="layui-input">
+        <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 状态</label>
             <div class="layui-input-block">
                 <select id="userState" name="userState" lay-filter="partnerList" lay-verify="required">
                     <option value="1" aria-checked="true">启用</option>
-                    <option value="0" >禁用</option>
-                    <option value="2" >锁定</option>
+                    <option value="0">禁用</option>
+                    <option value="2">锁定</option>
                 </select>
             </div>
         </div>
     </div>
 </form>
 <script src="__PUBLIC__/static/js/jquery-2.2.4.min.js"></script>
+<script>
+    var form = layui.form;
+    form.render();
+    var tableSelect = layui.tableSelect;
+
+
+    // tableSelect.render({
+    //     elem: '#demo',
+    //     searchKey: 'my',
+    //     checkedKey: 'id',
+    //     searchPlaceholder: '自定义文字和name',
+    //     table: {
+    //         url: '/static/json/table.json',
+    //         cols: [[
+    //             { type: 'checkbox' },
+    //             { field: 'id', title: 'ID', width: 100 },
+    //             { field: 'username', title: '姓名', width: 300 },
+    //             { field: 'sex', title: '性别', width: 100 }
+    //         ]]
+    //     },
+    //     done: function (elem, data) {
+    //         var NEWJSON = []
+    //         layui.each(data.data, function (index, item) {
+    //             NEWJSON.push(item.username)
+    //         })
+    //         elem.val(NEWJSON.join(","))
+    //     }
+    // })
+
+    tableSelect.render({
+        elem: '#demo2',
+        checkedKey: 'id',
+        searchPlaceholder: '自定义文字和name',
+        table: {
+            url: '/v1/admin/api/hospital/select',
+            headers: {token: localStorage.getItem("token")},
+            cols: [[
+                {type: 'radio'},
+                {field: 'id', title: 'ID'},
+                {field: 'name', title: '医院名称'},
+                {field: 'province', title: '省份'}
+            ]]
+        },
+        done: function (elem, data) {
+            var NEWJSON = []
+            layui.each(data.data, function (index, item) {
+                NEWJSON.push(item.name)
+                $(".fsh-pop input[name=hospitalId]").val(item.id);
+            });
+
+            elem.val(NEWJSON.join(","))
+        }
+    })
+</script>
