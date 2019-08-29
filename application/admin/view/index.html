@@ -144,8 +144,10 @@
 <script src="__PUBLIC__/static/js/jquery-2.2.4.min.js"></script>
 <script>
     var userInfo = JSON.parse(localStorage.getItem("userInfo"));
-    $(".userName").text(userInfo.userNickName);
-    $(".adminName").text(userInfo.userNickName);
+    if(userInfo!= null) {
+        $(".userName").text(userInfo.userNickName);
+        $(".adminName").text(userInfo.userNickName);
+    }
 </script>
 </body>
 </html>

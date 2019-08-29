@@ -16,9 +16,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         title: '医院数据',
         cols: [[
             {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left',},
-            {field: 'roleName', title: '角色名称', width: 200, sort: true, align: 'center', edit: 'text'},
+            {field: 'roleName', title: '角色名称', width: 200, sort: true, align: 'center'},
             {
-                field: 'roleState', title: '角色状态', width: 150, sort: true, align: 'center', edit: 'text', templet: function (d) {
+                field: 'roleState', title: '角色状态', width: 150, sort: true, align: 'center',  templet: function (d) {
                     if (d.roleState == 0) {
 
                         return '禁用';
@@ -28,9 +28,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
                 }
             },
-            {field: 'remark', title: '备注', width: 150, sort: true, align:'center', edit: 'text'},
-            {field: 'userNickname', title: '创建人', width: 150, sort: true, align: 'center', edit: 'text'},
-            {field: 'createTime', title: '创建时间', width: 200, sort: true, edit: 'text'},
+            {field: 'remark', title: '备注', width: 150, sort: true, align:'center'},
+            {field: 'userNickname', title: '创建人', width: 150, sort: true, align: 'center'},
+            {field: 'createTime', title: '创建时间', width: 200, sort: true},
             {
                 field: 'lock', title: '操作', width: 250, templet: function (d) {
                     return d.roleName == '超级管理员' ?
