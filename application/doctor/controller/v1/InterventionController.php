@@ -46,6 +46,7 @@ class InterventionController extends UserInfoController
             'consumerId'            => input('consumerId'),
             'physicalActivityLevel' => input('physicalActivityLevel'),
             'operationToken'        => input('operationToken'),
+            'hotCardValue'          => input('hotCardValue'),
         ];
         if ($data['consumerId'] == null) {
             self::returnMsg(4400);
@@ -109,59 +110,68 @@ class InterventionController extends UserInfoController
                 ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0],
                 'item_value'
             );
-
-            /** 计算热卡 */
-            $daily = CalculatUtil::dailylcal(
-                $consumerInfo['height'],
-                round($bmi, 2),
-                $consumerInfo['lastMenstrual'],
-                $itemValue['item_value']
-            );
-            /** 计算相应的干预指导模板值 */
-            $value = InterventionTemplateUtil::calculateTempValue($daily);
-            $target = 0;
-            if ($value != null && !empty($value)) {
-                if (is_array($value) && count($value) == 2) {
-                    $value1 = $daily - $value[0]['item_value'];
-                    $value2 = $value[1]['item_value'] - $daily;
-                    if ($value1 > $value2) {
-                        $target = $value[1]['item_value'];
+            $flag = 0;
+            $temp = [];
+            if ($data['hotCardValue'] != null) {
+                /** 查询热卡模板缓存 */
+                $temp =
+                    Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
+                if ($temp) {
+                    $flag = 1;
+                }
+            } else {
+                /** 计算热卡 */
+                $daily = CalculatUtil::dailylcal(
+                    $consumerInfo['height'],
+                    round($bmi, 2),
+                    $consumerInfo['lastMenstrual'],
+                    $itemValue['item_value']
+                );
+                /** 计算相应的干预指导模板值 */
+                $value = InterventionTemplateUtil::calculateTempValue($daily);
+                $target = 0;
+                if ($value != null && !empty($value)) {
+                    if (is_array($value) && count($value) == 2) {
+                        $value1 = $daily - $value[0]['item_value'];
+                        $value2 = $value[1]['item_value'] - $daily;
+                        if ($value1 > $value2) {
+                            $target = $value[1]['item_value'];
+                        } else {
+                            $target = $value[0]['item_value'];
+                        }
                     } else {
-                        $target = $value[0]['item_value'];
+                        $target = $value['item_value'];
                     }
-                } else {
-                    $target = $value['item_value'];
                 }
             }
-            /** 查询模板值对应的干预数据 */
-            $distribution = $weiXin->queryCommon(
-                't_nutrition_distribution',
-                ['template_type' => $target, 'is_delete' => 0],
-                'distribution_list distributionList,weight_ratio weightRatio,recipe'
-            );
-            $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
 
-            $weightRatio = json_decode($distribution['weightRatio'], true);
-            foreach ($weightRatio['food'] as $item => $value) {
-                $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+            if ($flag == 1) {
+                $distribution = $temp;
+            } else {
+                /** 查询模板值对应的干预数据 */
+                $distribution = $weiXin->queryCommon(
+                    't_nutrition_distribution',
+                    ['template_type' => $target, 'is_delete' => 0],
+                    'distribution_list distributionList,weight_ratio weightRatio,recipe'
+                );
+                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+
+                $weightRatio = json_decode($distribution['weightRatio'], true);
+                foreach ($weightRatio['food'] as $item => $value) {
+                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                }
+
+                $distribution['weightRatio'] = $weightRatio;
+                $distribution['recipe'] = json_decode($distribution['recipe'], true);
             }
 
-            $distribution['weightRatio'] = $weightRatio;
-            $distribution['recipe'] = json_decode($distribution['recipe'], true);
             $consumerInfo['bmi'] = round($bmi, 2);
             $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
-            $weekDay = explode(Constant::WEEK_DAY, $gestationalWeek);
-            if ($weekDay[0] == 0) {
-                $consumerInfo['gestationalWeek'] = '1'.Constant::WEEK_DAY;
-            } elseif ($weekDay[0] >= 40) {
-                $consumerInfo['gestationalWeek'] = '40'.Constant::WEEK_DAY;
-            } else {
-                $consumerInfo['gestationalWeek'] = $gestationalWeek;
-            }
+            $consumerInfo['gestationalWeek'] = $gestationalWeek;
 
             $distribution['consumerInfo'] = $consumerInfo;
             /** 热卡 */
-            $distribution['calorie'] = $target;
+            $distribution['calorie'] = $data['hotCardValue'] == null ? $target : $data['hotCardValue'];
             /** 查询gi列表 */
             $giList = $weiXin->queryDataDict('gi_list', 1, 99);
             $giArray = $giList->toArray();
@@ -174,6 +184,16 @@ class InterventionController extends UserInfoController
             );
         } else {
             $distribution = $interventionInfo;
+            if ($data['hotCardValue'] != null) {
+                if ($distribution['calorie'] != $data['hotCardValue']) {
+                    /** 查询热卡模板缓存 */
+                    $temp =
+                        Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
+                    $distribution['distributionList'] = $temp['distributionList'];
+                    $distribution['weightRatio'] = $temp['weightRatio'];
+                    $distribution['recipe'] = $temp['recipe'];
+                }
+            }
         }
 
         if ($data['operationToken'] != null) {

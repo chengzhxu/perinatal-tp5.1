@@ -31,6 +31,7 @@ class SendModel
             'userInfo.is_delete'  => 0,
             'pushBatch.user_type' => 1,
             'pushBatch.push_time' => $pushTime,
+            'pushBatch.op_status' => 0
         ];
 
         return Db::name('t_wx_pushnoticebatch')
@@ -66,8 +67,6 @@ class SendModel
                            pushBatch.weight_last_time weightLastTime'
             )
             ->select();
-
-
     }
 
 }

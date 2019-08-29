@@ -66,6 +66,9 @@ class StudioController extends UserInfoController
             ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 0],
             'permissions_value'
         );
+        if (empty($permissions) || $permissions['permissions_value'] == null) {
+            self::returnMsg(5007);
+        }
         $base = [];
         /** 组标签 */
         if ($data['group'] != null) {
@@ -208,6 +211,9 @@ class StudioController extends UserInfoController
             ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 0],
             'permissions_value'
         );
+        if (empty($permissions) || $permissions['permissions_value'] == null) {
+            self::returnMsg(5007);
+        }
         $numArray = [];
         switch ($permissions['permissions_value']) {
             case 0:

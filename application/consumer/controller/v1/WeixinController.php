@@ -103,7 +103,7 @@ class WeixinController
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
-                case "text":
+                /*case "text":
                 case "image":
                 case "voice":
                 case "video":
@@ -111,16 +111,17 @@ class WeixinController
                 case "location":
                 case "link":
                     $resultStr = $this->handleText($postObj);
-                    break;
+                    break;*/
                 case "event":
                     $resultStr = $this->handleEvent($postObj);
                     break;
                 default:
-                    $resultStr = "Unknow msg type: ".$RX_TYPE;
+                    //$resultStr = "Unknow msg type: ".$RX_TYPE;
+                    $resultStr = '';
                     break;
             }
             echo $resultStr; // 回复给微信推送
-
+            exit;
         } else {
             echo "";
             exit;

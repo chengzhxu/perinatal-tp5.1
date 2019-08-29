@@ -292,8 +292,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->alias('consumerInfo')
             ->join(
                 't_attention attention',
-                'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='
-                .$hospitalId
+                'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 and attention.`user_type` = 2 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='.$hospitalId
             )
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)

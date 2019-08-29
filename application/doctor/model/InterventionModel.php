@@ -65,7 +65,7 @@ class InterventionModel
             ->field('replace(fd_name," ","") fdName,
                            round(edible,0) weight,
                            round(energy_kcal,2) energyKcal,
-                           ("http://120.79.29.193:8886/group1/M00/00/00/fwAAAVtoMWmAEhkSAAGNsLQwpslkj2.png") AS img,
+                           image_url  AS img,
                             id')
             ->paginate($pageSize, false, ['page' => $page]);
     }
@@ -82,6 +82,23 @@ class InterventionModel
             ->order('sort', $sort)
             ->field('di.item_value,di.item_value1,di.item_value2')
             ->select();
+        return $subSql;
+    }
+
+    public function queryDict($queryType, $queryKey, $sort = 'asc')
+    {
+        $subSql = Db::connect('db_conf1')
+            ->name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.item_key', $queryKey)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->order('sort', $sort)
+            ->field('di.item_value,di.item_value1,di.item_value2')
+            ->find();
+        
         return $subSql;
     }
 }

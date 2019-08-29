@@ -105,7 +105,7 @@ class WeixinController
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
-                case "text":
+                /*case "text":
                 case "image":
                 case "voice":
                 case "video":
@@ -113,16 +113,17 @@ class WeixinController
                 case "location":
                 case "link":
                     $resultStr = $this->handleText($postObj);
-                    break;
+                    break;*/
                 case "event":
                     $resultStr = $this->handleEvent($postObj);
                     break;
                 default:
-                    $resultStr = "Unknow msg type: ".$RX_TYPE;
+                    //$resultStr = "Unknow msg type: ".$RX_TYPE;
+                    $resultStr = '';
                     break;
             }
             echo $resultStr; // 回复给微信推送
-
+            exit;
         } else {
             echo "";
             exit;
@@ -143,8 +144,13 @@ class WeixinController
             $contentStr = "谢谢你长这么好看还关注我(∩_∩)";
             $resultStr = sprintf($this->textTpl, $fromUsername, $toUsername, $time, $msgType, $contentStr);
             echo $resultStr;
+            //return 'SUCCESS';
         } else {
-            echo "请输入...";
+            //echo "请输入...";
+            $msgType = "text";
+            $contentStr = "谢谢你长这么好看还关注我(∩_∩)lll";
+            $resultStr = sprintf($this->textTpl, $fromUsername, $toUsername, $time, $msgType, $contentStr);
+            return $resultStr;
         }
     }
 
