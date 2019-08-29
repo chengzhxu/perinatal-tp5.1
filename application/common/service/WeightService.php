@@ -185,6 +185,16 @@ class WeightService
             ];
         }
 
+        $curve = [
+            "gestationAge"    => "0",
+            "lowLimit"        => "0",
+            "weightChange"    => "0",
+            "upperLimit"      => "0",
+            "pregnancyWeight" => "0.00"
+        ];
+
+        array_unshift($curves, $curve);
+
         $msg = $this->dealWeightCurveMsg(
             $bmi,
             $curveWeight['gestationAge'],
