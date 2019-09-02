@@ -55,6 +55,7 @@ class VisitController extends UserInfoController
     public function getVisitCalendar(Request $request)
     {
         $consumerId = $request->param('consumerId');
+        $month = $request->param('month');
         if (!isset($consumerId)) {
 
             return self::returnMsg(999, [], "患者信息不存在");
@@ -72,7 +73,12 @@ class VisitController extends UserInfoController
 
             $date = strtotime($check['appointment_date']);
         } else {
-            $date = time();
+            if(isset($month)) {
+
+                $date = strtotime($month);
+            } else {
+                $date = time();
+            }
         }
 
         /** 校验签名 */
@@ -200,6 +206,9 @@ class VisitController extends UserInfoController
         $input['createBy'] = $this->userInfo['id'];
 
         //        $input['createBy'] = 1;
+        if(isset($input['month'])) {
+            unset($input['month']);
+        }
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
@@ -259,7 +268,7 @@ class VisitController extends UserInfoController
             $base = new BaseUtil();
             $wxUserInfo = self::getCustomerInfo($input['consumerId']);
             if(!empty($wxUserInfo)) {
-                trace(1111111111111111111111111111111111111111);
+
                 $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate']);
             }
 
@@ -295,6 +304,10 @@ class VisitController extends UserInfoController
         $input = json_decode($request->getContent(), true);
 
         $input['createBy'] = $this->userInfo['id'];
+
+        if(isset($input['month'])) {
+            unset($input['month']);
+        }
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息

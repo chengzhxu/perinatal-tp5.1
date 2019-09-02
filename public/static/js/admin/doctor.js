@@ -41,12 +41,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {
                 field: 'sex', title: '性别', width: 100, templet: function (d) {
                     var content;
-                    if (d.sex == 0) {
-                        content = "保密"
-                    } else if (d.sex == 1) {
+                    if (d.sex == 1) {
                         content = "男"
-                    } else {
+                    } else if (d.sex == 2) {
                         content = "女"
+                    } else if(d.sex == 0){
+                        content = "保密"
                     }
 
                     return content;
