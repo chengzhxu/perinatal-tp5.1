@@ -64,7 +64,8 @@ class SendModel
                            doctorInfo.real_name doctorRealName,
                            visit.appointment_date appointmentDate,
                            consumerInfo.real_name consumerRealName,
-                           pushBatch.weight_last_time weightLastTime'
+                           pushBatch.weight_last_time weightLastTime,
+                           visit.remark remark'
             )
             ->select();
     }
