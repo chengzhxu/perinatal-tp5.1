@@ -18,10 +18,12 @@ use app\doctor\model\ConsumerVisitModel;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
+use app\utils\BaseUtil;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Db;
 use think\db\exception\DataNotFoundException;
 use think\Request;
 use think\response\Json;
@@ -53,6 +55,7 @@ class VisitController extends UserInfoController
     public function getVisitCalendar(Request $request)
     {
         $consumerId = $request->param('consumerId');
+        $month = $request->param('month');
         if (!isset($consumerId)) {
 
             return self::returnMsg(999, [], "患者信息不存在");
@@ -60,7 +63,7 @@ class VisitController extends UserInfoController
 
         $createBy = $this->userInfo['id'];
 
-        $id = $request->param("id");
+        $id = $request->param('id');
         if (isset($id)) {
             $check = ConsumerVisitModel::where('id', $id)->find();
             if ($check['is_delete'] == 1 || $check['op_status'] == 1) {
@@ -68,10 +71,14 @@ class VisitController extends UserInfoController
                 self::returnMsg(111, [], '随访预约已删除');
             }
 
-            $date = strtotime($check['create_time']);
+            $date = strtotime($check['appointment_date']);
         } else {
+            if(isset($month)) {
 
-            $date = time();
+                $date = strtotime($month);
+            } else {
+                $date = time();
+            }
         }
 
         /** 校验签名 */
@@ -199,6 +206,9 @@ class VisitController extends UserInfoController
         $input['createBy'] = $this->userInfo['id'];
 
         //        $input['createBy'] = 1;
+        if(isset($input['month'])) {
+            unset($input['month']);
+        }
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
@@ -246,14 +256,22 @@ class VisitController extends UserInfoController
 
             $param['id'] = $result;
             //$openid, $content, $userType = 0
-            self::sendVisitContent(
-                $input['createBy'],
-                $input['consumerId'],
-                $input['appointmentDate'],
-                $this->userInfo['real_name']
-            );
+//            self::sendVisitContent(
+//                $input['createBy'],
+//                $input['consumerId'],
+//                $input['appointmentDate'],
+//                $this->userInfo['real_name']
+//            );
             // 随访通知添加
             self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
+
+            $base = new BaseUtil();
+            $wxUserInfo = self::getCustomerInfo($input['consumerId']);
+            if(!empty($wxUserInfo)) {
+
+                $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate']);
+            }
+
 
             if ($result >= 1) {
 
@@ -287,6 +305,10 @@ class VisitController extends UserInfoController
 
         $input['createBy'] = $this->userInfo['id'];
 
+        if(isset($input['month'])) {
+            unset($input['month']);
+        }
+
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('editVisit')->check($input)) {
@@ -298,14 +320,6 @@ class VisitController extends UserInfoController
             if ($appointmentDate - $now < 0) {
 
                 self::returnMsg(999, [], '当前日期不能预约');
-                //                $strTime = date('Y-m-d', time());
-                //                if($strTime == $input['appointmentDate']) {
-                //
-                //                    self::returnMsg(999, [], '当前日期不能预约');
-                //                } else {
-                //
-                //                    self::returnMsg(999, [], '预约时间选择错误');
-                //                }
             }
 
             $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
@@ -358,6 +372,13 @@ class VisitController extends UserInfoController
                 $pushnoticebatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
 
                 self::addPushNoticeBatch($pushnoticebatchModelArray, $param);
+
+                $base = new BaseUtil();
+                $wxUserInfo = self::getCustomerInfo($input['consumerId']);
+                if(!empty($wxUserInfo)) {
+
+                    $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate']);
+                }
             }
 
             if ($result >= 1) {
@@ -529,5 +550,31 @@ class VisitController extends UserInfoController
 
             self::returnMsg(999, [], '不能重复预约！');
         }
+    }
+
+    /**
+     * 方法描述 : 消费者信息
+     *
+     * @param $id
+     * @return array|\PDOStatement|string|\think\Model|null
+     * @throws DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/8/29 19:55
+     *
+     */
+    private function getCustomerInfo($id)
+    {
+        $res = Db::name("t_wx_user_info")
+             ->alias("t")
+            ->field("t.openid, t.unionid, t.nickname")
+            -> join("t_wx_consumer_info t1", "t.id = t1.user_id","inner")
+            -> where("t.is_delete = 0 and t1.is_delete = 0")
+            ->where([
+                't1.id' => $id
+            ]) -> find();
+
+        return $res;
     }
 }

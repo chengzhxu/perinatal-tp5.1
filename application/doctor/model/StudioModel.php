@@ -69,6 +69,7 @@ class StudioModel
             ->field(
                 'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel '
             )
+            ->order('consumerInfo.id desc')
             ->group(
                 'consumerInfo.id ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
@@ -127,6 +128,7 @@ class StudioModel
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel '
             )
+            ->order('consumerInfo.id desc')
             ->group('consumerInfo.id')
             ->paginate($pageSize, false, ['page' => $page]);
 
@@ -178,6 +180,7 @@ class StudioModel
                 consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,
                 (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel'
             )
+            ->order('consumerInfo.id desc')
             ->group(
                 '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
@@ -234,6 +237,7 @@ class StudioModel
                 GROUP_CONCAT( DISTINCT item.item_value SEPARATOR ",")  illnessLabel,  (SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel 
 '
             )
+            ->order('consumerInfo.id desc')
             ->group(
                 '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
@@ -292,8 +296,7 @@ GROUP BY consumerInfo.`group_label` ',
             ->alias('consumerInfo')
             ->join(
                 't_attention attention',
-                'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='
-                .$hospitalId
+                'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 and attention.`user_type` = 2 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='.$hospitalId
             )
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)

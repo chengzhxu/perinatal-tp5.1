@@ -8,6 +8,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     form.render();
 
     var userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    console.log(userInfo)
 
     var tableObj = table.render({
         id: 'mainList',
@@ -32,7 +33,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     console.log(data.id)
 
-                    if(data.id == userInfo.hospitalId) {
+                    if(userInfo != null && data.id == userInfo.hospitalId) {
 
                         d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
                     } else {
@@ -283,5 +284,17 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             }
         });
     });
+
+    function show(title,template,url,data) {
+        showDialogByGet({
+            title:title,
+            template: template,
+            saveUrl: url,
+            btn:null,
+            width: 500,
+            height: 500,
+            htmlData:data
+        })
+    }
 });
 

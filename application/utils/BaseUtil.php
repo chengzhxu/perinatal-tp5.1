@@ -15,6 +15,7 @@ namespace app\utils;
 
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\doctor\model\InterventionModel;
 
 class BaseUtil
 {
@@ -46,4 +47,42 @@ class BaseUtil
         return $signPackage;
     }
 
+    /**
+     * 方法描述 随访推送微信模板消息
+     *
+     * @author   zhd
+     * @date     2019-08-29 17:33:30
+     * @param    $doctorRealName 医生注册姓名
+     * @param    $appointmentDate 随访时间
+     * @param    $consumerOpenid 用户openid
+     */
+    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate) {
+        $intervention = new InterventionModel();
+        $res = $intervention->queryDict(Constant::WX_TEMPLATE, Constant::VISIT_TEMPLATE);
+        $template = $res['item_value'];
+        $template =
+            str_replace('{keyword2}', $doctorRealName, $template);
+        $template =
+            str_replace('{keyword3}', $appointmentDate, $template);
+        $templateArray = json_decode($template, true);
+        $postData = [];
+        foreach ($templateArray as $key => $value) {
+            $postData[$key]['value'] = $value;
+            $postData[$key]['color'] = isset($rawDataArr['color']) ? $templateArray['color'] : '';
+        }
+        $param = json_encode(['touser' => $consumerOpenid, 'template_id' => $res['item_value1'], 'data' => $postData]);
+        $config = model('Weixin')->queryCommon(
+            't_wx_config',
+            ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
+            '*'
+        );
+        $wechat = new WechatUtilNew($config);
+        $access_token = $wechat->getAccessToken();
+        $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $access_token), 'POST', $param);
+        if ($return === false) {
+            return false;
+        } else {
+            return true;
+        }
+    }
 }

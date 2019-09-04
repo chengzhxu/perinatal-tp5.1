@@ -37,11 +37,13 @@ trait Send
         $return['msg'] = $message == '' && $code != null ? Error::message($code) : $message;
         $return['content'] = empty($data) ? $data : margeArray($data);
         // 发送头部信息
-        foreach ($header as $name => $val) {
-            if (is_null($val)) {
-                header($name);
-            } else {
-                header($name.':'.$val);
+        if (!empty($header)) {
+            foreach ($header as $name => $val) {
+                if (is_null($val)) {
+                    header($name);
+                } else {
+                    header($name.':'.$val);
+                }
             }
         }
         //Access-Control-Allow-Origin

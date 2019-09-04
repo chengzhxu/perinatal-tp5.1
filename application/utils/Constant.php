@@ -132,6 +132,9 @@ class Constant
     /** 体重微信模板 */
     const WEIGHT_TEMPLATE = 'weight_template';
 
+    /** 微信模板 */
+    const WX_TEMPLATE = 'wx_template';
+
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',

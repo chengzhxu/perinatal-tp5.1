@@ -31,6 +31,7 @@ class SendModel
             'userInfo.is_delete'  => 0,
             'pushBatch.user_type' => 1,
             'pushBatch.push_time' => $pushTime,
+            'pushBatch.op_status' => 0
         ];
 
         return Db::name('t_wx_pushnoticebatch')
@@ -63,11 +64,10 @@ class SendModel
                            doctorInfo.real_name doctorRealName,
                            visit.appointment_date appointmentDate,
                            consumerInfo.real_name consumerRealName,
-                           pushBatch.weight_last_time weightLastTime'
+                           pushBatch.weight_last_time weightLastTime,
+                           visit.remark remark'
             )
             ->select();
-
-
     }
 
 }

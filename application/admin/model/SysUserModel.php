@@ -81,10 +81,11 @@ class SysUserModel extends Model
         }
 
         $res = Db::name($this->table)
-            -> field("u.*, sr.role_name")
+            -> field("u.*, sr.role_name, h.name hospitalName")
             ->alias('u')
             -> join("t_sys_user_role ur", "u.id = ur.user_id","left")
             -> join("t_sys_role sr","ur.role_id = sr.role_id","left")
+            -> join("t_hospital h", "h.id = u.hospital_id", "left")
             ->where($map)
             ->where("u.is_delete = 0 and u.op_status = 0")
             ->order("u.id", "desc")

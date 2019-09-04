@@ -82,6 +82,8 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword2}', $value['doctorRealName'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
                             str_replace('{keyword3}', $value['appointmentDate'], $templateMsg['keyword3']);
+                        $templateMsg['keyword1'] =
+                            str_replace('{keyword1}', $value['remark'], $templateMsg['keyword1']);
                     }
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {

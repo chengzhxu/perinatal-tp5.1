@@ -18,8 +18,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {type: 'numbers', title: '序号', width: 80},
             {field: 'userName', title: '账号', width: 120, sort: true, align: 'center'},
             {field: 'userNickname', title: '昵称', width: 150, sort: true, align: 'center'},
-            {field: 'mobile', title: '手机号', width: 150, sort: true, align: 'center', totalRow: true},
-            {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center', totalRow: true},
+            {field: 'mobile', title: '手机号', width: 150, sort: true, align: 'center'},
+            {field: 'hospitalName', title: '医院名称', width: 250, sort: true, align: 'center'},
+            {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
             {
                 field: 'userState', title: '状态', width: 100, sort: true, totalRow: true, templet: function (d) {
                     if (d.userState == 0) {

@@ -1,0 +1,61 @@
+{
+  "success": true,
+  "msg": "",
+  "data": [
+    {
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "totalPage": 1,
+      "order": null,
+      "resId": "1",
+      "resName": "系统管理",
+      "parentId": "0",
+      "resType": 1,
+      "resCode": "sys",
+      "resUrl": null,
+      "resIcon": "icon-set",
+      "resOrder": 1,
+      "resState": 1,
+      "isLeaf": 0,
+      "isSystem": 1,
+      "remark": null,
+      "createUserId": "2",
+      "createTime": "2018-01-01 00:00:00",
+      "updateUserId": "2",
+      "updateTime": 1520215715000,
+      "subList": null
+    },
+    {
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "totalPage": 1,
+      "order": null,
+      "resId": "8",
+      "resName": "微信管理",
+      "parentId": "0",
+      "resType": 1,
+      "resCode": "wx",
+      "resUrl": "",
+      "resIcon": "icon-weixin",
+      "resOrder": 2,
+      "resState": 1,
+      "isLeaf": 0,
+      "isSystem": 0,
+      "remark": "",
+      "createUserId": "2",
+      "createTime": "2018-06-29 00:47:30",
+      "updateUserId": "2",
+      "updateTime": 1530204631000,
+      "subList": null
+    }
+  ],
+  "page": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 0,
+    "totalPage": 1,
+    "order": null
+  }
+}
