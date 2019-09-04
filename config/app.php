@@ -153,16 +153,6 @@ return [
         'consumer_wechat_code'  => 'yoy:perinatal_consumer', // 默认101TOKEN对应的公众号
     ],
 
-    // +----------------------------------------------------------------------
-    // | 七牛云配置相关
-    // +----------------------------------------------------------------------
-    'yly_qiniu'   => [
-        'accessKey' => 'yHJ79I7qsSeIECAxccrCqwH2xcByFGilJgWe9pZr',
-        'secretKey' => '8Eas9xtnsgjf67CSnNysxrRqEnRFlaZJW-fBMvSk',
-        'bucket' => '101onlinetest',
-        'filehost' => 'http://101onlinetest.doctopia.com.cn'
-    ],
-
     //阿里云SMS短信配置
     'oss_sms_config' => [
         'accessKeyId' => 'LTAIHLw0T2DsH71I',                            //测试
@@ -174,9 +164,9 @@ return [
     // | Redis 服务器配置信息
     // +----------------------------------------------------------------------
     'yly_redis'   => [
-        'hostname' => '120.79.29.193',
-        'port'     => '6380',
-        'password' => 'NnsGPH^t%lV1',
+        'hostname' => Env::get('redis_hostname', '120.79.29.193'),
+        'port'     => Env::get('redis_port', '6380'),
+        'password' => Env::get('redis_password', 'NnsGPH^t%lV1'),
     ],
 
     // 视图输出字符串内容替换
@@ -188,7 +178,7 @@ return [
     'qiniuyun_config' => [
         'accessKey' => 'yHJ79I7qsSeIECAxccrCqwH2xcByFGilJgWe9pZr',
         'secretKey' => '8Eas9xtnsgjf67CSnNysxrRqEnRFlaZJW-fBMvSk',
-        'qiNiuYunBucket' => '101onlinetest',
-        'filehost' => 'http://101onlinetest.doctopia.com.cn/'
+        'qiNiuYunBucket' => 'perinatalpic',
+        'filehost' => 'https://perinatalpic.doctopia.com.cn/'
     ],
 ];
