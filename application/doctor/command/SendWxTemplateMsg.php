@@ -87,6 +87,8 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword3}', $value['appointmentDate'] . ' ' .$weekArray[date("w",strtotime($value['appointmentDate']))], $templateMsg['keyword3']);
                         $templateMsg['keyword1'] =
                             str_replace('{keyword1}', $value['remark'], $templateMsg['keyword1']);
+                        $templateMsg['first'] =
+                            str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
                     }
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
