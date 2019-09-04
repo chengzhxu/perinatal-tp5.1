@@ -269,7 +269,7 @@ class VisitController extends UserInfoController
             $wxUserInfo = self::getCustomerInfo($input['consumerId']);
             if(!empty($wxUserInfo)) {
 
-                $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate']);
+                $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate'], $wxUserInfo['real_name'], $input['remark']);
             }
 
 
@@ -377,7 +377,7 @@ class VisitController extends UserInfoController
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if(!empty($wxUserInfo)) {
 
-                    $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate']);
+                    $base->pushVisitTemplate($wxUserInfo['openid'],  $this->userInfo['real_name'],  $input['appointmentDate'], $wxUserInfo['real_name'], $input['remark']);
                 }
             }
 
@@ -568,7 +568,7 @@ class VisitController extends UserInfoController
     {
         $res = Db::name("t_wx_user_info")
              ->alias("t")
-            ->field("t.openid, t.unionid, t.nickname")
+            ->field("t.openid, t.unionid, t.nickname, t1.real_name")
             -> join("t_wx_consumer_info t1", "t.id = t1.user_id","inner")
             -> where("t.is_delete = 0 and t1.is_delete = 0")
             ->where([

@@ -56,15 +56,24 @@ class BaseUtil
      * @param    $appointmentDate 随访时间
      * @param    $consumerOpenid 用户openid
      */
-    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate) {
+    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate, $consumerRealName, $visitRemark) {
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, Constant::VISIT_TEMPLATE);
+
+        $weekArray=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+
         $template = $res['item_value'];
-        $template =
-            str_replace('{keyword2}', $doctorRealName, $template);
-        $template =
-            str_replace('{keyword3}', $appointmentDate, $template);
         $templateArray = json_decode($template, true);
+        $templateArray['keyword2'] =
+            str_replace('{keyword2}', $doctorRealName, $templateArray['keyword2']);
+        $templateArray['keyword3'] =
+            str_replace('{keyword3}', $appointmentDate . ' ' .$weekArray[date("w",strtotime($appointmentDate))], $templateArray['keyword3']);
+        $templateArray['keyword1'] =
+            str_replace('{keyword1}', $visitRemark, $templateArray['keyword1']);
+        $templateArray['first'] =
+            str_replace('{first}', $consumerRealName, $templateArray['first']);
+
+
         $postData = [];
         foreach ($templateArray as $key => $value) {
             $postData[$key]['value'] = $value;
