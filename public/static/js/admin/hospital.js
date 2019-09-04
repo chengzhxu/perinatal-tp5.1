@@ -33,7 +33,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     console.log(data.id)
 
-                    if(data.id == userInfo.hospitalId) {
+                    if(userInfo != null && data.id == userInfo.hospitalId) {
 
                         d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
                     } else {

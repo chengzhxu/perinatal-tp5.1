@@ -45,7 +45,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                         content = "男"
                     } else if (d.sex == 2) {
                         content = "女"
-                    } else if(d.sex == 0){
+                    } else {
                         content = "保密"
                     }
 
