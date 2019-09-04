@@ -42,7 +42,7 @@ class ExceptionHandle extends Handle
         }
 
         $result = [
-            'msg'         => '服务器内部错误，不想告诉你',
+            'msg'         => '服务器内部错误',
             'code'        => 5000000,
             'request_url' => $request->url()
         ];

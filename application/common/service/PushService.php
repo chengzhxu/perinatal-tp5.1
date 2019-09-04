@@ -39,6 +39,7 @@ class PushService
         $where[] = ['target_id', '=',$consumer->id];
         $where[] = ['user_type', '=', WxUserInfoModel::USER_TYPE_CONSUMER];
         $where[] = ['push_time', '>=', date('Y-m-d')];
+        $where[] = ['op_status', '=', 0];
 
         $templates = WxPushnoticebatchRepo::getWeightPushNoticeBatchList($where);
 
