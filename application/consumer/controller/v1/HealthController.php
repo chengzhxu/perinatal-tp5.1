@@ -145,6 +145,7 @@ class HealthController extends Controller
                 'avatar' => $avatar,
                 'real_name' => $realName,
                 'gestational_age' => $gestationalAge,
+                'group_label_key' => $consumer->group_label,
                 'group_label' => $groupLabel,
                 'is_group_change' => $isGroupChange
             ],
