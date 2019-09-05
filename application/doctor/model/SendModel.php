@@ -56,6 +56,7 @@ class SendModel
                 'left'
             )
             ->where($date)
+            ->order('visit.appointment_date desc')
             ->field(
                 'userInfo.openid, 
                            pushBatch.temp_id tempId, 
