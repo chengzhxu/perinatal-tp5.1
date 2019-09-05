@@ -66,8 +66,6 @@ class SendWxTemplateMsg extends Command
         $count = 0;
         $startTime = time();
 
-        $weekArray=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
-
         if ($date['userType'] == 1) {
             $config = Weixin::getInstance()->queryCommon(
                 't_wx_config',
@@ -84,7 +82,7 @@ class SendWxTemplateMsg extends Command
                         $templateMsg['keyword2'] =
                             str_replace('{keyword2}', $value['doctorRealName'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
-                            str_replace('{keyword3}', $value['appointmentDate'] . ' ' .$weekArray[date("w",strtotime($value['appointmentDate']))], $templateMsg['keyword3']);
+                            str_replace('{keyword3}', $value['appointmentDate'] . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($value['appointmentDate']))], $templateMsg['keyword3']);
                         $templateMsg['keyword1'] =
                             str_replace('{keyword1}', $value['remark'], $templateMsg['keyword1']);
                         $templateMsg['first'] =
