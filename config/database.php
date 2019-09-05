@@ -13,13 +13,13 @@ return [
     // 数据库类型
     'type'            => 'mysql',
     // 服务器地址
-    'hostname'        => Env::get('DB_HOSTNAME', '47.100.44.241'),
+    'hostname'        => Env::get('DB_HOSTNAME'),
     // 数据库名
     'database'        => 'perinatal',
     // 用户名
-    'username'        => Env::get('DB_USERNAME', 'perinatal'),
+    'username'        => Env::get('DB_USERNAME'),
     // 密码
-    'password'        => Env::get('DB_PASSWORD', '0B1f2IUR'),
+    'password'        => Env::get('DB_PASSWORD'),
     // 端口
     'hostport'        => '3306',
     // 连接dsn

@@ -45,11 +45,11 @@ return [
         // 全局缓存有效期（0为永久有效）
         'expire'   => 0,
         // 主机
-        'host'     => Env::get('REDIS_HOSTNAME', '120.79.29.193'),
+        'host'     => Env::get('REDIS_HOSTNAME'),
         // 端口
-        'port'     => Env::get('REDIS_POST', '6380'),
+        'port'     => Env::get('REDIS_POST'),
         // 密码
-        'password' => Env::get('REDIS_PASSWORD', 'NnsGPH^t%lV1'),
+        'password' => Env::get('REDIS_PASSWORD'),
     ],
 
 
