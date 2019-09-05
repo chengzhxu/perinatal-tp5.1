@@ -176,7 +176,16 @@ class WeightService
 
         $curveWeight = $this->lastCurveWight($consumerId);
 
-        if (empty($curveWeight)) {
+        $curve = [
+            "gestationAge"    => "0",
+            "lowLimit"        => "0",
+            "weightChange"    => "0",
+            "upperLimit"      => "0",
+            "pregnancyWeight" => "0.00"
+        ];
+
+        if (empty($curves)) {
+            $curves = [$curve];
             return [
                 'message'     => '',
                 'bmiRange' => $bmiRange,
@@ -185,13 +194,7 @@ class WeightService
             ];
         }
 
-        $curve = [
-            "gestationAge"    => "0",
-            "lowLimit"        => "0",
-            "weightChange"    => "0",
-            "upperLimit"      => "0",
-            "pregnancyWeight" => "0.00"
-        ];
+
 
         array_unshift($curves, $curve);
 

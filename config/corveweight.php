@@ -52,17 +52,17 @@ return [
             //增重过多
             'overweight' => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重超过标准',
-                'key2' => '孕midnight期合理的增重范围是（根据对应BMI显示：“interval/周，孕期总体重增长为increase kg”）',
+                'key2' => '孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increase kg',
                 'key3' => '请调整您的饮食结构，加强运动，将增重控制在合理范围'
             ],
             'little'     => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重低于标准',
-                'key2' => '孕midnight期合理的增重范围是（根据对应BMI显示：“interval/周，孕期总体重增长为increase kg”）',
+                'key2' => '孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increase kg”）',
                 'key3' => '请您加强营养摄入，将体重增长达到合理范围'
             ],
             'reasonable' => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重在标准之内',
-                'key2' => '孕midnight期合理的增重范围是（根据对应BMI显示：“interval/周，孕期总体重增长为increase kg”）',
+                'key2' => '孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increase kg”）',
                 'key3' => '请继续保持良好的饮食和运动习惯'
             ],
         ],
