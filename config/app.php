@@ -21,9 +21,9 @@ return [
     // 应用地址
     'app_host'               => '',
     // 应用调试模式
-    'app_debug'              => Env::get('app_debug', false),
+    'app_debug'              => Env::get('APP_DEBUG', false),
     // 应用Trace
-    'app_trace'              => Env::get('app_trace', false),
+    'app_trace'              => Env::get('APP_TRACE', false),
     // 是否支持多模块
     'app_multi_module'       => true,
     // 入口自动绑定模块
@@ -164,9 +164,9 @@ return [
     // | Redis 服务器配置信息
     // +----------------------------------------------------------------------
     'yly_redis'   => [
-        'hostname' => Env::get('redis_hostname', '120.79.29.193'),
-        'port'     => Env::get('redis_port', '6380'),
-        'password' => Env::get('redis_password', 'NnsGPH^t%lV1'),
+        'hostname' => Env::get('REDIS_HOSTNAME', '120.79.29.193'),
+        'port'     => Env::get('REDIS_POST', '6380'),
+        'password' => Env::get('REDIS_PASSWORD', 'NnsGPH^t%lV1'),
     ],
 
     // 视图输出字符串内容替换
