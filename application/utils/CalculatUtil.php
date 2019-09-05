@@ -80,7 +80,7 @@ class CalculatUtil
             $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
-        if ($week >= 13) {
+        if ($week >= 13 && $week < 29) {
             $result += 300;
         }
         if ($week >= 29) {
