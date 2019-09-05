@@ -13,6 +13,8 @@
 // | 缓存设置
 // +----------------------------------------------------------------------
 
+use think\facade\Env;
+
 return [
     // 驱动方式
     'type'   => 'complex',
@@ -39,15 +41,15 @@ return [
         // 驱动方式
         'type'     => 'redis',
         // 数据库
-        'select'   => 0,
+        'select'   => 1,
         // 全局缓存有效期（0为永久有效）
         'expire'   => 0,
         // 主机
-        'host'     => '120.79.29.193',
+        'host'     => Env::get('REDIS_HOSTNAME', '120.79.29.193'),
         // 端口
-        'port'     => 6380,
+        'port'     => Env::get('REDIS_POST', '6380'),
         // 密码
-        'password' => 'NnsGPH^t%lV1',
+        'password' => Env::get('REDIS_PASSWORD', 'NnsGPH^t%lV1'),
     ],
 
 

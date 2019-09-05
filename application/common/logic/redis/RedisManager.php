@@ -47,6 +47,7 @@ class RedisManager
             $redis_ocean = new \Redis();
             $redis_ocean->connect(config('app.yly_redis.hostname'), config('app.yly_redis.port'));
             $redis_ocean->auth(config('app.yly_redis.password'));
+            $redis_ocean->select(config('cache.redis.select'));
 
         }catch (Exception $e){
             echo  $e->getMessage().'<br/>';
