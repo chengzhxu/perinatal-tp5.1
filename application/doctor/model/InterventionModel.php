@@ -64,7 +64,7 @@ class InterventionModel
             ->where($where)
             ->field('replace(fd_name," ","") fdName,
                            round(edible,0) weight,
-                           round(energy_kcal,2) energyKcal,
+                           round(edible,0) energyKcal,
                            image_url  AS img,
                             id')
             ->paginate($pageSize, false, ['page' => $page]);
