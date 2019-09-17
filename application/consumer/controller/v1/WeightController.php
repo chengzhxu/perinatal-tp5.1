@@ -18,8 +18,8 @@ use app\common\model\ConsumerWeightModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
-use app\consumer\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use app\utils\CalculatUtil;
@@ -111,24 +111,9 @@ class WeightController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
 
-        $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
-            ->where('is_delete', 0)
-            ->where('record_date', $params['date'])
-            ->find();
+        $remark = isset($params['remark']) ? $params['remark'] : '';
 
-        if (is_null($consumerWeight)) {
-            $consumerWeight = new ConsumerWeightModel;
-            $consumerWeight->consumer_id = $consumerId;
-        }
-
-        $consumerWeight->record_date = $params['date'];
-        $consumerWeight->weight = $params['weight'];
-        isset($params['remark']) && $consumerWeight->record_remark = $params['remark'];
-        $consumerWeight->save();
-
-        // TODO 更改孕妇体重表
-        // 判断是孕几周
-        $weightService->changePregnancyWeight($consumer, $params['date'], $params['weight']);
+        $weightService->day($consumer, $params['date'], $params['weight'], $remark);
 
         self::returnMsg(200, [], '记录成功');
     }

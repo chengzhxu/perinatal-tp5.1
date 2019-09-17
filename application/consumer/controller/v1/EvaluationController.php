@@ -125,14 +125,17 @@ class EvaluationController extends Controller
         list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
-        // 7.初始化孕期体重表
+        // 7 重置体重数据
+        // 7.1.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi);
+        
+        // 7.2问卷中的当前体重当作当天记体重的值
+        $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
 
         // 8.推送记体重数据
         $pushService->addWeightTemplate($consumer);
 
         // 直接推送消息
-
         if ($pushTitle = $pushService->getEvaluationResultPushTitle()) {
             trace('consumer_id='.$consumerId . ', openid=' . $userInfo['openid'] .', push_title=' . $pushTitle);
             subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);

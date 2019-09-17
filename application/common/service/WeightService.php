@@ -23,6 +23,94 @@ use think\facade\Config;
 
 class WeightService
 {
+   /**
+     * 计算孕周, 当孕妇自己修改体重的时候
+     *
+     * @author   Dylan
+     * @datetime 2019-08-15 11:29
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param $date
+     * @param $weight
+     * @return bool
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
+    public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
+    {
+        if ($date < $consumer->last_menstrual) return false;
+        if ($date > dueDate($consumer->last_menstrual)) return false;
+
+        $consumerId = $consumer->id;
+
+        // 1.根据日期，计算是那一次孕周
+        $startDate = date_create($consumer->last_menstrual);
+        $endDate = date_create($date);
+        $days = date_diff($endDate, $startDate)->days;
+        // 末次生理期=孕1周的第一天
+
+        // 计算孕周
+        if ($days % 7 === 0) {
+            $gestationAge = $days/7 + 1;
+        } else {
+            $gestationAge = intval(floor($days/7)) + 1;
+        }
+
+        $prevDays = ($gestationAge - 1) * 7;
+        $nextDays = $gestationAge * 7;
+
+        $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($consumer->last_menstrual)));
+        $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($consumer->last_menstrual)));
+
+
+        $where = [];
+        $where[] = ['record_date', '>=', $startWeekDate];
+        $where[] = ['record_date', '<', $endWeekDate];
+
+        $orderBy = ['record_date' => 'DESC'];
+
+        // 获得当前日期所在孕周所有的记录
+        $consumerWeight = ConsumerWeightRepo::getConsumerWeight($consumerId, $where, $orderBy);
+
+        if (empty($consumerWeight)) return false;
+
+        $weight = $consumerWeight['weight'];
+
+        // 更新当前孕周的体重
+        $where = [];
+        $where[] = ['consumer_id', '=', $consumerId];
+        $where[] = ['gestation_age', '=', $gestationAge];
+
+        $weightChange = $weight - $consumer->pregnancy_weight;
+
+        return ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $weight, 'weight_change' => $weightChange], $where);
+    }
+    
+    public function day($consumer, $date, $weight, $remark = '')
+    {
+        $consumerId = $consumer->id;
+
+        $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
+            ->where('is_delete', 0)
+            ->where('record_date', $date)
+            ->find();
+
+        if (is_null($consumerWeight)) {
+            $consumerWeight = new ConsumerWeightModel;
+            $consumerWeight->consumer_id = $consumerId;
+        }
+
+        $consumerWeight->record_date = date;
+        $consumerWeight->weight = weight;
+        !empty($remark) && $consumerWeight->record_remark = $remark;
+        $consumerWeight->save();
+
+        // TODO 更改孕妇体重表
+        // 判断是孕几周
+        return $this->changePregnancyWeight($consumer, $date, $weight);
+    }
+
+    
     /**
      * 记录体重后，要重新计算孕妇体重表中的t_consumer_pregnancy_weight
      * 字段pregnancy_weight和weight_change
@@ -174,7 +262,7 @@ class WeightService
         }
         $curves = $this->getCurves($consumerId);
 
-        $curveWeight = $this->lastCurveWight($consumerId);
+        $curveWeight = $this->lastCurveWeight($consumerId);
 
         $curve = [
             "gestationAge"    => "0",
@@ -249,8 +337,27 @@ class WeightService
         }, $curves);
     }
 
-    /**
+        /**
      * 获得最新一次的体重数据
+     *
+     * @author   Dylan
+     * @datetime 2019-09-17
+     *
+     * @param $consumerId
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function lastWeight($consumerId)
+    {
+        $orderBy = ['record_date' => 'DESC'];
+
+        return ConsumerWeightRepo::getConsumerWeight($consumerId);
+    }
+
+    /**
+     * 获得最新一次的孕周体重数据
      *
      * @author   Dylan
      * @datetime 2019-08-15 15:43
@@ -261,9 +368,9 @@ class WeightService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function lastCurveWight($consumerId)
+    public function lastCurveWeight($consumerId)
     {
-        return ConsumerPregnancyWeightRepo::lastCurveWight($consumerId);
+        return ConsumerPregnancyWeightRepo::lastCurveWeight($consumerId);
     }
 
 

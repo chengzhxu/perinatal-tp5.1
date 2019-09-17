@@ -113,7 +113,7 @@ class ConsumerPregnancyWeightRepo
      * @author   rule
      * @datetime 2019/8/3 11:21
      */
-    public static function lastCurveWight($consumerId)
+    public static function lastCurveWeight($consumerId)
     {
         $res = Db::name("t_wx_consumer_info")
             ->field("	round(w.weight_change, 2) weightChange,w.gestation_age gestationAge,w.id wid, w.weight_low_limit AS lowLimit, w.weight_upper_limit AS upperLimit")

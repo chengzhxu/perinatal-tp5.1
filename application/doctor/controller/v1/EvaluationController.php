@@ -181,22 +181,29 @@ class EvaluationController extends UserInfoController
         $evaluationService->doIllness($consumer, $illnesses);
 
         // 6.如果转组
-
         // 6.1孕妇端转组日志
         $evaluationService->changeGroupLabel($consumer->id, $consumer->group_label, $oldConsumer->group_label, $userInfo['id'], 0);
         // 6.2健康指导建议
         list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
-        // 7 重置数据
-        // 7.1重置孕妇体重数据
+        // 7 重置体重数据
+        // 7.1 问卷中的当前体重当作当天记体重的值
+        $consumerWeight = $weightService->lastWeight($consumerId);
+        if (!is_null($consumerWeight)) {
+            $weightService->day($consumer, $consumerWeight->record_date, $consumer->now_weight);
+        } else {
+            $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
+        }
+
+        // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || $oldConsumer->height != $consumer->height) {
 
             $weightService->resetCurve($consumer, $bmi, true);
         }
 
-        // 7.2.生理周期导致孕周变化
+        // 7.3.生理周期导致孕周变化
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
             || $oldConsumer->pregnancy_weight !== $consumer->pregnancy_weight) {
             $weightService->resetWeight($consumer);
@@ -207,7 +214,6 @@ class EvaluationController extends UserInfoController
             $pushService->clearWeightTemplate($consumer);
             $pushService->addWeightTemplate($consumer);
         }
-
 
         self::returnMsg(200);
     }
