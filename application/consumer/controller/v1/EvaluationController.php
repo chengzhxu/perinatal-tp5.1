@@ -177,7 +177,7 @@ class EvaluationController extends Controller
         );
 
         $txt = '';
-        $evaluationResult  = $evaluationService->getResult($consumer);;
+        $evaluationResult  = $evaluationService->getResult($consumer);
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
         }

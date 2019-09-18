@@ -19,6 +19,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
+use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
@@ -93,11 +94,17 @@ class EvaluationController extends UserInfoController
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         // 2.获取答案列表
-        $questions = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
+
+        $questionCodes = QuestionRepo::getQuestionCodes();
+
+        $answers = array_filter($answers, function ($item) use($questionCodes){
+            return in_array($item['questionCode'], $questionCodes);
+        });
 
         $data = [
             'baseInfo' => $baseInfo,
-            'questionList' => $questions
+            'questionList' => $answers
         ];
 
         self::returnMsg(200, $data);
