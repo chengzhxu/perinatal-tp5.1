@@ -12,6 +12,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\ConsumerWeightModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
@@ -189,6 +190,7 @@ class EvaluationController extends UserInfoController
 
         // 7 重置体重数据
         // 7.1 问卷中的当前体重当作当天记体重的值
+        /* @var ConsumerWeightModel $consumerWeight */
         $consumerWeight = $weightService->lastWeight($consumerId);
         if (!is_null($consumerWeight)) {
             $weightService->day($consumer, $consumerWeight->record_date, $consumer->now_weight);

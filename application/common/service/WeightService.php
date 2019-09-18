@@ -14,6 +14,7 @@ namespace app\common\service;
 
 
 use app\common\model\ConsumerPregnancyWeightModel;
+use app\common\model\ConsumerWeightModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\repo\ConsumerWeightRepo;
@@ -100,8 +101,8 @@ class WeightService
             $consumerWeight->consumer_id = $consumerId;
         }
 
-        $consumerWeight->record_date = date;
-        $consumerWeight->weight = weight;
+        $consumerWeight->record_date = $date;
+        $consumerWeight->weight = $weight;
         !empty($remark) && $consumerWeight->record_remark = $remark;
         $consumerWeight->save();
 
@@ -356,7 +357,7 @@ class WeightService
     {
         $orderBy = ['record_date' => 'DESC'];
 
-        return ConsumerWeightRepo::getConsumerWeight($consumerId);
+        return ConsumerWeightRepo::getConsumerWeight($consumerId, [], $orderBy);
     }
 
     /**
