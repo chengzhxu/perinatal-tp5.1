@@ -201,6 +201,7 @@ class WeightService
                 $data = [
                     'weight_low_limit' => $weight['lowestweight'],
                     'weight_upper_limit' => $weight['highestweight'],
+                    'weight_midline_limit' => $weight['midlineWeight']
                 ];
 
                 ConsumerPregnancyWeightRepo::updateData($data, ['consumer_id' => $consumerId, 'gestation_age' => $weight['week']]);
@@ -209,11 +210,12 @@ class WeightService
             $list = [];
             foreach ($weights as &$weight) {
                 $list[] = [
-                    'consumer_id'        => $consumerId,
-                    'pregnancy_weight'   => 0,
-                    'gestation_age'      => $weight['week'],
-                    'weight_low_limit'   => $weight['lowestweight'],
-                    'weight_upper_limit' => $weight['highestweight'],
+                    'consumer_id'          => $consumerId,
+                    'pregnancy_weight'     => 0,
+                    'gestation_age'        => $weight['week'],
+                    'weight_low_limit'     => $weight['lowestweight'],
+                    'weight_upper_limit'   => $weight['highestweight'],
+                    'weight_midline_limit' => $weight['midlineWeight']
                 ];
             }
 
@@ -269,6 +271,7 @@ class WeightService
             "lowLimit"        => "0",
             "weightChange"    => "0",
             "upperLimit"      => "0",
+            "midlineLimit"    => "0",
             "pregnancyWeight" => "0.00"
         ];
 

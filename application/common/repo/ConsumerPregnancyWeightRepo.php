@@ -91,6 +91,7 @@ class ConsumerPregnancyWeightRepo
             weight_low_limit AS lowLimit,
             weight_change AS weightChange,
             weight_upper_limit AS upperLimit,
+            weight_midline_limit AS midlineLimit,
             pregnancy_weight pregnancyWeight"
             )
             ->whereRaw("is_delete = 0")

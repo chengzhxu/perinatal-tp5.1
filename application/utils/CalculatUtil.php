@@ -116,38 +116,42 @@ class CalculatUtil
      */
     public static function curve($bmi) {
         // 定义空数组，返回结果为
-        $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT);
+        $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT, Constant::BEFORE_MIDLINEWEIGHT);
         if($bmi < 18.5) {
             // 0 - 周13
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (6 * $x-65) / 14 , 3),
-                    'highestweight' => number_format( (4 * $x-34) / 7 ,3)
+                    'lowestweight'  => number_format( (6 * $x-65) / 14 , 2),
+                    'highestweight' => number_format( (4 * $x-34) / 7 ,2),
+                    'midlineWeight' => number_format( (51 * ($x-12) + 125) / 100 ,2)
                 ];
             }
         }else if(18.5<= $bmi && $bmi <= 24.9){
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (11 * $x-118)/28 , 3),
-                    'highestweight' => number_format( (1 / 2) * $x-4 ,3)
+                    'lowestweight'  => number_format( (11 * $x-118)/28 , 2),
+                    'highestweight' => number_format( (1 / 2) * $x-4 ,2),
+                    'midlineWeight' => number_format( (42 * ($x-12) + 125) / 100 ,2)
                 ];
             }
         } else if(25<= $bmi && $bmi <= 29.9) {
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (13 * $x-128) / 56 , 3),
-                    'highestweight' => number_format( (19 * $x-116) / 56 ,3)
+                    'lowestweight'  => number_format( (13 * $x-128) / 56 ,2),
+                    'highestweight' => number_format( (19 * $x-116) / 56 ,2),
+                    'midlineWeight' => number_format( (28 * ($x-12) + 125) / 100 ,2)
                 ];
             }
         } else if(30 <= $bmi){
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (9 * $x-80)/56, 3),
-                    'highestweight' =>number_format( (1 / 4)*$x-1,3)
+                    'lowestweight' =>  number_format( (9 * $x-80)/56, 2),
+                    'highestweight' => number_format( (1 / 4)*$x-1, 2),
+                    'midlineWeight' => number_format( (22 * ($x-12) + 125) / 100 ,2)
                 ];
             }
         }
@@ -160,17 +164,19 @@ class CalculatUtil
      *
      * @param $formula_before_lowestweight : 最低值
      * @param $formula_before_highestweight : 最高值
+     * @param $formula_before_midlineweight : 中线值
      * @return mixed
      * @author   rule
      * @datetime 2019/7/29 12:49
      *
      */
-    private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight) {
+    private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight, $formula_before_midlineweight) {
         for ($x = 1; $x < 13; $x++) {
             $result[] = [
                 'week' => $x,
-                'lowestweight' => number_format( $formula_before_lowestweight * $x , 3),
-                'highestweight' => number_format( $formula_before_highestweight * $x ,3)
+                'lowestweight' => number_format( $formula_before_lowestweight * $x , 2),
+                'highestweight' => number_format( $formula_before_highestweight * $x ,2),
+                'midlineWeight' => number_format( $formula_before_midlineweight * $x ,2)
             ];
         }
 

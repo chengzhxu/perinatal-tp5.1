@@ -52,6 +52,9 @@ class Constant
     /**高限体重比例*/
     const BEFORE_HIGHESTWEIGHT = 1 / 6;
 
+    /* 中线曲线 */
+    const BEFORE_MIDLINEWEIGHT = 5 / 24;
+
     /** 永久码 字符串场景值 */
     const STR_SCENE = '{"action_name": "QR_LIMIT_STR_SCENE", "action_info": {"scene": {"scene_str": "%s"}}}';
 
