@@ -15,5 +15,8 @@ return [
     \app\consumer\command\WeightPushDataCommand::class,
 
     // 医生端 微信推送
-    \app\doctor\command\SendWxTemplateMsg::class
+    \app\doctor\command\SendWxTemplateMsg::class,
+
+    // 重置老用户的中线曲线
+    \app\consumer\command\MidlineCommand::class,
 ];
