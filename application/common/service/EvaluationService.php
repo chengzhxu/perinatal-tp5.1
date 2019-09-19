@@ -208,6 +208,31 @@ class EvaluationService
         return $groupLabels;
     }
 
+    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = true)
+    {
+        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel);
+
+        $groupLabel = $consumer->group_label;
+        switch ($groupLabel) {
+            case WxConsumerInfoModel::LOW_RISK_GROUP:
+                $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';
+                break;
+            case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
+                $illnessLabelString = '患有<br />' .join('和', $illnessLabels);
+                break;
+            case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                $illnessLabelString = '存在以下因素<br />' .join('<br />', $illnessLabels);
+                break;
+            case WxConsumerInfoModel::DISEASE_GROUP:
+                $illnessLabelString = '有糖尿病史';
+                break;
+            default:
+                $illnessLabelString = '';
+        }
+
+        return $illnessLabelString;
+    }
+
 
     /**
      * 疾病标签

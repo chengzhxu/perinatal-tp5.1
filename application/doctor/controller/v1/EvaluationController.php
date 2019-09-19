@@ -106,13 +106,13 @@ class EvaluationController extends UserInfoController
 
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
 
-        $illnessLabels = $evaluationService->getIllnessLabels($consumer);
+        $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
         $data = [
             'baseInfo' => $baseInfo,
             'group_label_key' => $consumer->group_label,
             'group_label' => $groupLabel,
-            'illness_labels' => $illnessLabels,
+            'illness_labels_string' => $illnessLabelString,
             'questionList' => $answers,
         ];
 
