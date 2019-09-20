@@ -46,7 +46,6 @@ class HospitalValidate extends Validate
             'name',
             'province',
             'city',
-            'area'
         ],
         //新增字典明细
         'edit' => [
@@ -54,7 +53,6 @@ class HospitalValidate extends Validate
             'name',
             'province',
             'city',
-            'area'
         ],
     ];
 
