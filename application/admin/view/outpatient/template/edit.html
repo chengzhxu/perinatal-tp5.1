@@ -1,0 +1,36 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form">
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="id" value="<%=id%>">
+        </div>
+        <input type="hidden" name="tempOutpatientLevel" value="<%=outpatientLevel%>">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 门诊名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="outpatientName" value = "<%=outpatientName%>" lay-verify="required" maxlength="20" placeholder="请输入门诊名称" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 门诊类别</label>
+            <div class="layui-input-block">
+                <select id="outpatientLevel" name="outpatientLevel" lay-verify="required">
+                    <option value="">请选择门诊</option>
+                    <option value="1" >一般门诊</option>
+                    <option value="2"> 保健门诊</option>
+                    <option value="3"> 急诊门诊</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+    // 设置 状态的选中
+    var tempOutpatientLevel = $("input[name='tempOutpatientLevel']").val();
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $("#outpatientLevel").val(tempOutpatientLevel);
+        //表单重新渲染
+        form.render();
+    });
+
+</script>

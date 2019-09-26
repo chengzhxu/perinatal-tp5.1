@@ -121,5 +121,16 @@ Route::group(
 
         Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');
 
+        //门诊
+        Route::rule('/outpatient/select', 'admin/:version.outpatient/firstHospital', 'get|options');
+        Route::rule('/outpatient/list', 'admin/:version.outpatient/outpatientList', 'get|options');
+        //删除医院信息
+        Route::rule('/outpatient/:id', 'admin/:version.outpatient/outpatientDelete', 'delete|options')->pattern(
+            ['id' => '\d+']
+        );
+        //添加门诊信息
+        Route::rule('/outpatient', 'admin/:version.outpatient/outpatientAdd', 'post|options');
+        //修改门诊信息
+        Route::rule('/outpatient', 'admin/:version.outpatient/outpatientUpdate', 'put|options');
     }
 )->middleware(['log', 'admin']);

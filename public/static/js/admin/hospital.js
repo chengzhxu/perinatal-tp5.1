@@ -45,7 +45,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 }, unresize: true, align: 'center'
             },
             {
-                field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, sort: true, templet: function (d) {
+                field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, templet: function (d) {
 
                     return '<button class="layui-btn layui-btn-sm qrcodeDoctorUrl"  lay-event="qrcodeDoctorUrl">邀请医生二维码</button>';
                 }
@@ -55,6 +55,13 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     return '<button class="layui-btn layui-btn-sm qrcodeConsumerUrl" lay-event="qrcodeConsumerUrl">邀请妈妈二维码</button>';
                 }
+            },
+            {
+                field: 'lock', title: '操作', width: 200, templet: function (data) {
+                    b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="outpatientSelect" >门诊选择</button>';
+
+                    return b ;
+                }, unresize: true, align: 'center'
             }
         ]],
         request: {
