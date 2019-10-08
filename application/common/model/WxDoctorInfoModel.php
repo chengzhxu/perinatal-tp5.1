@@ -21,7 +21,7 @@ use think\Model;
  *
  * @property int $hospital_id
  * @property string $real_name
- * @property string $department
+ * @property int $department_id
  * @property string $user_id
  *
  * @package app\consumer\model
