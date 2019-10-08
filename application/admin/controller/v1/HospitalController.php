@@ -531,9 +531,9 @@ class HospitalController extends Controller
                 self::returnMsg(999, [], '门诊信息已删除，不能激活');
             }
 
-            if(!empty($hospitalOutpatient['qr_code'])) {
-                self::returnMsg(999, [], '门诊二维码已存在！不能取消');
-            }
+//            if(!empty($hospitalOutpatient['qr_code'])) {
+//                self::returnMsg(999, [], '门诊二维码已存在！不能取消');
+//            }
 
             $hospitalOutpatientModel->update(
                 [
