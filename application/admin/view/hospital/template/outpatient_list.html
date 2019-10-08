@@ -157,7 +157,7 @@
                     },
                     error: function (data) {
                         console.log(data)
-                        layer.msg("服务器异常");
+                        layer.msg(data.responseJSON.msg);
                     }
                 });
             }
