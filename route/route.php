@@ -103,6 +103,12 @@ Route::group(
         Route::rule("/res", "admin/:version.SysRes/editRes", "put|options");
         //删除资源信息
         Route::rule("/res/:id", "admin/:version.SysRes/delRes", "delete|options")->pattern(['id' => '\d+']);
+        Route::rule('/hospital/outpatient', 'admin/:version.hospital/selectOutpatient', 'get|options');
+        Route::rule('/hospital/addOutpatient', 'admin/:version.hospital/addOutpatient', 'post|options');
+        //激活门诊
+        Route::rule('/hospital/activation', 'admin/:version.hospital/activation', 'post|options');
+        //取消门诊
+        Route::rule('/hospital/disActivation', 'admin/:version.hospital/disActivation', 'delete|options');
         //选择医院信息
         Route::rule('/hospital/select', 'admin/:version.hospital/firstHospital', 'get|options');
         Route::rule('/hospital/list', 'admin/:version.hospital/hospitalList', 'get|options');
@@ -132,5 +138,7 @@ Route::group(
         Route::rule('/outpatient', 'admin/:version.outpatient/outpatientAdd', 'post|options');
         //修改门诊信息
         Route::rule('/outpatient', 'admin/:version.outpatient/outpatientUpdate', 'put|options');
+
+
     }
 )->middleware(['log', 'admin']);

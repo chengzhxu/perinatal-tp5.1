@@ -187,4 +187,6 @@ class OutpatientController extends Controller
         self::returnInfo($updateFlag, '删除门诊信息成功!');
     }
 
+
+
 }

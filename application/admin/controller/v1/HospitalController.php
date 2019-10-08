@@ -7,13 +7,13 @@
 
 namespace app\admin\controller\v1;
 
-
 use app\admin\model\HospitalModel;
-use app\admin\model\SysUserModel;
+use app\admin\model\HospitalOutpatientModel;
+use app\admin\model\OutpatientModel;
 use app\admin\validate\HospitalValidate;
+use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
-use app\utils\Send;
 use think\Controller;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
@@ -261,7 +261,7 @@ class HospitalController extends Controller
     {
 
         $userInfo = request()->adminUserInfo;
-        if($id == $userInfo['hospitalId']) {
+        if ($id == $userInfo['hospitalId']) {
 
             self::returnMsg(999, [], '当前账号绑定的医院信息不能删除！');
         }
@@ -294,4 +294,260 @@ class HospitalController extends Controller
         self::returnMsg(200, [], '更新成功');
     }
 
+
+    /**
+     * 方法描述 : 医院选择门诊
+     *
+     *
+     * @author   rule
+     * @datetime 2019/8/26 19:45
+     *
+     */
+    public function selectOutpatient(Request $request)
+    {
+        $data = $request->param();
+        $outpatientModel = new OutpatientModel();
+        $result =
+            $outpatientModel->outpatientList([], AdminConstant::PAGE_MIN, AdminConstant::PAGE_SIZE_MAX)->toArray();
+
+        $hospitalOutpatient = HospitalOutpatientModel::where(
+            [
+                "hospital_id" => $data['hospitalId'],
+            ]
+        )->select()->toArray();
+
+        $resultData = array();
+        // 1. 循环门诊 表  2. 循环中间表  匹配上
+
+        if (!empty($result)) {
+            $outpatient = $result['data'];
+            for ($i = 0; $i < count($outpatient); $i++) {
+                $data = [
+                    'id'               => $outpatient[$i]['id'],
+                    'outpatient_name'  => $outpatient[$i]['outpatient_name'],
+                    'outpatient_level' => $outpatient[$i]['outpatient_level'],
+                ];
+                if (empty($hospitalOutpatient)) {
+                    $data['checked'] = 0;
+                    $data['hospitalOutpatientId'] = null;
+                } else {
+                    for ($j = 0; $j < count($hospitalOutpatient); $j++) {
+                        if ($outpatient[$i]['id'] == $hospitalOutpatient[$j]['outpatient_id']) {
+                            if($hospitalOutpatient[$j]['op_status'] == 1) {
+                                $data['checked'] = 0;
+                            } else {
+                                $data['checked'] = 1;
+                            }
+
+                            $data['hospitalOutpatientId'] = $hospitalOutpatient[$j]['id'];
+                        }
+                    }
+                }
+
+                array_push($resultData, $data);
+            }
+        }
+
+        $pageResult = [
+            'page'      => AdminConstant::PAGE_MIN,
+            'pageSize'  => AdminConstant::PAGE_SIZE_MAX,
+            'total'     => $result['total'],
+            'totalPage' => AdminConstant::PAGE_MIN,
+        ];
+
+        $result = [
+            'data' => CommonUtil::camelCase($resultData),
+            'page' => $pageResult,
+        ];
+
+        self::returnMsgToCamelCase(200, $result);
+    }
+
+    /**
+     * 方法描述 : 医院添加门诊信息
+     *
+     * @param Request $request
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     * @author   rule
+     * @datetime 2019/9/27 16:56
+     */
+    public function addOutpatient(Request $request)
+    {
+        $data = $request->param();
+
+        $userInfo = $request->adminUserInfo;
+        //删除历史资源
+        $hospitalOutpatientModel = new HospitalOutpatientModel();
+
+        //        $hospitalOutpatientModel->where(['hospital_id' => $data['hospitalId']])->delete();
+
+        //查询页面传参和数据库已匹配结果
+        $hospitalOutpatient = HospitalOutpatientModel::where(
+            [
+                ['hospital_id', '=', $data['hospitalId']],
+                ['outpatient_id', 'in', explode(",", $data['outpatientIds'])],
+            ]
+        )->select()->toArray();
+
+        //检查医院所有门诊信息
+        $alreadyHospitalOutpatients = HospitalOutpatientModel::where(
+            [
+                ['hospital_id', '=', $data['hospitalId']],
+            ]
+        )->select()->toArray();
+
+        $outpatientIds = explode(",", $data['outpatientIds']);
+
+        //新增数组
+        $addArray = array();
+        //去除数组
+        $removeArray = array();
+        //新增
+        if (empty($hospitalOutpatient)) {
+            array_push($addArray, explode(",", $data['outpatientIds']));
+        } else {
+            for ($i = 0; $i < count($hospitalOutpatient); $i++) {
+                for ($j = 0; $j < count($outpatientIds); $j++) {
+                    if ($hospitalOutpatient[$i]['outpatient_id'] != $outpatientIds[$j]) {
+                        array_push($addArray, $outpatientIds[$j]);
+                    }
+                }
+            }
+        }
+
+        $outpatientIdsArray = array();
+        if (!empty($alreadyHospitalOutpatients)) {
+            for ($i = 0; $i < count($alreadyHospitalOutpatients); $i++) {
+                array_push($outpatientIdsArray, $alreadyHospitalOutpatients[$i]['outpatient_id']);
+            }
+        }
+
+        print_r($outpatientIdsArray);
+        die;
+        if (!empty($outpatientIdsArray)) {
+            array_pop($outpatientIdsArray, $outpatientIds);
+        }
+
+        print_r($outpatientIdsArray);
+        die;
+
+        if (!empty($data['outpatientIds']) && !empty($data['outpatientIds'])) {
+
+            for ($i = 1; $i < count($outpatientIds); $i++) {
+                $hospitalOutpatientModel = new HospitalOutpatientModel();
+                $hospitalOutpatientModel->save(
+                    [
+                        'hospital_id'    => $data['hospitalId'],
+                        'outpatient_id'  => $outpatientIds[$i],
+                        'create_user_id' => $userInfo['userId'],
+                    ]
+                );
+            }
+        }
+
+        self::returnMsg(200, [], '添加门诊成功');
+    }
+
+    /**
+     * 方法描述 : 门诊激活
+     *
+     * @param Request $request
+     * @throws DataNotFoundException
+     * @throws DbException
+     * @throws ModelNotFoundException
+     * @throws \think\Exception
+     * @author   rule
+     * @datetime 2019/10/8 7:56
+     */
+    public function activation(Request $request)
+    {
+        $data = $request->param();
+
+        $userInfo = $request->adminUserInfo;
+        $hospitalOutpatient = HospitalOutpatientModel::where(
+            [
+                ['hospital_id', '=', $data['hospitalId']],
+                ['outpatient_id', '=', $data['outpatientId']],
+            ]
+        )->find();
+
+        $hospitalOutpatientModel = new HospitalOutpatientModel();
+        if (!empty($hospitalOutpatient)) {
+            if ($hospitalOutpatient['is_delete'] == 1) {
+                self::returnMsg(999, [], '门诊信息已删除，不能激活');
+            }
+
+            $hospitalOutpatientModel->update(
+                [
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
+                    'create_user_id' => $userInfo['userId'],
+                    'op_status' => 0,
+                    'op_update_time' => date('Y-m-d H:i:s', time())
+                ],
+                [
+                    'id' => $data['hospitalOutpatientId'],
+                ]
+            );
+        } else {
+            $hospitalOutpatientModel->insert(
+                [
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
+                    'create_user_id' => $userInfo['userId'],
+                ]
+            );
+        }
+
+        self::returnMsg(200, [], '门诊激活成功');
+    }
+
+    /**
+     * 方法描述 : 取消门诊
+     *
+     * @param Request $request
+     * @throws DataNotFoundException
+     * @throws DbException
+     * @throws ModelNotFoundException
+     * @author   rule
+     * @datetime 2019/10/8 8:47
+     */
+    public function disActivation(Request $request)
+    {
+        $data = $request->param();
+
+        $userInfo = $request->adminUserInfo;
+        $hospitalOutpatient = HospitalOutpatientModel::where(
+            [
+                ['hospital_id', '=', $data['hospitalId']],
+                ['outpatient_id', '=', $data['outpatientId']],
+            ]
+        )->find();
+
+        $hospitalOutpatientModel = new HospitalOutpatientModel();
+        if (!empty($hospitalOutpatient)) {
+            if ($hospitalOutpatient['is_delete'] == 1) {
+                self::returnMsg(999, [], '门诊信息已删除，不能激活');
+            }
+
+            $hospitalOutpatientModel->update(
+                [
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
+                    'update_user_id' => $userInfo['userId'],
+                    'update_time' => date('Y-m-d H:i:s', time()),
+                    'op_status' => 1,
+                    'op_update_time' => date('Y-m-d H:i:s', time())
+                ],
+                [
+                    'id' => $data['hospitalOutpatientId'],
+                ]
+            );
+        } else {
+            self::returnMsg(999, [], '门诊信息不存在');
+        }
+
+        self::returnMsg(200, [], '取消门诊成功');
+    }
 }

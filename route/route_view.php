@@ -57,7 +57,7 @@ Route::group(
         Route::view('admin/hospital/subAdd', 'admin@hospital/template/subadd');
         //修改
         Route::view('admin/hospital/edit', 'admin@hospital/template/edit');
-
+        Route::view('admin/hospital/outpatientList', 'admin@hospital/template/outpatient_list');
 
         //资源管理
         Route::view('admin/res/list', 'admin@res/list');
@@ -75,6 +75,7 @@ Route::group(
         Route::view('admin/outpatient/list', 'admin@outpatient/list')->middleware(['admin']);
         Route::view('admin/outpatient/add', 'admin@outpatient/template/add');
         Route::view('admin/outpatient/edit', 'admin@outpatient/template/edit');
+
 
         Route::view('admin', 'admin@index');
     }
