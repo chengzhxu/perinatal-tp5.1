@@ -12,6 +12,7 @@
 
 namespace app\admin\controller\v1;
 
+use app\admin\model\HospitalOutpatientModel;
 use app\admin\model\OutpatientModel;
 use app\admin\model\SysRoleModel;
 use app\admin\validate\OutpatientValidate;
@@ -80,7 +81,7 @@ class OutpatientController extends Controller
         $checkRole = OutpatientModel::where(
             [
                 'outpatient_name' => $data['outpatientName'],
-                'op_status' => 0,
+                'op_status'       => 0,
             ]
         )->find();
 
@@ -116,7 +117,6 @@ class OutpatientController extends Controller
         //检查角色是否存在
         $validate = new OutpatientValidate();
         if (!$validate->scene("edit")->check($data)) {
-
             self::returnMsg("999", [], $validate->getError());
         }
 
@@ -127,7 +127,6 @@ class OutpatientController extends Controller
             ]
         )->find();
         if ($check['is_delete'] == 1 || $check['op_status'] == 1) {
-
             self::returnMsg(6601, [], Error::message(6601));
         }
 
@@ -142,7 +141,7 @@ class OutpatientController extends Controller
             ]
         );
 
-        self::returnInfo($updateResult, '更新角色信息成功!');
+        self::returnInfo($updateResult, '更新门诊信息成功!');
     }
 
     /**
@@ -167,8 +166,19 @@ class OutpatientController extends Controller
             ]
         )->find();
 
-        if ($outpatientModel['is_delete'] == 1 || $outpatientModel['op_status'] == 1) {
+        $hospitalOutpatient = HospitalOutpatientModel::where(
+            [
+                'outpatient_id' => $id,
+                'op_status'     => 0,
+                'is_delete'     => 0,
+            ]
+        )->find();
 
+        if (!empty($hospitalOutpatient)) {
+            self::returnMsg(3302, [], '存在门诊与医院绑定关系，不能删除');
+        }
+
+        if ($outpatientModel['is_delete'] == 1 || $outpatientModel['op_status'] == 1) {
             self::returnMsg(3301, [], '门诊信息已删除');
         }
 
@@ -186,7 +196,6 @@ class OutpatientController extends Controller
 
         self::returnInfo($updateFlag, '删除门诊信息成功!');
     }
-
 
 
 }

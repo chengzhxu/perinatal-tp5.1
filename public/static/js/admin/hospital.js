@@ -252,51 +252,51 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 title: '门诊选择'
                 , template: '/admin/hospital/outpatientList'
                 , tableObj: tableObj
-                , width: 1000
-                , height: 800
+                , width: 800
+                , height: 600
                 , htmlData: data,
-                btn:[],
+                btn:['取消'],
                 yes: function (index, layero, layerInstance) {
-
-                    var outpatientIds = "";
-                    var checkStatus = table.checkStatus('outpatientList')
-                        ,
-                        data = checkStatus.data;
-                    console.log(data)
-                    for (var i = 0; i < data.length; i++) {
-                        outpatientIds += data[i]['id'] + ",";
-                    }
-                    $("#outpatientIds").val(outpatientIds)
-                    console.log(outpatientIds);
-
-                    console.log("aaaaa:" + $("#outpatientIds").val())
-                    var outpatientIds = $("input[name='outpatientIds']").val();
-                    data = {
-                        "outpatientIds": outpatientIds,
-                        "hospitalId": $("input[name='hospitalId']").val()
-                    };
-                    $.ajax({
-                        type: "POST",
-                        method: 'post',
-                        headers: {token: localStorage.getItem("token")},
-                        url: '/v1/admin/api/hospital/addOutpatient',
-                        data: JSON.stringify(data),
-                        contentType: 'application/json',
-                        dataType: "json",
-                        success: function (result) {
-                            if (result.code == 200) {
-                                layer.msg(result.msg);
-                                layerInstance.closeAll()
-                                reloadTable(tableObj);
-                            } else {
-                                layer.msg(result.msg);
-                            }
-                        },
-                        error: function (data) {
-
-                            layer.msg(data.responseJSON.msg);
-                        }
-                    })
+                    layerInstance.closeAll();
+                    // var outpatientIds = "";
+                    // var checkStatus = table.checkStatus('outpatientList')
+                    //     ,
+                    //     data = checkStatus.data;
+                    // console.log(data)
+                    // for (var i = 0; i < data.length; i++) {
+                    //     outpatientIds += data[i]['id'] + ",";
+                    // }
+                    // $("#outpatientIds").val(outpatientIds)
+                    // console.log(outpatientIds);
+                    //
+                    // console.log("aaaaa:" + $("#outpatientIds").val())
+                    // var outpatientIds = $("input[name='outpatientIds']").val();
+                    // data = {
+                    //     "outpatientIds": outpatientIds,
+                    //     "hospitalId": $("input[name='hospitalId']").val()
+                    // };
+                    // $.ajax({
+                    //     type: "POST",
+                    //     method: 'post',
+                    //     headers: {token: localStorage.getItem("token")},
+                    //     url: '/v1/admin/api/hospital/addOutpatient',
+                    //     data: JSON.stringify(data),
+                    //     contentType: 'application/json',
+                    //     dataType: "json",
+                    //     success: function (result) {
+                    //         if (result.code == 200) {
+                    //             layer.msg(result.msg);
+                    //             layerInstance.closeAll()
+                    //             reloadTable(tableObj);
+                    //         } else {
+                    //             layer.msg(result.msg);
+                    //         }
+                    //     },
+                    //     error: function (data) {
+                    //
+                    //         layer.msg(data.responseJSON.msg);
+                    //     }
+                    // })
                 },
             })
         }

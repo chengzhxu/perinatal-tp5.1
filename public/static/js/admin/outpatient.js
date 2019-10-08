@@ -122,27 +122,60 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 },
             })
         } else if (layEvent = 'subDel') {
-            showConfirm('确认删除么？', function (index) {
-                $.ajax({
-                    type: "DELETE",
-                    headers: {token: localStorage.getItem("token")},
-                    url: '/v1/admin/api/outpatient/' + data.id,
-                    success: function (result) {
-                        if (result.code == 200) {
-                            layer.msg("操作成功");
-                            layer.close(index);
-                            reloadTable(tableObj);
-                        } else {
-                            layer.msg(result.msg);
-                            reloadTable(tableObj);
-                        }
-                    },
-                    error: function (data) {
+            // showConfirm('确认删除么？', function (index) {
+            //     $.ajax({
+            //         type: "DELETE",
+            //         headers: {token: localStorage.getItem("token")},
+            //         url: '/v1/admin/api/outpatient/' + data.id,
+            //         success: function (result) {
+            //             if (result.code == 200) {
+            //                 layer.msg("操作成功");
+            //                 layer.close(index);
+            //                 reloadTable(tableObj);
+            //             } else {
+            //                 layer.msg(result.msg);
+            //                 reloadTable(tableObj);
+            //             }
+            //         },
+            //         error: function (data) {
+            //
+            //             layer.msg(data.responseJSON.msg);
+            //         }
+            //     })
+            // }, 0);
 
-                        layer.msg(data.responseJSON.msg);
-                    }
-                })
-            }, 0);
+            layer.confirm('确定删除么？', {
+                btn: ['确定','取消'] //按钮
+            }, function () {
+                if (!$(".layui-layer-btn0").hasClass("layui-btn-disabled")) {
+                    $(".layui-layer-btn0").addClass("layui-btn-disabled");
+                    layer.close();
+                    layer.msg('处理中...', {shade: [0.8, '#393D49'], time: 60 * 60 * 1000});
+                    $.ajax({
+                        type: "delete",
+                        url: '/v1/admin/api/outpatient/' + data.id,
+                        headers: {token: localStorage.getItem("token")},
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg("操作成功");
+                                layer.close();
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                                layer.close();
+                                reloadTable(tableObj);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg)
+                        }
+                    })
+                }
+                return
+            }, function () {
+
+            });
         }
     });
 
