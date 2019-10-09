@@ -34,9 +34,13 @@ class QrcodeController extends Controller
      */
     public function patch(Request $request)
     {
-        $id = $request->patch('id');
-        //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码
-        $type = $request->patch('type');
+
+        $data = $request ->param();
+        $id = $data['id'];
+        $idTwo = isset($data['idTwo']) ? $data['idTwo'] : null;
+        //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码 4：门诊招募患者二维码
+        $type = $data['type'];
+
         if (empty($id) || empty($type)) {
             self::returnMsg(4400);
         }
@@ -65,9 +69,20 @@ class QrcodeController extends Controller
                     'qrcode_consumer_url qrCode'
                 );
                 break;
+
+            case 4:
+                $res = $weiXin->queryCommon(
+                    't_hospital_outpatient',
+                    ['hospital_id' => $idTwo, 'outpatient_id' => $id, 'is_delete' => 0, 'op_status' => 0],
+                    'id,qr_code qrCode'
+                );
+                break;
         }
         if (!empty($res) && $res['qrCode'] != null) {
             self::returnMsg(200,['qrCode' => $res['qrCode']]);
+        }
+        if ((!empty($res) && $res['id'] == null) || empty($res)) {
+            self::returnMsg(7001, [], '门诊与医院未绑定');
         }
         $obj = new QrcodeModel();
         switch ($type) {
@@ -89,6 +104,13 @@ class QrcodeController extends Controller
                 $table = 't_hospital';
                 $qrcodVar = 'qrcode_consumer_url';
                 break;
+
+            //门诊招募患者二维码
+            case 4:
+                $sceneVal = 'outpatient_'.$res['id'];
+                $table = 't_hospital_outpatient';
+                $qrcodVar = 'qr_code';
+                break;
             default:
         }
 
@@ -97,7 +119,11 @@ class QrcodeController extends Controller
         $url = $this->createQrcode($urlResult['qrcode_url']);
 
         $obj->setTable($table);
-        $obj->setWhere(['id' => $id, 'is_delete' => 0]);
+        if ($type == 4) {
+            $obj->setWhere(['hospital_id' => $idTwo, 'outpatient_id' => $id, 'is_delete' => 0]);
+        } else {
+            $obj->setWhere(['id' => $id, 'is_delete' => 0]);
+        }
         $obj->setData([$qrcodVar => $url['msg']]);
         $result = $obj->updateInfo();
         if ($result) {

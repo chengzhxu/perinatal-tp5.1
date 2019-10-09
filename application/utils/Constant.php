@@ -115,7 +115,7 @@ class Constant
     const REDIS_CONSUMER_TOKEN = 'token:consumer:%s';
 
     /** redis doctor token */
-    const REDIS_DOCTOR_TOKEN  = 'token:doctor:%s';
+    const REDIS_DOCTOR_TOKEN = 'token:doctor:%s';
 
     /** 食物交换表 */
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
@@ -132,6 +132,9 @@ class Constant
     /** 随访微信模板 */
     const VISIT_TEMPLATE = 'visit_template';
 
+    /** 健康报告微信模板 */
+    const HEALTH_TEMPLATE = 'health_template';
+
     /** 体重微信模板 */
     const WEIGHT_TEMPLATE = 'weight_template';
 
@@ -147,7 +150,7 @@ class Constant
         'nuts_class',
         'oil_class',
         'valley_potato',
-        'vegetables_class'
+        'vegetables_class',
     ];
 
     const WEEK_ARRAY = [
@@ -157,6 +160,8 @@ class Constant
         "星期三",
         "星期四",
         "星期五",
-        "星期六"
+        "星期六",
     ];
+
+    const  FOOD_EXCHANGE_TEMPLATE = 'food_exchange_template';
 }

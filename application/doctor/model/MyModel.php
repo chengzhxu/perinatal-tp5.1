@@ -31,7 +31,7 @@ SELECT
    ELSE '保密' END AS sex, 
    doctorInfo.mobile, 
    hospital.name hospitalName, 
-   doctorInfo.department, 
+   outpatient.outpatient_name department, 
    item.`item_value` positional, 
    userInfo.head_img_url headImgUrl, 
    doctorInfo.invite_consumer_qr_image inviteConsumerQrImage 
@@ -40,6 +40,7 @@ FROM
   JOIN `t_wx_user_info` userInfo ON userInfo.id = doctorInfo.user_id  
   JOIN `t_hospital` hospital ON doctorInfo.hospital_id = hospital.id 
   LEFT JOIN `t_sys_dict_item` item ON item.`item_key` = doctorInfo.positional_id 
+  LEFT JOIN t_outpatient outpatient ON outpatient.id = doctorInfo.department_id 
 WHERE doctorInfo.is_delete = 0 
   AND hospital.is_delete = 0 
   AND userInfo.is_delete = 0 

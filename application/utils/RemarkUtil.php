@@ -50,6 +50,8 @@ class RemarkUtil
             'updateGroupLabel'       => '医生转组',
             'insertFoodExchange'     => '记录食物交换log',
             'selectHotCardTemplate'  => '查询相应热卡模板',
+            'selectDepartment'       => '查询医院科室列表',
+            'selectInterventionList' => '查询健康报告列表',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -75,6 +77,7 @@ class RemarkUtil
             'editVisit'                           => '医生端-医生编辑随访记录',
             'delete'                              => '医生端-删除随访',
             'appointmentArray'                    => '医生端-随访预约日期',
+            'queryConsumerInterventionInfo'       => '孕妇端-查询干预指导页信息',
 
         ];
 

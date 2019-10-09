@@ -186,7 +186,13 @@ class WeixinController
                 $conInfo = model('Weixin')->selectConInfo($openid);
                 if (isset($sceneArray) && count($sceneArray) > 1) {
                     //qrscane_doctor_id  qrscane_hospital_id
-                    $source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
+                    //$source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
+                    switch ($sceneArray[1]) {
+                        case 'hospital' : $source_type = 1;break;
+                        case 'doctor' : $source_type = 2;break;
+                        case 'outpatient' : $source_type = 3;break;
+                        default:
+                    }
                     $this->insertAttention($sceneArray[2], $source_type, $conInfo[0]['id'], 2);
                     if ($userInfo['rel_doctor_id'] != null) {
                         model('Weixin')->updateCommon(
@@ -227,7 +233,13 @@ class WeixinController
                 if ($sceneValue != '') {
                     $sceneArray = explode('_', $sceneValue);
                     //doctor_id  hospital_id
-                    $source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
+                    //$source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
+                    switch ($sceneArray[0]) {
+                        case 'hospital' : $source_type = 1;break;
+                        case 'doctor' : $source_type = 2;break;
+                        case 'outpatient' : $source_type = 3;break;
+                        default:
+                    }
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
                     if ($source_type == 2) {
                         model('Weixin')->updateCommon(
@@ -301,20 +313,20 @@ class WeixinController
             switch ($operateType) {
                 case 0: // 关注
                     $params = [
-                        'sex'              => $infoArr['sex'],
-                        'nickname'         => $infoArr['nickname'],
-                        'province'         => $infoArr['province'],
-                        'city'             => $infoArr['city'],
-                        'country'          => $infoArr['country'],
-                        'head_img_url'     => $infoArr['headimgurl'],
-                        'subscribe_status' => $infoArr['subscribe'],
-                        'subscribe_time'   => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
-                        'subscribe_scene'  => $infoArr['subscribe_scene'],
-                        'qr_scene'         => $infoArr['qr_scene'],
-                        'qr_scene_str'     => $infoArr['qr_scene_str'],
-                        'remark'           => $infoArr['remark'],
-                        'groupid'          => $infoArr['groupid'],
-                        'tagid_list'       => $infoArr['tagid_list'],
+                        'sex'                 => $infoArr['sex'],
+                        'nickname'            => $infoArr['nickname'],
+                        'province'            => $infoArr['province'],
+                        'city'                => $infoArr['city'],
+                        'country'             => $infoArr['country'],
+                        'head_img_url'        => $infoArr['headimgurl'],
+                        'subscribe_status'    => $infoArr['subscribe'],
+                        'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
+                        'subscribe_scene'     => $infoArr['subscribe_scene'],
+                        'qr_scene'            => $infoArr['qr_scene'],
+                        'qr_scene_str'        => $infoArr['qr_scene_str'],
+                        'remark'              => $infoArr['remark'],
+                        'groupid'             => $infoArr['groupid'],
+                        'tagid_list'          => $infoArr['tagid_list'],
 
                     ];
 
@@ -341,23 +353,24 @@ class WeixinController
             switch ($operateType) {
                 case 0:
                     $params = [
-                        'openid'           => $infoArr['openid'],
-                        'unionid'          => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
-                        'sex'              => $infoArr['sex'],
-                        'nickname'         => $infoArr['nickname'],
-                        'province'         => $infoArr['province'],
-                        'city'             => $infoArr['city'],
-                        'country'          => $infoArr['country'],
-                        'head_img_url'     => $infoArr['headimgurl'],
-                        'subscribe_status' => $infoArr['subscribe'],
-                        'subscribe_time'   => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
-                        'subscribe_scene'  => $infoArr['subscribe_scene'],
-                        'qr_scene'         => $infoArr['qr_scene'],
-                        'qr_scene_str'     => $infoArr['qr_scene_str'],
-                        'remark'           => $infoArr['remark'],
-                        'groupid'          => $infoArr['groupid'],
-                        'tagid_list'       => $infoArr['tagid_list'],
-                        'user_type'        => 1,
+                        'openid'              => $infoArr['openid'],
+                        'unionid'             => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
+                        'sex'                 => $infoArr['sex'],
+                        'nickname'            => $infoArr['nickname'],
+                        'province'            => $infoArr['province'],
+                        'city'                => $infoArr['city'],
+                        'country'             => $infoArr['country'],
+                        'head_img_url'        => $infoArr['headimgurl'],
+                        'subscribe_status'    => $infoArr['subscribe'],
+                        'subscribe_time'      => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
+                        'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
+                        'subscribe_scene'     => $infoArr['subscribe_scene'],
+                        'qr_scene'            => $infoArr['qr_scene'],
+                        'qr_scene_str'        => $infoArr['qr_scene_str'],
+                        'remark'              => $infoArr['remark'],
+                        'groupid'             => $infoArr['groupid'],
+                        'tagid_list'          => $infoArr['tagid_list'],
+                        'user_type'           => 1,
                     ];
 
                     trace($params);

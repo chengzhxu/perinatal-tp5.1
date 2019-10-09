@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\doctor\validate\InterventionValidate;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
@@ -47,14 +48,23 @@ class InterventionController extends UserInfoController
             'physicalActivityLevel' => input('physicalActivityLevel'),
             'operationToken'        => input('operationToken'),
             'hotCardValue'          => input('hotCardValue'),
+            'interventionId'        => input('interventionId'),
         ];
+
+        $weiXin = new Weixin();
+        $value = 0;
+        $interventionModel = new InterventionModel();
+        if ($data['interventionId'] != null) {
+            $value = 1;
+            $data = $interventionModel->selectInterventionInfo($data['interventionId']);
+        }
         if ($data['consumerId'] == null) {
             self::returnMsg(4400);
         }
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        $interventionModel = new InterventionModel();
+
         /** 查询妈妈相关信息 */
         $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
         if (empty($consumerInfo)) {
@@ -100,8 +110,10 @@ class InterventionController extends UserInfoController
             sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $data['physicalActivityLevel'])
         );
 
-        if ($interventionInfo == null) {
-            $weiXin = new Weixin();
+        if ($interventionInfo == null
+            || $consumerInfo['pregnancyWeight'] != $interventionInfo['consumerInfo']['pregnancyWeight']
+        ) {
+
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             /** 查询相应体力活动水平的值 */
@@ -112,11 +124,13 @@ class InterventionController extends UserInfoController
             );
             $flag = 0;
             $temp = [];
+            $target = 0;
             if ($data['hotCardValue'] != null) {
                 /** 查询热卡模板缓存 */
                 $temp =
                     Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
-                if ($temp) {
+                $target = $data['hotCardValue'];
+                if (!empty($temp)) {
                     $flag = 1;
                 }
             } else {
@@ -129,7 +143,7 @@ class InterventionController extends UserInfoController
                 );
                 /** 计算相应的干预指导模板值 */
                 $value = InterventionTemplateUtil::calculateTempValue($daily);
-                $target = 0;
+
                 if ($value != null && !empty($value)) {
                     if (is_array($value) && count($value) == 2) {
                         $value1 = $daily - $value[0]['item_value'];
@@ -196,20 +210,32 @@ class InterventionController extends UserInfoController
             }
         }
 
-        if ($data['operationToken'] != null) {
-            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
-                $list =
-                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
-                if ($list != null) {
-                    $arr = json_decode($list, true);
-                    $food = json_decode($arr['foodList'], true);
-                    $distribution['foodList'][$value] = $food;
-                }
-            }
+        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+        if (!empty($lastWeight) && $lastWeight['weight'] != null) {
+            $distribution['consumerInfo']['nowWeight'] = $lastWeight['weight'];
+            $distribution['consumerInfo']['weightDifference'] = ($distribution['consumerInfo']['nowWeight'] * 100
+                    - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100;
+        }
+
+        if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
+            $distribution['consumerInfo']['lastMenstrual'] = $consumerInfo['lastMenstrual'];
+            $distribution['consumerInfo']['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        }
+
+        $distribution['consumerInfo']['age'] = $consumerInfo['age'];
+
+        // 如果存在 $value ,则认为是从历史干预列表进来的
+        if ($value == 1) {
+
+            $distribution['foodList'] = json_decode($data['foodExchange'], true);
+            $distribution['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
+            $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'];
+            $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'];
+            $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'];
         }
 
         /** 查询食物交换表模板 */
-        $result = $interventionModel->queryDataDict('food_exchange_template');
+        $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
         foreach ($result as $item => $value) {
             if (isset($template[$value['item_value1']])) {
@@ -221,6 +247,25 @@ class InterventionController extends UserInfoController
             }
         }
         $distribution['foodTemplateList'] = $template;
+
+        if (isset($data['operationToken']) && $data['operationToken'] != null) {
+            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+                $list =
+                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+                if ($list != null) {
+                    $arr = json_decode($list, true);
+                    $food = json_decode($arr['foodList'], true);
+                    $distribution['foodList'][$value] = $food;
+                }
+            }
+        } elseif (isset($data['foodExchange']) && $data['foodExchange'] != null) {
+            $arr = json_decode($data['foodExchange'], true);
+            if (!empty($arr) && $arr != null) {
+                foreach ($arr as $item => $value) {
+                    $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
+                }
+            }
+        }
 
         self::returnMsg(200, $distribution);
     }
@@ -243,30 +288,27 @@ class InterventionController extends UserInfoController
             'total_heat'              => input('totalHeat'),
             'gi_list'                 => input('giList'),
             'gi_type'                 => input('giType'),
+            'operationToken'          => input('operationToken'),
+            'type'                    => input('type'),
+            'interventionId'          => input('interventionId')
         ];
         $weiXin = new Weixin();
         if ($data['consumer_id'] != null) {
-            $groupLabel =
-                $weiXin->queryCommon(
-                    't_wx_consumer_info',
-                    ['id' => $data['consumer_id'], 'is_delete' => 0],
-                    'group_label'
-                );
-            $intervention = new InterventionValidate();
-            if ($groupLabel['group_label'] == Constant::LOW_RISK_GROUP) {
-                // 校验参数
-                if (!$intervention->scene('check')->check($data)) {
-                    self::returnMsg(4400, [], $intervention->getError());
-                }
-            } else {
-                // 校验参数
-                if (!$intervention->scene('checkSign')->check($data)) {
-                    self::returnMsg(4400, [], $intervention->getError());
-                }
+            $interventionValidate = new InterventionValidate();
+            // 校验参数
+            if (!$interventionValidate->scene('check')->check($data)) {
+                self::returnMsg(4400, [], $interventionValidate->getError());
             }
+
         } else {
             self::returnMsg(4400);
         }
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($data['consumer_id']);
+        if(empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -276,6 +318,21 @@ class InterventionController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
+        if ($data['type'] == null || $data['type'] == '') {
+            $data['type'] = 0;
+        }
+
+        if ($data['interventionId'] != null && $data['type'] == 1) {
+            $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_send' => 1]);
+            //TODO 发生微信模板消息
+            $array = [
+                'keyword1' => 'steven 提供1',
+                'keyword2' => 'steven 提供2'
+            ];
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE);
+            self::returnMsg();
+        }
+
         if ($data['gi_type'] != null) {
             $giType = $weiXin->queryCommon(
                 't_sys_dict_item',
@@ -299,12 +356,25 @@ class InterventionController extends UserInfoController
                         ['giList.gi_value', $giTypeArr[0], $giType['item_value']],
                         ['giList.is_delete', '=', 0],
                     ];
-                    $intervention = new InterventionModel();
+
                     $value = $intervention->selectGiList($dataTwo);
                     if (!empty($value)) {
                         $key = $value[0]['foodType'];
                         $result[$key] = $value;
                     }
+                }
+            }
+        }
+
+        $foodList = [];
+        if ($data['operationToken'] != null) {
+            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+                $list =
+                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+                if ($list != null) {
+                    $arr = json_decode($list, true);
+                    $food = json_decode($arr['foodList'], true);
+                    $foodList[$value] = $food;
                 }
             }
         }
@@ -322,8 +392,18 @@ class InterventionController extends UserInfoController
                 'total_heat'              => $data['total_heat'],
                 'gi_list'                 => $data['gi_list'],
                 'gi_type'                 => $data['gi_type'],
+                'food_exchange'           => json_encode($foodList, JSON_UNESCAPED_UNICODE),
+                'is_send'                 => $data['type']
             ]
         );
+        if ($data['type'] == 1) {
+            //TODO 发生微信模板消息
+            $array = [
+                'keyword1' => 'steven 提供1',
+                'keyword2' => 'steven 提供2'
+            ];
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE);
+        }
 
         self::returnMsg(200, $result);
     }
@@ -491,6 +571,46 @@ class InterventionController extends UserInfoController
             $distribution = $temp;
         }
         self::returnMsg(200, $distribution);
+    }
+
+    /**
+     * 方法描述 查询健康报告列表
+     *
+     * @author   zhd
+     * @date     2019-09-19 19:46:30
+     * @param
+     * @name time
+     */
+    public function selectInterventionList()
+    {
+
+        $data = [
+            'consumerId' => input('consumerId'),
+            'page'       => input('page'),
+            'pageSize'   => input('pageSize'),
+        ];
+
+        if ($data['consumerId'] == null) {
+            self::returnMsg(4400);
+        }
+        $data['doctorId'] = $this->userInfo['id'];
+        $data['page'] = $data['page'] == null ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $interventionModel = new InterventionModel();
+        $result = $interventionModel->selectInterventionList($data);
+
+        self::returnMsg(200, $result);
     }
 
 }

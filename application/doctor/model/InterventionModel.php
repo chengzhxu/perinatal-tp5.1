@@ -31,11 +31,13 @@ class InterventionModel
     {
 
         return Db::name('t_wx_consumer_info')
-            ->where('id', '=', $consumerId)
+            ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
+            ->where('consumerInfo.id', '=', $consumerId)
             ->field(
-                'real_name realName,profession,birth_date birthDate,last_menstrual lastMenstrual,height
-            ,pregnancy_weight pregnancyWeight,now_weight nowWeight,group_label groupLabel,
-            (now_weight - pregnancy_weight) as weightDifference,is_evaluation isEvaluation'
+                'consumerInfo.real_name realName,consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.height
+            ,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,consumerInfo.group_label groupLabel,
+            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid'
             )
             ->find();
     }
@@ -62,18 +64,19 @@ class InterventionModel
         return Db::name('t_food_nutritional')
             ->where('is_delete', '=', '0')
             ->where($where)
-            ->field('replace(fd_name," ","") fdName,
+            ->field(
+                'replace(fd_name," ","") fdName,
                            round(edible,0) weight,
                            round(edible,0) energyKcal,
                            image_url  AS img,
-                            id')
+                            id'
+            )
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
     public function queryDataDict($queryType, $sort = 'asc')
     {
-        $subSql = Db::connect('db_conf1')
-            ->name('t_sys_dict_item')
+        $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
             ->where('dn.code', $queryType)
@@ -87,8 +90,7 @@ class InterventionModel
 
     public function queryDict($queryType, $queryKey, $sort = 'asc')
     {
-        $subSql = Db::connect('db_conf1')
-            ->name('t_sys_dict_item')
+        $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
             ->where('dn.code', $queryType)
@@ -98,7 +100,89 @@ class InterventionModel
             ->order('sort', $sort)
             ->field('di.item_value,di.item_value1,di.item_value2')
             ->find();
-        
+
         return $subSql;
+    }
+
+    public function queryConsumerLastWeight($consumerId)
+    {
+        $result = Db::name('t_consumer_weight')
+            ->where(['consumer_id' => $consumerId, 'is_delete' => 0])
+            ->order('record_date desc')
+            ->field('weight')
+            ->find();
+
+        return $result;
+    }
+
+    /**
+     * 方法描述 查询健康报告列表
+     *
+     * @author   zhd
+     * @date     2019-09-19 19:46:30
+     * @param    $data
+     * @return \think\Paginator
+     */
+    public function selectInterventionList($data)
+    {
+        $where = [
+            'doctorInfo.is_delete'     => 0,
+            'intervention.consumer_id' => $data['consumerId'],
+            'intervention.is_delete'   => 0,
+        ];
+        if (isset($data['doctorId']) && $data['doctorId'] != null) {
+            $where['doctorInfo.id'] = $data['doctorId'];
+        }
+        if (isset($data['is_send']) && $data['is_send'] != null) {
+            $where['intervention.is_send'] = $data['is_send'];
+        }
+        return Db::name('t_log_intervention')
+            ->alias('intervention')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = intervention.consumer_id')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id AND outpatient.is_delete = 0', 'left')
+            ->where($where)
+            ->field(
+                "concat(outpatient.outpatient_name,'-',doctorInfo.real_name) createBy,
+            DATE_FORMAT(intervention.create_time,'%Y/%m/%d %H:%i') createTime,
+            intervention.id interventionId,
+            consumerInfo.group_label groupLabel,
+            case intervention.is_send
+            when 0 then '未发送'
+            when 1 then '已发送'
+            end as isSendString,
+            intervention.is_send isSend"
+            )
+            ->order('intervention.id desc')
+            ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+    }
+
+    /**
+     * 方法描述 查询干预信息
+     *
+     * @author   zhd
+     * @date     2019-10-08
+     * @param
+     * @name time
+     */
+    public function selectInterventionInfo($interventionId) {
+        return Db::name('t_log_intervention')
+            ->alias('intervention')
+            ->join('t_sys_dict_item item', 'item.item_key = intervention.physical_activity_level and item.is_delete = 0 and item.op_status = 0', 'left')
+            ->where(
+                [
+                    'intervention.is_delete'  => 0,
+                    'intervention.op_status'  => 0,
+                    'intervention.id'         => $interventionId
+                ]
+            )
+            ->field('consumer_id consumerId,
+                       item.item_value1 physicalActivityLevel,
+                       total_heat hotCardValue,
+                       fasting_plasma_glucose fastingPlasmaGlucose,
+                       one_hour_blood_glucose oneHourBloodGlucose,
+                       two_hour_blood_glucose twoHourBloodGlucose,
+                       food_exchange foodExchange')
+            ->find();
     }
 }

@@ -74,7 +74,8 @@ Route::group(':version/consumer', function () {
         Route::rule('/', 'consumer/:version.my/index', 'get|options');
         // 我的-个人资料
         Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
-
+        // 健康报告列表
+        Route::rule('selectInterventionList', 'consumer/:version.my/selectInterventionList', 'get|options');
     });
 
 
@@ -83,6 +84,12 @@ Route::group(':version/consumer', function () {
     Route::group(['name' => 'jsjdk'], function () {
         //微信jssdk
         Route::rule('/', 'consumer/:version.jsjdk/index', 'get|options');
+    });
+
+    //干预指导页面
+    Route::group(['name' => 'intervention'], function () {
+        //interventionController
+        Route::rule('queryConsumerInterventionInfo', 'consumer/:version.intervention/queryConsumerInterventionInfo', 'get|options');
     });
 
 })->middleware(['log', 'cors', 'token', 'sign']);

@@ -29,6 +29,8 @@ Route::group(
         Route::rule('/selectHospital', 'doctor/:version.select/selectHospital', 'get|options');
         //查询职务列表
         Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get|options');
+        //查询医院科室
+        Route::rule('/selectDepartment', 'doctor/:version.select/selectDepartment', 'get|options');
         //发送验证码
         Route::rule('/sendsms', 'doctor/:version.sendsms/sendSms', 'post|options');
         //创建微信自定义菜单
@@ -103,6 +105,9 @@ Route::group(
         Route::rule('/insertFoodExchange', 'doctor/:version.intervention/insertFoodExchange', 'post|options');
         // 根据热卡模板值查询相应模板
         Route::rule('/selectHotCardTemplate/:hotCardValue', 'doctor/:version.intervention/selectHotCardTemplate', 'get|options');
+
+        //查询干预指导列表
+        Route::rule('/selectInterventionList', 'doctor/:version.intervention/selectInterventionList', 'get|options');
     }
 )->middleware('log');
 

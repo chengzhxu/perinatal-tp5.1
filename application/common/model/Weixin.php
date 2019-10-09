@@ -103,8 +103,7 @@ class Weixin
      */
     public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
-        $subSql = Db::connect('db_conf1')
-            ->name('t_sys_dict_item')
+        $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
             ->where('dn.code', $queryType)
@@ -162,10 +161,12 @@ SELECT
   userInfo.subscribe_status, 
   userInfo.subscribe_time, 
   userInfo.unsubscribe_time, 
-  userInfo.is_delete 
+  userInfo.is_delete,
+  outpatient.outpatient_name outpatientName
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+  left join t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0
 WHERE doctorInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 0 
