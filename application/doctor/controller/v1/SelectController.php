@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\doctor\model\SelectModel;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Validate;
@@ -130,4 +131,39 @@ class SelectController extends UserInfoController
         }
     }
 
+    /**
+     * 方法描述 查询医院的科室
+     *
+     * @author   zhd
+     * @date     2019-09-30 10:36:30
+     * @param
+     */
+    public function selectDepartment()
+    {
+        $data = [
+            'hospitalId' => input('hospitalId'),
+            'page'       => input('page'),
+            'pageSize'   => input('pageSize'),
+        ];
+        if (empty($data) || $data['hospitalId'] == null) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $data['page'] = $data['page'] == null ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+
+        $selectModel = new SelectModel();
+        $result = $selectModel->selectDepartment($data);
+
+        self::returnMsg(200, $result);
+    }
 }

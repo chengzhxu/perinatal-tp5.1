@@ -476,4 +476,77 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             ->where($array)
             ->count();
     }
+
+    public function selectMotherList($data, $where, $copy) {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0', 'left')
+            ->join('(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
+JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
+WHERE ill.op_status = 0 
+GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness', 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ')
+
+            ->where("( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = ".$data['hospitalId']." and outpatient_id = ".$data['departmentId']." and is_delete = 0 and op_status = 0 ) )  OR 
+        ( attention.`source_type` = 2 AND attention.`attention_source` 
+          IN (SELECT doctorInfo.`id` FROM `t_wx_doctor_info` doctorInfo 
+               WHERE doctorInfo.`hospital_id` = ".$data['hospitalId']." 
+                 AND doctorInfo.`department_id` = ".$data['departmentId']." AND doctorInfo.`is_delete` = 0 ) 
+        )
+     )")
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'userInfo.subscribe_status' => 1,
+                    'consumerInfo.is_evaluation'    => 1,
+                    'consumerInfo.register_status'  => 1
+                ]
+            )
+            ->where($where)
+            ->where($copy)
+            ->order('consumerInfo.create_time desc')
+            ->field('DISTINCT consumerInfo.id consumerId,
+	                        userInfo.head_img_url headImgUrl,
+	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
+	                        consumerInfo.birth_date birthDate,
+	                        consumerInfo.real_name realName,
+	                        consumerIllness.illnessLabel,
+	                         consumerInfo.create_time')
+            ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+    }
+
+    public function countMotherList($data) {
+
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
+            ->join('t_consumer_illness illness', 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0', 'left')
+            ->join('(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
+JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
+WHERE ill.op_status = 0 
+GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness', 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ')
+
+            ->where("( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = ".$data['hospitalId']." and outpatient_id = ".$data['departmentId']." and is_delete = 0 and op_status = 0 ) )  OR 
+        ( attention.`source_type` = 2 AND attention.`attention_source` 
+          IN (SELECT doctorInfo.`id` FROM `t_wx_doctor_info` doctorInfo 
+               WHERE doctorInfo.`hospital_id` = ".$data['hospitalId']." 
+                 AND doctorInfo.`department_id` = ".$data['departmentId']." AND doctorInfo.`is_delete` = 0 ) 
+        )
+     )")
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'userInfo.subscribe_status' => 1,
+                    'consumerInfo.is_evaluation'    => 1,
+                    'consumerInfo.register_status'  => 1
+                ]
+            )
+            ->field('consumerInfo.group_label as item_key,count(DISTINCT attention.attention_user,attention.user_type) as num')
+            ->group('consumerInfo.group_label')
+            ->select();
+
+    }
+
 }

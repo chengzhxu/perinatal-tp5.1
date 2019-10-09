@@ -92,4 +92,51 @@ class BaseUtil
             return true;
         }
     }
+
+    /**
+     * 方法描述 发生干预指导报告 微信模板
+     *
+     * @author   zhd
+     * @date     2019-10-08 14:01:30
+     * @param
+     * @name time
+     * @return bool
+     */
+    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template) {
+
+        $intervention = new InterventionModel();
+        $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
+
+        $template = $res['item_value'];
+        $templateArray = json_decode($template, true);
+
+        foreach ($array as $key => $value) {
+            $templateArray[$key] = str_replace('{'.$key.'}', $value, $templateArray[$key]);
+        }
+
+        $postData = [];
+        foreach ($templateArray as $key => $value) {
+            $postData[$key]['value'] = $value;
+            $postData[$key]['color'] = isset($rawDataArr['color']) ? $templateArray['color'] : '';
+        }
+        $param = json_encode(['touser' => $targetOpenid, 'template_id' => $res['item_value1'], 'data' => $postData]);
+        if ($flag == 0) {
+            $weChatCode = 'perinatal';
+        } else {
+            $weChatCode = 'perinatal_consumer';
+        }
+        $config = model('Weixin')->queryCommon(
+            't_wx_config',
+            ['wechat_code' => $weChatCode, 'is_delete' => 0],
+            '*'
+        );
+        $wechat = new WechatUtilNew($config);
+        $access_token = $wechat->getAccessToken();
+        $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $access_token), 'POST', $param);
+        if ($return === false) {
+            return false;
+        } else {
+            return true;
+        }
+    }
 }

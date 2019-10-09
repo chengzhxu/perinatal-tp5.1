@@ -17,6 +17,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\doctor\model\InterventionModel;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -51,7 +52,7 @@ class MyController extends Controller
      * @author   Dylan
      * @datetime 2019-08-07 10:29
      *
-     * @param  Request  $request
+     * @param  Request $request
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
@@ -89,7 +90,12 @@ class MyController extends Controller
                 $consumerInfo->educational_level = $params['educational_level'];
             }
 
-            if (isset($params['sex']) && in_array($params['sex'], [WxConsumerInfoModel::SEX_MALE, WxConsumerInfoModel::SEX_FEMALE])) {
+            if (isset($params['sex'])
+                && in_array(
+                    $params['sex'],
+                    [WxConsumerInfoModel::SEX_MALE, WxConsumerInfoModel::SEX_FEMALE]
+                )
+            ) {
                 $consumerInfo->sex = $params['sex'];
             }
 
@@ -117,9 +123,34 @@ class MyController extends Controller
                 'mobile'            => $userInfo['mobile'],
                 'educational_level' => $userInfo['educational_level'],
                 'sex'               => $userInfo['sex'],
-            ]
+            ],
         ];
 
         self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 妈妈端干预指导列表查询
+     *
+     * @author   zhd
+     * @date     2019-09-26 14:35:30
+     * @param    $request
+     */
+    public function selectInterventionList(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+        $intervention = new InterventionModel();
+        $interventionList = $intervention->selectInterventionList(
+            [
+                'consumerId' => $consumerId,
+                'page'       => $request->get('page', 1),
+                'is_send'    => 1,
+                'pageSize'   => $request->get('pageSize', 15),
+            ]
+        );
+
+        self::returnMsg(200, $interventionList);
     }
 }

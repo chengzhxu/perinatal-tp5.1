@@ -102,7 +102,7 @@ class WechatController extends Controller
             200,
             [
                 'token'      => $uuid,
-                'unionid'    => $data2['unionid'],
+                'unionid'    => isset($data2['unionid']) ? $data2['unionid'] : "",
                 'openid'     => $data2['openid'],
                 'nickname'   => $data2['nickname'],
                 'headImgUrl' => $data2['headimgurl'],

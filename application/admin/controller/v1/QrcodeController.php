@@ -37,7 +37,7 @@ class QrcodeController extends Controller
 
         $data = $request ->param();
         $id = $data['id'];
-        $idTwo = $data['idTwo'];
+        $idTwo = isset($data['idTwo']) ? $data['idTwo'] : null;
         //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码 4：门诊招募患者二维码
         $type = $data['type'];
 
@@ -81,7 +81,7 @@ class QrcodeController extends Controller
         if (!empty($res) && $res['qrCode'] != null) {
             self::returnMsg(200,['qrCode' => $res['qrCode']]);
         }
-        if (!empty($res) && $res['id'] == null) {
+        if ((!empty($res) && $res['id'] == null) || empty($res)) {
             self::returnMsg(7001, [], '门诊与医院未绑定');
         }
         $obj = new QrcodeModel();
@@ -107,7 +107,7 @@ class QrcodeController extends Controller
 
             //门诊招募患者二维码
             case 4:
-                $sceneVal = 'outpatient_'.$id;
+                $sceneVal = 'outpatient_'.$res['id'];
                 $table = 't_hospital_outpatient';
                 $qrcodVar = 'qr_code';
                 break;

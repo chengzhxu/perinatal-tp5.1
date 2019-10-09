@@ -80,6 +80,11 @@ class CalculatUtil
             $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
+        //最低值不能低于1500
+        if ($result < 1500) {
+            $result = 1500;
+        }
+
         if ($week >= 13 && $week < 29) {
             $result += 300;
         }

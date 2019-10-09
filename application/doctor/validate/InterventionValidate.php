@@ -48,6 +48,7 @@ class InterventionValidate extends Validate
         'total_heat.require'              => '所需总热量为空',
         'gi_list.require'                 => 'gi标签为空',
         'gi_type.require'                 => 'gi类型为空',
+        'type.require'                    => '操作类型不存在'
     ];
 
     /**
@@ -71,6 +72,7 @@ class InterventionValidate extends Validate
             'fasting_plasma_glucose',
             'one_hour_blood_glucose',
             'two_hour_blood_glucose',
+            'type'
         ],
     ];
 }

@@ -40,7 +40,7 @@ class ApprovesController extends UserInfoController
         $data = [
             'real_name'     => input('realName'),
             'hospital_id'   => input('hospitalId'),
-            'department'    => input('department'),
+            'department_id'    => input('departmentId'),
             'positional_id' => input('positionalId'),
             'sex'           => input('sex'),
         ];
@@ -49,9 +49,9 @@ class ApprovesController extends UserInfoController
             [
                 'real_name'     => 'require',
                 'hospital_id'   => 'require',
-                'department'    => 'require',
                 'positional_id' => 'require',
                 'sex'           => 'require',
+                'department_id' => 'require'
             ]
         );
         if (!$validate->check($data)) {
