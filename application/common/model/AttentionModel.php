@@ -21,9 +21,10 @@ class AttentionModel extends Model
     protected $table = 't_attention';
 
 
-    const SOURCE_TYPE_SEARCH   = 0; // 关注来源类型-自搜索
-    const SOURCE_TYPE_HOSPITAL = 1; // 关注来源类型-医院
-    const SOURCE_TYPE_DOCTOR   = 2; // 关注来源类型-医生
+    const SOURCE_TYPE_SEARCH     = 0; // 关注来源类型-自搜索
+    const SOURCE_TYPE_HOSPITAL   = 1; // 关注来源类型-医院
+    const SOURCE_TYPE_DOCTOR     = 2; // 关注来源类型-医生
+    const SOURCE_TYPE_OUTPATIENT = 3; // 关注来源类型-门诊
 
 
     const USER_TYPE_DOCTOR   = 1; // 关注者类型-医生

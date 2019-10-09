@@ -15,6 +15,8 @@ namespace app\consumer\repo;
 
 use app\common\model\AttentionModel;
 use app\common\model\HospitalModel;
+use app\common\model\HospitalOutpatientModel;
+use app\common\model\OutpatientModel;
 use app\common\model\WxDoctorInfoModel;
 use app\common\model\WxUserInfoModel;
 
@@ -59,6 +61,25 @@ class AttentionRepo
                  ->value('name');
 
              $data['hospital'] = $hospital ?: '';
+         } else if ($attention['source_type'] == AttentionModel::SOURCE_TYPE_OUTPATIENT) {
+             $hospitalOutpatientId = $attention['attention_source'];
+             $hospitalOutpatient = HospitalOutpatientModel::where('id', '=', $hospitalOutpatientId)
+                 ->field(['hospital_id', 'outpatient_id'])
+                 ->where('is_delete', '=', 0)
+                 ->find();
+             if (!is_null($hospitalOutpatient)) {
+                 $hospital = HospitalModel::where('id', '=', $hospitalOutpatient['hospital_id'])
+                     ->where('is_delete', '=', 0)
+                     ->value('name');
+
+                 $data['hospital'] = $hospital ?: '';
+
+                 $outpatient = OutpatientModel::where('id', '=', $hospitalOutpatient['outpatient_id'])
+                     ->where('is_delete', '=', 0)
+                     ->value('outpatient_name');
+
+                 $data['department'] = $outpatient ?: '';
+             }
 
          } else if ($attention['source_type'] == AttentionModel::SOURCE_TYPE_DOCTOR) {
              $doctorId = $attention['attention_source'];
@@ -73,7 +94,10 @@ class AttentionRepo
                  $avatar = WxUserInfoModel::where('id', '=', $userId)->value('head_img_url');
                  $data['avatar'] = $avatar ?: '';
 //                 $data['doctor'] = $doctor->real_name;
-                 $data['department'] = $doctor->department;
+                 $outpatient = OutpatientModel::where('id', '=', $doctor->department_id)
+                     ->where('is_delete', '=', 0)
+                     ->value('outpatient_name');
+                 $data['department'] = $outpatient ?: '';
                  $data['hospital'] = !is_null($doctor->hospital) ? $doctor->hospital->name : '';
              }
          }

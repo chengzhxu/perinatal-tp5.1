@@ -52,12 +52,13 @@ class EvaluationController extends UserInfoController
      * @datetime 2019-08-14 14:46
      *
      * @param  Request  $request
+     * @param  EvaluationService  $evaluationService
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function index(Request $request, $consumerId)
+    public function index(Request $request, EvaluationService $evaluationService, $consumerId)
     {
 
         // 1.获取孕妇基本信息
@@ -102,9 +103,17 @@ class EvaluationController extends UserInfoController
             return in_array($item['questionCode'], $questionCodes);
         });
 
+
+        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+
+        $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
+
         $data = [
             'baseInfo' => $baseInfo,
-            'questionList' => $answers
+            'group_label_key' => $consumer->group_label,
+            'group_label' => $groupLabel,
+            'illness_labels_string' => $illnessLabelString,
+            'questionList' => $answers,
         ];
 
         self::returnMsg(200, $data);
@@ -208,7 +217,6 @@ class EvaluationController extends UserInfoController
         // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || $oldConsumer->height != $consumer->height) {
-
             $weightService->resetCurve($consumer, $bmi, true);
         }
 

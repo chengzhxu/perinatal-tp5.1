@@ -1,0 +1,78 @@
+{layout name="layout" /}
+
+<body class="childrenBody">
+<style>
+    .layui-form-item .layui-inline {
+        margin-bottom: 0px;
+        margin-right: 0px;
+    }
+
+    .layui-myline {
+        width: 20%;
+        margin-left: 0px;
+        margin-right: 0px;
+        margin-bottom: 0px;
+        margin-top: 0px;
+    }
+
+    .layui-form-item {
+        margin-top: 15px;
+        margin-left: 20px;
+    }
+
+    .layui-form-label {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+
+    .layui-input-block {
+        margin-left: 90px;
+    }
+
+    .layui-myblock {
+        margin-left: 30px;
+    }
+
+    .layui-table tbody tr:hover {
+        background-color: darkseagreen;
+    }
+</style>
+
+<div class="fsh-rightPanel">
+    <div id="list_form" class="layui-form fsh-operation">
+        <blockquote class="site-text layui-elem-quote">
+            <div class="layui-form-item">
+                <div class="layui-inline layui-myline">
+                    <label class="layui-form-label">门诊名称：</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="outpatientName" autocomplete="off" class="layui-input" placeholder="请输入门诊名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">类别：</label>
+                    <div class="layui-input-inline">
+                        <select id="outpatientLevel" name="outpatientLevel" lay-filter="statusList">
+                            <option value="" selected="selected">全部</option>
+                            <option value="1">一般门诊</option>
+                            <option value="2">保健门诊</option>
+                            <option value="3">急诊门诊</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn" id="query"><i class="iconfont icon-sousuo"></i>查询</button>
+                    <button type="reset" class="layui-btn layui-btn-primary reset">重置</button>
+                </div>
+            </div>
+        </blockquote>
+        <div class="layui-form-item">
+            <button class="layui-btn lay-submit layui-btn-normal" id="outpatient_add" >
+                <i class="iconfont icon-iconjia"></i>添加
+            </button>
+        </div>
+    </div>
+    <table id="mainList" class="layui-hide" lay-filter="mainList"></table>
+</div>
+
+<script type="text/javascript" src="__PUBLIC__/static/js/jquery.form.js"></script>
+<script type="text/javascript" src="__PUBLIC__/static/js/admin/outpatient.js?v={:time()}"></script>

@@ -26,14 +26,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'subName', title: '上级医院', width: 150, sort: true},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 200, templet: function (data) {
-                    var b, c, d;
+                field: 'lock', title: '操作', width: 300, templet: function (data) {
+                    var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
 
-                    console.log(data.id)
-
-                    if(userInfo != null && data.id == userInfo.hospitalId) {
+                    if (userInfo != null && data.id == userInfo.hospitalId) {
 
                         d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
                     } else {
@@ -41,11 +39,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                         d = '<button class="layui-btn  layui-btn-danger layui-btn-sm" lay-event="subDel" >删除</button>';
                     }
 
-                    return c + b + d;
+                    e = '<button class="layui-btn layui-btn-sm" lay-event="selectOutpatient" >门诊选择</button>';
+                    return c + b + e + d;
                 }, unresize: true, align: 'center'
             },
             {
-                field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, sort: true, templet: function (d) {
+                field: 'qrcodeDoctorUrl', title: '邀请医生二维码', width: 150, templet: function (d) {
 
                     return '<button class="layui-btn layui-btn-sm qrcodeDoctorUrl"  lay-event="qrcodeDoctorUrl">邀请医生二维码</button>';
                 }
@@ -150,7 +149,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     layer.msg("二维码生成错误");
                 }
             });
-        } else if(layEvent == 'subAdd') {
+        } else if (layEvent === 'subAdd') {
             showDialogByGet({
                 title: '添加'
                 , template: '/admin/hospital/subAdd'
@@ -162,7 +161,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 , htmlData: data
                 , yes: function (index, layero, layerInstance) {
                     var datas = $(".fsh-pop").parseForm();
-                    delete  datas.subHospitalName;
+                    delete datas.subHospitalName;
                     console.log(datas)
                     $.ajax({
                         type: "POST",
@@ -188,7 +187,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     })
                 },
             })
-        } else if(layEvent == 'subEdit') {
+        } else if (layEvent === 'subEdit') {
             showDialogByGet({
                 title: '添加'
                 , template: '/admin/hospital/edit'
@@ -200,7 +199,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 , htmlData: data
                 , yes: function (index, layero, layerInstance) {
                     var datas = $(".fsh-pop").parseForm();
-                    delete  datas.subHospitalName;
+                    delete datas.subHospitalName;
                     console.log(datas)
                     $.ajax({
                         type: "PUT",
@@ -226,7 +225,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     })
                 },
             })
-        } else if(layEvent = 'subDel') {
+        } else if (layEvent === 'subDel') {
             showConfirm('确认删除么？', function (index) {
                 $.ajax({
                     type: "DELETE",
@@ -248,6 +247,58 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
                 })
             }, 0);
+        } else if (layEvent === 'selectOutpatient') {
+            showDialogByGet({
+                title: '门诊选择'
+                , template: '/admin/hospital/outpatientList'
+                , tableObj: tableObj
+                , width: 800
+                , height: 600
+                , htmlData: data,
+                btn:['取消'],
+                yes: function (index, layero, layerInstance) {
+                    layerInstance.closeAll();
+                    // var outpatientIds = "";
+                    // var checkStatus = table.checkStatus('outpatientList')
+                    //     ,
+                    //     data = checkStatus.data;
+                    // console.log(data)
+                    // for (var i = 0; i < data.length; i++) {
+                    //     outpatientIds += data[i]['id'] + ",";
+                    // }
+                    // $("#outpatientIds").val(outpatientIds)
+                    // console.log(outpatientIds);
+                    //
+                    // console.log("aaaaa:" + $("#outpatientIds").val())
+                    // var outpatientIds = $("input[name='outpatientIds']").val();
+                    // data = {
+                    //     "outpatientIds": outpatientIds,
+                    //     "hospitalId": $("input[name='hospitalId']").val()
+                    // };
+                    // $.ajax({
+                    //     type: "POST",
+                    //     method: 'post',
+                    //     headers: {token: localStorage.getItem("token")},
+                    //     url: '/v1/admin/api/hospital/addOutpatient',
+                    //     data: JSON.stringify(data),
+                    //     contentType: 'application/json',
+                    //     dataType: "json",
+                    //     success: function (result) {
+                    //         if (result.code == 200) {
+                    //             layer.msg(result.msg);
+                    //             layerInstance.closeAll()
+                    //             reloadTable(tableObj);
+                    //         } else {
+                    //             layer.msg(result.msg);
+                    //         }
+                    //     },
+                    //     error: function (data) {
+                    //
+                    //         layer.msg(data.responseJSON.msg);
+                    //     }
+                    // })
+                },
+            })
         }
     });
 
@@ -285,15 +336,15 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         });
     });
 
-    function show(title,template,url,data) {
+    function show(title, template, url, data) {
         showDialogByGet({
-            title:title,
+            title: title,
             template: template,
             saveUrl: url,
-            btn:null,
+            btn: null,
             width: 500,
             height: 500,
-            htmlData:data
+            htmlData: data
         })
     }
 });

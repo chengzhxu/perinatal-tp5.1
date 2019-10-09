@@ -49,10 +49,10 @@ class WxConsumerInfoModel extends Model
         'disease_group'       => '疾病组',
     ];
 
-    const DISEASE_GROUP = 'disease_group';
-    const HIGH_RISK_GROUP = 'high_risk_group';
-    const OTHER_DISEASE_GROUP = 'other_disease_group';
     const LOW_RISK_GROUP = 'low_risk_group';
+    const OTHER_DISEASE_GROUP = 'other_disease_group';
+    const HIGH_RISK_GROUP = 'high_risk_group';
+    const DISEASE_GROUP = 'disease_group';
 
     const SEX_MALE = 1;
     const SEX_FEMALE = 2;

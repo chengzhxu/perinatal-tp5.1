@@ -26,12 +26,54 @@ class EvaluationService
 
     private $userType = null;
 
+    public static function getConstants()
+    {
+        $groupLabels = WxConsumerInfoModel::GROUP_LABELS;
+
+        $illnessLabels = [];
+        foreach ($groupLabels as $groupLabel => $groupLabelName) {
+            switch ($groupLabel) {
+                case WxConsumerInfoModel::LOW_RISK_GROUP:
+                    $illnessLabels[$groupLabel] = [];
+                    break;
+                case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
+                    $illnessLabels[$groupLabel] = [
+                        'high_blood_pressure' => '高血压',
+                        'hyperlipidemia'      => '高脂血症',
+                    ];
+                    break;
+                case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                    $illnessLabels[$groupLabel] = [
+                        'fat'                       => 'BMI>=28(属于肥胖)',
+                        'advanced_age'              => '年龄>=35岁',
+                        'polycystic_ovary_syndrome' => '多囊卵巢综合症PCOS',
+                        'history_gdm'               => '妊娠糖尿病史',
+                        'giant_birth_history'       => '巨大儿分娩史',
+                        'multiplets'                => '本次怀孕多胎',
+                    ];
+                    break;
+                case WxConsumerInfoModel::DISEASE_GROUP:
+                    $illnessLabels[$groupLabel] = [
+                        'diabetes' => '糖尿病',
+                    ];
+                    break;
+                default:
+                    $illnessLabels = [];
+            }
+        }
+
+        return $illnessLabels;
+
+    }
+
     public function init($userType)
     {
         $this->userType = $userType;
 
         return $this;
     }
+
+
 
     /**
      * 插入答案
@@ -138,6 +180,57 @@ class EvaluationService
         (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
 
         return [$groupItem, $illnesses];
+    }
+
+    /**
+     * 获得用户疾病标签
+     *
+     * @author   Dylan
+     * @datetime 2019/9/19 20:40
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param  bool  $withGroupLabel
+     * @return array
+     */
+    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = true)
+    {
+        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id);
+
+        $constants = self::getConstants();
+
+        $groupLabels = $constants[$consumer->group_label];
+        foreach ($groupLabels as $key => $value) {
+            if (!in_array($key, $illnessLabels)) {
+                unset($groupLabels[$key]);
+            }
+        }
+
+        return $groupLabels;
+    }
+
+    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = true)
+    {
+        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel);
+
+        $groupLabel = $consumer->group_label;
+        switch ($groupLabel) {
+            case WxConsumerInfoModel::LOW_RISK_GROUP:
+                $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';
+                break;
+            case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
+                $illnessLabelString = '患有<br />' .join('和', $illnessLabels);
+                break;
+            case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                $illnessLabelString = '存在以下因素<br />' .join('<br />', $illnessLabels);
+                break;
+            case WxConsumerInfoModel::DISEASE_GROUP:
+                $illnessLabelString = '有糖尿病史';
+                break;
+            default:
+                $illnessLabelString = '';
+        }
+
+        return $illnessLabelString;
     }
 
 

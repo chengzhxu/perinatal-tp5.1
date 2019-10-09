@@ -1,0 +1,203 @@
+<div class="fsh-rightPanel">
+    <input type="hidden" id="hospitalId" name="hospitalId" value="<%=id%>">
+    <input type="hidden" id="outpatientIds" name="outpatientIds">
+    <table id="outpatientList" class="layui-hide" lay-filter="outpatientList"></table>
+</div>
+
+<script type="text/javascript" src="__PUBLIC__/static/js/jquery.form.js"></script>
+<script>
+
+    var hospitalId = $("input[name='hospitalId']").val();
+    console.log(hospitalId);
+    layui.use(['layer', 'table', 'laydate', 'form', 'layedit'], function () {
+        table = layui.table;
+        var tableObj = table.render({
+            id: 'outpatientList',
+            elem: '#outpatientList',
+            url: '/v1/admin/api/hospital/outpatient?hospitalId=' + hospitalId,
+            headers: {token: localStorage.getItem("token")},
+            toolbar: true,
+            title: '门诊数据',
+            cols: [[
+                {type: 'checkbox', title: '序号', width: 80, fixed: 'left'},
+                {field: 'outpatientName', title: '门诊名称', width: 200, sort: true},
+                {
+                    field: 'outpatientLevel', title: '门诊类别', width: 150, sort: true, templet: function (d) {
+                        if (d.outpatientLevel == 1) {
+
+                            return "一般门诊";
+                        } else if (d.outpatientLevel == 2) {
+
+                            return "保健门诊";
+                        } else if (d.outpatientLevel == 3) {
+
+                            return "急诊门诊";
+                        }
+                    }
+                },
+                {   field: 'lock', title: '操作', width: 300, templet: function (d) {
+                        if(d.checked == 0) {
+                            a = '<button class="layui-btn layui-btn-sm activation"  lay-event="activation">激活门诊</button>';
+                        } else {
+                            a = '<button class="layui-btn layui-btn-sm layui-btn-warm"  lay-event="disActivation">取消门诊</button>';
+                        }
+
+
+                        b =  '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="qrcodeUrl">门诊二维码</button>';
+
+
+                        return a + b;
+                    }},
+            ]],
+            request: {
+                pageName: 'page',
+                limitName: 'pageSize'
+            }
+            , page: true
+            , limits: [10, 20, 30]
+            , limit: 10 //每页默认显示的数量
+            , response: {
+                statusCode: 200 //重新规定成功的状态码为 200，table 组件默认为 0
+            }
+            , parseData: function (res) { //将原始数据解析成 table 组件所规定的数据
+                return {
+                    "code": res.code, //解析接口状态
+                    "msg": res.msg, //解析提示文本
+                    "count": res.content.page.total, //解析数据长度
+                    "data": res.content.data //解析数据列表
+                };
+            }, done: function (res, page, count) {
+                //可以自行添加判断的条件是否选中
+                //这句才是真正选中，通过设置关键字LAY_CHECKED为true选中，这里只对第一行选中
+                for (var i = 0; i < res.data.length; i++) {   //i+=2 意思为i=i+2
+                    if (res.data[i]['checked'] == 1) {
+                        res.data[i]["LAY_CHECKED"] = 'true';
+                        var index = res.data[i]['LAY_TABLE_INDEX'];
+                        $('tr[data-index=' + index + '] input[type="checkbox"]').prop('checked', true);
+                        $('tr[data-index=' + index + '] input[type="checkbox"]').next().addClass('layui-form-checked');
+                    }
+                }
+            }
+        });
+
+
+        table.on('tool(outpatientList)', function(obj){
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'qrcodeUrl') {
+                var obj = {"id": data.id, "idTwo": hospitalId,"type":"4"};
+                console.log(obj)
+                $.ajax({
+                    type: "PATCH",
+                    method: "PATCH",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/qrcode',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(obj),
+                    success: function (result) {
+                        if (result.code == 200) {
+                            var title = '门诊<br/>二维码';
+                            var template = '/admin/doctor/qrcode?v=' + result.content.qrCode;
+                            var url = '';
+                            show(title, template, url, result.content.qrCode);
+                        } else {
+                            layer.msg(result.msg);
+                        }
+                    },
+                    error: function (data) {
+                        console.log(data)
+                        layer.msg("二维码生成错误");
+                    }
+                });
+            } else if(layEvent === 'activation') {
+                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+                console.log(obj)
+                $.ajax({
+                    type: "POST",
+                    method: "POST",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/hospital/activation',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(obj),
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        }
+                    },
+                    error: function (data) {
+                        console.log(data)
+                        layer.msg("服务器异常");
+                    }
+                });
+            }  else if(layEvent === 'disActivation') {
+                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+                console.log(obj)
+                $.ajax({
+                    type: "DELETE",
+                    method: "DELETE",
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/hospital/disActivation',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(obj),
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        }
+                    },
+                    error: function (data) {
+                        console.log(data)
+                        layer.msg(data.responseJSON.msg);
+                    }
+                });
+            }
+        });
+        // var $ = layui.$, active = {
+        //     getCheckLength: function(){ //获取选中数目
+        //         var outpatientIds = "";
+        //         var checkStatus = table.checkStatus('outpatientList')
+        //             ,
+        //             data = checkStatus.data;
+        //         console.log(data)
+        //         for (var i = 0; i < data.length; i++) {
+        //             outpatientIds += data[i]['id'] + ",";
+        //         }
+        //         $("#outpatientIds").val(outpatientIds)
+        //         console.log(outpatientIds);
+        //         layer.msg('选中了：'+ data.length + ' 个');
+        //     }
+        //
+        // };
+        //
+        // $('.demoTable .layui-btn').on('click', function(){
+        //     var type = $(this).data('type');
+        //     active[type] ? active[type].call(this) : '';
+        // });
+
+
+
+    });
+
+    function show(title, template, url, data) {
+        showDialogByGet({
+            title: title,
+            template: template,
+            saveUrl: url,
+            btn: null,
+            width: 500,
+            height: 500,
+            htmlData: data
+        })
+    }
+
+</script>

@@ -67,6 +67,7 @@ class WeightPushDataCommand extends Command
             $startConsumerId = $consumer->id;
 
             // TODO  数据库断开重连
+            Db::connect([], true);
         }
 
         $output->writeln('push consumer success');
@@ -126,6 +127,7 @@ class WeightPushDataCommand extends Command
             $startTemplateId = $template->id;
 
             // TODO  数据库断开重连
+            Db::connect([], true);
         }
 
         $output->writeln('push template success');
