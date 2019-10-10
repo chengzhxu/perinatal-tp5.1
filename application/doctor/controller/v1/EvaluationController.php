@@ -53,12 +53,13 @@ class EvaluationController extends UserInfoController
      *
      * @param  Request  $request
      * @param  EvaluationService  $evaluationService
+     * @param  WeightService  $weightService
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function index(Request $request, EvaluationService $evaluationService, $consumerId)
+    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId)
     {
 
         // 1.获取孕妇基本信息
@@ -84,10 +85,17 @@ class EvaluationController extends UserInfoController
 
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+        if (!is_null($lastWeight)) {
+            $nowWeight = $lastWeight->weight;
+        } else {
+            $nowWeight = floatval($baseInfo['nowWeight']);
+        }
 
         $baseInfo['height'] = floatval($baseInfo['height']);
         $baseInfo['pregnancyWeight'] = floatval($baseInfo['pregnancyWeight']);
-        $baseInfo['nowWeight'] = floatval($baseInfo['nowWeight']);
+        $baseInfo['nowWeight'] = $nowWeight;
         $baseInfo['bornWeight'] = floatval($baseInfo['bornWeight']);
 
         $baseInfo['age'] = birthday($consumer->birth_date);
