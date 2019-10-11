@@ -24,7 +24,7 @@ use think\facade\Config;
 
 class WeightService
 {
-   /**
+    /**
      * 计算孕周, 当孕妇自己修改体重的时候
      *
      * @author   Dylan
@@ -285,7 +285,6 @@ class WeightService
                 'weightCurve' => $curves,
             ];
         }
-
 
 
         array_unshift($curves, $curve);
