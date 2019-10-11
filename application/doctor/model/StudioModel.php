@@ -486,7 +486,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             ->join('(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
 WHERE ill.op_status = 0 
-GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness', 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ')
+GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness', 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ', 'left')
 
             ->where("( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = ".$data['hospitalId']." and outpatient_id = ".$data['departmentId']." and is_delete = 0 and op_status = 0 ) )  OR 
         ( attention.`source_type` = 2 AND attention.`attention_source` 

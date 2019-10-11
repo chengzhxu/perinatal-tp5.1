@@ -81,7 +81,7 @@ class QrcodeController extends Controller
         if (!empty($res) && $res['qrCode'] != null) {
             self::returnMsg(200,['qrCode' => $res['qrCode']]);
         }
-        if ((!empty($res) && $res['id'] == null) || empty($res)) {
+        if ($type == 4 && ((!empty($res) && isset($res['id']) && $res['id'] == null) || empty($res))) {
             self::returnMsg(7001, [], '门诊与医院未绑定');
         }
         $obj = new QrcodeModel();

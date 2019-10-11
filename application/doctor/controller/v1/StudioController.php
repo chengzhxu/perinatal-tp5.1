@@ -77,8 +77,8 @@ class StudioController extends UserInfoController
         $where = '';
         if ($data['search'] != null) {
 
-            $where = 'and (consumerInfo.real_name like "%'.$data['search'].'%" or consumerInfo.mobile like "%'
-                .$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%")';
+            $where = 'consumerInfo.real_name like "%'.$data['search'].'%" or consumerInfo.mobile like "%'
+                .$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
         }
 
         $data['hospitalId'] = $this->userInfo['hospital_id'];

@@ -102,7 +102,7 @@ class BaseUtil
      * @name time
      * @return bool
      */
-    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template) {
+    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $url = '') {
 
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
@@ -119,7 +119,15 @@ class BaseUtil
             $postData[$key]['value'] = $value;
             $postData[$key]['color'] = isset($rawDataArr['color']) ? $templateArray['color'] : '';
         }
-        $param = json_encode(['touser' => $targetOpenid, 'template_id' => $res['item_value1'], 'data' => $postData]);
+        $data = [
+            'touser' => $targetOpenid,
+            'template_id' => $res['item_value1'],
+            'data' => $postData
+        ];
+        if (isset($res['item_value2']) && $res['item_value2'] != null) {
+            $data['url'] = $res['item_value2'].$url;
+        }
+        $param = json_encode($data);
         if ($flag == 0) {
             $weChatCode = 'perinatal';
         } else {

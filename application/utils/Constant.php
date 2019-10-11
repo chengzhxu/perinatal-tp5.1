@@ -109,7 +109,7 @@ class Constant
     const REPLACE_NUMBER = '.00';
 
     /** 干预缓存 */
-    const REDIS_INTERVENTION = 'intervention:%s:activity:%s';
+    const REDIS_INTERVENTION = 'intervention:%s:activity:%s:hotcard:%s';
 
     /** redis consumer token */
     const REDIS_CONSUMER_TOKEN = 'token:consumer:%s';
@@ -163,5 +163,9 @@ class Constant
         "星期六",
     ];
 
-    const  FOOD_EXCHANGE_TEMPLATE = 'food_exchange_template';
+    const FOOD_EXCHANGE_TEMPLATE = 'food_exchange_template';
+
+    const CONSUMER_INTERVENTION_LOWER = 'report-lower?consumerId=%s&interventionId=%s&isSend=1';
+
+    const CONSUMER_INTERVENTION_HIGH = 'report-hight?consumerId=%s&interventionId=%s&isSend=1';
 }

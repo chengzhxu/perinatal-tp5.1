@@ -146,7 +146,7 @@ class InterventionModel
                 "concat(outpatient.outpatient_name,'-',doctorInfo.real_name) createBy,
             DATE_FORMAT(intervention.create_time,'%Y/%m/%d %H:%i') createTime,
             intervention.id interventionId,
-            consumerInfo.group_label groupLabel,
+            IFNULL(intervention.current_group, consumerInfo.group_label) groupLabel,
             case intervention.is_send
             when 0 then '未发送'
             when 1 then '已发送'
@@ -176,13 +176,17 @@ class InterventionModel
                     'intervention.id'         => $interventionId
                 ]
             )
-            ->field('consumer_id consumerId,
+            ->field('
+                       intervention.id interventionId,
+                       intervention.consumer_id consumerId,
                        item.item_value1 physicalActivityLevel,
-                       total_heat hotCardValue,
-                       fasting_plasma_glucose fastingPlasmaGlucose,
-                       one_hour_blood_glucose oneHourBloodGlucose,
-                       two_hour_blood_glucose twoHourBloodGlucose,
-                       food_exchange foodExchange')
+                       intervention.physical_activity_level physicalActivityLevelString,
+                       intervention.total_heat hotCardValue,
+                       intervention.fasting_plasma_glucose fastingPlasmaGlucose,
+                       intervention.one_hour_blood_glucose oneHourBloodGlucose,
+                       intervention.two_hour_blood_glucose twoHourBloodGlucose,
+                       intervention.food_exchange foodExchange,
+                       intervention.current_group currentGroup')
             ->find();
     }
 }
