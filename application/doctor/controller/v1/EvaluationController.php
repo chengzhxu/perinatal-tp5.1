@@ -166,14 +166,14 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        /** 校验签名 */
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_DOCTOR,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
         $oldConsumer = clone $consumer;
 
@@ -191,7 +191,7 @@ class EvaluationController extends UserInfoController
         $consumer->birth_date = $baseInfo['birthDate'];
         $consumer->height = $baseInfo['height'];
         $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
-        $consumer->now_weight = $baseInfo['nowWeight'];
+//        $consumer->now_weight = $baseInfo['nowWeight'];
         $consumer->born_weight = $baseInfo['bornWeight'];
         $consumer->group_label = $groupItem;
         $consumer->profession = $baseInfo['profession'];
@@ -213,24 +213,19 @@ class EvaluationController extends UserInfoController
         $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 7 重置体重数据
-        // 7.1 问卷中的当前体重当作当天记体重的值
+        // 7.1 如果变化，问卷中的当前体重当作当天记体重的值
         /* @var ConsumerWeightModel $consumerWeight */
-        $consumerWeight = $weightService->lastWeight($consumerId);
-        if (!is_null($consumerWeight)) {
-            $weightService->day($consumer, $consumerWeight->record_date, $consumer->now_weight);
-        } else {
-            $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
-        }
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
-            || $oldConsumer->height != $consumer->height) {
+            || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
             $weightService->resetCurve($consumer, $bmi, true);
         }
 
         // 7.3.生理周期导致孕周变化
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
-            || $oldConsumer->pregnancy_weight !== $consumer->pregnancy_weight) {
+            || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
             $weightService->resetWeight($consumer);
         }
 

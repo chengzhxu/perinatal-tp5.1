@@ -13,18 +13,13 @@
 namespace app\consumer\controller\v1;
 
 
-use app\common\exception\FailureException;
-use app\common\model\ConsumerWeightModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
-use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\service\WeightService;
-use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\ConsumerWeightRepo;
+use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerWeightValidate;
-use app\utils\CalculatUtil;
 use app\utils\Checkout;
-use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;

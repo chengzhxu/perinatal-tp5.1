@@ -40,8 +40,7 @@ class WeightService
     public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
     {
         if ($date < $consumer->last_menstrual) return false;
-        if ($date > dueDate($consumer->last_menstrual)) return false;
-
+        if ($date >= dueDate($consumer->last_menstrual)) return false;
         $consumerId = $consumer->id;
 
         // 1.根据日期，计算是那一次孕周
@@ -86,7 +85,24 @@ class WeightService
 
         return ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $weight, 'weight_change' => $weightChange], $where);
     }
-    
+
+    /**
+     * 修改或者新增某一天的体重
+     *
+     * @author   Dylan
+     * @datetime 2019/10/11 19:31
+     *
+     * @param $consumer
+     * @param $date
+     * @param $weight
+     * @param  string  $remark
+     * @return bool
+     * @throws \think\Exception
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\exception\PDOException
+     */
     public function day($consumer, $date, $weight, $remark = '')
     {
         $consumerId = $consumer->id;
@@ -99,6 +115,8 @@ class WeightService
         if (is_null($consumerWeight)) {
             $consumerWeight = new ConsumerWeightModel;
             $consumerWeight->consumer_id = $consumerId;
+        } else {
+            if ($consumerWeight->weight == $weight) return false;
         }
 
         $consumerWeight->record_date = $date;
@@ -130,7 +148,7 @@ class WeightService
 
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
-        $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId);
+        $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
 
         $lastMenstrual = $consumer->last_menstrual;
         $pregnancyWeight = $consumer->pregnancy_weight;
@@ -141,7 +159,7 @@ class WeightService
         foreach ($consumerWeights as $consumerWeight) {
 
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
-            if ($consumerWeight['record_date'] > dueDate($lastMenstrual)) continue;
+            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
 
             $endDate = date_create($consumerWeight['record_date']);
 
