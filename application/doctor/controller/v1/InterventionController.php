@@ -341,8 +341,8 @@ class InterventionController extends UserInfoController
             $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_send' => 1]);
             //TODO 发生微信模板消息
             $array = [
-                'keyword1' => 'steven 提供1',
-                'keyword2' => 'steven 提供2'
+                'keyword1' => $consumerInfo['realName'],
+                'keyword2' => date('Y-m-d H:i', time())
             ];
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
@@ -422,8 +422,8 @@ class InterventionController extends UserInfoController
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
-                'keyword1' => 'steven 提供1',
-                'keyword2' => 'steven 提供2'
+                'keyword1' => $consumerInfo['realName'],
+                'keyword2' => date('Y-m-d H:i', time())
             ];
 
             if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {

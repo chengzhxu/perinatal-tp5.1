@@ -165,7 +165,7 @@ class Constant
 
     const FOOD_EXCHANGE_TEMPLATE = 'food_exchange_template';
 
-    const CONSUMER_INTERVENTION_LOWER = 'report-lower?consumerId=%s&interventionId=%s&isSend=1';
+    const CONSUMER_INTERVENTION_LOWER = 'report-lower?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 
-    const CONSUMER_INTERVENTION_HIGH = 'report-hight?consumerId=%s&interventionId=%s&isSend=1';
+    const CONSUMER_INTERVENTION_HIGH = 'report-hight?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 }
