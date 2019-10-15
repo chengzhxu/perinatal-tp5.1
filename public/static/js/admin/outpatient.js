@@ -75,6 +75,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
         $("input[name='name']").val("");
         $("input[type='text']").val("");
+
+        $("#outpatientLevel").find('option[value=""]').prop("selected",true);
     });
 
     // 监听表格信息

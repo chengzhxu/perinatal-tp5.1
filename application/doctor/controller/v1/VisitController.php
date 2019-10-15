@@ -93,7 +93,7 @@ class VisitController extends UserInfoController
 
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitCalendar($createBy, $date);
+        $result = $consumerVisitModel->getVisitCalendar($createBy, $date,$this->userInfo['department_id']);
 
         $resMap = [];
 
@@ -141,7 +141,7 @@ class VisitController extends UserInfoController
             0
         );
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc");
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc", $this->userInfo['department_id']);
 
         self::returnMsg(200, $result);
     }
@@ -179,7 +179,7 @@ class VisitController extends UserInfoController
         );
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc");
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc", $this->userInfo['department_id']);
         self::returnMsg(200, $result);
     }
 
@@ -243,9 +243,11 @@ class VisitController extends UserInfoController
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
+            // 门诊
+            $param['outpatient_id'] = $this->userInfo['department_id'];
 
             $consumerVisitModel = new ConsumerVisitModel();
-            self::checkConsumerVisitIsExist($param['consumer_id'], $input['createBy'], $param['appointment_date']);
+            self::checkConsumerVisitIsExist($param['consumer_id'], $input['createBy'], $param['appointment_date'], $param['outpatient_id']);
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
@@ -309,6 +311,11 @@ class VisitController extends UserInfoController
             unset($input['month']);
         }
 
+        $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
+        if($checkResult['create_by'] != $input['createBy']) {
+            self::returnMsg(999, [], '该医生没有编辑权限！');
+        }
+
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if (!$validate->scene('editVisit')->check($input)) {
@@ -322,7 +329,7 @@ class VisitController extends UserInfoController
                 self::returnMsg(999, [], '当前日期不能预约');
             }
 
-            $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
+
             if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
 
                 self::returnMsg(4400, [], '随访记录已删除!');
@@ -340,7 +347,7 @@ class VisitController extends UserInfoController
 
             if ($checkResult['appointment_date'] != $appointmentDate) {
 
-                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate']);
+                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate'], $this-> userInfo['department_id']);
             }
 
             //驼峰转下划线
@@ -408,6 +415,11 @@ class VisitController extends UserInfoController
         if (empty($id)) {
 
             self::returnMsg(4400);
+        }
+
+        $checkResult = db('t_consumer_visit')->where('id', $id)->find();
+        if($checkResult['create_by'] != $this->userInfo['id']) {
+            self::returnMsg(999, [], '该医生没有删除权限！');
         }
 
         $result = db('t_consumer_visit')->where('id', $id)->where('is_delete = 1')->find();
@@ -533,7 +545,7 @@ class VisitController extends UserInfoController
         }
     }
 
-    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate)
+    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate,  $outpatientId)
     {
 
         $result = ConsumerVisitModel::where(
@@ -543,6 +555,7 @@ class VisitController extends UserInfoController
                 "create_by"        => $docId,
                 "is_delete"        => 0,
                 "op_status"        => 0,
+                "outpatient_id" => $outpatientId
             ]
         )->find();
 
