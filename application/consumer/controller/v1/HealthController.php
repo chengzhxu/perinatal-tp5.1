@@ -56,13 +56,13 @@ class HealthController extends Controller
         $consumerId = $userInfo['id'];
 
         /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
+//        self::checkSign(
+//            $userInfo['unionid'],
+//            $userInfo['openid'],
+//            __METHOD__,
+//            WxUserInfoModel::USER_TYPE_CONSUMER,
+//            RemarkUtil::remark($request->moduleControllerAction)
+//        );
 
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
@@ -91,6 +91,12 @@ class HealthController extends Controller
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword;
+            // GDM高危组加入无序列表
+            if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                $keyword = array_map(function ($item) {
+                    return $item = '⋅' . $item;
+                }, $keyword);
+            }
         }
         $evaluation = [
             'txt' => $txt,

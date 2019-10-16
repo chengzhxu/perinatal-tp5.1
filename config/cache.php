@@ -41,7 +41,7 @@ return [
         // 驱动方式
         'type'     => 'redis',
         // 数据库
-        'select'   => 1,
+        'select'   => 0,
         // 全局缓存有效期（0为永久有效）
         'expire'   => 0,
         // 主机
