@@ -177,12 +177,23 @@ class EvaluationController extends Controller
         );
 
         $txt = '';
+        $keyword = [];
         $evaluationResult  = $evaluationService->getResult($consumer);
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
+            $keyword = $evaluationResult->evaluation_keyword;
+            // GDM高危组加入无序列表
+            if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                $keyword = array_map(function ($item) {
+                    return $item = '⋅' . $item;
+                }, $keyword);
+            }
         }
 
-        $data = ['txt' => $txt];
+        $data = [
+            'txt' => $txt,
+            'keyword' => $keyword,
+        ];
 
         self::returnMsg(200, $data);
     }

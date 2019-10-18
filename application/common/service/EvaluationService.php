@@ -221,7 +221,7 @@ class EvaluationService
                 $illnessLabelString = '患有<br />' .join('和', $illnessLabels);
                 break;
             case WxConsumerInfoModel::HIGH_RISK_GROUP:
-                $illnessLabelString = '存在以下因素<br />' .join('<br />', $illnessLabels);
+                $illnessLabelString = '存在以下因素<br />• ' .join('<br />• ', $illnessLabels);
                 break;
             case WxConsumerInfoModel::DISEASE_GROUP:
                 $illnessLabelString = '有糖尿病史';

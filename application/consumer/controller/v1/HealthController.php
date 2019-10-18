@@ -83,14 +83,12 @@ class HealthController extends Controller
         }
 
         // 2.健康指导
-
         $txt = '';
         $keyword = [];
         $evaluationResult  = $evaluationService->getResult($consumer);;
-
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
-            $keyword = $evaluationResult->evaluation_keyword;
+            $keyword = $evaluationResult->evaluation_keyword ?: [];
         }
         $evaluation = [
             'txt' => $txt,
@@ -98,37 +96,29 @@ class HealthController extends Controller
         ];
 
         /* 3.随访记录 */
-        $visit = [];
-        $visit['list'] = [];
-        $visit['hospital'] = '';
-
-        $consumerVisits = ConsumerVisitModel::where('consumer_id', $consumerId)
+        $consumerVisits = ConsumerVisitModel::with('doctor.hospital')
+            ->where('consumer_id', $consumerId)
             ->where('is_delete', 0)
             ->where('op_status', 0)
             ->where('appointment_date', '>=', date('Y-m-d'))
             ->order(['appointment_date' => 'ASC'])
             ->select();
 
+        $visit = [];
         if (!$consumerVisits->isEmpty()) {
             /* @var ConsumerVisitModel $consumerVisit  */
             foreach ($consumerVisits as $consumerVisit) {
                 $remark = !empty($consumerVisit->remark) ? $consumerVisit->remark : '随访';
-                $visit['list'][] = '您预约的' . $consumerVisit->appointment_date . ' ' . $remark;
-            }
+                if (isset($consumerVisit->doctor) && !empty($consumerVisit->doctor) && isset($consumerVisit->doctor->hospital) && !empty($consumerVisit->doctor->hospital)) {
+                    $hospitalId = $consumerVisit->doctor->hospital->id;
+                    $visit[$hospitalId]['hospital'] = $consumerVisit->doctor->hospital->name;
+                    $visit[$hospitalId]['list'][] = '您预约的' . $consumerVisit->appointment_date . ' ' . $remark;
 
-            //获取最新的随访记录的所在医院
-            if (!$doctorId = $consumerVisits[0]['create_by']) {
-                /* @var WxDoctorInfoModel $doctor */
-                $doctor = WxDoctorInfoModel::where('id', '=', $doctorId)
-                    ->where('is_delete', '=', 0)
-                    ->find();
-
-                if(!is_null($doctor) && $doctor->hospital_id) {
-                    $visit['hospital'] = HospitalModel::find($doctor->hospital_id);
                 }
             }
         }
 
+        $visit = array_values($visit);
 
         /* 4.体重信息 */
         $weights = ConsumerWeightRepo::get7DayWeight($consumerId);
