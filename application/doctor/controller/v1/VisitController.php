@@ -345,7 +345,7 @@ class VisitController extends UserInfoController
                 0
             );
 
-            if ($checkResult['appointment_date'] != $appointmentDate) {
+            if (strtotime($checkResult['appointment_date']) != $appointmentDate) {
 
                 self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate'], $this-> userInfo['department_id']);
             }
