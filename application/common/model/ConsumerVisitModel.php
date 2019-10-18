@@ -30,4 +30,8 @@ class ConsumerVisitModel extends Model
     protected $table = 't_consumer_visit';
 
 
+    public function doctor()
+    {
+        return $this->belongsTo(WxDoctorInfoModel::class, 'create_by');
+    }
 }
