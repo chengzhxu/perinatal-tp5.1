@@ -199,4 +199,20 @@ WHERE consumerInfo.is_delete = 0
             [$openid]
         );
     }
+
+    public function selectHosOut($doctorId) {
+        return Db::name('t_wx_doctor_info')
+            ->alias('doctorInfo')
+            ->join('t_hospital_outpatient hosOut', 'hosOut.hospital_id = docterInfo.hospital_id AND docterInfo.department_id = hosOut.outpatient_id')
+            ->where(
+                [
+                    'doctorInfo.id' => $doctorId,
+                    'hosOut.is_delete' => 0,
+                    'hosOut.op_status' => 0,
+                    'doctorInfo.is_delete' => 0
+                ]
+            )
+            ->field('hosOut.id hosOutId')
+            ->find();
+    }
 }

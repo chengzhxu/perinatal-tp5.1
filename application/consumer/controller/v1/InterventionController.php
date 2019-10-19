@@ -107,9 +107,13 @@ class InterventionController extends Controller
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
                 $consumerInfo['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-                $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'];
-                $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'];
-                $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'];
+                $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+                $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+                $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+
+                $giTable = $this->getGiTable();
+                $consumerInfo['giLowTable'] = $giTable['giLowTable'];
+                $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -203,9 +207,9 @@ class InterventionController extends Controller
         // 则认为是从历史干预列表进来的
         $distribution['foodList'] = json_decode($data['foodExchange'], true);
         $distribution['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-        $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'];
-        $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'];
-        $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'];
+        $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+        $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+        $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
@@ -228,7 +232,36 @@ class InterventionController extends Controller
             }
         }
 
+        $giTable = $this->getGiTable();
+        $distribution['giLowTable'] = $giTable['giLowTable'];
+        $distribution['giMediumTable'] = $giTable['giMediumTable'];
+
         self::returnMsg(200, $distribution);
     }
 
+    private function getGiTable() {
+        $array = [];
+        $interventionModel = new InterventionModel();
+        /** 查询低GI食物表 */
+        $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);
+        if ($giTableLow == null) {
+            $giLowTable = $interventionModel->queryDataDict('food_gi_table_low');
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable);
+            $array['giLowTable'] = $giLowTable;
+        } else {
+            $array['giLowTable'] = $giTableLow;
+        }
+
+        /** 查询中GI食物表 */
+        $giTableMedium = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE);
+        if ($giTableMedium == null) {
+            $giMediumTable = $interventionModel->queryDataDict('food_gi_table_medium');
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium);
+            $array['giMediumTable'] = $giMediumTable;
+        } else {
+            $array['giMediumTable'] = $giTableMedium;
+        }
+
+        return $array;
+    }
 }

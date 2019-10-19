@@ -126,6 +126,12 @@ class Constant
     /** 查询食物交换表模板 */
     const REDIS_FOOD_EXCHANGE_TEMPLATE = 'food:exchange:template';
 
+    /** 查询GI table */
+    const REDIS_GI_TABLE_LOW_TEMPLATE = 'food:gi:table:low';
+
+    /** 查询中GI table */
+    const REDIS_GI_TABLE_MEDIUM_TEMPLATE = 'food:gi:table:medium';
+
     /** 微信 ticket */
     const WEIXIN_JS_TICKET = 'weixin:js:ticket:%s';
 

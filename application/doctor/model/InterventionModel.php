@@ -83,7 +83,7 @@ class InterventionModel
             ->where('di.is_delete', 0)
             ->where('dn.is_delete', 0)
             ->order('sort', $sort)
-            ->field('di.item_value,di.item_value1,di.item_value2')
+            ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
             ->select();
         return $subSql;
     }
@@ -130,8 +130,8 @@ class InterventionModel
             'intervention.consumer_id' => $data['consumerId'],
             'intervention.is_delete'   => 0,
         ];
-        if (isset($data['doctorId']) && $data['doctorId'] != null) {
-            $where['doctorInfo.id'] = $data['doctorId'];
+        if (isset($data['hospitalId']) && $data['hospitalId'] != null) {
+            $where['doctorInfo.hospital_id'] = $data['hospitalId'];
         }
         if (isset($data['is_send']) && $data['is_send'] != null) {
             $where['intervention.is_send'] = $data['is_send'];

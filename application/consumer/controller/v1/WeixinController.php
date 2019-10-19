@@ -15,6 +15,7 @@
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
 use think\Log;
 
 class WeixinController
@@ -446,6 +447,20 @@ class WeixinController
         ];
         //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
         model('Weixin')->insertCommon('t_attention', $arr); // 数据写入 t_attention 表
+
+        if ($source_type == 2) {
+            $weiXin = new Weixin();
+            $hosOutId = $weiXin->selectHosOut($attention_source);
+            if (empty($hosOutId) && $hosOutId != null && $hosOutId['hosOutId'] != null) {
+                $array = [
+                    'attention_source' => $hosOutId['hosOutId'],
+                    'source_type'      => 3,
+                    'attention_user'   => $attention_user,
+                    'user_type'        => $user_type,
+                ];
+                $weiXin->insertCommon('t_attention', $array); // 数据写入 t_attention 表
+            }
+        }
     }
 
     /*
