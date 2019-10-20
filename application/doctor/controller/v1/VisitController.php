@@ -590,4 +590,61 @@ class VisitController extends UserInfoController
 
         return $res;
     }
+
+    /**
+     * 方法描述 : 随访管理 按天统计信息
+     *
+     * @param Request $request
+     * @throws DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/10/20 11:55
+     */
+    public function calendarByOutpatientId(Request $request)
+    {
+        $data = $request->get();
+        //
+        //        $outpatientId = $this->userInfo['rel_outpatient_id'];
+        $outpatientId = 2;
+        if (!isset($data['dateTime'])) {
+            $data['dateTime'] = date('Y-m');
+        }
+
+        $result = (new ConsumerVisitModel())->getVisitCalendarByOutpatientId($outpatientId, $data['dateTime']);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 : 随访管理 按天查询随访信息
+     *
+     * @param Request $request
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/10/20 13:55
+     *
+     */
+    public function getConsumerVisitByDate(Request $request)
+    {
+        $data = $request->get();
+        $page = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+
+        //        $outpatientId = $this->userInfo['rel_outpatient_id'];
+        $outpatientId = 2;
+        if (!isset($data['dateTime'])) {
+            $data['dateTime'] = date('Y-m-d');
+        }
+
+        $result =
+            (new ConsumerVisitModel())->getConsumerVisitByDate(
+                $outpatientId,
+                $data['dateTime'],
+                $page,
+                $pageSize
+            );
+
+        self::returnMsg(200, $result);
+    }
 }

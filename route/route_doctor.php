@@ -136,5 +136,10 @@ Route::group(
         Route::rule('/visit/:id', 'doctor/:version.visit/delete', 'delete|options')->pattern(['consumerId' => '\d+']);
         //修改随访
         Route::rule('/visit', 'doctor/:version.visit/editVisit', 'put|options');
+
+        //随访管理 按天统计信息
+        Route::rule('/outpatient/visit/calendar', 'doctor/:version.visit/calendarByOutpatientId', 'get|options');
+        //随访管理 按天查询随访信息
+        Route::rule('/outpatient/visit/byDate', 'doctor/:version.visit/getConsumerVisitByDate', 'get|options');
     }
 )->middleware('log');;

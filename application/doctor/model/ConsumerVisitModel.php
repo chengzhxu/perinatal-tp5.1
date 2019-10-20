@@ -112,4 +112,69 @@ class ConsumerVisitModel extends Model
             ->limit(1)
             ->find();
     }
+
+    /**
+     * 方法描述 ：随访管理 按天统计信息
+     *
+     * @param $outpatientId : 门诊id
+     * @param $date         : 月份信息
+     * @return array|false|\PDOStatement|string|\think\Collection
+     * @throws DataNotFoundException
+     * @throws ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/10/20 10:39
+     *
+     */
+    public function getVisitCalendarByOutpatientId($outpatientId, $date)
+    {
+        $where["rel_outpatient_id"] = $outpatientId;
+        $data = Db::name("t_consumer_visit")
+            ->field(
+                "YEAR(appointment_date) year, month(appointment_date) month, day(appointment_date) day, count(1) count"
+            )
+            ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
+            ->where($where)
+            ->group("appointment_date")
+            ->order('appointment_date desc')
+            ->select();
+
+        return $data;
+    }
+
+    /**
+     * 方法描述 : 随访管理 按天查询随访信息
+     *
+     * @param $outpatientId : 门诊id
+     * @param $date         : 日期
+     * @param $page         : 页数
+     * @param $pageSize     : 每页多少条信息
+     * @return \think\Paginator
+     * @throws \think\exception\DbException
+     * @author   rule
+     * @datetime 2019/10/20 10:46
+     *
+     */
+    public function getConsumerVisitByDate($outpatientId, $date, $page, $pageSize)
+    {
+        $data = Db::table("t_consumer_visit")
+            ->alias('t')
+            ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
+            ->field(
+                "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
+                 REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
+                (year(now()) - year(wxConsumer.birth_date) + 1) age,
+                wxConsumer.real_name consumerName,wxConsumer.id consumerId"
+            )
+            ->where(
+                [
+                    't.rel_outpatient_id' => $outpatientId,
+                    't.appointment_date' => $date
+                ]
+            )
+            ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
+            ->paginate($pageSize, false, ['page' => $page]);
+
+        return $data;
+    }
 }
