@@ -65,7 +65,7 @@ class ConsumerVisitModel extends Model
             ->whereRaw("is_delete = 0 and op_status = 0")
             ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             ->where([
-                "outpatient_id" => $outpatientId
+                "rel_outpatient_id" => $outpatientId
             ])
             ->group("appointment_date")
             ->order('appointment_date desc')
@@ -94,7 +94,7 @@ class ConsumerVisitModel extends Model
         $data = Db::table("t_consumer_visit")
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId")
             ->where("consumer_id", $consumerId)
-            ->where("outpatient_id", $outpatientId)
+            ->where("rel_outpatient_id", $outpatientId)
             ->whereRaw($where, ['date1' => $date])
             ->whereRaw('op_status = 0 and  is_delete = 0')
             ->order('appointment_date', $orderColumn)

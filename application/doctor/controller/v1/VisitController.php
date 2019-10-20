@@ -35,7 +35,7 @@ use think\response\Json;
  * @description : 随访记录
  * @package     app\doctor\controller\v1
  */
-class VisitController //extends UserInfoController
+class VisitController extends UserInfoController
 {
 
     use Send;
@@ -93,7 +93,7 @@ class VisitController //extends UserInfoController
 
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitCalendar($createBy, $date,$this->userInfo['department_id']);
+        $result = $consumerVisitModel->getVisitCalendar($createBy, $date,$this->userInfo['relOutpatientId']);
 
         $resMap = [];
 
@@ -141,7 +141,7 @@ class VisitController //extends UserInfoController
             0
         );
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc", $this->userInfo['department_id']);
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 2, $pageSize, $pages, "desc", $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, $result);
     }
@@ -179,7 +179,7 @@ class VisitController //extends UserInfoController
         );
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc", $this->userInfo['department_id']);
+        $result = $consumerVisitModel->getVisitHistory($consumerId, 1, $pageSize, $pages, "asc", $this->userInfo['relOutpatientId']);
         self::returnMsg(200, $result);
     }
 
@@ -244,10 +244,10 @@ class VisitController //extends UserInfoController
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
             // 门诊
-            $param['outpatient_id'] = $this->userInfo['department_id'];
+            $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
 
             $consumerVisitModel = new ConsumerVisitModel();
-            self::checkConsumerVisitIsExist($param['consumer_id'], $input['createBy'], $param['appointment_date'], $param['outpatient_id']);
+            self::checkConsumerVisitIsExist($param['consumer_id'], $input['createBy'], $param['appointment_date'], $param['rel_outpatient_id']);
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
@@ -347,7 +347,7 @@ class VisitController //extends UserInfoController
 
             if (strtotime($checkResult['appointment_date']) != $appointmentDate) {
 
-                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate'], $this-> userInfo['department_id']);
+                self::checkConsumerVisitIsExist($input['consumerId'], $input['createBy'], $input['appointmentDate'], $this-> userInfo['relOutpatientId']);
             }
 
             //驼峰转下划线
@@ -555,7 +555,7 @@ class VisitController //extends UserInfoController
                 "create_by"        => $docId,
                 "is_delete"        => 0,
                 "op_status"        => 0,
-                "outpatient_id" => $outpatientId
+                "rel_outpatient_id" => $outpatientId
             ]
         )->find();
 
