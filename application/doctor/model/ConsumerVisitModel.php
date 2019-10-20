@@ -164,7 +164,8 @@ class ConsumerVisitModel extends Model
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
                 (year(now()) - year(wxConsumer.birth_date) + 1) age,
-                wxConsumer.real_name consumerName,wxConsumer.id consumerId"
+                wxConsumer.real_name consumerName,wxConsumer.id consumerId,
+                CEILING((curdate() - wxConsumer.last_menstrual)/7) gestationalWeek"
             )
             ->where(
                 [

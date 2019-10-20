@@ -35,7 +35,7 @@ use think\response\Json;
  * @description : 随访记录
  * @package     app\doctor\controller\v1
  */
-class VisitController extends UserInfoController
+class VisitController //extends UserInfoController
 {
 
     use Send;
