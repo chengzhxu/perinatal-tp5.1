@@ -141,6 +141,14 @@ class MyController extends Controller
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
         $intervention = new InterventionModel();
         $interventionList = $intervention->selectInterventionList(
             [

@@ -15,8 +15,10 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
+use app\doctor\model\BiochemicalModel;
 use app\doctor\model\StudioModel;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Constant;
@@ -139,7 +141,9 @@ class StudioController extends UserInfoController
         $arrayGroup = $array['data'];
 
         $studioModel = new StudioModel();
-        $numArray = $studioModel->countMotherList(['hospitalId' => $this->userInfo['hospital_id'], 'departmentId' => $this->userInfo['department_id']]);
+        $numArray = $studioModel->countMotherList(
+            ['hospitalId' => $this->userInfo['hospital_id'], 'departmentId' => $this->userInfo['department_id']]
+        );
         /** 处理医生的数量 */
         $doctorGroupNum = $this->foreachArray($numArray, $arrayGroup);
         /** 处理医院的数量 */
@@ -538,10 +542,16 @@ class StudioController extends UserInfoController
 
                 $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
                 $key = array_search($data['itemKey'], $groupLabelKeys);
-                $keyOld = array_search($groupLabel['group_label'],$groupLabelKeys);
+                $keyOld = array_search($groupLabel['group_label'], $groupLabelKeys);
 
                 // 更新文案
-                list($txt, $keyword) = $evaluationService->getSuggestion($consumer, true, ($key > $keyOld) ? $groupLabel['group_label'] : false);
+                list(
+                    $txt, $keyword
+                    ) = $evaluationService->getSuggestion(
+                    $consumer,
+                    true,
+                    ($key > $keyOld) ? $groupLabel['group_label'] : false
+                );
                 $evaluationService->addResult($consumer, $txt, $keyword);
 
 
@@ -553,7 +563,7 @@ class StudioController extends UserInfoController
                         'original_group_label' => $groupLabel['group_label'],
                         'consumer_id'          => $data['consumerId'],
                         'create_by'            => $this->userInfo['id'],
-                        'is_group_change'      => $key > $keyOld ? 1 : 0
+                        'is_group_change'      => $key > $keyOld ? 1 : 0,
                     ]
                 );
             }
@@ -562,5 +572,100 @@ class StudioController extends UserInfoController
         } else {
             self::returnMsg(4400);
         }
+    }
+
+    /**
+     * 方法描述  初诊管理
+     *
+     * @author   zhd
+     * @date     2019-10-19 15:03:30
+     * @param
+     * @name time
+     */
+    public function selectBothManagement(Request $request)
+    {
+
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+        $studioModel = new StudioModel();
+        $bothManagementList = $studioModel->selectBothManagement(
+            $this->userInfo['hospital_id'],
+            $this->userInfo['department_id'],
+            $page,
+            $pageSize
+        );
+        $array = $bothManagementList->toArray();
+        $countBothManagement =
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+
+        self::returnMsg(
+            200,
+            ['page' => getPage($page, $pageSize, $countBothManagement['count']), 'data' => $array['data']]
+        );
+    }
+
+    /**
+     * 方法描述  分组管理列表
+     *
+     * @author   zhd
+     * @date     2019-10-21 13:53:30
+     * @param
+     * @name time
+     */
+    public function selectGroupManagement()
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+        $studioModel = new StudioModel();
+
+        /** 查询用户分组信息 */
+        $groupManagement =
+            $studioModel->selectGroupManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+
+        $groupArray = [];
+        foreach ($groupManagement as $item => $value) {
+            $groupArray[$value['groupLabel']] = $value;
+        }
+
+        /** 正在管理人数 */
+        $biochemicalModel = new BiochemicalModel();
+        $treatmentIngNum = $biochemicalModel->countTreatmentIngNum(
+            $this->userInfo['hospital_id'],
+            $this->userInfo['department_id'],
+            '<='
+        );
+
+        /** 历史管理人数 */
+        $haveTreatmentNum = $biochemicalModel->countTreatmentIngNum(
+            $this->userInfo['hospital_id'],
+            $this->userInfo['department_id'],
+            '>'
+        );
+
+        self::returnMsg(
+            200,
+            [
+                'groupManagement'  => $groupArray,
+                'treatmentIngNum'  => $treatmentIngNum['countNum'],
+                'haveTreatmentNum' => $haveTreatmentNum['countNum'],
+            ]
+        );
     }
 }

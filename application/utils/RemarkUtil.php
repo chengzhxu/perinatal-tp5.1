@@ -52,6 +52,9 @@ class RemarkUtil
             'selectHotCardTemplate'  => '查询相应热卡模板',
             'selectDepartment'       => '查询医院科室列表',
             'selectInterventionList' => '查询健康报告列表',
+            'selectBothManagement'   => '查询初诊管理列表',
+            'selectGroupManagement'  => '查询分组管理列表',
+
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -78,6 +81,10 @@ class RemarkUtil
             'delete'                              => '医生端-删除随访',
             'appointmentArray'                    => '医生端-随访预约日期',
             'queryConsumerInterventionInfo'       => '孕妇端-查询干预指导页信息',
+            'selectBiochemicalList'               => '查询生化指标列表',
+            'selectBiochemicalIndicatorInfo'      => '查询生化指标信息',
+            'updateBiochemicalIndicatorInfo'      => '修改用户的生化指标',
+            'insertBiochemicalIndicatorInfo'      => '新增用户生化指标报告',
 
         ];
 

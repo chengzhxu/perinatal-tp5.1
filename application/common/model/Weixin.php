@@ -206,7 +206,7 @@ WHERE consumerInfo.is_delete = 0
     public function selectHosOut($doctorId) {
         return Db::name('t_wx_doctor_info')
             ->alias('doctorInfo')
-            ->join('t_hospital_outpatient hosOut', 'hosOut.hospital_id = docterInfo.hospital_id AND docterInfo.department_id = hosOut.outpatient_id')
+            ->join('t_hospital_outpatient hosOut', 'hosOut.hospital_id = doctorInfo.hospital_id AND doctorInfo.department_id = hosOut.outpatient_id')
             ->where(
                 [
                     'doctorInfo.id' => $doctorId,

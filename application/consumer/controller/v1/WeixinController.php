@@ -451,12 +451,13 @@ class WeixinController
         if ($source_type == 2) {
             $weiXin = new Weixin();
             $hosOutId = $weiXin->selectHosOut($attention_source);
-            if (empty($hosOutId) && $hosOutId != null && $hosOutId['hosOutId'] != null) {
+            if (!empty($hosOutId) && $hosOutId != null && $hosOutId['hosOutId'] != null) {
                 $array = [
                     'attention_source' => $hosOutId['hosOutId'],
                     'source_type'      => 3,
                     'attention_user'   => $attention_user,
                     'user_type'        => $user_type,
+                    'rel_doctor_id'    => $attention_source
                 ];
                 $weiXin->insertCommon('t_attention', $array); // 数据写入 t_attention 表
             }

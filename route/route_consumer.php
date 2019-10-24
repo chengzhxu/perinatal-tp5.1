@@ -92,6 +92,20 @@ Route::group(':version/consumer', function () {
         Route::rule('queryConsumerInterventionInfo', 'consumer/:version.intervention/queryConsumerInterventionInfo', 'get|options');
     });
 
+    // 生化指标
+    Route::group(['name' => 'biochemical'], function () {
+        // 修改生化报告
+        Route::rule('updateIndicatorInfo', 'consumer/:version.biochemical/updateBiochemicalIndicatorInfo', 'put|options');
+        // 新增生化报告
+        Route::rule('insertIndicatorInfo', 'consumer/:version.biochemical/insertBiochemicalIndicatorInfo', 'post|options');
+        // 查询生化报告列表
+        Route::rule('selectBiochemicalList', 'consumer/:version.biochemical/selectBiochemicalList', 'get|options');
+        // 查询生化报告详情
+        Route::rule('selectBiochemicalInfo', 'consumer/:version.biochemical/selectBiochemicalIndicatorInfo', 'get|options');
+        // 删除生化报告详情
+        Route::rule('deleteBiochemicalInfo', 'consumer/:version.biochemical/deleteBiochemicalIndicatorInfo', 'put|options');
+    });
+
 })->middleware(['log', 'cors', 'token', 'sign']);
 
 

@@ -64,6 +64,7 @@ class Error
             case 6602:$msg = '用户信息保存失败';break;
             case 6004:$msg = '请先完成问卷测评';break;
             case 6131:$msg = '已经测评过，不能重复测评';break;
+            case 6201:$msg = '该类报告今日已添加，不可重复添加';break;
 
             case 8001:$msg = '角色已%s';break;
 

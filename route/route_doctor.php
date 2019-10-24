@@ -55,6 +55,14 @@ Route::group(
     }
 )->middleware('log');
 
+// 生化指标
+Route::group(['name' => ':version/doctor/biochemical'], function () {
+    // 查询生化报告列表
+    Route::rule('selectBiochemicalList', 'doctor/:version.biochemical/selectBiochemicalList', 'get|options');
+    // 查询生化报告详情
+    Route::rule('selectBiochemicalInfo', 'doctor/:version.biochemical/selectBiochemicalIndicatorInfo', 'get|options');
+})->middleware('log');
+
 // 测评问卷
 Route::group(
     ':version/doctor/evaluation',
@@ -84,6 +92,10 @@ Route::group(
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
         Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get|options');
+        //查看初诊列表
+        Route::rule('/selectBothManagement', 'doctor/:version.studio/selectBothManagement', 'get|options');
+        //查看初诊列表
+        Route::rule('/selectGroupManagement', 'doctor/:version.studio/selectGroupManagement', 'get|options');
     }
 )->middleware('log');
 
