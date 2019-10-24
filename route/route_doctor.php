@@ -141,5 +141,7 @@ Route::group(
         Route::rule('/outpatient/visit/calendar', 'doctor/:version.visit/calendarByOutpatientId', 'get|options');
         //随访管理 按天查询随访信息
         Route::rule('/outpatient/visit/byDate', 'doctor/:version.visit/getConsumerVisitByDate', 'get|options');
+        //随访管理 按月查询总数
+        Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
     }
 )->middleware('log');;
