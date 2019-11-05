@@ -218,10 +218,10 @@ class EvaluationService
                 $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';
                 break;
             case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
-                $illnessLabelString = '患有<br />' .join('和', $illnessLabels);
+                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '患有<br />' .join('和', $illnessLabels);
                 break;
             case WxConsumerInfoModel::HIGH_RISK_GROUP:
-                $illnessLabelString = '存在以下因素<br />• ' .join('<br />• ', $illnessLabels);
+                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '存在以下因素<br />• ' .join('<br />• ', $illnessLabels);
                 break;
             case WxConsumerInfoModel::DISEASE_GROUP:
                 $illnessLabelString = '有糖尿病史';
