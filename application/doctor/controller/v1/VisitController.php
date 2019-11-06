@@ -35,7 +35,7 @@ use think\response\Json;
  * @description : 随访记录
  * @package     app\doctor\controller\v1
  */
-class VisitController //extends UserInfoController
+class VisitController extends UserInfoController
 {
 
     use Send;
@@ -710,6 +710,7 @@ class VisitController //extends UserInfoController
                 "rel_outpatient_id" => $outpatientId,
             ]
         )->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $data['dateTime']])
+            ->whereRaw("op_status = 0 and is_delete = 0")
             ->count();
 
         $result['count'] = $count;

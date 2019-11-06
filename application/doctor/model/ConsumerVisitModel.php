@@ -65,7 +65,9 @@ class ConsumerVisitModel extends Model
             ->whereRaw("is_delete = 0 and op_status = 0")
             ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             ->where([
-                "rel_outpatient_id" => $outpatientId
+                "rel_outpatient_id" => $outpatientId,
+                "op_status" => 0,
+                "is_delete" => 0
             ])
             ->group("appointment_date")
             ->order('appointment_date desc')
@@ -134,6 +136,10 @@ class ConsumerVisitModel extends Model
                 "YEAR(appointment_date) year, month(appointment_date) month, day(appointment_date) day, count(1) count"
             )
             ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
+            ->where([
+                "op_status" => 0,
+                "is_delete" => 0
+            ])
             ->where($where)
             ->group("appointment_date")
             ->order('appointment_date desc')
