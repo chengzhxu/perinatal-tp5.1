@@ -709,7 +709,8 @@ class VisitController extends UserInfoController
             [
                 "rel_outpatient_id" => $outpatientId,
             ]
-        )->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $data['dateTime']])
+        )
+            //->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $data['dateTime']])
             ->whereRaw("op_status = 0 and is_delete = 0")
             ->count();
 
