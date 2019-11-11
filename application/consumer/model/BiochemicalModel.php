@@ -36,14 +36,20 @@ class BiochemicalModel
             ->join('t_biochemical_indicator indicator', 'results.indicator_code = indicator.indicator_code')
             ->join('t_biochemical_report report', 'indicator.report_code = report.report_code')
             ->where($data)
-            ->field('results.user_result_value userResultValue,
+            ->field(
+                'results.user_result_value userResultValue,
   results.value_unit valueUnit,
   results.report_date reportDate,
   indicator.indicator_code indicatorCode,
   indicator.high_standard highStandard,
   indicator.low_standard lowStandard,
   indicator.target_unit targetUnit,
-  report.report_name reportName')
+  report.report_name reportName,
+  report.report_type reportType,
+  indicator.reference_value referenceValue,
+  indicator.indicator_name indicatorName'
+            )
+            ->order('indicator.sort')
             ->select();
     }
 
@@ -55,7 +61,7 @@ class BiochemicalModel
      * @param $data
      * @param $page
      * @param $pageSize
-     * @name time
+     * @name  time
      * @return array|\PDOStatement|string|\think\Collection
      */
     public function selectBiochemicalList($data, $str, $page, $pageSize)
@@ -67,11 +73,13 @@ class BiochemicalModel
             ->join('t_biochemical_report report', 'indicator.report_code = report.report_code')
             ->where($data)
             ->where($str)
-            ->field('distinct
+            ->field(
+                'distinct
   report.report_name reportName,
   report.report_type reportType,
   results.report_date reportDate,
-  report.report_code reportCode')
+  report.report_code reportCode'
+            )
             ->order('results.report_date desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
@@ -84,7 +92,7 @@ class BiochemicalModel
      * @param $data
      * @param $page
      * @param $pageSize
-     * @name time
+     * @name  time
      * @return array|\PDOStatement|string|\think\Collection
      */
     public function countBiochemicalList($data, $str)
@@ -96,11 +104,56 @@ class BiochemicalModel
             ->join('t_biochemical_report report', 'indicator.report_code = report.report_code')
             ->where($data)
             ->where($str)
-            ->field('count(distinct
+            ->field(
+                'count(distinct
   report.report_name,
   report.report_type,
   results.report_date,
-  report.report_code) countNum')
+  report.report_code) countNum'
+            )
             ->find();
     }
+
+    /**
+     * 方法描述 查询指标题目
+     *
+     * @author   zhd
+     * @date     2019-10-26 17:52:30
+     * @param
+     * @name time
+     */
+    public function selectBiochemicalProblem($reportCode)
+    {
+        return Db::name('t_biochemical_report')
+            ->alias('report')
+            ->join('t_biochemical_indicator indicator', 'report.`report_code` = indicator.`report_code`')
+            ->join('t_biochemical_unit unit', 'indicator.`indicator_code` = unit.indicator_code')
+            ->where(
+                [
+                    'report.report_code' => $reportCode,
+                    'report.is_delete' => 0,
+                    'report.op_status' => 0,
+                    'indicator.is_delete' => 0,
+                    'indicator.op_status' => 0,
+                    'unit.is_delete' => 0,
+                    'unit.op_status' => 0,
+                ]
+            )
+            ->group(
+                'indicator.`indicator_name`,report.`report_name`,report.`report_type`,report.`report_code`,unit.indicator_code,indicator.sort'
+            )
+            ->order('indicator.sort')
+            ->field(
+                'indicator.`indicator_name` indicatorName,
+  report.`report_name` reportName,
+  report.`report_type` reportType,
+  report.`report_code` reportCode,
+  unit.indicator_code indicatorCode,
+  GROUP_CONCAT(unit.target_unit) targetUnit,
+  indicator.sort'
+            )
+            ->select();
+
+    }
+
 }

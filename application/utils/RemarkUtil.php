@@ -85,6 +85,7 @@ class RemarkUtil
             'selectBiochemicalIndicatorInfo'      => '查询生化指标信息',
             'updateBiochemicalIndicatorInfo'      => '修改用户的生化指标',
             'insertBiochemicalIndicatorInfo'      => '新增用户生化指标报告',
+            'selectReportList'                    => '查询报告类型列表'
 
         ];
 

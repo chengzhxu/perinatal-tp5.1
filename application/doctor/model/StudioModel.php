@@ -503,6 +503,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
             )
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
                 .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
@@ -526,7 +527,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
 	                        consumerIllness.illnessLabel,
-	                         consumerInfo.create_time'
+	                         consumerInfo.create_time,
+	                         consumerInfo.last_menstrual lastMenstrual,
+	                         item.item_value groupLabelString'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
@@ -596,7 +599,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join('t_log_intervention intervention', 'consumerInfo.id = intervention.consumer_id', 'left')
+            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
             ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
@@ -610,6 +613,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1',
                 'left'
             )
+            ->join('t_sys_dict_item item', 'item.is_delete = 0 AND item.item_key = consumerInfo.group_label', 'left')
             ->where(
                 [
                     'attention.source_type'        => 3,
@@ -620,7 +624,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'userInfo.subscribe_status'    => 1,
                 ]
             )
-            ->where("intervention.consumer_id is null")
+            ->where('interventions.consumer_id is null')
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
                 .$hospitalId.' AND outpatient_id = '.$outpatientId.' AND is_delete = 0 AND op_status = 0 )'
@@ -632,7 +636,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
 	                        consumerIllness.illnessLabel,
-	                         consumerInfo.create_time'
+	                        consumerInfo.create_time,
+	                        consumerInfo.group_label groupLabel,
+	                        consumerInfo.last_menstrual lastMenstrual,
+	                        item.item_value groupLabelString'
             )
             ->paginate($pageSize, false, ['page' => $page]);
     }
@@ -655,7 +662,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join('t_log_intervention intervention', 'consumerInfo.id = intervention.consumer_id', 'left')
+            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
             ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
@@ -679,7 +686,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'userInfo.subscribe_status'    => 1,
                 ]
             )
-            ->where("intervention.consumer_id is null")
+            ->where("interventions.consumer_id is null")
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
                 .$hospitalId.' AND outpatient_id = '.$outpatientId.' AND is_delete = 0 AND op_status = 0 )'
@@ -690,7 +697,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.mobile,
 	                        consumerInfo.birth_date,
 	                        consumerInfo.real_name,
-	                        consumerIllness.illnessLabel,
 	                         consumerInfo.create_time) count'
             )
             ->find();

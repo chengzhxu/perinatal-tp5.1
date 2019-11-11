@@ -105,6 +105,9 @@ class StudioController extends UserInfoController
                 } else {
                     $data[$item]['age'] = null;
                 }
+                // 根据末次生理期算出孕周，预产期
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+                $data[$item]['gestationalWeek'] = $gestationalWeek;
             }
             $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
         }
@@ -267,11 +270,11 @@ class StudioController extends UserInfoController
                 self::returnMsg(6004);
             }
             // 查询改权限
-            $permissions = model('Weixin')->queryCommon(
+            /*$permissions = model('Weixin')->queryCommon(
                 't_position_permissions',
                 ['position_id' => $this->userInfo['positional_id'], 'is_delete' => 0, 'type' => 1],
                 'permissions_value'
-            );
+            );*/
             /** 0 = 只显示 测评问卷 和 体重曲线  update 2019/09/26 门诊逻辑修改*/
             $flag = 1;
             /** 0 = 确认就诊不显示 */
@@ -604,6 +607,15 @@ class StudioController extends UserInfoController
             $pageSize
         );
         $array = $bothManagementList->toArray();
+        foreach ($array['data'] as $item => $value) {
+            // 根据出生日期算出年龄
+            $age = birthday($value['birthDate'], '-');
+            $array['data'][$item]['age'] = $age;
+            // 根据末次生理期算出孕周，预产期
+            $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+            $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
+        }
+
         $countBothManagement =
             $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
 
@@ -644,27 +656,28 @@ class StudioController extends UserInfoController
             $groupArray[$value['groupLabel']] = $value;
         }
 
+        // TODO 删除正在管理人数 和 历史管理人数
         /** 正在管理人数 */
-        $biochemicalModel = new BiochemicalModel();
+        /*$biochemicalModel = new BiochemicalModel();
         $treatmentIngNum = $biochemicalModel->countTreatmentIngNum(
             $this->userInfo['hospital_id'],
             $this->userInfo['department_id'],
             '<='
-        );
+        );*/
 
         /** 历史管理人数 */
-        $haveTreatmentNum = $biochemicalModel->countTreatmentIngNum(
+        /*$haveTreatmentNum = $biochemicalModel->countTreatmentIngNum(
             $this->userInfo['hospital_id'],
             $this->userInfo['department_id'],
             '>'
-        );
+        );*/
 
         self::returnMsg(
             200,
             [
                 'groupManagement'  => $groupArray,
-                'treatmentIngNum'  => $treatmentIngNum['countNum'],
-                'haveTreatmentNum' => $haveTreatmentNum['countNum'],
+                //'treatmentIngNum'  => $treatmentIngNum['countNum'],
+                //'haveTreatmentNum' => $haveTreatmentNum['countNum'],
             ]
         );
     }

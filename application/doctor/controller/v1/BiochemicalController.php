@@ -51,7 +51,7 @@ class BiochemicalController extends UserInfoController
         $endTime = $request->get('endTime');
 
         /** 获取时间列表 */
-        $timeType = $request->get('timeType');
+        //$timeType = $request->get('timeType');
 
         $consumerId = $request->get('consumerId');
         if ($consumerId == null) {
@@ -79,7 +79,7 @@ class BiochemicalController extends UserInfoController
             'indicator.op_status' => 0,
         ];
         $str = '';
-        if ($timeType != null) {
+        /*if ($timeType != null) {
             switch ($timeType) {
                 // 1个月内
                 case 1:
@@ -95,19 +95,22 @@ class BiochemicalController extends UserInfoController
                     $time = '';
             }
             $str = "results.report_date >= "."'".$time."'";
+        }*/
+
+        if ($startTime != null) {
+            $str .= "results.report_date >= "."'".$startTime."'";
+        }
+        if ($startTime != null && $endTime != null) {
+            $str .= "and results.report_date <= "."'".$endTime."'";
+        }
+        if ($startTime == null && $endTime != null) {
+            $str .= "results.report_date <= "."'".$endTime."'";
         }
 
-        if ($timeType == null) {
-            if ($startTime != null) {
-                $str .= "results.report_date >= "."'".$startTime."'";
-            }
-            if ($endTime != null) {
-                $str .= "results.report_date <= "."'".$endTime."'";
-            }
-        }
         /** 查询数据列表 */
         $biochemicalList = $biochemicalModel->selectBiochemicalList($data, $str, $page, $pageSize);
         $array = $biochemicalList->toArray();
+
         /** count 数据总量 */
         $countBiochemicalList = $biochemicalModel->countBiochemicalList($data, $str);
 
@@ -130,7 +133,7 @@ class BiochemicalController extends UserInfoController
 
         $data = $request->get();
         $biochemicalValidate = new BiochemicalValidate();
-        if (!$biochemicalValidate->scene('check')->check($data)) {
+        if (!$biochemicalValidate->scene('check2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
 
@@ -161,11 +164,15 @@ class BiochemicalController extends UserInfoController
         ];
         $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
 
-        $result = [];
-        foreach ($indicatorInfo as $item => $value) {
-            $result[$value['indicatorCode']] = $value;
+        if (!empty($indicatorInfo)) {
+            foreach ($indicatorInfo as $item => $value) {
+                if ($value['userResultValue'] == '0.00'){
+                    $indicatorInfo[$item]['userResultValue'] = "";
+                }
+
+            }
         }
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200, $indicatorInfo);
     }
 }

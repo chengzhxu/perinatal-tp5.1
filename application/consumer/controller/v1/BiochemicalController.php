@@ -20,6 +20,7 @@ use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Exception;
 use think\Request;
 
 /**
@@ -69,11 +70,11 @@ class BiochemicalController
             'indicator.op_status' => 0,
         ];
         /** 查询数据列表 */
-        $biochemicalList = $biochemicalModel->selectBiochemicalList($data, $page, $pageSize);
+        $biochemicalList = $biochemicalModel->selectBiochemicalList($data, '', $page, $pageSize);
         $array = $biochemicalList->toArray();
 
         /** count 数据总量 */
-        $countBiochemicalList = $biochemicalModel->countBiochemicalList($data);
+        $countBiochemicalList = $biochemicalModel->countBiochemicalList($data, '');
 
         self::returnMsg(
             200,
@@ -97,8 +98,14 @@ class BiochemicalController
         $userInfo = $request->userInfo;
 
         $biochemicalValidate = new BiochemicalValidate();
-        if (!$biochemicalValidate->scene('check')->check($data)) {
-            self::returnMsg(4400, [], $biochemicalValidate->getError());
+        if ($data['type'] == 0) {
+            if (!$biochemicalValidate->scene('checkInsert')->check($data)) {
+                self::returnMsg(4400, [], $biochemicalValidate->getError());
+            }
+        } else {
+            if (!$biochemicalValidate->scene('check')->check($data)) {
+                self::returnMsg(4400, [], $biochemicalValidate->getError());
+            }
         }
         /** 校验签名 */
         self::checkSign(
@@ -110,6 +117,21 @@ class BiochemicalController
             0
         );
         $biochemicalModel = new BiochemicalModel();
+        // type == 0 新增类查询题目返回
+        if ($data['type'] == 0) {
+            $problemList = $biochemicalModel->selectBiochemicalProblem($data['reportCode']);
+
+            foreach ($problemList as $item => $value) {
+                $targetUnitArray = explode(',', $value['targetUnit']);
+                if (count($targetUnitArray) == 1) {
+                    $problemList[$item]['targetUnitArray'] = $targetUnitArray[0];
+                } else {
+                    $problemList[$item]['targetUnitArray'] = $targetUnitArray;
+                }
+            }
+
+            self::returnMsg(200, $problemList);
+        }
         $where = [
             'results.consumer_id' => $userInfo['id'],
             'results.report_date' => $data['reportDate'],
@@ -122,13 +144,16 @@ class BiochemicalController
             'indicator.op_status' => 0,
         ];
         $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+        if (!empty($indicatorInfo)) {
+            foreach ($indicatorInfo as $item => $value) {
+                if ($value['userResultValue'] == '0.00'){
+                    $indicatorInfo[$item]['userResultValue'] = "";
+                }
 
-        $result = [];
-        foreach ($indicatorInfo as $item => $value) {
-            $result[$value['indicatorCode']] = $value;
+            }
         }
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200, $indicatorInfo);
     }
 
     /**
@@ -191,7 +216,7 @@ class BiochemicalController
         $userInfo = $request->userInfo;
 
         $biochemicalValidate = new BiochemicalValidate();
-        if (!$biochemicalValidate->scene('check')->check($data)) {
+        if (!$biochemicalValidate->scene('checkInsert2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
         if (!isset($data['indicatorList']) || $data['indicatorList'] == null) {
@@ -257,7 +282,7 @@ class BiochemicalController
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
-        if ($data['reportDate'] == null || !isset($data['indicatorList'])) {
+        if ($data['reportDate'] == null || $data['reportCode'] == null) {
             self::returnMsg(4400);
         }
         /** 校验签名 */
@@ -269,8 +294,24 @@ class BiochemicalController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
+
+        $where = [
+            'results.consumer_id' => $userInfo['id'],
+            'results.report_date' => $data['reportDate'],
+            'report.report_code'  => $data['reportCode'],
+            'report.is_delete'    => 0,
+            'report.op_status'    => 0,
+            'results.is_delete'   => 0,
+            'results.op_status'   => 0,
+            'indicator.is_delete' => 0,
+            'indicator.op_status' => 0,
+        ];
+
+        $biochemicalModel = new BiochemicalModel();
+        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+
         $weiXin = new Weixin();
-        foreach ($data['indicatorList'] as $item => $value) {
+        foreach ($indicatorInfo as $item => $value) {
             $weiXin->updateCommon(
                 't_biochemical_results',
                 [
@@ -285,5 +326,43 @@ class BiochemicalController
         }
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 查询报告类型列表
+     *
+     * @author   zhd
+     * @date     2019-10-28 11:09:30
+     * @param
+     * @name time
+     */
+    public function selectReportList(Request $request)
+    {
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 99);
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $reportList = $weiXin->selectCommon(
+            't_biochemical_report',
+            ['is_delete' => 0, 'op_status' => 0],
+            'report_name reportName,report_type reportType,report_code reportCode,thumb_url thumbUrl',
+            $page,
+            $pageSize,
+            'sort'
+        );
+
+        self::returnMsg(200, $reportList);
     }
 }

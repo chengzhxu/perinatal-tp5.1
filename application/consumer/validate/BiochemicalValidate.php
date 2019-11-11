@@ -20,17 +20,31 @@ class BiochemicalValidate extends Validate
     protected $rule = [
         'reportDate' => 'require',
         'reportCode' => 'require',
+        'type'       => 'require',
     ];
 
 
     protected $message = [
         'reportDate.require' => '报告时间日期为空',
         'reportCode.require' => '报告类型为空',
+        'type.require'       => '操作类型为空',
     ];
 
     protected $scene = [
         'check' => [
             'reportDate',
+            'reportCode',
+            'type',
+        ],
+        'check2' => [
+            'reportDate',
+            'reportCode',
+        ],
+        'checkInsert' => [
+            'reportCode',
+            'type',
+        ],
+        'checkInsert2' => [
             'reportCode',
         ],
     ];
