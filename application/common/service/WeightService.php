@@ -347,7 +347,7 @@ class WeightService
         return array_map(function (&$item){
             if (is_null($item['weightChange']) || $item['weightChange'] === '') {
                 $item['weightChange'] = '';
-            } else if ($item['weightChange'] < 0 || $item['weightChange'] == '0.00') {
+            } else if ($item['weightChange'] == '0.00') {
                 $item['weightChange'] = 0;
             }
 
