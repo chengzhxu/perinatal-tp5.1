@@ -208,6 +208,16 @@ class EvaluationService
         return $groupLabels;
     }
 
+    /**
+     * 获取疾病标签string
+     *
+     * @author   Dylan
+     * @datetime 2019/11/15 17:14
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @param  bool                 $withGroupLabel
+     * @return string
+     */
     public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = true)
     {
         $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel);

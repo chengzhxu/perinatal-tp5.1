@@ -258,13 +258,14 @@ class WeightService
      * @author   Dylan
      * @datetime 2019-08-21 14:48
      *
+     * @param  string               $type
      * @param  WxConsumerInfoModel  $consumer
      * @return array
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function weightCurves(WxConsumerInfoModel $consumer)
+    public function weightCurves($type, WxConsumerInfoModel $consumer)
     {
         $consumerId = $consumer->id;
 
@@ -307,15 +308,23 @@ class WeightService
 
         array_unshift($curves, $curve);
 
-        $msg = $this->dealWeightCurveMsg(
-            $bmi,
-            $curveWeight['gestationAge'],
-            $curveWeight['weightChange'],
-            $curveWeight['lowLimit'],
-            $curveWeight['upperLimit']
-        );
-
-
+        if ($type === 'consumer') {
+            $msg = $this->dealWeightCurveMsg(
+                $bmi,
+                $curveWeight['gestationAge'],
+                $curveWeight['weightChange'],
+                $curveWeight['lowLimit'],
+                $curveWeight['upperLimit']
+            );
+        } else {
+            $msg = $this->dealDoctorWeightCurveMsg(
+                $bmi,
+                $curveWeight['gestationAge'],
+                $curveWeight['weightChange'],
+                $curveWeight['lowLimit'],
+                $curveWeight['upperLimit']
+            );
+        }
 
         $data = [
             'message'     => join(";", $msg),
@@ -406,11 +415,12 @@ class WeightService
      *
      * @author   rule
      * @datetime 2019/8/3 12:41
+     * @param $type
+     * @param $bmi           : 身体质量指数
      * @param $gestationAge  : 孕周
      * @param $weightChange  : 改变值
      * @param $lowLimit
      * @param $upperLimit
-     * @param $bmi  : 身体质量指数
      * @return array
      */
     public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit)
@@ -426,9 +436,14 @@ class WeightService
                     $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
                 } elseif ($weightChange < Constant::WEIGHT_LIMIT) {
-                    $resultArray[0] = Config::get('corveweight.early.non_obese.little.key1');
-                    $resultArray[1] = Config::get('corveweight.early.non_obese.little.key2');
-                    $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
+                    if ($weightChange < 0) {
+                        $resultArray[0] = Config::get('corveweight.early.non_obese.minus.key1');
+                        $resultArray[1] = Config::get('corveweight.early.non_obese.minus.key2');
+                    } else {
+                        $resultArray[0] = Config::get('corveweight.early.non_obese.little.key1');
+                        $resultArray[1] = Config::get('corveweight.early.non_obese.little.key2');
+                        $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
+                    }
                 } else {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.reasonable.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.reasonable.key2');
@@ -457,9 +472,15 @@ class WeightService
                     $resultArray[2] = Config::get('corveweight.late.conmmon.overweight.key3');
                 } else {
                     if ($weightChange < $lowLimit) {
-                        $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
-                        $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.little.key2'));
-                        $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
+                        if ($weightChange < 0) {
+                            $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.minus.key1'));
+                            $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.17-0.27', '5-9'], Config::get('corveweight.late.conmmon.minus.key2'));
+                            $resultArray[2] = Config::get('corveweight.late.conmmon.minus.key3');
+                        } else {
+                            $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.little.key1'));
+                            $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.little.key2'));
+                            $resultArray[2] = Config::get('corveweight.late.conmmon.little.key3');
+                        }
                     } else {
                         $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.conmmon.reasonable.key1'));
                         $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, '0.44-0.58', '12.5-18'], Config::get('corveweight.late.conmmon.reasonable.key2'));
@@ -529,4 +550,76 @@ class WeightService
         return $resultArray;
     }
 
+    /**
+     * 医生体重
+     *
+     * @author   Dylan
+     * @datetime 2019/11/15 15:26
+     *
+     * @param $bmi
+     * @param $gestationAge
+     * @param $weightChange
+     * @param $lowLimit
+     * @param $upperLimit
+     * @return array
+     */
+    public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit)
+    {
+        // 孕早期
+        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+            //非肥胖
+            if ($bmi < Constant::MAX_BIM) {
+                $obese = 'non_obese';
+                //增长过多
+                if ($weightChange > Constant::WEIGHT_UPPER) {
+                    $type = 'overweight';
+                } elseif ($weightChange < Constant::WEIGHT_LIMIT) {
+                    $type = 'little';
+                    $resultArray[0] = config('doctorweight.early.non_obese.little.key1');
+                } else {
+                    $type = 'reasonable';
+                }
+            } else {
+                $obese = 'obese';
+                if ($weightChange > 2) {
+                    $type = 'overweight';
+                } else if ($weightChange < 0) {
+                    $type = 'minus';
+                } else {
+                    $type = 'reasonable';
+                }
+            }
+
+            return config('doctorweight.early.'.$obese.'.'.$type.'.key1');
+        }
+
+        // 孕中期  孕晚期
+        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+            $str = "中";
+        } else {
+            $str = "晚";
+        }
+
+        if ($weightChange > $upperLimit) {
+            $type = 'reasonable';
+        } else if ($weightChange < $lowLimit) {
+            $type = 'little';
+        } else {
+            $type = 'reasonable';
+        }
+
+        if ($bmi < Constant::LIMIT_BIM) { // 体重不足
+            $replaceArr = [$str, '0.44-0.58', '12.5-18'];
+        } else if ($bmi >= Constant::MAX_BIM) { // 超重
+            $replaceArr = [$str, '0.17-0.27', '5-9'];
+        } else {
+            if ($bmi < 25) { // 标准体重
+                $replaceArr = [$str, '0.35-0.50', '11.5-16'];
+            } else { // 超重
+                $replaceArr = [$str, '0.23-0.33', '7-11.5'];
+            }
+        }
+
+        return str_replace(['midnight', 'interval', 'increase'], $replaceArr, config('doctorweight.late.conmmon.'.$type.'key1'));
+    }
 }
