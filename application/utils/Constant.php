@@ -171,7 +171,12 @@ class Constant
 
     const FOOD_EXCHANGE_TEMPLATE = 'food_exchange_template';
 
+    /** 低危干预指导 */
     const CONSUMER_INTERVENTION_LOWER = 'report-lower?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 
+    /** 高危干预指导 */
     const CONSUMER_INTERVENTION_HIGH = 'report-hight?consumerId=%s&interventionId=%s&isSend=1&flag=1';
+
+    /** 围产在线营养管理工具医护端头像 */
+    const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.jpg';
 }

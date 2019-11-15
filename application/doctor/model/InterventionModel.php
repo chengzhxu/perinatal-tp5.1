@@ -186,7 +186,9 @@ class InterventionModel
                        intervention.one_hour_blood_glucose oneHourBloodGlucose,
                        intervention.two_hour_blood_glucose twoHourBloodGlucose,
                        intervention.food_exchange foodExchange,
-                       intervention.current_group currentGroup')
+                       intervention.current_group currentGroup,
+                       intervention.current_weight currentWeight,
+                       intervention.current_gestational_week currentGestationalWeek')
             ->find();
     }
 }

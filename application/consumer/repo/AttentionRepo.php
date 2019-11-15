@@ -90,9 +90,10 @@ class AttentionRepo
                  ->find();
 
              if (!empty($doctor)) {
-                 $userId = $doctor->user_id;
+                 /** 2019-11-14 update：zhd 显示头像统一为医护端头像 注释区块为查询医生头像操作*/
+                 /*$userId = $doctor->user_id;
                  $avatar = WxUserInfoModel::where('id', '=', $userId)->value('head_img_url');
-                 $data['avatar'] = $avatar ?: '';
+                 $data['avatar'] = $avatar ?: '';*/
 //                 $data['doctor'] = $doctor->real_name;
                  $outpatient = OutpatientModel::where('id', '=', $doctor->department_id)
                      ->where('is_delete', '=', 0)

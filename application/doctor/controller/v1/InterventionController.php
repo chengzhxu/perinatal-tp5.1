@@ -114,10 +114,21 @@ class InterventionController extends UserInfoController
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
+                /** 设置用户当时的生化指标 */
                 $consumerInfo['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
                 $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
                 $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
                 $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+
+                /** 设置用户当时的孕周体重 */
+                $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+
+                /** 设置生成报告时 用户当时的体重 */
+                $consumerInfo['nowWeight'] = $data['currentWeight'];
+
+                /** 设置生成报告时 用户当时的体重差值 */
+                $consumerInfo['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -128,12 +139,15 @@ class InterventionController extends UserInfoController
         }
         $hotValue = isset($data['hotCardValue']) ? $data['hotCardValue'] : null;
         /** 查询redis */
-        $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString'] : $data['physicalActivityLevel'];
+        $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
+            : $data['physicalActivityLevel'];
         $interventionInfo = Cache::store('redis')->get(
             sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $hotValue)
         );
 
-        if ($interventionInfo == null || $consumerInfo['pregnancyWeight'] != $interventionInfo['consumerInfo']['pregnancyWeight']) {
+        if ($interventionInfo == null
+            || $consumerInfo['pregnancyWeight'] != $interventionInfo['consumerInfo']['pregnancyWeight']
+        ) {
 
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
@@ -212,9 +226,15 @@ class InterventionController extends UserInfoController
             $giArray = $giList->toArray();
             $distribution['giList'] = $giArray['data'];
 
-            $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString'] : $data['physicalActivityLevel'];
+            $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
+                : $data['physicalActivityLevel'];
             Cache::store('redis')->set(
-                sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $distribution['calorie']),
+                sprintf(
+                    Constant::REDIS_INTERVENTION,
+                    $data['consumerId'],
+                    $physicalActivityLevel,
+                    $distribution['calorie']
+                ),
                 $distribution,
                 600
             );
@@ -255,6 +275,16 @@ class InterventionController extends UserInfoController
             $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
             $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
+            /** 设置生成报告时 用户当时的孕周 */
+            $distribution['consumerInfo']['gestationalWeek'] = $data['currentGestationalWeek'];
+
+            /** 设置生成报告时 用户当时的体重 */
+            $distribution['consumerInfo']['nowWeight'] = $data['currentWeight'];
+
+            /** 设置生成报告时 用户当时的体重差值 */
+            $distribution['consumerInfo']['weightDifference'] =
+                str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+
             $giTable = $this->getGiTable();
             $distribution['giLowTable'] = $giTable['giLowTable'];
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
@@ -288,7 +318,8 @@ class InterventionController extends UserInfoController
             $arr = json_decode($data['foodExchange'], true);
             if (!empty($arr) && $arr != null) {
                 foreach ($arr as $item => $value) {
-                    $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
+                    $distribution['foodTemplateList'][$item] =
+                        array_merge($distribution['foodTemplateList'][$item], $value);
                 }
             }
         }
@@ -316,7 +347,7 @@ class InterventionController extends UserInfoController
             'gi_type'                 => input('giType'),
             'operationToken'          => input('operationToken'),
             'type'                    => input('type'),
-            'interventionId'          => input('interventionId')
+            'interventionId'          => input('interventionId'),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -333,9 +364,9 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $consumer = isset($interventionInfo) ?  $interventionInfo['consumerId']:$data['consumer_id'];
+        $consumer = isset($interventionInfo) ? $interventionInfo['consumerId'] : $data['consumer_id'];
         $consumerInfo = $intervention->selectConsumerInfo($consumer);
-        if(empty($consumerInfo) || $consumerInfo == null) {
+        if (empty($consumerInfo) || $consumerInfo == null) {
             self::returnMsg(5601);
         }
 
@@ -352,18 +383,32 @@ class InterventionController extends UserInfoController
             $data['type'] = 0;
         }
         $url = '';
-        if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo) && $interventionInfo != null) {
-            $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_send' => 1]);
+        if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo)
+            && $interventionInfo != null
+        ) {
+            $weiXin->updateCommon(
+                't_log_intervention',
+                ['id' => $data['interventionId'], 'is_delete' => 0],
+                ['is_send' => 1]
+            );
             //TODO 发生微信模板消息
             $array = [
                 'keyword1' => $consumerInfo['realName'],
-                'keyword2' => date('Y-m-d H:i', time())
+                'keyword2' => date('Y-m-d H:i', time()),
             ];
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
-                $url .= sprintf(Constant::CONSUMER_INTERVENTION_LOWER, $interventionInfo['consumerId'], $data['interventionId']);
+                $url .= sprintf(
+                    Constant::CONSUMER_INTERVENTION_LOWER,
+                    $interventionInfo['consumerId'],
+                    $data['interventionId']
+                );
             } else {
-                $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $interventionInfo['consumerId'], $data['interventionId']);
+                $url .= sprintf(
+                    Constant::CONSUMER_INTERVENTION_HIGH,
+                    $interventionInfo['consumerId'],
+                    $data['interventionId']
+                );
             }
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $url);
@@ -420,25 +465,27 @@ class InterventionController extends UserInfoController
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
             [
-                'doctor_id'               => $this->userInfo['id'],
-                'consumer_id'             => $data['consumer_id'],
-                'physical_activity_level' => $data['physical_activity_level'],
-                'fasting_plasma_glucose'  => $data['fasting_plasma_glucose'],
-                'one_hour_blood_glucose'  => $data['one_hour_blood_glucose'],
-                'two_hour_blood_glucose'  => $data['two_hour_blood_glucose'],
-                'total_heat'              => $data['total_heat'],
-                'gi_list'                 => $data['gi_list'],
-                'gi_type'                 => $data['gi_type'],
-                'food_exchange'           => json_encode($foodList, JSON_UNESCAPED_UNICODE),
-                'is_send'                 => $data['type'],
-                'current_group'           => $consumerInfo['groupLabel']
+                'doctor_id'                => $this->userInfo['id'],
+                'consumer_id'              => $data['consumer_id'],
+                'physical_activity_level'  => $data['physical_activity_level'],
+                'fasting_plasma_glucose'   => $data['fasting_plasma_glucose'],
+                'one_hour_blood_glucose'   => $data['one_hour_blood_glucose'],
+                'two_hour_blood_glucose'   => $data['two_hour_blood_glucose'],
+                'total_heat'               => $data['total_heat'],
+                'gi_list'                  => $data['gi_list'],
+                'gi_type'                  => $data['gi_type'],
+                'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
+                'is_send'                  => $data['type'],
+                'current_group'            => $consumerInfo['groupLabel'],
+                'current_weight'           => $consumerInfo['nowWeight'],
+                'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
             ]
         );
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
                 'keyword1' => $consumerInfo['realName'],
-                'keyword2' => date('Y-m-d H:i', time())
+                'keyword2' => date('Y-m-d H:i', time()),
             ];
 
             if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
@@ -660,14 +707,15 @@ class InterventionController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function getGiTable() {
+    private function getGiTable()
+    {
         $array = [];
         $interventionModel = new InterventionModel();
         /** 查询低GI食物表 */
         $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);
         if ($giTableLow == null) {
             $giLowTable = $interventionModel->queryDataDict('food_gi_table_low');
-            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable);
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable, 43200);
             $array['giLowTable'] = $giLowTable;
         } else {
             $array['giLowTable'] = $giTableLow;
@@ -677,7 +725,7 @@ class InterventionController extends UserInfoController
         $giTableMedium = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE);
         if ($giTableMedium == null) {
             $giMediumTable = $interventionModel->queryDataDict('food_gi_table_medium');
-            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium);
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium, 43200);
             $array['giMediumTable'] = $giMediumTable;
         } else {
             $array['giMediumTable'] = $giTableMedium;

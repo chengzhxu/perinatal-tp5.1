@@ -111,6 +111,16 @@ class InterventionController extends Controller
                 $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
                 $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
+                /** 设置用户当时的孕周体重 */
+                $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+
+                /** 设置生成报告时 用户当时的体重 */
+                $consumerInfo['nowWeight'] = $data['currentWeight'];
+
+                /** 设置生成报告时 用户当时的体重差值 */
+                $consumerInfo['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
@@ -211,6 +221,16 @@ class InterventionController extends Controller
         $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
         $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
+        /** 设置生成报告时 用户当时的孕周 */
+        $distribution['consumerInfo']['gestationalWeek'] = $data['currentGestationalWeek'];
+
+        /** 设置生成报告时 用户当时的体重 */
+        $distribution['consumerInfo']['nowWeight'] = $data['currentWeight'];
+
+        /** 设置生成报告时 用户当时的体重差值 */
+        $distribution['consumerInfo']['weightDifference'] =
+            str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
@@ -246,7 +266,7 @@ class InterventionController extends Controller
         $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);
         if ($giTableLow == null) {
             $giLowTable = $interventionModel->queryDataDict('food_gi_table_low');
-            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable);
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable, 43200);
             $array['giLowTable'] = $giLowTable;
         } else {
             $array['giLowTable'] = $giTableLow;
@@ -256,7 +276,7 @@ class InterventionController extends Controller
         $giTableMedium = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE);
         if ($giTableMedium == null) {
             $giMediumTable = $interventionModel->queryDataDict('food_gi_table_medium');
-            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium);
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium, 43200);
             $array['giMediumTable'] = $giMediumTable;
         } else {
             $array['giMediumTable'] = $giTableMedium;

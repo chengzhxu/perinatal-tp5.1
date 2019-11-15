@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\WeightService;
@@ -66,6 +67,16 @@ class WeightController extends Controller
             'list' => $list
         ];
 
+        /** 查询记体重方式 */
+        $weiXin = new Weixin();
+        $weightMethod = $weiXin->queryCommon('t_log_weight_method', ['consumer_id' => $consumerId], 'weight_method');
+        if (!empty($weightMethod) && $weightMethod['weight_method'] != null) {
+            $data['weightMethod'] = $weightMethod['weight_method'];
+        } else {
+            $weiXin->insertCommon('t_log_weight_method', ['consumer_id' => $consumerId]);
+            $data['weightMethod'] = 1;
+        }
+
         self::returnMsg(200, $data);
     }
 
@@ -109,6 +120,11 @@ class WeightController extends Controller
         $remark = isset($params['remark']) ? $params['remark'] : '';
 
         $weightService->day($consumer, $params['date'], $params['weight'], $remark);
+
+        if (isset($params['weightMethod'])) {
+            $weiXin = new Weixin();
+            $weiXin->updateCommon('t_log_weight_method', ['consumer_id' => $consumerId], ['weight_method' => $params['weightMethod']]);
+        }
 
         self::returnMsg(200, [], '记录成功');
     }

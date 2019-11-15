@@ -117,7 +117,8 @@ class AuthController extends Controller
         if ($request->isGet()) {
 
             $data = AttentionRepo::getRegisterDoctorInfo($consumerId);
-
+            /** 2019-11-14 update：zhd 显示头像统一为医护端头像 */
+            $data['avatar'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
             self::returnMsg(200, $data);
         }
 
