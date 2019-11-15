@@ -121,7 +121,9 @@ class InterventionController extends UserInfoController
                 $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
                 /** 设置用户当时的孕周体重 */
-                $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+                if ($data['currentGestationalWeek'] != null) {
+                    $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+                }
 
                 /** 设置生成报告时 用户当时的体重 */
                 $consumerInfo['nowWeight'] = $data['currentWeight'];
@@ -276,7 +278,9 @@ class InterventionController extends UserInfoController
             $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
             /** 设置生成报告时 用户当时的孕周 */
-            $distribution['consumerInfo']['gestationalWeek'] = $data['currentGestationalWeek'];
+            if ($data['currentGestationalWeek'] != null) {
+                $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+            }
 
             /** 设置生成报告时 用户当时的体重 */
             $distribution['consumerInfo']['nowWeight'] = $data['currentWeight'];

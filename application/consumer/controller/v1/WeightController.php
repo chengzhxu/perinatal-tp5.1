@@ -70,11 +70,11 @@ class WeightController extends Controller
         /** 查询记体重方式 */
         $weiXin = new Weixin();
         $weightMethod = $weiXin->queryCommon('t_log_weight_method', ['consumer_id' => $consumerId], 'weight_method');
-        if (!empty($weightMethod) && $weightMethod['weight_method'] != null) {
+        if (!empty($weightMethod)) {
             $data['weightMethod'] = $weightMethod['weight_method'];
         } else {
             $weiXin->insertCommon('t_log_weight_method', ['consumer_id' => $consumerId]);
-            $data['weightMethod'] = 1;
+            $data['weightMethod'] = 0;
         }
 
         self::returnMsg(200, $data);
@@ -123,7 +123,11 @@ class WeightController extends Controller
 
         if (isset($params['weightMethod'])) {
             $weiXin = new Weixin();
-            $weiXin->updateCommon('t_log_weight_method', ['consumer_id' => $consumerId], ['weight_method' => $params['weightMethod']]);
+            $flag = 0;
+            if ($params['weightMethod'] == true) {
+                $flag = 1;
+            }
+            $weiXin->updateCommon('t_log_weight_method', ['consumer_id' => $consumerId], ['weight_method' => $flag]);
         }
 
         self::returnMsg(200, [], '记录成功');
