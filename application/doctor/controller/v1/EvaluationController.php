@@ -13,6 +13,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
+use app\common\model\LogGroupModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
@@ -114,7 +115,23 @@ class EvaluationController extends UserInfoController
 
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
 
-        $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
+        /* @var LogGroupModel $logGroup */
+        $logGroup = LogGroupRepo::getLogGroup($consumerId);
+        if (empty($logGroup)) {
+            $isGroupChange = 0;
+        } else {
+            $isGroupChange = $logGroup->is_group_change ? 1 : 0;
+        }
+
+        $illnessLabelString = '';
+        if ($isGroupChange) {
+            if (($logGroup->original_group_label === WxConsumerInfoModel::LOW_RISK_GROUP && in_array($logGroup->group_label, [WxConsumerInfoModel::OTHER_DISEASE_GROUP, WxConsumerInfoModel::HIGH_RISK_GROUP]))
+            || ($logGroup->original_group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP)) {
+                $illnessLabelString = '手动转组';
+            }
+        }
+
+        empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
         $data = [
             'baseInfo' => $baseInfo,
@@ -267,7 +284,7 @@ class EvaluationController extends UserInfoController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves($consumer);
+        $data = $weightService->weightCurves('doctor', $consumer);
 
         self::returnMsg(200, $data);
     }

@@ -2,48 +2,32 @@
 
 namespace app\common\middleware;
 
-use think\facade\Log;
-use think\facade\Request;
+use Monolog\Handler\StreamHandler;
+use Monolog\Logger;
+use think\Request;
+use think\Response;
 
 class LogMiddleware
 {
     public function handle($request, \Closure $next)
     {
         /* @var Request $request */
+        /* @var Response $response */
 
-        // 添加中间件执行代码
+        $path  = app()->getRuntimePath() . 'diyLog/' .  $request->module() . '/' . date('Ym') . '/' . date('d') . '.log';
 
-        $config = [
-            // 日志记录方式，内置 file socket 支持扩展
-            'type'        => 'File',
-            // 日志保存目录
-            'path'        => app()->getRuntimePath().'access/'.$request->module(),
-            // 日志记录级别
-            'level'       => [],
-            // 单文件日志写入
-            'single'      => false,
-            // 独立日志级别
-            'apart_level' => [],
-            // 最大日志文件数量
-            'max_files'   => 0,
-            // 是否关闭日志写入
-            'close'       => false,
-        ];
+        // create a log channel
+        $log = new Logger('diyLog');
+        $log->pushHandler(new StreamHandler($path, Logger::INFO));
 
 
-        Log::init($config);
+        $log->info('ip:'.get_client_ip());
+        $log->info('token:'.$request->server('HTTP_TOKEN'));
+        $log->info($request->url(true));
+        $log->info(\GuzzleHttp\json_encode($request->param()));
 
-        $this->accessLog($request);
+        $response = $next($request);
 
-        return $next($request);
-    }
-
-    private function accessLog($request)
-    {
-        // 自定义日志
-
-        /* @var Request $request */
-
-        Log::info($request->param());
+        return $response;
     }
 }

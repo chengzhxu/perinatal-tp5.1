@@ -162,7 +162,7 @@ class WeightController extends Controller
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves($consumer);
+        $data = $weightService->weightCurves('consumer', $consumer);
 
         self::returnMsg(200, $data);
     }
