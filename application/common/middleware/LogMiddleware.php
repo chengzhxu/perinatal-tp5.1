@@ -14,10 +14,10 @@ class LogMiddleware
         /* @var Request $request */
         /* @var Response $response */
 
-        $path  = app()->getRuntimePath() . 'diyLog/' .  $request->module() . '/' . date('Ym') . '/' . date('d') . '.log';
+        $path  = app()->getRuntimePath() . 'access/' .  $request->module() . '/' . date('Ym') . '/' . date('d') . '.log';
 
         // create a log channel
-        $log = new Logger('diyLog');
+        $log = new Logger('access');
         $log->pushHandler(new StreamHandler($path, Logger::INFO));
 
 
