@@ -307,7 +307,7 @@ class EvaluationService
             } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $originalGroupLabel ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
                 $keyword = ['妊娠糖尿病'];
                 $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
-
+            
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加
