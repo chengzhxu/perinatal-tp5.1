@@ -85,7 +85,7 @@ class HealthController extends Controller
         // 2.健康指导
         $txt = '';
         $keyword = [];
-        $evaluationResult  = $evaluationService->getResult($consumer);;
+        $evaluationResult  = $evaluationService->getResult($consumer);
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword ?: [];

@@ -276,7 +276,7 @@ class EvaluationService
 
 
     /**
-     *
+     * 获得测评结果总结语
      *
      * @author   Dylan
      * @datetime 2019-08-19 20:42
@@ -316,6 +316,8 @@ class EvaluationService
 ';
             }
         }
+
+        $txt = str_replace("\n", "<br />", $txt);
 
         if (!empty($txt)) return [$txt, $keyword];
 

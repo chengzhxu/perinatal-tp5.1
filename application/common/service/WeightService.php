@@ -583,7 +583,6 @@ class WeightService
                     $type = 'overweight';
                 } elseif ($weightChange < Constant::WEIGHT_LIMIT) {
                     $type = 'little';
-                    $resultArray[0] = config('doctorweight.early.non_obese.little.key1');
                 } else {
                     $type = 'reasonable';
                 }
