@@ -406,8 +406,7 @@ class EvaluationService
 油脂摄入不超过总能量的30%，且尽量以不饱和脂肪酸替代，如鱼油，植物油等
 多摄入膳食纤维
 根据自身情况，适当运动，并保持心情愉悦
-持续监测自己的血压状况
-';
+持续监测自己的血压状况';
 
             } else if (in_array('high_blood_pressure', $consumerIllnesses)) {
                 $keyword = ['高血压'];
@@ -421,8 +420,7 @@ class EvaluationService
 控制食盐的摄入（不超过6g/天，大约一啤酒瓶盖）；减少隐形盐的摄入，比如咸菜、鸡精和酱油等
 适当的运动，每天进行不少于30分钟的中等强度运动，例如快走、游泳、孕妇瑜伽和家务活动等
 减轻精神压力，保持心情愉悦 
-持续监测自己的血压状况
-';
+持续监测自己的血压状况';
 
             } else if (in_array('hyperlipidemia', $consumerIllnesses)) {
                 $keyword = ['高脂血症'];
