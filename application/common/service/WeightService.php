@@ -565,6 +565,8 @@ class WeightService
      */
     public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit)
     {
+        $result = [];
+
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
             //非肥胖
@@ -590,7 +592,9 @@ class WeightService
                 }
             }
 
-            return config('doctorweight.early.'.$obese.'.'.$type.'.key1');
+            $result[] = config('doctorweight.early.'.$obese.'.'.$type.'.key1');
+
+            return $result;
         }
 
         // 孕中期  孕晚期
@@ -620,6 +624,8 @@ class WeightService
             }
         }
 
-        return str_replace(['midnight', 'interval', 'increase'], $replaceArr, config('doctorweight.late.conmmon.'.$type.'key1'));
+        $result[] =  str_replace(['midnight', 'interval', 'increase'], $replaceArr, config('doctorweight.late.conmmon.'.$type.'.key1'));
+
+        return $result;
     }
 }
