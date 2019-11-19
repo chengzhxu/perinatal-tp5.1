@@ -548,9 +548,7 @@ class StudioController extends UserInfoController
                 $keyOld = array_search($groupLabel['group_label'], $groupLabelKeys);
 
                 // 更新文案
-                list(
-                    $txt, $keyword
-                    ) = $evaluationService->getSuggestion(
+                list($txt, $keyword) = $evaluationService->getSuggestion(
                     $consumer,
                     true,
                     ($key > $keyOld) ? $groupLabel['group_label'] : false

@@ -125,8 +125,8 @@ class EvaluationController extends UserInfoController
 
         $illnessLabelString = '';
         if ($isGroupChange) {
-            if (($logGroup->original_group_label === WxConsumerInfoModel::LOW_RISK_GROUP && in_array($logGroup->group_label, [WxConsumerInfoModel::OTHER_DISEASE_GROUP, WxConsumerInfoModel::HIGH_RISK_GROUP]))
-            || ($logGroup->original_group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP)) {
+            if ($logGroup->group_label === WxConsumerInfoModel::DISEASE_GROUP
+             || ($logGroup->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $logGroup->original_group_label !==  WxConsumerInfoModel::DISEASE_GROUP)) {
                 $illnessLabelString = '手动转组';
             }
         }

@@ -293,9 +293,9 @@ class EvaluationService
         $txt = '';
         $keyword = [];
         if ($originalGroupLabel) {
-            if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP && $originalGroupLabel !==  WxConsumerInfoModel::DISEASE_GROUP) {
-                $keyword = ['妊娠糖尿病'];
-                $txt = '亲爱的孕妈妈，基于口服糖耐量试验结果，您被诊断为妊娠期糖尿病
+            if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
+                $keyword = ['疾病组'];
+                $txt = '亲爱的孕妈妈，由于您的血糖超过诊断标准，您被转入疾病组
             
             
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
@@ -304,9 +304,10 @@ class EvaluationService
 
 因此，请您及时到营养门诊就诊，按医生指导管理饮食、体重，监测孕期血糖情况，并定期复诊。';
 
-            } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && $originalGroupLabel ===  WxConsumerInfoModel::LOW_RISK_GROUP) {
+            } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP, WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
+                // 低危组、其他疾病组转高危组
                 $keyword = ['妊娠糖尿病', '高危人群'];
-                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群
+                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群。
             
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 • 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
