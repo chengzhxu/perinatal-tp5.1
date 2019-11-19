@@ -178,5 +178,5 @@ class Constant
     const CONSUMER_INTERVENTION_HIGH = 'report-hight?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 
     /** 围产在线营养管理工具医护端头像 */
-    const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.jpg';
+    const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
 }

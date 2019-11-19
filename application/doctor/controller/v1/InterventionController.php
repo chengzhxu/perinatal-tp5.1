@@ -93,7 +93,7 @@ class InterventionController extends UserInfoController
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
         /** 替换.00 */
         $consumerInfo['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['weightDifference']);
+            str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", '', $consumerInfo['weightDifference']));
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP && !isset($data['currentGroup'])) {
@@ -126,11 +126,11 @@ class InterventionController extends UserInfoController
                 }
 
                 /** 设置生成报告时 用户当时的体重 */
-                $consumerInfo['nowWeight'] = $data['currentWeight'];
+                $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
                 /** 设置生成报告时 用户当时的体重差值 */
                 $consumerInfo['weightDifference'] =
-                    str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -256,9 +256,8 @@ class InterventionController extends UserInfoController
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
-            $distribution['consumerInfo']['nowWeight'] = $lastWeight['weight'];
-            $distribution['consumerInfo']['weightDifference'] = ($distribution['consumerInfo']['nowWeight'] * 100
-                    - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100;
+            $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+            $distribution['consumerInfo']['weightDifference'] = str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
@@ -279,15 +278,15 @@ class InterventionController extends UserInfoController
 
             /** 设置生成报告时 用户当时的孕周 */
             if ($data['currentGestationalWeek'] != null) {
-                $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+                $distribution['consumerInfo']['gestationalWeek'] = $data['currentGestationalWeek'];
             }
 
             /** 设置生成报告时 用户当时的体重 */
-            $distribution['consumerInfo']['nowWeight'] = $data['currentWeight'];
+            $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
             /** 设置生成报告时 用户当时的体重差值 */
             $distribution['consumerInfo']['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
 
             $giTable = $this->getGiTable();
             $distribution['giLowTable'] = $giTable['giLowTable'];
@@ -464,7 +463,7 @@ class InterventionController extends UserInfoController
                 }
             }
         }
-
+        $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id']);
         /** 插入log记录表 */
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
@@ -481,7 +480,7 @@ class InterventionController extends UserInfoController
                 'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
                 'is_send'                  => $data['type'],
                 'current_group'            => $consumerInfo['groupLabel'],
-                'current_weight'           => $consumerInfo['nowWeight'],
+                'current_weight'           => $lastWeight['weight'],
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
             ]
         );
