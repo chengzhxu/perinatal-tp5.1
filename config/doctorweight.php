@@ -42,7 +42,7 @@ return [
     ],
     //针对孕早期（13周以下）（BMI<30）合理增重范围（0.5-2kg）
     'late'  => [
-        'conmon' => [
+        'common' => [
             //增重过多
             'overweight' => [
                 'key1' => '该孕妇的孕midnight期增重超过标准，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',

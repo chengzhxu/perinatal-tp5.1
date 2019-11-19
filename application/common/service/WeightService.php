@@ -608,7 +608,7 @@ class WeightService
         }
 
         if ($weightChange > $upperLimit) {
-            $type = 'reasonable';
+            $type = 'overweight';
         } else if ($weightChange < $lowLimit) {
             $type = 'little';
         } else {
