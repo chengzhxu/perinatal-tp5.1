@@ -182,12 +182,6 @@ class EvaluationController extends Controller
         if (!empty($evaluationResult)) {
             $txt = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword;
-            // GDM高危组加入无序列表
-            if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP) {
-                $keyword = array_map(function ($item) {
-                    return $item = '⋅' . $item;
-                }, $keyword);
-            }
         }
 
         $data['evaluation'] = [
