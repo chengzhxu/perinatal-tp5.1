@@ -445,15 +445,13 @@ class WeightService
                     $resultArray[2] = Config::get('corveweight.early.non_obese.reasonable.key3');
                 }
             } else {
-                if ($weightChange > Constant::WEIGHT_UPPER) {
+                if ($weightChange > 2) {
                     $resultArray[0] = Config::get('corveweight.early.obese.overweight.key1');
                     $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
-                } elseif ($weightChange < Constant::WEIGHT_LIMIT) {
-                    if ($weightChange < 0) {
-                        $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
-                        $resultArray[1] = Config::get('corveweight.early.obese.minus.key2');
-                    }
+                } elseif ($weightChange < 0) {
+                    $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
+                    $resultArray[1] = Config::get('corveweight.early.obese.minus.key2');
                 } else {
                     $resultArray[0] = Config::get('corveweight.early.obese.reasonable.key1');
                 }

@@ -190,7 +190,7 @@ class EvaluationController extends Controller
             }
         }
 
-        $data = [
+        $data['evaluation'] = [
             'txt' => $txt,
             'keyword' => $keyword,
         ];
