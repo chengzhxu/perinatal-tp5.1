@@ -48,7 +48,7 @@ class InterventionController extends Controller
     {
         $userInfo = $request->userInfo;
         $data = [
-            'interventionId'        => input('interventionId'),
+            'interventionId' => input('interventionId'),
         ];
 
         $weiXin = new Weixin();
@@ -87,13 +87,10 @@ class InterventionController extends Controller
         );
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
-        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
         /** 替换.00 */
         $consumerInfo['pregnancyWeight'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
-        /** 替换.00 */
-        $consumerInfo['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['weightDifference']);
+
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
@@ -106,6 +103,7 @@ class InterventionController extends Controller
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
+                /** 设置用户当时的生化指标 */
                 $consumerInfo['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
                 $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
                 $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
@@ -117,11 +115,15 @@ class InterventionController extends Controller
                 }
 
                 /** 设置生成报告时 用户当时的体重 */
-                $consumerInfo['nowWeight'] = $data['currentWeight'];
+                $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
                 /** 设置生成报告时 用户当时的体重差值 */
                 $consumerInfo['weightDifference'] =
-                    str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+                    str_replace(
+                        Constant::REPLACE_NUMBER,
+                        '',
+                        sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight'])
+                    );
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -187,14 +189,19 @@ class InterventionController extends Controller
 
             $distribution['consumerInfo'] = $consumerInfo;
             /** 热卡 */
-            $distribution['calorie'] = $target;
+            $distribution['calorie'] = $data['hotCardValue'];
             /** 查询gi列表 */
             $giList = $weiXin->queryDataDict('gi_list', 1, 99);
             $giArray = $giList->toArray();
             $distribution['giList'] = $giArray['data'];
 
             Cache::store('redis')->set(
-                sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $data['physicalActivityLevelString'], $data['hotCardValue']),
+                sprintf(
+                    Constant::REDIS_INTERVENTION,
+                    $data['consumerId'],
+                    $data['physicalActivityLevelString'],
+                    $distribution['calorie']
+                ),
                 $distribution,
                 600
             );
@@ -204,9 +211,16 @@ class InterventionController extends Controller
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
-            $distribution['consumerInfo']['nowWeight'] = $lastWeight['weight'];
-            $distribution['consumerInfo']['weightDifference'] = ($distribution['consumerInfo']['nowWeight'] * 100
-                    - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100;
+            $distribution['consumerInfo']['nowWeight'] =
+                str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+            $distribution['consumerInfo']['weightDifference'] = str_replace(
+                Constant::REPLACE_NUMBER,
+                '',
+                sprintf(
+                    "%.2f",
+                    ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
+                )
+            );
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
@@ -225,15 +239,22 @@ class InterventionController extends Controller
 
         /** 设置生成报告时 用户当时的孕周 */
         if ($data['currentGestationalWeek'] != null) {
-            $consumerInfo['gestationalWeek'] = $data['currentGestationalWeek'];
+            $distribution['consumerInfo']['gestationalWeek'] = $data['currentGestationalWeek'];
         }
 
         /** 设置生成报告时 用户当时的体重 */
-        $distribution['consumerInfo']['nowWeight'] = $data['currentWeight'];
+        $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);;
 
         /** 设置生成报告时 用户当时的体重差值 */
         $distribution['consumerInfo']['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']);
+            str_replace(
+                Constant::REPLACE_NUMBER,
+                '',
+                sprintf(
+                    "%.2f",
+                    ($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
+                )
+            );
 
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
@@ -252,7 +273,8 @@ class InterventionController extends Controller
         $arr = json_decode($data['foodExchange'], true);
         if (!empty($arr) && $arr != null) {
             foreach ($arr as $item => $value) {
-                $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
+                $distribution['foodTemplateList'][$item] =
+                    array_merge($distribution['foodTemplateList'][$item], $value);
             }
         }
 
@@ -263,7 +285,8 @@ class InterventionController extends Controller
         self::returnMsg(200, $distribution);
     }
 
-    private function getGiTable() {
+    private function getGiTable()
+    {
         $array = [];
         $interventionModel = new InterventionModel();
         /** 查询低GI食物表 */

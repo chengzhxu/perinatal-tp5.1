@@ -683,6 +683,19 @@ class VisitController extends UserInfoController
                 $page,
                 $pageSize
             );
+        if (!empty($result)) {
+            $array = $result->toArray();
+            foreach ($array['data'] as $item => $value) {
+                $array['data'][$item]['gestationalWeek'] = gestationalWeek($value['gestationalWeek']);
+            }
+            $array['page'] = [
+                'page'      => isset($array['current_page']) ? $array['current_page'] : null,
+                'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : null,
+                'total'     => isset($array['total']) ? $array['total'] : null,
+                'totalPage' => isset($array['last_page']) ? $array['last_page'] : null,
+            ];
+            $result = ['data' => $array['data'], 'page' => $array['page']];
+        }
 
         self::returnMsg(200, $result);
     }

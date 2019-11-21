@@ -48,13 +48,14 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     return '<button class="layui-btn layui-btn-sm qrcodeDoctorUrl"  lay-event="qrcodeDoctorUrl">邀请医生二维码</button>';
                 }
-            },
+            }
+            /*,
             {
                 field: 'qrcodeConsumerUrl', title: '邀请妈妈二维码', width: 150, templet: function (d) {
 
                     return '<button class="layui-btn layui-btn-sm qrcodeConsumerUrl" lay-event="qrcodeConsumerUrl">邀请妈妈二维码</button>';
                 }
-            }
+            }*/
         ]],
         request: {
             pageName: 'page',

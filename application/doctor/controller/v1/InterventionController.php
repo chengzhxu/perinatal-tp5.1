@@ -87,13 +87,15 @@ class InterventionController extends UserInfoController
         );
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
-        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['nowWeight']);
+
+        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
         /** 替换.00 */
         $consumerInfo['pregnancyWeight'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
         /** 替换.00 */
         $consumerInfo['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", '', $consumerInfo['weightDifference']));
+            str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP && !isset($data['currentGroup'])) {
@@ -130,7 +132,7 @@ class InterventionController extends UserInfoController
 
                 /** 设置生成报告时 用户当时的体重差值 */
                 $consumerInfo['weightDifference'] =
-                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", '', $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -254,10 +256,10 @@ class InterventionController extends UserInfoController
             }
         }
 
-        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
-            $distribution['consumerInfo']['weightDifference'] = str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            $distribution['consumerInfo']['weightDifference'] =
+                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {

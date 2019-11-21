@@ -171,10 +171,7 @@ class ConsumerVisitModel extends Model
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
                 (year(now()) - year(wxConsumer.birth_date) + 1) age,
                 wxConsumer.real_name consumerName,wxConsumer.id consumerId,
-                case when CEILING((datediff(CURDATE(), wxConsumer.last_menstrual)+1) / 7) >= 40 then 40 
-                     when CEILING((datediff(CURDATE(), wxConsumer.last_menstrual)+1) / 7) = 0 then 1 
-                     else CEILING((datediff(CURDATE(), wxConsumer.last_menstrual)+1) / 7)
-                     end as gestationalWeek
+                wxConsumer.last_menstrual as gestationalWeek
                 "
             )
             ->where(

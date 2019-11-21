@@ -402,16 +402,26 @@ function gestationalWeek($lastMenstrual)
 {
     $curr = strtotime(date('Y-m-d', time()));
     $last = strtotime($lastMenstrual);
+    if ($last == $curr) {
+        return '0'.Constant::WEEK_DAY.'1'.Constant::DAY;
+    }
     $time = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17
     $day = $dayAll % Constant::WEEK; //3
     if($day == 0) $day = 7;
-    $week = ($dayAll - $day) / Constant::WEEK + 1; //2
+    $week = ($dayAll - $day) / Constant::WEEK; //2
 
-    if ($week == 1) return $week.Constant::WEEK_DAY;
-    if ($week == 40) return $week.Constant::WEEK_DAY;
-    if ($week > 40) return '40'.Constant::WEEK_DAY;
-    if ($week == 0) return '1'.Constant::WEEK_DAY;
+    if ($week < 1) {
+        $week = 0;
+    }
+    if ($day == 7) {
+        $week++;
+        $day = 0;
+    }
+    if ($week >= 42) {
+        $week = 42;
+        $day = 0;
+    }
 
     return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
