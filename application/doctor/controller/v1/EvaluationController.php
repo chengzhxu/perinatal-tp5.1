@@ -100,7 +100,7 @@ class EvaluationController extends UserInfoController
         $baseInfo['bornWeight'] = floatval($baseInfo['bornWeight']);
 
         $baseInfo['age'] = birthday($consumer->birth_date);
-        $baseInfo['gestationalWeek'] = dueDate($consumer->last_menstrual) < date('Y-m-d') ? '40周' : gestationalWeek($consumer->last_menstrual);
+        $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
         $baseInfo['bmi'] = (int)CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
 
         // 2.获取答案列表

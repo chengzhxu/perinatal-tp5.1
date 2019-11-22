@@ -71,7 +71,7 @@ class HealthController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $realName = $consumer->real_name;
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
-        $gestationalAge = dueDate($consumer->last_menstrual) < date('Y-m-d') ? '40周' : gestationalWeek($consumer->last_menstrual);;
+        $gestationalAge = gestationalWeek($consumer->last_menstrual);;
 
         /* @var LogGroupModel $logGroup */
         $logGroup = LogGroupRepo::getLogGroup($consumerId);
