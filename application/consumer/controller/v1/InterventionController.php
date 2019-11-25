@@ -256,6 +256,9 @@ class InterventionController extends Controller
                 )
             );
 
+        /** 设置建立报告时的分组 */
+        $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
+
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];

@@ -290,6 +290,9 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['weightDifference'] =
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
 
+            /** 设置建立报告时的分组 */
+            $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
+
             $giTable = $this->getGiTable();
             $distribution['giLowTable'] = $giTable['giLowTable'];
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
