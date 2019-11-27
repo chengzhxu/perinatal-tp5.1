@@ -99,7 +99,7 @@ class InterventionController extends Controller
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
