@@ -102,7 +102,7 @@ class InterventionController extends UserInfoController
             //进入低危组页面
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
@@ -112,7 +112,7 @@ class InterventionController extends UserInfoController
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = ceil($bmi);
+            $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
