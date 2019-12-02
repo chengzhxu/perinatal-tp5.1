@@ -70,6 +70,8 @@ class SelectController extends UserInfoController
                 $search[] = ['city', '=', $data['city'].'市'];
             }
 
+            $search[] = ['op_status', '=', '0'];
+            $search[] = ['is_delete', '=', '0'];
             $res = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
 
             self::returnMsg(200, $res);

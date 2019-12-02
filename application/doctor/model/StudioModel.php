@@ -717,6 +717,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
                     'attention.source_type'        => 3,
@@ -724,6 +725,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
+                    'userInfo.subscribe_status'    => 1,
                 ]
             )
             ->where(
