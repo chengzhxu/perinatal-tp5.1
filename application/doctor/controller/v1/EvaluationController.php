@@ -111,7 +111,7 @@ class EvaluationController extends UserInfoController
         $answers = array_filter($answers, function ($item) use($questionCodes){
             return in_array($item['questionCode'], $questionCodes);
         });
-
+        $answers = array_values($answers);
 
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
 
