@@ -65,7 +65,6 @@ class StudioModel
             ->where('consumerInfo.register_status = 1')
             ->where('consumerInfo.id in ('.$sql.')')
             ->where('consumerInfo.is_evaluation', '=', '1')
-            ->where('userInfo.subscribe_status', '=', '1')
             ->field(
                 'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel '
             )
@@ -119,7 +118,6 @@ class StudioModel
             ->where($base)
             ->where('consumerInfo.is_evaluation', '=', '1')
             ->where('consumerInfo.register_status', '=', '1')
-            ->where('userInfo.subscribe_status', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
                 .$where['attention.attention_source']
@@ -152,7 +150,6 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete'       => 0,
             'userInfo.is_delete'           => 0,
-            'userInfo.subscribe_status'    => 1,
             'consumerInfo.is_evaluation'   => 1,
             'consumerInfo.register_status' => 1,
         ];
@@ -204,7 +201,6 @@ class StudioModel
         $where = [
             'consumerInfo.is_delete'       => 0,
             'userInfo.is_delete'           => 0,
-            'userInfo.subscribe_status'    => 1,
             'consumerInfo.is_evaluation'   => 1, //TODO
             'consumerInfo.register_status' => 1,
         ];
@@ -308,7 +304,6 @@ GROUP BY consumerInfo.`group_label` ',
             )
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
-            ->where('userInfo.subscribe_status = 1')
             ->field(
                 'consumerInfo.`group_label` item_key,COUNT(DISTINCT attention.`attention_user`,attention.`user_type`) num'
             )
@@ -340,7 +335,6 @@ GROUP BY consumerInfo.`group_label` ',
             ->where("attention.attention_source IN (SELECT id FROM t_wx_doctor_info WHERE hospital_id = $hospitalId)")
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
-            ->where('userInfo.subscribe_status = 1')
             ->field(
                 'consumerInfo.group_label item_key,count(distinct attention.`attention_user`,attention.`user_type`) num'
             )
@@ -366,7 +360,6 @@ GROUP BY consumerInfo.`group_label` ',
             ->where('consumerInfo.is_delete = 0')
             ->where('consumerInfo.is_evaluation = 1')
             ->where('consumerInfo.register_status = 1')
-            ->where('userInfo.subscribe_status = 1')
             ->field('consumerInfo.group_label as item_key,count(1) as num')
             ->group('consumerInfo.group_label')
             ->select();
@@ -400,7 +393,7 @@ GROUP BY consumerInfo.`group_label` ',
             )
             ->join(
                 't_wx_user_info userInfo',
-                'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0 and userInfo.subscribe_status = 1'
+                'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0'
             )
             ->where($array)
             ->field(
@@ -448,7 +441,6 @@ WHERE  userInfo.is_delete = 0
    AND consumerInfo.`id` = ? 
    and consumerInfo.register_status = 1 
    and consumerInfo.is_evaluation = 1 
-   and userInfo.subscribe_status = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
  consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url  ",
             [$consumerId]
@@ -512,7 +504,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'userInfo.subscribe_status'    => 1,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                 ]
@@ -568,7 +559,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'userInfo.subscribe_status'    => 1,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                 ]
@@ -621,7 +611,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,
-                    'userInfo.subscribe_status'    => 1,
                 ]
             )
             ->where('interventions.consumer_id is null')
@@ -683,7 +672,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,
-                    'userInfo.subscribe_status'    => 1,
                 ]
             )
             ->where("interventions.consumer_id is null")
@@ -717,7 +705,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
-            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
                     'attention.source_type'        => 3,
@@ -725,7 +712,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
-                    'userInfo.subscribe_status'    => 1,
                 ]
             )
             ->where(
