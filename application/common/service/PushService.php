@@ -66,6 +66,7 @@ class PushService
     public function addWeightTemplate(WxConsumerInfoModel $consumer)
     {
         $lastMenstrual = $consumer->last_menstrual;
+//        $lastMenstrual = '2019-12-02';
         $consumerId = $consumer->id;
 
         $startDate = date_create($lastMenstrual);
@@ -80,18 +81,16 @@ class PushService
         $addDays = $week * 7;
 
         $dateArr = [];
-        $new1Timestamp = strtotime("+".$addDays." days", strtotime($lastMenstrual));
+        $new1Timestamp = strtotime("+".($addDays + 1)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new1Timestamp);
 
-        $new3Timestamp = strtotime("+".($addDays + 2)." days", strtotime($lastMenstrual));
+        $new3Timestamp = strtotime("+".($addDays + 3)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
-        $new3Timestamp = strtotime("+".($addDays + 5)." days", strtotime($lastMenstrual));
+        $new3Timestamp = strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual));
         $dateArr[] = date('Y-m-d', $new3Timestamp);
 
         $weightLastTime = date('Y-m-d', strtotime("+".($addDays + 6)." days", strtotime($lastMenstrual)));
-
-
 
         foreach ($dateArr as $value) {
             WxPushnoticebatchRepo::addConsumerWeightTemplate($consumerId, $value, $weightLastTime);
