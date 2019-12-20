@@ -137,7 +137,16 @@ class WeightPushDataCommand extends Command
         return;
     }
 
-
+    /**
+     * 获取当天所在孕周区别
+     *
+     * @author   Dylan
+     * @datetime 2019/12/19 20:24
+     *
+     * @param $lastMenstrual
+     * @param $date
+     * @return array
+     */
     private function getBetweenDate($lastMenstrual, $date)
     {
         // 1.根据日期，计算是那一次孕周
