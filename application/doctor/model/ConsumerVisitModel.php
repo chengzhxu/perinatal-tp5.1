@@ -132,17 +132,20 @@ class ConsumerVisitModel extends Model
     {
         $where["rel_outpatient_id"] = $outpatientId;
         $data = Db::name("t_consumer_visit")
+            ->alias('visit')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = visit.consumer_id')
             ->field(
-                "YEAR(appointment_date) year, month(appointment_date) month, day(appointment_date) day, count(1) count"
+                "YEAR(visit.appointment_date) year, month(visit.appointment_date) month, day(visit.appointment_date) day, count(1) count"
             )
-            ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
+            ->whereRaw("date_format(visit.appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             ->where([
-                "op_status" => 0,
-                "is_delete" => 0
+                "visit.op_status" => 0,
+                "visit.is_delete" => 0,
+                "consumerInfo.is_delete" => 0
             ])
             ->where($where)
-            ->group("appointment_date")
-            ->order('appointment_date desc')
+            ->group("visit.appointment_date")
+            ->order('visit.appointment_date desc')
             ->select();
 
         return $data;
@@ -177,7 +180,8 @@ class ConsumerVisitModel extends Model
             ->where(
                 [
                     't.rel_outpatient_id' => $outpatientId,
-                    't.appointment_date' => $date
+                    't.appointment_date' => $date,
+                    'wxConsumer.is_delete' => 0
                 ]
             )
             ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
