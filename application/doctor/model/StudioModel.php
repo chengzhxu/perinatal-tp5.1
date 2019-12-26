@@ -506,6 +506,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete'       => 0,
                 ]
             )
             ->where($where)
@@ -561,6 +562,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete'       => 0,
                 ]
             )
             ->field(

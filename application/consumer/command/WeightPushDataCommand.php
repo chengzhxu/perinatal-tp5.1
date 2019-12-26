@@ -32,12 +32,13 @@ class WeightPushDataCommand extends Command
      * @author   Dylan
      * @datetime 2019-08-20 22:22
      *
-     * @param  Input  $input
+     * @param  Input   $input
      * @param  Output  $output
      * @return int|void|null
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @throws \think\Exception
      */
     protected function execute(Input $input, Output $output)
     {
@@ -53,6 +54,7 @@ class WeightPushDataCommand extends Command
         while(true) {
             $where = [];
             $where[] = ['id', '>', $startConsumerId];
+//            $where[] = ['id', '=', $startConsumerId];
 
             $consumers = WxConsumerInfoRepo::getConsumers($where, $orderBy, $limit);
 
@@ -116,7 +118,7 @@ class WeightPushDataCommand extends Command
                 $where[] = ['record_date', '>=', $startWeekDate];
                 $where[] = ['record_date', '<', $endWeekDate];
                 $consumerWeight = ConsumerWeightRepo::getConsumerWeight($targetId, $where);
-                var_dump($consumerWeight);
+//                var_dump($consumerWeight);
                 if (is_null($consumerWeight)) continue;
 
                 $template->op_status = 1;
@@ -135,7 +137,16 @@ class WeightPushDataCommand extends Command
         return;
     }
 
-
+    /**
+     * 获取当天所在孕周区别
+     *
+     * @author   Dylan
+     * @datetime 2019/12/19 20:24
+     *
+     * @param $lastMenstrual
+     * @param $date
+     * @return array
+     */
     private function getBetweenDate($lastMenstrual, $date)
     {
         // 1.根据日期，计算是那一次孕周
