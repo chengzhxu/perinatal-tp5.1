@@ -1,0 +1,90 @@
+<form class="fsh-account">
+    <div id="add_form" class="layui-form">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i style="color: red">*</i> 账号名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="accountName" lay-verify="required" maxlength="20" placeholder="请输入医院名称" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i style="color: red">*</i> 用户名</label>
+            <div class="layui-input-block">
+                <input name="username"  lay-verify="required" placeholder="请输入用户名" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i style="color: red">*</i> 密码</label>
+            <div class="layui-input-block">
+                <input name="password"  lay-verify="required" placeholder="请输入密码" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i style="color: red">*</i> 账号类型</label>
+            <div class="layui-input-block">
+                <select name="accountType" id="accountType" lay-verify="required">
+                    <option value="" selected="selected" disabled>请选择类型</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">国家</label>
+            <div class="layui-input-block">
+                <input name="country" placeholder="请输入国家" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">省份</label>
+            <div class="layui-input-block">
+                <input name="province" placeholder="请输入省份" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">城市</label>
+            <div class="layui-input-block">
+                <input name="city" placeholder="请输入城市" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">区域</label>
+            <div class="layui-input-block">
+                <input name="area" placeholder="请输入区域" class="layui-input"/>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<script>
+    getAccountType();
+    function getAccountType() {
+        $.ajax({
+            type: "GET",
+            method: 'GET',
+            headers: {token: localStorage.getItem("token")},
+            url: '/v1/doctor/account/selectAdminDictItem/account_type',
+            data: '',
+            success: function (result) {
+                if (result.code == 200) {
+                    console.log(result, 123);
+                    /*layer.msg(result.msg);
+                    layerInstance.closeAll();
+                    reloadTable(tableObj);*/
+                    var add = document.getElementById("accountType");
+                    for(var i = 0; i < result.content.data.length; i++){
+                        var option = document.createElement("option");
+                        option.innerText = result.content.data[i].item_value;
+                        option.value = result.content.data[i].item_key;
+                        add.append(option);
+                        layui.form.render('select')
+                    }
+                } else {
+                    layer.msg(result.msg);
+                }
+            },
+            error: function (data) {
+
+                layer.msg(data.responseJSON.msg);
+            }
+        })
+    }
+</script>

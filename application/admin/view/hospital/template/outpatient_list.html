@@ -45,8 +45,8 @@
 
                         b =  '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="qrcodeUrl">门诊二维码</button>';
 
-
-                        return a + b;
+                        c =  '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="createAccount">创建账号</button>';
+                        return a + b + c;
                     }},
             ]],
             request: {
@@ -160,6 +160,46 @@
                         layer.msg(data.responseJSON.msg);
                     }
                 });
+            } else if(layEvent === 'createAccount') {
+                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+                showDialogByGet({
+                    title: '添加账号'
+                    , template: '/admin/hospital/account'
+                    , method: "get"
+                    , saveUrl: ''
+                    , tableObj: tableObj
+                    , width: 600
+                    , height: 500
+                    , htmlData: data
+                    , yes: function (index, layero, layerInstance) {
+                        var datas = $(".fsh-account").parseForm();
+                        datas['hospitalId'] = hospitalId;
+                        datas['departmentId'] = data['id'];
+                        console.log(datas, 123)
+                        $.ajax({
+                            type: "POST",
+                            method: 'POST',
+                            headers: {token: localStorage.getItem("token")},
+                            url: '/v1/doctor/account/createAccount',
+                            data: JSON.stringify(datas),
+                            contentType: 'application/json',
+                            dataType: "json",
+                            success: function (result) {
+                                if (result.code == 200) {
+                                    layer.msg(result.msg);
+                                    layerInstance.closeAll();
+                                    reloadTable(tableObj);
+                                } else {
+                                    layer.msg(result.msg);
+                                }
+                            },
+                            error: function (data) {
+
+                                layer.msg(data.responseJSON.msg);
+                            }
+                        })
+                    },
+                })
             }
         });
         // var $ = layui.$, active = {

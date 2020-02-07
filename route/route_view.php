@@ -55,6 +55,10 @@ Route::group(
         Route::view('admin/hospital/add', 'admin@hospital/template/add');
         //含有上级医院的信息
         Route::view('admin/hospital/subAdd', 'admin@hospital/template/subadd');
+
+        //添加账号
+        Route::view('admin/hospital/account', 'admin@hospital/template/account');
+
         //修改
         Route::view('admin/hospital/edit', 'admin@hospital/template/edit');
         Route::view('admin/hospital/outpatientList', 'admin@hospital/template/outpatient_list');
