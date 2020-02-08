@@ -355,6 +355,7 @@ class InterventionController extends UserInfoController
             'gi_type'                 => input('giType'),
             'operationToken'          => input('operationToken'),
             'type'                    => input('type'),
+            'isPrint'                 => input('isPrint'),
             'interventionId'          => input('interventionId'),
         ];
         $weiXin = new Weixin();
@@ -390,6 +391,11 @@ class InterventionController extends UserInfoController
         if ($data['type'] == null || $data['type'] == '') {
             $data['type'] = 0;
         }
+
+        if ($data['isPrint'] == null || $data['isPrint'] == '') {
+            $data['isPrint'] = 0;
+        }
+
         $url = '';
         if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo)
             && $interventionInfo != null
@@ -420,6 +426,17 @@ class InterventionController extends UserInfoController
             }
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $url);
+            self::returnMsg();
+        }
+
+        // 如果已存在报告，并选择打印
+        if ($data['interventionId'] != null && $data['isPrint'] == 1 && isset($interventionInfo) && $interventionInfo != null) {
+            $weiXin->updateCommon(
+                't_log_intervention',
+                ['id' => $data['interventionId'], 'is_delete' => 0],
+                ['is_print' => 1]
+            );
+
             self::returnMsg();
         }
 
@@ -484,6 +501,7 @@ class InterventionController extends UserInfoController
                 'gi_type'                  => $data['gi_type'],
                 'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
                 'is_send'                  => $data['type'],
+                'is_print'                  => $data['isPrint'],
                 'current_group'            => $consumerInfo['groupLabel'],
                 'current_weight'           => $lastWeight['weight'],
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),

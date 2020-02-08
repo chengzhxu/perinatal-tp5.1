@@ -63,6 +63,22 @@ Route::group(['name' => ':version/doctor/biochemical'], function () {
     Route::rule('selectBiochemicalInfo', 'doctor/:version.biochemical/selectBiochemicalIndicatorInfo', 'get|options');
 })->middleware('log');
 
+// 登陆
+Route::group(['name' => ':version/doctor/login'], function () {
+    // 登陆
+    Route::rule('/', 'doctor/:version.login/login', 'post|options');
+
+})->middleware(['log', 'cors']);
+
+//账号
+Route::group(['name' => ':version/doctor/account'], function () {
+    // 登陆
+    Route::rule('/createAccount', 'doctor/:version.account/createAccount', 'post|options');
+
+    // 查询字典
+    Route::rule('/selectAdminDictItem/:subType', 'doctor/:version.account/selectAdminDictItem', 'get|options');
+})->middleware(['log', 'cors', 'admin']);
+
 // 测评问卷
 Route::group(
     ':version/doctor/evaluation',
@@ -96,6 +112,8 @@ Route::group(
         Route::rule('/selectBothManagement', 'doctor/:version.studio/selectBothManagement', 'get|options');
         //查看初诊列表
         Route::rule('/selectGroupManagement', 'doctor/:version.studio/selectGroupManagement', 'get|options');
+        // 驳回初诊管理的测评问卷
+        Route::rule('/rejectedEvaluation', 'doctor/:version.studio/rejectedEvaluation', 'put|options');
     }
 )->middleware('log');
 

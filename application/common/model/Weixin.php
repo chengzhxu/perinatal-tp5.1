@@ -108,7 +108,9 @@ class Weixin
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
+            ->where('di.op_status', 0)
             ->where('dn.is_delete', 0)
+            ->where('dn.op_status', 0)
             ->order('sort', $sort)
             ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1')
             ->paginate($pageSize, false, ['page' => $page]);

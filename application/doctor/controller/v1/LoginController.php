@@ -1,0 +1,103 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: 12435
+ * Date: 2020/1/27
+ * Time: 11:33
+ */
+
+namespace app\doctor\controller\v1;
+
+use app\doctor\model\LoginModel;
+use app\doctor\validate\LoginValidate;
+use app\utils\Checkout;
+use app\utils\Constant;
+use app\utils\Send;
+use think\facade\Cache;
+use think\Request;
+
+/**
+ * Class LoginController
+ * @package app\doctor\controller\v1
+ * 医生登录
+ */
+class LoginController
+{
+
+    use Send;
+    use Checkout;
+
+    /**
+     * 方法描述 医生登录
+     *
+     * @author   zhd
+     * @date     2020-1-27 11:39:30
+     * @param    $request
+     */
+    public function login(Request $request)
+    {
+
+        $param = $request->post();
+        $loginValidate = new LoginValidate();
+
+        if (!$loginValidate->check($param)) {
+            self::returnMsg(4400, [], $loginValidate->getError());
+        }
+
+        $loginModel = new LoginModel();
+
+        // loginType === 1 账号登陆 else 手机号登陆
+        if (!$this->checkMobile($param['mobile'])) {
+            $where = [
+                'doctorInfo.account' => $param['mobile'],
+            ];
+        } else {
+            $where = [
+                'doctorInfo.mobile' => $param['mobile'],
+            ];
+        }
+
+        $data = $loginModel->queryUserInfo($where, 'doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname');
+        if (empty($data)) {
+            self::returnMsg(4411);
+        }
+
+        if ($data['verify_status'] != 3) {
+            self::returnMsg(5002);
+        }
+
+        $password = md5($param['password'] . $data['salt']);
+
+        $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
+        if ($password != $source) {
+            self::returnMsg(4400, [], '密码错误，请重新输入密码');
+        }
+
+        $uuid = str_replace('-', '', uuid());
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
+            $data['openid'],
+            86395
+        );
+
+        // 插入token分配表中
+        model('Weixin')->insertCommon(
+            't_log_token',
+            ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0]
+        );
+
+        // 返回相关信息
+        self::returnMsg(
+            200,
+            [
+                'token' => $uuid,
+                'unionid' => isset($data['unionid']) ? $data['unionid'] : "",
+                'openid' => $data['openid'],
+                'nickname' => $data['nickname'],
+                'headImgUrl' => $data['head_img_url'],
+                'accountType' => $data['account_type'],
+            ]
+        );
+    }
+
+}
