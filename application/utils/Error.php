@@ -53,6 +53,7 @@ class Error
             case 5005:$msg = '未知gi类型';break;
             case 5006:$msg = '您的分组暂无干预指导';break;
             case 5007:$msg = '非法的权限值';break;
+            case 5008:$msg = '用户名已存在';break;
 
             // 医生端测评问卷
             case 5601:$msg = '该消费者不存在';break;
