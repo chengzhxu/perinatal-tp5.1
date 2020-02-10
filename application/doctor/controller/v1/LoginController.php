@@ -70,7 +70,7 @@ class LoginController
 
         $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
         if ($password != $source) {
-            self::returnMsg(4400, [], '密码错误，请重新输入密码');
+            self::returnMsg(4400, [], '您的账号或密码错误');
         }
 
         $uuid = str_replace('-', '', uuid());
