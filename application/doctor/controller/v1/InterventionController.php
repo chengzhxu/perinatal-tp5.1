@@ -367,7 +367,7 @@ class InterventionController extends UserInfoController
                 self::returnMsg(4400, [], $interventionValidate->getError());
             }
 
-        } elseif ($data['interventionId'] != null && $data['type'] != null) {
+        } elseif ($data['interventionId'] != null && ($data['type'] != null || $data['isPrint'] != null)) {
             $interventionInfo = $intervention->selectInterventionInfo($data['interventionId']);
         } else {
             self::returnMsg(4400);
