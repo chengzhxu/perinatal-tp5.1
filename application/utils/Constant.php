@@ -179,4 +179,29 @@ class Constant
 
     /** 围产在线营养管理工具医护端头像 */
     const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
+
+    /** 食物重量 */
+    const FOOD_WEIGHT = [
+        'valley_potato'   => 25,
+        'milk_class'      => 160,
+        'meat_egg_class'  => 50,
+        'bean_class'      => 25,
+        'vegetable_class' => 500,
+        'fruit_class'     => 200,
+        'oil_class'       => 10,
+        'nuts_class'      => 15
+    ];
+
+    /** 食物类别 */
+    const FOOD_CLASS = [
+        'valley_potato'   => '谷薯类',
+        'milk_class'      => '奶类',
+        'meat_egg_class'  => '肉蛋类',
+        'bean_class'      => '豆类',
+        'vegetable_class' => '蔬菜类',
+        'fruit_class'     => '水果类',
+        'oil_class'       => '油脂类',
+        'nuts_class'      => '坚果类',
+    ];
+
 }

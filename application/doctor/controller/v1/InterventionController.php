@@ -290,6 +290,20 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['weightDifference'] =
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
 
+            if ($data['distributionList'] != null) {
+                $distribution['distributionList'] = json_decode($data['distributionList'], true);
+            }
+
+            if ($data['weightRatio'] != null) {
+
+                $weightRatio = json_decode($data['weightRatio'], true);
+                foreach ($weightRatio['food'] as $item => $value) {
+                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                }
+
+                $distribution['weightRatio'] = $weightRatio;
+            }
+
             /** 设置建立报告时的分组 */
             $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
 
@@ -357,6 +371,7 @@ class InterventionController extends UserInfoController
             'type'                    => input('type'),
             'isPrint'                 => input('isPrint'),
             'interventionId'          => input('interventionId'),
+            'distributionList'        => input('distributionList'),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -505,6 +520,8 @@ class InterventionController extends UserInfoController
                 'current_group'            => $consumerInfo['groupLabel'],
                 'current_weight'           => $lastWeight['weight'],
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
+                'distribution_list'        => $data['distributionList'],
+                'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
             ]
         );
         if ($data['type'] == 1) {
@@ -759,4 +776,29 @@ class InterventionController extends UserInfoController
 
         return $array;
     }
+
+    /**
+     * 方法描述 计算饼图
+     *
+     * @author   zhd
+     * @date     2019-09-19 19:46:30
+     * @param
+     * @name time
+     */
+    public function countWeightRatio(Request $request) {
+        $param = $request->post();
+
+        if (!isset($param['distributionList']) || $param['distributionList'] == null) {
+            self::returnMsg(4400);
+        }
+
+        $weightRatio = CalculatUtil::calculateWeightRatio($param['distributionList']);
+
+        foreach ($weightRatio['food'] as $item => $value) {
+            $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+        }
+
+        self::returnMsg(200, ['weightRatio' =>$weightRatio]);
+    }
+
 }

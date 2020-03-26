@@ -138,6 +138,9 @@ Route::group(
 
         //查询干预指导列表
         Route::rule('/selectInterventionList', 'doctor/:version.intervention/selectInterventionList', 'get|options');
+
+        // 计算饼图
+        Route::rule('/countWeightRatio', 'doctor/:version.intervention/countWeightRatio', 'post|options');
     }
 )->middleware('log');
 

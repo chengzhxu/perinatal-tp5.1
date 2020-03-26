@@ -190,7 +190,10 @@ class InterventionModel
                        intervention.food_exchange foodExchange,
                        intervention.current_group currentGroup,
                        intervention.current_weight currentWeight,
-                       intervention.current_gestational_week currentGestationalWeek')
+                       intervention.current_gestational_week currentGestationalWeek,
+                       intervention.distribution_list distributionList,
+                       intervention.weight_ratio weightRatio'
+                )
             ->find();
     }
 }

@@ -220,4 +220,93 @@ class CalculatUtil
     {
         return date('Y-m-d',strtotime('+30 days',strtotime($last_menstrual)));
     }
+
+    /**
+     * 方法描述 : 计算
+     *
+     * @param $last_menstrual : 末次月经时间
+     * @return int
+     * @author   rule
+     * @datetime 2019/7/31 16:39
+     *
+     */
+    public static function calculateWeightRatio($distributionList)
+    {
+        $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
+
+        $totalArray = [];
+        foreach ($distribution as $key => $value) {
+            $heat = 0;
+            foreach ($value as $k => $v) {
+                if ($k == 'total') {
+                    $heat+=$v;
+                }
+            }
+            $totalArray[$key] = $heat;
+        }
+
+        $result = [];
+
+        $food = [];
+        $heat = 0;
+
+        $sum = 0;
+        foreach ($totalArray as $item => $value) {
+            $food[] = [
+                'num' => $value,
+                'weight' => Constant::FOOD_WEIGHT[$item] * $value,
+                'carbohydrates' => '',
+                'protein' => '',
+                'fat' => '',
+                'heat' => $value * 90,
+                'name' => Constant::FOOD_CLASS[$item]
+            ];
+            $heat += $value * 90;
+            $sum += $value;
+        }
+
+        $result['food'] = $food;
+
+        /** 计算碳水化合物 */
+        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 0, 17, 21, 0, 2, 4);
+
+        /** 计算蛋白质 */
+        $protein = CalculatUtil::countHotProportion($totalArray, $heat, 2, 5, 9, 9, 2, 1, 0, 4, 4);
+
+        /** 计算脂肪 */
+        $fat = CalculatUtil::countHotProportion($totalArray, $heat, 0, 5, 6, 4, 0, 0, 10, 7, 9);
+
+        $powerThan = [
+            "num" => "0",
+            "weight" => "0",
+            "carbohydrates" => $carbohydrates,
+            "protein" => $protein,
+            "fat" => $fat,
+            "heat" => ""
+        ];
+
+        $result['power_than'] = $powerThan;
+
+        $totalNum = [
+            "num" => $sum,
+            "weight" => "0",
+            "carbohydrates" => $carbohydrates,
+            "protein" => $protein,
+            "fat" => $fat,
+            "heat" => $heat
+        ];
+
+        $result['total_num'] = $totalNum;
+
+        return $result;
+    }
+
+    public static function countHotProportion($totalArray, $heat, $v1, $v2, $v3, $v4, $v5, $v6, $v7, $v8, $v9)
+    {
+        $count = ($v1 * $totalArray['valley_potato'] + $v2 * $totalArray['milk_class'] + $v3 * $totalArray['meat_egg_class'] + $v4 * $totalArray['bean_class']
+                + $v5 * $totalArray['vegetable_class'] + $v6 * $totalArray['fruit_class'] + $v7 * $totalArray['oil_class'] + $v8 * $totalArray['nuts_class']) * $v9;
+
+        return round(($count / $heat) * 100);
+    }
+
 }
