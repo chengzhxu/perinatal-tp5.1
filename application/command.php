@@ -19,4 +19,7 @@ return [
 
     // 重置老用户的中线曲线
     \app\consumer\command\MidlineCommand::class,
+
+    // 重置消费者的体重曲线
+    \app\consumer\command\ResetWeightCurveCommand::class,
 ];
