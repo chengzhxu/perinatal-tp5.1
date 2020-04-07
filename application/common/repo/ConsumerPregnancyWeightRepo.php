@@ -128,4 +128,21 @@ class ConsumerPregnancyWeightRepo
 
         return $res;
     }
+
+    /**
+     * 删除体重曲线
+     *
+     * @author   Dylan
+     * @datetime 2020/4/7 14:54
+     *
+     * @param $consumerId
+     * @return int
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
+    public static function delCurveWeight($consumerId)
+    {
+        return Db::name('t_consumer_pregnancy_weight')->where('consumer_id','=', $consumerId)->delete();
+    }
+
 }

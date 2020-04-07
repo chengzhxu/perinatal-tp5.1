@@ -189,8 +189,25 @@ class WeightService
                 ['consumer_id' => $consumerId, 'gestation_age' => $week]
             );
         }
-
     }
+
+    /**
+     * 删除指定用户的曲线
+     *
+     * @author   Dylan
+     * @datetime 2020/4/7 14:51
+     *
+     * @param  WxConsumerInfoModel  $consumer
+     * @return int
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
+    public function delCurve(WxConsumerInfoModel $consumer)
+    {
+        $consumerId = $consumer->id;
+        return ConsumerPregnancyWeightRepo::delCurveWeight($consumerId);
+    }
+
 
     /**
      * 重置孕妇体重的上限和下限
