@@ -264,7 +264,7 @@ class CalculatUtil
         $result['food'] = $food;
 
         /** 计算碳水化合物 */
-        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 0, 17, 21, 0, 2, 4);
+        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);
 
         /** 计算蛋白质 */
         $protein = CalculatUtil::countHotProportion($totalArray, $heat, 2, 5, 9, 9, 2, 1, 0, 4, 4);
