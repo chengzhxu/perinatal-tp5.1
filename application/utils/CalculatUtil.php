@@ -99,8 +99,7 @@ class CalculatUtil
      *　计算四十周孕周的曲线数据
      *  BMI = 体重kg/身高m2
      *
-     * @param $pregnancyweight
-     * @param $pregnancyheight
+     * @param $bmi
      * @return array
      *
      * a)BMI    <18.5（当下超过高限，提示增重过多，低于低限提示增重过少）
@@ -115,9 +114,6 @@ class CalculatUtil
      * d)BMI>=28（当下超过高限，提示增重过多，低于低限提示增重过少，前12周低于低限提示正常）
      *    i.拐点高限2，低限0.5（高y=(1/6)x    低y=(1/24)x    0<=x<13）
      *    ii.终点高限9，低限5 (高 y=(1/4)x-1    低y=(9x-80)/56    13<=x<=40 )
-     * @author   rule
-     * @datetime 2019/7/25 17:34
-     *
      */
     public static function curve($bmi) {
         // 定义空数组，返回结果为
@@ -132,7 +128,7 @@ class CalculatUtil
                     'midlineWeight' => number_format( (51 * ($x-12) + 125) / 100 ,2)
                 ];
             }
-        }else if(18.5<= $bmi && $bmi <= 24.9){
+        }else if(18.5<= $bmi && $bmi < 25){
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
@@ -141,7 +137,7 @@ class CalculatUtil
                     'midlineWeight' => number_format( (42 * ($x-12) + 125) / 100 ,2)
                 ];
             }
-        } else if(25<= $bmi && $bmi <= 29.9) {
+        } else if(25<= $bmi && $bmi < 30) {
             for ($x = 13; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
