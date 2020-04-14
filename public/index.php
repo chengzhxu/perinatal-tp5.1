@@ -12,6 +12,9 @@
 // [ 应用入口文件 ]
 namespace think;
 
+if (!empty($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    exit();
+}
 
 // 加载基础文件
 require __DIR__ . '/../thinkphp/base.php';
