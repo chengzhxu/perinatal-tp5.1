@@ -54,7 +54,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             },
             {field: 'mobile', title: '手机号', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 370, templet: function (d) {
+                field: 'lock', title: '操作', width: 470, templet: function (d) {
                     var b, c, e, p;
                     if (d.status == 2) {
 
