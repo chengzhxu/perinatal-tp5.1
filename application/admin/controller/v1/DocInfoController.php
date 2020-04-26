@@ -10,6 +10,7 @@ namespace app\admin\controller\v1;
 
 use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
+use app\common\model\Weixin;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
 use think\Controller;
@@ -225,5 +226,36 @@ class DocInfoController extends Controller
         $data = $hospital->hospitalAll();
 
         return $data;
+    }
+
+    /**
+     * 方法描述 : 重置密码为123456
+     *
+     * @author   zhd
+     * @datetime 2020/4/23 17:22:30
+     *
+     */
+    public function resetPassword(Request $request)
+    {
+
+        $doctorId = $request->put('doctorId', '');
+        if ($doctorId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $doctorInfo = $weiXin->queryCommon('t_wx_doctor_info', ['id' => $doctorId], 'salt, verify_status verifyStatus');
+        if (empty($doctorInfo)) {
+            self::returnMsg(4411);
+        }
+
+        if ($doctorInfo['verifyStatus'] == 0) {
+            self::returnMsg(5001);
+        }
+
+        $newPassword = md5('123456' . $doctorInfo['salt']);
+        $weiXin->updateCommon('t_wx_doctor_info', ['id' => $doctorId], ['password' => $newPassword]);
+
+        self::returnMsg();
     }
 }

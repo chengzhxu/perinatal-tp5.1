@@ -123,6 +123,7 @@ Route::group(
         Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');
         Route::rule('/doctor/hospitalAll', 'admin/:version.DocInfo/hospitalAll', 'get|options');
         Route::rule('/doctor/pass', 'admin/:version.DocInfo/doctorPass', 'put|options');
+        Route::rule('/doctor/reset', 'admin/:version.DocInfo/resetPassword', 'put|options');
         Route::rule('/doctor/refused', 'admin/:version.DocInfo/doctorRefused', 'put|options');
 
         Route::rule('/docinfo', 'admin/:version.DocInfo/get', 'get|options');

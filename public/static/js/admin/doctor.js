@@ -55,7 +55,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'mobile', title: '手机号', width: 150, sort: true},
             {
                 field: 'lock', title: '操作', width: 370, templet: function (d) {
-                    var b, c, e;
+                    var b, c, e, p;
                     if (d.status == 2) {
 
                         b = '<button class="layui-btn layui-btn-sm" lay-event="verify" >确认通过</button>';
@@ -72,7 +72,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                          e = '<button class="layui-btn layui-btn-sm layui-btn-disabled" disabled >邀请妈妈二维码</button>';
                     }
 
-                    return  b + c + e;
+                    p = '<button class="layui-btn layui-btn-sm confirm" lay-event="resetPassword" >重置密码</button>';
+                    return  b + c + e + p;
                 }, unresize: true, align: 'center'
             }
         ]],
@@ -154,6 +155,13 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     layer.msg("二维码生成错误");
                 }
             });
+        }
+
+        // 重置密码
+        if (layEvent === 'resetPassword') {
+            tip = '确认重置密码为：123456？';
+            url = '/v1/admin/api/doctor/reset';
+            confirm_doctor(tip, url, data.id);
         }
     });
 
