@@ -177,4 +177,16 @@ Route::group(
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
     }
-)->middleware('log');;
+)->middleware('log');
+
+// 血糖记录
+Route::group(['name' => ':version/doctor/bloodsugar'], function () {
+    // 获取血糖记录信息
+    Route::rule('queryRecodeInfo', 'doctor/:version.bloodSugar/queryRecodeInfoForDoctor', 'get|options');
+
+    // 查询血糖记录表格数据
+    Route::rule('queryBloodSugarTable', 'doctor/:version.bloodSugar/queryBloodSugarTableForDoctor', 'get|options');
+
+    // 查询血糖记录曲线数据信息
+    Route::rule('queryBloodSugarCurve', 'doctor/:version.bloodSugar/queryBloodSugarCurveForDoctor', 'get|options');
+})->middleware('log');

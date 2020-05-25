@@ -41,7 +41,8 @@ class ConsumerWeightRepo extends base
             ->toArray();
 
 
-        return array_column($weights, 'weight');
+        //return array_column($weights, 'weight');
+        return $weights;
     }
 
     /**

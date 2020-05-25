@@ -110,6 +110,22 @@ Route::group(':version/consumer/biochemical', function () {
     Route::rule('selectReportList', 'consumer/:version.biochemical/selectReportList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
+// 血糖记录
+Route::group(':version/consumer/bloodsugar', function () {
+
+    // 获取血糖记录信息
+    Route::rule('queryRecodeInfo', 'consumer/:version.bloodSugar/queryRecodeInfo', 'get|options');
+
+    // 操作血糖记录信息
+    Route::rule('operationBloodSugarInfo', 'consumer/:version.bloodSugar/operationBloodSugarInfo', 'post|options');
+
+    // 查询血糖记录表格数据
+    Route::rule('queryBloodSugarTable', 'consumer/:version.bloodSugar/queryBloodSugarTable', 'get|options');
+
+    // 查询血糖记录曲线图
+    Route::rule('queryBloodSugarCurve', 'consumer/:version.bloodSugar/queryBloodSugarCurve', 'get|options');
+})->middleware(['log', 'cors', 'token']);
+
 //创建按钮
 Route::rule(':version/consumer/menu/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
 
