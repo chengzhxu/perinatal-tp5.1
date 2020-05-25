@@ -124,6 +124,9 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 查询血糖记录曲线图
     Route::rule('queryBloodSugarCurve', 'consumer/:version.bloodSugar/queryBloodSugarCurve', 'get|options');
+
+    // 删除记录
+    Route::rule('deleteRecord', 'consumer/:version.bloodSugar/deleteRecord', 'put|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

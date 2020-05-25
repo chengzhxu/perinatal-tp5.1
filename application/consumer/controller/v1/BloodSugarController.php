@@ -155,7 +155,7 @@ class BloodSugarController
         // 进行参数校验
         $flag = 0;
         foreach ($param['indicatorList'] as $item => $value) {
-            if ($value['value'] != '') {
+            if ($value['value'] != '' || $value['value'] === 0) {
 
                 $flag = 1;
 
@@ -181,7 +181,7 @@ class BloodSugarController
                     // 高标准值
                     $highStandard = $indicator[$key]['highStandard'];
 
-                    if (!($lowStandard <= $value['value'] && $value['value'] <= $highStandard)) {
+                    if (!($lowStandard < $value['value'] && $value['value'] <= $highStandard)) {
                         self::returnMsg(4400, [], '参数值必须在' . $lowStandard . '-' . $highStandard . '之间');
                     }
                 }
@@ -200,39 +200,82 @@ class BloodSugarController
         // 进行 新增 或 修改操作
         foreach ($param['indicatorList'] as $item => $value) {
 
-            if ($value['value'] != '') {
-                $weiXin = new Weixin();
+            //if ($value['value'] != '') {
 
-                $recordKey = isset($value['recordKey']) ? $value['recordKey'] : NULL;
-                // 若传id则直接进行修改操作
-                if (isset($value['resultId']) && $value['resultId'] != NULL) {
+            if ($value['value'] == '') {
+                $value['value'] = NULL;
+            }
 
-                    $where = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'id' => $value['resultId']];
-                    $weiXin->updateCommon('t_user_record_result', $where, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
+            $weiXin = new Weixin();
+
+            $recordKey = isset($value['recordKey']) ? $value['recordKey'] : NULL;
+            // 若传id则直接进行修改操作
+            if (isset($value['resultId']) && $value['resultId'] != NULL) {
+
+                $where = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'id' => $value['resultId']];
+                $weiXin->updateCommon('t_user_record_result', $where, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
+            } else {
+                // 查询数据是否存在
+                $queryWhere = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'op_status' => 0, 'is_delete' => 0];
+                $res = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+
+                // 若目标日没有数据 则直接插入数据
+                if (empty($res) || $res['id'] == NULL) {
+
+                    $weiXin->insertCommon('t_user_record_result', ['record_key' => $recordKey, 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'record_value' => $value['value'], 'consumer_id' => $userInfo['id'], 'value_unit' => $value['valueUnit']]);
                 } else {
-                    // 查询数据是否存在
-                    $res = $weiXin->queryCommon('t_user_record_result', ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode']], 'id');
 
-                    // 若目标日没有数据 则直接插入数据
-                    if (empty($res) || $res['id'] == NULL) {
-
+                    // 若目标日有数据 则判断是否当日数据唯一
+                    if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 1) {
                         $weiXin->insertCommon('t_user_record_result', ['record_key' => $recordKey, 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'record_value' => $value['value'], 'consumer_id' => $userInfo['id'], 'value_unit' => $value['valueUnit']]);
-                    } else {
+                    }
 
-                        // 若目标日有数据 则判断是否当日数据唯一
-                        if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 1) {
-                            $weiXin->insertCommon('t_user_record_result', ['record_key' => $recordKey, 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'record_value' => $value['value'], 'consumer_id' => $userInfo['id'], 'value_unit' => $value['valueUnit']]);
-                        }
+                    if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 0) {
 
-                        if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 0) {
-
-                            $where1 = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode']];
-                            $weiXin->updateCommon('t_user_record_result', $where1, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
-                        }
+                        $where1 = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode']];
+                        $weiXin->updateCommon('t_user_record_result', $where1, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
                     }
                 }
-
             }
+
+            //}
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 删除记录信息
+     *
+     * @author   zhd
+     * @date     2020-05-09 10:14:30
+     * @param
+     * @name time
+     */
+    public function deleteRecord(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $resultIdArray = $request->post("resultIdArray", '');
+        if ($resultIdArray == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        foreach ($resultIdArray as $key => $value) {
+            $weiXin->updateCommon('t_user_record_result', ['id' => $value, 'op_status' => 0], ['op_status' => 1]);
         }
 
         self::returnMsg();

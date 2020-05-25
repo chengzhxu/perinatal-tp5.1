@@ -61,6 +61,7 @@ class RemarkUtil
             'queryBloodSugarTable'          => '孕妇端-查询用户记录表格数据',
             'queryBloodSugarCurve'          => '孕妇端-查询用户记录曲线数据',
             'operationBloodSugarInfo'       => '孕妇端-添加或修改记录',
+            'deleteRecord'                  => '孕妇端-删除记录',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
