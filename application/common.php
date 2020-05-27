@@ -398,9 +398,9 @@ function birthday($birthday, $symbol = '-')
  * @author   zhd
  * @date     2019-07-24 13:45:30
  */
-function gestationalWeek($lastMenstrual)
+function gestationalWeek($lastMenstrual, $currTime = '')
 {
-    $curr = strtotime(date('Y-m-d', time()));
+    $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
     if ($last == $curr) {
         return '0'.Constant::WEEK_DAY.'1'.Constant::DAY;
