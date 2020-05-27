@@ -137,6 +137,16 @@ class ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80
         ),
     );
 
+    public static $prefixesPsr0 = array (
+        'P' => 
+        array (
+            'PHPExcel' => 
+            array (
+                0 => __DIR__ . '/..' . '/phpoffice/phpexcel/Classes',
+            ),
+        ),
+    );
+
     public static $classMap = array (
         'PHPUnit\\Exception' => __DIR__ . '/..' . '/phpunit/phpunit/src/Exception.php',
         'PHPUnit\\Framework\\Assert' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Assert.php',
@@ -693,6 +703,7 @@ class ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80::$prefixesPsr0;
             $loader->classMap = ComposerStaticInit7e4ffe5d7c087ac2c7bf132d92078e80::$classMap;
 
         }, null, ClassLoader::class);
