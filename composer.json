@@ -21,7 +21,8 @@
     "qiniu/php-sdk": "^7.2",
     "firebase/php-jwt": "^5.0",
     "guzzlehttp/guzzle": "^6.3",
-    "monolog/monolog": "1.25.1"
+    "monolog/monolog": "1.25.1",
+    "phpoffice/phpexcel": "^1.8*"
   },
   "autoload": {
     "psr-4": {
