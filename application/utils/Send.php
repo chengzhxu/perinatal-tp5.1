@@ -47,9 +47,9 @@ trait Send
             }
         }
         //Access-Control-Allow-Origin
-        if ($code != 200) {
+        /*if ($code != 200) {
             header('Access-Control-Allow-Origin:*');
-        }
+        }*/
         $response = Single::getinstance();
         $response->create($return, 'json', $code == 200 ? 200 : 400)->send();
         trace($return);

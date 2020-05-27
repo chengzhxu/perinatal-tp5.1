@@ -147,6 +147,9 @@ class Constant
     /** 微信模板 */
     const WX_TEMPLATE = 'wx_template';
 
+    /** 测评推送模板 */
+    const EVALUATION_TEMPLATE = 'evaluation_template';
+
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',
@@ -180,6 +183,52 @@ class Constant
     /** 围产在线营养管理工具医护端头像 */
     const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
 
+    /** 测评驳回原因 其他原因 */
+    const REJECTED_OTHER_REASONS = 'other_reasons';
+
+    /** 年龄限制题类 */
+    const LIMIT_QUESTION = [
+        1102 => 'age',
+        1201 => 'age',
+        1301 => 'age',
+        1901 => 'age',
+        1401 => 'age',
+        1501 => 'age',
+        1701 => 'age',
+        1801 => 'age',
+        5001 => 'age',
+        2002 => 'age',
+        2801 => 'big_weight',
+        2901 => 'small_weight',
+    ];
+
+    /** 测评基础身高上限 */
+    const BASE_HEIGHT_UPPER_LIMIT_VALUE = 270;
+
+    /** 测评基础身高下限 */
+    const BASE_HEIGHT_LOWER_LIMIT_VALUE = 0;
+
+    /** 测评体重上限值 */
+    const BASE_WEIGHT_UPPER_LIMIT_VALUE = 400;
+
+    /** 测评体重下限值 */
+    const BASE_WEIGHT_LOWER_LIMIT_VALUE = 0;
+
+    /** 巨大儿测评孩童体重上限值 */
+    const BIG_KIDS_WEIGHT_UPPER_LIMIT_VALUE = 18;
+
+    /** 巨大儿测评孩童体重下限值 */
+    const BIG_KIDS_WEIGHT_LOWER_LIMIT_VALUE = 4;
+
+    /** 低体重儿测评孩童体重上限值 */
+    const SMALL_KIDS_WEIGHT_UPPER_LIMIT_VALUE = 2.5;
+
+    /** 低体重儿测评孩童体重下限值 */
+    const SMALL_KIDS_WEIGHT_LOWER_LIMIT_VALUE = 0;
+
+    /** 自动回复关键字 */
+    const KEYWORD_REPLY = 'keyword_reply';
+
     /** 食物重量 */
     const FOOD_WEIGHT = [
         'valley_potato'   => 25,
@@ -204,4 +253,8 @@ class Constant
         'nuts_class'      => '坚果类',
     ];
 
+    /** 微信图片media id */
+    const REDIS_MEDIA_ID = 'media:%s';
+
+    const BLOOD_SUGAR_END_DATE = 29;
 }

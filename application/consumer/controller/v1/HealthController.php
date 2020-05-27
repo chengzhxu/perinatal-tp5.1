@@ -121,8 +121,10 @@ class HealthController extends Controller
         $visit = array_values($visit);
 
         /* 4.体重信息 */
-        $weights = ConsumerWeightRepo::get7DayWeight($consumerId);
+        $weightArray = ConsumerWeightRepo::get7DayWeight($consumerId);
+        $weights = array_column($weightArray, 'weight');
         $weight = isset($weights[0]) ? $weights[0] : '';
+        $weightDate = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
         $countWeights = count($weights);
         if ($countWeights < 7) {
             for ($i=0; $i<7-$countWeights; $i++) {
@@ -144,7 +146,8 @@ class HealthController extends Controller
             'visit'   => $visit,
             'weights' => [
                 'weight' => $weight,
-                'list'   => $weights
+                'list'   => $weights,
+                'recordDate' => $weightDate
             ]
         ];
 
