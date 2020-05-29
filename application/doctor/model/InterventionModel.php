@@ -192,7 +192,8 @@ class InterventionModel
                        intervention.current_weight currentWeight,
                        intervention.current_gestational_week currentGestationalWeek,
                        intervention.distribution_list distributionList,
-                       intervention.weight_ratio weightRatio'
+                       intervention.weight_ratio weightRatio,
+                       ifnull(intervention.doctor_advice, "") doctorAdvice'
                 )
             ->find();
     }

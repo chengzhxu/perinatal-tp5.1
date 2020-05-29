@@ -91,6 +91,9 @@ class Constant
     /**体重增加下限*/
     const WEIGHT_LIMIT = 0.5;
 
+    /**体重增加下限*/
+    const WEIGHT_MINIMUM = -1;
+
     /** 数据字典用户组 */
     const USER_GROUP = 'user_group';
 

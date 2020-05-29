@@ -62,6 +62,8 @@ class RemarkUtil
             'queryBloodSugarCurve'          => '孕妇端-查询用户记录曲线数据',
             'operationBloodSugarInfo'       => '孕妇端-添加或修改记录',
             'deleteRecord'                  => '孕妇端-删除记录',
+            'selectExportList'              => '医生pc-查询数据导出类型列表',
+            'export'                        => '医生pc-数据导出',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -95,6 +97,7 @@ class RemarkUtil
             'selectReportList'                    => '查询报告类型列表'
 
         ];
+
 
         return isset($array[$key]) ? $array[$key] : '';
     }

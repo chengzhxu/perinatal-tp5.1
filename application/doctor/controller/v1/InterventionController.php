@@ -232,6 +232,7 @@ class InterventionController extends UserInfoController
 
             $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
                 : $data['physicalActivityLevel'];
+
             Cache::store('redis')->set(
                 sprintf(
                     Constant::REDIS_INTERVENTION,
@@ -304,6 +305,9 @@ class InterventionController extends UserInfoController
                 $distribution['weightRatio'] = $weightRatio;
             }
 
+            // 将医嘱部分添加到结果中
+            $distribution['doctorAdvice'] = $data['doctorAdvice'];
+
             /** 设置建立报告时的分组 */
             $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
 
@@ -372,6 +376,7 @@ class InterventionController extends UserInfoController
             'isPrint'                 => input('isPrint'),
             'interventionId'          => input('interventionId'),
             'distributionList'        => input('distributionList'),
+            'doctorAdvice'            => input('doctorAdvice', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -522,6 +527,7 @@ class InterventionController extends UserInfoController
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
                 'distribution_list'        => $data['distributionList'],
                 'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
+                'doctor_advice'             =>$data['doctorAdvice'],
             ]
         );
         if ($data['type'] == 1) {
@@ -800,5 +806,4 @@ class InterventionController extends UserInfoController
 
         self::returnMsg(200, ['weightRatio' =>$weightRatio]);
     }
-
 }

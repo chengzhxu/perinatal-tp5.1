@@ -56,7 +56,13 @@ class DataModel extends Model
   DATE_FORMAT(consumerInfo.`reg_time`, '%Y-%m-%d') regTime,
   item.`item_value` groupLabel,
   consumerInfo.`birth_date` birthDate,
-  consumerInfo.last_menstrual lastMenstrual")
+  consumerInfo.last_menstrual lastMenstrual,
+  consumerInfo.profession,
+  consumerInfo.educational_level educationalLevel,
+  case consumerInfo.born_weight when 0 then '未知' when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
+  consumerInfo.height,
+  consumerInfo.pregnancy_weight pregnancyWeight
+ ")
             ->select();
     }
 
@@ -81,7 +87,52 @@ class DataModel extends Model
                 ]
             )
             ->order('result.record_date desc')
-            ->field('result.consumer_id consumerId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as recordValue, result.record_type recordType')
+            ->field('result.consumer_id consumerId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as recordValue, result.record_type recordType, result.record_value valueUnit')
+            ->select();
+    }
+
+    /**
+     * 查询生化指标信息
+     * @param $where
+     * @return array|\PDOStatement|string|\think\Collection
+     */
+    public function selectBiochemicalList($reportCode, $userList)
+    {
+
+        return Db::name('t_biochemical_indicator')
+            ->alias('indicator')
+            ->join('t_biochemical_results results', 'results.indicator_code = indicator.indicator_code')
+            ->where(
+                [
+                    ['indicator.is_delete', '=', 0],
+                    ['indicator.op_status', '=', 0],
+                    ['results.is_delete', '=', 0],
+                    ['results.op_status', '=', 0],
+                    ['indicator.report_code', '=', $reportCode],
+                    ['results.consumer_id', 'in', $userList]
+                ]
+            )
+            ->order('results.report_date desc')
+            ->field('results.consumer_id consumerId, results.report_date recordDate, results.user_result_value recordValue, results.indicator_code recordType, results.value_unit valueUnit')
+            ->select();
+    }
+
+    /**
+     * 查询用户第一次记录体重的数值
+     */
+    public function selectFirstWeight($userList)
+    {
+
+        return Db::name('t_consumer_weight')
+            ->where(
+                [
+                    ['is_delete', '=', 0],
+                    ['consumer_id', 'in', $userList]
+                ]
+            )
+            ->field('consumer_id consumerId, weight')
+            ->group('consumer_id')
+            ->order('id ASC')
             ->select();
     }
 }

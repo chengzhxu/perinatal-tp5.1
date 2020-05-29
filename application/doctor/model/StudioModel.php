@@ -582,9 +582,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $page
      * @param $pageSize
      * @param $hospitalId
+     * @param $where
      * @return \think\Paginator
      */
-    public function selectBothManagement($hospitalId, $outpatientId, $page, $pageSize)
+    public function selectBothManagement($hospitalId, $outpatientId, $where, $page, $pageSize)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -615,6 +616,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                 ]
             )
+            ->where($where)
             ->where('interventions.consumer_id is null')
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
@@ -627,11 +629,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
 	                        consumerIllness.illnessLabel,
-	                        consumerInfo.create_time,
+	                        consumerInfo.reg_time create_time,
 	                        consumerInfo.group_label groupLabel,
 	                        consumerInfo.last_menstrual lastMenstrual,
 	                        item.item_value groupLabelString'
             )
+            ->order('consumerInfo.reg_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
@@ -646,7 +649,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $hospitalId
      * @return \think\Paginator
      */
-    public function countBothManagement($hospitalId, $outpatientId)
+    public function countBothManagement($hospitalId, $outpatientId, $where)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -676,6 +679,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                 ]
             )
+            ->where($where)
             ->where("interventions.consumer_id is null")
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '

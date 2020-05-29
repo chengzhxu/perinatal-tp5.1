@@ -588,6 +588,8 @@ class StudioController extends UserInfoController
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
+        $search = $request->get('search', '');
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -597,10 +599,19 @@ class StudioController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
+
+        /** 是否搜索框搜索 */
+        $where = '';
+        if ($search != '') {
+
+            $where = 'consumerInfo.real_name like "%' . $search . '%"';
+        }
+
         $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
             $this->userInfo['hospital_id'],
             $this->userInfo['department_id'],
+            $where,
             $page,
             $pageSize
         );
@@ -615,7 +626,7 @@ class StudioController extends UserInfoController
         }
 
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where);
 
         self::returnMsg(
             200,

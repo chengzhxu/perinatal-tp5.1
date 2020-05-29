@@ -190,3 +190,12 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
     // 查询血糖记录曲线数据信息
     Route::rule('queryBloodSugarCurve', 'doctor/:version.bloodSugar/queryBloodSugarCurveForDoctor', 'get|options');
 })->middleware('log');
+
+// 生化指标
+Route::group(['name' => ':version/doctor/data'], function () {
+    // 查询生化报告列表
+    Route::rule('export', 'doctor/:version.data/export', 'post|options');
+
+    // 查询生化报告列表
+    Route::rule('selectExportList', 'doctor/:version.data/selectExportList', 'get|options');
+})->middleware('log');
