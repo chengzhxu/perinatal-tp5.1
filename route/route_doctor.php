@@ -84,15 +84,18 @@ Route::group(
     ':version/doctor/evaluation',
     function () {
         // 查询测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+']);
+        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
         // 修改测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+']);
+        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
         // 医生查看妈妈体重曲线
         Route::rule('/consumer/weightCurve/:consumerId', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
             ['consumerId' => '\d+']
-        );
+        )->middleware(['sign']);
+
+        // 体重预警处理
+        Route::rule('/weightWarningConfirm', 'doctor/:version.evaluation/weightWarningConfirm', 'put|options');
     }
-)->middleware(['log', 'sign']);
+)->middleware(['log']);
 
 // 工作室
 Route::group(
@@ -198,4 +201,11 @@ Route::group(['name' => ':version/doctor/data'], function () {
 
     // 查询生化报告列表
     Route::rule('selectExportList', 'doctor/:version.data/selectExportList', 'get|options');
+})->middleware('log');
+
+// job
+Route::group(['name' => ':version/doctor/job'], function () {
+    // 查询生化报告列表
+    Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
+
 })->middleware('log');

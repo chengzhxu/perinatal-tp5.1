@@ -16,10 +16,13 @@ return [
     'early' => [
         'non_obese' => [
             'overweight' => [
-                'key1' => '该孕妇的孕早期增重超过标准，孕早期合理的增重范围是0.5-2kg',
+                'key1' => '该孕妇的孕早期<span style="color:red;">增重超过标准</span>，孕早期合理的增重范围是0.5-2kg',
             ],
             'little'     => [
                 'key1' => '该孕妇的孕早期增重低于标准，孕早期合理的增重范围是0.5-2kg',
+            ],
+            'weight_loss'=> [
+                'key1' => '该孕妇孕早期体重下降超过1kg',
             ],
             'reasonable' => [
                 'key1' => '该孕妇的孕早期增重在标准之内，孕早期合理的增重范围是0.5-2kg',
@@ -36,8 +39,9 @@ return [
                 'key1' => '该孕妇的孕早期增重在标准之内，孕早期合理的增重范围是0-2kg',
             ],
             'minus' => [
-                'key1' => '该孕妇的孕早期体重有所下降，孕期不推荐减重，请结合实际情况综合判断',
-            ]
+                'key1' => '该孕妇的孕早期<span style="color: red">体重下降超过1kg</span>，孕期不推荐减重，请结合实际情况综合判断',
+            ],
+
         ],
     ],
     //针对孕早期（13周以下）（BMI<30）合理增重范围（0.5-2kg）
@@ -45,14 +49,17 @@ return [
         'common' => [
             //增重过多
             'overweight' => [
-                'key1' => '该孕妇的孕midnight期增重超过标准，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
+                'key1' => '该孕妇的孕midnight期<span style="color: red">增重超过标准</span>，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
             ],
             'little'     => [
-                'key1' => '该孕妇的孕midnight期增重低于标准，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
+                'key1' => '该孕妇的孕midnight期<span style="color: red">增重低于标准</span>，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
             ],
             'reasonable' => [
                 'key1' => '该孕妇的孕midnight期增重在标准之内，其孕中期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
             ],
+            'too_fast' => [
+                'key1' => '该孕妇近期<span style="color: red">增重过快</span>',
+            ]
         ],
     ],
 ];

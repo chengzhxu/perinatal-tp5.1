@@ -119,7 +119,7 @@ class DataController extends UserInfoController
 
         $index = 0;
         // 根据类型进行数据操作
-        foreach ($param['dataType'] as $item => $value) {
+        foreach ($param['indicatorCode'] as $item => $value) {
 
             if ($index > 0) {
                 $excel->createSheet();
@@ -139,10 +139,14 @@ class DataController extends UserInfoController
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $objWriter->save(Env::get('root_path') . 'public/static/upload/'. date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xlsx');
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xlsx';
+        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $objWriter->save($save);
 
-        self::returnMsg();
+        // 获取文件下载地址
+        $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
 
+        self::returnMsg(200, ["exportUrl" => $url]);
     }
 
 

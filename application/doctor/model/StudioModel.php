@@ -429,7 +429,8 @@ SELECT
   consumerInfo.registration_number registrationNumber,
   consumerInfo.last_menstrual lastMenstrual, 
   consumerInfo.due_date dueDate, 
-  userInfo.head_img_url headImgUrl 
+  userInfo.head_img_url headImgUrl, 
+  ifnull(warning.weight_warning, 0) weightWarning 
   
 FROM 
   `t_wx_consumer_info` consumerInfo 
@@ -437,12 +438,13 @@ FROM
   LEFT JOIN t_consumer_illness illness ON illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0 
   LEFT JOIN `t_sys_dict_item` item ON illness.`illness_label` = item.`item_key` AND item.is_delete = 0 AND item.item_value1 = consumerInfo.group_label 
   join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id 
+  LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
 WHERE  userInfo.is_delete = 0 
    AND consumerInfo.`id` = ? 
    and consumerInfo.register_status = 1 
    and consumerInfo.is_evaluation = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
- consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url  ",
+ consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url,warning.weight_warning  ",
             [$consumerId]
         );
     }
@@ -496,6 +498,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'left'
             )
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
                 .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
@@ -511,7 +514,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($copy)
-            ->order('consumerInfo.create_time desc')
+            ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
 	                        userInfo.head_img_url headImgUrl,
@@ -521,7 +524,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerIllness.illnessLabel,
 	                         consumerInfo.create_time,
 	                         consumerInfo.last_menstrual lastMenstrual,
-	                         item.item_value groupLabelString'
+	                         item.item_value groupLabelString,
+	                         IFNULL(warning.weight_warning, 0) weightWarning,
+	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }

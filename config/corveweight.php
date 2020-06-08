@@ -63,7 +63,7 @@ return [
                 'key3' => '请调整您的饮食结构，加强运动，将增重控制在合理范围'
             ],
             'little'     => [
-                'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重低于标准',
+                'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的<span style="color: red">增重低于标准</span>',
                 'key2' => '孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increase kg',
                 'key3' => '请您加强营养摄入，将体重增长达到合理范围'
             ],
@@ -71,6 +71,11 @@ return [
                  'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的<span style="color:red;">增重低于标准</span>',
                  'key2' => '孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increase kg',
                  'key3' => '请向医生咨询，结合胎儿的生长状况来确定合理的体重管理方案',
+            ],
+            'too_fast'     => [ // 增重过快
+                 'key1' => '亲爱的孕妈妈，您近期<span style="color: red">体重增长过快</span>',
+                 'key2' => '合理的体重增长率是（根据对应BMI显示：“intervalkg/周，孕期总体重增长为increase kg”）',
+                 'key3' => '请调整饮食结构，加强运动，将增重速度控制在合理范围',
             ],
             'reasonable' => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重在标准之内',

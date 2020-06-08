@@ -29,7 +29,7 @@ class DataValidate extends Validate
     protected $rule = [
         'startTime' => 'require',
         'endTime'   => 'require',
-        'dataType'  => 'require',
+        'indicatorCode'  => 'require',
     ];
 
     /**
@@ -38,14 +38,14 @@ class DataValidate extends Validate
     protected $message = [
         'startTime' => '开始时间不能为空',
         'endTime'   => '结束时间不能为空',
-        'dataType'  => '导出数据类型不能为空',
+        'indicatorCode'  => '导出数据类型不能为空',
     ];
 
     protected $scene = [
         'scene' => [
             'startTime',
             'endTime',
-            'dataType',
+            'indicatorCode',
         ],
     ];
 

@@ -119,7 +119,7 @@ class WeightController extends Controller
 
         $remark = isset($params['remark']) ? $params['remark'] : '';
 
-        $weightService->day($consumer, $params['date'], $params['weight'], $remark);
+        $resMsg = $weightService->day($consumer, $params['date'], $params['weight'], $remark);
 
         if (isset($params['weightMethod'])) {
             $weiXin = new Weixin();
@@ -130,7 +130,7 @@ class WeightController extends Controller
             $weiXin->updateCommon('t_log_weight_method', ['consumer_id' => $consumerId], ['weight_method' => $flag]);
         }
 
-        self::returnMsg(200, [], '记录成功');
+        self::returnMsg(200, ['warning' => $resMsg], '记录成功');
     }
 
     /**

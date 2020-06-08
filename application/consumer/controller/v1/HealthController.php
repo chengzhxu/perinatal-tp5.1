@@ -14,10 +14,8 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\ConsumerVisitModel;
-use app\common\model\HospitalModel;
 use app\common\model\LogGroupModel;
 use app\common\model\WxConsumerInfoModel;
-use app\common\model\WxDoctorInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
@@ -25,9 +23,9 @@ use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
-use think\Collection;
 use think\Controller;
 use think\exception\DbException;
 use think\Request;
@@ -125,6 +123,7 @@ class HealthController extends Controller
         $weights = array_column($weightArray, 'weight');
         $weight = isset($weights[0]) ? $weights[0] : '';
         $weightDate = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
+
         $countWeights = count($weights);
         if ($countWeights < 7) {
             for ($i=0; $i<7-$countWeights; $i++) {
@@ -147,12 +146,12 @@ class HealthController extends Controller
             'weights' => [
                 'weight' => $weight,
                 'list'   => $weights,
-                'recordDate' => $weightDate
+                'recordDate' => $weightDate,
+                'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
             ]
         ];
 
         self::returnMsg(200, $data);
     }
-
 
 }

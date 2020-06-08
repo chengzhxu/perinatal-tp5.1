@@ -15,6 +15,7 @@ namespace app\consumer\repo;
 
 use app\common\model\ConsumerWeightModel;
 use app\common\repo\ConsumerWeightRepo as base;
+use app\doctor\model\ConsumerPregnancyWeightModel;
 
 class ConsumerWeightRepo extends base
 {
@@ -79,5 +80,16 @@ class ConsumerWeightRepo extends base
 
         return $weights;
 
+    }
+
+    public static function selectConsumerPregnancyWeight($consumerId)
+    {
+        return ConsumerPregnancyWeightModel::where('consumer_id', '=', $consumerId)
+            ->where('is_delete = 0')
+            ->where('weight_change IS NOT NULL')
+            ->order('gestation_age DESC')
+            ->field(['gestation_age' => 'gestationAge', 'weight_change' => 'weightChange'])
+            ->select()
+            ->toArray();
     }
 }

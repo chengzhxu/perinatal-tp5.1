@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
 use app\common\model\LogGroupModel;
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
@@ -286,7 +287,63 @@ class EvaluationController extends UserInfoController
 
         $data = $weightService->weightCurves('doctor', $consumer);
 
+        // 加入体重预警标识
+        $weiXIn = new Weixin();
+        $warning = $weiXIn->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
+
+        $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
+        $data['operationType'] = empty($warning) ? 0 : $warning['operationType'];
+
         self::returnMsg(200, $data);
     }
 
+    /**
+     * 方法描述 体重预警处理
+     *
+     * @author   zhd
+     * @date     2020-06-03 13:45:30
+     * @param
+     */
+    public function weightWarningConfirm(Request $request)
+    {
+
+        $consumerId = $request->put('consumerId', '');
+        $operationType = $request->put('type', '');
+        if ($consumerId == '' || $operationType == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+
+        // operationType == 1 未处理
+        $res = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'weight_warning weightWarning');
+
+        if (empty($res)) {
+            self::returnMsg(444);
+        }
+
+        if ($operationType == 1) {
+
+            if ($res['weightWarning'] != 0) {
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+            }
+        } else {
+            // operationType == 2 已处理
+            if ($res['weightWarning'] == 0) {
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => '增重异常', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+            }
+        }
+
+
+        self::returnMsg();
+    }
 }

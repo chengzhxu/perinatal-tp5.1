@@ -137,6 +137,7 @@ class InterventionController extends UserInfoController
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
+                $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);

@@ -128,6 +128,7 @@ class InterventionController extends Controller
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
+                $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -221,6 +222,8 @@ class InterventionController extends Controller
             $distribution['weightRatio'] = $weightRatioNew;
         }
 
+        // 将医嘱部分添加到结果中
+        $distribution['doctorAdvice'] = $data['doctorAdvice'];
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] =

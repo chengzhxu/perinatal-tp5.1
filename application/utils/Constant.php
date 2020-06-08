@@ -153,6 +153,11 @@ class Constant
     /** 测评推送模板 */
     const EVALUATION_TEMPLATE = 'evaluation_template';
 
+    /** 指标异常微信模板 */
+    const INDICATORS_EXCEPTION = 'indicators_exception';
+
+    const INDICATORS_EXCEPTION_INFO = '位孕妇体重出现异常';
+
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',
@@ -260,4 +265,10 @@ class Constant
     const REDIS_MEDIA_ID = 'media:%s';
 
     const BLOOD_SUGAR_END_DATE = 29;
+
+    /** 红色文本 */
+    const RED_TEXT = '<span style="color: red">%s</span>';
+
+    /** 绿色文本 */
+    const GREEN_TEXT = '<span style="color: green">%s</span>';
 }

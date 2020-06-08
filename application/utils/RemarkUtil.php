@@ -64,6 +64,7 @@ class RemarkUtil
             'deleteRecord'                  => '孕妇端-删除记录',
             'selectExportList'              => '医生pc-查询数据导出类型列表',
             'export'                        => '医生pc-数据导出',
+            'weightWarningConfirm'          => '医生端-体重预警处理',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
