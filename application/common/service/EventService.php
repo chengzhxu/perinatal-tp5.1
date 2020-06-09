@@ -67,11 +67,6 @@ class EventService
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
         $rangeValue = $weightService->getRangeValue($bmi);
-        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
-            $str = "中";
-        } else {
-            $str = "晚";
-        }
 
         $warningType = '';
         $warningString = '';
@@ -88,7 +83,7 @@ class EventService
                 // bmi小于30 非肥胖
                 if ($bmi < Constant::MAX_BIM) {
 
-                    if ($weightChange > $curveWeight['upperLimit']) {
+                    if ($weightChange > Constant::WEIGHT_UPPER) {
                         // 超重预警
                         $warningType = '孕早期-bmi小于30-超重预警';
                         $warningString = '增重过多';
@@ -104,7 +99,7 @@ class EventService
                         $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
                     }
                 } else {
-                    if ($weightChange > 2) {
+                    if ($weightChange > Constant::WEIGHT_UPPER) {
                         // 增重预警
                         $warningType = '孕早期-bmi大等30-增重预警';
                         $warningString = '增重过多';
@@ -120,6 +115,12 @@ class EventService
                 }
 
             } else {
+
+                if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+                    $str = "中";
+                } else {
+                    $str = "晚";
+                }
 
                 // 孕中晚期
                 if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {

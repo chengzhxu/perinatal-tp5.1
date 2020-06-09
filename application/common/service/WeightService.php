@@ -474,7 +474,7 @@ class WeightService
                     $resultArray[2] = Config::get('corveweight.early.non_obese.reasonable.key3');
                 }
             } else {
-                if ($weightChange > 2) {
+                if ($weightChange > Constant::WEIGHT_UPPER) {
                     $resultArray[0] = Config::get('corveweight.early.obese.overweight.key1');
                     $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
@@ -552,7 +552,7 @@ class WeightService
                 break;
             // bmi大于18.5 小于 25
             case $bmi >= Constant::LIMIT_BIM && $bmi < 25:
-                return ['0.39-0.50', '11.5-16'];
+                return ['0.35-0.50', '11.5-16'];
                 break;
             // bmi大于25 小于 30
             case $bmi >=25  && $bmi < Constant::MAX_BIM:
