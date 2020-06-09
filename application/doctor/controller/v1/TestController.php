@@ -92,10 +92,12 @@ class TestController extends Controller
     public function testseven()
     {
 
-        if(preg_match('/\/|\~|\!|\@|\#|\\$|\%|\^|\&|\*|\_|\+|\{|\}|\:|\<|\>|\《|\》|\?|\？|\[|\]|\,|\，|\.|\。|\；|\、|\/|\;|\\ | \`|\-|\=|\\\|\||\s+/', '')) {
-            return 1;
+        $value = "7.57";
+        $l = 7.57;
+        if ($value > 0 && $value < $l) {
+            var_dump(1);
         } else {
-            return 2;
+            var_dump(2);
         }
-    }
+     }
 }

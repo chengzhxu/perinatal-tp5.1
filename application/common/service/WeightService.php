@@ -661,7 +661,7 @@ class WeightService
         $warningString = '';
         $array = [];
 
-        if (!empty($pregnancy) && count($pregnancy) >= 2) {
+        if (!empty($pregnancy) && count($pregnancy) >= 3) {
             $rem = 1;
             foreach ($pregnancy as $item => $value) {
                 // 连续4周每周增重超过最大增长值 或 2周增重超过最大增重值得两倍
@@ -673,8 +673,9 @@ class WeightService
             $rangeValue = $this->getRangeValue($bmi);
             $maxValue = explode('-', $rangeValue[0]);
             // 连续2周有值
-            if ($rem == 2) {
-                if ($pregnancy[0]['weightChange'] > $maxValue[1] * 2 && $pregnancy[1]['weightChange'] > $maxValue[1] * 2) {
+            if ($rem == 3) {
+                if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
+                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
                     $warningType = '孕中晚期-2周-增重过快';
                     $warningString = '增重过快';
@@ -686,8 +687,11 @@ class WeightService
             }
 
             // 连续4周有值
-            if ($rem == 4) {
-                if ($pregnancy[0]['weightChange'] > $maxValue[1] && $pregnancy[1]['weightChange'] > $maxValue[1] && $pregnancy[2]['weightChange'] > $maxValue[1] && $pregnancy[3]['weightChange'] > $maxValue[1]) {
+            if ($rem == 5) {
+                if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
+                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
+                    $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
+                    $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1]) {
                     // 连续4周增重超过对应BMI每周增长率最大值 预警
                     $warningType = '孕中晚期-4周-增重过快';
                     $warningString = '增重过快';
