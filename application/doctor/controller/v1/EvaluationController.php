@@ -18,6 +18,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
+use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\doctor\repo\AnswerRepo;
@@ -287,12 +288,16 @@ class EvaluationController extends UserInfoController
 
         $data = $weightService->weightCurves('doctor', $consumer);
 
+        // 计算bmi
+        $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
+
         // 加入体重预警标识
         $weiXIn = new Weixin();
         $warning = $weiXIn->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
 
         $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
-        $data['operationType'] = empty($warning) ? 0 : $warning['operationType'];
+        // 检查是否体重异常
+        $data['weightException'] = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
 
         self::returnMsg(200, $data);
     }
