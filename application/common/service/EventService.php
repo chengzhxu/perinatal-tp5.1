@@ -60,6 +60,7 @@ class EventService
      */
     private function weightWarning($consumer, $weightChange, $gestationAge)
     {
+        $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
         $curveWeight = $weightService->lastCurveWeight($consumer->id);

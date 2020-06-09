@@ -451,6 +451,7 @@ class WeightService
     public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, $consumerId)
     {
         $resultArray = [];
+        $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
             //非肥胖
@@ -577,7 +578,7 @@ class WeightService
     public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, $consumerId)
     {
         $result = [];
-
+        $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
             //非肥胖
