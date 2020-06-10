@@ -74,7 +74,7 @@ return [
             ],
             'too_fast'     => [ // 增重过快
                  'key1' => '亲爱的孕妈妈，您近期<span style="color: red">体重增长过快</span>',
-                 'key2' => '合理的体重增长率是（根据对应BMI显示：“intervalkg/周，孕期总体重增长为increase kg”）',
+                 'key2' => '合理的体重增长范围是intervalkg/周，孕期总体重增长为increase kg',
                  'key3' => '请调整饮食结构，加强运动，将增重速度控制在合理范围',
             ],
             'reasonable' => [
