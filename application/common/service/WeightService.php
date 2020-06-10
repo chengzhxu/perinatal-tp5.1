@@ -667,13 +667,15 @@ class WeightService
                 // 连续4周每周增重超过最大增长值 或 2周增重超过最大增重值得两倍
                 if (isset($pregnancy[$item + 1]) && $value['gestationAge'] - 1 == $pregnancy[$item + 1]['gestationAge']) {
                     $rem++;
+                } else {
+                    break;
                 }
             }
 
             $rangeValue = $this->getRangeValue($bmi);
             $maxValue = explode('-', $rangeValue[0]);
             // 连续2周有值
-            if ($rem == 3) {
+            if (3 <= $rem && $rem < 5) {
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
@@ -687,7 +689,7 @@ class WeightService
             }
 
             // 连续4周有值
-            if ($rem == 5) {
+            if ($rem >= 5) {
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
                     $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
