@@ -77,7 +77,7 @@ class EventService
         $warningString = '';
         $resultArray = [];
         if ($isLast == 0) {
-            $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi);
+            $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
             $warningType = $warningRes['warning'];
             $resultArray = $warningRes['result'];
             $warningString = $warningRes['warningString'];
@@ -151,7 +151,7 @@ class EventService
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
                 } else {
 
-                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi);
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
@@ -242,7 +242,7 @@ class EventService
                 $warningFlag = 1;
             } else {
 
-                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi);
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
                 $warningType = $warningRes['warning'];
                 if ($warningType != '') {
                     $warningFlag = 1;

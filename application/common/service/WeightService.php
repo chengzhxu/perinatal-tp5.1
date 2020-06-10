@@ -515,7 +515,7 @@ class WeightService
                 } else {
 
                     // 增重合理 需判断是否增重过快
-                    $warningRes = $this->checkWeightTooFast($consumerId, $bmi);
+                    $warningRes = $this->checkWeightTooFast($consumerId, $bmi, $gestationAge);
                     $resultArray = $warningRes['result'];
 
                     // 如果为空 则为增重合理的结果
@@ -624,7 +624,7 @@ class WeightService
         } else if ($weightChange < $lowLimit) {
             $type = 'little';
         } else {
-            $warningRes = $this->checkWeightTooFast($consumerId, $bmi);
+            $warningRes = $this->checkWeightTooFast($consumerId, $bmi, $gestationAge);
             $resultArray = $warningRes['result'];
 
             $type = empty($resultArray) ? 'reasonable' : 'too_fast';
@@ -652,7 +652,7 @@ class WeightService
      * @param $bmi
      * @return array
      */
-    public function checkWeightTooFast($consumerId, $bmi)
+    public function checkWeightTooFast($consumerId, $bmi, $gestationAge)
     {
         // 判断是否增重过快
         $pregnancy = \app\consumer\repo\ConsumerWeightRepo::selectConsumerPregnancyWeight($consumerId);
@@ -675,7 +675,7 @@ class WeightService
             $rangeValue = $this->getRangeValue($bmi);
             $maxValue = explode('-', $rangeValue[0]);
             // 连续2周有值
-            if (3 <= $rem && $rem < 5) {
+            if (3 <= $rem && $rem < 5 && $pregnancy[0]['gestationAge'] - $gestationAge < 3) {
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
@@ -692,7 +692,8 @@ class WeightService
             if ($rem >= 5) {
 
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
-                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
+                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2 &&
+                    $pregnancy[0]['gestationAge'] - $gestationAge < 3) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
                     $warningType = '孕中晚期-2周-增重过快';
                     $warningString = '增重过快';
@@ -704,7 +705,8 @@ class WeightService
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
                     $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
-                    $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1]) {
+                    $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1] &&
+                    $pregnancy[0]['gestationAge'] - $gestationAge < 5) {
                     // 连续4周增重超过对应BMI每周增长率最大值 预警
                     $warningType = '孕中晚期-4周-增重过快';
                     $warningString = '增重过快';
