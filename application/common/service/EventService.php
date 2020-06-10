@@ -78,11 +78,17 @@ class EventService
         $resultArray = [];
         $update = 0;
 
+        $weiXin = new Weixin();
+        $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
+
         if ($isLast == 0) {
-            $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
-            $warningType = $warningRes['warning'];
-            $resultArray = $warningRes['result'];
-            $warningString = $warningRes['warningString'];
+            if (empty($warning) || (isset($warning['weightWarning']) && $warning['weightWarning'] == 0)) {
+                $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                $warningType = $warningRes['warning'];
+                $resultArray = $warningRes['result'];
+                $warningString = $warningRes['warningString'];
+            }
+
         } else {
             // 孕早期
             if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -163,8 +169,7 @@ class EventService
         }
 
         // 如果命中预警 则进行预警处理
-        $weiXin = new Weixin();
-        $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
+
         if ($warningType != '') {
 
             // 新增或者修改 用户预警表信息
