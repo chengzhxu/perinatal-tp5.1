@@ -690,6 +690,17 @@ class WeightService
 
             // 连续4周有值
             if ($rem >= 5) {
+
+                if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
+                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
+                    // 连续2周超过对应每周增长率最大值2倍 预警
+                    $warningType = '孕中晚期-2周-增重过快';
+                    $warningString = '增重过快';
+                    $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                    $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                    $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                }
+
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
                     $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
