@@ -660,6 +660,7 @@ class WeightService
         $warningType = '';
         $warningString = '';
         $array = [];
+        $update = 0;
 
         if (!empty($pregnancy) && count($pregnancy) >= 3) {
             $rem = 1;
@@ -675,48 +676,63 @@ class WeightService
             $rangeValue = $this->getRangeValue($bmi);
             $maxValue = explode('-', $rangeValue[0]);
             // 连续2周有值
-            if (3 <= $rem && $rem < 5 && $pregnancy[0]['gestationAge'] - $gestationAge < 3) {
-                if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
-                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
-                    // 连续2周超过对应每周增长率最大值2倍 预警
-                    $warningType = '孕中晚期-2周-增重过快';
-                    $warningString = '增重过快';
-                    $array[0] = Config::get('corveweight.late.common.too_fast.key1');
-                    $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                    $array[2] = Config::get('corveweight.late.common.too_fast.key3');
-                }
+            if (3 <= $rem && $rem < 5) {
+                if ($pregnancy[0]['gestationAge'] - $gestationAge < 3) {
 
+                    if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
+                        $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
+                        // 连续2周超过对应每周增长率最大值2倍 预警
+                        $warningType = '孕中晚期-2周-增重过快';
+                        $warningString = '增重过快';
+                        $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                        $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                        $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                    } else {
+                        // 修改为正常
+                        $update = 1;
+                    }
+                }
             }
 
+            $flag = 0;
             // 连续4周有值
             if ($rem >= 5) {
 
                 if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
-                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2 &&
-                    $pregnancy[0]['gestationAge'] - $gestationAge < 3) {
+                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
-                    $warningType = '孕中晚期-2周-增重过快';
-                    $warningString = '增重过快';
-                    $array[0] = Config::get('corveweight.late.common.too_fast.key1');
-                    $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                    $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                    if ($pregnancy[0]['gestationAge'] - $gestationAge < 3) {
+                        $warningType = '孕中晚期-2周-增重过快';
+                        $warningString = '增重过快';
+                        $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                        $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                        $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                    }
+
+                    $flag = 1;
                 }
 
-                if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
-                    $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
-                    $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
-                    $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1] &&
-                    $pregnancy[0]['gestationAge'] - $gestationAge < 5) {
-                    // 连续4周增重超过对应BMI每周增长率最大值 预警
-                    $warningType = '孕中晚期-4周-增重过快';
-                    $warningString = '增重过快';
-                    $array[0] = Config::get('corveweight.late.common.too_fast.key1');
-                    $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                    $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                if ($flag == 0) {
+                    if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] &&
+                        $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] &&
+                        $pregnancy[2]['weightChange'] - $pregnancy[3]['weightChange'] > $maxValue[1] &&
+                        $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1]) {
+                        // 连续4周增重超过对应BMI每周增长率最大值 预警
+                        if ($pregnancy[0]['gestationAge'] - $gestationAge < 5) {
+                            $warningType = '孕中晚期-4周-增重过快';
+                            $warningString = '增重过快';
+                            $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                            $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                            $array[2] = Config::get('corveweight.late.common.too_fast.key3');
+                        }
+                    } else {
+                        // 需要修改为正常
+                        $update = 1;
+                    }
                 }
             }
         }
 
-        return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString];
+        return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString, 'update' => $update];
     }
 }

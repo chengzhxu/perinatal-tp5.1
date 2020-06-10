@@ -76,6 +76,8 @@ class EventService
         $warningType = '';
         $warningString = '';
         $resultArray = [];
+        $update = 0;
+
         if ($isLast == 0) {
             $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
             $warningType = $warningRes['warning'];
@@ -155,6 +157,7 @@ class EventService
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
+                    $update = $warningRes['update'];
                 }
             }
         }
@@ -177,7 +180,7 @@ class EventService
             $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' =>$consumer->id, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
-            if (!empty($warning) && $warning['weightWarning'] == 1) {
+            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
