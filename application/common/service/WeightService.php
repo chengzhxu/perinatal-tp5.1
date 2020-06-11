@@ -660,7 +660,6 @@ class WeightService
         $warningType = '';
         $warningString = '';
         $array = [];
-        $update = 0;
 
         if (!empty($pregnancy) && count($pregnancy) >= 3) {
             $rem = 1;
@@ -687,9 +686,6 @@ class WeightService
                         $array[0] = Config::get('corveweight.late.common.too_fast.key1');
                         $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
                         $array[2] = Config::get('corveweight.late.common.too_fast.key3');
-                    } else {
-                        // 修改为正常
-                        $update = 1;
                     }
                 }
             }
@@ -725,14 +721,11 @@ class WeightService
                             $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
                             $array[2] = Config::get('corveweight.late.common.too_fast.key3');
                         }
-                    } else {
-                        // 需要修改为正常
-                        $update = 1;
                     }
                 }
             }
         }
 
-        return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString, 'update' => $update];
+        return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString];
     }
 }

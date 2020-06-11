@@ -76,19 +76,23 @@ class EventService
         $warningType = '';
         $warningString = '';
         $resultArray = [];
-        $update = 0;
 
         $weiXin = new Weixin();
         $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
 
         if ($isLast == 0) {
-            if (empty($warning) || (isset($warning['weightWarning']) && $warning['weightWarning'] == 0)) {
-                $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
-                $warningType = $warningRes['warning'];
-                $resultArray = $warningRes['result'];
-                $warningString = $warningRes['warningString'];
+            // 1. 判断是否是孕中晚期
+            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
+                // 2. 判断最新的数据是否体重异常
+                $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+                // 体重异常 并且原因是增重过快
+                if ($exception['warningFlag'] == 1 && $exception['type'] == 3) {
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                    $warningType = $warningRes['warning'];
+                    $resultArray = $warningRes['result'];
+                    $warningString = $warningRes['warningString'];
+                }
             }
-
         } else {
             // 孕早期
             if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -129,7 +133,7 @@ class EventService
 
             } else {
 
-                if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+                if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
                     $str = "中";
                 } else {
                     $str = "晚";
@@ -163,13 +167,11 @@ class EventService
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
-                    $update = $warningRes['update'];
                 }
             }
         }
 
         // 如果命中预警 则进行预警处理
-
         if ($warningType != '') {
 
             // 新增或者修改 用户预警表信息
@@ -185,7 +187,7 @@ class EventService
             $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' =>$consumer->id, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
-            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
+            if (!empty($warning) && $warning['weightWarning'] == 1) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
@@ -201,7 +203,7 @@ class EventService
      * @name  time
      * @param $consumerId
      * @param $bmi
-     * @return int
+     * @return array
      */
     private function checkWeightWarning($consumerId, $bmi)
     {
@@ -214,6 +216,7 @@ class EventService
 
         // 孕早期
         $warningFlag = 0;
+        $type = 0;
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
@@ -222,17 +225,21 @@ class EventService
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 超重预警
                     $warningFlag = 1;
+                    $type = 1;
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
                     // 减重预警
                     $warningFlag = 1;
+                    $type = 2;
                 }
             } else {
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 增重预警
                     $warningFlag = 1;
+                    $type = 1;
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
                     // 减重预警
                     $warningFlag = 1;
+                    $type = 2;
                 }
             }
 
@@ -242,22 +249,26 @@ class EventService
             if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                 // 减重预警
                 $warningFlag = 1;
+                $type = 2;
             } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                 // 减重预警
                 $warningFlag = 1;
+                $type = 2;
             }elseif ($weightChange > $curveWeight['upperLimit']) {
                 // 增重预警
                 $warningFlag = 1;
+                $type = 1;
             } else {
 
                 $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
                 $warningType = $warningRes['warning'];
                 if ($warningType != '') {
                     $warningFlag = 1;
+                    $type = 3;
                 }
             }
         }
 
-        return $warningFlag;
+        return ['warningFlag' => $warningFlag, 'type' => $type];
     }
 }

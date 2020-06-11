@@ -282,7 +282,6 @@ class EvaluationController extends UserInfoController
             RemarkUtil::remark($request->moduleControllerAction)
         );
 
-
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -297,7 +296,8 @@ class EvaluationController extends UserInfoController
 
         $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
         // 检查是否体重异常
-        $data['weightException'] = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+        $data['weightException'] = $exception['warningFlag'];
 
         self::returnMsg(200, $data);
     }
