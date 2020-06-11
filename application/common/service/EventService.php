@@ -76,11 +76,13 @@ class EventService
         $warningType = '';
         $warningString = '';
         $resultArray = [];
+        $update = 1;
 
         $weiXin = new Weixin();
         $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
 
         if ($isLast == 0) {
+
             // 1. 判断是否是孕中晚期
             if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
                 // 2. 判断最新的数据是否体重异常
@@ -91,6 +93,11 @@ class EventService
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
+                }
+
+                // 若体重异常 且异常原因不是增重过快 则不改变预警值
+                if ($exception['warningFlag'] == 1 && $exception['type'] != 3) {
+                    $update = 0;
                 }
             }
         } else {
@@ -187,7 +194,7 @@ class EventService
             $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' =>$consumer->id, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
-            if (!empty($warning) && $warning['weightWarning'] == 1) {
+            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
