@@ -87,6 +87,7 @@ class ConsumerWeightRepo extends base
         return ConsumerPregnancyWeightModel::where('consumer_id', '=', $consumerId)
             ->where('is_delete = 0')
             ->where('weight_change IS NOT NULL')
+            ->where('gestation_age >= 13')
             ->order('gestation_age DESC')
             ->field(['gestation_age' => 'gestationAge', 'weight_change' => 'weightChange'])
             ->select()
