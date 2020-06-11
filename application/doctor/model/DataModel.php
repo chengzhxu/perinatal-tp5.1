@@ -109,7 +109,8 @@ class DataModel extends Model
                     ['results.is_delete', '=', 0],
                     ['results.op_status', '=', 0],
                     ['indicator.report_code', '=', $reportCode],
-                    ['results.consumer_id', 'in', $userList]
+                    ['results.consumer_id', 'in', $userList],
+                    ['result.user_result_value', '!=', 0]
                 ]
             )
             ->order('results.report_date desc')
