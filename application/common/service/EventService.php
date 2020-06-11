@@ -93,6 +93,9 @@ class EventService
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
+                    if ($warningType == '') {
+                        $update = 0;
+                    }
                 }
 
                 // 若体重异常 且异常原因不是增重过快 则不改变预警值
