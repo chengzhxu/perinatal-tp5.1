@@ -139,10 +139,9 @@ class DataController extends UserInfoController
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xlsx';
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xls';
         $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
         $objWriter->save($save);
-
         // 获取文件下载地址
         $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
 
