@@ -110,9 +110,9 @@ class DataModel extends Model
                     ['results.op_status', '=', 0],
                     ['indicator.report_code', '=', $reportCode],
                     ['results.consumer_id', 'in', $userList],
-                    ['result.user_result_value', '!=', 0]
                 ]
             )
+            ->where('result.user_result_value != 0')
             ->order('results.report_date desc')
             ->field('results.consumer_id consumerId, results.report_date recordDate, results.user_result_value recordValue, results.indicator_code recordType, results.value_unit valueUnit')
             ->select();
