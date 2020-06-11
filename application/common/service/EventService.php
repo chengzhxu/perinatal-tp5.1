@@ -84,7 +84,7 @@ class EventService
         if ($isLast == 0) {
 
             // 1. 判断是否是孕中晚期
-            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
+            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY) {
                 // 2. 判断最新的数据是否体重异常
                 $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
                 // 体重异常 并且原因是增重过快
@@ -102,6 +102,8 @@ class EventService
                 if ($exception['warningFlag'] == 1 && $exception['type'] != 3) {
                     $update = 0;
                 }
+            } else {
+                $update = 0;
             }
         } else {
             // 孕早期
