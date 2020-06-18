@@ -13,8 +13,11 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\ConsumerVisitModel;
+use app\doctor\model\VisitModel;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
@@ -198,6 +201,34 @@ class VisitController extends UserInfoController
     }
 
     /**
+     * 方法描述 查询用户历史随访数量
+     *
+     * @author   zhd
+     * @date     2020-06-16 20:52:30
+     * @name          time
+     * @param Request $request
+     */
+    public function queryUserHistoryVisitNum(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+        // 查询本用户就诊和预约数量
+        $bloodSugarModel = new BloodSugarModel();
+        $where = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0];
+        // 总数量
+        $total = $bloodSugarModel->selectCommon('t_consumer_visit', $where, 'count(1) as countNum');
+        $where['is_sign'] = 1;
+        // 就诊数量
+        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where, 'count(1) as countNum');
+
+        self::returnMsg(200, ['total' => $total[0]['countNum'], 'seeNum' => $seeNum[0]['countNum']]);
+    }
+
+    /**
      * 方法描述 : 医生添加随访记录
      * 1. 预约前7天推送通知；（以预约时间倒推）
      * 2. 预约前3天推送通知；
@@ -267,6 +298,7 @@ class VisitController extends UserInfoController
                 $param['appointment_date'],
                 $param['rel_outpatient_id']
             );
+            $param['is_sign'] = 0;
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
@@ -718,16 +750,16 @@ class VisitController extends UserInfoController
             $data['dateTime'] = date('Y-m');
         }
 
-        $count = Db::name('t_consumer_visit')->where(
-            [
-                "rel_outpatient_id" => $outpatientId,
-            ]
-        )
-            ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $data['dateTime']])
-            ->whereRaw("op_status = 0 and is_delete = 0")
-            ->count();
+        $visitModel = new VisitModel();
+        // 计算本月预约量
+        $result['monthTotal'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m', []);
+        // 计算本月就诊量
+        $result['monthSignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m', ['is_sign' => 1]);
 
-        $result['count'] = $count;
+        // 计算今日预约量
+        $result['dayTotal'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', []);
+        // 计算今日就诊量
+        $result['daySignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', ['is_sign' => 1]);
 
         self::returnMsg(200, $result);
     }

@@ -27,6 +27,7 @@ use app\utils\Send;
 use think\Controller;
 use think\facade\Debug;
 use think\Request;
+use app\consumer\model\EvaluationModel;
 
 class EvaluationController extends Controller
 {
@@ -191,5 +192,34 @@ class EvaluationController extends Controller
 
         self::returnMsg(200, $data);
     }
+
+    /**
+     * 方法描述 查询测评拒绝缘由
+     *
+     * @author   zhd
+     * @date     2020-1-14 13:37:30
+     * @param $request
+     * @name time
+     */
+    public function queryRejectedReason(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $evaluationModel = new EvaluationModel();
+        $rejectedReason = $evaluationModel->queryRejectedReason($userInfo);
+
+        self::returnMsg(200, $rejectedReason);
+    }
+
 }
 

@@ -117,6 +117,9 @@ Route::group(
         Route::rule('/selectGroupManagement', 'doctor/:version.studio/selectGroupManagement', 'get|options');
         // 驳回初诊管理的测评问卷
         Route::rule('/rejectedEvaluation', 'doctor/:version.studio/rejectedEvaluation', 'put|options');
+
+        // 随访签到
+        Route::rule('/confirmSign', 'doctor/:version.studio/confirmSign', 'put|options');
     }
 )->middleware('log');
 
@@ -173,12 +176,16 @@ Route::group(
         //修改随访
         Route::rule('/visit', 'doctor/:version.visit/editVisit', 'put|options');
 
+        // 查询用户历史随访数量
+        Route::rule('/visit/total', 'doctor/:version.visit/queryUserHistoryVisitNum', 'get|options');
+
         //随访管理 按天统计信息
         Route::rule('/outpatient/visit/calendar', 'doctor/:version.visit/calendarByOutpatientId', 'get|options');
         //随访管理 按天查询随访信息
         Route::rule('/outpatient/visit/byDate', 'doctor/:version.visit/getConsumerVisitByDate', 'get|options');
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
+
     }
 )->middleware('log');
 

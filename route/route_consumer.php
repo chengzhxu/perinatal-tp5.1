@@ -38,6 +38,8 @@ Route::group(':version/consumer', function () {
         // 测评结果
         Route::rule('evaluation-result', 'consumer/:version.evaluation/indexResult', 'get|options');
 
+        // 查询测评拒绝原因
+        Route::rule('queryRejectedReason', 'consumer/:version.evaluation/queryRejectedReason', 'get|options');
     });
 
     // index

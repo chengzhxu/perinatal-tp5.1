@@ -19,8 +19,11 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
 use app\doctor\model\BiochemicalModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
+use app\doctor\model\VisitModel;
 use app\doctor\repo\WxConsumerInfoRepo;
+use app\utils\BaseUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use function Sodium\increment;
@@ -381,6 +384,13 @@ class StudioController extends UserInfoController
                 $userInfo['illnessArray'][$item] = $value;
             }
 
+            // 查询该用户在该医生门诊下今日是否有随访预约
+            $visitModel = new VisitModel();
+            $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
+
+            $userInfo['signButton'] = empty($num) && $num['is_sign'] == null ? 0 : $num['is_sign'];
+            $userInfo['isSign'] = $num['is_sign'];
+
             self::returnMsg(200, $userInfo);
         }
     }
@@ -690,4 +700,158 @@ class StudioController extends UserInfoController
             ]
         );
     }
+
+    /**
+     * 方法描述 驳回初诊管理的测评问卷
+     *
+     * @author   zhd
+     * @date     2020-1-13 16:15:30
+     * @param
+     * @name time
+     */
+    public function rejectedEvaluation(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $consumerId = $request->put("consumerId");
+        $reasonType = $request->put("reasonType");
+        $reason = $request->put("reason", '');
+
+        if ($reasonType == null || $consumerId == null) {
+            self::returnMsg(4400);
+        }
+
+        if ($reasonType == Constant::REJECTED_OTHER_REASONS && $reason == null) {
+            self::returnMsg(4400, [], '测评驳回原因必填');
+        }
+
+        $weiXin = new Weixin();
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(5601);
+        }
+
+        if ($consumerInfo['registerStatus'] == 0) {
+            self::returnMsg(5001);
+        }
+
+        if ($consumerInfo['isEvaluation'] == 0) {
+            self::returnMsg(6132);
+        }
+
+        $studioModel = new StudioModel();
+        // 查询该用户是否为该医院门诊的初诊管理
+        $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
+        if ($countNum != 0) {
+            self::returnMsg(6133);
+        }
+
+        // 删除相关表信息
+        $this->deleteEvaluationInfo($consumerId);
+
+        // 修改用户表是否测评字段为未测评
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0]);
+
+        // 推送驳回模板消息到用户端
+        $array = [
+            'keyword2' => date('Y-m-d H:i:s', time()),
+        ];
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, config('app.location.consumer.measurement'));
+
+        // 将驳回结果插入到 测评驳回表中
+        $reject = [
+            'consumer_id' => $consumerId,
+            'reason_type' => $reasonType,
+            'reason'      => $reason,
+            'doctor_id'   => $this->userInfo['id'],
+        ];
+        $weiXin->insertCommon('t_log_evaluation_reject', $reject);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 删除用户相关的测评信息
+     *
+     * @author   zhd
+     * @date     2020-1-13 16:29:30
+     * @param
+     * @name time
+     */
+    private function deleteEvaluationInfo($consumerId)
+    {
+        $weiXin = new Weixin();
+
+        // 删除 t_answer 问卷答案表数据
+        $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        // 删除 t_consumer_illness 测评问卷结论表
+        $weiXin->updateCommon(
+            't_consumer_illness',
+            ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+            ['op_status' => 1]
+        );
+
+        // 删除 t_consumer_pregnancy_weight 删除孕周为空
+        $weiXin->updateCommon(
+            't_consumer_pregnancy_weight',
+            ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+            ['op_status' => 1, 'is_delete' => 1]
+        );
+    }
+
+    /**
+     * 方法描述 确认就诊
+     *
+     * @author   zhd
+     * @date     2020-06-16 17:06:30
+     * @param    Request $request
+     * @name          time
+     * @param Request $request
+     */
+    public function confirmSign(Request $request)
+    {
+
+        $param = $request->put();
+        if (empty($param) || $param['consumerId'] == null || $param['type'] == null) {
+            self::returnMsg(4400);
+        }
+
+        $visitModel = new VisitModel();
+        $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $param['consumerId']]);
+
+        if (empty($num)) {
+            self::returnMsg(4400, [], '该用户今日没有随访预约');
+        }
+
+        $weiXin = new Weixin();
+        // 1 未就诊 -> 已就诊
+        if ($param['type'] == 1) {
+
+            if ($num['is_sign'] == 0 || $num['is_sign'] == null) {
+                $where = ['is_delete' => 0, 'op_status' => 0, 'consumer_id' => $param['consumerId'], 'rel_outpatient_id' => $this->userInfo['relOutpatientId']];
+                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 1, 'appointment_date' => date('Y-m-d', time())]);
+            }
+        } else {
+            if ($num['is_sign'] == 1) {
+                $where = ['is_delete' => 0, 'op_status' => 0, 'consumer_id' => $param['consumerId'], 'rel_outpatient_id' => $this->userInfo['relOutpatientId']];
+                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 0, 'appointment_date' => date('Y-m-d', time())]);
+            }
+        }
+
+        self::returnMsg();
+    }
+
 }

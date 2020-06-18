@@ -10,9 +10,9 @@
  * @since       Version 1.0.0
  */
 
-namespace app\v1\model;
+namespace app\consumer\model;;
 
-
+use think\Db;
 use think\Model;
 
 /**
@@ -26,4 +26,27 @@ class EvaluationModel extends Model
 {
 
     protected $name = 't_consumer_evaluation';
+
+    public function queryRejectedReason($userInfo)
+    {
+        $reject = Db::name('t_log_evaluation_reject')
+            ->alias('reject')
+            ->join('t_sys_dict_item item', 'reject.reason_type = item.item_key')
+            ->where(
+                [
+                    'reject.consumer_id' => $userInfo['id'],
+                    'reject.op_status'   => 0,
+                    'reject.is_delete'   => 0,
+                    'item.is_delete'     => 0,
+                    'item.op_status'     => 0,
+                ]
+            )
+            ->limit(1)
+            ->order('reject.id desc')
+            ->field("case when reject.reason is null then item.item_value else reject.reason end as rejectReason")
+            ->find();
+
+        return $reject;
+    }
+
 }
