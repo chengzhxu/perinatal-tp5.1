@@ -90,11 +90,11 @@ class ConsumerVisitModel extends Model
      */
     public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId)
     {
-        $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1"
-            : "date_format(appointment_date, '%Y-%m-%d') < :date1";
+        $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
+            : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId")
+            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->whereRaw($where, ['date1' => $date])
@@ -174,7 +174,8 @@ class ConsumerVisitModel extends Model
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
                 (year(now()) - year(wxConsumer.birth_date) + 1) age,
                 wxConsumer.real_name consumerName,wxConsumer.id consumerId,
-                wxConsumer.last_menstrual as gestationalWeek
+                wxConsumer.last_menstrual as gestationalWeek,
+                case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign
                 "
             )
             ->where(
@@ -188,5 +189,14 @@ class ConsumerVisitModel extends Model
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $data;
+    }
+
+    public function countHistoryTotal($where)
+    {
+
+        return Db::table("t_consumer_visit")
+            ->where($where)
+            ->whereRaw("date_format(appointment_date, '%Y-%m-%d') < :date or is_sign = 1", ['date' => date('Y-m-d', time())])
+            ->count();
     }
 }

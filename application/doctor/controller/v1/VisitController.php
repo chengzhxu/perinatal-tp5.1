@@ -217,15 +217,22 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
         // 查询本用户就诊和预约数量
-        $bloodSugarModel = new BloodSugarModel();
-        $where = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0];
+        $consumerVisitModel = new ConsumerVisitModel();
+        $where = [
+            ['consumer_id', '=', $consumerId],
+            ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
         // 总数量
-        $total = $bloodSugarModel->selectCommon('t_consumer_visit', $where, 'count(1) as countNum');
-        $where['is_sign'] = 1;
-        // 就诊数量
-        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where, 'count(1) as countNum');
+        $total = $consumerVisitModel->countHistoryTotal($where);
 
-        self::returnMsg(200, ['total' => $total[0]['countNum'], 'seeNum' => $seeNum[0]['countNum']]);
+        $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        // 就诊数量
+        $bloodSugarModel = new BloodSugarModel();
+        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
+
+        self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
 
     /**
@@ -747,14 +754,27 @@ class VisitController extends UserInfoController
         $outpatientId = $this->userInfo['relOutpatientId'];
 //        $outpatientId = 28;
         if (!isset($data['dateTime'])) {
-            $data['dateTime'] = date('Y-m');
+            $data['dateTime'] = date('Y-m-d');
+        }
+
+        if (!isset($data['type']) || $data['type'] == null) {
+            self::returnMsg(4400);
         }
 
         $visitModel = new VisitModel();
+        if ($data['type'] == 'month') {
+            // 计算本月预约量
+            $result['monthTotal'] = $visitModel->countNum($outpatientId, date("Y-m", strtotime($data['dateTime'])), '%Y-%m', []);
+            // 计算本月就诊量
+            $result['monthSignNum'] = $visitModel->countNum($outpatientId, date("Y-m", strtotime($data['dateTime'])), '%Y-%m', ['is_sign' => 1]);
+
+            self::returnMsg(200, $result);
+        }
+
         // 计算本月预约量
-        $result['monthTotal'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m', []);
+        $result['monthTotal'] = $visitModel->countNum($outpatientId, date("Y-m", strtotime($data['dateTime'])), '%Y-%m', []);
         // 计算本月就诊量
-        $result['monthSignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m', ['is_sign' => 1]);
+        $result['monthSignNum'] = $visitModel->countNum($outpatientId, date("Y-m", strtotime($data['dateTime'])), '%Y-%m', ['is_sign' => 1]);
 
         // 计算今日预约量
         $result['dayTotal'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', []);

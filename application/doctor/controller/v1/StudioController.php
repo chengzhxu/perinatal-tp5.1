@@ -388,7 +388,7 @@ class StudioController extends UserInfoController
             $visitModel = new VisitModel();
             $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
 
-            $userInfo['signButton'] = empty($num) && $num['is_sign'] == null ? 0 : $num['is_sign'];
+            $userInfo['signButton'] = empty($num) && $num['is_sign'] === null ? 0 : 1;
             $userInfo['isSign'] = $num['is_sign'];
 
             self::returnMsg(200, $userInfo);
@@ -777,6 +777,10 @@ class StudioController extends UserInfoController
             'reason'      => $reason,
             'doctor_id'   => $this->userInfo['id'],
         ];
+
+        if ($reject['reason'] == '') {
+            unset($reject['reason']);
+        }
         $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
         self::returnMsg();
@@ -841,13 +845,25 @@ class StudioController extends UserInfoController
         if ($param['type'] == 1) {
 
             if ($num['is_sign'] == 0 || $num['is_sign'] == null) {
-                $where = ['is_delete' => 0, 'op_status' => 0, 'consumer_id' => $param['consumerId'], 'rel_outpatient_id' => $this->userInfo['relOutpatientId']];
-                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 1, 'appointment_date' => date('Y-m-d', time())]);
+                $where = [
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                    'consumer_id' => $param['consumerId'],
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'appointment_date' => date('Y-m-d', time())
+                ];
+                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 1]);
             }
         } else {
             if ($num['is_sign'] == 1) {
-                $where = ['is_delete' => 0, 'op_status' => 0, 'consumer_id' => $param['consumerId'], 'rel_outpatient_id' => $this->userInfo['relOutpatientId']];
-                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 0, 'appointment_date' => date('Y-m-d', time())]);
+                $where = [
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                    'consumer_id' => $param['consumerId'],
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'appointment_date' => date('Y-m-d', time())
+                ];
+                $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 0]);
             }
         }
 
