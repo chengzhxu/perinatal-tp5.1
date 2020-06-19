@@ -833,6 +833,16 @@ class StudioController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $visitModel = new VisitModel();
         $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $param['consumerId']]);
 

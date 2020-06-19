@@ -761,6 +761,16 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $visitModel = new VisitModel();
         if ($data['type'] == 'month') {
             // 计算本月预约量
