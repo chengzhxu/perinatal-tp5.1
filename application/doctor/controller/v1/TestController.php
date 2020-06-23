@@ -6,6 +6,7 @@ namespace app\doctor\controller\v1;
 use app\common\logic\redis\RedisManager;
 use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
 use app\doctor\validate\CheckOutValidate;
 use app\utils\BaseUtil;
@@ -92,12 +93,20 @@ class TestController extends Controller
     public function testseven()
     {
 
-        $value = "7.57";
-        $l = 7.57;
-        if ($value > 0 && $value < $l) {
-            var_dump(1);
-        } else {
-            var_dump(2);
+        $doctor = [
+            [
+                'openid' => 'oZzmts6Pgm0J221G4-ACNRno7MIM',
+                'id'     => 3
+            ]
+        ];
+
+        foreach ($doctor as $item => $value) {
+            $array = [
+                'keyword2' => 3 . Constant::INDICATORS_EXCEPTION_INFO,
+            ];
+            BaseUtil::sendInterventionInfo($array, $value['openid'], 0, Constant::INDICATORS_EXCEPTION);
         }
+
+        self::returnMsg();
      }
 }

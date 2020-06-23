@@ -54,63 +54,14 @@ class JobController
             self::returnMsg(200, [], '门诊医生为空，任务结束');
         }
 
-        // 获取accessToken
-        $weChatUtil = new WechatUtilNew();
-
-        $intervention = new InterventionModel();
-        $res = $intervention->queryDict(Constant::WX_TEMPLATE, Constant::INDICATORS_EXCEPTION);
-        $template = $res['item_value'];
-
         foreach ($doctor as $item => $value) {
-
-            $templateArray = json_decode($template, true);
-            $templateArray['keyword2'] =
-                str_replace('{keyword2}', $outpatient[$value['id']] . Constant::INDICATORS_EXCEPTION_INFO, $templateArray['keyword2']);
-
-            $param = $this->jsonTemplate($value['openid'], $templateArray, $res['item_value1'], $res['item_value2']);
-
-            // 发送消息
-            $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
-            if (!$fp) {
-                trace($fp);
-            }
-            stream_set_blocking($fp, 0);
-            $param = json_encode($param, JSON_UNESCAPED_UNICODE);
-
-            $accessToken = $weChatUtil->getAccessToken();
-            $http =
-                "POST /cgi-bin/message/template/send?access_token={$accessToken} HTTP/1.1\r\nHost: api.weixin.qq.com\r\nContent-type: application/x-www-form-urlencoded\r\nContent-Length: "
-                .strlen($param)."\r\nConnection:close\r\n\r\n$param\r\n\r\n";
-
-            fwrite($fp, $http);
-            fclose($fp);
+            $array = [
+                'keyword2' => $outpatient[$value['id']] . Constant::INDICATORS_EXCEPTION_INFO,
+            ];
+            BaseUtil::sendInterventionInfo($array, $value['openid'], 0, Constant::INDICATORS_EXCEPTION);
         }
 
         self::returnMsg();
     }
 
-    private function jsonTemplate($openid, $data, $tplId, $url)
-    {
-        $template = array(
-            'touser'      => $openid,
-            'template_id' => $tplId,
-            'url'         => $url,
-            'data'        => $this->commonData($data),
-        );
-
-        return $template;
-    }
-
-    private function commonData($rawDataArr)
-    {
-        $postData = [];
-        foreach ($rawDataArr as $key => $value) {
-            $rawDataArr[$key] = [
-                $postData[$key]['value'] = $value,
-                $postData[$key]['color'] = isset($rawDataArr['color']) ? $rawDataArr['color'] : '',
-            ];
-        }
-
-        return $postData;
-    }
 }
