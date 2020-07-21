@@ -129,6 +129,24 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 删除记录
     Route::rule('deleteRecord', 'consumer/:version.bloodSugar/deleteRecord', 'put|options');
+
+    // 获取标准食物列表
+    Route::rule('getFoodList', 'consumer/:version.bloodSugar/getFoodList', 'get|options');
+
+    // 添加自定义营养补充剂
+    Route::rule('insertCustomNutrition', 'consumer/:version.bloodSugar/insertCustomNutrition', 'post|options');
+
+    // 获得用户热卡记录值
+    Route::rule('getUserKcalSummary', 'consumer/:version.bloodSugar/getUserKcalSummary', 'get|options');
+
+    // 查询月每天热量摄入状态
+    Route::rule('getMonthStatus', 'consumer/:version.bloodSugar/getMonthStatus', 'get|options');
+
+    // 查询食物记录信息
+    Route::rule('queryFoodRecord', 'consumer/:version.bloodSugar/queryFoodRecord', 'get|options');
+
+    // 查询食物记录信息
+    Route::rule('getFoodInfo', 'consumer/:version.bloodSugar/getFoodInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

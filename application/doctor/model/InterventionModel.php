@@ -100,7 +100,7 @@ class InterventionModel
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
-            ->field('di.item_value,di.item_value1,di.item_value2')
+            ->field('di.dict_id, di.item_value,di.item_value1,di.item_value2')
             ->find();
 
         return $subSql;

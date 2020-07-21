@@ -10,12 +10,15 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BloodSugarService;
+use app\common\service\PushService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use function GuzzleHttp\Psr7\str;
 use think\Request;
 
 class BloodSugarController extends UserInfoController
@@ -325,6 +328,447 @@ class BloodSugarController extends UserInfoController
         }
 
         self::returnMsg(200, $collection);
+    }
+
+    /**
+     * 方法描述 获得用户饮食信息
+     *
+     * @author   zhd
+     * @date     2020-07-10 11:29:30
+     * @param
+     * @name time
+     */
+    public function getUserEatInfo(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        $date = $request->get('date', date('Y-m-d', time()));
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+
+        // 查询用户信息
+        $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(5601, [], '该用户不存在');
+        }
+
+        $result = [];
+
+        $summary = $weiXin->queryCommon('t_user_kcal_summary',
+            [
+                'consumer_id' => $consumerId,
+                'record_date' => $date
+            ], 'if(breakfast_kcal = 0.0, null, breakfast_kcal) breakfastKcal, 
+            if(breakfast_plus_kcal = 0.0, null, breakfast_plus_kcal) breakfastPlusKcal,
+            if(lunch_kcal = 0.0, null, lunch_kcal) lunchKcal,
+            if(lunch_plus_kcal = 0.0, null, lunch_plus_kcal) lunchPlusKcal,
+            if(dinner_kcal = 0.0, null, dinner_kcal) dinnerKcal,
+            if(dinner_plus_kcal = 0.0, null, dinner_plus_kcal) dinnerPlusKcal,
+            if(total_kcal = 0.0, null, total_kcal) totalKcal,
+            target_kcal targetKcal,
+            record_date recordDate');
+        if (empty($summary) || $summary['totalKcal'] == '') {
+            self::returnMsg(5701, [], '暂无数据分析');
+        }
+
+        $summary['status'] = (new BloodSugarService())->getKcalStatus($summary, $consumerInfo['last_menstrual'], 1);
+        $result['userKcalInfo'] = $summary;
+        $bloodSugarModel = new BloodSugarModel();
+
+
+        // 计算三大营养素供热比
+        if ($summary['totalKcal'] == '') {
+            $dayNutrientIntake = [];
+        } else {
+            $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
+            $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $summary['totalKcal'] * 100);
+            $dayNutrientIntake['protein'] = round($dayNutrient['protein'] * 4 / $summary['totalKcal'] * 100);
+            $dayNutrientIntake['fat'] = round($dayNutrient['fat'] * 9 / $summary['totalKcal'] * 100);
+        }
+
+        $result['dayNutrientIntake'] = $dayNutrientIntake;
+        // 判断是否展示其他营养素
+        if (($summary['breakfastKcal'] == null && $summary['lunchKcal'] == null) || ($summary['breakfastKcal'] == null && $summary['dinnerKcal'] == null)
+            || ($summary['lunchKcal'] == null && $summary['dinnerKcal'] == null)) {
+
+            $result['otherNutrition'] = [];
+        } else {
+
+            $gestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $date);
+            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date);
+            $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
+
+            $otherDate = [
+                'fe' => [
+                    'intake' => sprintf("%.1f",$other['fe'] + $nutrientIntake['fe']),
+                    'recommended' => config('nutrition.fe')['pregnant'][$gestationalWeek],
+                    'maxIntake' => config('nutrition.fe')['max_intake'],
+                    'chineseName' => config('nutrition.fe')['chinese_name'],
+                ],
+                'ca' => [
+                    'intake' => sprintf("%.1f",$other['ca'] + $nutrientIntake['ca']),
+                    'recommended' => config('nutrition.ca')['pregnant'][$gestationalWeek],
+                    'maxIntake' => config('nutrition.ca')['max_intake'],
+                    'chineseName' => config('nutrition.ca')['chinese_name'],
+                ],
+                'vitA' => [
+                    'intake' => sprintf("%.1f",$other['vitA'] + $nutrientIntake['vitA']),
+                    'recommended' => config('nutrition.vitA')['pregnant'][$gestationalWeek],
+                    'maxIntake' => config('nutrition.vitA')['max_intake'],
+                    'chineseName' => config('nutrition.vitA')['chinese_name'],
+                ],
+            ];
+            $result['otherNutrition'] = $otherDate;
+        }
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 获取查询其他营养素是否时合法日期数据
+     *
+     * @author   zhd
+     * @date     2020-07-13 20:01:30
+     * @param    Request $request
+     * @name          time
+     * @param Request $request
+     */
+    public function getLegalDate(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        $date = $request->get("date", '');
+
+        $date = $date == '' ? date('Y-m', time()) : date('Y-m', strtotime($date));
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $dateList = [
+            date('Y-m', strtotime('-1 month', strtotime($date))),
+            $date,
+            date('Y-m', strtotime('+1 month', strtotime($date))),
+        ];
+        $result = [];
+
+        $bloodSugarModel = new BloodSugarModel();
+        foreach ($dateList as $item1 => $value1) {
+            $res = $bloodSugarModel->getMonthStatus($value1, ['consumer_id' => $consumerId, 'is_delete' => 0]);
+
+            if (!empty($res)) {
+                foreach ($res as $item => $value) {
+                    if (($value['breakfastKcal'] == null && $value['lunchKcal'] == null) || ($value['breakfastKcal'] == null && $value['dinnerKcal'] == null)
+                        || ($value['lunchKcal'] == null && $value['dinnerKcal'] == null)) {
+                        $result[$value['recordDate']] = false;
+                    } else {
+                        $result[$value['recordDate']] = true;
+                    }
+                }
+            }
+        }
+
+        self::returnMsg(200, $this->buildDateSequence($result));
+    }
+
+    /**
+     * 方法描述 获取其他营养素更多信息
+     *
+     * @author   zhd
+     * @date     2020-07-14 19:00:00
+     * @param  $request
+     * @name time
+     */
+    public function getOtherNutrientsInfo(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+        $startDate = $request->get('startDate', '');
+        $endDate = $request->get('endDate', '');
+        if ($consumerId == '' || $startDate == '' || $endDate == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+
+        // 查询用户信息
+        $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(5601, [], '该用户不存在');
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+        $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
+
+        $startGestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
+        $endGestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
+
+        // 计算两个日期之前相差的天数
+        $difference = 1;
+        if ($startDate != $endDate) {
+            $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
+        }
+
+        $result = [];
+        foreach ($other as $item => $value) {
+            $recommend = [];
+            if ($startGestationalWeek != $endGestationalWeek) {
+                $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+                $recommend[] = config('nutrition.' . $value)['pregnant'][$startGestationalWeek];
+            } else {
+                $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+            }
+            $result[$item] = [
+                'intake' => sprintf("%.1f",($other[$item] + $nutrientIntake[$item]) / $difference),
+                'recommended' => $recommend,
+                'maxIntake' => config('nutrition.' . $item)['max_intake'],
+                'chineseName' => config('nutrition.' . $item)['chinese_name'],
+                'unit' => config('nutrition.' . $item)['unit'],
+            ];
+        }
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 查询月每天热量摄入状态
+     *
+     * @author   zhd
+     * @date     2020-07-14 10:55:30
+     * @param $request
+     * @name time
+     */
+    public function getMonthStatus(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $consumerId = $request->get("consumerId", '');
+        $date = $request->get("date", '');
+
+        $date = $date == '' ? date('Y-m', time()) : date('Y-m', strtotime($date));
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'register_status' => 1], 'last_menstrual');
+
+        if (empty($consumerInfo) || $consumerInfo['last_menstrual'] == null) {
+            self::returnMsg(4400);
+        }
+
+        self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $consumerId, $consumerInfo['last_menstrual']));
+    }
+
+    /**
+     * 方法描述 获取用户热量趋势图数据
+     *
+     * @author   zhd
+     * @date     2020-07-14 11:25:30
+     * @param $request
+     * @name time
+     */
+    public function getUserRecodeKcalCurve(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0, 'register_status' => 1], 'id, group_label');
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(6601);
+        }
+        // 获取记录的最大时间
+        $maxRecodeDate = date('Y-m-d', strtotime('-1 day', time()));
+
+        // 获取开始时间
+        $startTime = date('Y-m-d', strtotime('-29 day', strtotime($maxRecodeDate)));
+
+        $bloodSugarModel = new BloodSugarModel();
+        $userKcalSummary = $bloodSugarModel->getUserRecodeKcalCurve($consumerId, $startTime, $maxRecodeDate);
+
+        if (empty($userKcalSummary)) {
+            self::returnMsg();
+        }
+
+        $result = [];
+        foreach ($userKcalSummary as $item => $value) {
+            $value['targetKcal'] = round($value['targetKcal']);
+            $value['totalKcal'] = round($value['totalKcal']);
+            $result[$value['recordDate']] = $value;
+        }
+
+        // 循环生成序列
+        while ($startTime != $maxRecodeDate) {
+            if (!isset($result[$maxRecodeDate])) {
+                $array = [
+                    'recordDate' => $maxRecodeDate,
+                    'totalKcal'  => 0,
+                    'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $maxRecodeDate),
+                ];
+                // 获取推荐热卡值
+                $result[$maxRecodeDate] = $array;
+            }
+
+            $maxRecodeDate = date('Y-m-d', strtotime('-1 day', strtotime($maxRecodeDate)));
+        }
+
+        if (!isset($result[$startTime])) {
+            // 获取推荐热卡值
+            $result[$startTime] = [
+                'recordDate' => $startTime,
+                'totalKcal'  => 0,
+                'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $startTime),
+            ];
+        }
+
+        ksort($result);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 获取用户总览信息
+     *
+     * @author   zhd
+     * @date     2020-07-15 11::23:30
+     * @param    Request $request
+     * @name          time
+     * @return array
+     */
+    public function getUserOverviewData(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        $startDate = $request->get('startDate', '');
+        $endDate = $request->get('endDate', '');
+
+        if ($consumerId == '' || $startDate == '' || $endDate == '') {
+            self::returnMsg(4400);
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        // 构建全部时间
+        $dateList = [];
+        if ($startDate != $endDate) {
+            $dateList[] = $endDate;
+            $localEndDate = $endDate;
+            while ($startDate != $localEndDate) {
+                $localEndDate = date('Y-m-d', strtotime('-1 day', strtotime($localEndDate)));
+                $dateList[] = $localEndDate;
+            }
+        }
+
+        $dateList[] = $startDate;
+
+        $result = [];
+        // 查询血糖记录信息
+        $bloodSugarRecord = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'blood_sugar_record'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate]
+        ];
+        $bloodSugarResult = $bloodSugarModel->queryBloodSugarInfo($bloodSugarRecord, 1);
+
+        if (!empty($bloodSugarModel)) {
+            foreach ($bloodSugarResult as $item => $value) {
+                $result[$value['recordDate']]['bloodSugar'][$value['indicatorCode']] = $value['value'];
+            }
+        }
+
+        // 查询摄入热卡
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+        'record_date recordDate, breakfast_kcal breakfastKcal, breakfast_plus_kcal breakfastPlusKcal, lunch_kcal lunchKcal, lunch_plus_kcal lunchPlusKcal, 
+        dinner_kcal dinnerKcal, dinner_plus_kcal dinnerPlusKcal, total_kcal totalKcal, target_kcal targetKcal'
+        );
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $result[$value['recordDate']]['kcalInfo'] = $value;
+            }
+        }
+
+        // 查询膳食记录
+        // 1. 查询食物记录
+        $standard = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'standard_food_unit'],
+        ];
+        $standardFood = $bloodSugarModel->selectStandardFoodForPlus($standard);
+
+        // 2. 查询营养补充剂信息
+        $nutritionAgent = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'nutrition_agent_unit'],
+        ];
+        $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
+        $foodRecord = array_merge($standardFood, $nutritionAgent);
+
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $result[$value['recordDate']]['food'][$value['indicatorCode']][] = $value['recordKey'] . '/' . $value['value'] . $value['valueUnit'];
+            }
+        }
+
+        // 查询体重信息
+        $weight = $bloodSugarModel->selectCommon('t_consumer_weight',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ], 'record_date recordDate, weight');
+
+        if (!empty($weight)) {
+            foreach ($weight as $item => $value) {
+                $result[$value['recordDate']]['weight'] = $value['weight'];
+            }
+        }
+
+        foreach ($dateList as $item => $value) {
+            if (!isset($result[$value])) {
+                $result[$value] = [];
+            }
+        }
+        krsort($result);
+
+        self::returnMsg(200, $result);
     }
 
     /**
@@ -685,5 +1129,44 @@ class BloodSugarController extends UserInfoController
         }
 
         return $day;
+    }
+
+    private function getGestationalWeek($lastMenstrual, $currentDate)
+    {
+        $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
+        if ($gestationalWeek < 13) {
+            return 'early';
+        }
+        if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
+            return 'mid';
+        }
+        if ($gestationalWeek >= 29) {
+            return 'late';
+        }
+    }
+
+    private function buildDateSequence($result)
+    {
+        // 获取本月第一天
+        $beginDate=date('Y-m-01', strtotime('-1 month', strtotime(date("Y-m-d"))));
+
+        // 获取本月最后一天
+        $endDate = date('Y-m-d', strtotime("$beginDate +3 month -1 day"));
+
+        while ($beginDate != $endDate) {
+            if (!isset($result[$endDate])) {
+                $result['noChoose'][] = $endDate;
+            } else {
+                unset($result[$endDate]);
+            }
+
+            $endDate = date("Y-m-d",strtotime("-1 day", strtotime($endDate)));
+        }
+
+        if (!isset($result[$beginDate])) {
+            $result['noChoose'][] = $beginDate;
+        }
+
+        return $result;
     }
 }

@@ -199,6 +199,24 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 
     // 查询血糖记录曲线数据信息
     Route::rule('queryBloodSugarCurve', 'doctor/:version.bloodSugar/queryBloodSugarCurveForDoctor', 'get|options');
+
+    // 获得用户饮食信息
+    Route::rule('getUserEatInfo', 'doctor/:version.bloodSugar/getUserEatInfo', 'get|options');
+
+    // 获取查询其他营养素是否时合法日期数据
+    Route::rule('getLegalDate', 'doctor/:version.bloodSugar/getLegalDate', 'get|options');
+
+    // 查询月每天热量摄入状态
+    Route::rule('getMonthStatus', 'doctor/:version.bloodSugar/getMonthStatus', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getUserRecodeKcalCurve', 'doctor/:version.bloodSugar/getUserRecodeKcalCurve', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getOtherNutrientsInfo', 'doctor/:version.bloodSugar/getOtherNutrientsInfo', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getUserOverviewData', 'doctor/:version.bloodSugar/getUserOverviewData', 'get|options');
 })->middleware('log');
 
 // 生化指标

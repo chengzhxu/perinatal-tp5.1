@@ -70,4 +70,293 @@ class BloodSugarModel
 
         return $res;
     }
+
+    /**
+     * 方法描述 查询月每天热量摄入状态
+     *
+     * @author   zhd
+     * @date     2020-07-08 11:43:30
+     * @param
+     * @name time
+     */
+    public function getMonthStatus($date, $where)
+    {
+
+        return Db::name('t_user_kcal_summary')
+            ->whereRaw("DATE_FORMAT(record_date, '%Y-%m') = :data", ['data' => $date])
+            ->where($where)
+            ->field('record_date recordDate,
+            breakfast_kcal breakfastKcal,
+            breakfast_plus_kcal breakfastPlusKcal,
+            lunch_kcal lunchKcal,
+            lunch_plus_kcal lunchPlusKcal,
+            dinner_kcal dinnerKcal,
+            dinner_plus_kcal dinnerPlusKcal,
+            total_kcal totalKcal,
+            target_kcal targetKcal'
+            )
+            ->select();
+    }
+
+    /**
+     * 方法描述 查询指定日期的数据
+     *
+     * @author   zhd
+     * @date     2020-07-08 18:01:30
+     * @param
+     * @name time
+     */
+    public function getDateRecordByFood($date, $consumerId)
+    {
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'indicator.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'result.record_date' => $date,
+                    'result.consumer_id' => $consumerId,
+                ]
+            )
+            ->whereRaw("indicator.report_code IN ('meals_record', 'meals_record_plus')")
+            ->field("indicator.report_code")
+            ->select();
+    }
+
+    public function getMaxRecordTime($consumerId)
+    {
+        return Db::name('t_user_record_result')
+            ->alias('result')
+            ->join('t_user_indicator indicator', 'result.record_type = indicator.indicator_code')
+            ->whereRaw('indicator.report_code in ("meals_record", "meals_record_plus")')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'indicator.is_delete' => 0,
+                    'indicator.op_status' => 0,
+                    'result.consumer_id' => $consumerId,
+                ]
+            )
+            ->field('max(result.record_date) maxDate')
+            ->find();
+    }
+
+    public function selectStandardFoodForPlus($where)
+    {
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
+            ->join('t_standard_food food', 'food.id = result.record_key')
+            ->join('t_sys_dict_item item', 'item.id = result.value_unit')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->where($where)
+            ->field('result.id resultId,
+                          result.record_date recordDate,
+                          CASE
+                            WHEN RIGHT(result.record_value, 1) != 0 
+                            THEN result.record_value 
+                            ELSE ROUND(result.record_value) 
+                          END AS `value`,
+                          result.record_type indicatorCode,
+                          item.item_value2 valueUnit,
+                          food.food_name recordKey,
+                          result.record_value * item.item_value1 * food.energy_kcal / 100 as kcal,
+                          food.image_url imageUrl,
+                           food.id foodId')
+            ->select();
+    }
+
+    public function selectNutritionAgentForPlus($where)
+    {
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
+            ->join('t_nutrition_agent agent', 'agent.id = result.record_key')
+            ->join('t_sys_dict_item item', 'item.id = result.value_unit')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->where($where)
+            ->field('result.id resultId,
+                          result.record_date recordDate,
+                          CASE
+                            WHEN RIGHT(result.record_value, 1) != 0 
+                            THEN result.record_value 
+                            ELSE ROUND(result.record_value) 
+                          END AS `value`,
+                          result.record_type indicatorCode,
+                          item.item_value2 valueUnit,
+                          agent.food_name recordKey,
+                           "" as kcal,
+                           agent.image_url imageUrl,
+                            agent.id foodId')
+            ->select();
+    }
+
+    public function queryDict($queryType, $queryKey, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.item_key', $queryKey)
+            ->where('di.is_delete', 0)
+            ->where('di.op_status', 0)
+            ->where('dn.is_delete', 0)
+            ->where('dn.op_status', 0)
+            ->order('sort', $sort)
+            ->field('di.id, di.dict_id, di.item_value,di.item_value1,di.item_value2')
+            ->select();
+
+        return $subSql;
+    }
+
+    /**
+     * 方法描述 查询某天三大营养摄入值
+     *
+     * @author   zhd
+     * @date
+     * @param $consumerId
+     * @param $startDate
+     * @param $endDate
+     * @name time
+     * @return array
+     */
+    public function queryDayNutrientIntake($consumerId, $startDate, $endDate)
+    {
+
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'indicator.indicator_code = result.record_type')
+            ->join('t_standard_food food', 'food.id = result.record_key')
+            ->join('t_sys_dict_item item', 'item.id = result.value_unit')
+            ->where(
+                [
+                    ['result.record_date', '>=', $startDate],
+                    ['result.record_date', '<=', $endDate],
+                    ['result.record_type', '<>', 3007],
+                    ['indicator.report_code', '=', 'meals_record_plus'],
+                    ['result.consumer_id', '=', $consumerId],
+                ]
+            )
+            ->field('SUM(item.item_value1 * result.record_value / 100 * food.cho) AS cho,
+  SUM(item.item_value1 * result.record_value / 100 * food.protein) AS protein,
+  SUM(item.item_value1 * result.record_value / 100 * food.fat) AS fat,
+  SUM(item.item_value1 * result.record_value / 100 * food.ca) AS ca,
+  SUM(item.item_value1 * result.record_value / 100 * food.fe) AS fe,
+  SUM(item.item_value1 * result.record_value / 100 * food.vit_a) AS vitA,
+  SUM(item.item_value1 * result.record_value / 100 * food.vit_d) AS vitD,
+  SUM(item.item_value1 * result.record_value / 100 * food.thiamin) AS thiamin,
+  SUM(item.item_value1 * result.record_value / 100 * food.riboflavin) AS riboflavin,
+  SUM(item.item_value1 * result.record_value / 100 * food.folate) AS folate,
+  SUM(item.item_value1 * result.record_value / 100 * food.i) AS i,
+  SUM(item.item_value1 * result.record_value / 100 * food.diet_fiber) AS dietFiber,
+  SUM(item.item_value1 * result.record_value / 100 * food.zn) AS zn,
+  SUM(item.item_value1 * result.record_value / 100 * food.se) AS se,
+  SUM(item.item_value1 * result.record_value / 100 * food.b6) AS b6,
+  SUM(item.item_value1 * result.record_value / 100 * food.b12) AS b12,
+  SUM(item.item_value1 * result.record_value / 100 * food.vit_c) AS vitC,
+  SUM(item.item_value1 * result.record_value / 100 * food.vit_e) AS vitE,
+  SUM(item.item_value1 * result.record_value / 100 * food.vit_k) AS vitK,
+  SUM(item.item_value1 * result.record_value / 100 * food.choline) AS choline
+  ')
+            ->find();
+    }
+
+    /**
+     * 方法描述 查询某天三大营养摄入值
+     *
+     * @author   zhd
+     * @date
+     * @param $consumerId
+     * @param $startDate
+     * @param $endDate
+     * @name time
+     * @return array
+     */
+    public function queryOtherNutrition($consumerId, $startDate, $endDate)
+    {
+
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'indicator.indicator_code = result.record_type')
+            ->join('t_nutrition_agent agent', 'agent.id = result.record_key')
+            ->join('t_sys_dict_item item', 'item.id = result.value_unit')
+            ->where(
+                [
+                    ['result.record_date', '>=', $startDate],
+                    ['result.record_date', '<=', $endDate],
+                    ['result.record_type', '=', 3007],
+                    ['indicator.report_code', '=', 'meals_record_plus'],
+                    ['result.consumer_id', '=', $consumerId],
+                ]
+            )
+            ->field('SUM(agent.ca * item.item_value1 * result.record_value) AS ca,
+  SUM(agent.fe * item.item_value1 * result.record_value) AS fe,
+  SUM(agent.vit_a * item.item_value1 * result.record_value) AS vitA,
+  SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
+  SUM(agent.thiamin * item.item_value1 * result.record_value) AS thiamin,
+  SUM(agent.riboflavin * item.item_value1 * result.record_value) AS riboflavin,
+  SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
+  SUM(agent.i * item.item_value1 * result.record_value) AS i,
+  SUM(agent.diet_fiber * item.item_value1 * result.record_value) AS dietFiber,
+  SUM(agent.zn * item.item_value1 * result.record_value) AS zn,
+  SUM(agent.se * item.item_value1 * result.record_value) AS se,
+  SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
+  SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
+  SUM(agent.vit_c * item.item_value1 * result.record_value) AS vitC,
+  SUM(agent.vit_e * item.item_value1 * result.record_value) AS vitE,
+  SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
+  SUM(agent.choline * item.item_value1 * result.record_value) AS choline
+  
+  ')
+            ->find();
+    }
+
+    public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate)
+    {
+        return Db::name('t_user_kcal_summary')
+            ->where(
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['is_delete', '=', 0],
+                    ['record_date', '>=', $startDate],
+                    ['record_date', '<=', $endDate],
+                ]
+            )
+            ->field('record_date recordDate, total_kcal totalKcal, target_kcal targetKcal')
+            ->order('id desc')
+            ->limit(30)
+            ->select();
+    }
+
+    public function getKcalByDateBefore($consumerId, $date)
+    {
+        return Db::name('t_log_intervention')
+            ->where(
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['create_time', '<=', $date]
+                ]
+            )
+            ->field('id, total_heat totalHeat')
+            ->limit(1)
+            ->order('id desc')
+            ->find();
+    }
+
+    public function getKcalByDateAfter($consumerId, $date)
+    {
+        return Db::name('t_log_intervention')
+            ->where(
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['create_time', '>', $date]
+                ]
+            )
+            ->field('id, total_heat totalHeat')
+            ->limit(1)
+            ->find();
+    }
 }

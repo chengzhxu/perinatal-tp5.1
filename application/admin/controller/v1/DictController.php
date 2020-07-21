@@ -17,8 +17,10 @@ use app\admin\model\SysDictItemModel;
 use app\admin\model\SysDictNewModel;
 use app\admin\validate\SysDictValidate;
 use app\common\model\SysDictModel;
+use app\consumer\model\BloodSugarModel;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use app\utils\Error;
 use think\Controller;
 use think\db\exception\DataNotFoundException;
@@ -164,17 +166,21 @@ class DictController extends Controller
             self::returnMsg(555);
         }
 
-        $isItemExist = SysDictItemModel::where(['is_delete' => 0, 'op_status' => 0, "dict_id" => $data['dictId']])
-            -> where(function ($query) use($data){
-                $query->whereOr(  [
-                    'sort'     => $data['sort'],
-                    'item_key' => $data['itemKey'],
-                ]);
-            })->find();
+        $bloodSugarModel = new BloodSugarModel();
+        $isOnly = $bloodSugarModel->queryDict(Constant::CHECK_DICT_ONLY, $isExist['code']);
+        if (empty($isOnly)) {
+            $isItemExist = SysDictItemModel::where(['is_delete' => 0, 'op_status' => 0, "dict_id" => $data['dictId']])
+                -> where(function ($query) use($data){
+                    $query->whereOr(  [
+                        'sort'     => $data['sort'],
+                        'item_key' => $data['itemKey'],
+                    ]);
+                })->find();
 
-        if (!empty($isItemExist)) {
+            if (!empty($isItemExist)) {
 
-            self::returnMsg(555, [], 'itemKey 或 sort 已被占用');
+                self::returnMsg(555, [], 'itemKey 或 sort 已被占用');
+            }
         }
 
         $param = CommonUtil::camelCaseToLine($data);
