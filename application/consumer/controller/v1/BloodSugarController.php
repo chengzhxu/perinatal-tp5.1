@@ -771,7 +771,7 @@ class BloodSugarController
                     'recordDate'   => $info['record_date'],
                     'recordType'   => $info['record_type'],
                     'recordKey'   => $info['record_key'],
-                    'recordValue' => $info['record_value'],
+                    'recordValue' => 0,
                     'valueUnit'   => $info['value_unit'],
                 ];
 
