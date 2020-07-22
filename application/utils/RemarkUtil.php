@@ -67,6 +67,12 @@ class RemarkUtil
             'weightWarningConfirm'          => '医生端-体重预警处理',
             'confirmSign'                   => '医护端-确认就诊',
             'rejectedEvaluation'            => '医护端-驳回问卷',
+            'getUserEatInfo'                => '医护端-获得用户饮食信息',
+            'getLegalDate'                  => '医护端-获取查询其他营养素是否时合法日期数据',
+            'getOtherNutrientsInfo'         => '医护端-获取其他营养素更多信息',
+            'getMonthStatus'                => '医护端-查询月每天热量摄入状态',
+            'getUserRecodeKcalCurve'        => '医护端-获取用户热量趋势图数据',
+            'getUserOverviewData'           => '医护端-获取用户总览信息',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',

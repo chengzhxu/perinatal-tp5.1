@@ -19,7 +19,7 @@ use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Validate;
 
-class SelectController extends UserInfoController
+class SelectController
 {
 
     use Send;
@@ -44,15 +44,7 @@ class SelectController extends UserInfoController
                 'city'         => input('city'),
             ];
             trace($data);
-            /** 校验签名 */
-            self::checkSign(
-                $this->userInfo['unionid'],
-                $this->userInfo['openid'],
-                __METHOD__,
-                0,
-                RemarkUtil::remark(__FUNCTION__),
-                0
-            );
+
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }
@@ -105,15 +97,6 @@ class SelectController extends UserInfoController
                 self::returnMsg(4400);
             }
 
-            /** 校验签名 */
-            self::checkSign(
-                $this->userInfo['unionid'],
-                $this->userInfo['openid'],
-                __METHOD__,
-                0,
-                RemarkUtil::remark(__FUNCTION__).'-'.$subType,
-                0
-            );
             if ($data['page'] == null) {
                 $data['page'] = 1;
             }
@@ -150,15 +133,6 @@ class SelectController extends UserInfoController
         if (empty($data) || $data['hospitalId'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
