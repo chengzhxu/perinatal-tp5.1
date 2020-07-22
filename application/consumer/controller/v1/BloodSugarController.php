@@ -58,6 +58,16 @@ class BloodSugarController
             'indicator.op_status'   => 0,
         ];
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         // 若日期不为空
         // 若date为空 则查询最后的记录时间
         if ($date == '') {
@@ -114,12 +124,22 @@ class BloodSugarController
      * @name time
      * @return array
      */
-    public function getMonthStatus(Request $request)
+    public function getMonthStatusConsumer(Request $request)
     {
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
         $date = $request->get("date", '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $date = $date == '' ? date('Y-m', time()) : date('Y-m', strtotime($date));
         self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $userInfo['id'], $userInfo['last_menstrual']));
@@ -146,6 +166,16 @@ class BloodSugarController
 
         // type = 0为查询食物 1 = 为查询营养素列表 2 = 查自定义营养元素列表
         $type = $request->get("type", 0);
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $weiXin = new Weixin();
         $field = "id foodId, round(energy_kcal) energyKcal, food_name foodName, image_url imageUrl, '100克' as weight, $type as type";
@@ -188,6 +218,16 @@ class BloodSugarController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $params = $request->post();
         $data = [
@@ -251,6 +291,16 @@ class BloodSugarController
         $userInfo = $request->userInfo;
 
         $date = $request->get("date", date('Y-m-d', time()));
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         // 如果是其他疾病组则不能进行饮食记录
         if ($userInfo['group_label'] == Constant::OTHER_DISEASE_GROUP) {

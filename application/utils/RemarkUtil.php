@@ -105,8 +105,13 @@ class RemarkUtil
             'insertBiochemicalIndicatorInfo'      => '新增用户生化指标报告',
             'selectReportList'                    => '查询报告类型列表',
             'queryRejectedReason'                 => '孕妇端-查询测评拒绝缘由',
-            'countByMonth'                        => '孕妇端-按月查询门诊总数信息'
-
+            'countByMonth'                        => '孕妇端-按月查询门诊总数信息',
+            'queryFoodRecord'                     => '孕妇端-查询食物记录信息',
+            'getMonthStatusConsumer'              => '孕妇端-查询月每天热量摄入状态',
+            'getFoodList'                         => '孕妇端-查询食物列表',
+            'insertCustomNutrition'               => '孕妇端-添加自定义营养元素表',
+            'getUserKcalSummary'                  => '孕妇端-获得用户热卡记录值',
+            ''
         ];
 
 

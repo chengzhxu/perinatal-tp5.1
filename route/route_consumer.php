@@ -140,7 +140,7 @@ Route::group(':version/consumer/bloodsugar', function () {
     Route::rule('getUserKcalSummary', 'consumer/:version.bloodSugar/getUserKcalSummary', 'get|options');
 
     // 查询月每天热量摄入状态
-    Route::rule('getMonthStatus', 'consumer/:version.bloodSugar/getMonthStatus', 'get|options');
+    Route::rule('getMonthStatus', 'consumer/:version.bloodSugar/getMonthStatusConsumer', 'get|options');
 
     // 查询食物记录信息
     Route::rule('queryFoodRecord', 'consumer/:version.bloodSugar/queryFoodRecord', 'get|options');
