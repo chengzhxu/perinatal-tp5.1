@@ -147,6 +147,9 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 查询食物记录信息
     Route::rule('getFoodInfo', 'consumer/:version.bloodSugar/getFoodInfo', 'get|options');
+
+    // 查询记录食物详情
+    Route::rule('getRecordFoodInfo', 'consumer/:version.bloodSugar/getRecordFoodInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

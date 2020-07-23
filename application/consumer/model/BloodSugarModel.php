@@ -361,4 +361,18 @@ class BloodSugarModel
             ->limit(1)
             ->find();
     }
+
+    public function getRecordFoodInfo($recordId, $table, $field)
+    {
+        return Db::name('t_user_record_result')
+            ->alias('result')
+            ->join($table . ' food', 'food.id = result.record_key')
+            ->where(
+                [
+                    'result.id' => $recordId
+                ]
+            )
+            ->field($field)
+            ->find();
+    }
 }

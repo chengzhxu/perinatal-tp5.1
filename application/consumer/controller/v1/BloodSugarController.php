@@ -206,6 +206,67 @@ class BloodSugarController
     }
 
     /**
+     * 方法描述 查询记录食物详情
+     *
+     * @author   zhd
+     * @date     2020-07-06 14:35:30
+     * @param
+     * @name time
+     */
+    public function getRecordFoodInfo(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $resultId = $request->get("resultId", '');
+        $type = $request->get("type", 0);
+        if ($resultId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        if ($type == 0) {
+            $table = 't_standard_food';
+            $code = 'standard_food_unit';
+            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit";
+        } else {
+            $table = 't_nutrition_agent';
+            $code = 'nutrition_agent_unit';
+            $field = 'food.id foodId, food.food_name foodName, food.image_url imageUrl, "" as energyKcal, "" as weight, result.record_value recordValue, result.value_unit valueUnit';
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $foodInfo = $bloodSugarModel->getRecordFoodInfo($resultId, $table, $field);
+
+        $unit = $bloodSugarModel->queryDict($code, $foodInfo['foodId']);
+
+        $weiXin = new Weixin();
+        $itemInfo = $weiXin->queryCommon('t_sys_dict_item', ['id' => $foodInfo['valueUnit']], 'dict_id, id, item_value, item_value1, item_value2');
+
+        $unitList = [];
+        $unitList[] = $itemInfo;
+
+        foreach ($unit as $item => $value) {
+            if ($value['id'] != $itemInfo['id']) {
+                $unitList[] = $value;
+            }
+        }
+        $foodInfo['unit'] = $unitList;
+
+        self::returnMsg(200, $foodInfo);
+    }
+
+    /**
      * 方法描述 添加自定义营养元素表
      *
      * @author   zhd
@@ -1463,8 +1524,8 @@ class BloodSugarController
             'item_value'
         );
         // 计算热卡值
-        $bmi = round(CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']), 2);
-        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value']);
+        $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
+        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
         // 获取当前孕周
         /** 计算相应的干预指导模板值 */
         $value = InterventionTemplateUtil::calculateTempValue($kcal);

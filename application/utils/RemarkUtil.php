@@ -111,7 +111,7 @@ class RemarkUtil
             'getFoodList'                         => '孕妇端-查询食物列表',
             'insertCustomNutrition'               => '孕妇端-添加自定义营养元素表',
             'getUserKcalSummary'                  => '孕妇端-获得用户热卡记录值',
-            ''
+            'getRecordFoodInfo'                   => '孕妇端-查询记录食物详情',
         ];
 
 
