@@ -333,44 +333,16 @@ class BloodSugarController
             }
         }
 
-        $target = 0;
         // 低危组处理
         if ($userInfo['group_label'] == Constant::LOW_RISK_GROUP) {
 
-            $itemValue = $weiXin->queryCommon(
-                't_sys_dict_item',
-                ['item_key' => $res['physicalActivityLevel'], 'is_delete' => 0],
-                'item_value'
-            );
-            // 计算热卡值
-            $bmi = round(CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']), 2);
-            $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value']);
-            // 获取当前孕周
-            /** 计算相应的干预指导模板值 */
-            $value = InterventionTemplateUtil::calculateTempValue($kcal);
-            if ($value != null && !empty($value)) {
-                if (is_array($value) && count($value) == 2) {
-                    $value1 = $kcal - $value[0]['item_value'];
-                    $value2 = $value[1]['item_value'] - $kcal;
-                    if ($value1 > $value2) {
-                        $target = $value[1]['item_value'];
-                    } else {
-                        $target = $value[0]['item_value'];
-                    }
-                } else {
-                    $target = $value['item_value'];
-                }
-
-                $gestationalWeek = gestationalWeek($userInfo['last_menstrual']);
-                if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
-                    $target += 300;
-                }
-                if ($gestationalWeek >= 29) {
-                    $target += 450;
-                }
-            }
+            $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
         } else {
             $target = $res['totalHeat'];
+
+            if ($res['totalHeat'] == 0) {
+                $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+            }
         }
 
         // 查询用户热卡记录表
@@ -1476,5 +1448,38 @@ class BloodSugarController
     {
         $data['flag'] = $flag;
         (new EventService())->sendEvent($event, $data);
+    }
+
+    private function calculateKcal($userInfo, $physicalActivityLevel, $date)
+    {
+        $weiXin = new Weixin();
+        $target = 0;
+
+        $itemValue = $weiXin->queryCommon(
+            't_sys_dict_item',
+            ['item_key' => $physicalActivityLevel, 'is_delete' => 0],
+            'item_value'
+        );
+        // 计算热卡值
+        $bmi = round(CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']), 2);
+        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value']);
+        // 获取当前孕周
+        /** 计算相应的干预指导模板值 */
+        $value = InterventionTemplateUtil::calculateTempValue($kcal);
+        if ($value != null && !empty($value)) {
+            if (is_array($value) && count($value) == 2) {
+                $value1 = $kcal - $value[0]['item_value'];
+                $value2 = $value[1]['item_value'] - $kcal;
+                if ($value1 > $value2) {
+                    $target = $value[1]['item_value'];
+                } else {
+                    $target = $value[0]['item_value'];
+                }
+            } else {
+                $target = $value['item_value'];
+            }
+        }
+
+        return $target;
     }
 }
