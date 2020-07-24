@@ -178,12 +178,12 @@ class BloodSugarController
         );
 
         $weiXin = new Weixin();
-        $field = "id foodId, round(energy_kcal) energyKcal, food_name foodName, image_url imageUrl, '100克' as weight, $type as type";
+        $field = "food.id foodId, round(food.energy_kcal) energyKcal, food.food_name foodName, food.image_url imageUrl, '100克' as weight, $type as type";
 
         $table = $type == 0 ? 't_standard_food' : 't_nutrition_agent';
-        $where = $type == 0 ? 'is_delete = 0' : 'is_delete = 0 and consumer_id is null ';
+        $where = $type == 0 ? 'food.is_delete = 0' : 'food.is_delete = 0 and food.consumer_id is null ';
 
-        if ($search != '') {
+        /*if ($search != '') {
             $res = [];
 
             $array = preg_split('/(?<!^)(?!$)/u', $search);
@@ -192,15 +192,21 @@ class BloodSugarController
             };
 
             $where .= ' and ('.join(" or ", $res).')';
+        }*/
+        if ($search != '') {
+            $where .= " and food.food_name like '%{$search}%'";
         }
 
         if ($type == 2) {
+            $field = "id foodId, round(energy_kcal) energyKcal, food_name foodName, image_url imageUrl, '100克' as weight, $type as type";
             $w = 'is_delete = 0 and consumer_id = '.$userInfo['id'];
             $custom = $weiXin->selectCommon($table, $w, $field, $page, 99);
             self::returnMsg(200, $custom);
         }
 
-        $result = $weiXin->selectCommon($table, $where, $field, $page, $pageSize);
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->getFoodList($table, $userInfo['id'], $type, $field, $where, $page, $pageSize);
+        //$result = $weiXin->selectCommon($table, $where, $field, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
@@ -709,6 +715,15 @@ class BloodSugarController
                     if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
                         // 修改热卡
                         $this->sendEventPlus('calculate_plus_kcal', $event, 1);
+
+                    }
+                    // TODO 操作食物记录信息
+                    if ($param['recordCode'] == 'meals_record_plus') {
+                        if ($value['indicatorCode'] != 3007) {
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
+                        } else {
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
+                        }
                     }
 
                     $weiXin->insertCommon(
@@ -739,6 +754,16 @@ class BloodSugarController
                         if (!empty($isExist) && $isExist['id'] != null) {
                             $weiXin->updateCommon('t_user_record_result', $queryWhere, ['record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
                         } else {
+
+                            // TODO 操作食物记录信息
+                            if ($param['recordCode'] == 'meals_record_plus') {
+                                if ($value['indicatorCode'] != 3007) {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
+                                } else {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
+                                }
+                            }
+
                             $weiXin->insertCommon(
                                 't_user_record_result',
                                 [
@@ -1544,5 +1569,25 @@ class BloodSugarController
         }
 
         return $target;
+    }
+
+    /**
+     * 方法描述 选择食物记录
+     *
+     * @author   zhd
+     * @date     2020-07-23 19:48:30
+     * @param
+     * @name time
+     */
+    private function chooseFoodRecord($consumerId, $foodId, $type)
+    {
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], '*');
+        if (empty($res)) {
+            $weiXin->insertCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'choose_count' => 1, 'type' => $type]);
+        } else {
+            $weiXin->updateCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], ['choose_count' => $res['choose_count'] + 1]);
+        }
     }
 }

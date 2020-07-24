@@ -375,4 +375,16 @@ class BloodSugarModel
             ->field($field)
             ->find();
     }
+
+    public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize)
+    {
+        return Db::name($table)
+            ->alias('food')
+            ->join('t_log_choose_food choose', "food.`id` = choose.`food_id` AND choose.`consumer_id` = $consumerId AND choose.`type` = $type", 'left')
+            ->field($field)
+            ->whereRaw($where)
+            ->order('choose.choose_count desc, food.id asc')
+            ->paginate($pageSize, false, ['page' => $page]);
+
+    }
 }
