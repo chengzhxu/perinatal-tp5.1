@@ -73,6 +73,7 @@ class RemarkUtil
             'getMonthStatus'                => '医护端-查询月每天热量摄入状态',
             'getUserRecodeKcalCurve'        => '医护端-获取用户热量趋势图数据',
             'getUserOverviewData'           => '医护端-获取用户总览信息',
+            'queryFoodRecordForDoctor'      => '医护端-查询食物记录信息',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',

@@ -294,24 +294,24 @@ class BloodSugarModel
                     ['result.consumer_id', '=', $consumerId],
                 ]
             )
-            ->field('SUM(agent.ca * item.item_value1 * result.record_value) AS ca,
-  SUM(agent.fe * item.item_value1 * result.record_value) AS fe,
-  SUM(agent.vit_a * item.item_value1 * result.record_value) AS vitA,
-  SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
-  SUM(agent.thiamin * item.item_value1 * result.record_value) AS thiamin,
-  SUM(agent.riboflavin * item.item_value1 * result.record_value) AS riboflavin,
-  SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
-  SUM(agent.i * item.item_value1 * result.record_value) AS i,
-  SUM(agent.diet_fiber * item.item_value1 * result.record_value) AS dietFiber,
-  SUM(agent.zn * item.item_value1 * result.record_value) AS zn,
-  SUM(agent.se * item.item_value1 * result.record_value) AS se,
-  SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
-  SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
-  SUM(agent.vit_c * item.item_value1 * result.record_value) AS vitC,
-  SUM(agent.vit_e * item.item_value1 * result.record_value) AS vitE,
-  SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
-  SUM(agent.choline * item.item_value1 * result.record_value) AS choline
-  
+            ->field('
+            SUM(agent.diet_fiber * item.item_value1 * result.record_value) AS dietFiber,
+            SUM(agent.vit_a * item.item_value1 * result.record_value) AS vitA,
+            SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
+            SUM(agent.vit_e * item.item_value1 * result.record_value) AS vitE,
+            SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
+            SUM(agent.thiamin * item.item_value1 * result.record_value) AS thiamin,
+            SUM(agent.riboflavin * item.item_value1 * result.record_value) AS riboflavin,
+            SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
+            SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
+            SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
+            SUM(agent.vit_c * item.item_value1 * result.record_value) AS vitC,
+            SUM(agent.ca * item.item_value1 * result.record_value) AS ca,
+            SUM(agent.fe * item.item_value1 * result.record_value) AS fe,
+            SUM(agent.i * item.item_value1 * result.record_value) AS i,
+            SUM(agent.zn * item.item_value1 * result.record_value) AS zn,
+            SUM(agent.se * item.item_value1 * result.record_value) AS se,
+            SUM(agent.choline * item.item_value1 * result.record_value) AS choline
   ')
             ->find();
     }

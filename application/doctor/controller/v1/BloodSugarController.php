@@ -27,6 +27,91 @@ class BloodSugarController extends UserInfoController
     use Send;
     use Checkout;
 
+    /**
+     * 方法描述 查询食物记录信息
+     *
+     * @author   zhd
+     * @date     2020-07-09 10：31：30
+     * @param    Request $request
+     * @name          time
+     * @param Request $request
+     */
+    public function queryFoodRecordForDoctor(Request $request)
+    {
+        $consumerId = $request->get("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $date = $request->get("date", '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        $where = [
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $consumerId,
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
+        ];
+
+        // 若日期不为空
+        // 若date为空 则查询最后的记录时间
+        if ($date == '') {
+            $max = $bloodSugarModel->getMaxRecordTime($consumerId);
+            if (!empty($max)) {
+                $date = $max['maxDate'];
+            } else {
+                self::returnMsg(200, $this->resentFiled([], "meals_record_plus"));
+            }
+        }
+
+        $where['result.record_date'] = $date;
+
+        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId);
+        if (!empty($info)) {
+
+            if ($info[0]['report_code'] == "meals_record") {
+                $where['indicator.report_code'] = "meals_record";
+
+                $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
+                self::returnMsg(200, $this->resentFiled($result, "meals_record"));
+            } else {
+                $where = [
+                    'result.is_delete' => 0,
+                    'indicator.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'indicator.op_status' => 0,
+                    'result.record_date' => $date,
+                    'result.consumer_id' => $consumerId,
+                    'indicator.report_code' => 'meals_record_plus',
+                    'dict.code' => 'standard_food_unit',
+                ];
+                // 查询标准食物信息
+                $standardFood = $bloodSugarModel->selectStandardFoodForPlus($where);
+
+                // 查询营养补充剂信息
+                $where['dict.code'] = 'nutrition_agent_unit';
+                $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where);
+
+                self::returnMsg(200, $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus"));
+            }
+        } else {
+
+            self::returnMsg(200, $this->resentFiled($info, "meals_record_plus"));
+        }
+    }
+
 
     /**
      * 方法描述 获取血糖记录信息 如传时期则查询指定日期的信息 如不传日期则查询最近一天的信息
@@ -416,26 +501,18 @@ class BloodSugarController extends UserInfoController
             $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date);
             $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
 
-            $otherDate = [
-                'fe' => [
-                    'intake' => sprintf("%.1f",$other['fe'] + $nutrientIntake['fe']),
-                    'recommended' => config('nutrition.fe')['pregnant'][$gestationalWeek],
-                    'maxIntake' => config('nutrition.fe')['max_intake'],
-                    'chineseName' => config('nutrition.fe')['chinese_name'],
-                ],
-                'ca' => [
-                    'intake' => sprintf("%.1f",$other['ca'] + $nutrientIntake['ca']),
-                    'recommended' => config('nutrition.ca')['pregnant'][$gestationalWeek],
-                    'maxIntake' => config('nutrition.ca')['max_intake'],
-                    'chineseName' => config('nutrition.ca')['chinese_name'],
-                ],
-                'vitA' => [
-                    'intake' => sprintf("%.1f",$other['vitA'] + $nutrientIntake['vitA']),
-                    'recommended' => config('nutrition.vitA')['pregnant'][$gestationalWeek],
-                    'maxIntake' => config('nutrition.vitA')['max_intake'],
-                    'chineseName' => config('nutrition.vitA')['chinese_name'],
-                ],
-            ];
+            $elementList = ['ca', 'fe', 'i', 'vitA', 'vitD', 'thiamin', 'folate', 'dietFiber'];
+            $otherDate = [];
+
+            foreach ($elementList as $item => $value) {
+                $otherDate[$value] = [
+                    'intake' => sprintf("%.1f",$other[$value] + $nutrientIntake[$value]),
+                    'recommended' => config('nutrition.' . $value)['pregnant'][$gestationalWeek],
+                    'maxIntake' => config('nutrition.' . $value)['max_intake'],
+                    'chineseName' => config('nutrition.' . $value)['chinese_name'],
+                ];
+            }
+
             $result['otherNutrition'] = $otherDate;
         }
 
@@ -844,7 +921,11 @@ class BloodSugarController extends UserInfoController
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, one_day_only oneDayOnly');
+        $res = $bloodSugarModel->selectCommon(
+            't_user_indicator',
+            ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
+            'indicator_code indicatorCode, one_day_only oneDayOnly'
+        );
 
         $template = [];
         if (empty($res)) {
@@ -860,7 +941,14 @@ class BloodSugarController extends UserInfoController
             $data = [];
             foreach ($res as $item => $value) {
                 if ($value['oneDayOnly'] == 0) {
-                    $data[$value['indicatorCode']] = ['resultId' => '','recordDate' => '', 'value' => '', 'indicatorCode' => $value['indicatorCode'], 'valueUnit' => '', 'recordKey' => ''];
+                    $data[$value['indicatorCode']] = [
+                        'resultId'      => '',
+                        'recordDate'    => '',
+                        'value'         => '',
+                        'indicatorCode' => $value['indicatorCode'],
+                        'valueUnit'     => '',
+                        'recordKey'     => '',
+                    ];
                 } else {
                     $data[$value['indicatorCode']] = [];
                 }
@@ -886,7 +974,14 @@ class BloodSugarController extends UserInfoController
                     $template[$item] = $data[$item];
                 } else {
                     if ($value['oneDayOnly'] == 0) {
-                        $template[$item] = ['resultId' => '','recordDate' => '', 'value' => '', 'indicatorCode' => $item, 'valueUnit' => '', 'recordKey' => ''];
+                        $template[$item] = [
+                            'resultId'      => '',
+                            'recordDate'    => '',
+                            'value'         => '',
+                            'indicatorCode' => $item,
+                            'valueUnit'     => '',
+                            'recordKey'     => '',
+                        ];
                     } else {
                         $template[$item] = [];
                     }
