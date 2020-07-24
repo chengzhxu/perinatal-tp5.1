@@ -383,7 +383,8 @@ class BloodSugarController extends UserInfoController
             target_kcal targetKcal,
             record_date recordDate');
         if (empty($summary) || $summary['totalKcal'] == '') {
-            self::returnMsg(5701, [], '暂无数据分析');
+            self::returnMsg();
+            //self::returnMsg(5701, [], '暂无数据分析');
         }
 
         $summary['status'] = (new BloodSugarService())->getKcalStatus($summary, $consumerInfo['last_menstrual'], 1);
