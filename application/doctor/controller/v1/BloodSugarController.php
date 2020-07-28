@@ -629,6 +629,7 @@ class BloodSugarController extends UserInfoController
         $result = [];
         foreach ($other as $item => $value) {
             $recommend = [];
+            $recommendValue = [];
             if ($startGestationalWeek != $endGestationalWeek) {
                 $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
                 $recommend[] = config('nutrition.' . $item)['pregnant'][$endGestationalWeek];
@@ -637,7 +638,7 @@ class BloodSugarController extends UserInfoController
                 $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek];
             } else {
                 $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
-                $recommendValue[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
             }
             $result[$item] = [
                 'intake' => sprintf("%.1f",($other[$item] + $nutrientIntake[$item]) / $difference),
