@@ -510,6 +510,8 @@ class BloodSugarController extends UserInfoController
                     'recommended' => config('nutrition.' . $value)['pregnant'][$gestationalWeek],
                     'maxIntake' => config('nutrition.' . $value)['max_intake'],
                     'chineseName' => config('nutrition.' . $value)['chinese_name'],
+                    'recommendedValue' => config('nutrition.' . $value)['pregnant_value'][$gestationalWeek],
+                    'unit' => config('nutrition.' . $value)['unit'],
                 ];
             }
 
@@ -629,9 +631,13 @@ class BloodSugarController extends UserInfoController
             $recommend = [];
             if ($startGestationalWeek != $endGestationalWeek) {
                 $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
-                $recommend[] = config('nutrition.' . $value)['pregnant'][$startGestationalWeek];
+                $recommend[] = config('nutrition.' . $item)['pregnant'][$endGestationalWeek];
+
+                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
+                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek];
             } else {
                 $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+                $recommendValue[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
             }
             $result[$item] = [
                 'intake' => sprintf("%.1f",($other[$item] + $nutrientIntake[$item]) / $difference),
@@ -639,6 +645,7 @@ class BloodSugarController extends UserInfoController
                 'maxIntake' => config('nutrition.' . $item)['max_intake'],
                 'chineseName' => config('nutrition.' . $item)['chinese_name'],
                 'unit' => config('nutrition.' . $item)['unit'],
+                'recommendedValue' => $recommendValue,
             ];
         }
 
