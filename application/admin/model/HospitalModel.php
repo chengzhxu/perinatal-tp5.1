@@ -251,8 +251,10 @@ class HospitalModel extends Model
 
         $res = Db::name($this->table)
             -> alias("t1")
-            -> field("t1.*, t2.name subName")
+            -> field("t1.*, t2.name subName, roleList.role_name roleName")
             -> join("t_hospital t2", "t1.sup_hospital_id = t2.id", "left")
+            ->join('t_hospital_role hospitalRole', 'hospitalRole.hospital_id = t1.id', 'left')
+            ->join('t_role_list roleList', 'roleList.id = hospitalRole.role_id', 'left')
             ->where($map)
             ->where("t1.is_delete = 0 and t1.op_status = 0")
             ->order("t1.id", "desc")

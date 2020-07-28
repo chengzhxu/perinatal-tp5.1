@@ -11,6 +11,7 @@ use app\admin\model\HospitalModel;
 use app\admin\model\HospitalOutpatientModel;
 use app\admin\model\OutpatientModel;
 use app\admin\validate\HospitalValidate;
+use app\common\model\Weixin;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
@@ -554,5 +555,38 @@ class HospitalController extends Controller
         }
 
         self::returnMsg(200, [], '取消门诊成功');
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date     2020-07-28 11:07:30
+     * @param    $request
+     * @name time
+     */
+    public function setHospitalRole(Request $request)
+    {
+
+        $data = $request->post();
+
+        $userInfo = $request->adminUserInfo;
+        $createBy = $userInfo['userId'];
+
+        $hospitalValidate = new HospitalValidate();
+        if (!$hospitalValidate->scene('setHospitalRole')->check($data)) {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], 'id');
+
+        if (!empty($res) && $res['id'] != null) {
+            $weiXin->updateCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], ['role_id' => $data['roleId'], 'create_by' => $createBy]);
+        } else {
+            $weiXin->insertCommon('t_hospital_role', ['hospital_id' => $data['hospitalId'], 'role_id' => $data['roleId'], 'create_by' => $createBy]);
+        }
+
+        self::returnMsg();
     }
 }
