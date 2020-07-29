@@ -38,6 +38,8 @@ Route::group(':version/consumer', function () {
         // 测评结果
         Route::rule('evaluation-result', 'consumer/:version.evaluation/indexResult', 'get|options');
 
+        // 查询测评拒绝原因
+        Route::rule('queryRejectedReason', 'consumer/:version.evaluation/queryRejectedReason', 'get|options');
     });
 
     // index
@@ -127,6 +129,27 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 删除记录
     Route::rule('deleteRecord', 'consumer/:version.bloodSugar/deleteRecord', 'put|options');
+
+    // 获取标准食物列表
+    Route::rule('getFoodList', 'consumer/:version.bloodSugar/getFoodList', 'get|options');
+
+    // 添加自定义营养补充剂
+    Route::rule('insertCustomNutrition', 'consumer/:version.bloodSugar/insertCustomNutrition', 'post|options');
+
+    // 获得用户热卡记录值
+    Route::rule('getUserKcalSummary', 'consumer/:version.bloodSugar/getUserKcalSummary', 'get|options');
+
+    // 查询月每天热量摄入状态
+    Route::rule('getMonthStatus', 'consumer/:version.bloodSugar/getMonthStatusConsumer', 'get|options');
+
+    // 查询食物记录信息
+    Route::rule('queryFoodRecord', 'consumer/:version.bloodSugar/queryFoodRecord', 'get|options');
+
+    // 查询食物记录信息
+    Route::rule('getFoodInfo', 'consumer/:version.bloodSugar/getFoodInfo', 'get|options');
+
+    // 查询记录食物详情
+    Route::rule('getRecordFoodInfo', 'consumer/:version.bloodSugar/getRecordFoodInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮
@@ -141,3 +164,10 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/index', 'consumer/:version.weixin/index');
 
 })->middleware('log');
+
+// permissions
+Route::group(':version/consumer/permissions', function () {
+
+    // getUserPermissionsList
+    Route::rule('/getUserPermissionsList', 'consumer/:version.permissions/getUserPermissionsList');
+})->middleware(['log', 'cors', 'token']);

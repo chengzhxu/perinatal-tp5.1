@@ -38,8 +38,6 @@ class PermissionsController extends UserInfoController
     public function getDoctorPermissionsList(Request $request)
     {
 
-
-
         $permissionsList = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
         $bloodSugarModel = new BloodSugarModel();
