@@ -400,18 +400,6 @@ class BloodSugarController
             }
         }
 
-        // 低危组处理
-        if ($userInfo['group_label'] == Constant::LOW_RISK_GROUP) {
-
-            $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
-        } else {
-            $target = $res['totalHeat'];
-
-            if ($res['totalHeat'] == 0) {
-                $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
-            }
-        }
-
         // 查询用户热卡记录表
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
@@ -421,6 +409,37 @@ class BloodSugarController
             ],
             '*'
         );
+
+        // 低危组处理
+        if ($userInfo['group_label'] == Constant::LOW_RISK_GROUP) {
+
+            // 如果目标日期是今天 则计算推荐热卡
+            if (date('Y-m-d', time()) == $date) {
+                $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+            } else {
+                if (empty($userKcalSummary)) {
+                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                } else {
+                    $target = $userKcalSummary['target_kcal'];
+                }
+            }
+
+        } else {
+            // 如果目标日期是今天 则计算推荐热卡
+            if (date('Y-m-d', time()) == $date) {
+                $target = $res['totalHeat'];
+
+                if ($res['totalHeat'] == 0) {
+                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                }
+            } else {
+                if (empty($userKcalSummary)) {
+                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                } else {
+                    $target = $userKcalSummary['target_kcal'];
+                }
+            }
+        }
 
         if (empty($userKcalSummary)) {
             $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'target_kcal' => $target]);
