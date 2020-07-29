@@ -14,6 +14,8 @@
 namespace app\common\service;
 
 
+use app\common\model\Weixin;
+use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
 
@@ -66,8 +68,20 @@ class BloodSugarService
         $before = $bloodSugarModel->getKcalByDateBefore($consumerId, $date);
         if (empty($before)) {
             $after = $bloodSugarModel->getKcalByDateAfter($consumerId, $date);
+
+            if ($after['totalHeat'] == null) {
+                $weiXin = new Weixin();
+                $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+                return (new BloodSugarController())->calculateKcal($userInfo, $after['physical_activity_level'], $date);
+            }
             return $after['totalHeat'];
         } else {
+
+            if ($before['totalHeat'] == null) {
+                $weiXin = new Weixin();
+                $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+                return (new BloodSugarController())->calculateKcal($userInfo, $before['physical_activity_level'], $date);
+            }
             return $before['totalHeat'];
         }
     }

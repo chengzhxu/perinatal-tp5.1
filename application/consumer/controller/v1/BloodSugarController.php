@@ -448,7 +448,11 @@ class BloodSugarController
                 }
             } else {
                 if (empty($userKcalSummary)) {
-                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+
+                    $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date);
+                    if ($target == null) {
+                        $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    }
                 } else {
                     $target = $userKcalSummary['target_kcal'];
                 }
@@ -1573,7 +1577,7 @@ class BloodSugarController
         (new EventService())->sendEvent($event, $data);
     }
 
-    private function calculateKcal($userInfo, $physicalActivityLevel, $date)
+    public function calculateKcal($userInfo, $physicalActivityLevel, $date)
     {
         $weiXin = new Weixin();
         $target = 0;
