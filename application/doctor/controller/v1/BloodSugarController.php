@@ -458,14 +458,14 @@ class BloodSugarController extends UserInfoController
             [
                 'consumer_id' => $consumerId,
                 'record_date' => $date
-            ], 'if(breakfast_kcal = 0.0, null, breakfast_kcal) breakfastKcal, 
-            if(breakfast_plus_kcal = 0.0, null, breakfast_plus_kcal) breakfastPlusKcal,
-            if(lunch_kcal = 0.0, null, lunch_kcal) lunchKcal,
-            if(lunch_plus_kcal = 0.0, null, lunch_plus_kcal) lunchPlusKcal,
-            if(dinner_kcal = 0.0, null, dinner_kcal) dinnerKcal,
-            if(dinner_plus_kcal = 0.0, null, dinner_plus_kcal) dinnerPlusKcal,
-            if(total_kcal = 0.0, null, total_kcal) totalKcal,
-            target_kcal targetKcal,
+            ], 'if(breakfast_kcal = 0.0, null, ROUND(breakfast_kcal)) breakfastKcal, 
+            if(breakfast_plus_kcal = 0.0, null, ROUND(breakfast_plus_kcal)) breakfastPlusKcal,
+            if(lunch_kcal = 0.0, null, ROUND(lunch_kcal)) lunchKcal,
+            if(lunch_plus_kcal = 0.0, null, ROUND(lunch_plus_kcal)) lunchPlusKcal,
+            if(dinner_kcal = 0.0, null, ROUND(dinner_kcal)) dinnerKcal,
+            if(dinner_plus_kcal = 0.0, null, ROUND(dinner_plus_kcal)) dinnerPlusKcal,
+            if(total_kcal = 0.0, null, ROUND(total_kcal)) totalKcal,
+            ROUND(target_kcal) targetKcal,
             record_date recordDate');
         if (empty($summary) || $summary['totalKcal'] == '') {
             self::returnMsg();
@@ -849,8 +849,8 @@ class BloodSugarController extends UserInfoController
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
             ],
-        'record_date recordDate, breakfast_kcal breakfastKcal, breakfast_plus_kcal breakfastPlusKcal, lunch_kcal lunchKcal, lunch_plus_kcal lunchPlusKcal, 
-        dinner_kcal dinnerKcal, dinner_plus_kcal dinnerPlusKcal, total_kcal totalKcal, target_kcal targetKcal'
+        'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
         );
 
         if (!empty($kcalInfo)) {

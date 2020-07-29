@@ -24,19 +24,34 @@ class BloodSugarService
     {
         $bloodSugarModel = new BloodSugarModel();
         $res = $bloodSugarModel->getMonthStatus($date, ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $result = [];
 
         if (!empty($res)) {
-            $result = [];
+
             foreach ($res as $item => $value) {
 
                 $result[$value['recordDate']] = $this->getKcalStatus($value, $lastMenstrual);
             }
-
-            return $result;
-        } else {
-
-            return [];
         }
+
+        // 获取当月第一天
+        $beginDate=date('Y-m-01', strtotime($date));
+        $endDate = date('Y-m-d', strtotime("$beginDate +1 month -1 day"));
+
+        while ($beginDate != $endDate) {
+            if (!isset($result[$endDate])) {
+                $result[$endDate] = 4;
+            }
+
+            $endDate = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+        }
+
+        if (!isset($result[$beginDate])) {
+            $result[$beginDate] = 4;
+        }
+
+        return $result;
+
     }
 
     public function getKcalByDate($consumerId, $date)

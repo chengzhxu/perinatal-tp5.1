@@ -450,14 +450,14 @@ class BloodSugarController
         }
 
         $return = [
-            'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != null ? $userKcalSummary['breakfast_kcal'] : 0,
-            'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != null ? $userKcalSummary['breakfast_plus_kcal'] : 0,
-            'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != null ? $userKcalSummary['lunch_kcal'] : 0,
-            'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != null ? $userKcalSummary['lunch_plus_kcal'] : 0,
-            'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != null ? $userKcalSummary['dinner_kcal'] : 0,
-            'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != null ? $userKcalSummary['dinner_plus_kcal'] : 0,
-            'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != null ? (float)$userKcalSummary['total_kcal'] : 0,
-            'targetKcal' => $target,
+            'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != null ? round($userKcalSummary['breakfast_kcal']) : 0,
+            'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != null ? round($userKcalSummary['breakfast_plus_kcal']) : 0,
+            'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != null ? round($userKcalSummary['lunch_kcal']) : 0,
+            'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != null ? round($userKcalSummary['lunch_plus_kcal']) : 0,
+            'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != null ? round($userKcalSummary['dinner_kcal']) : 0,
+            'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != null ? round($userKcalSummary['dinner_plus_kcal']) : 0,
+            'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != null ? round((float)$userKcalSummary['total_kcal']) : 0,
+            'targetKcal' => round($target),
             'recordDate' => $date,
         ];
 
