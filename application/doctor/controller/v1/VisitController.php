@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\PermissionsService;
 use app\doctor\model\ConsumerVisitModel;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
@@ -286,19 +287,22 @@ class VisitController extends UserInfoController
             // 随访通知添加
             self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
-            $base = new BaseUtil();
-            $wxUserInfo = self::getCustomerInfo($input['consumerId']);
-            if (!empty($wxUserInfo)) {
+            // 检查该用户是否具有发送
+            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $param['consumer_id']]);
+            if ($permissions['visit_remind'] == 1) {
+                $base = new BaseUtil();
+                $wxUserInfo = self::getCustomerInfo($input['consumerId']);
+                if (!empty($wxUserInfo)) {
 
-                $base->pushVisitTemplate(
-                    $wxUserInfo['openid'],
-                    $this->userInfo['real_name'],
-                    $input['appointmentDate'],
-                    $wxUserInfo['real_name'],
-                    $input['remark']
-                );
+                    $base->pushVisitTemplate(
+                        $wxUserInfo['openid'],
+                        $this->userInfo['real_name'],
+                        $input['appointmentDate'],
+                        $wxUserInfo['real_name'],
+                        $input['remark']
+                    );
+                }
             }
-
 
             if ($result >= 1) {
 
