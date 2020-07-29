@@ -37,6 +37,21 @@
 
         function zTreeOnCheck(event, treeId, treeNode) {
             var treeObj = $.fn.zTree.getZTreeObj("authorization");
+            if(treeNode.checked){
+                //取消全部后代节点的选中
+                var childNodes = getChildsByTreeNode(treeNode);
+                for(var j in childNodes){
+                    treeObj.checkNode(childNodes[j], false, false);
+                }
+                //同时全部祖先节点也不能被选中
+                /*if(treeNode.getParentNode()){
+                    var parNodes = getParsByTreeNode(treeNode);
+                    for(var i in parNodes){
+                        treeObj.checkNode(parNodes[i], false, false);
+                    }
+                }*/
+            }
+
             var nodes = treeObj.getCheckedNodes(true);
             var resIds = "";
             for (var i = 0; i < nodes.length; i++) {
@@ -72,6 +87,30 @@
                     }
                 },
             });
+        }
+
+        //获取所有子节点
+        var getChildsByTreeNode = function(treeNode,childsArr){
+            var childsArr = childsArr || [];
+            if (treeNode.isParent) {
+                var childs = treeNode.children;
+                for(var i in childs){
+                    childsArr.push(childs[i]);
+                    getChildsByTreeNode(childs[i],childsArr);
+                }
+            }
+            return childsArr;
+        };
+
+        //获取所有父节点
+        var getParsByTreeNode = function(treeNode,parsArr){
+            var parsArr = parsArr || [];
+            var parNode = treeNode.getParentNode();
+            if(parNode){
+                parsArr.push(parNode);
+                getParsByTreeNode(parNode,parsArr);
+            }
+            return parsArr;
         }
 
     });

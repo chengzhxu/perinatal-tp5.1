@@ -25,11 +25,6 @@ layui.use(['layer', 'table', 'form'], function () {
                     return d.res_type == 1 ? '模块' : '功能'
                 }, unresize: true, align: 'center'
             }
-            , {
-                field: 'is_checkbox', title: '不选中时是否显示', width: 300, templet: function (d) {
-                    return d.is_checkbox == 1 ? '不展示' : '展示'
-                }, unresize: true, align: 'center'
-            }
             , {field: 'model_code', title: '资源编码', width: 150, align: 'center'}
         ]], where: {"parentId": "0"},
         request: {

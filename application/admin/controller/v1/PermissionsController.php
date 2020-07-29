@@ -115,7 +115,6 @@ class PermissionsController extends Controller
                 'parent_id' => $data['parentId'],
                 'res_order' => $data['resOrder'],
                 'res_type'  => $data['resType'],
-                'is_checkbox'  => $data['isCheckbox'],
             ]);
 
         self::returnMsg();
