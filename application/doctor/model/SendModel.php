@@ -58,7 +58,8 @@ class SendModel
             ->where($date)
             ->order('visit.appointment_date desc')
             ->field(
-                'userInfo.openid, 
+                'consumerInfo.id consumerId,
+                           userInfo.openid, 
                            pushBatch.temp_id tempId, 
                            item.item_value templateMsg,
                            item.item_value1 templateId,

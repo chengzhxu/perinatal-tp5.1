@@ -257,6 +257,7 @@ layui.use(['layer', 'table', 'form'], function () {
                 if (result.code == 200) {
                     data = result.content
                     ztreeObj = initZtree("ztree", setting, data);
+                    ztreeObj.expandAll(true);
                 } else {
                     layer.msg("数据异常");
                 }

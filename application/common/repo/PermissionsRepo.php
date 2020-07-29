@@ -37,7 +37,7 @@ class PermissionsRepo
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->join(
                 't_hospital_outpatient hospitalOutpatient',
-                'hospitalOutpatient.outpatient_id = attention.attention_source'
+                'hospitalOutpatient.id = attention.attention_source'
             )
             ->join('t_hospital_role hospitalRole', 'hospitalRole.hospital_id = hospitalOutpatient.hospital_id')
             ->join(

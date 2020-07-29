@@ -76,6 +76,10 @@ class SendWxTemplateMsg extends Command
             $accessToken = $weChat->getAccessToken();
             $result = $send->selectSendConsumerList($pushTime);
             if (!empty($result)) {
+
+                // 检查该用户是否具有发送
+
+
                 foreach ($result as $item => $value) {
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
                         $templateMsg = json_decode($value['templateMsg'], true);
@@ -100,7 +104,7 @@ class SendWxTemplateMsg extends Command
                     }
 
                     $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                    $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
+                    $fp = fsockopen('ssl://api.weixin.qq.com', 443, $error_code, $error_msg, 1);
                     if (!$fp) {
                         trace($fp);
                     }
