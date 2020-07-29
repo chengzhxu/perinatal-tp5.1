@@ -425,7 +425,9 @@ class BloodSugarController
         if (empty($userKcalSummary)) {
             $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'target_kcal' => $target]);
         } else {
-            $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date], ['target_kcal' => $target]);
+            if (date('Y-m-d', time()) == $date) {
+                $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date], ['target_kcal' => $target]);
+            }
         }
 
         $return = [
