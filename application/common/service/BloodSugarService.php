@@ -36,7 +36,7 @@ class BloodSugarService
 
         // 获取当月第一天
         $beginDate=date('Y-m-01', strtotime($date));
-        $endDate = date('Y-m-d', strtotime("$beginDate +1 month -1 day"));
+        $endDate = date('Y-m-d', time());
 
         while ($beginDate != $endDate) {
             if (!isset($result[$endDate])) {
