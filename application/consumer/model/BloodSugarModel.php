@@ -342,7 +342,7 @@ class BloodSugarModel
                     ['create_time', '<=', $date]
                 ]
             )
-            ->field('id, total_heat totalHeat')
+            ->field('id, total_heat totalHeat, physical_activity_level')
             ->limit(1)
             ->order('id desc')
             ->find();
