@@ -398,8 +398,8 @@ class BloodSugarController
 
         if ($date == date('Y-m-d', time())) {
 
-            if (!empty($userKcalSummary) && $userInfo['group_label'] != $userKcalSummary['current_group']) {
-                $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date], ['current_group' => $group]);
+            if (empty($userKcalSummary) && $group == Constant::OTHER_DISEASE_GROUP) {
+                $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'current_group' => $group]);
             }
         } else {
 

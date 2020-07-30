@@ -548,6 +548,25 @@ class StudioController extends UserInfoController
                     ['group_label' => $data['itemKey']]
                 );
 
+                $weiXin = new Weixin();
+                // 查询用户热卡记录表
+                $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
+                    [
+                        'consumer_id' => $data['consumerId'],
+                        'record_date' => date('Y-m-d', time()),
+                        'is_delete'   => 0,
+                    ],
+                    '*'
+                );
+
+                if (!empty($userKcalSummary)) {
+                    $weiXin->updateCommon('t_user_kcal_summary',
+                        [
+                            'consumer_id' => $data['consumerId'],
+                            'record_date' => date('Y-m-d', time())
+                        ], ['current_group' => $data['itemKey']]);
+                }
+
                 /**
                  * @author Dylan
                  */
