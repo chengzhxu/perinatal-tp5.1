@@ -150,6 +150,12 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 查询记录食物详情
     Route::rule('getRecordFoodInfo', 'consumer/:version.bloodSugar/getRecordFoodInfo', 'get|options');
+
+    // 查询自定义营养剂信息
+    Route::rule('getCustomNutrition', 'consumer/:version.bloodSugar/getCustomNutrition', 'get|options');
+
+    // 删除自定义营养剂信息
+    Route::rule('deleteCustomNutrition', 'consumer/:version.bloodSugar/deleteCustomNutrition', 'put|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

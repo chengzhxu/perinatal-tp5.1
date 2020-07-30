@@ -344,6 +344,71 @@ class BloodSugarController
     }
 
     /**
+     * 方法描述  获取自定义营养剂信息
+     *
+     * @author   zhd
+     * @date     2020-07-30 14:35:30
+     * @name          time
+     * @param Request $request
+     */
+    public function getCustomNutrition(Request $request)
+    {
+
+        $foodId = $request->get("foodId", '');
+
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $field = 'image_url imageUrl, food_name foodName, 
+        if(vit_a = 0.000, 0, round(vit_a, 1)) vitA, 
+        if(vit_d = 0.000, 0, round(vit_d, 1)) vitD, 
+        if(vit_e = 0.000, 0, round(vit_e, 1)) vitE, 
+        if(vit_k = 0.000, 0, round(vit_k, 1)) vitK, 
+        if(thiamin = 0.000, 0, round(thiamin, 1)) thiamin, 
+        if(riboflavin = 0.000, 0, round(riboflavin, 1)) riboflavin, 
+        if(b6 = 0.000, 0, round(b6, 1)) b6, 
+        if(b12 = 0.000, 0, round(b12, 1)) b12, 
+        if(folate = 0.000, 0, round(folate, 1)) folate, 
+        if(choline = 0.000, 0, round(choline, 1)) choline, 
+        if(vit_c = 0.000, 0, round(vit_c, 1)) vitC, 
+        if(ca = 0.000, 0, round(ca, 1)) ca, 
+        if(fe = 0.000, 0, round(fe, 1)) fe, 
+        if(i = 0.000, 0, round(i, 1)) i, 
+        if(zn = 0.000, 0, round(zn, 1)) zn, 
+        if(se = 0.000, 0, round(se, 1)) se, 
+        if(diet_fiber = 0.000, 0, round(diet_fiber, 1)) dietFiber';
+
+        $res = $weiXin->queryCommon('t_nutrition_agent', ['id' => $foodId, 'is_delete' => 0], $field);
+
+        self::returnMsg(200, $res);
+    }
+
+    /**
+     * 方法描述  删除自定义营养剂
+     *
+     * @author   zhd
+     * @date     2020-07-30 14:35:30
+     * @name          time
+     * @param Request $request
+     */
+    public function deleteCustomNutrition(Request $request)
+    {
+
+        $foodId = $request->put("foodId", '');
+
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_nutrition_agent', ['id' => $foodId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
      * 方法描述 获得用户热卡记录值
      *
      * @author   zhd
