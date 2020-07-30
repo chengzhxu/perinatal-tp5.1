@@ -121,8 +121,6 @@ class WeightService
         if (is_null($consumerWeight)) {
             $consumerWeight = new ConsumerWeightModel;
             $consumerWeight->consumer_id = $consumerId;
-        } else {
-            if ($consumerWeight->weight == $weight) return false;
         }
 
         $consumerWeight->record_date = $date;

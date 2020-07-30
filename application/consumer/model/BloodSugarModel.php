@@ -163,7 +163,7 @@ class BloodSugarModel
                           result.record_type indicatorCode,
                           item.item_value2 valueUnit,
                           food.food_name recordKey,
-                          result.record_value * item.item_value1 * food.energy_kcal / 100 as kcal,
+                          round(result.record_value * item.item_value1 * food.energy_kcal / 100) as kcal,
                           food.image_url imageUrl,
                            food.id foodId')
             ->select();
