@@ -382,6 +382,11 @@ class BloodSugarController
 
         $res = $weiXin->queryCommon('t_nutrition_agent', ['id' => $foodId, 'is_delete' => 0], $field);
 
+        $bloodSugarModel = new BloodSugarModel();
+        $unit = $bloodSugarModel->queryDict('nutrition_agent_unit', $foodId);
+
+        $res['unit'] = $unit;
+
         self::returnMsg(200, $res);
     }
 
