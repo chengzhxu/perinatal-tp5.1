@@ -292,6 +292,8 @@ class BloodSugarModel
                     ['result.record_type', '=', 3007],
                     ['indicator.report_code', '=', 'meals_record_plus'],
                     ['result.consumer_id', '=', $consumerId],
+                    ['result.is_delete', '=', 0],
+                    ['result.op_status', '=', 0],
                 ]
             )
             ->field('
