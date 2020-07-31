@@ -299,7 +299,7 @@ class BloodSugarController
         $params = $request->post();
         $data = [
             'consumer_id' => $userInfo['id'],
-            'image_url' => $params['imageUrl'],
+            'image_url' => $params['imageUrl'] == '' ? Constant::DEFAULT_IMAGE : $params['imageUrl'],
             'food_name' => $params['foodName'],
             'vit_a' => $params['vitA'],
             'vit_d' => $params['vitD'],
