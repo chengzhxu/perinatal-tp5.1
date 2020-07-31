@@ -490,13 +490,12 @@ class BloodSugarController extends UserInfoController
         }
 
         $result['dayNutrientIntake'] = $dayNutrientIntake;
+
+        $result['otherNutrition'] = [];
+
         // 判断是否展示其他营养素
-        if (($summary['breakfastKcal'] == null && $summary['lunchKcal'] == null) || ($summary['breakfastKcal'] == null && $summary['dinnerKcal'] == null)
-            || ($summary['lunchKcal'] == null && $summary['dinnerKcal'] == null)) {
-
-            $result['otherNutrition'] = [];
-        } else {
-
+        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId);
+        if (!empty($info) && $info[0]['report_code'] == "meals_record_plus") {
             $gestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $date);
             $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date);
             $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);

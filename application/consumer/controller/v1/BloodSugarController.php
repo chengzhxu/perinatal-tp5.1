@@ -385,7 +385,7 @@ class BloodSugarController
         $bloodSugarModel = new BloodSugarModel();
         $unit = $bloodSugarModel->queryDict('nutrition_agent_unit', $foodId);
 
-        $res['unit'] = $unit;
+        $res['unit'] = $unit[0]['item_value2'];
 
         self::returnMsg(200, $res);
     }
