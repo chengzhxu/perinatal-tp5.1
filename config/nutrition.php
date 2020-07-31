@@ -44,14 +44,14 @@ return [
     ],
     'vitA' => [
         'pregnant' => [
-            'early' => '20',
-            'mid'   => '24',
-            'late'  => '29',
+            'early' => '700',
+            'mid'   => '770',
+            'late'  => '770',
         ],
         'pregnant_value' => [
-            'early' => '20',
-            'mid'   => '24',
-            'late'  => '29',
+            'early' => '700',
+            'mid'   => '770',
+            'late'  => '770',
         ],
         'max_intake' => '42',
         'chinese_name' => '维生素A',
