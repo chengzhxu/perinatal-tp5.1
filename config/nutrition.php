@@ -53,7 +53,7 @@ return [
             'mid'   => '770',
             'late'  => '770',
         ],
-        'max_intake' => '42',
+        'max_intake' => '3000',
         'chinese_name' => '维生素A',
         'unit' => '微克视黄醇当量',
     ],
@@ -100,7 +100,7 @@ return [
         ],
         'max_intake' => '1000',
         'chinese_name' => '叶酸',
-        'unit' => '微克视黄醇当量',
+        'unit' => '微克叶酸当量',
     ],
     'i' => [
         'pregnant' => [
