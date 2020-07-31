@@ -14,9 +14,9 @@
 return [
     'ca' => [
         'pregnant' => [
-            'early' => '孕早期 800',
-            'mid'   => '孕中期 1000',
-            'late'  => '孕晚期 1000',
+            'early' => '800',
+            'mid'   => '1000',
+            'late'  => '1000',
         ],
         'pregnant_value' => [
             'early' => '800',
@@ -29,9 +29,9 @@ return [
     ],
     'fe' => [
         'pregnant' => [
-            'early' => '孕早期 20',
-            'mid'   => '孕中期 24',
-            'late'  => '孕晚期 29',
+            'early' => '20',
+            'mid'   => '24',
+            'late'  => '29',
         ],
         'pregnant_value' => [
             'early' => '20',
@@ -44,9 +44,9 @@ return [
     ],
     'vitA' => [
         'pregnant' => [
-            'early' => '孕早期 20',
-            'mid'   => '孕中期 24',
-            'late'  => '孕晚期 29',
+            'early' => '20',
+            'mid'   => '24',
+            'late'  => '29',
         ],
         'pregnant_value' => [
             'early' => '20',
@@ -164,9 +164,9 @@ return [
     ],
     'riboflavin' => [
         'pregnant' => [
-            'early' => '孕早期 1.2',
-            'mid'   => '孕早期 1.4',
-            'late'  => '孕早期 1.5',
+            'early' => '1.2',
+            'mid'   => '1.4',
+            'late'  => '1.5',
         ],
         'pregnant_value' => [
             'early' => '1.2',
@@ -209,9 +209,9 @@ return [
     ],
     'vitC' => [
         'pregnant' => [
-            'early' => '孕早期 100',
-            'mid'   => '孕中期 115',
-            'late'  => '孕晚期 115',
+            'early' => '100',
+            'mid'   => '115',
+            'late'  => '115',
         ],
         'pregnant_value' => [
             'early' => '100',
