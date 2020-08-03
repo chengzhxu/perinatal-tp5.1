@@ -37,7 +37,7 @@ class InterventionModel
             ->field(
                 'consumerInfo.real_name realName,consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.height
             ,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,consumerInfo.group_label groupLabel,
-            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid'
+            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid,consumerInfo.register_status registerStatus'
             )
             ->find();
     }
@@ -100,7 +100,7 @@ class InterventionModel
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
-            ->field('di.item_value,di.item_value1,di.item_value2')
+            ->field('di.dict_id, di.item_value,di.item_value1,di.item_value2')
             ->find();
 
         return $subSql;

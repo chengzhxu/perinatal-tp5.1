@@ -117,6 +117,9 @@ Route::group(
         Route::rule('/selectGroupManagement', 'doctor/:version.studio/selectGroupManagement', 'get|options');
         // 驳回初诊管理的测评问卷
         Route::rule('/rejectedEvaluation', 'doctor/:version.studio/rejectedEvaluation', 'put|options');
+
+        // 随访签到
+        Route::rule('/confirmSign', 'doctor/:version.studio/confirmSign', 'put|options');
     }
 )->middleware('log');
 
@@ -173,12 +176,16 @@ Route::group(
         //修改随访
         Route::rule('/visit', 'doctor/:version.visit/editVisit', 'put|options');
 
+        // 查询用户历史随访数量
+        Route::rule('/visit/total', 'doctor/:version.visit/queryUserHistoryVisitNum', 'get|options');
+
         //随访管理 按天统计信息
         Route::rule('/outpatient/visit/calendar', 'doctor/:version.visit/calendarByOutpatientId', 'get|options');
         //随访管理 按天查询随访信息
         Route::rule('/outpatient/visit/byDate', 'doctor/:version.visit/getConsumerVisitByDate', 'get|options');
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
+
     }
 )->middleware('log');
 
@@ -192,6 +199,27 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 
     // 查询血糖记录曲线数据信息
     Route::rule('queryBloodSugarCurve', 'doctor/:version.bloodSugar/queryBloodSugarCurveForDoctor', 'get|options');
+
+    // 获得用户饮食信息
+    Route::rule('getUserEatInfo', 'doctor/:version.bloodSugar/getUserEatInfo', 'get|options');
+
+    // 获取查询其他营养素是否时合法日期数据
+    Route::rule('getLegalDate', 'doctor/:version.bloodSugar/getLegalDate', 'get|options');
+
+    // 查询月每天热量摄入状态
+    Route::rule('getMonthStatus', 'doctor/:version.bloodSugar/getMonthStatus', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getUserRecodeKcalCurve', 'doctor/:version.bloodSugar/getUserRecodeKcalCurve', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getOtherNutrientsInfo', 'doctor/:version.bloodSugar/getOtherNutrientsInfo', 'get|options');
+
+    // 获取用户热量趋势图数据
+    Route::rule('getUserOverviewData', 'doctor/:version.bloodSugar/getUserOverviewData', 'get|options');
+
+    // 查询食物记录信息
+    Route::rule('queryFoodRecord', 'doctor/:version.bloodSugar/queryFoodRecordForDoctor', 'get|options');
 })->middleware('log');
 
 // 生化指标

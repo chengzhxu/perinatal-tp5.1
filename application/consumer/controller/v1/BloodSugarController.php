@@ -10,13 +10,19 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BloodSugarService;
+use app\common\service\EventService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
+use app\doctor\model\InterventionModel;
+use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use function PHPSTORM_META\map;
 use think\Request;
 
 class BloodSugarController
@@ -24,6 +30,529 @@ class BloodSugarController
 
     use Send;
     use Checkout;
+
+    /**
+     * 方法描述 查询食物记录信息
+     *
+     * @author   zhd
+     * @date     2020-07-09 10：31：30
+     * @param    Request $request
+     * @name          time
+     * @param Request $request
+     */
+    public function queryFoodRecord(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $date = $request->get("date", '');
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        $where = [
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $userInfo['id'],
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
+        ];
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        // 若日期不为空
+        // 若date为空 则查询最后的记录时间
+        if ($date == '') {
+            $max = $bloodSugarModel->getMaxRecordTime($userInfo['id']);
+            if (!empty($max)) {
+                $date = $max['maxDate'];
+            } else {
+                self::returnMsg(200, $this->resentFiled([], "meals_record_plus"));
+            }
+        }
+
+        $where['result.record_date'] = $date;
+
+        $info = $bloodSugarModel->getDateRecordByFood($date, $userInfo['id']);
+        if (!empty($info)) {
+
+            if ($info[0]['report_code'] == "meals_record") {
+                $where['indicator.report_code'] = "meals_record";
+
+                $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
+                self::returnMsg(200, $this->resentFiled($result, "meals_record"));
+            } else {
+                $where = [
+                    'result.is_delete' => 0,
+                    'indicator.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'indicator.op_status' => 0,
+                    'result.record_date' => $date,
+                    'result.consumer_id' => $userInfo['id'],
+                    'indicator.report_code' => 'meals_record_plus',
+                    'dict.code' => 'standard_food_unit',
+                ];
+                // 查询标准食物信息
+                $standardFood = $bloodSugarModel->selectStandardFoodForPlus($where);
+
+                // 查询营养补充剂信息
+                $where['dict.code'] = 'nutrition_agent_unit';
+                $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where);
+
+                self::returnMsg(200, $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus"));
+            }
+        } else {
+
+            self::returnMsg(200, $this->resentFiled($info, "meals_record_plus"));
+        }
+    }
+
+    /**
+     * 方法描述 查询月每天热量摄入状态
+     *
+     * @author   zhd
+     * @date     2020-07-01 16:58:30
+     * @param $request
+     * @name time
+     * @return array
+     */
+    public function getMonthStatusConsumer(Request $request)
+    {
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $date = $request->get("date", '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $date = $date == '' ? date('Y-m', time()) : date('Y-m', strtotime($date));
+        self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $userInfo['id'], $userInfo['last_menstrual']));
+    }
+
+    /**
+     * 方法描述 查询食物列表
+     *
+     * @author   zhd
+     * @date     2020-07-06 14:35:30
+     * @param
+     * @name          time
+     * @param Request $request
+     */
+    public function getFoodList(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 1);
+        $search = $request->get("search", "");
+
+        // type = 0为查询食物 1 = 为查询营养素列表 2 = 查自定义营养元素列表
+        $type = $request->get("type", 0);
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $field = "food.id foodId, round(food.energy_kcal) energyKcal, food.food_name foodName, food.image_url imageUrl, '100克' as weight, $type as type";
+
+        $table = $type == 0 ? 't_standard_food' : 't_nutrition_agent';
+        $where = $type == 0 ? 'food.is_delete = 0' : 'food.is_delete = 0 and food.consumer_id is null ';
+
+        /*if ($search != '') {
+            $res = [];
+
+            $array = preg_split('/(?<!^)(?!$)/u', $search);
+            foreach ($array as $item => $value) {
+                $res[] = "food_name like '%{$value}%'";
+            };
+
+            $where .= ' and ('.join(" or ", $res).')';
+        }*/
+        if ($search != '') {
+            $where .= " and food.food_name like '%{$search}%'";
+        }
+
+        if ($type == 2) {
+            $field = "id foodId, round(energy_kcal) energyKcal, food_name foodName, image_url imageUrl, '100克' as weight, $type as type";
+            $w = 'is_delete = 0 and consumer_id = '.$userInfo['id'];
+            $custom = $weiXin->selectCommon($table, $w, $field, $page, 99);
+            self::returnMsg(200, $custom);
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->getFoodList($table, $userInfo['id'], $type, $field, $where, $page, $pageSize);
+        //$result = $weiXin->selectCommon($table, $where, $field, $page, $pageSize);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 查询记录食物详情
+     *
+     * @author   zhd
+     * @date     2020-07-06 14:35:30
+     * @param
+     * @name time
+     */
+    public function getRecordFoodInfo(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $resultId = $request->get("resultId", '');
+        $type = $request->get("type", 0);
+        if ($resultId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        if ($type == 0) {
+            $table = 't_standard_food';
+            $code = 'standard_food_unit';
+            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit";
+        } else {
+            $table = 't_nutrition_agent';
+            $code = 'nutrition_agent_unit';
+            $field = 'food.id foodId, food.food_name foodName, food.image_url imageUrl, "" as energyKcal, "" as weight, result.record_value recordValue, result.value_unit valueUnit';
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $foodInfo = $bloodSugarModel->getRecordFoodInfo($resultId, $table, $field);
+
+        $unit = $bloodSugarModel->queryDict($code, $foodInfo['foodId']);
+
+        $weiXin = new Weixin();
+        $itemInfo = $weiXin->queryCommon('t_sys_dict_item', ['id' => $foodInfo['valueUnit']], 'dict_id, id, item_value, item_value1, item_value2');
+
+        $unitList = [];
+        $unitList[] = $itemInfo;
+
+        foreach ($unit as $item => $value) {
+            if ($value['id'] != $itemInfo['id']) {
+                $unitList[] = $value;
+            }
+        }
+        $foodInfo['unit'] = $unitList;
+
+        self::returnMsg(200, $foodInfo);
+    }
+
+    /**
+     * 方法描述 添加自定义营养元素表
+     *
+     * @author   zhd
+     * @date
+     * @param $request
+     * @name  time
+     */
+    public function insertCustomNutrition(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $params = $request->post();
+        $data = [
+            'consumer_id' => $userInfo['id'],
+            'image_url' => $params['imageUrl'] == '' ? Constant::DEFAULT_IMAGE : $params['imageUrl'],
+            'food_name' => $params['foodName'],
+            'vit_a' => $params['vitA'],
+            'vit_d' => $params['vitD'],
+            'vit_e' => $params['vitE'],
+            'vit_k' => $params['vitK'],
+            'thiamin' => $params['thiamin'],
+            'riboflavin' => $params['riboflavin'],
+            'b6' => $params['b6'],
+            'b12' => $params['b12'],
+            'folate' => $params['folate'],
+            'choline' => $params['choline'],
+            'vit_c' => $params['vitC'],
+            'ca' => $params['ca'],
+            'fe' => $params['fe'],
+            'i' => $params['i'],
+            'zn' => $params['zn'],
+            'se' => $params['se'],
+            'diet_fiber' => $params['dietFiber'],
+        ];
+
+        $weiXin = new Weixin();
+        $nutritionAgentId = $weiXin->insertCommon('t_nutrition_agent', $data);
+
+        // 为本营养素添加量词
+        $interventionModel = new InterventionModel();
+        $dict = $interventionModel->queryDict('nutrition_agent_base_unit', $params['unit']);
+        if (!empty($dict)) {
+            $dictId = $weiXin->queryCommon('t_sys_dict_new', ['code' => 'nutrition_agent_unit', 'is_delete' => 0, 'op_status' => 0], 'id');
+            $weiXin->insertCommon('t_sys_dict_item',
+                [
+                    'dict_id' => $dictId['id'],
+                    'item_key'=> $nutritionAgentId,
+                    'item_value' => $dict['item_value'],
+                    'sort'  => $nutritionAgentId,
+                    'item_value1' => 1,
+                    'item_value2' => $dict['item_value'],
+                ]
+            );
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述  获取自定义营养剂信息
+     *
+     * @author   zhd
+     * @date     2020-07-30 14:35:30
+     * @name          time
+     * @param Request $request
+     */
+    public function getCustomNutrition(Request $request)
+    {
+
+        $foodId = $request->get("foodId", '');
+
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $field = 'image_url imageUrl, food_name foodName, 
+        if(vit_a = 0.000, 0, round(vit_a, 1)) vitA, 
+        if(vit_d = 0.000, 0, round(vit_d, 1)) vitD, 
+        if(vit_e = 0.000, 0, round(vit_e, 1)) vitE, 
+        if(vit_k = 0.000, 0, round(vit_k, 1)) vitK, 
+        if(thiamin = 0.000, 0, round(thiamin, 1)) thiamin, 
+        if(riboflavin = 0.000, 0, round(riboflavin, 1)) riboflavin, 
+        if(b6 = 0.000, 0, round(b6, 1)) b6, 
+        if(b12 = 0.000, 0, round(b12, 1)) b12, 
+        if(folate = 0.000, 0, round(folate, 1)) folate, 
+        if(choline = 0.000, 0, round(choline, 1)) choline, 
+        if(vit_c = 0.000, 0, round(vit_c, 1)) vitC, 
+        if(ca = 0.000, 0, round(ca, 1)) ca, 
+        if(fe = 0.000, 0, round(fe, 1)) fe, 
+        if(i = 0.000, 0, round(i, 1)) i, 
+        if(zn = 0.000, 0, round(zn, 1)) zn, 
+        if(se = 0.000, 0, round(se, 1)) se, 
+        if(diet_fiber = 0.000, 0, round(diet_fiber, 1)) dietFiber';
+
+        $res = $weiXin->queryCommon('t_nutrition_agent', ['id' => $foodId, 'is_delete' => 0], $field);
+
+        $bloodSugarModel = new BloodSugarModel();
+        $unit = $bloodSugarModel->queryDict('nutrition_agent_unit', $foodId);
+
+        $res['unit'] = $unit[0]['item_value2'];
+
+        self::returnMsg(200, $res);
+    }
+
+    /**
+     * 方法描述  删除自定义营养剂
+     *
+     * @author   zhd
+     * @date     2020-07-30 14:35:30
+     * @name          time
+     * @param Request $request
+     */
+    public function deleteCustomNutrition(Request $request)
+    {
+
+        $foodId = $request->put("foodId", '');
+
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_nutrition_agent', ['id' => $foodId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获得用户热卡记录值
+     *
+     * @author   zhd
+     * @date     2020-07-07 19:06:30
+     * @param
+     * @name time
+     */
+    public function getUserKcalSummary(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $date = $request->get("date", date('Y-m-d', time()));
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommonOrder('t_log_intervention',
+            [
+                'consumer_id' => $userInfo['id'],
+                'is_delete' => 0, 'op_status' => 0
+            ],
+            'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
+            'id desc'
+        );
+
+        if (empty($res) || $res['id'] == null) {
+
+            self::returnMsg(200, ['status' => 5]);
+        }
+
+        // 查询用户热卡记录表
+        $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
+            [
+                'consumer_id' => $userInfo['id'],
+                'record_date' => $date,
+                'is_delete'   => 0,
+            ],
+            '*'
+        );
+
+        $group = $userInfo['group_label'];
+
+        if ($date == date('Y-m-d', time())) {
+
+            if (empty($userKcalSummary) && $group == Constant::OTHER_DISEASE_GROUP) {
+                $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'current_group' => $group]);
+            }
+        } else {
+
+            if (!empty($userKcalSummary)) {
+                $group = $userKcalSummary['current_group'];
+            }
+        }
+
+        // 如果是其他疾病组则不能进行饮食记录
+        if ($group == Constant::OTHER_DISEASE_GROUP) {
+
+            self::returnMsg(200, ['status' => 6]);
+        }
+
+        // 判断当前日期是否是普通版记录 如果是普通版则返回空
+        $bloodSugarModel = new BloodSugarModel();
+        $info = $bloodSugarModel->getDateRecordByFood($date, $userInfo['id']);
+        if (!empty($info)) {
+            if ($info[0]['report_code'] == "meals_record") {
+
+                self::returnMsg();
+            }
+        }
+
+        // 低危组处理
+        if ($group == Constant::LOW_RISK_GROUP) {
+
+            // 如果目标日期是今天 则计算推荐热卡
+            if (date('Y-m-d', time()) == $date) {
+                $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+            } else {
+                if (empty($userKcalSummary)) {
+                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                } else {
+                    $target = $userKcalSummary['target_kcal'];
+                }
+            }
+
+        } else {
+            // 如果目标日期是今天 则计算推荐热卡
+            if (date('Y-m-d', time()) == $date) {
+                $target = $res['totalHeat'];
+
+                if ($res['totalHeat'] == 0) {
+                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                }
+            } else {
+                if (empty($userKcalSummary)) {
+
+                    $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date);
+                    if ($target == null) {
+                        $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    }
+                } else {
+                    $target = $userKcalSummary['target_kcal'];
+                }
+            }
+        }
+
+        if (empty($userKcalSummary)) {
+            $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
+        } else {
+            if (date('Y-m-d', time()) == $date) {
+                $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date], ['target_kcal' => $target, 'current_group' => $group]);
+            }
+        }
+
+        $return = [
+            'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != null ? round($userKcalSummary['breakfast_kcal']) : 0,
+            'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != null ? round($userKcalSummary['breakfast_plus_kcal']) : 0,
+            'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != null ? round($userKcalSummary['lunch_kcal']) : 0,
+            'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != null ? round($userKcalSummary['lunch_plus_kcal']) : 0,
+            'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != null ? round($userKcalSummary['dinner_kcal']) : 0,
+            'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != null ? round($userKcalSummary['dinner_plus_kcal']) : 0,
+            'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != null ? round((float)$userKcalSummary['total_kcal']) : 0,
+            'targetKcal' => round($target),
+            'recordDate' => $date,
+        ];
+
+        $return['status'] = (new BloodSugarService())->getKcalStatus($return, $userInfo['last_menstrual'], 1);
+
+        self::returnMsg(200, $return);
+    }
 
     /**
      * 方法描述 获取记录表单
@@ -71,12 +600,12 @@ class BloodSugarController
         );
 
         $where = [
-            'result.is_delete' => 0,
-            'result.op_status' => 0,
-            'result.consumer_id' => $userInfo['id'],
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $userInfo['id'],
             'indicator.report_code' => $recordCode,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
         ];
 
         $bloodSugarModel = new BloodSugarModel();
@@ -103,6 +632,40 @@ class BloodSugarController
         self::returnMsg(200, $resArray);
     }
 
+
+    public function getFoodInfo(Request $request)
+    {
+
+        $type = $request->get("type", 0);
+        $foodId = $request->get("foodId", '');
+
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        if ($type == 0) {
+            $table = 't_standard_food';
+            $code = 'standard_food_unit';
+            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight";
+        } else {
+            $table = 't_nutrition_agent';
+            $code = 'nutrition_agent_unit';
+            $field = 'id foodId, food_name foodName, image_url imageUrl, "" as energyKcal, "" as weight';
+        }
+
+        $foodInfo = $weiXin->queryCommon($table,
+            [
+                'id' => $foodId,
+                'is_delete' => 0
+            ], $field);
+        $bloodSugarModel = new BloodSugarModel();
+        $unit = $bloodSugarModel->queryDict($code, $foodId);
+
+        $foodInfo['unit'] = $unit;
+
+        self::returnMsg(200, $foodInfo);
+    }
 
     /**
      * 方法描述 添加血糖记录 或 修改血糖记录
@@ -145,8 +708,13 @@ class BloodSugarController
 
         // 参数校验
         $bloodSugarModel = new BloodSugarModel();
-        $field = 'indicator_code indicatorCode, low_standard lowStandard, high_standard highStandard, one_day_only oneDayOnly';
-        $indicator = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $param['recordCode'], 'is_delete' => 0, 'op_status' => 0], $field);
+        $field =
+            'indicator_code indicatorCode, low_standard lowStandard, high_standard highStandard, one_day_only oneDayOnly';
+        $indicator = $bloodSugarModel->selectCommon(
+            't_user_indicator',
+            ['report_code' => $param['recordCode'], 'is_delete' => 0, 'op_status' => 0],
+            $field
+        );
 
         if (empty($indicator)) {
             self::returnMsg(444);
@@ -162,7 +730,7 @@ class BloodSugarController
                 $key = '';
                 foreach ($indicator as $i1 => $v1) {
 
-                    if (!array_search($value['indicatorCode'], $v1)){
+                    if (!array_search($value['indicatorCode'], $v1)) {
                         continue;
                     } else {
                         $key = $i1;
@@ -174,7 +742,7 @@ class BloodSugarController
                 }
 
                 // 参数值校验
-                if ($indicator[$key]['lowStandard'] != NULL && $indicator[$key]['highStandard'] != NULL) {
+                if ($indicator[$key]['lowStandard'] != null && $indicator[$key]['highStandard'] != null) {
                     // 低标准值
                     $lowStandard = $indicator[$key]['lowStandard'];
 
@@ -182,7 +750,7 @@ class BloodSugarController
                     $highStandard = $indicator[$key]['highStandard'];
 
                     if (!($lowStandard < $value['value'] && $value['value'] <= $highStandard)) {
-                        self::returnMsg(4400, [], '参数值必须在' . $lowStandard . '-' . $highStandard . '之间');
+                        self::returnMsg(4400, [], '参数值必须在'.$lowStandard.'-'.$highStandard.'之间');
                     }
                 }
             }
@@ -203,37 +771,144 @@ class BloodSugarController
             //if ($value['value'] != '') {
 
             if ($value['value'] == '') {
-                $value['value'] = NULL;
+                $value['value'] = null;
             }
 
             $weiXin = new Weixin();
 
-            $recordKey = isset($value['recordKey']) ? $value['recordKey'] : NULL;
-            // 若传id则直接进行修改操作
-            if (isset($value['resultId']) && $value['resultId'] != NULL) {
+            $recordKey = isset($value['recordKey']) ? $value['recordKey'] : null;
 
-                $where = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'id' => $value['resultId']];
-                $weiXin->updateCommon('t_user_record_result', $where, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
+            $event = [
+                'consumerId'   => $userInfo['id'],
+                'recordDate'   => $param['recordDate'],
+                'recordType'   => $value['indicatorCode'],
+                'recordKey'   => $recordKey,
+                'recordValue' => $value['value'],
+                'valueUnit'   => $value['valueUnit'],
+            ];
+
+            // 若传id则直接进行修改操作
+            if (isset($value['resultId']) && $value['resultId'] != null) {
+
+                // 对饮食plus进行计算热卡
+                if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                    // 修改热卡
+                    $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                }
+                $where = [
+                    'consumer_id' => $userInfo['id'],
+                    'record_date' => $param['recordDate'],
+                    'record_type' => $value['indicatorCode'],
+                    'id'          => $value['resultId'],
+                ];
+                $weiXin->updateCommon(
+                    't_user_record_result',
+                    $where,
+                    ['record_key' => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]
+                );
             } else {
                 // 查询数据是否存在
-                $queryWhere = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'op_status' => 0, 'is_delete' => 0];
+                $queryWhere = [
+                    'consumer_id' => $userInfo['id'],
+                    'record_date' => $param['recordDate'],
+                    'record_type' => $value['indicatorCode'],
+                    'op_status'   => 0,
+                    'is_delete'   => 0,
+                ];
                 $res = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
 
                 // 若目标日没有数据 则直接插入数据
-                if (empty($res) || $res['id'] == NULL) {
+                if (empty($res) || $res['id'] == null) {
 
-                    $weiXin->insertCommon('t_user_record_result', ['record_key' => $recordKey, 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'record_value' => $value['value'], 'consumer_id' => $userInfo['id'], 'value_unit' => $value['valueUnit']]);
+                    // 对饮食plus进行计算热卡
+                    if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                        // 修改热卡
+                        $this->sendEventPlus('calculate_plus_kcal', $event, 1);
+
+                    }
+                    // TODO 操作食物记录信息
+                    if ($param['recordCode'] == 'meals_record_plus') {
+                        if ($value['indicatorCode'] != 3007) {
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
+                        } else {
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
+                        }
+                    }
+
+                    $weiXin->insertCommon(
+                        't_user_record_result',
+                        [
+                            'record_key'   => $recordKey,
+                            'record_date'  => $param['recordDate'],
+                            'record_type'  => $value['indicatorCode'],
+                            'record_value' => $value['value'],
+                            'consumer_id'  => $userInfo['id'],
+                            'value_unit'   => $value['valueUnit'],
+                        ]
+                    );
                 } else {
 
                     // 若目标日有数据 则判断是否当日数据唯一
                     if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 1) {
-                        $weiXin->insertCommon('t_user_record_result', ['record_key' => $recordKey, 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode'], 'record_value' => $value['value'], 'consumer_id' => $userInfo['id'], 'value_unit' => $value['valueUnit']]);
+
+                        // 对饮食plus进行计算热卡
+                        if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                            // 修改热卡
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                        }
+
+                        // 若不唯一的数据出现重复记录 则覆盖之前的值
+                        $queryWhere['record_key'] = $recordKey;
+                        $isExist = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+                        if (!empty($isExist) && $isExist['id'] != null) {
+                            $weiXin->updateCommon('t_user_record_result', $queryWhere, ['record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
+                        } else {
+
+                            // TODO 操作食物记录信息
+                            if ($param['recordCode'] == 'meals_record_plus') {
+                                if ($value['indicatorCode'] != 3007) {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
+                                } else {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
+                                }
+                            }
+
+                            $weiXin->insertCommon(
+                                't_user_record_result',
+                                [
+                                    'record_key'   => $recordKey,
+                                    'record_date'  => $param['recordDate'],
+                                    'record_type'  => $value['indicatorCode'],
+                                    'record_value' => $value['value'],
+                                    'consumer_id'  => $userInfo['id'],
+                                    'value_unit'   => $value['valueUnit'],
+                                ]
+                            );
+                        }
                     }
 
                     if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 0) {
 
-                        $where1 = ['consumer_id' => $userInfo['id'], 'record_date' => $param['recordDate'], 'record_type' => $value['indicatorCode']];
-                        $weiXin->updateCommon('t_user_record_result', $where1, ['record_key' => $recordKey,'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
+                        // 对饮食plus进行计算热卡
+                        if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                            // 修改热卡
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                        }
+
+                        $where1 = [
+                            'consumer_id' => $userInfo['id'],
+                            'record_date' => $param['recordDate'],
+                            'record_type' => $value['indicatorCode'],
+                        ];
+                        $weiXin->updateCommon(
+                            't_user_record_result',
+                            $where1,
+                            [
+                                'record_key'   => $recordKey,
+                                'record_value' => $value['value'],
+                                'value_unit'   => $value['valueUnit'],
+                            ]
+                        );
                     }
                 }
             }
@@ -242,6 +917,23 @@ class BloodSugarController
         }
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 操作饮食plus版本
+     *
+     * @author   zhd
+     * @date     2020-07-07 11:02:30
+     * @param
+     * @name time
+     */
+    public function operationEatPlus(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+
     }
 
     /**
@@ -273,8 +965,38 @@ class BloodSugarController
             0
         );
 
+        $bloodSugarModel = new BloodSugarModel();
+        $indicator = $bloodSugarModel->selectCommon('t_user_indicator',
+            [
+                'report_code' => 'meals_record_plus',
+                'is_delete' => 0,
+                'op_status' => 0,
+                'is_special' => 0
+            ], 'indicator_code');
+
+        $indicatorArray = [];
+        foreach ($indicator as $item => $value) {
+            $indicatorArray[] = $value['indicator_code'];
+        }
+
         $weiXin = new Weixin();
         foreach ($resultIdArray as $key => $value) {
+            $info = $weiXin->queryCommon('t_user_record_result',
+                ['id' => $value, 'op_status' => 0], 'record_date, record_key, record_value, value_unit, record_type');
+
+            if (in_array($info['record_type'], $indicatorArray)) {
+                $event = [
+                    'consumerId'   => $userInfo['id'],
+                    'recordDate'   => $info['record_date'],
+                    'recordType'   => $info['record_type'],
+                    'recordKey'   => $info['record_key'],
+                    'recordValue' => 0,
+                    'valueUnit'   => $info['value_unit'],
+                ];
+
+                $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+            }
+
             $weiXin->updateCommon('t_user_record_result', ['id' => $value, 'op_status' => 0], ['op_status' => 1]);
         }
 
@@ -316,16 +1038,16 @@ class BloodSugarController
         $bloodSugarModel = new BloodSugarModel();
 
         $where = [
-            'result.is_delete' => 0,
-            'result.op_status' => 0,
-            'result.consumer_id' => $userInfo['id'],
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $userInfo['id'],
             'indicator.report_code' => $recordCode,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
         ];
         $recordDate = $bloodSugarModel->querySpecifiedInfo($where, 'min(record_date) recordDateMin');
 
-        if (!empty($recordDate) && $recordDate[0]['recordDateMin'] != NULL) {
+        if (!empty($recordDate) && $recordDate[0]['recordDateMin'] != null) {
             $startDate = $recordDate[0]['recordDateMin'];
 
             $lastTime = [];
@@ -403,7 +1125,11 @@ class BloodSugarController
 
         $field = 'value_days valueDays, is_interval isInterval, is_today isToday, interval_days intervalDays';
 
-        $curveRule = $bloodSugarModel->selectCommon('t_user_record_curve_rule', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], $field);
+        $curveRule = $bloodSugarModel->selectCommon(
+            't_user_record_curve_rule',
+            ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0],
+            $field
+        );
 
         if (empty($curveRule)) {
             self::returnMsg(444, [], '曲线规则信息不存在');
@@ -411,7 +1137,7 @@ class BloodSugarController
 
         $maxValueDay = $this->countMaxValueDay($curveRule);
 
-        $startDate = date('Y-m-d', strtotime('-' . $maxValueDay . ' day', time()));
+        $startDate = date('Y-m-d', strtotime('-'.$maxValueDay.' day', time()));
         $where = [
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
@@ -430,7 +1156,13 @@ class BloodSugarController
 
         $collection = [];
         foreach ($curveRule as $item => $value) {
-            $data = $this->extractIntervalData($res, $value['valueDays'], $value['isInterval'], $value['isToday'], $value['intervalDays']);
+            $data = $this->extractIntervalData(
+                $res,
+                $value['valueDays'],
+                $value['isInterval'],
+                $value['isToday'],
+                $value['intervalDays']
+            );
 
             $collection[$value['valueDays']] = $data;
         }
@@ -460,9 +1192,14 @@ class BloodSugarController
 
         $bloodSugarModel = new BloodSugarModel();
 
-        $field = 'curve_alias curveAlias, indicator_code_list indicatorCodeList, value_days valueDays, is_interval isInterval, is_today isToday, interval_days intervalDays, indicator_alias indicatorAlias';
+        $field =
+            'curve_alias curveAlias, indicator_code_list indicatorCodeList, value_days valueDays, is_interval isInterval, is_today isToday, interval_days intervalDays, indicator_alias indicatorAlias';
 
-        $curveRule = $bloodSugarModel->selectCommon('t_user_record_curve_rule', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], $field);
+        $curveRule = $bloodSugarModel->selectCommon(
+            't_user_record_curve_rule',
+            ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0],
+            $field
+        );
 
         if (empty($curveRule)) {
 
@@ -472,18 +1209,18 @@ class BloodSugarController
         $collection = [];
 
         $where = [
-            'result.is_delete' => 0,
-            'result.op_status' => 0,
-            'result.consumer_id' => $userInfo['id'],
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $userInfo['id'],
             'indicator.report_code' => $recordCode,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
         ];
 
         foreach ($curveRule as $item => $value) {
             $alias = $value['curveAlias'];
             // 若没有 , 号 则直接进行查询
-            if (strpos($value['indicatorCodeList'], ',') === FALSE) {
+            if (strpos($value['indicatorCodeList'], ',') === false) {
 
                 $last = $this->curveDataConversion($where, $value, $userInfo, $recordCode);
 
@@ -509,6 +1246,7 @@ class BloodSugarController
 
     /**
      * 过滤数据库查询结果集
+     *
      * @param $result
      * @return array
      */
@@ -516,7 +1254,11 @@ class BloodSugarController
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, one_day_only oneDayOnly');
+        $res = $bloodSugarModel->selectCommon(
+            't_user_indicator',
+            ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
+            'indicator_code indicatorCode, one_day_only oneDayOnly'
+        );
 
         $template = [];
         if (empty($res)) {
@@ -532,7 +1274,14 @@ class BloodSugarController
             $data = [];
             foreach ($res as $item => $value) {
                 if ($value['oneDayOnly'] == 0) {
-                    $data[$value['indicatorCode']] = ['resultId' => '','recordDate' => '', 'value' => '', 'indicatorCode' => $value['indicatorCode'], 'valueUnit' => '', 'recordKey' => ''];
+                    $data[$value['indicatorCode']] = [
+                        'resultId'      => '',
+                        'recordDate'    => '',
+                        'value'         => '',
+                        'indicatorCode' => $value['indicatorCode'],
+                        'valueUnit'     => '',
+                        'recordKey'     => '',
+                    ];
                 } else {
                     $data[$value['indicatorCode']] = [];
                 }
@@ -558,7 +1307,14 @@ class BloodSugarController
                     $template[$item] = $data[$item];
                 } else {
                     if ($value['oneDayOnly'] == 0) {
-                        $template[$item] = ['resultId' => '','recordDate' => '', 'value' => '', 'indicatorCode' => $item, 'valueUnit' => '', 'recordKey' => ''];
+                        $template[$item] = [
+                            'resultId'      => '',
+                            'recordDate'    => '',
+                            'value'         => '',
+                            'indicatorCode' => $item,
+                            'valueUnit'     => '',
+                            'recordKey'     => '',
+                        ];
                     } else {
                         $template[$item] = [];
                     }
@@ -571,6 +1327,7 @@ class BloodSugarController
 
     /**
      * 构建日期结果序列
+     *
      * @param $data
      * @param $startDate
      * @param $endDate
@@ -580,7 +1337,11 @@ class BloodSugarController
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $resCodeList = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
+        $resCodeList = $bloodSugarModel->selectCommon(
+            't_user_indicator',
+            ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0],
+            'indicator_code indicatorCode'
+        );
 
         $template = [];
         if (empty($resCodeList)) {
@@ -662,6 +1423,7 @@ class BloodSugarController
 
     /**
      * 处理血糖记录表的开始、结束时间判定
+     *
      * @param $page
      * @param $endDate
      * @param $startDate
@@ -672,16 +1434,16 @@ class BloodSugarController
         // 计算天数
         $day = Constant::BLOOD_SUGAR_END_DATE + ($page - 1) * 30;
 
-        $targetDate = date("Y-m-d",strtotime('-' . $day . ' day', strtotime($endDate)));
+        $targetDate = date("Y-m-d", strtotime('-'.$day.' day', strtotime($endDate)));
 
         if (strtotime($targetDate) >= strtotime($startDate)) {
             $startDate = $targetDate;
         }
 
-        $endDate = date("Y-m-d",strtotime('+' . Constant::BLOOD_SUGAR_END_DATE . ' day', strtotime($startDate)));
+        $endDate = date("Y-m-d", strtotime('+'.Constant::BLOOD_SUGAR_END_DATE.' day', strtotime($startDate)));
 
         if (!empty($lastTime)) {
-            $endDate = date("Y-m-d",strtotime('-' . 1 . ' day', strtotime($lastTime['startDate'])));
+            $endDate = date("Y-m-d", strtotime('-'. 1 .' day', strtotime($lastTime['startDate'])));
         }
 
         if (strtotime($endDate) > time()) {
@@ -694,6 +1456,7 @@ class BloodSugarController
 
     /**
      * 构建图形数据
+     *
      * @param $where
      * @param $value
      * @param $userInfo
@@ -710,7 +1473,7 @@ class BloodSugarController
         $recordDate = $bloodSugarModel->querySpecifiedInfo($where, 'max(record_date) recordDateMax');
 
         // 如果为空 则直接将空结果集放入结果集合中
-        if (empty($recordDate) || $recordDate[0]['recordDateMax'] == NULL) {
+        if (empty($recordDate) || $recordDate[0]['recordDateMax'] == null) {
 
             return [];
         }
@@ -718,7 +1481,7 @@ class BloodSugarController
         // 1.若不为空 则查询数据集
         // 2.判断是否需要间隔时间 isInterval == 0 为不间隔时间 ; isInterval == 1 为需要间隔时间计算
         $day = $value['valueDays'] - 1;
-        $startDate = date('Y-m-d', strtotime('-' . $day . ' day', strtotime($recordDate[0]['recordDateMax'])));
+        $startDate = date('Y-m-d', strtotime('-'.$day.' day', strtotime($recordDate[0]['recordDateMax'])));
 
         $where = [
             ['result.is_delete', '=', 0],
@@ -743,7 +1506,12 @@ class BloodSugarController
             $count = count($resultArr);
 
             for ($i = 0; $i < count($resultArr); $i++) {
-                $last[] = ['value' => $resultArr[$count - 1][$value['indicatorCodeList']], 'date' => $resultArr[$count - 1]['date'], 'dateStr' => $resultArr[$count - 1]['dateStr'], 'timeStamp' => $resultArr[$count - 1]['timeStamp']];
+                $last[] = [
+                    'value'     => $resultArr[$count - 1][$value['indicatorCodeList']],
+                    'date'      => $resultArr[$count - 1]['date'],
+                    'dateStr'   => $resultArr[$count - 1]['dateStr'],
+                    'timeStamp' => $resultArr[$count - 1]['timeStamp'],
+                ];
                 $count--;
             }
 
@@ -751,7 +1519,7 @@ class BloodSugarController
 
             $intervalDate = $value['isToday'] == 0 ? $value['intervalDays'] - 1 : $value['intervalDays'];
 
-            $first = strtotime('-' . $day . ' day', strtotime($recordDate[0]['recordDateMax']));
+            $first = strtotime('-'.$day.' day', strtotime($recordDate[0]['recordDateMax']));
 
             $last = [];
 
@@ -760,7 +1528,7 @@ class BloodSugarController
             $dayFlag = 0;
 
             // 判断减去天数是否是奇数 0 = 奇数 1 = 偶数
-            if($day % 2 == 0) {
+            if ($day % 2 == 0) {
                 $dayFlag = 1;
             }
 
@@ -769,17 +1537,22 @@ class BloodSugarController
                     foreach ($resultArr as $i2 => $v2) {
                         if ($first == $v2['timeStamp']) {
 
-                            $last[] = ['value' => $v2[$value['indicatorCodeList']], 'date' => $v2['date'], 'dateStr' => $v2['dateStr'], 'timeStamp' => $v2['timeStamp']];
+                            $last[] = [
+                                'value'     => $v2[$value['indicatorCodeList']],
+                                'date'      => $v2['date'],
+                                'dateStr'   => $v2['dateStr'],
+                                'timeStamp' => $v2['timeStamp'],
+                            ];
                         }
                     }
 
-                    $first = strtotime('+' . $intervalDate . ' day', $first);
+                    $first = strtotime('+'.$intervalDate.' day', $first);
                     if ($dayFlag == 0 && strtotime('+1 day', $first) == strtotime($recordDate[0]['recordDateMax'])) {
                         $first = strtotime('+1 day', $first);
                     }
                 } else {
 
-                    $stop = FALSE;
+                    $stop = false;
                 }
             }
         }
@@ -790,9 +1563,10 @@ class BloodSugarController
     /**
      * 提取间隔数据
      * $data 数据集
-     * @param $valueDays 取值天数
-     * @param $isInterval 是否间隔
-     * @param $isToday 是否计算今天
+     *
+     * @param $valueDays    取值天数
+     * @param $isInterval   是否间隔
+     * @param $isToday      是否计算今天
      * @param $intervalDays 间隔天数
      */
     private function extractIntervalData($data, $valueDays, $isInterval, $isToday, $intervalDays)
@@ -820,7 +1594,7 @@ class BloodSugarController
 
             $day = $isToday == 0 ? $valueDays - 1 : $valueDays;
 
-            $first = strtotime('-' . $day . ' day', $current);
+            $first = strtotime('-'.$day.' day', $current);
 
             $stop = true;
 
@@ -835,13 +1609,13 @@ class BloodSugarController
                         }
                     }
 
-                    $first = strtotime('+' . $intervalDate . ' day', $first);
-                    if (strtotime('+' . $intervalDate . ' day', $first) > $current && $first < $current) {
+                    $first = strtotime('+'.$intervalDate.' day', $first);
+                    if (strtotime('+'.$intervalDate.' day', $first) > $current && $first < $current) {
                         $first = $current;
                     }
                 } else {
 
-                    $stop = FALSE;
+                    $stop = false;
                 }
             }
         }
@@ -865,5 +1639,64 @@ class BloodSugarController
         }
 
         return $day;
+    }
+
+    private function sendEventPlus($event, $data, $flag)
+    {
+        $data['flag'] = $flag;
+        (new EventService())->sendEvent($event, $data);
+    }
+
+    public function calculateKcal($userInfo, $physicalActivityLevel, $date)
+    {
+        $weiXin = new Weixin();
+        $target = 0;
+
+        $itemValue = $weiXin->queryCommon(
+            't_sys_dict_item',
+            ['item_key' => $physicalActivityLevel, 'is_delete' => 0],
+            'item_value'
+        );
+        // 计算热卡值
+        $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
+        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
+        // 获取当前孕周
+        /** 计算相应的干预指导模板值 */
+        $value = InterventionTemplateUtil::calculateTempValue($kcal);
+        if ($value != null && !empty($value)) {
+            if (is_array($value) && count($value) == 2) {
+                $value1 = $kcal - $value[0]['item_value'];
+                $value2 = $value[1]['item_value'] - $kcal;
+                if ($value1 > $value2) {
+                    $target = $value[1]['item_value'];
+                } else {
+                    $target = $value[0]['item_value'];
+                }
+            } else {
+                $target = $value['item_value'];
+            }
+        }
+
+        return $target;
+    }
+
+    /**
+     * 方法描述 选择食物记录
+     *
+     * @author   zhd
+     * @date     2020-07-23 19:48:30
+     * @param
+     * @name time
+     */
+    private function chooseFoodRecord($consumerId, $foodId, $type)
+    {
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], '*');
+        if (empty($res)) {
+            $weiXin->insertCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'choose_count' => 1, 'type' => $type]);
+        } else {
+            $weiXin->updateCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], ['choose_count' => $res['choose_count'] + 1]);
+        }
     }
 }

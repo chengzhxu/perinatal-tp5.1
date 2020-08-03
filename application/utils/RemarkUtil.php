@@ -65,6 +65,15 @@ class RemarkUtil
             'selectExportList'              => '医生pc-查询数据导出类型列表',
             'export'                        => '医生pc-数据导出',
             'weightWarningConfirm'          => '医生端-体重预警处理',
+            'confirmSign'                   => '医护端-确认就诊',
+            'rejectedEvaluation'            => '医护端-驳回问卷',
+            'getUserEatInfo'                => '医护端-获得用户饮食信息',
+            'getLegalDate'                  => '医护端-获取查询其他营养素是否时合法日期数据',
+            'getOtherNutrientsInfo'         => '医护端-获取其他营养素更多信息',
+            'getMonthStatus'                => '医护端-查询月每天热量摄入状态',
+            'getUserRecodeKcalCurve'        => '医护端-获取用户热量趋势图数据',
+            'getUserOverviewData'           => '医护端-获取用户总览信息',
+            'queryFoodRecordForDoctor'      => '医护端-查询食物记录信息',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -95,8 +104,15 @@ class RemarkUtil
             'selectBiochemicalIndicatorInfo'      => '查询生化指标信息',
             'updateBiochemicalIndicatorInfo'      => '修改用户的生化指标',
             'insertBiochemicalIndicatorInfo'      => '新增用户生化指标报告',
-            'selectReportList'                    => '查询报告类型列表'
-
+            'selectReportList'                    => '查询报告类型列表',
+            'queryRejectedReason'                 => '孕妇端-查询测评拒绝缘由',
+            'countByMonth'                        => '孕妇端-按月查询门诊总数信息',
+            'queryFoodRecord'                     => '孕妇端-查询食物记录信息',
+            'getMonthStatusConsumer'              => '孕妇端-查询月每天热量摄入状态',
+            'getFoodList'                         => '孕妇端-查询食物列表',
+            'insertCustomNutrition'               => '孕妇端-添加自定义营养元素表',
+            'getUserKcalSummary'                  => '孕妇端-获得用户热卡记录值',
+            'getRecordFoodInfo'                   => '孕妇端-查询记录食物详情',
         ];
 
 

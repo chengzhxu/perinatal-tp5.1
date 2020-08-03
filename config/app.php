@@ -181,4 +181,15 @@ return [
         'qiNiuYunBucket' => 'perinatalpic',
         'filehost' => 'https://perinatalpic.doctopia.com.cn/'
     ],
+
+    // 跳转链接
+    'location' => [
+        'doctor' => [
+
+        ],
+        'consumer' => [
+            // 跳转用户测评问卷页面
+            'measurement' => 'https://testperinatalpeople.doctopia.com.cn/consumer.html#/measurement'
+        ],
+    ]
 ];

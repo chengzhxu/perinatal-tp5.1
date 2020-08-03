@@ -271,4 +271,10 @@ class Constant
 
     /** 绿色文本 */
     const GREEN_TEXT = '<span style="color: green">%s</span>';
+
+    /** 检查字典值能否唯一 */
+    const CHECK_DICT_ONLY = 'check_dict_only';
+
+    /** 默认图片 */
+    const DEFAULT_IMAGE = 'http://101onlinetest.doctopia.com.cn/1595384905046SzXUdQGmOtAGcpgonV4TeP34.png';
 }
