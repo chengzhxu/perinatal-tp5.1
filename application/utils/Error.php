@@ -66,6 +66,13 @@ class Error
             case 6004:$msg = '请先完成问卷测评';break;
             case 6131:$msg = '已经测评过，不能重复测评';break;
             case 6201:$msg = '该类报告今日已添加，不可重复添加';break;
+            case 6132:$msg = '未填写测评问卷或测评问卷已被驳回';break;
+            case 6133:$msg = '该用户在目前门诊不处于初诊管理阶段，无法驳回测评';break;
+
+            case 6301:$msg = '身高异常，请重新确认身高';break;
+            case 6302:$msg = '体重异常，请重新确认身高';break;
+            case 6303:$msg = '病史异常，请重新确认患病年数';break;
+            case 6304:$msg = '出生体重异常，请重新确认出生体重';break;
 
             case 8001:$msg = '角色已%s';break;
 

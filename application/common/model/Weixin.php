@@ -42,6 +42,21 @@ class Weixin
         return $res;
     }
 
+    /*
+     * 通用查询方法
+     * */
+    public function queryCommonOrder($tableName, $where, $field, $order)
+    {
+        $res = Db::name('config')
+            ->name($tableName)
+            ->where($where)
+            ->field($field)
+            ->order($order)
+            ->find();
+
+        return $res;
+    }
+
     //通用id查询方法
     public function selectInfoById($tableName, $where, $method)
     {
@@ -112,7 +127,7 @@ class Weixin
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
-            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1')
+            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2')
             ->paginate($pageSize, false, ['page' => $page]);
         return $subSql;
     }

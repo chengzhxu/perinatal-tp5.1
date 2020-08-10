@@ -59,8 +59,12 @@ class CalculatUtil
      * @datetime 2019/7/29 0:49
      *
      */
-    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0) {
-        $gestationalWeek = gestationalWeek($lastMenstrual);
+    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '') {
+        if ($currentDate != '') {
+            $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
+        } else {
+            $gestationalWeek = gestationalWeek($lastMenstrual);
+        }
         $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
         $week = $weekArray[0];
         $standardWeight = $height - 105;

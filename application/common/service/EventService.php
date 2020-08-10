@@ -45,6 +45,12 @@ class EventService
 
                 return $this->checkWeightWarning($data['consumerId'], $data['bmi']);
                 break;
+
+            // 计算饮食plus热卡
+            case 'calculate_plus_kcal':
+
+                $this->kcalCalculate($data);
+                break;
             default:
         }
     }
@@ -282,5 +288,96 @@ class EventService
         }
 
         return ['warningFlag' => $warningFlag, 'type' => $type];
+    }
+
+    private function kcalCalculate($data)
+    {
+        $weiXin = new Weixin();
+
+        // 1. 查询该条记录的信息
+        $queryWhere = [
+            'consumer_id' => $data['consumerId'],
+            'record_date' => $data['recordDate'],
+            'record_type' => $data['recordType'],
+            'record_key'  => $data['recordKey'],
+            'op_status'   => 0,
+            'is_delete'   => 0,
+        ];
+
+        $minus = 0;
+        $plus = 0;
+        $res = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'record_key, record_value, value_unit');
+
+        if (!empty($res) && $res['record_value'] != null && $res['value_unit'] != null) {
+            if ($data['flag'] == 2) {
+                // 1.1 计算需要扣除的热卡
+                $baseValue = $weiXin->queryCommon('t_sys_dict_item', ['id' => $res['value_unit'], 'is_delete' => 0, 'op_status' => 0], 'item_value1');
+                if (!empty($baseValue) && $baseValue['item_value1'] != null) {
+                    $minus = $baseValue['item_value1'] * $res['record_value'];
+                }
+            }
+        }
+
+        // 1.2 计算需要加上的热卡值
+        $plusValue = $weiXin->queryCommon('t_sys_dict_item', ['id' => $data['valueUnit'], 'is_delete' => 0, 'op_status' => 0], 'item_value1');
+        if (!empty($plusValue) && $plusValue['item_value1'] != null) {
+            $plus = $plusValue['item_value1'] * $data['recordValue'];
+        }
+
+        // 1.3 查询用户今日热卡记录汇总表
+        $summary = $weiXin->queryCommon('t_user_kcal_summary', [
+            'consumer_id' => $data['consumerId'],
+            'is_delete' => 0,
+            'record_date' => $data['recordDate']
+        ], '*');
+
+        // 查询食物热卡
+        $energyKcal = $weiXin->queryCommon('t_standard_food', ['id' => $data['recordKey'], 'is_delete' => 0], 'energy_kcal');
+
+        $foodBaseKcal = $energyKcal['energy_kcal'] / 100;
+
+        if (!empty($summary)) {
+            $field = $this->switchField($data['recordType']);
+
+            $weiXin->updateCommon('t_user_kcal_summary',
+                [
+                    'consumer_id' => $data['consumerId'],
+                    'record_date' => $data['recordDate']
+                ],
+                [
+                    'total_kcal' => $summary['total_kcal'] + ($plus - $minus) * $foodBaseKcal,
+                    $field       => $summary[$field] + ($plus - $minus) * $foodBaseKcal,
+                ]);
+        } else {
+            $field = $this->switchField($data['recordType']);
+
+            $weiXin->insertCommon('t_user_kcal_summary', [
+                'consumer_id' => $data['consumerId'],
+                'record_date' => $data['recordDate'],
+                'total_kcal' => $summary['total_kcal'] - $minus + $plus,
+                $field       => $summary[$field] - $minus + $plus,
+            ]);
+        }
+
+    }
+
+    private function switchField($recordType)
+    {
+        switch ($recordType) {
+            case 3001:
+                return 'breakfast_kcal';break;
+            case 3002:
+                return 'breakfast_plus_kcal';break;
+            case 3003:
+                return 'lunch_kcal';break;
+            case 3004:
+                return 'lunch_plus_kcal';break;
+            case 3005:
+                return 'dinner_kcal';break;
+            case 3006:
+                return 'dinner_plus_kcal';break;
+            default:
+        }
+
     }
 }
