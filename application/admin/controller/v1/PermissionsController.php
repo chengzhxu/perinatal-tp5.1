@@ -52,16 +52,22 @@ class PermissionsController extends Controller
 
         $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-        $search = $request->get("search", "");
+        $resId = $request->get("resId", '');
+        $parentId = $request->get("parentId", '');
 
         $weiXin = new Weixin();
         $where = [
             ['is_delete', '=', 0],
 
         ];
-        if ($search != '') {
-            $where[] = ['model_name', 'like', "%$search%"];
+        if ($resId != '') {
+            $where[] = ['id', "=", $resId];
         }
+
+        if ($parentId != '' && $parentId != 0) {
+            $where[] = ['parent_id', "=", $parentId];
+        }
+
         $result = $weiXin->selectCommon('t_permissions_list', $where, '', $page, $pageSize);
 
         self::returnMsg(200, $result);

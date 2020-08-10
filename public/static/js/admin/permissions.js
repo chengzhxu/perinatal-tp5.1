@@ -25,7 +25,7 @@ layui.use(['layer', 'table', 'form'], function () {
                     return d.res_type == 1 ? '模块' : '功能'
                 }, unresize: true, align: 'center'
             }
-            , {field: 'model_code', title: '资源编码', width: 150, align: 'center'}
+            , {field: 'model_code', title: '资源编码', width: 250, align: 'center'}
         ]], where: {"parentId": "0"},
         request: {
             pageName: 'page',
