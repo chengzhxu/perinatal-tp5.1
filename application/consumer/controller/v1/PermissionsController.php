@@ -14,9 +14,11 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\WxUserInfoModel;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -34,31 +36,17 @@ class PermissionsController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $permissionsList = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $consumerId]);
-
-        $bloodSugarModel = new BloodSugarModel();
-        $allList = $bloodSugarModel->selectCommon(
-            't_permissions_list',
-            ['is_delete' => 0],
-            'model_code modelCode, model_name modelName'
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
         );
 
-        $result = [];
-        if (!empty($permissionsList)) {
-            foreach ($allList as $item => $value) {
-                if (isset($permissionsList[$value['modelCode']])) {
-                    $result[$value['modelCode']] = 1;
-                } else {
-                    $result[$value['modelCode']] = 0;
-                }
-            }
-        } else {
-            foreach ($allList as $item => $value) {
+        $permissionsList = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $consumerId]);
 
-                $result[$value['modelCode']] = 0;
-            }
-        }
-
-        self::returnMsg(200, $result);
+        self::returnMsg(200, $permissionsList);
     }
 }

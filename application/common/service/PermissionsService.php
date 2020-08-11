@@ -15,6 +15,7 @@ namespace app\common\service;
 
 
 use app\common\repo\PermissionsRepo;
+use app\consumer\model\BloodSugarModel;
 
 class PermissionsService
 {
@@ -41,7 +42,30 @@ class PermissionsService
             }
         }
 
-        return $array;
+        $bloodSugarModel = new BloodSugarModel();
+        $allList = $bloodSugarModel->selectCommon(
+            't_permissions_list',
+            ['is_delete' => 0],
+            'model_code modelCode, model_name modelName'
+        );
+
+        $result = [];
+        if (!empty($array)) {
+            foreach ($allList as $item => $value) {
+                if (isset($array[$value['modelCode']])) {
+                    $result[$value['modelCode']] = 1;
+                } else {
+                    $result[$value['modelCode']] = 0;
+                }
+            }
+        } else {
+            foreach ($allList as $item => $value) {
+
+                $result[$value['modelCode']] = 0;
+            }
+        }
+
+        return $result;
     }
 
     /**
@@ -75,6 +99,30 @@ class PermissionsService
             }
         }
 
-        return $array;
+        $bloodSugarModel = new BloodSugarModel();
+        $allList = $bloodSugarModel->selectCommon(
+            't_permissions_list',
+            ['is_delete' => 0],
+            'model_code modelCode, model_name modelName'
+        );
+
+        $result = [];
+        if (!empty($array)) {
+            foreach ($allList as $item => $value) {
+
+                if (isset($array[$value['modelCode']])) {
+                    $result[$value['modelCode']] = 1;
+                } else {
+                    $result[$value['modelCode']] = 0;
+                }
+            }
+        } else {
+            foreach ($allList as $item => $value) {
+
+                $result[$value['modelCode']] = 0;
+            }
+        }
+
+        return $result;
     }
 }

@@ -13,7 +13,6 @@
 namespace app\doctor\controller\v1;
 
 
-use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
@@ -62,7 +61,7 @@ class VisitController extends UserInfoController
         $month = $request->param('month');
         if (!isset($consumerId)) {
 
-            return self::returnMsg(999, [], "患者信息不存在");
+           self::returnMsg(999, [], "患者信息不存在");
         }
 
         $createBy = $this->userInfo['id'];
