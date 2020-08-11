@@ -84,6 +84,14 @@
 
                         var treeObj = $.fn.zTree.init($("#authorization"), setting, zNodes);
                         treeObj.expandAll(true);
+                        var resIds = "";
+                        var nodes = treeObj.getCheckedNodes(true);
+                        for (var i = 0; i < nodes.length; i++) {
+                            var id = nodes[i].id;
+                            resIds += id + ",";
+                        }
+
+                        $(".fsh-pop input[name=resIds]").val(resIds);
                     }
                 },
             });
