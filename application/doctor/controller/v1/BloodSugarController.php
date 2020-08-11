@@ -272,6 +272,7 @@ class BloodSugarController extends UserInfoController
                 $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
             } else {
                 // TODO 张厚德
+                $result = $this->sequenceRepeat($result, $recordCode, $target['startDate'], $target['endDate']);
             }
 
             self::returnMsg(200, $result);
@@ -1123,13 +1124,29 @@ class BloodSugarController extends UserInfoController
 
         $res = [];
 
-        $fieldData = [];
         // 处理查询结果集
         foreach ($result as $item => $value) {
-            if (isset($res[$value['recordDate']])) {
-
-            }
+            $res[$value['recordDate']][] = $value;
         }
+
+        while ($endDate != $startDate) {
+
+            // 若查询结果为空 则拼装空结果集放入总结果集中 ； 若不为空则将数据组装放入结果集中
+            if (!isset($res[$endDate])) {
+
+                $res[$endDate] = [];
+            }
+
+            $endDate = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+        }
+
+        if (!isset($res[$startDate])) {
+            $res[$startDate] = [];
+        }
+
+        krsort($res);
+
+        return $res;
     }
 
     /**
