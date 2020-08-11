@@ -196,6 +196,10 @@ class BloodSugarController extends UserInfoController
 
         // 获取用户id
         $consumerId = $request->get('consumerId', '');
+
+        // 获取请求类型
+        $type = $request->get("type", 0);
+
         if ($consumerId == null) {
 
             self::returnMsg(4400, [], '用户id不能为空');
@@ -264,8 +268,11 @@ class BloodSugarController extends UserInfoController
             $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
 
             // 组装结果集的时间序列
-            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
-
+            if ($type == 0) {
+                $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
+            } else {
+                // TODO 张厚德
+            }
 
             self::returnMsg(200, $result);
         } else {
@@ -1088,6 +1095,41 @@ class BloodSugarController extends UserInfoController
         }
 
         return $res;
+    }
+
+    /**
+     * 方法描述 构建重复序列
+     *
+     * @author   zhd
+     * @date 2020-08-11 15:20:30
+     * @param
+     * @name time
+     */
+    public function sequenceRepeat($result, $recordCode, $startDate, $endDate)
+    {
+
+        $bloodSugarModel = new BloodSugarModel();
+        $resCodeList = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
+
+        $template = [];
+        if (empty($resCodeList)) {
+
+            return $resCodeList;
+        } else {
+            foreach ($resCodeList as $item => $value) {
+                $template[$value['indicatorCode']] = '';
+            }
+        }
+
+        $res = [];
+
+        $fieldData = [];
+        // 处理查询结果集
+        foreach ($result as $item => $value) {
+            if (isset($res[$value['recordDate']])) {
+
+            }
+        }
     }
 
     /**
