@@ -129,6 +129,15 @@ class InterventionController extends Controller
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
                 $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
+
+                // 将权限信息加入结果中
+                $consumerInfo['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+                $consumerInfo['permissions']['recipesCase'] = $data['recipesCase'];
+                $consumerInfo['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+                $consumerInfo['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+                $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
+                $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+                $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -224,6 +233,15 @@ class InterventionController extends Controller
 
         // 将医嘱部分添加到结果中
         $distribution['doctorAdvice'] = $data['doctorAdvice'];
+        // 将权限信息加入结果中
+        $distribution['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+        $distribution['permissions']['recipesCase'] = $data['recipesCase'];
+        $distribution['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+        $distribution['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+        $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
+        $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+        $distribution['permissions']['printFunction'] = $data['printFunction'];
+
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] =
