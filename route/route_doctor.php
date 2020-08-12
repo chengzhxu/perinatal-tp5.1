@@ -220,6 +220,9 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 
     // 查询食物记录信息
     Route::rule('queryFoodRecord', 'doctor/:version.bloodSugar/queryFoodRecordForDoctor', 'get|options');
+
+    // 查询自定义营养剂信息
+    Route::rule('getCustomNutrition', 'doctor/:version.bloodSugar/getCustomNutrition', 'get|options');
 })->middleware('log');
 
 // 生化指标
@@ -235,5 +238,12 @@ Route::group(['name' => ':version/doctor/data'], function () {
 Route::group(['name' => ':version/doctor/job'], function () {
     // 查询生化报告列表
     Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
+
+})->middleware('log');
+
+// permissions
+Route::group(['name' => ':version/doctor/permissions'], function () {
+    // 查询permissions
+    Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
 
 })->middleware('log');

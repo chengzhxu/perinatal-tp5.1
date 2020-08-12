@@ -271,7 +271,6 @@ class BloodSugarController extends UserInfoController
             if ($type == 0) {
                 $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
             } else {
-                // TODO 张厚德
                 $result = $this->sequenceRepeat($result, $recordCode, $target['startDate'], $target['endDate']);
             }
 
@@ -914,6 +913,26 @@ class BloodSugarController extends UserInfoController
         if (!empty($weight)) {
             foreach ($weight as $item => $value) {
                 $result[$value['recordDate']]['weight'] = $value['weight'];
+            }
+        }
+
+        // 查询运动信息
+        $whereTwo = [
+            ['result.is_delete', '=', 0],
+            ['result.op_status', '=', 0],
+            ['result.consumer_id', '=', $consumerId],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['indicator.report_code', '=', 'motion_record'],
+            ['indicator.is_delete', '=', 0],
+            ['indicator.op_status', '=', 0],
+        ];
+
+        // 查询相应数据
+        $motion = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
+        if (!empty($motion)) {
+            foreach ($motion as $item => $value) {
+                $result[$value['recordDate']]['motion'][] = $value['recordKey'] . '：' . $value['value'];
             }
         }
 

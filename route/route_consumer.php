@@ -170,3 +170,19 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/index', 'consumer/:version.weixin/index');
 
 })->middleware('log');
+
+// permissions
+Route::group(':version/consumer/permissions', function () {
+
+    // getUserPermissionsList
+    Route::rule('/getUserPermissionsList', 'consumer/:version.permissions/getUserPermissionsList');
+})->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/medicine'], function () {
+    // 操作用药方案
+    Route::rule('operationMedicinePlan', 'consumer/:version.medicine/operationMedicinePlan', 'post|options');
+
+    Route::rule('queryMedicineRecord', 'consumer/:version.medicine/queryMedicineRecord', 'get|options');
+
+    Route::rule('getMedicinePlanList', 'consumer/:version.medicine/getMedicinePlanList', 'get|options');
+})->middleware(['log', 'cors', 'token']);
