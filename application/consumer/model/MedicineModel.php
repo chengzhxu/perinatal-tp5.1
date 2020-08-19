@@ -83,4 +83,24 @@ class MedicineModel
             ')
             ->select();
     }
+
+    public function selectMedicineList($consumerId, $map, $page, $pageSize)
+    {
+
+        return Db::name('t_medicine_list')
+            ->alias('medicineList')
+            ->join('t_log_choose_medicine chooseMedicine', 'medicineList.id = chooseMedicine.medicine_id and chooseMedicine.is_delete = 0', 'left')
+            ->where(
+                [
+                    'medicineList.is_delete' => 0,
+                ]
+            )
+            ->where($map)
+            ->whereRaw("medicineList.consumer_id = {$consumerId} OR medicineList.consumer_id IS NULL")
+            ->field('medicineList.id medicineId, medicineList.consumer_id consumerId, medicineList.medicine_name medicineName, if(medicineList.consumer_id is null, 0, 1) as isCustom')
+            ->order('medicineList.consumer_id DESC, chooseMedicine.choose_count DESC, medicineList.id ASC ')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+
 }

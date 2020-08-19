@@ -185,4 +185,12 @@ Route::group(['name' => ':version/consumer/medicine'], function () {
     Route::rule('queryMedicineRecord', 'consumer/:version.medicine/queryMedicineRecord', 'get|options');
 
     Route::rule('getMedicinePlanList', 'consumer/:version.medicine/getMedicinePlanList', 'get|options');
+
+    Route::rule('insertCustomMedicine', 'consumer/:version.medicine/insertCustomMedicine', 'post|options');
+
+    Route::rule('getMedicineList', 'consumer/:version.medicine/getMedicineList', 'get|options');
+
+    Route::rule('operationMedicine', 'consumer/:version.medicine/operationCustomMedicine', 'put|options');
+
+    Route::rule('getMedicineRecord', 'consumer/:version.medicine/getMedicineRecord', 'get|options');
 })->middleware(['log', 'cors', 'token']);

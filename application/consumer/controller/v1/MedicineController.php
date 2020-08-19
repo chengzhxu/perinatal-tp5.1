@@ -14,8 +14,11 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxUserInfoModel;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\model\MedicineModel;
 use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
 
@@ -129,6 +132,16 @@ class MedicineController
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         // 获取查询数据的日期
         $date = $request->get('date', date('Y-m-d', time()));
 
@@ -180,5 +193,188 @@ class MedicineController
         self::returnMsg(200, $array);
     }
 
+    /**
+     * 方法描述 查询药品列表
+     *
+     * @author   zhd
+     * @date 2020-08-13 14:57:30
+     * @name time
+     * @param Request $request
+     */
+    public function getMedicineList(Request $request)
+    {
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+        $search = $request->get("search", '');
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $map = [];
+        if ($search != '') {
+            $map[] = ['medicineList.medicine_name', 'like', "%" . $search. "%"];
+        }
+
+        $medicineModel = new MedicineModel();
+        $result = $medicineModel->selectMedicineList($userInfo['id'], $map, $page, $pageSize);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 添加自定义药品
+     *
+     * @author   zhd
+     * @date 2020-08-13 14:24:30
+     * @param $request
+     * @name time
+     */
+    public function insertCustomMedicine(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $medicineName = $request->post('medicineName', '');
+        if ($medicineName == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->insertCommon('t_medicine_list', ['consumer_id' => $userInfo['id'], 'medicine_name' => $medicineName]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 操作自定义药品
+     *
+     * @author   zhd
+     * @date 2020-08-13 15:32:30
+     * @name time
+     * @param Request $request
+     */
+    public function operationCustomMedicine(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $param = $request->put();
+        if (!isset($param['medicineId']) || $param['medicineId'] == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_medicine_list', ['id' => $param['medicineId'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function getMedicineRecord(Request $request)
+    {
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+
+        $date = $request->get("date", '');
+        $recordCode = $request->get('recordCode', '');
+
+        $resultId = $request->get('resultId', '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $where = [
+            'result.is_delete'      => 0,
+            'result.op_status'      => 0,
+            'result.consumer_id'    => $userInfo['id'],
+            'indicator.report_code' => $recordCode,
+            'indicator.is_delete'   => 0,
+            'indicator.op_status'   => 0,
+        ];
+
+        if ($resultId != '') {
+            $where['result.id'] = $resultId;
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        // 若日期不等于空则为精确查询
+        if ($date != '') {
+            $where['record_date'] = $date;
+
+            // 查询指定日期
+            $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
+        } else {
+
+            // 查询最近一天
+            $result = $bloodSugarModel->queryBloodSugarInfo($where, 0);
+        }
+
+        // 查询药品列表
+        $medicine = $bloodSugarModel->selectCommon('t_medicine_list', ['is_delete' => 0], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
+
+        $medicineList = [];
+        foreach ($medicine as $item => $value) {
+            $medicineList[$value['id']] = $value;
+        }
+
+        if (!empty($result)) {
+            foreach ($result as $item => $value) {
+
+                $result[$item]['recordTargetDate'] = date('h:i', strtotime($value['recordTargetDate']));
+                $result[$item]['medicineId'] = $value['recordKey'];
+                $result[$item]['recordKey'] = $medicineList[$value['recordKey']]['medicineName'];
+            }
+
+            self::returnMsg(200, $result);
+        } else {
+            self::returnMsg();
+        }
+    }
 }
