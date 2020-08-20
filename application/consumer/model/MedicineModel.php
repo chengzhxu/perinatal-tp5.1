@@ -97,7 +97,7 @@ class MedicineModel
             )
             ->where($map)
             ->whereRaw("medicineList.consumer_id = {$consumerId} OR medicineList.consumer_id IS NULL")
-            ->field('medicineList.id medicineId, medicineList.consumer_id consumerId, medicineList.medicine_name medicineName, if(medicineList.consumer_id is null, 0, 1) as isCustom')
+            ->field('DISTINCT medicineList.id medicineId, medicineList.consumer_id consumerId, medicineList.medicine_name medicineName, if(medicineList.consumer_id is null, 0, 1) as isCustom')
             ->order('medicineList.consumer_id DESC, chooseMedicine.choose_count DESC, medicineList.id ASC ')
             ->paginate($pageSize, false, ['page' => $page]);
     }
