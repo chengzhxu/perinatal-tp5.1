@@ -123,6 +123,8 @@ class MyController extends Controller
                 'mobile'            => $userInfo['mobile'],
                 'educational_level' => $userInfo['educational_level'],
                 'sex'               => $userInfo['sex'],
+                'lastMenstrual'     => $userInfo['last_menstrual'],
+                'isEvaluation'     => $userInfo['is_evaluation']
             ],
         ];
 
