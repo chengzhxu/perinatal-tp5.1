@@ -153,7 +153,8 @@ class InterventionModel
             when 0 then '未发送'
             when 1 then '已发送'
             end as isSendString,
-            intervention.is_send isSend"
+            intervention.is_send isSend,
+            intervention.is_print isPrint"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
@@ -193,7 +194,15 @@ class InterventionModel
                        intervention.current_gestational_week currentGestationalWeek,
                        intervention.distribution_list distributionList,
                        intervention.weight_ratio weightRatio,
-                       ifnull(intervention.doctor_advice, "") doctorAdvice'
+                       ifnull(intervention.doctor_advice, "") doctorAdvice,
+                       intervention.table_each_meal tableEachMeal,
+                       intervention.recipes_case recipesCase,
+                       intervention.exchange_food_table exchangeFoodTable,
+                       intervention.exercise_advice exerciseAdvice,
+                       intervention.gi_food_table giFoodTable,
+                       intervention.doctor_advice_value doctorAdviceValue,
+                       intervention.print_function printFunction
+                       '
                 )
             ->find();
     }

@@ -29,6 +29,8 @@ class LoginModel
         return Db::name('t_wx_user_info')
             ->alias('userInfo')
             ->join('t_wx_doctor_info doctorInfo', 'userInfo.id = doctorInfo.user_id and doctorInfo.is_delete = 0')
+            ->join('t_hospital hospital', 'doctorInfo.hospital_id = hospital.id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0 and outpatient.op_status = 0')
             ->where('userInfo.is_delete = 0')
             ->where($where)
             ->field($field)

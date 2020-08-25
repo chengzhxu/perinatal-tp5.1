@@ -1,0 +1,85 @@
+<?php
+
+namespace app\doctor\controller\v1;
+
+use app\doctor\model\JobModel;
+use app\doctor\model\StudioModel;
+use app\doctor\model\VisitModel;
+use think\Request;
+
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2020/8/24 16:44
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+class ClientController extends UserInfoController
+{
+
+    /**
+     * 方法描述 获取面板数据（初诊人数、随访管理待就诊人数、患者库总数量、体重异常人数）
+     *
+     * @author   zhd
+     * @date 2020-08-24 16:48:30
+     * @name time
+     * @param Request $request
+     */
+    public function getPanelData(Request $request)
+    {
+
+        $result = [
+            'bothManagement' => 0,
+            'visitManagement' => 0,
+            'patientLibrary' => 0,
+            'weightException' => 0
+        ];
+        // 获取初诊人数
+        $studioModel = new StudioModel();
+        $countBothManagement =
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], []);
+
+        if (!empty($countBothManagement) && $countBothManagement['count'] != '') {
+            $result['bothManagement'] = $countBothManagement['count'];
+        }
+
+        // 获取随访管理待就诊人数
+        $outpatientId = $this->userInfo['relOutpatientId'];
+        $visitModel = new VisitModel();
+        $date = date('Y-m-d', time());
+        // 计算今日预约量
+        $dayTotal = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
+        // 计算今日就诊量
+        $daySignNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 1]);
+        $result['visitManagement'] = $dayTotal - $daySignNum;
+
+        // 获取患者库总数量
+        $patient = [
+            'hospitalId' => $this->userInfo['hospital_id'],
+            'departmentId' => $this->userInfo['department_id'],
+            'page' => 1,
+            'pageSize' => 15,
+        ];
+
+        $patientObject = $studioModel->selectMotherList($patient, '', []);
+        $patientArray = $patientObject->toArray();
+        $result['patientLibrary'] = $patientArray['total'];
+
+        // 计算体重异常人数
+        $jObModel = new JobModel();
+        $weightWarning = $jObModel->selectWeightWarningList();
+        if (!empty($weightWarning)) {
+            foreach ($weightWarning as $item => $value) {
+                if ($value['attention_source'] == $this->userInfo['relOutpatientId']) {
+                    $result['weightException'] = $value['countNum'];
+                }
+            }
+        }
+
+        self::returnMsg(200, $result);
+    }
+
+}

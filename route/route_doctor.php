@@ -237,3 +237,16 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
 
 })->middleware('log');
+
+// permissions
+Route::group(['name' => ':version/doctor/permissions'], function () {
+    // 查询permissions
+    Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
+
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/client'], function () {
+    // 获取面板数据
+    Route::rule('getPanelData', 'doctor/:version.client/getPanelData', 'get|options');
+
+})->middleware('log');
