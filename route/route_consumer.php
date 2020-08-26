@@ -198,4 +198,10 @@ Route::group(['name' => ':version/consumer/medicine'], function () {
 Route::group(['name' => ':version/consumer/questionnaire'], function () {
 
     Route::rule('ffqQuestionnaire', 'consumer/:version.questionnaire/ffqQuestionnaire', 'post|options');
+
+    Route::rule('getScreeningReportList', 'consumer/:version.questionnaire/getScreeningReportList', 'get|options');
+
+    Route::rule('getScreeningRecordList', 'consumer/:version.questionnaire/getScreeningRecordList', 'get|options');
+
+    Route::rule('getScreeningRecordInfo', 'consumer/:version.questionnaire/getScreeningRecordInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
