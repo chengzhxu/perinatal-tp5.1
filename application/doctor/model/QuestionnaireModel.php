@@ -1,0 +1,42 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2020/8/27 14:51
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\model;
+
+
+use think\Db;
+
+class QuestionnaireModel
+{
+
+    public function getNutritionalScreeningList($relOutpatientId, $where, $page, $pageSize)
+    {
+
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
+            ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = consumerInfo.id')
+            ->where(
+                [
+                    'attention.attention_source' => $relOutpatientId,
+                    'attention.source_type' => 3,
+                    'result.is_delete' => 0,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->group('consumerInfo.id,consumerInfo.birth_date,consumerInfo.last_menstrual')
+            ->field('consumerInfo.id,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.real_name realName, COUNT(DISTINCT result.id) screening,MAX(result.create_time) screeningTime')
+            ->order('screeningTime desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+}

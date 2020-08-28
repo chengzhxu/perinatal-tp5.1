@@ -28,7 +28,8 @@ Route::group(':version/consumer', function () {
         Route::rule('sendsms', 'consumer/:version.auth/sendsms', 'post|options');
         // 注册
         Route::rule('register', 'consumer/:version.auth/register', 'get|post|options');
-
+        // 完善信息
+        Route::rule('perfect', 'consumer/:version.auth/perfect', 'put|options');
     });
 
     // evaluation

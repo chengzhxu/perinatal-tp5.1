@@ -5,7 +5,7 @@ return [
 
     'middle' => [
         1 => ['value1' => 110, 'value2' => 50],
-        2 => ['value1' => 50, 'value2' => 50],
+        2 => ['value1' => 110, 'value2' => 50],
         3 => ['value1' => 80, 'value2' => 50],
         4 => ['value1' => 60, 'value2' => 50],
         5 => ['value1' => 70, 'value2' => 50],

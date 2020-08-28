@@ -54,7 +54,7 @@ class QuestionnaireController
         $weekArray = explode(Constant::WEEK_DAY, $gestationalWeek);
         $week = $weekArray[0];
 
-        $status = $week < 29 ? "middle" : "late";
+        $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
         // 生成标识
         $chars = md5(uniqid(mt_rand(), true).time());
 

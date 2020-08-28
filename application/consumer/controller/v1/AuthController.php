@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\exception\FailureException;
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
@@ -166,6 +167,51 @@ class AuthController extends Controller
     }
 
     /**
+     * 方法描述 用户完善信息
+     *
+     * @author   zhd
+     * @date 2020-08-26 17:06:30
+     * @name time
+     * @param Request $request
+     */
+    public function perfect(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $param = $request->put();
+
+        if ($userInfo['register_status'] == 0) {
+            self::returnMsg(5001);
+        }
+
+        if ($userInfo['perfect_status'] == 1) {
+            self::returnMsg(5001, [], '用户信息已完善');
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
+            [
+                'birth_date' => $param['birthDate'],
+                'last_menstrual' => $param['lastMenstrual'],
+                'profession' => $param['profession'],
+                'height' => $param['height'],
+                'pregnancy_weight' => $param['pregnancyWeight'],
+            ]
+        );
+
+        self::returnMsg();
+    }
+
+    /**
      * 判断用户状态
      *
      * @author   Dylan
@@ -189,7 +235,8 @@ class AuthController extends Controller
         $data = [
             'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
-            'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0 //是否测评
+            'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0, //是否测评
+            'perfect_status'    => $userInfo['perfect_status'] == 1 ? 1 : 0,
         ];
 
         self::returnMsg(200, $data, '');

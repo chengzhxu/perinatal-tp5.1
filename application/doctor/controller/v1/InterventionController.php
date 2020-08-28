@@ -458,6 +458,14 @@ class InterventionController extends UserInfoController
                 ['is_print' => 1]
             );
 
+            $weiXin->insertCommon('t_log_print',
+                [
+                    'consumer_id' => $consumer,
+                    'doctor_id' => $this->userInfo['id'],
+                    'report_type' => Constant::INTERVENTION,
+                    'report_id' => $data['interventionId'],
+                ]);
+
             self::returnMsg();
         }
 

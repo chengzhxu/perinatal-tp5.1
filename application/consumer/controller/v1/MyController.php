@@ -124,7 +124,10 @@ class MyController extends Controller
                 'educational_level' => $userInfo['educational_level'],
                 'sex'               => $userInfo['sex'],
                 'lastMenstrual'     => $userInfo['last_menstrual'],
-                'isEvaluation'     => $userInfo['is_evaluation']
+                'isEvaluation'      => $userInfo['is_evaluation'],
+                'profession'        => $userInfo['profession'],
+                'height'            => round($userInfo['height']),
+                'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
             ],
         ];
 

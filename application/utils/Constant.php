@@ -144,6 +144,9 @@ class Constant
     /** 健康报告微信模板 */
     const HEALTH_TEMPLATE = 'health_template';
 
+    /** 膳食报告微信模板 */
+    const DIETARY_TEMPLATE = 'dietary_template';
+
     /** 体重微信模板 */
     const WEIGHT_TEMPLATE = 'weight_template';
 
@@ -277,4 +280,13 @@ class Constant
 
     /** 默认图片 */
     const DEFAULT_IMAGE = 'http://101onlinetest.doctopia.com.cn/1595384905046SzXUdQGmOtAGcpgonV4TeP34.png';
+
+    /** 克 */
+    const G = '克';
+
+    /** 膳食 */
+    const DIETARY = 'dietary';
+
+    /** 干预 */
+    const INTERVENTION = 'intervention';
 }

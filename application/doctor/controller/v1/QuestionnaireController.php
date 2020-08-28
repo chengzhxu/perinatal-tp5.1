@@ -17,7 +17,9 @@ use app\common\model\Weixin;
 use app\common\service\QuestionnaireService;
 use app\consumer\model\QuestionnaireModel;
 use app\doctor\model\InterventionModel;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use think\Request;
 
 class QuestionnaireController extends UserInfoController
@@ -42,8 +44,13 @@ class QuestionnaireController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
-        $questionnaireModel = new QuestionnaireModel();
-        $result = $questionnaireModel->getScreeningReport($consumerId, $page, $pageSize);
+        $weiXin = new Weixin();
+        $where = [
+            'consumer_id' => $consumerId,
+            'is_delete'   => 0,
+        ];
+        $prefix = '膳食筛查问卷（FFQ）记录';
+        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, is_send isSend, is_print isPrint", $page, $pageSize, 'record_date desc');
 
         self::returnMsg(200, $result);
     }
@@ -94,7 +101,7 @@ class QuestionnaireController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function saveDoctorAdvice(Request $request)
+    public function saveQuestionnaireInfo(Request $request)
     {
 
         $param = $request->put();
@@ -103,12 +110,125 @@ class QuestionnaireController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
         $weiXin = new Weixin();
-        $weiXin->queryCommon('t_ffq_questionnaire_result',
+        $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',
             [
                 'operation_token' => $param['operationToken'],
                 'consumer_id' => $param['consumerId'],
                 'is_delete' => 0,
-            ], '');
+            ], '*');
+
+        if (!empty($questionnaire)) {
+
+            $data['is_save'] = 1;
+            $data['doctor_advice'] = $param['doctorAdvice'];
+
+            // $param['type'] == 1 保存
+
+            // 保存并打印
+            if ($param['type'] == 2) {
+                $data['is_print'] = 1;
+                $weiXin->insertCommon('t_log_print',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'doctor_id' => $this->userInfo['id'],
+                        'report_type' => Constant::DIETARY,
+                        'report_id' => $questionnaire['id'],
+                    ]);
+            }
+
+            // 保存并发送
+            if ($param['type'] == 3) {
+                $data['is_send'] = 1;
+                $array = [
+                    'keyword1' => $consumerInfo['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, '');
+            }
+
+            if ($questionnaire['is_save'] == 1 && $param['type'] != 1) {
+                unset($data['is_save']);
+                unset($data['doctor_advice']);
+            }
+
+            $weiXin->updateCommon('t_ffq_questionnaire_result',
+                [
+                    'operation_token' => $param['operationToken'],
+                    'consumer_id' => $param['consumerId'],
+                    'is_delete' => 0,
+                ],
+                $data
+            );
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取营养筛查列表
+     *
+     * @author   zhd
+     * @date 2020-08-27 14:13:30
+     * @param  $request
+     * @name time
+     * @return array
+     */
+    public function getNutritionalScreeningList(Request $request)
+    {
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 15);
+        $search = $request->get("search", '');
+
+        $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
+
+        $where = [];
+        if ($search != '') {
+            $where[] = ['consumerInfo.real_name', 'like', "'%{$search}%'"];
+        }
+
+        $result = $questionnaireModel->getNutritionalScreeningList($this->userInfo['relOutpatientId'], $where, $page, $pageSize);
+        $resultArray = $result->toArray();
+        if (!empty($resultArray['data'])) {
+            foreach ($resultArray['data'] as $item => $value) {
+                $resultArray['data'][$item]['age'] = birthday($value['birthDate']);
+                $resultArray['data'][$item]['gestationalWeek'] = $this->gestationalWeek($value['lastMenstrual']);
+            }
+        }
+
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $resultArray['total']), 'data' => $resultArray['data']]);
+    }
+
+    private function gestationalWeek($lastMenstrual)
+    {
+        $curr = strtotime(date('Y-m-d', time()));
+        $last = strtotime($lastMenstrual);
+        if ($last == $curr) {
+            return '0'.Constant::WEEK_DAY.'1'.Constant::DAY;
+        }
+        $time = $curr - $last;
+        $dayAll = $time / Constant::TWO_HOURS + 1; //17
+        $day = $dayAll % Constant::WEEK; //3
+        if($day == 0) $day = 7;
+        $week = ($dayAll - $day) / Constant::WEEK; //2
+
+        if ($week < 1) {
+            $week = 0;
+        }
+        if ($day == 7) {
+            $week++;
+        }
+        if ($week >= 42) {
+            $week = 42;
+        }
+
+        return $week;
     }
 }
