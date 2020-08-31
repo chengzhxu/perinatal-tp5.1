@@ -108,6 +108,8 @@ class StudioController extends UserInfoController
                 } else {
                     $data[$item]['age'] = null;
                 }
+
+                $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
                 // 根据末次生理期算出孕周，预产期
                 $gestationalWeek = gestationalWeek($value['lastMenstrual']);
                 $data[$item]['gestationalWeek'] = $gestationalWeek;
