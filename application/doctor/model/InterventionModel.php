@@ -146,6 +146,8 @@ class InterventionModel
             ->where($where)
             ->field(
                 "concat(outpatient.outpatient_name,'-',doctorInfo.real_name) createBy,
+                outpatient.outpatient_name outpatientName,
+                doctorInfo.real_name doctorRealName,
             DATE_FORMAT(intervention.create_time,'%Y/%m/%d %H:%i') createTime,
             intervention.id interventionId,
             IFNULL(intervention.current_group, consumerInfo.group_label) groupLabel,
