@@ -35,7 +35,7 @@ class QuestionnaireModel
             )
             ->where($where)
             ->group('consumerInfo.id,consumerInfo.birth_date,consumerInfo.last_menstrual')
-            ->field('consumerInfo.id,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.real_name realName, COUNT(DISTINCT result.id) screening,MAX(result.create_time) screeningTime')
+            ->field('consumerInfo.id consumerId,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.real_name realName, COUNT(DISTINCT result.id) screening,MAX(result.create_time) screeningTime')
             ->order('screeningTime desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

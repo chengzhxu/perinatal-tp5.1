@@ -46,11 +46,11 @@ class QuestionnaireController extends UserInfoController
 
         $weiXin = new Weixin();
         $where = [
-            'consumer_id' => $consumerId,
-            'is_delete'   => 0,
+            ['consumer_id', '=', $consumerId],
+            ['is_delete', '=', 0],
         ];
         $prefix = '膳食筛查问卷（FFQ）记录';
-        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, is_send isSend, is_print isPrint", $page, $pageSize, 'record_date desc');
+        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, is_send isSend, is_print isPrint", $page, $pageSize, 'record_date desc, id desc');
 
         self::returnMsg(200, $result);
     }
@@ -89,6 +89,8 @@ class QuestionnaireController extends UserInfoController
             'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
             'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
         ];
+
+        $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
 
         self::returnMsg(200, $result);
     }
@@ -191,7 +193,7 @@ class QuestionnaireController extends UserInfoController
 
         $where = [];
         if ($search != '') {
-            $where[] = ['consumerInfo.real_name', 'like', "'%{$search}%'"];
+            $where[] = ['consumerInfo.real_name', 'like', '%' . $search . '%'];
         }
 
         $result = $questionnaireModel->getNutritionalScreeningList($this->userInfo['relOutpatientId'], $where, $page, $pageSize);

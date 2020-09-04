@@ -205,6 +205,8 @@ class AuthController extends Controller
                 'profession' => $param['profession'],
                 'height' => $param['height'],
                 'pregnancy_weight' => $param['pregnancyWeight'],
+                'perfect_status' => 1,
+                'perfect_time' => date('Y-m-d H:i:s', time()),
             ]
         );
 

@@ -51,9 +51,9 @@ class QuestionnaireService
                         'operation_token' => $operationToken,
                         'consumer_id' => $consumerId,
                         'is_delete' => 0
-                    ], 'record_date recordDate, during_pregnancy duringPregnancy, oil, milk, bean, nuts, meat_egg meatEgg, lean_meat leanMeat, fish_shrimp fishShrimp,
-                egg, processed_meat processedMeat, use_animal_blood useAnimalBlood, vegetables, pickled_vegetables pickledVegetables, use_vegetables useVegetables, fruit, 
-                cooking_oil cookingOil, snacks, drinks, folic_acid folicAcid, ca, fe, multivitamin, other_nutrition otherNutrition, other_remark otherRemark,
+                    ], 'record_date recordDate, during_pregnancy duringPregnancy, oil, milk, bean, nuts,  lean_meat leanMeat, use_animal_blood useAnimalBlood,  fish_shrimp fishShrimp, egg, vegetables, use_vegetables useVegetables, fruit, valley_potato valleyPotato, grains_beans grainsBeans, potato_class potatoClass, fried_noodles friedNoodles, meat_egg meatEgg, 
+                processed_meat processedMeat, pickled_vegetables pickledVegetables, 
+                snacks, drinks, folic_acid folicAcid, ca, fe, multivitamin, other_nutrition otherNutrition, other_remark otherRemark,
                 is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice');
                 $result = CommonUtil::convertUnderline1($array);
                 break;

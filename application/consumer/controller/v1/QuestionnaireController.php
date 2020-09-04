@@ -63,7 +63,10 @@ class QuestionnaireController
             'lastMenstrual' => $lastMenstrual,
             'recordDate' => date('Y-m-d', time()),
             'duringPregnancy' => $status,
-            'oil' => 0,
+            'valleyPotato' => 0,
+            'grainsBeans' => 0,
+            'potatoClass' => 0,
+            'friedNoodles' => 0,
             'milk' => 0,
             'bean' => 0,
             'nuts' => 0,
@@ -77,23 +80,38 @@ class QuestionnaireController
             'pickledVegetables' => 0,
             'useVegetables' => 0,
             'fruit' => 0,
-            'cookingOil' => 0,
+            'oil' => 0,
             'snacks' => 0,
             'drinks' => 0,
             'operationToken' => $chars,
         ];
 
-        $config = config('questionnaire.' . $status);
+        $config = config('questionnaire.common');
         $weiXin = new Weixin();
 
         foreach ($param['answerList'] as $item => $value) {
 
             switch ($value['questionId']) {
                 case $value['questionId'] <= 10 :
-                    // 计算油
+                    // 计算谷薯类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['oil'] = $result['oil'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * ($local['value1'] / $local['value2']));
+
+                    // 计算全谷物和杂豆
+                    if ($value['questionId'] == 7 || $value['questionId'] == 8) {
+                        $result['grainsBeans'] = $result['grainsBeans'] + $valueLocal;
+                    }
+
+                    // 计算薯类
+                    if ($value['questionId'] == 9) {
+                        $result['potatoClass'] = $result['potatoClass'] + $valueLocal;
+                    }
+
+                    // 计算油炸面食
+                    if ($value['questionId'] == 10) {
+                        $result['friedNoodles'] = $result['friedNoodles'] + $valueLocal;
+                    }
                     break;
 
                 case $value['questionId'] <= 16 && $value['questionId'] >= 11 :
@@ -173,7 +191,7 @@ class QuestionnaireController
 
                 case $value['questionId'] == 30 :
                     // 计算食用油
-                    $result['cookingOil'] = $value['value'];
+                    $result['oil'] = $value['value'];
                     break;
 
                 case $value['questionId'] == 31 :
@@ -298,6 +316,7 @@ class QuestionnaireController
             ],
             'record' => [],
             'report' => [],
+            'recommended' => [],
         ];
         switch ($type) {
             case 1 :
@@ -305,10 +324,12 @@ class QuestionnaireController
                 break;
             case 2 :
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 break;
             case 3 :
                 $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 break;
         }
 
