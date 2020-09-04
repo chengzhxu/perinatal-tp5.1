@@ -517,6 +517,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
+                            consumerInfo.registration_number registrationNumber,
 	                        userInfo.head_img_url headImgUrl,
 	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
 	                        consumerInfo.birth_date birthDate,
@@ -527,7 +528,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
 	                         IFNULL(warning.weight_warning, 0) weightWarning,
-	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString'
+	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString,
+	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
+	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
@@ -630,10 +633,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
+                            consumerInfo.registration_number registrationNumber,
 	                        userInfo.head_img_url headImgUrl,
 	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
+	                        date_format(consumerInfo.reg_time, "%Y-%m-%d") regTime,
 	                        consumerIllness.illnessLabel,
 	                        consumerInfo.reg_time create_time,
 	                        consumerInfo.group_label groupLabel,
