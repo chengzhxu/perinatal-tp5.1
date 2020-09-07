@@ -262,13 +262,13 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
     Route::rule('getScreeningList', 'doctor/:version.questionnaire/getNutritionalScreeningList', 'get|options');
 
     // 获取筛查报告列表
-    Route::rule('getScreeningReportList', 'doctor/:version.questionnaire/getScreeningReportList', 'get|options');
+    Route::rule('getScreeningReportList', 'doctor/:version.questionnaire/getScreeningReportListDoctor', 'get|options');
 
     // 保存医生医嘱 并 修改保存状态
     Route::rule('saveQuestionnaireInfo', 'doctor/:version.questionnaire/saveQuestionnaireInfo', 'put|options');
 
     // 获取膳食筛查详情
-    Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfo', 'get|options');
+    Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfoDoctor', 'get|options');
 
 
 })->middleware('log');

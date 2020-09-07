@@ -52,12 +52,15 @@ return [
         'useAnimalBlood' => '每周一次动物血或肝脏',
         'fishShrimp' => '40-65克',
         'egg' => '50克',
+        'processedMeat' => '',
         'vegetables' => '300-500克',
         'useVegetables' => '每周一次含碘海产品',
+        'pickledVegetables' => '',
         'fruit' => '200-350克',
         'valleyPotato' => '250-300克',
         'grainsBeans' => '50-75克',
         'potatoClass' => '50-75克',
+        'friedNoodles' => '',
     ],
 
     'late' => [

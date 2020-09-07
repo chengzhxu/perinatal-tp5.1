@@ -20,7 +20,7 @@ class MenuController
     public function createWxMenu() {
         $result = model('Weixin')->selectInfoById(
             't_wx_menu',
-            ['wechat_code' => 2],
+            ['wechat_code' => 2, 'is_delete' => 0],
             'select'
         );
         $array = [

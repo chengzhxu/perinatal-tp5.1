@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxUserInfoModel;
 use app\common\service\QuestionnaireService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
@@ -21,6 +22,7 @@ use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
 
@@ -46,6 +48,16 @@ class QuestionnaireController
         if ($userInfo['register_status'] != 1 || $userInfo['perfect_status'] != 1) {
             self::returnMsg(5001);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $param = $request->post();
 
@@ -252,6 +264,16 @@ class QuestionnaireController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $questionnaireModel = new QuestionnaireModel();
         $result = $questionnaireModel->getScreeningReport($userInfo['id'], $page, $pageSize);
 
@@ -273,13 +295,23 @@ class QuestionnaireController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $weiXin = new Weixin();
         $where = [
             'consumer_id' => $userInfo['id'],
             'is_delete'   => 0,
         ];
         $prefix = '膳食筛查问卷（FFQ）记录';
-        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken", $page, $pageSize, 'record_date desc');
+        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken", $page, $pageSize, 'record_date desc, id desc');
 
         self::returnMsg(200, $result);
     }
@@ -304,15 +336,25 @@ class QuestionnaireController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $result = [
             'userInfo' => [
-                'realName' => $userInfo['real_name'],
-                'age'      => birthday($userInfo['birth_date']),
+                'realName'        => $userInfo['real_name'],
+                'age'             => birthday($userInfo['birth_date']),
                 'gestationalWeek' => gestationalWeek($userInfo['last_menstrual']),
                 'profession'      => $userInfo['profession'],
                 'height'          => round($userInfo['height']),
                 'pregnancyWeight' => round($userInfo['pregnancy_weight']),
-                'bmi'             => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1)
+                'bmi'             => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1),
             ],
             'record' => [],
             'report' => [],
@@ -327,8 +369,8 @@ class QuestionnaireController
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 break;
             case 3 :
-                $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
-                $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
+                $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 break;
         }

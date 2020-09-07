@@ -20,6 +20,7 @@ use app\doctor\model\InterventionModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use think\Request;
 
 class QuestionnaireController extends UserInfoController
@@ -34,13 +35,24 @@ class QuestionnaireController extends UserInfoController
      * @return array
      * @name time
      */
-    public function getScreeningReportList(Request $request)
+    public function getScreeningReportListDoctor(Request $request)
     {
         $consumerId = $request->get('consumerId', '');
 
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
@@ -63,7 +75,7 @@ class QuestionnaireController extends UserInfoController
      * @param $request
      * @name time
      */
-    public function getScreeningRecordInfo(Request $request)
+    public function getScreeningRecordInfoDoctor(Request $request)
     {
         $operationToken = $request->get('operationToken', '');
         $consumerId = $request->get('consumerId', '');
@@ -72,9 +84,22 @@ class QuestionnaireController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         $result = [
             'userInfo' => [
@@ -84,7 +109,9 @@ class QuestionnaireController extends UserInfoController
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
-                'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1)
+                'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+                'outpatientName'      => $this->userInfo['outpatientName'],
+                'hospitalName'    => $hospital['name'],
             ],
             'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
             'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
@@ -118,6 +145,16 @@ class QuestionnaireController extends UserInfoController
             self::returnMsg(5601);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $weiXin = new Weixin();
         $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',
             [
@@ -127,11 +164,13 @@ class QuestionnaireController extends UserInfoController
             ], '*');
 
         if (!empty($questionnaire)) {
-
-            $data['is_save'] = 1;
-            $data['doctor_advice'] = $param['doctorAdvice'];
-
             // $param['type'] == 1 保存
+
+            if ($questionnaire['is_save'] == 0) {
+                $data['is_save'] = 1;
+                $data['doctor_advice'] = $param['doctorAdvice'];
+                $data['sender'] = $this->userInfo['id'];
+            }
 
             // 保存并打印
             if ($param['type'] == 2) {
@@ -153,11 +192,6 @@ class QuestionnaireController extends UserInfoController
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, '');
-            }
-
-            if ($questionnaire['is_save'] == 1 && $param['type'] != 1) {
-                unset($data['is_save']);
-                unset($data['doctor_advice']);
             }
 
             $weiXin->updateCommon('t_ffq_questionnaire_result',
@@ -188,6 +222,16 @@ class QuestionnaireController extends UserInfoController
         $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 15);
         $search = $request->get("search", '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
 
