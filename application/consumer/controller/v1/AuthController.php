@@ -234,11 +234,15 @@ class AuthController extends Controller
             RemarkUtil::remark($request->moduleControllerAction)
         );
 
+        $weiXin = new Weixin();
+        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+
         $data = [
             'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
             'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0, //是否测评
             'perfect_status'    => $userInfo['perfect_status'] == 1 ? 1 : 0,
+            'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
 
         self::returnMsg(200, $data, '');
