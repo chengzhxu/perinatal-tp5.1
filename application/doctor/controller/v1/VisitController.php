@@ -725,6 +725,10 @@ class VisitController extends UserInfoController
             $where = 'wxConsumer.real_name like "%'.$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
         }
 
+        if ($where == '') {
+            $where = ' 1 = 1 ';
+        }
+
         if ($startTime != '' && $endTime != '') {
             $map = [['t.appointment_date', '>=', $startTime], ['t.appointment_date', '<=', $endTime]];
 
