@@ -289,4 +289,7 @@ class Constant
 
     /** 干预 */
     const INTERVENTION = 'intervention';
+
+    /** 跳转营养测评报告链接 */
+    const NUTRITION_URL = '/ffq-detail/%s';
 }

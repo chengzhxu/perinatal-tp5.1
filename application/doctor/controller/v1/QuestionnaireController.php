@@ -191,7 +191,7 @@ class QuestionnaireController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, '');
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
             }
 
             $weiXin->updateCommon('t_ffq_questionnaire_result',
