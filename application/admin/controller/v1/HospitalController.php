@@ -11,6 +11,7 @@ use app\admin\model\HospitalModel;
 use app\admin\model\HospitalOutpatientModel;
 use app\admin\model\OutpatientModel;
 use app\admin\validate\HospitalValidate;
+use app\consumer\model\BloodSugarModel;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
@@ -554,5 +555,28 @@ class HospitalController extends Controller
         }
 
         self::returnMsg(200, [], '取消门诊成功');
+    }
+
+    /**
+     * 方法描述 查询列权限列表树
+     *
+     * @author   zhd
+     * @date 2020-09-08 15:23:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function getColumnPermissionsTree(Request $request)
+    {
+
+        $where = [
+            ['is_delete', '=', 0],
+        ];
+
+        $bloodSugarModel = new BloodSugarModel();
+        $res = $bloodSugarModel->selectCommon('t_admin_column_permissions', $where, 'id, parent_id pId, model_name name');
+        $resList = CommonUtil::camelCase($res);
+
+        self::returnMsg(200, $resList);
     }
 }
