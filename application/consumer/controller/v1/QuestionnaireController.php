@@ -74,6 +74,7 @@ class QuestionnaireController
             'consumerId' => $userInfo['id'],
             'lastMenstrual' => $lastMenstrual,
             'recordDate' => date('Y-m-d', time()),
+            'currentGestationalWeek' => $gestationalWeek,
             'duringPregnancy' => $status,
             'valleyPotato' => 0,
             'grainsBeans' => 0,
@@ -367,11 +368,13 @@ class QuestionnaireController
             case 2 :
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
+                $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 break;
             case 3 :
                 $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
+                $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 break;
         }
 

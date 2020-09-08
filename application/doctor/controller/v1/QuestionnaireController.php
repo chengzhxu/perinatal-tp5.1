@@ -105,7 +105,7 @@ class QuestionnaireController extends UserInfoController
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
                 'age'      => birthday($consumerInfo['birthDate']),
-                'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
+                //'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
@@ -116,6 +116,8 @@ class QuestionnaireController extends UserInfoController
             'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
             'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
         ];
+
+        $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
 
         $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
 
