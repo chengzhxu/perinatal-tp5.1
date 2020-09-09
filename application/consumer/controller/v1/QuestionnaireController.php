@@ -143,7 +143,7 @@ class QuestionnaireController
                     // 计算蛋类
                     if ($value['questionId'] == 16) {
                         // 一个鸡蛋为55克
-                        $result['egg'] = round($result['egg'] + $valueLocal * 55 * 0.9);
+                        $result['egg'] = round($result['egg'] + $valueLocal * 55);
                     }
 
                     // 计算加工肉类
@@ -157,7 +157,11 @@ class QuestionnaireController
                     }
 
                     // 计算鱼禽蛋肉类
-                    $result['meatEgg'] = round($result['meatEgg'] + $valueLocal);
+                    if ($value['questionId'] == 16) {
+                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg']);
+                    } else {
+                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal);
+                    }
                     break;
 
                 case $value['questionId'] <= 20 && $value['questionId'] >= 17 :
