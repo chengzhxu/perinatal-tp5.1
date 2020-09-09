@@ -140,6 +140,43 @@ Route::group(
         //修改门诊信息
         Route::rule('/outpatient', 'admin/:version.outpatient/outpatientUpdate', 'put|options');
 
+        // 查询权限列表
+        Route::rule('/getPermissionsList', 'admin/:version.permissions/getPermissionsList', 'get|options');
 
+        // 查询权限列表
+        Route::rule('/getPermissionsTree', 'admin/:version.permissions/getPermissionsTree', 'get|options');
+
+        // 新增权限管理
+        Route::rule('/insertPermissions', 'admin/:version.permissions/insertPermissions', 'post|options');
+
+        // 新增权限管理
+        Route::rule('/updatePermissions', 'admin/:version.permissions/updatePermissions', 'put|options');
+
+        // 查询角色列表
+        Route::rule('/getRoleList', 'admin/:version.permissions/getRoleList', 'get|options');
+
+        // 查询角色权限列表
+        Route::rule('/selectRolePermissionsList', 'admin/:version.permissions/selectRolePermissionsList', 'get|options');
+
+        // 角色授权
+        Route::rule('/assignPermissions', 'admin/:version.permissions/assignPermissions', 'post|options');
+
+        // 新增角色
+        Route::rule('/insertRole', 'admin/:version.permissions/insertRole', 'post|options');
+
+        // 医院角色授权
+        Route::rule('/setHospitalRole', 'admin/:version.hospital/setHospitalRole', 'post|options');
+
+        // 列表权限管理
+        Route::rule('/getColumnPermissionsTree', 'admin/:version.hospital/getColumnPermissionsTree', 'get|options');
+
+        // 删除列表节点
+        Route::rule('/updateColumnPermissions', 'admin/:version.hospital/updateColumnPermissions', 'put|options');
+
+        // 新增列表节点
+        Route::rule('/insertColumnPermissions', 'admin/:version.hospital/insertColumnPermissions', 'post|options');
+
+        // 或者列权限列表
+        Route::rule('/getColumnPermissionsList', 'admin/:version.hospital/getColumnPermissionsList', 'get|options');
     }
 )->middleware(['log', 'admin']);

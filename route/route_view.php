@@ -79,7 +79,15 @@ Route::group(
         Route::view('admin/outpatient/list', 'admin@outpatient/list')->middleware(['admin']);
         Route::view('admin/outpatient/add', 'admin@outpatient/template/add');
         Route::view('admin/outpatient/edit', 'admin@outpatient/template/edit');
+        Route::view('admin/permissions/list', 'admin@permissions/list');
+        Route::view('admin/permissions/add', 'admin@permissions/template/add');
+        Route::view('admin/permissionsrole/list', 'admin@permissionsrole/list');
+        Route::view('admin/permissionsrole/template/authorization', 'admin@permissionsrole/template/authorization');
+        Route::view('admin/permissionsrole/add', 'admin@permissionsrole/template/add');
+        Route::view('admin/hospital/sethospitalrole', 'admin@hospital/template/sethospitalrole');
 
+        Route::view('/admin/column/list', 'admin@column/list');
+        Route::view('admin/column/add', 'admin@column/template/add');
 
         Route::view('admin', 'admin@index');
     }
