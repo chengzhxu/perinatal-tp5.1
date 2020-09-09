@@ -256,3 +256,9 @@ Route::group(['name' => ':version/doctor/client'], function () {
     Route::rule('getPanelData', 'doctor/:version.client/getPanelData', 'get|options');
 
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/column'], function () {
+    // 获取面板数据
+    Route::rule('getHospitalColumn', 'doctor/:version.column/getHospitalColumn', 'get|options');
+
+})->middleware('log');

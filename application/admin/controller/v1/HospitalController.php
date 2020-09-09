@@ -11,6 +11,7 @@ use app\admin\model\HospitalModel;
 use app\admin\model\HospitalOutpatientModel;
 use app\admin\model\OutpatientModel;
 use app\admin\validate\HospitalValidate;
+use app\common\model\SysDictModel;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\utils\AdminConstant;
