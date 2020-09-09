@@ -287,7 +287,7 @@ class HospitalModel extends Model
     public function getHospitalColumn($hospitalId)
     {
 
-        Db::name('t_column_hospital_permissions')
+        return Db::name('t_column_hospital_permissions')
             ->alias('hospitalColumn')
             ->join('t_admin_column_permissions per', 'per.id = hospitalColumn.permissions_id')
             ->where(
@@ -297,7 +297,7 @@ class HospitalModel extends Model
                     'hospitalColumn.hospital_id' => $hospitalId,
                 ]
             )
-            ->field('hospitalColumn.model_code modelCode')
+            ->field('per.model_code modelCode')
             ->select();
     }
 }

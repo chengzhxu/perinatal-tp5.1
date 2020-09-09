@@ -44,12 +44,12 @@ class SysDictModel extends Model
      */
     public function commonDict($dictLabel)
     {
-        $res = Db::table("sys_dict_item")
+        $res = Db::table("t_sys_dict_item")
             ->alias("item")
             ->field("item.item_value name, item_key code")
             -> join("t_sys_dict_new new", "new.id = item.dict_id",  "INNER")
             -> where("new.is_delete = 0 and item.is_delete = 0")
-            -> where("item.code", $dictLabel)
+            -> where("new.code", $dictLabel)
             -> select();
 
         return $res;

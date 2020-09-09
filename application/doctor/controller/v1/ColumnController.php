@@ -15,6 +15,8 @@ namespace app\doctor\controller\v1;
 
 use app\admin\model\HospitalModel;
 use app\common\model\SysDictModel;
+use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use think\Request;
 
 class ColumnController extends UserInfoController
@@ -32,15 +34,8 @@ class ColumnController extends UserInfoController
     public function getHospitalColumn(Request $request)
     {
 
-        $hospitalId = $request->get("hospitalId", "");
-
-        if ($hospitalId == '') {
-            self::returnMsg(4400);
-        }
-
         $hospitalModel = new HospitalModel();
-        $columnList = $hospitalModel->getHospitalColumn($hospitalId);
-
+        $columnList = $hospitalModel->getHospitalColumn($this->userInfo['hospital_id']);
         $result = [];
         if (!empty($columnList)) {
             foreach ($columnList as $item => $value) {
@@ -53,6 +48,15 @@ class ColumnController extends UserInfoController
                 foreach ($list as $item => $value) {
                     $result[$value['code']] = 1;
                 }
+            }
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $listAll = $bloodSugarModel->selectCommon('t_admin_column_permissions', ['is_delete' => 0], 'model_code modelCode');
+
+        foreach ($listAll as $item => $value) {
+            if (!isset($result[$value['modelCode']])) {
+                $result[$value['modelCode']] = 0;
             }
         }
 

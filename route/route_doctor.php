@@ -126,6 +126,9 @@ Route::group(
 
         // 随访签到
         Route::rule('/confirmSign', 'doctor/:version.studio/confirmSign', 'put|options');
+
+        // 随访签到
+        Route::rule('/updateMenstrual', 'doctor/:version.studio/updateConsumerMenstrual', 'put|options');
     }
 )->middleware('log');
 
@@ -226,6 +229,9 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 
     // 查询食物记录信息
     Route::rule('queryFoodRecord', 'doctor/:version.bloodSugar/queryFoodRecordForDoctor', 'get|options');
+
+    // 查询自定义营养剂信息
+    Route::rule('getCustomNutrition', 'doctor/:version.bloodSugar/getCustomNutrition', 'get|options');
 })->middleware('log');
 
 // 生化指标
@@ -246,6 +252,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
 // permissions
 Route::group(['name' => ':version/doctor/permissions'], function () {
+
     // 查询permissions
     Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
 
@@ -255,6 +262,20 @@ Route::group(['name' => ':version/doctor/client'], function () {
     // 获取面板数据
     Route::rule('getPanelData', 'doctor/:version.client/getPanelData', 'get|options');
 
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/questionnaire'], function () {
+    // 获取营养筛查列表
+    Route::rule('getScreeningList', 'doctor/:version.questionnaire/getNutritionalScreeningList', 'get|options');
+
+    // 获取筛查报告列表
+    Route::rule('getScreeningReportList', 'doctor/:version.questionnaire/getScreeningReportListDoctor', 'get|options');
+
+    // 保存医生医嘱 并 修改保存状态
+    Route::rule('saveQuestionnaireInfo', 'doctor/:version.questionnaire/saveQuestionnaireInfo', 'put|options');
+
+    // 获取膳食筛查详情
+    Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfoDoctor', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {
