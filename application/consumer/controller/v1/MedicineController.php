@@ -357,7 +357,7 @@ class MedicineController
         }
 
         // 查询药品列表
-        $medicine = $bloodSugarModel->selectCommon('t_medicine_list', ['is_delete' => 0], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
+        $medicine = $bloodSugarModel->selectCommon('t_medicine_list', [], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
 
         $medicineList = [];
         foreach ($medicine as $item => $value) {
