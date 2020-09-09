@@ -26,7 +26,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'subName', title: '上级医院', width: 150, sort: true},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 300, templet: function (data) {
+                field: 'lock', title: '操作', width: 400, templet: function (data) {
                     var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
@@ -40,7 +40,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
 
                     e = '<button class="layui-btn layui-btn-sm" lay-event="selectOutpatient" >门诊选择</button>';
-                    return c + b + e + d;
+
+                    k = '<button class="layui-btn layui-btn-sm" lay-event="columnAuthorization" >列表授权</button>';
+                    return c + b + e + k + d;
                 }, unresize: true, align: 'center'
             },
             {
@@ -298,6 +300,41 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     //         layer.msg(data.responseJSON.msg);
                     //     }
                     // })
+                },
+            })
+        } else if (layEvent === 'columnAuthorization') {
+            showDialogByGet({
+                title: '授权'
+                , template: '/admin/column/template/authorization'
+                , tableObj: tableObj
+                , width: 400
+                , height: 500
+                , htmlData: data,
+                yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-pop").parseForm();
+                    console.log(datas);
+                    $.ajax({
+                        type: "POST",
+                        method: 'post',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/assignHospitalPermissions',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
                 },
             })
         }

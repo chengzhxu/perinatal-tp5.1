@@ -680,4 +680,100 @@ class HospitalController extends Controller
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 方法描述 查询医院权限
+     *
+     * @author   zhd
+     * @date     2020-07-27 19:48:30
+     * @param
+     * @name time
+     */
+    public function selectHospitalPermissionsList(Request $request)
+    {
+
+        $hospitalId = $request->get("hospitalId", '');
+        if ($hospitalId == '') {
+            self::returnMsg(4400);
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        // 查询角色已有的权限
+        $data = $bloodSugarModel->selectCommon('t_column_hospital_permissions', ['hospital_id' => $hospitalId, 'is_delete' => 0], 'permissions_id, hospital_id');
+
+        $array = [];
+        if (!empty($data)) {
+            foreach ($data as $i => $v) {
+                $array[$v['permissions_id']] = $v;
+            }
+        }
+
+        // 查询所有的权限
+        $list = $bloodSugarModel->selectCommon('t_admin_column_permissions', ['is_delete' => 0], 'id, parent_id, model_name');
+        $resultData = [];
+        if (!empty($list)) {
+            foreach ($list as $item => $value) {
+                $data = [
+                    'open'    => true,
+                    'id'      => $value['id'],
+                    'pId'     => $value['parent_id'],
+                    'name'    => $value['model_name'],
+                    'nocheck' => false,
+                ];
+
+                if (!empty($array) && isset($array[$value['id']])) {
+                    $data['checked'] = true;
+                } else {
+                    $data['checked'] = false;
+                }
+
+                if (0 == $value['parent_id']) {
+                    $rootFlag = ['rootFlag' => '1'];
+                } else {
+                    $rootFlag = ['rootFlag' => '0'];
+                }
+
+                $data['attrs'] = $rootFlag;
+
+                array_push($resultData, $data);
+            }
+        }
+
+        self::returnMsg(200, $resultData);
+    }
+
+    /**
+     * 方法描述 为医院分配权限
+     *
+     * @author   zhd
+     * @date     2020-07-27 13:54:30
+     * @param    $request
+     * @name          time
+     */
+    public function assignHospitalPermissions(Request $request)
+    {
+
+        $data = $request->post();
+        /*$permissionsValidate = new PermissionsValidate();
+        if (!$permissionsValidate->scene('assignPermissions')->check($data)) {
+            self::returnMsg(4400);
+        }*/
+
+        $userInfo = $request->adminUserInfo;
+
+        $creteBy = $userInfo['userId'];
+
+        $weiXin = new Weixin();
+        $permissionsIds = explode(',', rtrim($data['resIds'], ','));
+        if (!empty($permissionsIds)) {
+            // 删除所有的权限
+            $weiXin->updateCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'is_delete' => 0], ['is_delete' => 1]);
+            foreach ($permissionsIds as $item => $value) {
+                $weiXin->insertCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'permissions_id' => $value, 'create_by' => $creteBy]);
+            }
+        }
+
+        self::returnMsg();
+    }
 }

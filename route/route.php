@@ -176,7 +176,13 @@ Route::group(
         // 新增列表节点
         Route::rule('/insertColumnPermissions', 'admin/:version.hospital/insertColumnPermissions', 'post|options');
 
-        // 或者列权限列表
+        // 获取列权限列表
         Route::rule('/getColumnPermissionsList', 'admin/:version.hospital/getColumnPermissionsList', 'get|options');
+
+        // 获取医院列权限列表
+        Route::rule('/selectHospitalPermissionsList', 'admin/:version.hospital/selectHospitalPermissionsList', 'get|options');
+
+        // 为医院分配列权限
+        Route::rule('/assignHospitalPermissions', 'admin/:version.hospital/assignHospitalPermissions', 'post|options');
     }
 )->middleware(['log', 'admin']);
