@@ -767,11 +767,16 @@ class HospitalController extends Controller
 
         $weiXin = new Weixin();
         $permissionsIds = explode(',', rtrim($data['resIds'], ','));
-        if (!empty($permissionsIds)) {
+        if ($data['resIds'] == '') {
             // 删除所有的权限
             $weiXin->updateCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'is_delete' => 0], ['is_delete' => 1]);
-            foreach ($permissionsIds as $item => $value) {
-                $weiXin->insertCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'permissions_id' => $value, 'create_by' => $creteBy]);
+        } else {
+            if (!empty($permissionsIds)) {
+                // 删除所有的权限
+                $weiXin->updateCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'is_delete' => 0], ['is_delete' => 1]);
+                foreach ($permissionsIds as $item => $value) {
+                    $weiXin->insertCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'permissions_id' => $value, 'create_by' => $creteBy]);
+                }
             }
         }
 

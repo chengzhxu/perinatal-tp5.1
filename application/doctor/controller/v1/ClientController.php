@@ -32,13 +32,18 @@ class ClientController extends UserInfoController
     {
 
         $result = [
-            'bothManagement' => 0,
-            'visitManagement' => 0,
-            'patientLibrary' => 0,
-            'weightException' => 0
+            'bothManagement' => 12,
+            'visitManagement' => 12,
+            'diseaseGroup' => 12,
+            'highRiskGroup' => 12,
+            'lowRiskGroup' => 12,
+            'nutritionalScreening' => 12,
+            'patientManagement' => 12,
+            'managementIng' => 12,
+            'managementEd'  => 12,
         ];
         // 获取初诊人数
-        $studioModel = new StudioModel();
+        /*$studioModel = new StudioModel();
         $countBothManagement =
             $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], []);
 
@@ -77,7 +82,7 @@ class ClientController extends UserInfoController
                     $result['weightException'] = $value['countNum'];
                 }
             }
-        }
+        }*/
 
         self::returnMsg(200, $result);
     }
