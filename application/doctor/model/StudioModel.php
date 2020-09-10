@@ -472,7 +472,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             ->count();
     }
 
-    public function selectMotherList($data, $where, $copy)
+    public function selectMotherList($data, $where, $copy, $raw = ' 1 = 1 ')
     {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -514,6 +514,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($copy)
+            ->where($raw)
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,

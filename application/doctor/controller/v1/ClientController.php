@@ -2,9 +2,11 @@
 
 namespace app\doctor\controller\v1;
 
+use app\doctor\model\ClientModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
+use app\utils\CommonUtil;
 use think\Request;
 
 /**
@@ -37,13 +39,14 @@ class ClientController extends UserInfoController
             'diseaseGroup' => 12,
             'highRiskGroup' => 12,
             'lowRiskGroup' => 12,
+            'otherDiseaseGroup' => 12,
             'nutritionalScreening' => 12,
             'patientManagement' => 12,
             'managementIng' => 12,
             'managementEd'  => 12,
         ];
         // 获取初诊人数
-        /*$studioModel = new StudioModel();
+        $studioModel = new StudioModel();
         $countBothManagement =
             $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], []);
 
@@ -56,10 +59,10 @@ class ClientController extends UserInfoController
         $visitModel = new VisitModel();
         $date = date('Y-m-d', time());
         // 计算今日预约量
-        $dayTotal = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
+        // $dayTotal = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
         // 计算今日就诊量
-        $daySignNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 1]);
-        $result['visitManagement'] = $dayTotal - $daySignNum;
+        $dayNoSignNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 0]);
+        $result['visitManagement'] = $dayNoSignNum;
 
         // 获取患者库总数量
         $patient = [
@@ -71,20 +74,27 @@ class ClientController extends UserInfoController
 
         $patientObject = $studioModel->selectMotherList($patient, '', []);
         $patientArray = $patientObject->toArray();
-        $result['patientLibrary'] = $patientArray['total'];
+        $result['patientManagement'] = $patientArray['total'];
 
-        // 计算体重异常人数
-        $jObModel = new JobModel();
-        $weightWarning = $jObModel->selectWeightWarningList();
-        if (!empty($weightWarning)) {
-            foreach ($weightWarning as $item => $value) {
-                if ($value['attention_source'] == $this->userInfo['relOutpatientId']) {
-                    $result['weightException'] = $value['countNum'];
-                }
+        /** 查询用户分组信息 */
+        $groupManagement =
+            $studioModel->selectGroupManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+
+        if (!empty($groupManagement)) {
+            foreach ($groupManagement as $item => $value) {
+
+                $result[CommonUtil::toCamelCase($value['groupLabel'])] = $value['countNum'];
             }
-        }*/
+        }
 
-        self::returnMsg(200, $result);
+        /** 查询结束管理的用户数 */
+        $patientObjectEd = $studioModel->selectMotherList($patient, '', [], "TIMESTAMPDIFF(WEEK,last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) > 42");
+        $patientArrayEd = $patientObjectEd->toArray();
+        $result['managementEd'] = $patientArrayEd['total'];
+
+        $result['managementIng'] = $result['patientManagement'] - $result['managementEd'];
+
+        self::returnMsg(200, $patientObject);
     }
 
 }
