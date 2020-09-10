@@ -442,7 +442,7 @@ FROM
 WHERE  userInfo.is_delete = 0 
    AND consumerInfo.`id` = ? 
    and consumerInfo.register_status = 1 
-   and consumerInfo.is_evaluation = 1 
+   and consumerInfo.perfect_status = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
  consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url,warning.weight_warning  ",
             [$consumerId]
@@ -507,7 +507,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'consumerInfo.is_evaluation'   => 1,
+                    // 'consumerInfo.is_evaluation'   => 1,
+                    'consumerInfo.perfect_status'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -566,7 +567,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'consumerInfo.is_evaluation'   => 1,
+                    // 'consumerInfo.is_evaluation'   => 1,
+                    'consumerInfo.perfect_status'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -723,6 +725,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
+                    'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
             )
