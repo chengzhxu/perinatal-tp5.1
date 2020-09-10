@@ -267,7 +267,11 @@ class BloodSugarController extends UserInfoController
             ];
 
             // 查询相应数据
-            $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
+            $raw = '';
+            if ($type == 1) {
+                $raw = 'result.record_target_date asc, result.id asc';
+            }
+            $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1, $raw);
 
             // 组装结果集的时间序列
             if ($type == 0) {
@@ -973,7 +977,7 @@ class BloodSugarController extends UserInfoController
             ['indicator.op_status', '=', 0],
         ];
         // 查询相应数据
-        $medicineRecord = $bloodSugarModel->queryBloodSugarInfo($medicine, 1);
+        $medicineRecord = $bloodSugarModel->queryBloodSugarInfo($medicine, 1, 'result.record_target_date asc, result.id asc');
         // 查询药品列表
         $medicine = $bloodSugarModel->selectCommon('t_medicine_list', [], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
         $medicineList = [];

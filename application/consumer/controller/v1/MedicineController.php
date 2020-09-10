@@ -349,11 +349,11 @@ class MedicineController
             $where['record_date'] = $date;
 
             // 查询指定日期
-            $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
+            $result = $bloodSugarModel->queryBloodSugarInfo($where, 1, 'result.record_target_date asc, result.id asc');
         } else {
 
             // 查询最近一天
-            $result = $bloodSugarModel->queryBloodSugarInfo($where, 0);
+            $result = $bloodSugarModel->queryBloodSugarInfo($where, 0, 'result.record_target_date asc, result.id asc');
         }
 
         // 查询药品列表

@@ -13,7 +13,7 @@ use think\Db;
 class BloodSugarModel
 {
 
-    public function queryBloodSugarInfo($where, $flag)
+    public function queryBloodSugarInfo($where, $flag, $order = '')
     {
         if ($flag == 0) {
             $subSql = Db::name('t_user_record_result')
@@ -32,6 +32,7 @@ class BloodSugarModel
                 ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
                 ->where($where)
                 ->field('result.id resultId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, result.record_target_date recordTargetDate')
+                ->order($order)
                 ->select();
         } else {
             $res = Db::name('t_user_record_result')
@@ -39,6 +40,7 @@ class BloodSugarModel
                 ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
                 ->where($where)
                 ->field('result.id resultId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, result.record_target_date recordTargetDate')
+                ->order($order)
                 ->select();
         }
 
