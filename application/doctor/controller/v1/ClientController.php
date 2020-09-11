@@ -30,20 +30,20 @@ class ClientController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function getPanelData(Request $request)
+    public function getPanelData()
     {
 
         $result = [
-            'bothManagement' => 12,
-            'visitManagement' => 12,
-            'diseaseGroup' => 12,
-            'highRiskGroup' => 12,
-            'lowRiskGroup' => 12,
-            'otherDiseaseGroup' => 12,
-            'nutritionalScreening' => 12,
-            'patientManagement' => 12,
-            'managementIng' => 12,
-            'managementEd'  => 12,
+            'bothManagement' => 0,
+            'visitManagement' => 0,
+            'diseaseGroup' => 0,
+            'highRiskGroup' => 0,
+            'lowRiskGroup' => 0,
+            'otherDiseaseGroup' => 0,
+            'nutritionalScreening' => 0,
+            'patientManagement' => 0,
+            'managementIng' => 0,
+            'managementEd'  => 0,
         ];
         // 获取初诊人数
         $studioModel = new StudioModel();
@@ -94,7 +94,7 @@ class ClientController extends UserInfoController
 
         $result['managementIng'] = $result['patientManagement'] - $result['managementEd'];
 
-        self::returnMsg(200, $patientObject);
+        self::returnMsg(200, $result);
     }
 
 }
