@@ -710,6 +710,7 @@ class VisitController extends UserInfoController
 
         $startTime = $request->param('startTime', '');
         $endTime = $request->param('endTime', '');
+        $type = $request->param('type', '');
 
         $search = $request->param('search', '');
 
@@ -729,8 +730,15 @@ class VisitController extends UserInfoController
             $where = ' 1 = 1 ';
         }
 
-        if ($startTime != '' && $endTime != '') {
-            $map = [['t.appointment_date', '>=', $startTime], ['t.appointment_date', '<=', $endTime]];
+        if ($type != '') {
+            $map = [];
+            if ($startTime != '') {
+                $map[] = ['t.appointment_date', '>=', $startTime];
+            }
+
+            if ($endTime != '') {
+                $map[] = ['t.appointment_date', '<=', $endTime];
+            }
 
             $result =
                 (new ConsumerVisitModel())->getConsumerVisitByDateInterval(

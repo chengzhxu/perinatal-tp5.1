@@ -221,7 +221,8 @@ class ConsumerVisitModel extends Model
                 date_format(wxConsumer.reg_time, '%Y-%m-%d') regTime,
                 wxConsumer.birth_date birthDate,
                 wxConsumer.registration_number registrationNumber,
-                case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign
+                case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
+                t.remark visitContent
                 "
             )
             ->where(
@@ -238,6 +239,7 @@ class ConsumerVisitModel extends Model
             ->whereRaw($where)
             ->where($map)
             ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
+            ->order('t.appointment_date desc')
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $data;
