@@ -89,7 +89,7 @@ class MedicineModel
 
         return Db::name('t_medicine_list')
             ->alias('medicineList')
-            ->join('t_log_choose_medicine chooseMedicine', 'medicineList.id = chooseMedicine.medicine_id and chooseMedicine.is_delete = 0', 'left')
+            ->join('t_log_choose_medicine chooseMedicine', 'medicineList.id = chooseMedicine.medicine_id and chooseMedicine.is_delete = 0 and chooseMedicine.consumer_id = ' . $consumerId, 'left')
             ->where(
                 [
                     'medicineList.is_delete' => 0,
