@@ -430,7 +430,12 @@ SELECT
   consumerInfo.last_menstrual lastMenstrual, 
   consumerInfo.due_date dueDate, 
   userInfo.head_img_url headImgUrl, 
-  ifnull(warning.weight_warning, 0) weightWarning 
+  ifnull(warning.weight_warning, 0) weightWarning,
+  consumerInfo.educational_level educationalLevel,
+  concat(consumerInfo.height, 'cm') height,
+  consumerInfo.pregnancy_weight pregnancyWeight,
+  case consumerInfo.born_weight when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
+  consumerInfo.profession 
   
 FROM 
   `t_wx_consumer_info` consumerInfo 
@@ -531,7 +536,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         IFNULL(warning.weight_warning, 0) weightWarning,
 	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
-	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum'
+	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
+	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }

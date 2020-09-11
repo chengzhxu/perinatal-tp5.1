@@ -13,6 +13,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 use think\Model;
 
@@ -231,7 +232,7 @@ class ConsumerVisitModel extends Model
                     'item.op_status' => 0,
                     'dict.op_status' => 0,
                     'dict.is_delete' => 0,
-                    'dict.code' => 'user_group'
+                    'dict.code' => Constant::USER_GROUP,
                 ]
             )
             ->whereRaw($where)

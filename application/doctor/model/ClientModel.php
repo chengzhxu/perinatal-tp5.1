@@ -34,4 +34,28 @@ class ClientModel
             ->count();
     }
 
+    /**
+     * 方法描述 获取部门营养筛查人数
+     *
+     * @author   zhd
+     * @date 2020-09-11 13:44:30
+     * @param
+     * @name time
+     */
+    public function getScreeningNum($relOutpatientId)
+    {
+
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
+            ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = consumerInfo.`id` AND result.`is_delete` = 0')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.attention_source' => $relOutpatientId,
+                ]
+            )
+            ->field('COUNT(DISTINCT consumerInfo.id) num')
+            ->find();
+    }
 }

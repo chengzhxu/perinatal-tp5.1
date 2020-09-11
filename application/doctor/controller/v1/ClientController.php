@@ -2,6 +2,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\Weixin;
 use app\doctor\model\ClientModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\StudioModel;
@@ -93,6 +94,11 @@ class ClientController extends UserInfoController
         $result['managementEd'] = $patientArrayEd['total'];
 
         $result['managementIng'] = $result['patientManagement'] - $result['managementEd'];
+
+        /** 筛查次数 */
+        $clientModel = new ClientModel();
+        $screeningNum = $clientModel->getScreeningNum($this->userInfo['relOutpatientId']);
+        $result['nutritionalScreening'] = $screeningNum['num'];
 
         self::returnMsg(200, $result);
     }

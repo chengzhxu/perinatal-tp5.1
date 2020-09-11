@@ -18,6 +18,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
+use app\common\service\WeightService;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -392,6 +393,13 @@ class StudioController extends UserInfoController
 
             $userInfo['signButton'] = empty($num) && $num['is_sign'] === null ? 0 : 1;
             $userInfo['isSign'] = $num['is_sign'];
+
+            // 加入目前体重
+            $interventionModel = new InterventionModel();
+            $lastWeight = $interventionModel->queryConsumerLastWeight($consumerId);
+            $userInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+
+            $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
 
             self::returnMsg(200, $userInfo);
         }
@@ -901,4 +909,42 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 修改用户基本信息
+     *
+     * @author   zhd
+     * @date 2020-09-11 14:32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function updateConsumerBaseInfo(Request $request)
+    {
+
+        $param = $request->put();
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+
+        // 保存用户基本信息
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerId']],
+            [
+                'real_name' => $param['realName'],
+                'registration_number' => $param['registrationNumber'],
+                'birth_date' => $param['birthDate'],
+                'last_menstrual' => $param['lastMenstrual'],
+                'educational_level' => $param['educationalLevel'],
+                'profession' => $param['profession'],
+                'height' => $param['height'],
+                'pregnancy_weight' => $param['pregnancyWeight'],
+                'born_weight' => $param['bornWeight'],
+            ]);
+
+        $weightService = new WeightService();
+
+        // 进行当日体重处理
+        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
+
+
+    }
 }
