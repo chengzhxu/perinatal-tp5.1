@@ -123,6 +123,94 @@ class StudioController extends UserInfoController
     }
 
     /**
+     * 方法描述 => 查询工作室妈妈列表 pc
+     *
+     * @author   zhd
+     * @date     2020-09-14 20:48:30
+     * @param
+     */
+    public function motherListAdmin()
+    {
+
+        if ($this->userInfo['verify_status'] != 3) {
+            self::returnMsg(4409);
+        }
+        $data = [
+            'page'     => input('page'),
+            'pageSize' => input('pageSize'),
+            'search'   => input('search'),
+            'type'     => input('type'),
+            'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
+            'group'    => input('dictKey') == 'all' ? '' : input('group'),
+        ];
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+        $data['page'] = $data['page'] == null ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+        $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
+        /** 默认attention_source 为医生id */
+
+        $base = [];
+        /** 组标签 */
+        if ($data['group'] != null) {
+            $base['consumerInfo.group_label'] = $data['group'];
+            //$copy .= " and consumerInfo.group_label = '" . $data['group']."'";
+        }
+        /** 疾病标签 */
+        if ($data['illness'] != null) {
+            $base['illness.illness_label'] = $data['illness'];
+            //$copy .= " and illness.illness_label = '" . $data['illness']."'";
+        }
+        /** 是否搜索框搜索 */
+        $where = '';
+        if ($data['search'] != null) {
+
+            $where = 'consumerInfo.real_name like "%'.$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
+        }
+
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
+        $data['departmentId'] = $this->userInfo['department_id'];
+
+        $studioModel = new StudioModel();
+        $result = $studioModel->selectMotherListAdmin($data, $where, $base);
+        //$page = $studioModel->countMotherList($data, $where, $base);
+
+        $resArray = $result->toArray();
+        $data = $resArray['data'];
+        $page = [];
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                if ($value['illnessLabel'] != null) {
+                    $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
+                } else {
+                    $data[$item]['illnessLabelArray'] = [];
+                }
+                if ($value['birthDate'] != null) {
+                    $data[$item]['age'] = birthday($value['birthDate'], '-');
+                } else {
+                    $data[$item]['age'] = null;
+                }
+
+                $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
+                // 根据末次生理期算出孕周，预产期
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+                $data[$item]['gestationalWeek'] = $gestationalWeek;
+            }
+            $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
+        }
+
+        // 返回结果
+        self::returnMsg(200, ['page' => $page, 'data' => $data]);
+    }
+
+    /**
      * 方法描述 count组人数
      *
      * @author   zhd
