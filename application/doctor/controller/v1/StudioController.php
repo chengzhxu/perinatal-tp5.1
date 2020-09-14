@@ -25,6 +25,7 @@ use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\BaseUtil;
+use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use function Sodium\increment;
@@ -488,6 +489,10 @@ class StudioController extends UserInfoController
             $userInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
+
+            // 计算bmi
+            $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
+            $userInfo['bmi'] = $bmi;
 
             self::returnMsg(200, $userInfo);
         }
