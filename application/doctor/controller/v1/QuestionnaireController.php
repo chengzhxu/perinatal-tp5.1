@@ -225,6 +225,9 @@ class QuestionnaireController extends UserInfoController
         $pageSize = $request->get("pageSize", 15);
         $search = $request->get("search", '');
 
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -238,16 +241,26 @@ class QuestionnaireController extends UserInfoController
         $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
 
         $where = [];
+        $str = '1 = 1';
         if ($search != '') {
-            $where[] = ['consumerInfo.real_name', 'like', '%' . $search . '%'];
+            $str = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
         }
 
-        $result = $questionnaireModel->getNutritionalScreeningList($this->userInfo['relOutpatientId'], $where, $page, $pageSize);
+        if ($startTime != '') {
+            $where[] = ['result.create_time', '>=', $startTime];
+        }
+
+        if ($endTime != '') {
+            $where[] = ['result.create_time', '<=', $endTime];
+        }
+
+        $result = $questionnaireModel->getNutritionalScreeningList($this->userInfo['relOutpatientId'], $where, $str, $page, $pageSize);
         $resultArray = $result->toArray();
         if (!empty($resultArray['data'])) {
             foreach ($resultArray['data'] as $item => $value) {
                 $resultArray['data'][$item]['age'] = birthday($value['birthDate']);
-                $resultArray['data'][$item]['gestationalWeek'] = $this->gestationalWeek($value['lastMenstrual']);
+                $resultArray['data'][$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
+                $resultArray['data'][$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
             }
         }
 
