@@ -368,6 +368,7 @@ class QuestionnaireController
         switch ($type) {
             case 1 :
                 $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $result['report']['recordDate'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'])['recordDate'];
                 break;
             case 2 :
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
