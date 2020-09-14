@@ -58,13 +58,13 @@ class QuestionnaireService
                 if (!empty($array)) {
                     switch ($array['duringPregnancy']) {
                         case 'early' :
-                            $array['duringPregnancyString'] = '孕早期膳食宝塔0-12周';
+                            $array['duringPregnancyString'] = '孕早期膳食宝塔（0-12周）';
                             break;
                         case 'middle' :
-                            $array['duringPregnancyString'] = '孕中期膳食宝塔13-28周';
+                            $array['duringPregnancyString'] = '孕中期膳食宝塔（13-28周）';
                             break;
                         case 'late' :
-                            $array['duringPregnancyString'] = '孕晚期膳食宝塔29-40周';
+                            $array['duringPregnancyString'] = '孕晚期膳食宝塔（29-40周）';
                             break;
                     }
                 }
