@@ -190,7 +190,7 @@ class QuestionnaireController
 
                     // 计算海藻类蔬菜频率
                     if ($value['questionId'] == 27) {
-                        $result['useVegetables'] = round($this->exchangForWeek($value['type'], 1, $value['count']), 1);
+                        $result['useVegetables'] = $this->exchangForWeek($value['type'], 1, $value['count'], 1);
                     }
                     break;
 
