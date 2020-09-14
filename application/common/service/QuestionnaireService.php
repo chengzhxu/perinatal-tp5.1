@@ -67,6 +67,10 @@ class QuestionnaireService
                             $array['duringPregnancyString'] = '孕晚期膳食宝塔（29-40周）';
                             break;
                     }
+                    $animalBlood = trim($array['useAnimalBlood']);
+                    $array['useAnimalBlood'] = $animalBlood{strlen($animalBlood) - 1} == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
+                    $useVegetables = trim($array['useVegetables']);
+                    $array['useVegetables'] = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
                 }
                 $result = $array;
                 break;

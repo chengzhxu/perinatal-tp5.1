@@ -153,7 +153,7 @@ class QuestionnaireController
 
                     // 计算动物血或肝脏频次
                     if ($value['questionId'] == 14) {
-                        $result['useAnimalBlood'] = $this->exchangForWeek($value['type'], 1, $value['count']);
+                        $result['useAnimalBlood'] = $this->exchangForWeek($value['type'], 1, $value['count'], 1);
                     }
 
                     // 计算鱼禽蛋肉类
@@ -190,7 +190,7 @@ class QuestionnaireController
 
                     // 计算海藻类蔬菜频率
                     if ($value['questionId'] == 27) {
-                        $result['useVegetables'] = $this->exchangForWeek($value['type'], $value['value'], $value['count']);
+                        $result['useVegetables'] = round($this->exchangForWeek($value['type'], 1, $value['count']), 1);
                     }
                     break;
 
@@ -406,7 +406,7 @@ class QuestionnaireController
         }
     }
 
-    private function exchangForWeek($type, $value, $count)
+    private function exchangForWeek($type, $value, $count, $f = 0)
     {
         switch ($type) {
             case 1:
@@ -414,11 +414,11 @@ class QuestionnaireController
                 break;
 
             case 2:
-                return round($value * $count);
+                return round($value * $count, $f);
                 break;
 
             case 3:
-                return round($value * $count / 4);
+                return round($value * $count / 4, $f);
                 break;
 
             case 4:
