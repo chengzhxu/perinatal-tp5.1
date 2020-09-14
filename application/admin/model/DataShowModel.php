@@ -18,9 +18,10 @@ use think\Db;
 class DataShowModel
 {
 
-    public function getDataShow($page, $pageSize)
+    public function getDataShow($map, $page, $pageSize)
     {
         return Db::name('v_weichan_yingyang')
+            ->where($map)
             ->paginate($pageSize, false, ['page' => $page]);
     }
 }

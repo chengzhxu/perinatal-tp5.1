@@ -20,12 +20,12 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         cols: [[
             {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left'},
             {field: 'province', title: '省份', width: 80, sort: true, align:'center'},
-            {field: 'hospitalName', title: '医院名称', width: 200, sort: true, align:'center'},
+            {field: 'hospitalName', title: '医院名称', width: 220, sort: true, align:'center'},
             {field: 'hospitalType', title: '医院类型', width: 120, sort: true, align:'center'},
             {field: 'outpatientName', title: '科室', width: 150, sort: true, align:'center'},
             {field: 'verifyDoctorNum', title: '认证医生数', width: 110, sort: true, align:'center'},
             {field: 'regConsumerNum', title: '注册患者数', width: 150, sort: true, align:'center'},
-            {field: 'firstVerifyTime', title: '医生首次认证时间', width: 150, sort: true, align:'center'},
+            {field: 'firstVerifyTime', title: '医生首次认证时间', width: 200, sort: true, align:'center'},
             {field: 'visitNum', title: '预约随访总数', width: 150, sort: true, align:'center'},
             {field: 'pushReportNum', title: '推送报告总数', width: 150, sort: true, align:'center'},
             {field: 'useWeightReportNum', title: '孕妇体重记录人数', width: 150, sort: true, align:'center'},
@@ -57,6 +57,15 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
      */
     $(function () {
         reloadTable(tableObj);
+    });
+
+    $("#query").click(function () {
+        reloadTable(tableObj);
+    });
+
+    $("#reset").click(function () {
+        $('input[name="hospitalName"]').val('');
+        $('input[name="province"]').val('');
     });
 });
 

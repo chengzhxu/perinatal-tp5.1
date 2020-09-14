@@ -29,8 +29,20 @@ class DataShowController extends Controller
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        $hospitalName = $request->get('hospitalName', '');
+        $province = $request->get('province', '');
+
+        $map = [];
+        if ($hospitalName != '') {
+            $map['hospitalName'] = $hospitalName;
+        }
+
+        if ($province != '') {
+            $map['province'] = $province;
+        }
+
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow($page, $pageSize);
+        $result = $dataShowModel->getDataShow($map, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
