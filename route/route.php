@@ -28,6 +28,8 @@ Route::rule(':version/admin/api/login', 'admin/:version.adminLogin/login', 'post
 // 注销登陆
 Route::rule(':version/admin/api/logout', 'admin/:version.adminLogin/logout', 'post');
 
+// 记录查询数据
+Route::rule(':version/admin/api/record', 'admin/:version.dataShow/record', 'post|options');
 
 //后台登陆分组
 Route::group(

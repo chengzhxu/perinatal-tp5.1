@@ -14,7 +14,9 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\DataShowModel;
+use app\common\model\Weixin;
 use app\utils\AdminSend;
+use app\utils\CommonUtil;
 use think\Controller;
 use think\Request;
 
@@ -45,5 +47,36 @@ class DataShowController extends Controller
         $result = $dataShowModel->getDataShow($map, $page, $pageSize);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 数据记录
+     *
+     * @author   zhd
+     * @date 2020-09-14 16:47:30
+     * @param
+     * @name time
+     */
+    public function record()
+    {
+
+        $dataShowModel = new DataShowModel();
+        $result = $dataShowModel->getDataShow([], 1, 99999);
+        $arr = $result->toArray();
+
+        $weiXin = new Weixin();
+
+        foreach ($arr['data'] as $item => $value) {
+            $local = [];
+
+            foreach ($value as $i => $v) {
+                $local[CommonUtil::humpToLine($i)] = $v;
+            }
+
+            $local['rocord_date'] = date('Y-m-d', time());
+            $weiXin->insertCommon('t_log_data_record', $local);
+        }
+
+        self::returnMsg();
     }
 }
