@@ -767,4 +767,21 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
+    public function getScreeningReportList($consumerId, $prefix, $page, $pageSize)
+    {
+
+        return Db::name('t_ffq_questionnaire_result')
+            ->alias('result')
+            ->join('t_wx_consumer_info consumerInfo', 'result.consumer_id = consumerInfo.id and result.is_delete = 0')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = result.saver and result.is_delete = 0', 'left')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
+            ->field("consumerInfo.real_name realName, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorRealName, result.create_time recordDate,
+            result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken")
+            ->where(
+                [
+                    'consumerInfo.id' => $consumerId
+                ]
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
 }

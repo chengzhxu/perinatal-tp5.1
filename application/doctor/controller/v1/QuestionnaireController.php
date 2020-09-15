@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\QuestionnaireService;
 use app\consumer\model\QuestionnaireModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\StudioModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -56,13 +57,9 @@ class QuestionnaireController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
-        $weiXin = new Weixin();
-        $where = [
-            ['consumer_id', '=', $consumerId],
-            ['is_delete', '=', 0],
-        ];
         $prefix = '膳食筛查问卷（FFQ）记录';
-        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, is_send isSend, is_print isPrint", $page, $pageSize, 'record_date desc, id desc');
+        $studioModel = new StudioModel();
+        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
