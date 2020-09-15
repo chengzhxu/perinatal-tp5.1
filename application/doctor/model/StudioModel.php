@@ -477,7 +477,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             ->count();
     }
 
-    public function selectMotherList($data, $where, $copy, $raw = ' 1 = 1 ')
+    public function selectMotherList($data, $where, $copy)
     {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -519,7 +519,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($copy)
-            ->where($raw)
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
@@ -534,10 +533,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
 	                         IFNULL(warning.weight_warning, 0) weightWarning,
-	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString,
-	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
-	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
-	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum'
+	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }

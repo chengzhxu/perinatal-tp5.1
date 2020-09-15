@@ -113,6 +113,8 @@ Route::group(
         Route::rule('/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis', 'post|options');
         // 工作室列表
         Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get|options');
+        // 工作室列表 pc
+        Route::rule('/motherListAdmin', 'doctor/:version.studio/motherListAdmin', 'get|options');
         //count组人数
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
