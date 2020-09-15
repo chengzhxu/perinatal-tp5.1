@@ -130,7 +130,7 @@ class StudioController extends UserInfoController
      * @date     2020-09-14 20:48:30
      * @param
      */
-    public function motherListAdmin()
+    public function motherListAdmin(Request $request)
     {
 
         if ($this->userInfo['verify_status'] != 3) {
@@ -158,17 +158,64 @@ class StudioController extends UserInfoController
         $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
         /** 默认attention_source 为医生id */
 
+        $regTimeStart = $request->get("regTimeStart", '');
+        $regTimeEnd = $request->get("regTimeEnd", '');
+        $screeningType = $request->get("screeningType", '');
+        $weightStatus = $request->get("weightStatus", '');
+
         $base = [];
         /** 组标签 */
         if ($data['group'] != null) {
-            $base['consumerInfo.group_label'] = $data['group'];
+            $base[] = ['consumerInfo.group_label', '=', $data['group']];
             //$copy .= " and consumerInfo.group_label = '" . $data['group']."'";
         }
         /** 疾病标签 */
         if ($data['illness'] != null) {
-            $base['illness.illness_label'] = $data['illness'];
+            $base[] = ['illness.illness_label', '=', $data['illness']];
             //$copy .= " and illness.illness_label = '" . $data['illness']."'";
         }
+
+        if ($regTimeStart != '') {
+            $base[] = ['consumerInfo.reg_time', '>=', $regTimeStart];
+        }
+
+        if ($regTimeEnd != '') {
+            $base[] = ['consumerInfo.reg_time', '<=', $regTimeEnd];
+        }
+
+        $raw = '1 = 1 ';
+        if ($screeningType != '') {
+            switch ($screeningType) {
+                case 1 :
+                    $base[] = ['consumerInfo.is_evaluation', '=', 0];
+                    $raw .= ' and res.id is not null ';
+                    break;
+                case 2 :
+                    $base[] = ['consumerInfo.is_evaluation', '=', 1];
+                    $raw .= ' and res.id is null ';
+                    break;
+            }
+        }
+
+        if ($weightStatus != '') {
+            switch ($weightStatus) {
+                case 1 :
+                    $base[] = ['warning.weight_warning', '=', 1];
+                    $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL)';
+                    break;
+
+                case 2 :
+                    $base[] = ['warning.weight_warning', '=', 1];
+                    $raw .= ' and (warningPush.is_push = 1 or warningPush.is_push IS NOT NULL)';
+                    break;
+
+                case 3 :
+                    $base[] = ['warning.weight_warning', '=', 0];
+                    $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL)';
+                    break;
+            }
+        }
+
         /** 是否搜索框搜索 */
         $where = '';
         if ($data['search'] != null) {
@@ -180,7 +227,7 @@ class StudioController extends UserInfoController
         $data['departmentId'] = $this->userInfo['department_id'];
 
         $studioModel = new StudioModel();
-        $result = $studioModel->selectMotherListAdmin($data, $where, $base);
+        $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
         //$page = $studioModel->countMotherList($data, $where, $base);
 
         $resArray = $result->toArray();
@@ -1033,11 +1080,60 @@ class StudioController extends UserInfoController
                 'born_weight' => $param['bornWeight'],
             ]);
 
-        $weightService = new WeightService();
+        // 如果完成GDM测评 则进行GDM数据厝里
+        if ($consumer['is_evaluation'] == 1) {
 
-        // 进行当日体重处理
-        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
+            $weiXin = new Weixin();
+            $weightService = new WeightService();
 
+            // 进行当日体重处理
+            $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
+            // 判断年龄
+            $age = birthday($param['birthDate']);
+            if ($age >= 35) {
+                $advanced = $weiXin->queryCommon('t_consumer_illness',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'illness_label' => 'advanced_age',
+                        'is_delete' => 0,
+                        'op_status' => 0,
+                    ], 'id');
+
+                if (empty($advanced)) {
+                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerId'], 'illness_label' => 'advanced_age']);
+                }
+            }
+
+            // 计算BMI
+            $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancyWeight']), 2);
+            if ($bmi >= 28) {
+                $bmiResult = $weiXin->queryCommon('t_consumer_illness',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'illness_label' => 'fat',
+                        'is_delete' => 0,
+                        'op_status' => 0,
+                    ], 'id');
+
+                if (empty($bmiResult)) {
+                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerId'], 'illness_label' => 'fat']);
+                }
+            }
+
+            // 重置孕妇体重数据
+            if ($consumer->pregnancy_weight != $param['pregnancyWeight']
+                || intval($consumer->height * 100) !== intval($param['height'] * 100)) {
+                $weightService->resetCurve($consumer, $bmi, true);
+            }
+
+            // 生理周期导致孕周变化
+            if ($consumer->last_menstrual !== $consumer->last_menstrual
+                || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
+                $weightService->resetWeight($consumer);
+            }
+        }
+
+        self::returnMsg();
     }
 }
