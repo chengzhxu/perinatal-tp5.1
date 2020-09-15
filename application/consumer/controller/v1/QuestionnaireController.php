@@ -373,7 +373,7 @@ class QuestionnaireController
             case 2 :
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
-                $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
+                $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
                 break;
             case 3 :
                 $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
