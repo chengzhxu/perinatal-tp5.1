@@ -447,7 +447,7 @@ FROM
 WHERE  userInfo.is_delete = 0 
    AND consumerInfo.`id` = ? 
    and consumerInfo.register_status = 1 
-   and consumerInfo.is_evaluation = 1 
+   and consumerInfo.perfect_status = 1 
 GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item_value,consumerInfo.birth_date,consumerInfo.registration_number,
  consumerInfo.last_menstrual,consumerInfo.due_date,userInfo.head_img_url,warning.weight_warning  ",
             [$consumerId]
@@ -512,7 +512,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'consumerInfo.is_evaluation'   => 1,
+                    // 'consumerInfo.is_evaluation'   => 1,
+                    'consumerInfo.perfect_status'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -639,7 +640,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'consumerInfo.is_evaluation'   => 1,
+                    // 'consumerInfo.is_evaluation'   => 1,
+                    'consumerInfo.perfect_status'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -798,6 +800,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                     'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
+                    'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
             )
@@ -839,4 +842,21 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
+    public function getScreeningReportList($consumerId, $prefix, $page, $pageSize)
+    {
+
+        return Db::name('t_ffq_questionnaire_result')
+            ->alias('result')
+            ->join('t_wx_consumer_info consumerInfo', 'result.consumer_id = consumerInfo.id and result.is_delete = 0')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = result.saver and result.is_delete = 0', 'left')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
+            ->field("consumerInfo.real_name realName, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorRealName, result.create_time recordDate,
+            result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken")
+            ->where(
+                [
+                    'consumerInfo.id' => $consumerId
+                ]
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
 }
