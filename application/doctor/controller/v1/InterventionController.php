@@ -334,6 +334,20 @@ class InterventionController extends UserInfoController
         // 加入ogtt数据
         $distribution['ogtt'] = $ogttArray;
 
+        // 加入ogtt的原始分组
+        $groupLog = $weiXin->queryCommonOrder('t_log_group',
+            [
+                'consumer_id' => $data['consumerId'],
+                'is_delete' => 0,
+                'is_ogtt'   => 1,
+            ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
+
+        if (!empty($groupLog)) {
+            $distribution['originalGroupLabel'] = $groupLog['originalGroupLabel'];
+        } else {
+            $distribution['originalGroupLabel'] = '';
+        }
+
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
@@ -586,7 +600,7 @@ class InterventionController extends UserInfoController
                 }
             }
         } else {
-            if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP) {
+            if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP && $data['confirm'] == 1) {
                 $groupLog = $weiXin->queryCommonOrder('t_log_group',
                     [
                         'consumer_id' => $data['consumer_id'],
@@ -594,7 +608,7 @@ class InterventionController extends UserInfoController
                         'is_ogtt'   => 1,
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
 
-                if (!empty($groupLog)) {
+                if (!empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
                     model('Weixin')->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
