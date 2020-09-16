@@ -33,6 +33,7 @@ class DataShowController extends Controller
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
+        $numOrder = $request->get('numOrder', '1');
 
         $map = [];
         if ($hospitalName != '') {
@@ -43,8 +44,13 @@ class DataShowController extends Controller
             $map['province'] = $province;
         }
 
+        $order = 'regConsumerNum desc';
+        if ($numOrder == 2) {
+            $order = 'regConsumerNum asc';
+        }
+
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow($map, $page, $pageSize);
+        $result = $dataShowModel->getDataShow($map, $page, $pageSize, $order);
 
         self::returnMsg(200, $result);
     }
