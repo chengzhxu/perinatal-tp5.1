@@ -15,6 +15,7 @@ namespace app\utils;
 
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 
 class BaseUtil
@@ -146,5 +147,36 @@ class BaseUtil
         } else {
             return true;
         }
+    }
+
+    /*
+     * 获取待推送的文本内容
+     * */
+    public static function querySendMsg($pushType, $event, $code)
+    {
+        // 继续组装查询参数
+        $paramsArr['is_delete'] = 0;
+        $paramsArr['is_close'] = 0;
+        $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
+        $paramsArr['push_end_time'] = ['>=', date('Y-m-d H:i:s', time())];
+        $array = [
+            ['wechat_code', '=', $code],
+            ['wechat_event', '=', $event],
+            ['push_type', '=', $pushType],
+            ['is_delete', '=', $paramsArr['is_delete']],
+            ['is_close', '=', $paramsArr['is_close']],
+            ['push_start_time', '<=', date('Y-m-d H:i:s', time())],
+            ['push_end_time', '>=', date('Y-m-d H:i:s', time())],
+        ];
+
+        $weiXin = new Weixin();
+        $contentRes = $weiXin->queryCommon('t_wx_push_rule', $array, 'id,push_content');
+        if (!empty($contentRes) && $contentRes['push_content'] != null) { // 查得到
+            $content = $contentRes['push_content'];
+        } else {
+            $content = '';
+        }
+
+        return $content;
     }
 }

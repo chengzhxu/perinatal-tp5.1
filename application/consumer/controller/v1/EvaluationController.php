@@ -16,12 +16,15 @@ namespace app\consumer\controller\v1;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
+use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
@@ -115,6 +118,9 @@ class EvaluationController extends Controller
 
         $consumer->save();
 
+        // 判断是否发生ogtt模板消息
+        (new EventService())->sendEvent('check_ogtt',
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']]);
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);

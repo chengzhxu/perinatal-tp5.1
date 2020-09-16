@@ -109,6 +109,12 @@ class Constant
     /** 其他疾病组 */
     const OTHER_DISEASE_GROUP = 'other_disease_group';
 
+    /** 疾病组 */
+    const DISEASE_GROUP = 'disease_group';
+
+    /** 疾病组 */
+    const OGTT_EXCEPTION = 'ogtt_exception';
+
     const REPLACE_NUMBER = '.00';
 
     /** 干预缓存 */

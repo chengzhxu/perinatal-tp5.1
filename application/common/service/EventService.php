@@ -15,6 +15,8 @@ namespace app\common\service;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\facade\Config;
@@ -50,6 +52,12 @@ class EventService
             case 'calculate_plus_kcal':
 
                 $this->kcalCalculate($data);
+                break;
+
+            // 检查是否24未完成OGTT
+            case 'check_ogtt' :
+
+                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual']);
                 break;
             default:
         }
@@ -359,6 +367,24 @@ class EventService
             ]);
         }
 
+    }
+
+    private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual)
+    {
+        if ($isSendOgtt == 0) {
+            $week = week($lastMenstrual);
+            if ($week >= 24) {
+                $wxConsumerInfoModel = new WxConsumerInfoModel();
+                $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
+                $content = BaseUtil::querySendMsg(8, 0, 2);
+                if ($content != '') {
+                    subSendCustomMsg($consumerInfo['openId'], $content, 1);
+
+                    $weiXin = new Weixin();
+                    $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_send_ogtt' => 1]);
+                }
+            }
+        }
     }
 
     private function switchField($recordType)

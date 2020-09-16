@@ -242,6 +242,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
     // 查询生化报告列表
     Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
 
+    // 发生未完成ogtt的消息
+    Route::rule('sendSendOgtt', 'doctor/:version.job/sendSendOgtt', 'get|options');
 })->middleware('log');
 
 // permissions

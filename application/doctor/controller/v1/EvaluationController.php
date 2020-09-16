@@ -26,6 +26,7 @@ use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
@@ -217,6 +218,9 @@ class EvaluationController extends UserInfoController
         $consumer->educational_level = $baseInfo['educationalLevel'];
         $consumer->save();
 
+        // 判断是否发生ogtt模板消息
+        (new EventService())->sendEvent('check_ogtt',
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']]);
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);

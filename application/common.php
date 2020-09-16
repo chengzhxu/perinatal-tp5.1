@@ -426,6 +426,32 @@ function gestationalWeek($lastMenstrual, $currTime = '')
     return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
+function week($lastMenstrual, $currTime = '')
+{
+    $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
+    $last = strtotime($lastMenstrual);
+    if ($last == $curr) {
+        return '0';
+    }
+    $time = $curr - $last;
+    $dayAll = $time / Constant::TWO_HOURS + 1; //17
+    $day = $dayAll % Constant::WEEK; //3
+    if($day == 0) $day = 7;
+    $week = ($dayAll - $day) / Constant::WEEK; //2
+
+    if ($week < 1) {
+        $week = 0;
+    }
+    if ($day == 7) {
+        $week++;
+    }
+    if ($week >= 42) {
+        $week = 42;
+    }
+
+    return $week;
+}
+
 /**
  * 获得预产期
  *
