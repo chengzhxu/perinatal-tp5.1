@@ -25,6 +25,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'outpatientName', title: '科室', width: 150, sort: true, align:'center'},
             {field: 'verifyDoctorNum', title: '认证医生数', width: 110, sort: true, align:'center'},
             {field: 'regConsumerNum', title: '注册患者数', width: 150, sort: true, align:'center'},
+            {field: 'regConsumerNumPoor', title: '昨日新增注册患者数', width: 180, sort: true, align:'center'},
             {field: 'firstVerifyTime', title: '医生首次认证时间', width: 200, sort: true, align:'center'},
             {field: 'visitNum', title: '预约随访总数', width: 150, sort: true, align:'center'},
             {field: 'pushReportNum', title: '推送报告总数', width: 150, sort: true, align:'center'},

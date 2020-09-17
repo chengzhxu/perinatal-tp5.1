@@ -64,12 +64,11 @@ class DataShowController extends Controller
 
             if (!empty($ids)) {
                 $where = [
-                    ['record_date', '>=', date('Y-m-d', time())],
-                    ['record_date', '<=', date("Y-m-d", strtotime("-1 day"))],
+                    ['record_date', '<=', date('Y-m-d', strtotime("-1 day"))],
+                    ['record_date', '>=', date("Y-m-d", strtotime("-2 day"))],
                     ['hospital_outpatient_id', 'in', $ids],
                 ];
                 $list = $dataShowModel->getDatePoor($where);
-
                 $map = [];
                 if (!empty($list)) {
                     foreach ($list as $item => $value) {
@@ -84,7 +83,9 @@ class DataShowController extends Controller
 
             foreach ($data['data'] as $item => $value) {
                 if ($value['hospitalOutpatientId'] != null) {
-                    $data['data'][$item]['regConsumerNum'] = $map[$value['hospitalOutpatientId']];
+                    $data['data'][$item]['regConsumerNumPoor'] = $map[$value['hospitalOutpatientId']];
+                } else {
+                    $data['data'][$item]['regConsumerNumPoor'] = '';
                 }
             }
 
