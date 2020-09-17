@@ -526,7 +526,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.create_time,
 	                         consumerInfo.last_menstrual lastMenstrual,
 	                         item.item_value groupLabelString,
-	                         consumerInfo.reg_time regTime,
+	                         DATE_FORMAT("%Y-%m-%d", consumerInfo.reg_time) regTime,
 	                         IFNULL(warning.weight_warning, 0) weightWarning,
 	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString'
             )
