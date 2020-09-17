@@ -153,6 +153,9 @@ class Constant
     /** 膳食报告微信模板 */
     const DIETARY_TEMPLATE = 'dietary_template';
 
+    /** 检测启动提醒 */
+    const DETECTION_START_REMINDER = 'detection_start_reminder';
+
     /** 体重微信模板 */
     const WEIGHT_TEMPLATE = 'weight_template';
 
