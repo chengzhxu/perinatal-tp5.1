@@ -372,17 +372,22 @@ class EventService
     private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual)
     {
         if ($isSendOgtt == 0) {
-            $week = week($lastMenstrual);
-            if ($week >= 24) {
-                $wxConsumerInfoModel = new WxConsumerInfoModel();
-                $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
-                $content = BaseUtil::querySendMsg(8, 0, 2);
-                if ($content != '') {
-                    subSendCustomMsg($consumerInfo['openId'], $content, 1);
+            $weiXin = new Weixin();
+            $res = $weiXin->queryCommon('t_biochemical_results', ['consumer_id' => $consumerId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
+            if (empty($res)) {
+                $week = week($lastMenstrual);
+                if ($week >= 24) {
+                    $wxConsumerInfoModel = new WxConsumerInfoModel();
+                    $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
+                    $content = BaseUtil::querySendMsg(8, 0, 2);
+                    if ($content != '') {
+                        subSendCustomMsg($consumerInfo['openId'], $content, 1);
 
-                    $weiXin = new Weixin();
-                    $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_send_ogtt' => 1]);
+                        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_send_ogtt' => 1]);
+                    }
                 }
+            } else {
+                $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_send_ogtt' => 1]);
             }
         }
     }
