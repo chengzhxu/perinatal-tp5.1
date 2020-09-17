@@ -52,6 +52,45 @@ class DataShowController extends Controller
         $dataShowModel = new DataShowModel();
         $result = $dataShowModel->getDataShow($map, $page, $pageSize, $order);
 
+        if (!empty($result)) {
+            $data = $result->toArray();
+
+            $ids = [];
+            foreach ($data['data'] as $item => $value) {
+                if ($value['hospitalOutpatientId'] != null) {
+                    array_push($ids, $value['hospitalOutpatientId']);
+                }
+            }
+
+            if (!empty($ids)) {
+                $where = [
+                    ['record_date', '>=', date('Y-m-d', time())],
+                    ['record_date', '<=', date("Y-m-d", strtotime("-1 day"))],
+                    ['hospital_outpatient_id', 'in', $ids],
+                ];
+                $list = $dataShowModel->getDatePoor($where);
+
+                $map = [];
+                if (!empty($list)) {
+                    foreach ($list as $item => $value) {
+                        if (isset($map[$value['hospital_outpatient_id']])) {
+                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'] - $map[$value['hospital_outpatient_id']];
+                        } else {
+                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'];
+                        }
+                    }
+                }
+            }
+
+            foreach ($data['data'] as $item => $value) {
+                if ($value['hospitalOutpatientId'] != null) {
+                    $data['data'][$item]['regConsumerNum'] = $map[$value['hospitalOutpatientId']];
+                }
+            }
+
+            self::returnMsg(200, ['page' => getPage($page, $pageSize, $data['total']), 'data' => $data['data']]);
+        }
+
         self::returnMsg(200, $result);
     }
 
@@ -67,7 +106,7 @@ class DataShowController extends Controller
     {
 
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow([], 1, 99999);
+        $result = $dataShowModel->getDataShow([], 1, 99999, '');
         $arr = $result->toArray();
 
         $weiXin = new Weixin();
@@ -79,7 +118,7 @@ class DataShowController extends Controller
                 $local[CommonUtil::humpToLine($i)] = $v;
             }
 
-            $local['rocord_date'] = date('Y-m-d', time());
+            $local['record_date'] = date('Y-m-d', time());
             $weiXin->insertCommon('t_log_data_record', $local);
         }
 

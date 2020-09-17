@@ -18,11 +18,18 @@ use think\Db;
 class DataShowModel
 {
 
-    public function getDataShow($map, $page, $pageSize, $order)
+    public function getDataShow($map, $page, $pageSize, $order = '')
     {
         return Db::name('v_weichan_yingyang')
             ->where($map)
             ->order($order)
             ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function getDatePoor($where)
+    {
+        return Db::name('t_log_data_record')
+            ->where($where)
+            ->select();
     }
 }
