@@ -133,7 +133,7 @@ class DataController extends UserInfoController
 
             $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
 
-            $permissions = (new PermissionsService())->getDoctorPermissions($this->userInfo['id']);
+            $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
             if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
                 $column = ['CC', 'BZ', 'BY', 'BX', 'BW', 'BV', 'BU', 'BT', 'BS', 'BR', 'BQ', 'BP', 'BO', 'BN', 'BM', 'BL', 'BK', 'BJ', 'BI', 'BH', 'BG', 'BF', 'AJ', 'AD', 'AC', 'Z', 'Y', 'P', 'J'];
                 foreach ($column as $i => $v) {

@@ -529,7 +529,7 @@ class InterventionController extends UserInfoController
         /** 插入log记录表 */
 
         // 获取医生的权限
-        $permissions = (new PermissionsService())->getDoctorPermissions($this->userInfo['id']);
+        $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
             [
