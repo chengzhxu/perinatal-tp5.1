@@ -89,7 +89,7 @@ class ConsumerVisitModel extends Model
      * @datetime 2019/7/29 19:32
      *
      */
-    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map)
+    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
