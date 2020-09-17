@@ -89,7 +89,7 @@ class ConsumerVisitModel extends Model
      * @datetime 2019/7/29 19:32
      *
      */
-    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId)
+    public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map)
     {
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
@@ -98,6 +98,7 @@ class ConsumerVisitModel extends Model
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
+            ->where($map)
             ->whereRaw($where, ['date1' => $date])
             ->whereRaw('op_status = 0 and  is_delete = 0')
             ->order('appointment_date', $orderColumn)

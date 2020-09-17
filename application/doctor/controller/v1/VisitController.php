@@ -128,10 +128,22 @@ class VisitController extends UserInfoController
         $pages = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
+        $startTime = $request->param('startTime', '');
+        $endTime = $request->param('endTime', '');
+
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
             self::returnMsg(999, [], "患者信息不存在");
+        }
+
+        $map = [];
+        if ($startTime != '') {
+            $map[] = ['appointment_date', '>=', $startTime];
+        }
+
+        if ($endTime != '') {
+            $map[] = ['appointment_date', '<=', $endTime];
         }
 
         /** 校验签名 */
@@ -150,7 +162,8 @@ class VisitController extends UserInfoController
             $pageSize,
             $pages,
             "desc",
-            $this->userInfo['relOutpatientId']
+            $this->userInfo['relOutpatientId'],
+            $map
         );
 
         self::returnMsg(200, $result);
