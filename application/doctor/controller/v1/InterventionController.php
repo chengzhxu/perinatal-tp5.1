@@ -558,6 +558,7 @@ class InterventionController extends UserInfoController
                 'gi_food_table'            => $permissions['gi_food_table'],
                 'doctor_advice_value'      => $permissions['doctor_advice'],
                 'print_function'           => $permissions['print_function'],
+                'food_exchange_method'     => $permissions['food_exchange_method'],
             ]
         );
         if ($data['type'] == 1) {
