@@ -115,6 +115,7 @@ class EvaluationController extends Controller
         $consumer->profession = $baseInfo['profession'];
         $consumer->educational_level = $baseInfo['educationalLevel'];
         $consumer->is_evaluation = 1;
+        $consumer->household_income = $baseInfo['householdIncome'];
 
         $consumer->save();
 
