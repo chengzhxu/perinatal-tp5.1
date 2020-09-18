@@ -201,7 +201,7 @@ class InterventionModel
                        intervention.gi_food_table giFoodTable,
                        intervention.doctor_advice_value doctorAdviceValue,
                        intervention.print_function printFunction,
-                       intervention.food_exchange_method foodExchangeMethod,
+                       intervention.food_exchange_method foodExchangeMethod
                        '
                 )
             ->find();
