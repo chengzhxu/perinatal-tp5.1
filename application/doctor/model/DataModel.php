@@ -83,7 +83,8 @@ class DataModel extends Model
                     ['indicator.op_status', '=', 0],
                     ['result.is_delete', '=', 0],
                     ['result.op_status', '=', 0],
-                    ['result.consumer_id', 'in', $userList]
+                    ['result.consumer_id', 'in', $userList],
+                    ['indicator.report_code', '=', 'blood_sugar_record'],
                 ]
             )
             ->order('result.record_date desc')
