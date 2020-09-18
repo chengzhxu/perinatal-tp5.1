@@ -138,6 +138,7 @@ class InterventionController extends Controller
                 $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
+                $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -241,6 +242,7 @@ class InterventionController extends Controller
         $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
         $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
         $distribution['permissions']['printFunction'] = $data['printFunction'];
+        $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {

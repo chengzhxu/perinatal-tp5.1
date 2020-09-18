@@ -200,7 +200,8 @@ class InterventionModel
                        intervention.exercise_advice exerciseAdvice,
                        intervention.gi_food_table giFoodTable,
                        intervention.doctor_advice_value doctorAdviceValue,
-                       intervention.print_function printFunction
+                       intervention.print_function printFunction,
+                       intervention.food_exchange_method foodExchangeMethod,
                        '
                 )
             ->find();

@@ -148,6 +148,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
+                $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -327,6 +328,7 @@ class InterventionController extends UserInfoController
             $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
             $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
             $distribution['permissions']['printFunction'] = $data['printFunction'];
+            $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
 
             /** 设置建立报告时的分组 */
             $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
