@@ -32,7 +32,7 @@ class QuestionnaireModel
                 ]
             )
             ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken')
-            ->order('result.record_date desc')
+            ->order('result.record_date desc, result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
