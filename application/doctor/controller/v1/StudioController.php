@@ -205,13 +205,12 @@ class StudioController extends UserInfoController
                     break;
 
                 case 2 :
-                    $base[] = ['warning.weight_warning', '=', 1];
+                    //$base[] = ['warning.weight_warning', '=', 1];
                     $raw .= ' and (warningPush.is_push = 1 or warningPush.is_push IS NOT NULL)';
                     break;
 
                 case 3 :
-                    $base[] = ['warning.weight_warning', '=', 0];
-                    $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL)';
+                    $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
                     break;
             }
         }
@@ -228,11 +227,13 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
-        //$page = $studioModel->countMotherList($data, $where, $base);
+
+        $total = $studioModel->countMotherListAdmin($data, $where, $base, $raw);
+        $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
 
         $resArray = $result->toArray();
         $data = $resArray['data'];
-        $page = [];
+
         if (!empty($data)) {
             foreach ($data as $item => $value) {
                 if ($value['illnessLabel'] != null) {
@@ -251,7 +252,7 @@ class StudioController extends UserInfoController
                 $gestationalWeek = gestationalWeek($value['lastMenstrual']);
                 $data[$item]['gestationalWeek'] = $gestationalWeek;
             }
-            $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
+
         }
 
         // 返回结果

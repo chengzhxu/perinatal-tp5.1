@@ -566,7 +566,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
-            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\'))', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
@@ -597,13 +597,62 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.last_menstrual lastMenstrual,
 	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
-	                         IF(warning.weight_warning = 0, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 2), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 1, 2)) weightWarning,
-	                         IF(warning.weight_warning = 0, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常", "增重异常已处理")) weightWarningString,
+	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
+                             IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常", "增重异常已处理")) weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
 	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+    }
+
+    public function countMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ')
+    {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join(
+                't_attention attention',
+                'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
+            )
+            ->join(
+                't_consumer_illness illness',
+                'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
+                'left'
+            )
+            ->join(
+                '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
+JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
+WHERE ill.op_status = 0 
+GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
+                'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
+                'left'
+            )
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
+            ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
+            ->where(
+                "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
+                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
+                ." and is_delete = 0 and op_status = 0 ) ))"
+            )
+            ->where(
+                [
+                    'attention.is_delete'          => 0,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete'       => 0,
+                    'consumerInfo.perfect_status'  => 1,
+                ]
+            )
+            ->where($where)
+            ->where($copy)
+            ->where($raw)
+            ->field('count(DISTINCT consumerInfo.id) total')
+            ->select();
     }
 
     public function countMotherList($data)
