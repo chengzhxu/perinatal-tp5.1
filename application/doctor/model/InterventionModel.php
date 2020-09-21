@@ -193,7 +193,16 @@ class InterventionModel
                        intervention.current_gestational_week currentGestationalWeek,
                        intervention.distribution_list distributionList,
                        intervention.weight_ratio weightRatio,
-                       ifnull(intervention.doctor_advice, "") doctorAdvice'
+                       ifnull(intervention.doctor_advice, "") doctorAdvice,
+                       intervention.table_each_meal tableEachMeal,
+                       intervention.recipes_case recipesCase,
+                       intervention.exchange_food_table exchangeFoodTable,
+                       intervention.exercise_advice exerciseAdvice,
+                       intervention.gi_food_table giFoodTable,
+                       intervention.doctor_advice_value doctorAdviceValue,
+                       intervention.print_function printFunction,
+                       intervention.food_exchange_method foodExchangeMethod
+                       '
                 )
             ->find();
     }

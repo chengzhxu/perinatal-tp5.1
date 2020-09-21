@@ -29,7 +29,9 @@ class HospitalValidate extends Validate
         'name'     => 'require',
         'province' => 'require',
         'city'     => 'require',
-        'area'     => 'require'
+        'area'     => 'require',
+        'hospitalId'    => 'require',
+        'roleId'    => 'require',
     ];
 
     protected $message = [
@@ -37,7 +39,8 @@ class HospitalValidate extends Validate
         'province.require' => '请输入省份',
         'city.require'     => '请选择城市',
         'area.require'     => '请输入区域',
-
+        'hospitalId.require' => '请选择医院',
+        'roleId.require'    => '请选择角色',
     ];
 
     protected $scene = [
@@ -54,6 +57,11 @@ class HospitalValidate extends Validate
             'province',
             'city',
         ],
+
+        'setHospitalRole' => [
+            'hospitalId',
+            'roleId'
+        ]
     ];
 
 }

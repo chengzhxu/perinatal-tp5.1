@@ -237,3 +237,10 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
 
 })->middleware('log');
+
+// permissions
+Route::group(['name' => ':version/doctor/permissions'], function () {
+    // 查询生化报告列表
+    Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
+
+})->middleware('log');

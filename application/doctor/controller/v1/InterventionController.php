@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
+use app\common\service\PermissionsService;
 use app\doctor\model\InterventionModel;
 use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
@@ -138,6 +139,16 @@ class InterventionController extends UserInfoController
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
                 $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
+
+                // 将权限信息加入结果中
+                $consumerInfo['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+                $consumerInfo['permissions']['recipesCase'] = $data['recipesCase'];
+                $consumerInfo['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+                $consumerInfo['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+                $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
+                $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+                $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
+                $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -308,6 +319,16 @@ class InterventionController extends UserInfoController
 
             // 将医嘱部分添加到结果中
             $distribution['doctorAdvice'] = $data['doctorAdvice'];
+
+            // 将权限信息加入结果中
+            $distribution['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+            $distribution['permissions']['recipesCase'] = $data['recipesCase'];
+            $distribution['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+            $distribution['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+            $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
+            $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+            $distribution['permissions']['printFunction'] = $data['printFunction'];
+            $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
 
             /** 设置建立报告时的分组 */
             $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
@@ -508,6 +529,9 @@ class InterventionController extends UserInfoController
         }
         $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id']);
         /** 插入log记录表 */
+
+        // 获取医生的权限
+        $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
             [
@@ -528,7 +552,15 @@ class InterventionController extends UserInfoController
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
                 'distribution_list'        => $data['distributionList'],
                 'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
-                'doctor_advice'             =>$data['doctorAdvice'],
+                'doctor_advice'            => $data['doctorAdvice'],
+                'table_each_meal'          => $permissions['table_each_meal'],
+                'recipes_case'             => $permissions['recipes_case'],
+                'exchange_food_table'      => $permissions['exchange_food_table'],
+                'exercise_advice'          => $permissions['exercise_advice'],
+                'gi_food_table'            => $permissions['gi_food_table'],
+                'doctor_advice_value'      => $permissions['doctor_advice'],
+                'print_function'           => $permissions['print_function'],
+                'food_exchange_method'     => $permissions['food_exchange_method'],
             ]
         );
         if ($data['type'] == 1) {

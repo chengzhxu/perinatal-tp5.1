@@ -9,6 +9,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\WxUserInfoModel;
+use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\DataModel;
 use app\doctor\validate\DataValidate;
@@ -131,6 +132,14 @@ class DataController extends UserInfoController
             $date = $this->templatesAndHeaders($value, array_keys($userArray));
 
             $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+
+            $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
+            if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
+                $column = ['CC', 'BZ', 'BY', 'BX', 'BW', 'BV', 'BU', 'BT', 'BS', 'BR', 'BQ', 'BP', 'BO', 'BN', 'BM', 'BL', 'BK', 'BJ', 'BI', 'BH', 'BG', 'BF', 'AJ', 'AD', 'AC', 'Z', 'Y', 'P', 'J'];
+                foreach ($column as $i => $v) {
+                    $excel->getActiveSheet()->removeColumn($v);
+                }
+            }
             $index++;
         }
 

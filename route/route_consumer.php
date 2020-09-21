@@ -170,3 +170,10 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/index', 'consumer/:version.weixin/index');
 
 })->middleware('log');
+
+// permissions
+Route::group(':version/consumer/permissions', function () {
+
+    // getUserPermissionsList
+    Route::rule('/getUserPermissionsList', 'consumer/:version.permissions/getUserPermissionsList');
+})->middleware(['log', 'cors', 'token']);

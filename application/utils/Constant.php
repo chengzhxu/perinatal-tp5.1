@@ -277,4 +277,7 @@ class Constant
 
     /** 默认图片 */
     const DEFAULT_IMAGE = 'http://101onlinetest.doctopia.com.cn/1595384905046SzXUdQGmOtAGcpgonV4TeP34.png';
+
+    /** 克 */
+    const G = '克';
 }

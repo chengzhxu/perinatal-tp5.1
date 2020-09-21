@@ -1,0 +1,35 @@
+<form class="fsh-pop">
+    <div id="add_form" class="layui-form">
+        <div class="layui-input-block" style="display: none">
+            <input type="hidden" name="parentId" value="<%=id%>">
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 资源名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="modelName" maxlength="50" lay-verify="required" placeholder="请输入资源名称" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 资源类型</label>
+            <div class="layui-input-block">
+                <select id="resTypeList" name="resType"  lay-verify="required">
+                    <option value="">请选择资源类型</option>
+                    <option value="1">模块</option>
+                    <option value="2">功能</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 资源编码</label>
+            <div class="layui-input-block">
+                <input type="text" name="modelCode" maxlength="30" lay-verify="required" placeholder="请输入资源编码" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i>*</i> 资源排序</label>
+            <div class="layui-input-block">
+                <input type="text" name="resOrder" maxlength="11" lay-verify="required|number" placeholder="请输入资源排序" class="layui-input">
+            </div>
+        </div>
+    </div>
+</form>

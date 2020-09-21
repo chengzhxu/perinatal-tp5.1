@@ -12,6 +12,7 @@ use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
 use app\common\service\EventService;
+use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
 use app\doctor\model\InterventionModel;
@@ -635,6 +636,8 @@ class BloodSugarController
 
     public function getFoodInfo(Request $request)
     {
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
 
         $type = $request->get("type", 0);
         $foodId = $request->get("foodId", '');
@@ -642,6 +645,16 @@ class BloodSugarController
         if ($foodId == '') {
             self::returnMsg(4400);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $weiXin = new Weixin();
         if ($type == 0) {
@@ -662,7 +675,23 @@ class BloodSugarController
         $bloodSugarModel = new BloodSugarModel();
         $unit = $bloodSugarModel->queryDict($code, $foodId);
 
-        $foodInfo['unit'] = $unit;
+        // 判断是否具有量词的权限
+        $permissionsList = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+
+        if (empty($permissionsList) || $permissionsList['dict_unit'] == 0) {
+            if (empty($unit)) {
+                $foodInfo['unit'] = $unit;
+            } else {
+                foreach ($unit as $item => $value) {
+                    if ($value['item_value'] == Constant::G) {
+                        $foodInfo['unit'] = [$value];
+                        break;
+                    }
+                }
+            }
+        } else {
+            $foodInfo['unit'] = $unit;
+        }
 
         self::returnMsg(200, $foodInfo);
     }

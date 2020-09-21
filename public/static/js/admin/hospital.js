@@ -18,19 +18,21 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '医院数据',
         cols: [[
-            {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left',},
-            {field: 'name', title: '医院名称', width: 200, sort: true},
-            {field: 'province', title: '省份', width: 150, sort: true},
-            {field: 'city', title: '城市', width: 150, sort: true},
-            {field: 'area', title: '区域', width: 150, sort: true},
-            {field: 'subName', title: '上级医院', width: 150, sort: true},
+            {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left', align: 'center'},
+            {field: 'name', title: '医院名称', width: 200, sort: true, align: 'center'},
+            {field: 'province', title: '省份', width: 150, sort: true, align: 'center'},
+            {field: 'city', title: '城市', width: 150, sort: true, align: 'center'},
+            {field: 'area', title: '区域', width: 150, sort: true, align: 'center'},
+            {field: 'subName', title: '上级医院', width: 150, sort: true, align: 'center'},
+            {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 300, templet: function (data) {
+                field: 'lock', title: '操作', width: 400, templet: function (data) {
                     var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
 
+                    f = '<button class="layui-btn layui-btn-sm" lay-event="selectRole" >选择角色</button>';
                     if (userInfo != null && data.id == userInfo.hospitalId) {
 
                         d = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" lay-event="subDel" >删除</button>';
@@ -40,7 +42,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     }
 
                     e = '<button class="layui-btn layui-btn-sm" lay-event="selectOutpatient" >门诊选择</button>';
-                    return c + b + e + d;
+
+                    return c + b + e + f + d;
                 }, unresize: true, align: 'center'
             },
             {
@@ -299,6 +302,41 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     //     }
                     // })
                 },
+            })
+        } else if (layEvent = 'selectRole') {
+            showDialogByGet({
+                title: '设置角色'
+                , template: '/admin/hospital/sethospitalrole'
+                , tableObj: tableObj
+                , width: 400
+                , height: 500
+                , htmlData: data,
+                yes: function (index, layero, layerInstance) {
+                    var datas = $("#add_form").parseForm();
+                    console.log(datas)
+                    $.ajax({
+                        type: "POST",
+                        method: 'POST',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/setHospitalRole',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll();
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                }
             })
         }
     });
