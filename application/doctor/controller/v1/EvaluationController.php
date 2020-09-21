@@ -26,7 +26,6 @@ use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
-use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;

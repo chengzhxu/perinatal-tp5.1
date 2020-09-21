@@ -73,7 +73,6 @@ class JobController
             $ogttList = $jobModel->getSendOgttList();
             if (!empty($ogttList)) {
                 $weiXin = new Weixin();
-                $ogttList = [['openid' => 'oZtsFwXUNzzrss0lE063ehiHYVek', 'consumerId' => 1199]];
                 foreach ($ogttList as $i => $v) {
                     //subSendCustomMsg($v['openid'], $content, 1);
                     BaseUtil::sendInterventionInfo([], $v['openid'], 1, 'detection_start_reminder', '');

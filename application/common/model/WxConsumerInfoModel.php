@@ -22,6 +22,7 @@ use think\Model;
  *
  * @property string $birth_date
  * @property string $educational_level
+ * @property string $household_income
  *
  * @property int $gestational_week
  * @property int $last_menstrual
