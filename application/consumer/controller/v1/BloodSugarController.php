@@ -692,6 +692,8 @@ class BloodSugarController
         } else {
             $foodInfo['unit'] = $unit;
         }
+        $foodInfo['unit'] = $unit;
+        $foodInfo['baseInfo'] = $foodInfo['energyKcal'] . '千卡/100克';
 
         self::returnMsg(200, $foodInfo);
     }
@@ -830,10 +832,12 @@ class BloodSugarController
                     'record_type' => $value['indicatorCode'],
                     'id'          => $value['resultId'],
                 ];
+
+                $recordTargetDate = isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null;
                 $weiXin->updateCommon(
                     't_user_record_result',
                     $where,
-                    ['record_key' => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit']]
+                    ['record_key' => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit'], 'record_target_date' => $recordTargetDate]
                 );
             } else {
                 // 查询数据是否存在
@@ -864,6 +868,11 @@ class BloodSugarController
                         }
                     }
 
+                    // TODO 操作药品记录信息
+                    if ($param['recordCode'] == 'use_medicine_record') {
+                        $this->chooseMedicineRecord($userInfo['id'], $recordKey);
+                    }
+
                     $weiXin->insertCommon(
                         't_user_record_result',
                         [
@@ -873,6 +882,7 @@ class BloodSugarController
                             'record_value' => $value['value'],
                             'consumer_id'  => $userInfo['id'],
                             'value_unit'   => $value['valueUnit'],
+                            'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
                         ]
                     );
                 } else {
@@ -888,7 +898,14 @@ class BloodSugarController
 
                         // 若不唯一的数据出现重复记录 则覆盖之前的值
                         $queryWhere['record_key'] = $recordKey;
-                        $isExist = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+
+                        // 若类型为用药记录 不检查重复数据
+                        if ($param['recordCode'] == 'use_medicine_record') {
+                            $isExist = [];
+                        } else {
+                            $isExist = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+                        }
+
                         if (!empty($isExist) && $isExist['id'] != null) {
                             $weiXin->updateCommon('t_user_record_result', $queryWhere, ['record_value' => $value['value'], 'value_unit' => $value['valueUnit']]);
                         } else {
@@ -902,6 +919,10 @@ class BloodSugarController
                                 }
                             }
 
+                            if ($param['recordCode'] == 'use_medicine_record') {
+                                $this->chooseMedicineRecord($userInfo['id'], $recordKey);
+                            }
+
                             $weiXin->insertCommon(
                                 't_user_record_result',
                                 [
@@ -911,6 +932,7 @@ class BloodSugarController
                                     'record_value' => $value['value'],
                                     'consumer_id'  => $userInfo['id'],
                                     'value_unit'   => $value['valueUnit'],
+                                    'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
                                 ]
                             );
                         }
@@ -936,6 +958,7 @@ class BloodSugarController
                                 'record_key'   => $recordKey,
                                 'record_value' => $value['value'],
                                 'value_unit'   => $value['valueUnit'],
+                                'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
                             ]
                         );
                     }
@@ -1726,6 +1749,26 @@ class BloodSugarController
             $weiXin->insertCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'choose_count' => 1, 'type' => $type]);
         } else {
             $weiXin->updateCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], ['choose_count' => $res['choose_count'] + 1]);
+        }
+    }
+
+    /**
+     * 方法描述 选择药品记录
+     *
+     * @author   zhd
+     * @date     2020-07-23 19:48:30
+     * @param
+     * @name time
+     */
+    private function chooseMedicineRecord($consumerId, $medicineId)
+    {
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_log_choose_medicine', ['consumer_id' => $consumerId, 'medicine_id' => $medicineId], '*');
+        if (empty($res)) {
+            $weiXin->insertCommon('t_log_choose_medicine', ['consumer_id' => $consumerId, 'medicine_id' => $medicineId, 'choose_count' => 1]);
+        } else {
+            $weiXin->updateCommon('t_log_choose_medicine', ['consumer_id' => $consumerId, 'medicine_id' => $medicineId], ['choose_count' => $res['choose_count'] + 1]);
         }
     }
 }

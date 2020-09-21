@@ -19,6 +19,8 @@ use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use function GuzzleHttp\Psr7\str;
+use Monolog\Handler\IFTTTHandler;
+use function PHPSTORM_META\elementType;
 use think\Request;
 
 class BloodSugarController extends UserInfoController
@@ -196,6 +198,10 @@ class BloodSugarController extends UserInfoController
 
         // 获取用户id
         $consumerId = $request->get('consumerId', '');
+
+        // 获取请求类型
+        $type = $request->get("type", 0);
+
         if ($consumerId == null) {
 
             self::returnMsg(4400, [], '用户id不能为空');
@@ -261,11 +267,41 @@ class BloodSugarController extends UserInfoController
             ];
 
             // 查询相应数据
-            $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
+            $raw = '';
+            if ($type == 1) {
+                $raw = 'result.record_target_date asc, result.id asc';
+            }
+            $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1, $raw);
 
             // 组装结果集的时间序列
-            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
+            if ($type == 0) {
+                $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
+            } elseif($type == 1) {
+                // type = 1 表示查询用药记录表格
+                $result = $this->sequenceRepeat($result, $recordCode, $target['startDate'], $target['endDate']);
 
+                if (!empty($result)) {
+                    // 查询药品列表
+                    $medicine = $bloodSugarModel->selectCommon('t_medicine_list', [], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
+                    $medicineList = [];
+                    foreach ($medicine as $item => $value) {
+                        $medicineList[$value['id']] = $value;
+                    }
+
+                    foreach ($result as $item => $value) {
+                        if (!empty($value)) {
+                            foreach ($value as $i => $v) {
+                                $result[$item][$i]['recordTargetDate'] = date('h:i', strtotime($v['recordTargetDate']));
+                                $result[$item][$i]['recordKey'] = $medicineList[$v['recordKey']]['medicineName'];
+                                $result[$item][$i]['valueKey'] = $medicineList[$v['recordKey']]['medicineGeneralName'];
+                            }
+                        }
+                    }
+                }
+
+            } elseif ($type == 2) {
+                $result = $this->sequenceRepeat($result, $recordCode, $target['startDate'], $target['endDate']);
+            }
 
             self::returnMsg(200, $result);
         } else {
@@ -909,6 +945,54 @@ class BloodSugarController extends UserInfoController
             }
         }
 
+        // 查询运动信息
+        $whereTwo = [
+            ['result.is_delete', '=', 0],
+            ['result.op_status', '=', 0],
+            ['result.consumer_id', '=', $consumerId],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['indicator.report_code', '=', 'motion_record'],
+            ['indicator.is_delete', '=', 0],
+            ['indicator.op_status', '=', 0],
+        ];
+
+        // 查询相应数据
+        $motion = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
+        if (!empty($motion)) {
+            foreach ($motion as $item => $value) {
+                $result[$value['recordDate']]['motion'][] = $value['recordKey'] . '：' . $value['value'];
+            }
+        }
+
+        // 查询用药记录信息
+        $medicine = [
+            ['result.is_delete', '=', 0],
+            ['result.op_status', '=', 0],
+            ['result.consumer_id', '=', $consumerId],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['indicator.report_code', '=', 'use_medicine_record'],
+            ['indicator.is_delete', '=', 0],
+            ['indicator.op_status', '=', 0],
+        ];
+        // 查询相应数据
+        $medicineRecord = $bloodSugarModel->queryBloodSugarInfo($medicine, 1, 'result.record_target_date asc, result.id asc');
+        // 查询药品列表
+        $medicine = $bloodSugarModel->selectCommon('t_medicine_list', [], 'id, medicine_name medicineName, medicine_general_name medicineGeneralName');
+        $medicineList = [];
+        foreach ($medicine as $item => $value) {
+            $medicineList[$value['id']] = $value;
+        }
+
+        foreach ($medicineRecord as $item => $value) {
+            $value['recordTargetDate'] = date('h:i', strtotime($value['recordTargetDate']));
+            $value['valueKey'] = $medicineList[$value['recordKey']]['medicineGeneralName'];
+            $value['recordKey'] = $medicineList[$value['recordKey']]['medicineName'];
+
+            $result[$value['recordDate']]['medicine'][] = $value;
+        }
+
         foreach ($dateList as $item => $value) {
             if (!isset($result[$value])) {
                 $result[$value] = [];
@@ -1086,6 +1170,57 @@ class BloodSugarController extends UserInfoController
             $template['dateStr'] = '';
             $template['timeStamp'] = '';
         }
+
+        return $res;
+    }
+
+    /**
+     * 方法描述 构建重复序列
+     *
+     * @author   zhd
+     * @date 2020-08-11 15:20:30
+     * @param
+     * @name time
+     */
+    public function sequenceRepeat($result, $recordCode, $startDate, $endDate)
+    {
+
+        $bloodSugarModel = new BloodSugarModel();
+        $resCodeList = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
+
+        $template = [];
+        if (empty($resCodeList)) {
+
+            return $resCodeList;
+        } else {
+            foreach ($resCodeList as $item => $value) {
+                $template[$value['indicatorCode']] = '';
+            }
+        }
+
+        $res = [];
+
+        // 处理查询结果集
+        foreach ($result as $item => $value) {
+            $res[$value['recordDate']][] = $value;
+        }
+
+        while ($endDate != $startDate) {
+
+            // 若查询结果为空 则拼装空结果集放入总结果集中 ； 若不为空则将数据组装放入结果集中
+            if (!isset($res[$endDate])) {
+
+                $res[$endDate] = [];
+            }
+
+            $endDate = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+        }
+
+        if (!isset($res[$startDate])) {
+            $res[$startDate] = [];
+        }
+
+        krsort($res);
 
         return $res;
     }

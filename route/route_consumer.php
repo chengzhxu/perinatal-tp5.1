@@ -177,3 +177,20 @@ Route::group(':version/consumer/permissions', function () {
     // getUserPermissionsList
     Route::rule('/getUserPermissionsList', 'consumer/:version.permissions/getUserPermissionsList');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/medicine'], function () {
+    // 操作用药方案
+    Route::rule('operationMedicinePlan', 'consumer/:version.medicine/operationMedicinePlan', 'post|options');
+
+    Route::rule('queryMedicineRecord', 'consumer/:version.medicine/queryMedicineRecord', 'get|options');
+
+    Route::rule('getMedicinePlanList', 'consumer/:version.medicine/getMedicinePlanList', 'get|options');
+
+    Route::rule('insertCustomMedicine', 'consumer/:version.medicine/insertCustomMedicine', 'post|options');
+
+    Route::rule('getMedicineList', 'consumer/:version.medicine/getMedicineList', 'get|options');
+
+    Route::rule('operationMedicine', 'consumer/:version.medicine/operationCustomMedicine', 'put|options');
+
+    Route::rule('getMedicineRecord', 'consumer/:version.medicine/getMedicineRecord', 'get|options');
+})->middleware(['log', 'cors', 'token']);
