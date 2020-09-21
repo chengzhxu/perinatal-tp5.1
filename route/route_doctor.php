@@ -240,7 +240,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
 // permissions
 Route::group(['name' => ':version/doctor/permissions'], function () {
-    // 查询生化报告列表
+    // 查询医生权限
     Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
 
 })->middleware('log');
