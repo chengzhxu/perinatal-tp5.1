@@ -1,0 +1,292 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2020/8/26 15:02
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\controller\v1;
+
+
+use app\common\model\Weixin;
+use app\common\service\QuestionnaireService;
+use app\consumer\model\QuestionnaireModel;
+use app\doctor\model\InterventionModel;
+use app\doctor\model\StudioModel;
+use app\utils\BaseUtil;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\RemarkUtil;
+use think\Request;
+
+class QuestionnaireController extends UserInfoController
+{
+
+    /**
+     * 方法描述 获取筛查报告列表
+     *
+     * @author   zhd
+     * @date 2020-08-26 11:12:30
+     * @param $request
+     * @return array
+     * @name time
+     */
+    public function getScreeningReportListDoctor(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 15);
+
+        $prefix = '膳食筛查问卷（FFQ）记录';
+        $studioModel = new StudioModel();
+        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $page, $pageSize);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 获取膳食筛查详情
+     *
+     * @author   zhd
+     * @date 2020-08-26 11:27:30
+     * @param $request
+     * @name time
+     */
+    public function getScreeningRecordInfoDoctor(Request $request)
+    {
+        $operationToken = $request->get('operationToken', '');
+        $consumerId = $request->get('consumerId', '');
+
+        if ($operationToken == '' || $consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
+        $result = [
+            'userInfo' => [
+                'realName' => $consumerInfo['realName'],
+                'age'      => birthday($consumerInfo['birthDate']),
+                //'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
+                'profession'      => $consumerInfo['profession'],
+                'height'          => round($consumerInfo['height']),
+                'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+                'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+                'outpatientName'      => $this->userInfo['outpatientName'],
+                'hospitalName'    => $hospital['name'],
+            ],
+            'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
+            'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
+        ];
+
+        $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
+
+        $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 保存医生医嘱 并 修改保存状态
+     *
+     * @author   zhd
+     * @date 2020-08-26 15:17:30
+     * @name time
+     * @param Request $request
+     */
+    public function saveQuestionnaireInfo(Request $request)
+    {
+
+        $param = $request->put();
+
+        if ($param['consumerId'] == null || $param['operationToken'] == null) {
+            self::returnMsg(4400);
+        }
+
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',
+            [
+                'operation_token' => $param['operationToken'],
+                'consumer_id' => $param['consumerId'],
+                'is_delete' => 0,
+            ], '*');
+
+        if (!empty($questionnaire)) {
+            // $param['type'] == 1 保存
+
+            if ($questionnaire['is_save'] == 0) {
+                $data['is_save'] = 1;
+                $data['doctor_advice'] = $param['doctorAdvice'];
+                $data['sender'] = $this->userInfo['id'];
+            }
+
+            // 保存并打印
+            if ($param['type'] == 2) {
+                $data['is_print'] = 1;
+                $weiXin->insertCommon('t_log_print',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'doctor_id' => $this->userInfo['id'],
+                        'report_type' => Constant::DIETARY,
+                        'report_id' => $questionnaire['id'],
+                    ]);
+            }
+
+            // 保存并发送
+            if ($param['type'] == 3) {
+                $data['is_send'] = 1;
+                $array = [
+                    'keyword1' => $consumerInfo['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
+            }
+
+            $weiXin->updateCommon('t_ffq_questionnaire_result',
+                [
+                    'operation_token' => $param['operationToken'],
+                    'consumer_id' => $param['consumerId'],
+                    'is_delete' => 0,
+                ],
+                $data
+            );
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取营养筛查列表
+     *
+     * @author   zhd
+     * @date 2020-08-27 14:13:30
+     * @param  $request
+     * @name time
+     * @return array
+     */
+    public function getNutritionalScreeningList(Request $request)
+    {
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 15);
+        $search = $request->get("search", '');
+
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
+
+        $where = [];
+        $str = '1 = 1';
+        if ($search != '') {
+            $str = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
+        }
+
+        if ($startTime != '') {
+            $where[] = ['result.create_time', '>=', $startTime];
+        }
+
+        if ($endTime != '') {
+            $where[] = ['result.create_time', '<=', $endTime];
+        }
+
+        $result = $questionnaireModel->getNutritionalScreeningList($this->userInfo['relOutpatientId'], $where, $str, $page, $pageSize);
+        $resultArray = $result->toArray();
+        if (!empty($resultArray['data'])) {
+            foreach ($resultArray['data'] as $item => $value) {
+                $resultArray['data'][$item]['age'] = birthday($value['birthDate']);
+                $resultArray['data'][$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
+                $resultArray['data'][$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+            }
+        }
+
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $resultArray['total']), 'data' => $resultArray['data']]);
+    }
+
+    private function gestationalWeek($lastMenstrual)
+    {
+        $curr = strtotime(date('Y-m-d', time()));
+        $last = strtotime($lastMenstrual);
+        if ($last == $curr) {
+            return '0'.Constant::WEEK_DAY.'1'.Constant::DAY;
+        }
+        $time = $curr - $last;
+        $dayAll = $time / Constant::TWO_HOURS + 1; //17
+        $day = $dayAll % Constant::WEEK; //3
+        if($day == 0) $day = 7;
+        $week = ($dayAll - $day) / Constant::WEEK; //2
+
+        if ($week < 1) {
+            $week = 0;
+        }
+        if ($day == 7) {
+            $week++;
+        }
+        if ($week >= 42) {
+            $week = 42;
+        }
+
+        return $week;
+    }
+}

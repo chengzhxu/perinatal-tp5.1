@@ -15,7 +15,9 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\PermissionsService;
+use app\common\model\WxConsumerInfoModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -86,6 +88,17 @@ class InterventionController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
+
+        // 查询最近的OGTT数据
+        $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt');
+
+        $ogttArray = [];
+        if (!empty($ogtt)) {
+            foreach ($ogtt as $i => $v) {
+                $ogttArray[$v['indicatorCode']] = $v['userResultValue'];
+            }
+        }
+
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
 
@@ -105,6 +118,7 @@ class InterventionController extends UserInfoController
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+            $consumerInfo['ogtt'] = $ogttArray;
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
@@ -338,6 +352,23 @@ class InterventionController extends UserInfoController
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
         }
 
+        // 加入ogtt数据
+        $distribution['ogtt'] = $ogttArray;
+
+        // 加入ogtt的原始分组
+        $groupLog = $weiXin->queryCommonOrder('t_log_group',
+            [
+                'consumer_id' => $data['consumerId'],
+                'is_delete' => 0,
+                'is_ogtt'   => 1,
+            ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
+
+        if (!empty($groupLog)) {
+            $distribution['originalGroupLabel'] = $groupLog['originalGroupLabel'];
+        } else {
+            $distribution['originalGroupLabel'] = '';
+        }
+
         /** 查询食物交换表模板 */
         $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
@@ -399,6 +430,7 @@ class InterventionController extends UserInfoController
             'interventionId'          => input('interventionId'),
             'distributionList'        => input('distributionList'),
             'doctorAdvice'            => input('doctorAdvice', ''),
+            'confirm'                 => input('confirm', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -478,6 +510,14 @@ class InterventionController extends UserInfoController
                 ['id' => $data['interventionId'], 'is_delete' => 0],
                 ['is_print' => 1]
             );
+
+            $weiXin->insertCommon('t_log_print',
+                [
+                    'consumer_id' => $consumer,
+                    'doctor_id' => $this->userInfo['id'],
+                    'report_type' => Constant::INTERVENTION,
+                    'report_id' => $data['interventionId'],
+                ]);
 
             self::returnMsg();
         }
@@ -563,6 +603,59 @@ class InterventionController extends UserInfoController
                 'food_exchange_method'     => $permissions['food_exchange_method'],
             ]
         );
+
+        // 此处进行ogtt是否超标判断
+        if ($data['fasting_plasma_glucose'] > 5.1 || $data['one_hour_blood_glucose'] > 10 || $data['two_hour_blood_glucose'] > 8.5) {
+
+            if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP) {
+
+                // 如果没有ogtt异常标签 则新增该标签
+                $this->addOgttException($data['consumer_id']);
+            } else {
+                // 判断是否确认转组
+                if ($data['confirm'] == 1) {
+
+                    // 如果没有ogtt异常标签 则新增该标签
+                    $this->addOgttException($data['consumer_id']);
+
+                    model('Weixin')->updateCommon(
+                        't_wx_consumer_info',
+                        ['id' => $data['consumer_id'], 'is_delete' => 0],
+                        ['group_label' => Constant::DISEASE_GROUP]
+                    );
+
+                    // 查询用户热卡记录表
+                    $this->fixKcalSummary($data['consumer_id'], Constant::DISEASE_GROUP);
+
+                    // 更新文案
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);
+                }
+            }
+        } else {
+            if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP && $data['confirm'] == 1) {
+                $groupLog = $weiXin->queryCommonOrder('t_log_group',
+                    [
+                        'consumer_id' => $data['consumer_id'],
+                        'is_delete' => 0,
+                        'is_ogtt'   => 1,
+                    ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
+
+                if (!empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
+                    model('Weixin')->updateCommon(
+                        't_wx_consumer_info',
+                        ['id' => $data['consumer_id'], 'is_delete' => 0],
+                        ['group_label' => $groupLog['originalGroupLabel']]
+                    );
+
+                    // 查询用户热卡记录表
+                    $this->fixKcalSummary($data['consumer_id'], $groupLog['originalGroupLabel']);
+
+                    // 更新文案
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);
+                }
+            }
+        }
+
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
@@ -838,5 +931,75 @@ class InterventionController extends UserInfoController
         }
 
         self::returnMsg(200, ['weightRatio' =>$weightRatio]);
+    }
+
+    private function addOgttException($consumerId)
+    {
+        $weiXin = new Weixin();
+        $ogtt = $weiXin->queryCommon('t_consumer_illness',
+            [
+                'consumer_id' => $consumerId,
+                'is_delete' => 0,
+                'op_status' => 0,
+                'illness_label' => Constant::OGTT_EXCEPTION,
+            ], 'id');
+
+        // 如果没有ogtt异常标签 则新增该标签
+        if (empty($ogtt)) {
+            $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $consumerId, 'illness_label' => Constant::OGTT_EXCEPTION]);
+        }
+    }
+
+    private function fixKcalSummary($consumerId, $current_group)
+    {
+        $weiXin = new Weixin();
+        $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
+            [
+                'consumer_id' => $consumerId,
+                'record_date' => date('Y-m-d', time()),
+                'is_delete'   => 0,
+            ],
+            '*'
+        );
+
+        if (!empty($userKcalSummary)) {
+            $weiXin->updateCommon('t_user_kcal_summary',
+                [
+                    'consumer_id' => $consumerId,
+                    'record_date' => date('Y-m-d', time())
+                ], ['current_group' => $current_group]);
+        }
+    }
+
+    private function fixCopy($consumerId, $groupLabelOld, $groupLabel)
+    {
+        $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
+        $key = array_search(Constant::DISEASE_GROUP, $groupLabelKeys);
+        $keyOld = array_search($groupLabelOld, $groupLabelKeys);
+
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $consumerId;
+        $consumer->group_label = $groupLabel;
+
+        list($txt, $keyword) = (new EvaluationService)->getSuggestion(
+            $consumer,
+            true,
+            ($key > $keyOld) ? $groupLabelOld : false
+        );
+        (new EvaluationService)->addResult($consumer, $txt, $keyword);
+
+        /** 记录转组 */
+        $weiXin = new Weixin();
+        $weiXin->insertCommon(
+            't_log_group',
+            [
+                'group_label'          => $groupLabel,
+                'original_group_label' => $groupLabelOld,
+                'consumer_id'          => $consumerId,
+                'create_by'            => $this->userInfo['id'],
+                'is_group_change'      => $key > $keyOld ? 1 : 0,
+                'is_ogtt'              => 1,
+            ]
+        );
     }
 }

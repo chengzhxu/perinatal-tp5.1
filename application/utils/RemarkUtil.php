@@ -74,6 +74,10 @@ class RemarkUtil
             'getUserRecodeKcalCurve'        => '医护端-获取用户热量趋势图数据',
             'getUserOverviewData'           => '医护端-获取用户总览信息',
             'queryFoodRecordForDoctor'      => '医护端-查询食物记录信息',
+            'getScreeningReportListDoctor'  => '医护端-获取筛查报告列表',
+            'getScreeningRecordInfoDoctor'        => '医护端-获取膳食筛查详情',
+            'saveQuestionnaireInfo'         => '医护端-操作膳食筛查报告',
+            'getNutritionalScreeningList'   => '医护端-获取营养筛查列表',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -116,10 +120,16 @@ class RemarkUtil
             'getRecordFoodInfo'                   => '孕妇端-查询记录食物详情',
             'getFoodInfo'                         => '孕妇端-获取饮食记录详情',
             'getUserPermissionsList'              => '孕妇端-用户权限',
+            'perfect'                             => '孕妇端-完善信息',
             'getMedicineRecord'                   => '孕妇端-查询用药记录',
             'getMedicineList'                     => '孕妇端-查询药品列表',
             'insertCustomMedicine'                => '孕妇端-添加自定义药品',
-            'operationCustomMedicine'             => '孕妇端-操作自定义药品'
+            'operationCustomMedicine'             => '孕妇端-操作自定义药品',
+            'ffqQuestionnaire'                    => '孕妇端-营养膳食问卷',
+            'getScreeningReportList'              => '孕妇端-获取筛查报告列表',
+            'getScreeningRecordList'              => '孕妇端-获取筛查记录列表',
+            'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
+
         ];
 
 

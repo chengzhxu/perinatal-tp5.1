@@ -1,0 +1,39 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2020/8/26 11:13
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\consumer\model;
+
+
+use think\Db;
+
+class QuestionnaireModel
+{
+
+    public function getScreeningReport($consumerId, $page, $pageSize)
+    {
+
+        return Db::name('t_ffq_questionnaire_result')
+            ->alias('result')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = result.sender and result.is_send = 1')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0')
+            ->where(
+                [
+                    'result.consumer_id' => $consumerId,
+                    'result.is_delete'   => 0
+                ]
+            )
+            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken')
+            ->order('result.record_date desc, result.id desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+}

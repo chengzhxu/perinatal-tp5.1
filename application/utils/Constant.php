@@ -109,6 +109,12 @@ class Constant
     /** 其他疾病组 */
     const OTHER_DISEASE_GROUP = 'other_disease_group';
 
+    /** 疾病组 */
+    const DISEASE_GROUP = 'disease_group';
+
+    /** 疾病组 */
+    const OGTT_EXCEPTION = 'ogtt_exception';
+
     const REPLACE_NUMBER = '.00';
 
     /** 干预缓存 */
@@ -143,6 +149,12 @@ class Constant
 
     /** 健康报告微信模板 */
     const HEALTH_TEMPLATE = 'health_template';
+
+    /** 膳食报告微信模板 */
+    const DIETARY_TEMPLATE = 'dietary_template';
+
+    /** 检测启动提醒 */
+    const DETECTION_START_REMINDER = 'detection_start_reminder';
 
     /** 体重微信模板 */
     const WEIGHT_TEMPLATE = 'weight_template';
@@ -280,4 +292,13 @@ class Constant
 
     /** 克 */
     const G = '克';
+
+    /** 膳食 */
+    const DIETARY = 'dietary';
+
+    /** 干预 */
+    const INTERVENTION = 'intervention';
+
+    /** 跳转营养测评报告链接 */
+    const NUTRITION_URL = '/ffq-detail/%s';
 }

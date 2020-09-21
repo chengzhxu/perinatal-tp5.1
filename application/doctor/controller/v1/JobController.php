@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\utils\BaseUtil;
@@ -64,4 +65,24 @@ class JobController
         self::returnMsg();
     }
 
+    public function sendSendOgtt()
+    {
+        $content = BaseUtil::querySendMsg(8, 0, 2);
+        if ($content != '') {
+            $jobModel = new JobModel();
+            $ogttList = $jobModel->getSendOgttList();
+            if (!empty($ogttList)) {
+                $weiXin = new Weixin();
+                $ogttList = [['openid' => 'oZtsFwXUNzzrss0lE063ehiHYVek', 'consumerId' => 1199]];
+                foreach ($ogttList as $i => $v) {
+                    //subSendCustomMsg($v['openid'], $content, 1);
+                    BaseUtil::sendInterventionInfo([], $v['openid'], 1, 'detection_start_reminder', '');
+
+                    $weiXin->updateCommon('t_wx_consumer_info', ['id' => $v['consumerId']], ['is_send_ogtt' => 1]);
+                }
+            }
+        }
+
+        self::returnMsg();
+    }
 }
