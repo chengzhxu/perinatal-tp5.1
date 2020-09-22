@@ -204,8 +204,37 @@ class InterventionModel
                        intervention.gi_food_table giFoodTable,
                        intervention.doctor_advice_value doctorAdviceValue,
                        intervention.print_function printFunction
+                       intervention.food_exchange_method foodExchangeMethod
                        '
                 )
             ->find();
+    }
+
+    public function getLastOgtt($consumerId, $indicatorCode)
+    {
+
+        $where = [
+            'indicator.op_status'   => 0,
+            'indicator.is_delete'   => 0,
+            'result.op_status'      => 0,
+            'result.is_delete'      => 0,
+            'indicator.report_code' => $indicatorCode,
+            'result.consumer_id'    => $consumerId,
+        ];
+
+        $sql = Db::name('t_biochemical_results')
+            ->alias('result')
+            ->join('t_biochemical_indicator indicator', 'indicator.indicator_code = result.indicator_code')
+            ->where($where)
+            ->field('max(result.report_date)')
+            ->buildSql();
+
+        return Db::name('t_biochemical_results')
+            ->alias('result')
+            ->join('t_biochemical_indicator indicator', 'indicator.indicator_code = result.indicator_code')
+            ->where($where)
+            ->whereRaw('result.report_date = (' . $sql . ')')
+            ->field('result.indicator_code indicatorCode, if(result.user_result_value = 0.00, "", result.user_result_value) userResultValue, result.value_unit valueUnit')
+            ->select();
     }
 }

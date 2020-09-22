@@ -65,4 +65,23 @@ GROUP BY source.attention_source ');
             ->field('userInfo.openid, hospitalOutpatient.id')
             ->select();
     }
+
+    public function getSendOgttList()
+    {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'consumerInfo.`user_id` = userInfo.`id` AND userInfo.`user_type` = 1')
+            ->join('t_biochemical_results results', 'consumerInfo.`id` = results.`consumer_id` AND results.`indicator_code` = 1001 AND results.`id` IS NULL and results.is_delete = 0 and results.op_status = 0', 'left')
+            ->whereRaw("TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) >= 24")
+            ->where(
+                [
+                    'consumerInfo.is_send_ogtt' => 0,
+                    'consumerInfo.is_evaluation' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.perfect_status' => 1,
+                ]
+            )
+            ->field('distinct consumerInfo.id consumerId, userInfo.`openid`')
+            ->select();
+    }
 }

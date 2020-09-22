@@ -409,9 +409,7 @@ class StudioController extends UserInfoController
         if (empty($res)) {
             self::returnMsg(4411);
         } else {
-            if ($res[0]['isEvaluation'] == 0) {
-                self::returnMsg(6004);
-            }
+
             // 查询改权限
             /*$permissions = model('Weixin')->queryCommon(
                 't_position_permissions',
@@ -541,6 +539,14 @@ class StudioController extends UserInfoController
             // 计算bmi
             $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
             $userInfo['bmi'] = $bmi;
+            // 加入是否参与过膳食筛查的记录
+            $weiXin = new Weixin();
+            $count = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'id');
+            if (!empty($count) && $count['id'] != null) {
+                $userInfo['isScreening'] = 1;
+            } else {
+                $userInfo['isScreening'] = 0;
+            }
 
             self::returnMsg(200, $userInfo);
         }
@@ -1133,6 +1139,42 @@ class StudioController extends UserInfoController
                 || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
                 $weightService->resetWeight($consumer);
             }
+        }
+    }
+
+    /** 方法描述 修改孕妇的末次生理期
+     *
+     * @author   zhd
+     * @date 2020-08-28 14:41:30
+     * @param $request
+     * @name time
+     * @return array
+     */
+    public function updateConsumerMenstrual(Request $request)
+    {
+
+        $param = $request->put();
+        if ($param['consumerId'] == null || $param['lastMenstrual'] == null) {
+            self::returnMsg(4400);
+        }
+
+        $interventionModel = new InterventionModel();
+        $res = $interventionModel->selectConsumerInfo($param['consumerId']);
+        if (empty($res)) {
+            self::returnMsg(6601);
+        }
+
+        if ($res['lastMenstrual'] !== $param['lastMenstrual']) {
+            // 若已完成GDM测评 则需要重置孕周体重记录信息
+            if ($res['isEvaluation'] == 1) {
+                $consumer = new WxConsumerInfoModel();
+                $consumer->id = $param['consumerId'];
+                $consumer->last_menstrual = $param['lastMenstrual'];
+                $consumer->pregnancy_weight = $res['pregnancyWeight'];
+                (new WeightService)->resetWeight($consumer);
+            }
+
+            (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $param['consumerId']], ['last_menstrual' => $param['lastMenstrual']]);
         }
 
         self::returnMsg();

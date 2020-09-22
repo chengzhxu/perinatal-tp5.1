@@ -15,6 +15,7 @@ namespace app\doctor\command;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\service\PermissionsService;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
 use think\console\Command;
@@ -76,8 +77,16 @@ class SendWxTemplateMsg extends Command
             $accessToken = $weChat->getAccessToken();
             $result = $send->selectSendConsumerList($pushTime);
             if (!empty($result)) {
+
                 foreach ($result as $item => $value) {
+
+                    // 检查该用户是否具有发送
+                    $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $value['consumerId']]);
+
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
+                        if ($permissions['visit_remind'] == 0) {
+                            continue;
+                        }
                         $templateMsg = json_decode($value['templateMsg'], true);
                         $templateMsg['keyword2'] =
                             str_replace('{keyword2}', $value['doctorRealName'], $templateMsg['keyword2']);
@@ -90,6 +99,10 @@ class SendWxTemplateMsg extends Command
                     }
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
+
+                        if ($permissions['track_weight_record'] == 0) {
+                            continue;
+                        }
                         $templateMsg = json_decode($value['templateMsg'], true);
                         $templateMsg['first'] =
                             str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
@@ -100,7 +113,7 @@ class SendWxTemplateMsg extends Command
                     }
 
                     $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                    $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
+                    $fp = fsockopen('ssl://api.weixin.qq.com', 443, $error_code, $error_msg, 1);
                     if (!$fp) {
                         trace($fp);
                     }

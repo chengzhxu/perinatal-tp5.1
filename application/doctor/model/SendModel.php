@@ -27,11 +27,12 @@ class SendModel
     public function selectSendConsumerList($pushTime)
     {
         $date = [
-            'pushBatch.is_delete' => 0,
-            'userInfo.is_delete'  => 0,
-            'pushBatch.user_type' => 1,
-            'pushBatch.push_time' => $pushTime,
-            'pushBatch.op_status' => 0
+            'pushBatch.is_delete'        => 0,
+            'userInfo.is_delete'         => 0,
+            'pushBatch.user_type'        => 1,
+            'pushBatch.push_time'        => $pushTime,
+            'pushBatch.op_status'        => 0,
+            'consumerInfo.is_evaluation' => 0,
         ];
 
         return Db::name('t_wx_pushnoticebatch')
@@ -58,7 +59,8 @@ class SendModel
             ->where($date)
             ->order('visit.appointment_date desc')
             ->field(
-                'userInfo.openid, 
+                'consumerInfo.id consumerId,
+                           userInfo.openid, 
                            pushBatch.temp_id tempId, 
                            item.item_value templateMsg,
                            item.item_value1 templateId,

@@ -180,7 +180,7 @@ SELECT
   userInfo.unsubscribe_time, 
   userInfo.is_delete,
   outpatient.outpatient_name outpatientName,
-  houtpatient.id relOutpatientId
+  houtpatient.id relOutpatientId 
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 

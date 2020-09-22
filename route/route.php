@@ -28,6 +28,8 @@ Route::rule(':version/admin/api/login', 'admin/:version.adminLogin/login', 'post
 // 注销登陆
 Route::rule(':version/admin/api/logout', 'admin/:version.adminLogin/logout', 'post');
 
+// 记录查询数据
+Route::rule(':version/admin/api/record', 'admin/:version.dataShow/record', 'post|options');
 
 //后台登陆分组
 Route::group(
@@ -184,5 +186,8 @@ Route::group(
 
         // 为医院分配列权限
         Route::rule('/assignHospitalPermissions', 'admin/:version.hospital/assignHospitalPermissions', 'post|options');
+
+        // 查询数据
+        Route::rule('/getDataShow', 'admin/:version.dataShow/getDataShow', 'get|options');
     }
 )->middleware(['log', 'admin']);

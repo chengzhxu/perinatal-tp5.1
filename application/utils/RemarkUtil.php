@@ -83,6 +83,7 @@ class RemarkUtil
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
             'doctor-evaluation-weightCurve-get'   => '医生端-查看孕妇曲线',
+            'getDoctorPermissionsList'            => '医生端-医生权限',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -118,6 +119,8 @@ class RemarkUtil
             'insertCustomNutrition'               => '孕妇端-添加自定义营养元素表',
             'getUserKcalSummary'                  => '孕妇端-获得用户热卡记录值',
             'getRecordFoodInfo'                   => '孕妇端-查询记录食物详情',
+            'getFoodInfo'                         => '孕妇端-获取饮食记录详情',
+            'getUserPermissionsList'              => '孕妇端-用户权限',
             'perfect'                             => '孕妇端-完善信息',
             'getMedicineRecord'                   => '孕妇端-查询用药记录',
             'getMedicineList'                     => '孕妇端-查询药品列表',
@@ -126,7 +129,8 @@ class RemarkUtil
             'ffqQuestionnaire'                    => '孕妇端-营养膳食问卷',
             'getScreeningReportList'              => '孕妇端-获取筛查报告列表',
             'getScreeningRecordList'              => '孕妇端-获取筛查记录列表',
-            'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情'
+            'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
+
         ];
 
 

@@ -250,12 +250,14 @@ Route::group(['name' => ':version/doctor/job'], function () {
     // 查询生化报告列表
     Route::rule('weightWarningTemplate', 'doctor/:version.job/weightWarningTemplate', 'get|options');
 
+    // 发生未完成ogtt的消息
+    Route::rule('sendSendOgtt', 'doctor/:version.job/sendSendOgtt', 'get|options');
 })->middleware('log');
 
 // permissions
 Route::group(['name' => ':version/doctor/permissions'], function () {
 
-    // 查询permissions
+    // 查询医生权限
     Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
 
 })->middleware('log');
