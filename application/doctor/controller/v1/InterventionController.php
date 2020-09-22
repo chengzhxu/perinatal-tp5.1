@@ -605,7 +605,7 @@ class InterventionController extends UserInfoController
         );
 
         // 此处进行ogtt是否超标判断
-        if ($data['fasting_plasma_glucose'] > 5.1 || $data['one_hour_blood_glucose'] > 10 || $data['two_hour_blood_glucose'] > 8.5) {
+        if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {
 
             if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP) {
 
