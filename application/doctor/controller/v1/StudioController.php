@@ -1070,11 +1070,11 @@ class StudioController extends UserInfoController
 
         $param = $request->put();
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
 
         // 保存用户基本信息
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerId']],
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']],
             [
                 'real_name' => $param['realName'],
                 'registration_number' => $param['registrationNumber'],
@@ -1108,23 +1108,23 @@ class StudioController extends UserInfoController
                     ], 'id');
 
                 if (empty($advanced)) {
-                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerId'], 'illness_label' => 'advanced_age']);
+                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age']);
                 }
             }
 
             // 计算BMI
-            $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancyWeight']), 2);
+            $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
             if ($bmi >= 28) {
                 $bmiResult = $weiXin->queryCommon('t_consumer_illness',
                     [
-                        'consumer_id' => $param['consumerId'],
+                        'consumer_id' => $param['consumerInfoId'],
                         'illness_label' => 'fat',
                         'is_delete' => 0,
                         'op_status' => 0,
                     ], 'id');
 
                 if (empty($bmiResult)) {
-                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerId'], 'illness_label' => 'fat']);
+                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat']);
                 }
             }
 
@@ -1140,6 +1140,8 @@ class StudioController extends UserInfoController
                 $weightService->resetWeight($consumer);
             }
         }
+
+        self::returnMsg();
     }
 
     /** 方法描述 修改孕妇的末次生理期

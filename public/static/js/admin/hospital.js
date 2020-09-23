@@ -27,7 +27,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 400, templet: function (data) {
+                field: 'lock', title: '操作', width: 450, templet: function (data) {
                     var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
@@ -43,10 +43,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     e = '<button class="layui-btn layui-btn-sm" lay-event="selectOutpatient" >门诊选择</button>';
 
-                    return c + b + e + f + d;
-
                     k = '<button class="layui-btn layui-btn-sm" lay-event="columnAuthorization" >列表授权</button>';
-                    return c + b + e + k + d;
+
+                    return c + b + e + f + k + d;
                 }, unresize: true, align: 'center'
             },
             {

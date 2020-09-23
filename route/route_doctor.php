@@ -131,6 +131,9 @@ Route::group(
 
         // 随访签到
         Route::rule('/updateMenstrual', 'doctor/:version.studio/updateConsumerMenstrual', 'put|options');
+
+        // 修改用户基本信息
+        Route::rule('/updateConsumerBaseInfo', 'doctor/:version.studio/updateConsumerBaseInfo', 'put|options');
     }
 )->middleware('log');
 
