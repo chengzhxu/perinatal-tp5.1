@@ -782,6 +782,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.id' => $consumerId
                 ]
             )
+            ->order('result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 }
