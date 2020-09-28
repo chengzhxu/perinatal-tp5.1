@@ -168,7 +168,7 @@ class QuestionnaireController extends UserInfoController
             if ($questionnaire['is_save'] == 0) {
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
-                $data['sender'] = $this->userInfo['id'];
+                $data['saver'] = $this->userInfo['id'];
             }
 
             // 保存并打印
@@ -186,6 +186,7 @@ class QuestionnaireController extends UserInfoController
             // 保存并发送
             if ($param['type'] == 3) {
                 $data['is_send'] = 1;
+                $data['sender'] = $this->userInfo['id'];
                 $array = [
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
