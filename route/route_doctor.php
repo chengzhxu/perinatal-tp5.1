@@ -232,6 +232,9 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
     // 获取用户热量趋势图数据
     Route::rule('getUserOverviewData', 'doctor/:version.bloodSugar/getUserOverviewData', 'get|options');
 
+    // 查询范围时间食物记录信息列表
+    Route::rule('queryFoodRecordList', 'doctor/:version.bloodSugar/queryFoodRecordList', 'get|options');
+
     // 查询食物记录信息
     Route::rule('queryFoodRecord', 'doctor/:version.bloodSugar/queryFoodRecordForDoctor', 'get|options');
 

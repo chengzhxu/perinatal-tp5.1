@@ -187,7 +187,7 @@ class StudioController extends UserInfoController
         if ($screeningType != '') {
             switch ($screeningType) {
                 case 1 :
-                    $base[] = ['consumerInfo.is_evaluation', '=', 0];
+                    //$base[] = ['consumerInfo.is_evaluation', '=', 0];
                     $raw .= ' and res.id is not null ';
                     break;
                 case 2 :
@@ -699,60 +699,7 @@ class StudioController extends UserInfoController
             if (empty($groupLabel) || $groupLabel['group_label'] == null
                 || $groupLabel['group_label'] != $data['itemKey']
             ) {
-                model('Weixin')->updateCommon(
-                    't_wx_consumer_info',
-                    ['id' => $data['consumerId'], 'is_delete' => 0],
-                    ['group_label' => $data['itemKey']]
-                );
-
-                $weiXin = new Weixin();
-                // 查询用户热卡记录表
-                $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
-                    [
-                        'consumer_id' => $data['consumerId'],
-                        'record_date' => date('Y-m-d', time()),
-                        'is_delete'   => 0,
-                    ],
-                    '*'
-                );
-
-                if (!empty($userKcalSummary)) {
-                    $weiXin->updateCommon('t_user_kcal_summary',
-                        [
-                            'consumer_id' => $data['consumerId'],
-                            'record_date' => date('Y-m-d', time())
-                        ], ['current_group' => $data['itemKey']]);
-                }
-
-                /**
-                 * @author Dylan
-                 */
-                $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
-
-                $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
-                $key = array_search($data['itemKey'], $groupLabelKeys);
-                $keyOld = array_search($groupLabel['group_label'], $groupLabelKeys);
-
-                // 更新文案
-                list($txt, $keyword) = $evaluationService->getSuggestion(
-                    $consumer,
-                    true,
-                    ($key > $keyOld) ? $groupLabel['group_label'] : false
-                );
-                $evaluationService->addResult($consumer, $txt, $keyword);
-
-
-                /** 记录转组 */
-                model('Weixin')->insertCommon(
-                    't_log_group',
-                    [
-                        'group_label'          => $data['itemKey'],
-                        'original_group_label' => $groupLabel['group_label'],
-                        'consumer_id'          => $data['consumerId'],
-                        'create_by'            => $this->userInfo['id'],
-                        'is_group_change'      => $key > $keyOld ? 1 : 0,
-                    ]
-                );
+                $this->changeGroupUtil($data['consumerId'], $data['itemKey'], $groupLabel['group_label']);
             }
 
             self::returnMsg(200, ['groupLabel' => $itemValue['item_value']]);
@@ -1096,12 +1043,14 @@ class StudioController extends UserInfoController
             // 进行当日体重处理
             $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
+            $flag = 0;
             // 判断年龄
             $age = birthday($param['birthDate']);
             if ($age >= 35) {
+                $flag = 1;
                 $advanced = $weiXin->queryCommon('t_consumer_illness',
                     [
-                        'consumer_id' => $param['consumerId'],
+                        'consumer_id' => $param['consumerInfoId'],
                         'illness_label' => 'advanced_age',
                         'is_delete' => 0,
                         'op_status' => 0,
@@ -1115,6 +1064,7 @@ class StudioController extends UserInfoController
             // 计算BMI
             $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
             if ($bmi >= 28) {
+                $flag = 1;
                 $bmiResult = $weiXin->queryCommon('t_consumer_illness',
                     [
                         'consumer_id' => $param['consumerInfoId'],
@@ -1126,6 +1076,17 @@ class StudioController extends UserInfoController
                 if (empty($bmiResult)) {
                     $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat']);
                 }
+            }
+
+            if ($flag == 1 && ($consumer['group_label'] == Constant::LOW_RISK_GROUP || $consumer['group_label'] == Constant::OTHER_DISEASE_GROUP)) {
+                // 转组为高危组
+                $weiXin->updateCommon(
+                    't_wx_consumer_info',
+                    ['id' => $param['consumerInfoId'], 'is_delete' => 0],
+                    ['group_label' => Constant::HIGH_RISK_GROUP]
+                );
+
+                $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label']);
             }
 
             // 重置孕妇体重数据
@@ -1181,4 +1142,85 @@ class StudioController extends UserInfoController
 
         self::returnMsg();
     }
+
+    public function changeGroupUtil($consumerId, $group, $originalGroup)
+    {
+        if ($group != $originalGroup) {
+            $weiXin = new Weixin();
+            $weiXin->updateCommon(
+                't_wx_consumer_info',
+                ['id' => $consumerId, 'is_delete' => 0],
+                ['group_label' => $group]
+            );
+
+            // 查询用户热卡记录表
+            $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
+                [
+                    'consumer_id' => $consumerId,
+                    'record_date' => date('Y-m-d', time()),
+                    'is_delete'   => 0,
+                ],
+                '*'
+            );
+
+            if (!empty($userKcalSummary)) {
+                $currentDate = date('Y-m-d', time());
+                $weiXin->updateCommon('t_user_kcal_summary',
+                    [
+                        'consumer_id' => $consumerId,
+                        'record_date' => $currentDate
+                    ], ['current_group' => $group]);
+
+                // 从新计算推荐热卡
+                $res = $weiXin->queryCommonOrder('t_log_intervention',
+                    [
+                        'consumer_id' => $consumerId,
+                        'is_delete' => 0, 'op_status' => 0
+                    ],
+                    'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
+                    'id desc'
+                );
+
+                if (!empty($res)) {
+                    $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], 'height, pregnancy_weight, last_menstrual');
+                    $target = (new \app\consumer\controller\v1\BloodSugarController())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
+
+                    $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $consumerId, 'record_date' => $currentDate], ['target_kcal' => $target, 'current_group' => $group]);
+                }
+            }
+
+            /**
+             * @author Dylan
+             */
+            $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
+            $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
+            $key = array_search($group, $groupLabelKeys);
+            $keyOld = array_search($originalGroup, $groupLabelKeys);
+
+            // 更新文案
+            $evaluationService = new EvaluationService();
+            list($txt, $keyword) = $evaluationService->getSuggestion(
+                $consumer,
+                true,
+                ($key > $keyOld) ? $originalGroup : false
+            );
+            $evaluationService->addResult($consumer, $txt, $keyword);
+
+
+            /** 记录转组 */
+            $weiXin->insertCommon(
+                't_log_group',
+                [
+                    'group_label'          => $group,
+                    'original_group_label' => $originalGroup,
+                    'consumer_id'          => $consumerId,
+                    'create_by'            => $this->userInfo['id'],
+                    'is_group_change'      => $key > $keyOld ? 1 : 0,
+                ]
+            );
+        }
+    }
+
 }
+

@@ -618,7 +618,7 @@ class InterventionController extends UserInfoController
                     // 如果没有ogtt异常标签 则新增该标签
                     $this->addOgttException($data['consumer_id']);
 
-                    model('Weixin')->updateCommon(
+                    /*model('Weixin')->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
                         ['group_label' => Constant::DISEASE_GROUP]
@@ -628,7 +628,9 @@ class InterventionController extends UserInfoController
                     $this->fixKcalSummary($data['consumer_id'], Constant::DISEASE_GROUP);
 
                     // 更新文案
-                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);*/
+
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel']);
                 }
             }
         } else {
@@ -641,7 +643,7 @@ class InterventionController extends UserInfoController
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
 
                 if (!empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
-                    model('Weixin')->updateCommon(
+                    /*$weiXin->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
                         ['group_label' => $groupLog['originalGroupLabel']]
@@ -651,7 +653,8 @@ class InterventionController extends UserInfoController
                     $this->fixKcalSummary($data['consumer_id'], $groupLog['originalGroupLabel']);
 
                     // 更新文案
-                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);*/
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'],Constant::DISEASE_GROUP);
                 }
             }
         }
