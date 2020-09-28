@@ -18,6 +18,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
+use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
@@ -1099,6 +1100,10 @@ class StudioController extends UserInfoController
             if ($consumer->last_menstrual !== $consumer->last_menstrual
                 || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
                 $weightService->resetWeight($consumer);
+
+                // 判断是否发生ogtt模板消息
+                (new EventService())->sendEvent('check_ogtt',
+                    ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
             }
         }
 
