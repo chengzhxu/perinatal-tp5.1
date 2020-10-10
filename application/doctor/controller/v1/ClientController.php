@@ -89,7 +89,7 @@ class ClientController extends UserInfoController
         }
 
         /** 查询结束管理的用户数 */
-        $patientObjectEd = $studioModel->selectMotherList($patient, '', [], "TIMESTAMPDIFF(WEEK,last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) > 42");
+        $patientObjectEd = $studioModel->selectMotherList($patient, '', "TIMESTAMPDIFF(WEEK,last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) > 42");
         $patientArrayEd = $patientObjectEd->toArray();
         $result['managementEd'] = $patientArrayEd['total'];
 
