@@ -532,7 +532,7 @@ class BloodSugarController extends UserInfoController
         // 判断是否展示其他营养素
         $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId);
         if (!empty($info) && $info[0]['report_code'] == "meals_record_plus") {
-            $gestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $date);
+            $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $date);
             $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date);
             $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
 
@@ -652,8 +652,8 @@ class BloodSugarController extends UserInfoController
         $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
         $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
-        $startGestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
-        $endGestationalWeek = $this->getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
+        $startGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
+        $endGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
 
         // 计算两个日期之前相差的天数
         $difference = 1;
@@ -1430,20 +1430,6 @@ class BloodSugarController extends UserInfoController
         }
 
         return $day;
-    }
-
-    private function getGestationalWeek($lastMenstrual, $currentDate)
-    {
-        $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
-        if ($gestationalWeek < 13) {
-            return 'early';
-        }
-        if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
-            return 'mid';
-        }
-        if ($gestationalWeek >= 29) {
-            return 'late';
-        }
     }
 
     private function buildDateSequence($result)
