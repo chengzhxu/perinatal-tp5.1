@@ -73,9 +73,11 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
+
+        // 2020-10-12 开启其他疾病组的干预指导权限 注释此判断
+        /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
-        }
+        }*/
         if ($consumerInfo['isEvaluation'] == 0) {
             self::returnMsg(6004);
         }
@@ -112,7 +114,7 @@ class InterventionController extends UserInfoController
             str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP && !isset($data['currentGroup'])) {
+        if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
@@ -122,7 +124,7 @@ class InterventionController extends UserInfoController
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
-        if (isset($data['currentGroup']) && $data['currentGroup'] == Constant::LOW_RISK_GROUP) {
+        if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */

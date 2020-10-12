@@ -699,6 +699,41 @@ class BloodSugarController
     }
 
     /**
+     * 方法描述 获取估算重量图片
+     *
+     * @author   zhd
+     * @date 2020-10-12 15:42:30
+     * @param
+     * @name time
+     * @return array
+     */
+    public function getEstimateWeight(Request $request)
+    {
+
+        $foodId = $request->get('foodId', '');
+        if ($foodId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 获取当前用户信息 */
+        $userInfo = $request->userInfo;
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_food_estimate_weight', ['food_id' => $foodId, 'is_delete' => 0], 'estimate_img estimateImg, estimate_name estimateName, food_id foodId');
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
      * 方法描述 添加血糖记录 或 修改血糖记录
      *
      * @author   zhd
