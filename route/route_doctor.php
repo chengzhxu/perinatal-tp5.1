@@ -295,7 +295,13 @@ Route::group(['name' => ':version/doctor/column'], function () {
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/accurate'], function () {
-    // 获取面板数据
+    // 获取精准报告数据
+    Route::rule('queryAccurateReportInfo', 'doctor/:version.accurateMethod/queryAccurateReportInfo', 'get|options');
+
+    // 创建报告
+    Route::rule('createAccurateReport', 'doctor/:version.accurateMethod/createAccurateReport', 'post|options');
+
+    // 创建报告
     Route::rule('getAccurateReportInfo', 'doctor/:version.accurateMethod/getAccurateReportInfo', 'get|options');
 
 })->middleware('log');
