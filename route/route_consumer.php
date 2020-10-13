@@ -206,3 +206,10 @@ Route::group(['name' => ':version/consumer/questionnaire'], function () {
 
     Route::rule('getScreeningRecordInfo', 'consumer/:version.questionnaire/getScreeningRecordInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/accurate'], function () {
+
+    Route::rule('getAccurateReportList', 'consumer/:version.accurateMethod/getAccurateReportList', 'get|options');
+
+    Route::rule('getAccurateReportInfo', 'consumer/:version.accurateMethod/getAccurateReportInfo', 'get|options');
+})->middleware(['log', 'cors', 'token']);

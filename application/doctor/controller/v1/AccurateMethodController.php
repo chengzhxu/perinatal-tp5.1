@@ -15,8 +15,13 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\AccurateMethodModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\validate\AccurateValidate;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\RemarkUtil;
 use think\Request;
 
 class AccurateMethodController extends UserInfoController
@@ -48,76 +53,70 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $result = [];
 
+        // 用户信息
+        $consumerInfoArray = [
+            'realName' => $consumerInfo['realName'],
+            'age' => birthday($consumerInfo['birthDate']),
+            'profession' => $consumerInfo['profession'],
+            'height' => round($consumerInfo['height']),
+            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+            'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
+        ];
+
+        $result['consumerInfo'] = $consumerInfoArray;
+
+        $result['nutrient'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual']);
+
+        // 将饮食加入其中
         $bloodSugarModel = new BloodSugarModel();
-        $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary', [
-            ['consumer_id', '=', $consumerId],
-            ['record_date', '>=', $startDate],
-            ['record_date', '<=', $endDate],
-            ['is_delete', '=', 0],
-        ], 'total_kcal totalKcal, target_kcal targetKcal');
+        $standard = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'standard_food_unit'],
+        ];
+        $standardFood = $bloodSugarModel->selectStandardFoodForPlus($standard);
 
-        if (!empty($summary)) {
+        // 2. 查询营养补充剂信息
+        $nutritionAgent = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'nutrition_agent_unit'],
+        ];
+        $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
+        $foodRecord = array_merge($standardFood, $nutritionAgent);
 
-            $totalKcal = 0;
-            $targetKcal = 0;
-            foreach ($summary as $item => $value) {
-                $totalKcal += $value['totalKcal'];
-                $targetKcal += $value['targetKcal'];
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $result['food'][$value['recordDate']][$value['indicatorCode']][] = $value;
             }
-
-            $result['totalKcal'] = round($totalKcal / count($summary));
-            $result['targetKcal'] = round($targetKcal / count($summary));
         }
 
-        // 计算三大供热比
-        $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
-
-        $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
-        $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
-        $dayNutrientIntake['protein'] = round(($dayNutrient['protein'] * 4) / $totalKcal * 100);
-        $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
-        $result['dayNutrientIntake'] = $dayNutrientIntake;
-
-        // TODO 改为查询数据字段
-        $result['recommended'] = ['cho' => 52, 'protein' => 24, 'fat' => 24];
-
-        // 当前摄入值
-        $result['currentIntake'] = ['cho' => $dayNutrient['cho'] . 'g', 'protein' => $dayNutrient['protein'] . 'g', 'fat' => $dayNutrient['fat'] . 'g'];
-        // 推荐摄入值 TODO 改为查询数据字段
-        $result['recommendedIntake'] = ['cho' => '1000g', 'protein' => '270g', 'fat' => '200g'];
-
-        // 其他营养元素摄入
-        $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
-        $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
-
-        $startGestationalWeek = getGestationalWeek($consumerInfo['lastMenstrual'], $startDate);
-        $endGestationalWeek = getGestationalWeek($consumerInfo['lastMenstrual'], $endDate);
-
-        // 计算两个日期之前相差的天数
-        $difference = 1;
-        if ($startDate != $endDate) {
-            $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
-        }
-
-        foreach ($other as $item => $value) {
-            if ($startGestationalWeek != $endGestationalWeek) {
-                $recommend = (config('nutrition.' . $item)['pregnant'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant'][$endGestationalWeek]) / 2;
-                $recommendValue = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
-            } else {
-                $recommend = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
-                $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
-            }
-            $result['otherNutrients'][$item] = [
-                'intake' => sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference),
-                'recommended' => $recommend,
-                'maxIntake' => config('nutrition.' . $item)['max_intake'],
-                'chineseName' => config('nutrition.' . $item)['chinese_name'],
-                'unit' => config('nutrition.' . $item)['unit'],
-                'recommendedValue' => $recommendValue,
-            ];
-        }
+        ksort($result['food']);
 
         self::returnMsg(200, $result);
     }
@@ -130,10 +129,15 @@ class AccurateMethodController extends UserInfoController
      * @param $request
      * @name time
      */
-    public function createAccurateReport(Request $request)
+    public function saveAccurateReport(Request $request)
     {
 
         $param = $request->post();
+
+        $accurateValidate = new AccurateValidate();
+        if (!$accurateValidate->check($param)) {
+            self::returnMsg(4400, [], $accurateValidate->getError());
+        }
 
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
@@ -141,30 +145,76 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $save = [
-            'consumer_id' => $param['consumerId'],
-            'report_start_date' => $param['reportStartDate'],
-            'report_end_date' => $param['reportEndDate'],
-            'total_kcal' => $param['totalKcal'],
-            'target_kcal' => $param['targetKcal'],
-            'd_cho' => $param['dayNutrientIntake']['cho'],
-            'd_protein' => $param['dayNutrientIntake']['protein'],
-            'd_fat' => $param['dayNutrientIntake']['fat'],
-            'r_cho' => $param['recommended']['cho'],
-            'r_protein' => $param['recommended']['protein'],
-            'r_fat' => $param['recommended']['fat'],
-            'current_intake_cho' => $param['currentIntake']['cho'],
-            'current_intake_protein' => $param['currentIntake']['protein'],
-            'current_intake_fat' => $param['currentIntake']['fat'],
-            'recommended_intake_cho' => $param['recommendedIntake']['cho'],
-            'recommended_intake_protein' => $param['recommendedIntake']['protein'],
-            'recommended_intake_fat' => $param['recommendedIntake']['fat'],
-            'other_nutrients' => json_encode($param['otherNutrients']),
-            'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
-        ];
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $weiXin = new Weixin();
-        $weiXin->insertCommon('t_food_accurate', $save);
+
+        if (!isset($param['reportId']) || $param['reportId'] == null) {
+            $res = $this->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
+
+            $save = [
+                'consumer_id' => $param['consumerId'],
+                'report_start_date' => $param['reportStartDate'],
+                'report_end_date' => $param['reportEndDate'],
+                'total_kcal' => $res['totalKcal'],
+                'target_kcal' => $res['targetKcal'],
+                'd_cho' => $res['dayNutrientIntake']['cho'],
+                'd_protein' => $res['dayNutrientIntake']['protein'],
+                'd_fat' => $res['dayNutrientIntake']['fat'],
+                'r_cho' => $res['recommended']['cho'],
+                'r_protein' => $res['recommended']['protein'],
+                'r_fat' => $res['recommended']['fat'],
+                'current_intake_cho' => $res['currentIntake']['cho'],
+                'current_intake_protein' => $res['currentIntake']['protein'],
+                'current_intake_fat' => $res['currentIntake']['fat'],
+                'recommended_intake_cho' => $res['recommendedIntake']['cho'],
+                'recommended_intake_protein' => $res['recommendedIntake']['protein'],
+                'recommended_intake_fat' => $res['recommendedIntake']['fat'],
+                'other_nutrients' => json_encode($res['otherNutrients']),
+                'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
+                'doctor_advice' => $param['doctorAdvice'],
+                'is_save' => 1,
+                'saver' => $this->userInfo['id'],
+            ];
+
+            $reportId = $weiXin->insertCommon('t_food_accurate', $save);
+        } else {
+            $reportId = $param['reportId'];
+        }
+
+        switch ($param['type']) {
+            // 打印报告
+            case 2:
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
+                break;
+
+            // 发送报告
+            case 3:
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
+
+                $array = [
+                    'keyword1' => $consumerInfo['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::ACCURATE_TEMPLATE, '');
+
+                $weiXin->insertCommon('t_log_print',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'doctor_id' => $this->userInfo['id'],
+                        'report_type' => Constant::ACCURATE,
+                        'report_id' => $reportId,
+                    ]);
+                break;
+        }
 
         self::returnMsg();
     }
@@ -194,6 +244,16 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $result = [];
 
         // 用户信息
@@ -217,9 +277,10 @@ class AccurateMethodController extends UserInfoController
         if ($res['report_start_date'] == $res['report_end_date']) {
             $reportDate = date('Y/m/d', strtotime($res['report_start_date']));
         } else {
-            $reportDate = date('Y/m/d', strtotime($res['report_start_date'])) . '-' . date('Y/m/d', strtotime($res['report_end_date']));
+            $reportDate = date('Y/m/d', strtotime($res['report_start_date'])) . '~' . date('Y/m/d', strtotime($res['report_end_date']));
         }
 
+        $prefix = '24/72h膳食回顾报告';
         $report = [
             'totalKcal' => $res['total_kcal'],
             'targetKcal' => $res['target_kcal'],
@@ -229,7 +290,7 @@ class AccurateMethodController extends UserInfoController
             'recommendedIntake' => ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']],
             'otherNutrients' => json_decode($res['other_nutrients'], true),
             'doctor_advice' => $res['doctor_advice'],
-            'reportDate' => $reportDate,
+            'reportName' => $prefix . $reportDate,
             'reportCreateDate' => date('Y/m/d', strtotime($res['create_time'])),
         ];
 
@@ -277,5 +338,125 @@ class AccurateMethodController extends UserInfoController
         ksort($result['food']);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 查询精准报告列表
+     *
+     * @author   zhd
+     * @date 2020-10-13 11:44:30
+     * @param
+     * @name time
+     */
+    public function getAccurateReportListForDoctor(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 15);
+
+        $accurateMethodModel = new AccurateMethodModel();
+        $prefix = '24/72h膳食回顾报告';
+        $result = $accurateMethodModel->getAccurateReportList($consumerId, $prefix, [], $page, $pageSize);
+
+        self::returnMsg(200, $result);
+    }
+
+    private function calculate($consumerId, $startDate, $endDate, $lastMenstrual)
+    {
+        $bloodSugarModel = new BloodSugarModel();
+        $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary', [
+            ['consumer_id', '=', $consumerId],
+            ['record_date', '>=', $startDate],
+            ['record_date', '<=', $endDate],
+            ['is_delete', '=', 0],
+        ], 'total_kcal totalKcal, target_kcal targetKcal');
+
+        $nutrient = [];
+        if (!empty($summary)) {
+
+            $totalKcal = 0;
+            $targetKcal = 0;
+            foreach ($summary as $item => $value) {
+                $totalKcal += $value['totalKcal'];
+                $targetKcal += $value['targetKcal'];
+            }
+
+            $nutrient['totalKcal'] = round($totalKcal / count($summary));
+            $nutrient['targetKcal'] = round($targetKcal / count($summary));
+        }
+
+        // 计算三大供热比
+        $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
+
+        $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
+        $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
+        $dayNutrientIntake['protein'] = round(($dayNutrient['protein'] * 4) / $totalKcal * 100);
+        $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
+        $nutrient['dayNutrientIntake'] = $dayNutrientIntake;
+
+        $nutrient['recommended'] = [
+            'cho' => config('nutrition.recommended')['cho'],
+            'protein' => config('nutrition.recommended')['protein'],
+            'fat' => config('nutrition.recommended')['fat']
+        ];
+
+        // 当前摄入值
+        $nutrient['currentIntake'] = ['cho' => $dayNutrient['cho'] . 'g', 'protein' => $dayNutrient['protein'] . 'g', 'fat' => $dayNutrient['fat'] . 'g'];
+
+        // 推荐摄入值
+        $nutrient['recommendedIntake'] = [
+            'cho' => config('nutrition.recommendedIntake')['cho'],
+            'protein' => config('nutrition.recommendedIntake')['protein'],
+            'fat' => config('nutrition.recommendedIntake')['fat'],
+        ];
+
+        // 其他营养元素摄入
+        $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+        $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
+
+        $startGestationalWeek = getGestationalWeek($lastMenstrual, $startDate);
+        $endGestationalWeek = getGestationalWeek($lastMenstrual, $endDate);
+
+        // 计算两个日期之前相差的天数
+        $difference = 1;
+        if ($startDate != $endDate) {
+            $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
+        }
+
+        foreach ($other as $item => $value) {
+            if ($startGestationalWeek != $endGestationalWeek) {
+                $recommend = (config('nutrition.' . $item)['pregnant'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant'][$endGestationalWeek]) / 2;
+                $recommendValue = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
+            } else {
+                $recommend = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+                $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
+            }
+            $nutrient['otherNutrients'][$item] = [
+                'intake' => sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference),
+                'recommended' => $recommend,
+                'maxIntake' => config('nutrition.' . $item)['max_intake'],
+                'chineseName' => config('nutrition.' . $item)['chinese_name'],
+                'unit' => config('nutrition.' . $item)['unit'],
+                'recommendedValue' => $recommendValue,
+            ];
+        }
+
+        return $nutrient;
     }
 }

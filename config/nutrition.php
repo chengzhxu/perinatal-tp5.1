@@ -267,4 +267,17 @@ return [
         'chinese_name' => '胆碱',
         'unit' => '毫克',
     ],
+
+
+    'recommended' => [
+        'cho' => 52,
+        'protein' => 24,
+        'fat' => 24,
+    ],
+
+    'recommendedIntake' => [
+        'cho' => '1000g',
+        'protein' => '270g',
+        'fat' => '200g',
+    ],
 ];

@@ -299,9 +299,11 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
     Route::rule('queryAccurateReportInfo', 'doctor/:version.accurateMethod/queryAccurateReportInfo', 'get|options');
 
     // 创建报告
-    Route::rule('createAccurateReport', 'doctor/:version.accurateMethod/createAccurateReport', 'post|options');
+    Route::rule('saveAccurateReport', 'doctor/:version.accurateMethod/saveAccurateReport', 'post|options');
 
     // 创建报告
     Route::rule('getAccurateReportInfo', 'doctor/:version.accurateMethod/getAccurateReportInfo', 'get|options');
 
+    // 查询精准报告列表
+    Route::rule('getAccurateReportList', 'doctor/:version.accurateMethod/getAccurateReportListForDoctor', 'get|options');
 })->middleware('log');

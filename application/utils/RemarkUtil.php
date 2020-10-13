@@ -83,6 +83,11 @@ class RemarkUtil
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
             'doctor-evaluation-weightCurve-get'   => '医生端-查看孕妇曲线',
             'getDoctorPermissionsList'            => '医生端-医生权限',
+            'getAccurateReportListForDoctor'      => '医护端-查询精准报告列表',
+            'getAccurateReportInfo'               => '医护端-获取已生成报告信息',
+            'saveAccurateReport'                  => '医护端-生成精准报告',
+            'queryAccurateReportInfo'             => '医护端-获取精准法报告信息',
+
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -129,7 +134,7 @@ class RemarkUtil
             'getScreeningReportList'              => '孕妇端-获取筛查报告列表',
             'getScreeningRecordList'              => '孕妇端-获取筛查记录列表',
             'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
-
+            'getAccurateReportList'               => '医护端-查询精准报告列表',
         ];
 
 
