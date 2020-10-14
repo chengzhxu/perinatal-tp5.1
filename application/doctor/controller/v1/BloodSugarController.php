@@ -915,6 +915,9 @@ class BloodSugarController extends UserInfoController
 
         $bloodSugarModel = new BloodSugarModel();
 
+        $startDate = date('Y-m-d', strtotime($startDate));
+        $endDate = date('Y-m-d', strtotime($endDate));
+
         // 构建全部时间
         $dateList = [];
         if ($startDate != $endDate) {
