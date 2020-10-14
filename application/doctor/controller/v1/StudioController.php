@@ -15,8 +15,10 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
@@ -548,6 +550,12 @@ class StudioController extends UserInfoController
             } else {
                 $userInfo['isScreening'] = 0;
             }
+
+            /* @var LogGroupModel $logGroup */
+            $logGroup = LogGroupRepo::getLogGroup($consumerId);
+
+            $isGroupChange = empty($logGroup) ? 0 : $logGroup->is_group_change ? 1 : 0;
+            $userInfo['isGroupChange'] = $isGroupChange;
 
             self::returnMsg(200, $userInfo);
         }
