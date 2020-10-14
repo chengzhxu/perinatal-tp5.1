@@ -62,15 +62,13 @@ class AccurateMethodController extends UserInfoController
             } else {
                 $endDate = $continuous[0]['recordDate'];
                 $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
-                if (isset($continuous[1])) {
-                    if ($yesterday == $continuous[1]['recordDate']) {
-                        $startDate = $continuous[1]['recordDate'];
-                        $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
-                        if (isset($continuous[2])) {
+                if (isset($continuous[1]) && $yesterday == $continuous[1]['recordDate']) {
 
-                        }
+                    $beforeYesterday = date('Y-m-d', strtotime('-2 day', strtotime($endDate)));
+                    if (isset($continuous[2]) && $beforeYesterday == $continuous[2]['recordDate']) {
+                        $startDate = $continuous[2]['recordDate'];
                     } else {
-                        $startDate = $continuous[0]['recordDate'];
+                        $startDate = $continuous[1]['recordDate'];
                     }
                 } else {
                     $startDate = $continuous[0]['recordDate'];
@@ -142,6 +140,9 @@ class AccurateMethodController extends UserInfoController
         }
 
         ksort($result['food']);
+
+        $result['startDate'] = $startDate;
+        $result['endDate'] = $endDate;
 
         self::returnMsg(200, $result);
     }
