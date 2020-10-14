@@ -90,9 +90,9 @@ class ClientController extends UserInfoController
 
         /** 查询结束管理的用户数 */
         $patientObjectEd = $studioModel->countMotherListAdmin($patient, '', '');
-        $patientArrayEd = $patientObjectEd->toArray();
+        //$patientArrayEd = $patientObjectEd->toArray();
 
-        $result['managementIng'] = $patientArrayEd['total'];
+        $result['managementIng'] = $patientObjectEd[0]['total'];
         $result['managementEd'] = $result['patientManagement'] - $result['managementIng'];
 
         /** 筛查次数 */
