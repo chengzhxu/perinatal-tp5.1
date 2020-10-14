@@ -582,7 +582,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($copy)
-            ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'count(DISTINCT consumerInfo.id,
                             consumerInfo.registration_number,
