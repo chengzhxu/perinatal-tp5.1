@@ -38,4 +38,19 @@ class AccurateMethodModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
+    public function queryContinuousDate($consumerId)
+    {
+
+        return Db::name('t_user_kcal_summary')
+            ->where(
+                [
+                    'consumer_id' => $consumerId
+                ]
+            )
+            ->whereRaw('((breakfast_kcal IS NOT NULL AND lunch_kcal IS NOT NULL) OR (breakfast_kcal IS NOT NULL AND dinner_kcal IS NOT NULL) OR (lunch_kcal IS NOT NULL AND dinner_kcal IS NOT NULL))')
+            ->order('record_date DESC')
+            ->field('record_date recordDate')
+            ->limit(3)
+            ->select();
+    }
 }

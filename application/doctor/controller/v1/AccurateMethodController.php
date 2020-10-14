@@ -53,6 +53,31 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        // 计算最近的饮食的开始时间和结束时间
+        if ($startDate == '' && $endDate == '') {
+            $accurateMethodModel = new AccurateMethodModel();
+            $continuous = $accurateMethodModel->queryContinuousDate($consumerId);
+            if (empty($continuous)) {
+                self::returnMsg(6401, [], '暂没有符合分析的数据');
+            } else {
+                $endDate = $continuous[0]['recordDate'];
+                $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+                if (isset($continuous[1])) {
+                    if ($yesterday == $continuous[1]['recordDate']) {
+                        $startDate = $continuous[1]['recordDate'];
+                        $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+                        if (isset($continuous[2])) {
+
+                        }
+                    } else {
+                        $startDate = $continuous[0]['recordDate'];
+                    }
+                } else {
+                    $startDate = $continuous[0]['recordDate'];
+                }
+            }
+        }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
