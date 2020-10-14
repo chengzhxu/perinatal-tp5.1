@@ -73,9 +73,8 @@ class ClientController extends UserInfoController
             'pageSize' => 15,
         ];
 
-        $patientObject = $studioModel->selectMotherList($patient, '', []);
-        $patientArray = $patientObject->toArray();
-        $result['patientManagement'] = count($patientArray['data']);
+        $patientObject = $studioModel->countMotherListAll($patient, '', []);
+        $result['patientManagement'] = $patientObject[0]['num'];
 
         /** 查询用户分组信息 */
         $groupManagement =
