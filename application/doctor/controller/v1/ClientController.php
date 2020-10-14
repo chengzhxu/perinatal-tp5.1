@@ -75,7 +75,7 @@ class ClientController extends UserInfoController
 
         $patientObject = $studioModel->selectMotherList($patient, '', []);
         $patientArray = $patientObject->toArray();
-        $result['patientManagement'] = $patientArray['total'];
+        $result['patientManagement'] = count($patientArray['data']);
 
         /** 查询用户分组信息 */
         $groupManagement =
@@ -89,11 +89,11 @@ class ClientController extends UserInfoController
         }
 
         /** 查询结束管理的用户数 */
-        $patientObjectEd = $studioModel->countMotherListAdmin($patient, '', '');
+        //$patientObjectEd = $studioModel->countMotherListAdmin($patient, '', '');
         //$patientArrayEd = $patientObjectEd->toArray();
 
-        $result['managementIng'] = $patientObjectEd[0]['total'];
-        $result['managementEd'] = $result['patientManagement'] - $result['managementIng'];
+        /*$result['managementIng'] = $patientObjectEd[0]['total'];
+        $result['managementEd'] = $result['patientManagement'] - $result['managementIng'];*/
 
         /** 筛查次数 */
         $clientModel = new ClientModel();
