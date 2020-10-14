@@ -986,7 +986,7 @@ class BloodSugarController extends UserInfoController
         }
 
         foreach ($medicineRecord as $item => $value) {
-            $value['recordTargetDate'] = date('h:i', strtotime($value['recordTargetDate']));
+            $value['recordTargetDate'] = date('H:i', strtotime($value['recordTargetDate']));
             $value['valueKey'] = $medicineList[$value['recordKey']]['medicineGeneralName'];
             $value['recordKey'] = $medicineList[$value['recordKey']]['medicineName'];
 
