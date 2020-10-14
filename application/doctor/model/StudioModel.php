@@ -584,16 +584,15 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($copy)
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
-                'count(DISTINCT consumerInfo.id consumerId,
-                            consumerInfo.registration_number registrationNumber,
-	                        userInfo.head_img_url headImgUrl,
-	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
-	                        consumerInfo.birth_date birthDate,
-	                        consumerInfo.real_name realName,
-	                        consumerIllness.illnessLabel,
+                'count(DISTINCT consumerInfo.id,
+                            consumerInfo.registration_number,
+	                        userInfo.head_img_url,
+	                        consumerInfo.mobile,
+	                        consumerInfo.birth_date,
+	                        consumerInfo.real_name,
 	                         consumerInfo.create_time,
-	                         consumerInfo.last_menstrual lastMenstrual,
-	                         item.item_value groupLabelString) num'
+	                         consumerInfo.last_menstrual,
+	                         item.item_value) num'
             )
             ->select();
     }
