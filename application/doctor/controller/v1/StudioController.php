@@ -193,7 +193,7 @@ class StudioController extends UserInfoController
                     break;
                 case 2 :
                     $base[] = ['consumerInfo.is_evaluation', '=', 1];
-                    $raw .= ' and res.id is null ';
+                    $raw .= '';
                     break;
             }
         }
