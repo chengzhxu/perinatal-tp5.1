@@ -128,10 +128,22 @@ class VisitController extends UserInfoController
         $pages = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
+        $startTime = $request->param('startTime', '');
+        $endTime = $request->param('endTime', '');
+
         $consumerId = $request->param('consumerId');
         if (!isset($consumerId)) {
 
             self::returnMsg(999, [], "患者信息不存在");
+        }
+
+        $map = [];
+        if ($startTime != '') {
+            $map[] = ['appointment_date', '>=', $startTime];
+        }
+
+        if ($endTime != '') {
+            $map[] = ['appointment_date', '<=', $endTime];
         }
 
         /** 校验签名 */
@@ -150,7 +162,8 @@ class VisitController extends UserInfoController
             $pageSize,
             $pages,
             "desc",
-            $this->userInfo['relOutpatientId']
+            $this->userInfo['relOutpatientId'],
+            $map
         );
 
         self::returnMsg(200, $result);
@@ -711,6 +724,12 @@ class VisitController extends UserInfoController
         $page = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
+        $startTime = $request->param('startTime', '');
+        $endTime = $request->param('endTime', '');
+        $type = $request->param('type', '');
+
+        $search = $request->param('search', '');
+
         $outpatientId = $this->userInfo['relOutpatientId'];
 
 //        $outpatientId = 28;
@@ -718,17 +737,48 @@ class VisitController extends UserInfoController
             $data['dateTime'] = date('Y-m-d');
         }
 
-        $result =
-            (new ConsumerVisitModel())->getConsumerVisitByDate(
-                $outpatientId,
-                $data['dateTime'],
-                $page,
-                $pageSize
-            );
+        $where = '';
+        if ($search != '') {
+            $where = 'wxConsumer.real_name like "%'.$data['search'].'%" or wxConsumer.registration_number like "%'.$data['search'].'%"';
+        }
+
+        if ($where == '') {
+            $where = ' 1 = 1 ';
+        }
+
+        if ($type != '') {
+            $map = [];
+            if ($startTime != '') {
+                $map[] = ['t.appointment_date', '>=', $startTime];
+            }
+
+            if ($endTime != '') {
+                $map[] = ['t.appointment_date', '<=', $endTime];
+            }
+
+            $result =
+                (new ConsumerVisitModel())->getConsumerVisitByDateInterval(
+                    $outpatientId,
+                    $map,
+                    $where,
+                    $page,
+                    $pageSize
+                );
+        } else {
+            $result =
+                (new ConsumerVisitModel())->getConsumerVisitByDate(
+                    $outpatientId,
+                    $data['dateTime'],
+                    $where,
+                    $page,
+                    $pageSize
+                );
+        }
         if (!empty($result)) {
             $array = $result->toArray();
             foreach ($array['data'] as $item => $value) {
                 $array['data'][$item]['gestationalWeek'] = gestationalWeek($value['gestationalWeek']);
+                $array['data'][$item]['age'] = birthday($value['birthDate']);
             }
             $array['page'] = [
                 'page'      => isset($array['current_page']) ? $array['current_page'] : null,

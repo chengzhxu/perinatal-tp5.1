@@ -146,6 +146,8 @@ class InterventionModel
             ->where($where)
             ->field(
                 "concat(outpatient.outpatient_name,'-',doctorInfo.real_name) createBy,
+                outpatient.outpatient_name outpatientName,
+                doctorInfo.real_name doctorRealName,
             DATE_FORMAT(intervention.create_time,'%Y/%m/%d %H:%i') createTime,
             intervention.id interventionId,
             IFNULL(intervention.current_group, consumerInfo.group_label) groupLabel,
@@ -153,7 +155,8 @@ class InterventionModel
             when 0 then '未发送'
             when 1 then '已发送'
             end as isSendString,
-            intervention.is_send isSend"
+            intervention.is_send isSend,
+            intervention.is_print isPrint"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);

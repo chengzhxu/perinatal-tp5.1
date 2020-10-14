@@ -47,4 +47,37 @@ class BiochemicalModel
             ->find();
     }
 
+    /**
+     * 方法描述 查询生化指标信息(pc端)
+     *
+     * @author   zhd
+     * @date     2019-10-21 16:53:30
+     * @name  time
+     * @param $data
+     * @return array|\PDOStatement|string|\think\Collection
+     */
+    public function selectBiochemicalIndicator($data)
+    {
+
+        return Db::name('t_biochemical_results')
+            ->alias('results')
+            ->join('t_biochemical_indicator indicator', 'results.indicator_code = indicator.indicator_code')
+            ->join('t_biochemical_report report', 'indicator.report_code = report.report_code')
+            ->where($data)
+            ->field(
+                'results.user_result_value userResultValue,
+  results.value_unit valueUnit,
+  results.report_date reportDate,
+  indicator.indicator_code indicatorCode,
+  indicator.high_standard highStandard,
+  indicator.low_standard lowStandard,
+  indicator.target_unit targetUnit,
+  report.report_name reportName,
+  report.report_type reportType,
+  indicator.reference_value referenceValue,
+  indicator.indicator_name indicatorName'
+            )
+            ->order('results.report_date desc')
+            ->select();
+    }
 }

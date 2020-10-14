@@ -82,7 +82,7 @@ class DataShowController extends Controller
             }
 
             foreach ($data['data'] as $item => $value) {
-                if ($value['hospitalOutpatientId'] != null) {
+                if ($value['hospitalOutpatientId'] != null && isset($map[$value['hospitalOutpatientId']])) {
                     $data['data'][$item]['regConsumerNumPoor'] = $map[$value['hospitalOutpatientId']];
                 } else {
                     $data['data'][$item]['regConsumerNumPoor'] = '';

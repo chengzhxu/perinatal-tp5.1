@@ -61,6 +61,12 @@ Route::group(['name' => ':version/doctor/biochemical'], function () {
     Route::rule('selectBiochemicalList', 'doctor/:version.biochemical/selectBiochemicalList', 'get|options');
     // 查询生化报告详情
     Route::rule('selectBiochemicalInfo', 'doctor/:version.biochemical/selectBiochemicalIndicatorInfo', 'get|options');
+
+    // 查询报告类型列表
+    Route::rule('selectReportList', 'doctor/:version.biochemical/selectReportList', 'get|options');
+
+    // 查询
+    Route::rule('getBiochemicalList', 'doctor/:version.biochemical/getBiochemicalList', 'get|options');
 })->middleware('log');
 
 // 登陆
@@ -107,6 +113,8 @@ Route::group(
         Route::rule('/confirmDiagnosis', 'doctor/:version.studio/confirmDiagnosis', 'post|options');
         // 工作室列表
         Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get|options');
+        // 工作室列表 pc
+        Route::rule('/motherListAdmin', 'doctor/:version.studio/motherListAdmin', 'get|options');
         //count组人数
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
@@ -123,6 +131,9 @@ Route::group(
 
         // 随访签到
         Route::rule('/updateMenstrual', 'doctor/:version.studio/updateConsumerMenstrual', 'put|options');
+
+        // 修改用户基本信息
+        Route::rule('/updateConsumerBaseInfo', 'doctor/:version.studio/updateConsumerBaseInfo', 'put|options');
     }
 )->middleware('log');
 
@@ -221,6 +232,9 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
     // 获取用户热量趋势图数据
     Route::rule('getUserOverviewData', 'doctor/:version.bloodSugar/getUserOverviewData', 'get|options');
 
+    // 查询范围时间食物记录信息列表
+    Route::rule('queryFoodRecordList', 'doctor/:version.bloodSugar/queryFoodRecordList', 'get|options');
+
     // 查询食物记录信息
     Route::rule('queryFoodRecord', 'doctor/:version.bloodSugar/queryFoodRecordForDoctor', 'get|options');
 
@@ -248,6 +262,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
 // permissions
 Route::group(['name' => ':version/doctor/permissions'], function () {
+
     // 查询医生权限
     Route::rule('getDoctorPermissionsList', 'doctor/:version.permissions/getDoctorPermissionsList', 'get|options');
 
@@ -271,5 +286,10 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
 
     // 获取膳食筛查详情
     Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfoDoctor', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/column'], function () {
+    // 获取面板数据
+    Route::rule('getHospitalColumn', 'doctor/:version.column/getHospitalColumn', 'get|options');
 
 })->middleware('log');

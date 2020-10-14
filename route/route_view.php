@@ -86,6 +86,10 @@ Route::group(
         Route::view('admin/permissionsrole/add', 'admin@permissionsrole/template/add');
         Route::view('admin/hospital/sethospitalrole', 'admin@hospital/template/sethospitalrole');
 
+        Route::view('/admin/column/list', 'admin@column/list');
+        Route::view('admin/column/add', 'admin@column/template/add');
+        Route::view('admin/column/template/authorization', 'admin@column/template/authorization');
+
         Route::view('admin', 'admin@index');
     }
 )->middleware(['log', 'admin']);
