@@ -739,7 +739,7 @@ class VisitController extends UserInfoController
 
         $where = '';
         if ($search != '') {
-            $where = 'wxConsumer.real_name like "%'.$data['search'].'%" or consumerInfo.registration_number like "%'.$data['search'].'%"';
+            $where = 'wxConsumer.real_name like "%'.$data['search'].'%" or wxConsumer.registration_number like "%'.$data['search'].'%"';
         }
 
         if ($where == '') {
