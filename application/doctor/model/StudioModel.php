@@ -599,7 +599,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
-                             IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常", "增重异常已处理")) weightWarningString,
+                             IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
 	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum'
