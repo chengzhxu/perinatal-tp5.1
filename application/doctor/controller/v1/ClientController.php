@@ -75,7 +75,7 @@ class ClientController extends UserInfoController
 
         $patientObject = $studioModel->countMotherListAdmin($patient, '', []);
         //$patientArray = $patientObject->toArray();
-        $result['patientManagement'] = $patientObject['total'];
+        $result['patientManagement'] = $patientObject[0]['total'];
 
         /** 查询用户分组信息 */
         $groupManagement =
@@ -91,7 +91,7 @@ class ClientController extends UserInfoController
         /** 查询结束管理的用户数 */
         $patientObjectEd = $studioModel->countMotherListAdmin($patient, '', "TIMESTAMPDIFF(WEEK,last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) > 42");
         //$patientArrayEd = $patientObjectEd->toArray();
-        $result['managementEd'] = $patientObjectEd['total'];
+        $result['managementEd'] = $patientObjectEd[0]['total'];
 
         $result['managementIng'] = $result['patientManagement'] - $result['managementEd'];
 
