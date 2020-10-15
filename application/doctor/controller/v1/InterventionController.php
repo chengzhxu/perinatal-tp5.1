@@ -382,20 +382,7 @@ class InterventionController extends UserInfoController
             }
         }
 
-        $classTemplate = [
-            'valley_potato' => [],
-            'milk_class' => [],
-            'meat_eggs' => [],
-            'bean_class' => [],
-            'vegetables_class' => [],
-            'fruit_class' => [],
-            'oil_class' => [],
-            'nuts_class' => [],
-        ];
-        foreach ($classTemplate as $item => $value) {
-            $classTemplate[$item] = $template[$item];
-        }
-        $distribution['foodTemplateList'] = $classTemplate;
+        $distribution['foodTemplateList'] = $template;
 
         if (isset($data['operationToken']) && $data['operationToken'] != null) {
             foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
