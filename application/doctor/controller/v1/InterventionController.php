@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
@@ -165,6 +166,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], true);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -352,6 +354,8 @@ class InterventionController extends UserInfoController
             $giTable = $this->getGiTable();
             $distribution['giLowTable'] = $giTable['giLowTable'];
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
+
+            $distribution['illness'] = json_decode($data['illnessLabel'], true);
         }
 
         // 加入ogtt数据
@@ -574,6 +578,16 @@ class InterventionController extends UserInfoController
 
         // 获取医生的权限
         $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
+
+        // 查询生成报告时患者所拥有的呃疾病标签
+        $res = (new StudioModel())->selectConsumerInfo($data['consumer_id']);
+        $illness = [];
+        $userInfo = $res[0];
+        $illnessArray = explode(',', $userInfo['illnessLabel']);
+        foreach ($illnessArray as $item => $value) {
+            array_push($illness, $value);
+        }
+
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
             [
@@ -603,6 +617,7 @@ class InterventionController extends UserInfoController
                 'doctor_advice_value'      => $permissions['doctor_advice'],
                 'print_function'           => $permissions['print_function'],
                 'food_exchange_method'     => $permissions['food_exchange_method'],
+                'illness_label'            => json_encode($illness),
             ]
         );
 
