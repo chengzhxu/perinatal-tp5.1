@@ -306,6 +306,7 @@ class InterventionController extends Controller
                     ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
             }
         }
+
         $distribution['foodTemplateList'] = $template;
 
         $arr = json_decode($data['foodExchange'], true);

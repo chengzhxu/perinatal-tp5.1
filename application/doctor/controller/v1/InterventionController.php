@@ -381,6 +381,7 @@ class InterventionController extends UserInfoController
                     ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
             }
         }
+
         $distribution['foodTemplateList'] = $template;
 
         if (isset($data['operationToken']) && $data['operationToken'] != null) {
