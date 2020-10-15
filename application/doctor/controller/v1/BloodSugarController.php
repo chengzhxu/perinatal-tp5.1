@@ -151,10 +151,8 @@ class BloodSugarController extends UserInfoController
         $standardFood = $bloodSugarModel->selectStandardFoodForPlus($where);
 
         // 查询营养补充剂信息
-        unset($where[0]);
-
         $where1 = [
-            ['indicator.report_code', '=', 'nutrition_agent_unit'],
+            ['indicator.report_code', '=', 'meals_record_plus'],
             ['result.is_delete', '=', 0],
             ['indicator.is_delete', '=', 0],
             ['result.op_status', '=', 0],
@@ -162,7 +160,7 @@ class BloodSugarController extends UserInfoController
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['result.consumer_id', '=', $consumerId],
-            ['dict.code', '=', 'standard_food_unit'],
+            ['dict.code', '=', 'nutrition_agent_unit'],
         ];
         $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where1);
         $res = $this->resentFiledList(array_merge($standardFood, $nutritionAgent), "meals_record_plus", $startDate, $endDate, $consumerId);
