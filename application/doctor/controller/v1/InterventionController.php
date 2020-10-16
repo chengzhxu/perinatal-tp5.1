@@ -126,7 +126,7 @@ class InterventionController extends UserInfoController
 
             $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
             foreach ($illnessArray as $item => $value) {
-                $consumerInfo['illnessArray'][$item] = $value;
+                $consumerInfo['illness'][$item] = $value;
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -311,7 +311,7 @@ class InterventionController extends UserInfoController
 
         $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
         foreach ($illnessArray as $item => $value) {
-            $distribution['illnessArray'][$item] = $value;
+            $distribution['illness'][$item] = $value;
         }
 
         // 如果存在 $value ,则认为是从历史干预列表进来的
