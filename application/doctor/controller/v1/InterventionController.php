@@ -166,7 +166,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
-                $consumerInfo['illness'] = json_decode($data['illnessLabel'], true);
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
