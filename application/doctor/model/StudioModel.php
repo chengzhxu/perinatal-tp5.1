@@ -641,7 +641,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($copy)
             ->where($raw)
-            ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
+            // ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
@@ -709,7 +709,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($copy)
             ->where($raw)
-            ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
+            // ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
             ->field('count(DISTINCT consumerInfo.id) total')
             ->select();
     }
