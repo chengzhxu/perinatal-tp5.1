@@ -122,6 +122,13 @@ class InterventionController extends UserInfoController
             $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['ogtt'] = $ogttArray;
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+
+            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+            foreach ($illnessArray as $item => $value) {
+                $consumerInfo['illnessArray'][$item] = $value;
+            }
+
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
@@ -299,6 +306,13 @@ class InterventionController extends UserInfoController
         }
 
         $distribution['consumerInfo']['age'] = $consumerInfo['age'];
+
+        $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+
+        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+        foreach ($illnessArray as $item => $value) {
+            $distribution['illnessArray'][$item] = $value;
+        }
 
         // 如果存在 $value ,则认为是从历史干预列表进来的
         if ($valueContent == 1) {
