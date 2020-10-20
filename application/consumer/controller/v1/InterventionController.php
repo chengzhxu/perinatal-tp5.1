@@ -70,9 +70,11 @@ class InterventionController extends Controller
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
+
+        // 2020-10-12 开启其他疾病组的干预指导权限 注释此判断
+        /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
-        }
+        }*/
         if ($consumerInfo['isEvaluation'] == 0) {
             self::returnMsg(6004);
         }
@@ -94,7 +96,7 @@ class InterventionController extends Controller
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
-        if (isset($data['currentGroup']) && $data['currentGroup'] == Constant::LOW_RISK_GROUP) {
+        if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
@@ -139,6 +141,7 @@ class InterventionController extends Controller
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], true);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -243,6 +246,7 @@ class InterventionController extends Controller
         $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
         $distribution['permissions']['printFunction'] = $data['printFunction'];
         $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
+        $distribution['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {

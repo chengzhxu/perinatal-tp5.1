@@ -130,7 +130,7 @@ class RemarkUtil
             'getScreeningReportList'              => '孕妇端-获取筛查报告列表',
             'getScreeningRecordList'              => '孕妇端-获取筛查记录列表',
             'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
-
+            'getEstimateWeight'                   => '孕妇端-获取估算重量图片'
         ];
 
 
