@@ -43,12 +43,6 @@ class AccurateMethodController
 
         $userInfo = $request->userInfo;
 
-        $consumerId = $request->get('consumerId', '');
-
-        if ($consumerId == '') {
-            self::returnMsg(4400);
-        }
-
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -64,7 +58,7 @@ class AccurateMethodController
 
         $accurateMethodModel = new AccurateMethodModel();
         $prefix = '24/72h膳食回顾报告';
-        $result = $accurateMethodModel->getAccurateReportList($consumerId, $prefix, ['accurate.is_send' => 1], $page, $pageSize);
+        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, ['accurate.is_send' => 1], $page, $pageSize);
 
         self::returnMsg(200, $result);
     }

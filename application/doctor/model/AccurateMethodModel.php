@@ -53,4 +53,5 @@ class AccurateMethodModel
             ->limit(3)
             ->select();
     }
+
 }

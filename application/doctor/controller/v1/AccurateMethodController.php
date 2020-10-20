@@ -55,7 +55,9 @@ class AccurateMethodController extends UserInfoController
 
         // 计算最近的饮食的开始时间和结束时间
         if ($startDate == '' && $endDate == '') {
-            $accurateMethodModel = new AccurateMethodModel();
+            $bloodSugarModel = new BloodSugarModel();
+            $bloodSugarModel->selectCommon('t_user_kcal_summary', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+            /*$accurateMethodModel = new AccurateMethodModel();
             $continuous = $accurateMethodModel->queryContinuousDate($consumerId);
             if (empty($continuous)) {
                 self::returnMsg(6401, [], '暂没有符合分析的数据');
@@ -73,7 +75,7 @@ class AccurateMethodController extends UserInfoController
                 } else {
                     $startDate = $continuous[0]['recordDate'];
                 }
-            }
+            }*/
         }
 
         /** 校验签名 */
