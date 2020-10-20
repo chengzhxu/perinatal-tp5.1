@@ -467,12 +467,12 @@ class BloodSugarController
 
         $group = $userInfo['group_label'];
 
-        if ($date == date('Y-m-d', time())) {
+        if ($date != date('Y-m-d', time())) {
 
-            if (empty($userKcalSummary) && $group == Constant::OTHER_DISEASE_GROUP) {
+            /*if (empty($userKcalSummary) && $group == Constant::OTHER_DISEASE_GROUP) {
                 $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'current_group' => $group]);
             }
-        } else {
+        } else {*/
 
             if (!empty($userKcalSummary)) {
                 $group = $userKcalSummary['current_group'];
@@ -480,10 +480,10 @@ class BloodSugarController
         }
 
         // 如果是其他疾病组则不能进行饮食记录
-        if ($group == Constant::OTHER_DISEASE_GROUP) {
+        /*if ($group == Constant::OTHER_DISEASE_GROUP) {
 
             self::returnMsg(200, ['status' => 6]);
-        }
+        }*/
 
         // 判断当前日期是否是普通版记录 如果是普通版则返回空
         $bloodSugarModel = new BloodSugarModel();
@@ -496,7 +496,7 @@ class BloodSugarController
         }
 
         // 低危组处理
-        if ($group == Constant::LOW_RISK_GROUP) {
+        if ($group == Constant::LOW_RISK_GROUP || $group == Constant::OTHER_DISEASE_GROUP) {
 
             // 如果目标日期是今天 则计算推荐热卡
             if (date('Y-m-d', time()) == $date) {
