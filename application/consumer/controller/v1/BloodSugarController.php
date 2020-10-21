@@ -818,6 +818,17 @@ class BloodSugarController
                 'valueUnit'   => $value['valueUnit'],
             ];
 
+            // 加入精准法记录
+            if ($param['recordCode'] == 'meals_record_plus' && isset($param['isAccurate']) && $param['isAccurate'] == 1) {
+
+                $log = $weiXin->queryCommon('t_log_accurate', ['record_date' => $param['recordDate'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], 'id');
+                if (empty($log)) {
+                    $weiXin->insertCommon('t_log_accurate', ['record_date' => $param['recordDate'], 'consumer_id' => $userInfo['id'], 'operate_time' => date('Y-m-d H:i:s', time())]);
+                } else {
+                    $weiXin->updateCommon('t_log_accurate', ['record_date' => $param['recordDate'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['operate_time' => date('Y-m-d H:i:s', time())]);
+                }
+            }
+
             // 若传id则直接进行修改操作
             if (isset($value['resultId']) && $value['resultId'] != null) {
 

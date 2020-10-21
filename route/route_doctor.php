@@ -306,4 +306,7 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
 
     // 查询精准报告列表
     Route::rule('getAccurateReportList', 'doctor/:version.accurateMethod/getAccurateReportListForDoctor', 'get|options');
+
+    // 精准日历
+    Route::rule('accurateCalendar', 'doctor/:version.accurateMethod/accurateCalendar', 'get|options');
 })->middleware('log');

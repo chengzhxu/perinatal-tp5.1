@@ -22,6 +22,7 @@ use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
+use app\utils\SequenceUtil;
 use think\Request;
 
 class AccurateMethodController extends UserInfoController
@@ -55,10 +56,8 @@ class AccurateMethodController extends UserInfoController
 
         // 计算最近的饮食的开始时间和结束时间
         if ($startDate == '' && $endDate == '') {
-            $bloodSugarModel = new BloodSugarModel();
-            $bloodSugarModel->selectCommon('t_user_kcal_summary', ['consumer_id' => $consumerId, 'is_delete' => 0]);
-            /*$accurateMethodModel = new AccurateMethodModel();
-            $continuous = $accurateMethodModel->queryContinuousDate($consumerId);
+            $accurateMethodModel = new AccurateMethodModel();
+            $continuous = $accurateMethodModel->queryRecordDate($consumerId);
             if (empty($continuous)) {
                 self::returnMsg(6401, [], '暂没有符合分析的数据');
             } else {
@@ -75,7 +74,7 @@ class AccurateMethodController extends UserInfoController
                 } else {
                     $startDate = $continuous[0]['recordDate'];
                 }
-            }*/
+            }
         }
 
         /** 校验签名 */
@@ -104,6 +103,25 @@ class AccurateMethodController extends UserInfoController
         $result['consumerInfo'] = $consumerInfoArray;
 
         $result['nutrient'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual']);
+
+        // 查询摄入热卡
+        $bloodSugarModel = new BloodSugarModel();
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $result['food'][$value['recordDate']]['kcalInfo'] = $value;
+            }
+        }
 
         // 将饮食加入其中
         $bloodSugarModel = new BloodSugarModel();
@@ -415,9 +433,16 @@ class AccurateMethodController extends UserInfoController
             ['is_delete', '=', 0],
         ], 'total_kcal totalKcal, target_kcal targetKcal');
 
-        $nutrient = [];
+        $nutrient = [
+            'totalKcal' => 0,
+            'targetKcal' => 0,
+            'dayNutrientIntake' => [],
+            'recommended' => [],
+            'currentIntake' => [],
+            'recommendedIntake' => [],
+            'otherNutrients' => [],
+        ];
         if (!empty($summary)) {
-
             $totalKcal = 0;
             $targetKcal = 0;
             foreach ($summary as $item => $value) {
@@ -427,32 +452,36 @@ class AccurateMethodController extends UserInfoController
 
             $nutrient['totalKcal'] = round($totalKcal / count($summary));
             $nutrient['targetKcal'] = round($targetKcal / count($summary));
+        } else {
+            return $nutrient;
         }
 
         // 计算三大供热比
-        $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
+        if ($nutrient['totalKcal'] != 0) {
+            $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
-        $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
-        $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
-        $dayNutrientIntake['protein'] = round(($dayNutrient['protein'] * 4) / $totalKcal * 100);
-        $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
-        $nutrient['dayNutrientIntake'] = $dayNutrientIntake;
+            $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
+            $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
+            $dayNutrientIntake['protein'] = round(($dayNutrient['protein'] * 4) / $totalKcal * 100);
+            $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
+            $nutrient['dayNutrientIntake'] = $dayNutrientIntake;
 
-        $nutrient['recommended'] = [
-            'cho' => config('nutrition.recommended')['cho'],
-            'protein' => config('nutrition.recommended')['protein'],
-            'fat' => config('nutrition.recommended')['fat']
-        ];
+            $nutrient['recommended'] = [
+                'cho' => config('nutrition.recommended')['cho'],
+                'protein' => config('nutrition.recommended')['protein'],
+                'fat' => config('nutrition.recommended')['fat']
+            ];
 
-        // 当前摄入值
-        $nutrient['currentIntake'] = ['cho' => $dayNutrient['cho'] . 'g', 'protein' => $dayNutrient['protein'] . 'g', 'fat' => $dayNutrient['fat'] . 'g'];
+            // 当前摄入值
+            $nutrient['currentIntake'] = ['cho' => $dayNutrient['cho'] . 'g', 'protein' => $dayNutrient['protein'] . 'g', 'fat' => $dayNutrient['fat'] . 'g'];
 
-        // 推荐摄入值
-        $nutrient['recommendedIntake'] = [
-            'cho' => config('nutrition.recommendedIntake')['cho'],
-            'protein' => config('nutrition.recommendedIntake')['protein'],
-            'fat' => config('nutrition.recommendedIntake')['fat'],
-        ];
+            // 推荐摄入值
+            $nutrient['recommendedIntake'] = [
+                'cho' => config('nutrition.recommendedIntake')['cho'],
+                'protein' => config('nutrition.recommendedIntake')['protein'],
+                'fat' => config('nutrition.recommendedIntake')['fat'],
+            ];
+        }
 
         // 其他营养元素摄入
         $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
@@ -486,5 +515,59 @@ class AccurateMethodController extends UserInfoController
         }
 
         return $nutrient;
+    }
+
+    /**
+     * 方法描述 精准日历
+     *
+     * @author   zhd
+     * @date 2020-10-21 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     * @return array
+     */
+    public function accurateCalendar(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        $date = $request->get("date", '');
+
+        if ($consumerId == '' || $date == '') {
+            self::returnMsg(4400);
+        }
+
+        $date = date('Y-m', strtotime($date));
+
+        $accurateMethodModel = new AccurateMethodModel();
+        // 查询饮食记录的日期
+        $dateList = $accurateMethodModel->queryRecordDateMonth($consumerId, $date);
+
+        $foodRecord = [];
+        if (!empty($dateList)) {
+            foreach ($dateList as $item => $value) {
+                $foodRecord[$value['recordDate']] = 2;
+            }
+        }
+
+        // 先查询记录六餐记录的日期
+        $continuousDate = $accurateMethodModel->queryContinuousDate($consumerId, $date);
+        if (!empty($continuousDate)) {
+            foreach ($continuousDate as $item => $value) {
+                $foodRecord[$value['recordDate']] = 1;
+            }
+        }
+
+        $beginDate = date('Y-m-01', strtotime($date));
+        $endDate = date('Y-m-d', strtotime("$beginDate +1 month -1 day"));
+        $timeSequence = SequenceUtil::timeSequence($beginDate, $endDate, 3);
+
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $timeSequence[$item] = $value;
+            }
+        }
+
+        self::returnMsg(200, $timeSequence);
     }
 }
