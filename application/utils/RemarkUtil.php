@@ -43,6 +43,7 @@ class RemarkUtil
             'selectDictItem'                => '查询字典',
             'jsSdk'                         => '获取微信JsSdk',
             'motherList'                    => '查询工作室用户列表',
+            'motherListAdmin'               => '查询工作室用户列表pc',
             'countGroupNum'                 => '查询工作室筛选条件',
             'selectConsumerInfo'            => '医生查询用户病例',
             'confirmDiagnosis'              => '医生确认就诊',
@@ -75,7 +76,7 @@ class RemarkUtil
             'getUserOverviewData'           => '医护端-获取用户总览信息',
             'queryFoodRecordForDoctor'      => '医护端-查询食物记录信息',
             'getScreeningReportListDoctor'  => '医护端-获取筛查报告列表',
-            'getScreeningRecordInfoDoctor'        => '医护端-获取膳食筛查详情',
+            'getScreeningRecordInfoDoctor'  => '医护端-获取膳食筛查详情',
             'saveQuestionnaireInfo'         => '医护端-操作膳食筛查报告',
             'getNutritionalScreeningList'   => '医护端-获取营养筛查列表',
 
@@ -134,6 +135,7 @@ class RemarkUtil
             'getScreeningReportList'              => '孕妇端-获取筛查报告列表',
             'getScreeningRecordList'              => '孕妇端-获取筛查记录列表',
             'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
+            'getEstimateWeight'                   => '孕妇端-获取估算重量图片'
             'getAccurateReportList'               => '医护端-查询精准报告列表',
         ];
 

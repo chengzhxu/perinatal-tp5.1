@@ -285,4 +285,21 @@ class HospitalModel extends Model
 //        var_dump($res); exit;
         return $res;
     }
+
+    public function getHospitalColumn($hospitalId)
+    {
+
+        return Db::name('t_column_hospital_permissions')
+            ->alias('hospitalColumn')
+            ->join('t_admin_column_permissions per', 'per.id = hospitalColumn.permissions_id')
+            ->where(
+                [
+                    'hospitalColumn.is_delete'   => 0,
+                    'per.is_delete'              => 0,
+                    'hospitalColumn.hospital_id' => $hospitalId,
+                ]
+            )
+            ->field('per.model_code modelCode')
+            ->select();
+    }
 }

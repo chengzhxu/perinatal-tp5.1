@@ -11,7 +11,9 @@ use app\admin\model\HospitalModel;
 use app\admin\model\HospitalOutpatientModel;
 use app\admin\model\OutpatientModel;
 use app\admin\validate\HospitalValidate;
+use app\common\model\SysDictModel;
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
@@ -558,6 +560,191 @@ class HospitalController extends Controller
     }
 
     /**
+     * 方法描述 查询列权限列表树
+     *
+     * @author   zhd
+     * @date 2020-09-08 15:23:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function getColumnPermissionsTree(Request $request)
+    {
+
+        $where = [
+            ['is_delete', '=', 0],
+        ];
+
+        $bloodSugarModel = new BloodSugarModel();
+        $res = $bloodSugarModel->selectCommon('t_admin_column_permissions', $where, 'id, parent_id pId, model_name name');
+        $resList = CommonUtil::camelCase($res);
+
+        self::returnMsg(200, $resList);
+    }
+
+    /**
+     * 方法描述 删除权限节点
+     *
+     * @author   zhd
+     * @date 2020-09-09 11:14:30
+     * @param
+     * @name time
+     * @return array
+     */
+    public function updateColumnPermissions(Request $request)
+    {
+
+        $userInfo = $request->adminUserInfo;
+
+        $creteBy = $userInfo['userId'];
+        $permissionsId = $request->put("permissionsId", '');
+
+        if ($permissionsId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_admin_column_permissions', ['id' => $permissionsId, 'is_delete' => 0], ['is_delete' => 1, 'create_by' => $creteBy]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 新增列权限管理
+     *
+     * @author   zhd
+     * @date     2020-07-27 10:36:30
+     * @param    Request $request
+     * @param Request $request
+     */
+    public function insertColumnPermissions(Request $request)
+    {
+        $userInfo = $request->adminUserInfo;
+
+        $creteBy = $userInfo['userId'];
+        $data = $request->post();
+        /*$permissionsValidate = new PermissionsValidate();
+
+        if (!$permissionsValidate->scene('add')->check($data)) {
+            self::returnMsg(4400, $permissionsValidate->getError());
+        }*/
+
+        $weiXin = new Weixin();
+        $count = $weiXin->queryCommon('t_admin_column_permissions', ['model_code' => $data['modelCode'], 'is_delete' => 0], 'id');
+        if (!empty($count) && $count['id'] != null) {
+            self::returnMsg(4400, [], '模块Code已存在!');
+        }
+
+        $weiXin->insertCommon('t_admin_column_permissions',
+            [
+                'model_code' => $data['modelCode'],
+                'model_name' => $data['modelName'],
+                'create_by' => $creteBy,
+                'parent_id' => $data['parentId'],
+                'res_order' => $data['resOrder'],
+            ]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 查询列权限列表
+     *
+     * @author   zhd
+     * @date     2020-07-27 10:36:30
+     * @param $request
+     * @name time
+     * @return array
+     */
+    public function getColumnPermissionsList(Request $request)
+    {
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+        $resId = $request->get("resId", '');
+        $parentId = $request->get("parentId", '');
+
+        $weiXin = new Weixin();
+        $where = [
+            ['is_delete', '=', 0],
+
+        ];
+        if ($resId != '') {
+            $where[] = ['id', "=", $resId];
+        }
+
+        if ($parentId != '' && $parentId != 0) {
+            $where[] = ['parent_id', "=", $parentId];
+        }
+
+        $result = $weiXin->selectCommon('t_admin_column_permissions', $where, '', $page, $pageSize);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 查询医院权限
+     *
+     * @author   zhd
+     * @date     2020-07-27 19:48:30
+     * @param
+     * @name time
+     */
+    public function selectHospitalPermissionsList(Request $request)
+    {
+
+        $hospitalId = $request->get("hospitalId", '');
+        if ($hospitalId == '') {
+            self::returnMsg(4400);
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        // 查询角色已有的权限
+        $data = $bloodSugarModel->selectCommon('t_column_hospital_permissions', ['hospital_id' => $hospitalId, 'is_delete' => 0], 'permissions_id, hospital_id');
+
+        $array = [];
+        if (!empty($data)) {
+            foreach ($data as $i => $v) {
+                $array[$v['permissions_id']] = $v;
+            }
+        }
+
+        // 查询所有的权限
+        $list = $bloodSugarModel->selectCommon('t_admin_column_permissions', ['is_delete' => 0], 'id, parent_id, model_name');
+        $resultData = [];
+        if (!empty($list)) {
+            foreach ($list as $item => $value) {
+                $data = [
+                    'open'    => true,
+                    'id'      => $value['id'],
+                    'pId'     => $value['parent_id'],
+                    'name'    => $value['model_name'],
+                    'nocheck' => false,
+                ];
+
+                if (!empty($array) && isset($array[$value['id']])) {
+                    $data['checked'] = true;
+                } else {
+                    $data['checked'] = false;
+                }
+
+                if (0 == $value['parent_id']) {
+                    $rootFlag = ['rootFlag' => '1'];
+                } else {
+                    $rootFlag = ['rootFlag' => '0'];
+                }
+
+                $data['attrs'] = $rootFlag;
+
+                array_push($resultData, $data);
+            }
+        }
+
+        self::returnMsg(200, $resultData);
+    }
+
+    /**
      * 方法描述
      *
      * @author   zhd
@@ -585,6 +772,41 @@ class HospitalController extends Controller
             $weiXin->updateCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], ['role_id' => $data['roleId'], 'create_by' => $createBy]);
         } else {
             $weiXin->insertCommon('t_hospital_role', ['hospital_id' => $data['hospitalId'], 'role_id' => $data['roleId'], 'create_by' => $createBy]);
+        }
+
+        self::returnMsg();
+    }
+
+
+    /**
+     * 方法描述 为医院分配权限
+     *
+     * @author   zhd
+     * @date     2020-07-27 13:54:30
+     * @param    $request
+     * @name          time
+     */
+    public function assignHospitalPermissions(Request $request)
+    {
+
+        $data = $request->post();
+        /*$permissionsValidate = new PermissionsValidate();
+        if (!$permissionsValidate->scene('assignPermissions')->check($data)) {
+            self::returnMsg(4400);
+        }*/
+
+        $userInfo = $request->adminUserInfo;
+
+        $creteBy = $userInfo['userId'];
+
+        $weiXin = new Weixin();
+        $permissionsIds = explode(',', rtrim($data['resIds'], ','));
+        if (!empty($permissionsIds)) {
+            // 删除所有的权限
+            $weiXin->updateCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'is_delete' => 0], ['is_delete' => 1]);
+            foreach ($permissionsIds as $item => $value) {
+                $weiXin->insertCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'permissions_id' => $value, 'create_by' => $creteBy]);
+            }
         }
 
         self::returnMsg();

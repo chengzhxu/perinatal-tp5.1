@@ -114,6 +114,61 @@ class BloodSugarController extends UserInfoController
         }
     }
 
+    /**
+     * 方法描述 查询饮食记录列表
+     *
+     * @author   zhd
+     * @date 2020-09-23 18:51:30
+     * @param $request
+     * @name time
+     */
+    public function queryFoodRecordList(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+        $type = $request->get('type', '7');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $endDate = date('Y-m-d', time());
+        $startDate = date('Y-m-d', strtotime('-' . $type . ' day', strtotime($endDate)));
+
+        $bloodSugarModel = new BloodSugarModel();
+
+        $where = [
+            ['indicator.report_code', '=', 'meals_record_plus'],
+            ['result.is_delete', '=', 0],
+            ['indicator.is_delete', '=', 0],
+            ['result.op_status', '=', 0],
+            ['indicator.op_status', '=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['result.consumer_id', '=', $consumerId],
+            ['dict.code', '=', 'standard_food_unit'],
+        ];
+        // 查询标准食物信息
+        $standardFood = $bloodSugarModel->selectStandardFoodForPlus($where);
+
+        // 查询营养补充剂信息
+        $where1 = [
+            ['indicator.report_code', '=', 'meals_record_plus'],
+            ['result.is_delete', '=', 0],
+            ['indicator.is_delete', '=', 0],
+            ['result.op_status', '=', 0],
+            ['indicator.op_status', '=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['result.consumer_id', '=', $consumerId],
+            ['dict.code', '=', 'nutrition_agent_unit'],
+        ];
+        $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where1);
+        $res = $this->resentFiledList(array_merge($standardFood, $nutritionAgent), "meals_record_plus", $startDate, $endDate, $consumerId);
+
+        krsort($res);
+        self::returnMsg(200, $res);
+    }
+
 
     /**
      * 方法描述 获取血糖记录信息 如传时期则查询指定日期的信息 如不传日期则查询最近一天的信息
@@ -202,6 +257,10 @@ class BloodSugarController extends UserInfoController
         // 获取请求类型
         $type = $request->get("type", 0);
 
+        $startDateParam = $request->get("startDate", '');
+
+        $endDateParam = $request->get("endDate", '');
+
         if ($consumerId == null) {
 
             self::returnMsg(4400, [], '用户id不能为空');
@@ -223,37 +282,48 @@ class BloodSugarController extends UserInfoController
             0
         );
 
-        $endDate = date("Y-m-d", time());
+        $target = [];
+        if ($startDateParam != '' && $endDateParam != '') {
+            $target['startDate'] = $startDateParam;
+            $target['endDate'] = $endDateParam;
+        }
+
         $bloodSugarModel = new BloodSugarModel();
+        if (empty($target)) {
+            $endDate = date("Y-m-d", time());
 
-        $where = [
-            'result.is_delete' => 0,
-            'result.op_status' => 0,
-            'result.consumer_id' => $consumerId,
-            'indicator.report_code' => $recordCode,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
-        ];
-        $recordDate = $bloodSugarModel->querySpecifiedInfo($where, 'min(record_date) recordDateMin');
+            $where = [
+                'result.is_delete' => 0,
+                'result.op_status' => 0,
+                'result.consumer_id' => $consumerId,
+                'indicator.report_code' => $recordCode,
+                'indicator.is_delete' => 0,
+                'indicator.op_status' => 0,
+            ];
+            $recordDate = $bloodSugarModel->querySpecifiedInfo($where, 'min(record_date) recordDateMin');
 
-        if (!empty($recordDate) && $recordDate[0]['recordDateMin'] != NULL) {
-            $startDate = $recordDate[0]['recordDateMin'];
+            if (!empty($recordDate) && $recordDate[0]['recordDateMin'] != NULL) {
+                $startDate = $recordDate[0]['recordDateMin'];
 
-            $lastTime = [];
-            if ($page > 1) {
-                $lastTime = $this->computationTime($page - 1, $endDate, $startDate);
+                $lastTime = [];
+                if ($page > 1) {
+                    $lastTime = $this->computationTime($page - 1, $endDate, $startDate);
+                }
+                $target = $this->computationTime($page, $endDate, $startDate, $lastTime);
+
+                $one = $this->computationTime(1, $endDate, $startDate);
+
+                if ($page != 1 && $target['startDate'] == $one['startDate'] && $target['endDate'] == $one['endDate']) {
+                    self::returnMsg();
+                }
+
+                if (strtotime($target['endDate']) < strtotime($target['startDate'])) {
+                    self::returnMsg();
+                }
             }
-            $target = $this->computationTime($page, $endDate, $startDate, $lastTime);
+        }
 
-            $one = $this->computationTime(1, $endDate, $startDate);
-
-            if ($page != 1 && $target['startDate'] == $one['startDate'] && $target['endDate'] == $one['endDate']) {
-                self::returnMsg();
-            }
-
-            if (strtotime($target['endDate']) < strtotime($target['startDate'])) {
-                self::returnMsg();
-            }
+        if (!empty($target)) {
 
             $whereTwo = [
                 ['result.is_delete', '=', 0],
@@ -843,6 +913,9 @@ class BloodSugarController extends UserInfoController
 
         $bloodSugarModel = new BloodSugarModel();
 
+        $startDate = date('Y-m-d', strtotime($startDate));
+        $endDate = date('Y-m-d', strtotime($endDate));
+
         // 构建全部时间
         $dateList = [];
         if ($startDate != $endDate) {
@@ -986,7 +1059,7 @@ class BloodSugarController extends UserInfoController
         }
 
         foreach ($medicineRecord as $item => $value) {
-            $value['recordTargetDate'] = date('h:i', strtotime($value['recordTargetDate']));
+            $value['recordTargetDate'] = date('H:i', strtotime($value['recordTargetDate']));
             $value['valueKey'] = $medicineList[$value['recordKey']]['medicineGeneralName'];
             $value['recordKey'] = $medicineList[$value['recordKey']]['medicineName'];
 
@@ -1080,6 +1153,90 @@ class BloodSugarController extends UserInfoController
             }
 
             return $template;
+        }
+    }
+
+    private function resentFiledList($result, $reportCode, $startDate, $endDate, $consumerId)
+    {
+
+        $bloodSugarModel = new BloodSugarModel();
+        $res = $bloodSugarModel->selectCommon(
+            't_user_indicator',
+            ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
+            'indicator_code indicatorCode, one_day_only oneDayOnly'
+        );
+
+        $template = [];
+        if (empty($res)) {
+
+            return $result;
+        } else {
+            foreach ($res as $item => $value) {
+                $template[$value['indicatorCode']] = ['oneDayOnly' => $value['oneDayOnly']];
+            }
+        }
+
+        if (empty($result)) {
+            $data = [];
+            while ($startDate != $endDate) {
+
+                foreach ($res as $item => $value) {
+
+                    $data[$endDate][$value['indicatorCode']] = [];
+                }
+
+                $endDate = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+            }
+
+            return $data;
+        } else {
+
+            $data = [];
+
+            // 查询热卡记录表
+            $bloodSugarModel = new BloodSugarModel();
+            $where = [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate]
+            ];
+
+            $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary', $where,
+                'record_date recordDate, breakfast_kcal "3001", breakfast_plus_kcal "3002", lunch_kcal "3003", lunch_plus_kcal "3004", dinner_kcal "3005", dinner_plus_kcal "3006", total_kcal totalKcal, target_kcal targetKcal');
+
+            $map = [];
+            if (!empty($summary)) {
+                foreach ($summary as $i => $v) {
+                    $map[$v['recordDate']] = $v;
+                }
+            }
+
+            while ($startDate != $endDate) {
+
+                foreach ($res as $item => $value) {
+
+                    $data[$endDate][$value['indicatorCode']] = [];
+                }
+
+                $endDate = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+            }
+
+            foreach ($res as $item => $value) {
+
+                $data[$endDate][$value['indicatorCode']] = [];
+            }
+
+            foreach ($result as $item => $value) {
+
+                $data[$value['recordDate']][$value['indicatorCode']][] = $value;
+                if (!empty($map) && isset($map[$value['recordDate']][$value['indicatorCode']])) {
+                    //$data[$value['recordDate']][$value['indicatorCode']]['kcal'] = $map[$value['recordDate']][$value['indicatorCode']];
+                    $data[$value['recordDate']]['kcal'] = $map[$value['recordDate']];
+                }
+            }
+
+            return $data;
         }
     }
 
@@ -1184,7 +1341,6 @@ class BloodSugarController extends UserInfoController
      */
     public function sequenceRepeat($result, $recordCode, $startDate, $endDate)
     {
-
         $bloodSugarModel = new BloodSugarModel();
         $resCodeList = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
 
@@ -1452,6 +1608,21 @@ class BloodSugarController extends UserInfoController
 
         if (!isset($result[$beginDate])) {
             $result['noChoose'][] = $beginDate;
+        }
+
+        return $result;
+    }
+
+    private function pushResult($data, $result)
+    {
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                if (isset($result[$value['recordDate']])) {
+                    array_push($result[$value['recordDate']], $value);
+                } else {
+                    $result[$value['recordDate']][] = $value;
+                }
+            }
         }
 
         return $result;

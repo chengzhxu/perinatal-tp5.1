@@ -127,6 +127,39 @@ class BloodSugarModel
             ->select();
     }
 
+    /**
+     * 方法描述 查询指定日期的数据
+     *
+     * @author   zhd
+     * @date     2020-07-08 18:01:30
+     * @param
+     * @name time
+     * @return array
+     */
+    public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode)
+    {
+        return Db::name('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'indicator.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'result.consumer_id' => $consumerId,
+                    'indicator.report_code' => $reportCode,
+                ]
+            )
+            ->where(
+                [
+                    ['result.record_date', '>=', $startDate],
+                    ['result.record_date', '<=', $endDate],
+                ]
+            )
+            ->field("result.id resultId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, result.record_target_date recordTargetDate")
+            ->select();
+    }
+
     public function getMaxRecordTime($consumerId)
     {
         return Db::name('t_user_record_result')

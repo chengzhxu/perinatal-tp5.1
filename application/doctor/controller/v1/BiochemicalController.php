@@ -13,6 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
@@ -45,6 +46,7 @@ class BiochemicalController extends UserInfoController
         /** 获取当前用户信息 */
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
+        $reportCode = $request->get('reportCode', '');
 
         /** 获取查询时间 */
         $startTime = $request->get('startTime');
@@ -78,6 +80,10 @@ class BiochemicalController extends UserInfoController
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
+
+        if ($reportCode != '') {
+            $data['report.report_code'] = $reportCode;
+        }
         $str = '';
         /*if ($timeType != null) {
             switch ($timeType) {
@@ -174,5 +180,89 @@ class BiochemicalController extends UserInfoController
         }
 
         self::returnMsg(200, $indicatorInfo);
+    }
+
+    /**
+     * 方法描述 查询报告类型列表
+     *
+     * @author   zhd
+     * @date     2019-10-28 11:09:30
+     * @param
+     * @name time
+     */
+    public function selectReportList(Request $request)
+    {
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 99);
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $reportList = $weiXin->selectCommon(
+            't_biochemical_report',
+            ['is_delete' => 0, 'op_status' => 0],
+            'report_name reportName,report_type reportType,report_code reportCode,thumb_url thumbUrl',
+            $page,
+            $pageSize,
+            'sort'
+        );
+
+        self::returnMsg(200, $reportList);
+    }
+
+    /**
+     * 方法描述 获取生化指标类型列表数据
+     *
+     * @author   zhd
+     * @date 2020-08-31 17:23:30
+     * @name time
+     * @param Request $request
+     */
+    public function getBiochemicalList(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        $reportCode = $request->get('reportCode', '');
+        if ($consumerId == '' || $reportCode == '') {
+            self::returnMsg(4400);
+        }
+
+        $biochemicalModel = new \app\doctor\model\BiochemicalModel();
+        $where = [
+            'results.consumer_id' => $consumerId,
+            #'results.report_date' => $data['reportDate'],
+            'report.report_code'  => $reportCode,
+            'report.is_delete'    => 0,
+            'report.op_status'    => 0,
+            'results.is_delete'   => 0,
+            'results.op_status'   => 0,
+            'indicator.is_delete' => 0,
+            'indicator.op_status' => 0,
+        ];
+        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicator($where);
+
+        $result = [];
+        if (!empty($indicatorInfo)) {
+            foreach ($indicatorInfo as $item => $value) {
+                if (substr($value['userResultValue'], -2) == '00') {
+
+                    $value['userResultValue'] = round($value['userResultValue']);
+                }
+
+                if (substr($value['userResultValue'], -1) == '0' && substr($value['userResultValue'], -2) != '00') {
+                    $value['userResultValue'] = round($value['userResultValue'], 1);
+                }
+                $result[$value['reportDate']][$value['indicatorCode']] = $value;
+            }
+        }
+
+        self::returnMsg(200, $result);
     }
 }

@@ -139,4 +139,18 @@ class CommonUtil
         return $ucfirst ? ucfirst($str) : $str;
     }
 
+    public static function toCamelCase($str)
+    {
+        $array = explode('_', $str);
+        $result = $array[0];
+        $len=count($array);
+        if($len>1)
+        {
+            for($i=1;$i<$len;$i++)
+            {
+                $result.= ucfirst($array[$i]);
+            }
+        }
+        return $result;
+    }
 }

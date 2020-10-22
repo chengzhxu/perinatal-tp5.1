@@ -157,6 +157,8 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 删除自定义营养剂信息
     Route::rule('deleteCustomNutrition', 'consumer/:version.bloodSugar/deleteCustomNutrition', 'put|options');
+
+    Route::rule('getEstimateWeight', 'consumer/:version.bloodSugar/getEstimateWeight', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

@@ -367,7 +367,7 @@ class MedicineController
         if (!empty($result)) {
             foreach ($result as $item => $value) {
 
-                $result[$item]['recordTargetDate'] = date('h:i', strtotime($value['recordTargetDate']));
+                $result[$item]['recordTargetDate'] = date('H:i', strtotime($value['recordTargetDate']));
                 $result[$item]['medicineId'] = $value['recordKey'];
                 $result[$item]['recordKey'] = $medicineList[$value['recordKey']]['medicineName'];
             }

@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
@@ -73,9 +74,11 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
+
+        // 2020-10-12 开启其他疾病组的干预指导权限 注释此判断
+        /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
-        }
+        }*/
         if ($consumerInfo['isEvaluation'] == 0) {
             self::returnMsg(6004);
         }
@@ -112,17 +115,24 @@ class InterventionController extends UserInfoController
             str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP && !isset($data['currentGroup'])) {
+        if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['ogtt'] = $ogttArray;
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+
+            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+            foreach ($illnessArray as $item => $value) {
+                $consumerInfo['illness'][$item] = $value;
+            }
+
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
-        if (isset($data['currentGroup']) && $data['currentGroup'] == Constant::LOW_RISK_GROUP) {
+        if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
@@ -163,6 +173,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -296,6 +307,13 @@ class InterventionController extends UserInfoController
 
         $distribution['consumerInfo']['age'] = $consumerInfo['age'];
 
+        $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+
+        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+        foreach ($illnessArray as $item => $value) {
+            $distribution['illness'][$item] = $value;
+        }
+
         // 如果存在 $value ,则认为是从历史干预列表进来的
         if ($valueContent == 1) {
 
@@ -350,6 +368,8 @@ class InterventionController extends UserInfoController
             $giTable = $this->getGiTable();
             $distribution['giLowTable'] = $giTable['giLowTable'];
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
+
+            $distribution['illness'] = json_decode($data['illnessLabel'], true);
         }
 
         // 加入ogtt数据
@@ -381,6 +401,7 @@ class InterventionController extends UserInfoController
                     ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
             }
         }
+
         $distribution['foodTemplateList'] = $template;
 
         if (isset($data['operationToken']) && $data['operationToken'] != null) {
@@ -572,6 +593,16 @@ class InterventionController extends UserInfoController
 
         // 获取医生的权限
         $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
+
+        // 查询生成报告时患者所拥有的呃疾病标签
+        $res = (new StudioModel())->selectConsumerInfo($data['consumer_id']);
+        $illness = [];
+        $userInfo = $res[0];
+        $illnessArray = explode(',', $userInfo['illnessLabel']);
+        foreach ($illnessArray as $item => $value) {
+            array_push($illness, $value);
+        }
+
         $interventionId = $weiXin->insertCommon(
             't_log_intervention',
             [
@@ -601,6 +632,7 @@ class InterventionController extends UserInfoController
                 'doctor_advice_value'      => $permissions['doctor_advice'],
                 'print_function'           => $permissions['print_function'],
                 'food_exchange_method'     => $permissions['food_exchange_method'],
+                'illness_label'            => json_encode($illness),
             ]
         );
 
@@ -618,7 +650,7 @@ class InterventionController extends UserInfoController
                     // 如果没有ogtt异常标签 则新增该标签
                     $this->addOgttException($data['consumer_id']);
 
-                    model('Weixin')->updateCommon(
+                    /*model('Weixin')->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
                         ['group_label' => Constant::DISEASE_GROUP]
@@ -628,7 +660,9 @@ class InterventionController extends UserInfoController
                     $this->fixKcalSummary($data['consumer_id'], Constant::DISEASE_GROUP);
 
                     // 更新文案
-                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);*/
+
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel']);
                 }
             }
         } else {
@@ -641,7 +675,7 @@ class InterventionController extends UserInfoController
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
 
                 if (!empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
-                    model('Weixin')->updateCommon(
+                    /*$weiXin->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
                         ['group_label' => $groupLog['originalGroupLabel']]
@@ -651,7 +685,8 @@ class InterventionController extends UserInfoController
                     $this->fixKcalSummary($data['consumer_id'], $groupLog['originalGroupLabel']);
 
                     // 更新文案
-                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);
+                    $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);*/
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'],Constant::DISEASE_GROUP);
                 }
             }
         }

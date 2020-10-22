@@ -8,6 +8,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\Weixin;
 use app\doctor\model\LoginModel;
 use app\doctor\validate\LoginValidate;
 use app\utils\Checkout;
@@ -57,7 +58,7 @@ class LoginController
             ];
         }
 
-        $data = $loginModel->queryUserInfo($where, 'doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname');
+        $data = $loginModel->queryUserInfo($where, 'doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName');
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -81,9 +82,10 @@ class LoginController
         );
 
         // 插入token分配表中
-        model('Weixin')->insertCommon(
+        $weiXin = new Weixin();
+        $weiXin->insertCommon(
             't_log_token',
-            ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0]
+            ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0, 'is_admin' => 1]
         );
 
         // 返回相关信息
@@ -96,6 +98,8 @@ class LoginController
                 'nickname' => $data['nickname'],
                 'headImgUrl' => $data['head_img_url'],
                 'accountType' => $data['account_type'],
+                'hospitalName' => $data['hospitalName'],
+                'outpatientName' => $data['outpatientName'],
             ]
         );
     }

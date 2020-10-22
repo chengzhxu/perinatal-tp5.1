@@ -14,6 +14,7 @@
 namespace app\utils;
 
 
+use app\common\model\Weixin;
 use app\doctor\validate\CheckOutValidate;
 
 trait Checkout
@@ -86,7 +87,8 @@ trait Checkout
             self::returnMsg(4404);
         }
 
-        $count = model("Weixin")->queryCommon('t_check_sign', ['sign' => $check, 'is_delete' => 0], 'count(1) count');
+        $weiXin = new Weixin();
+        $count = $weiXin->queryCommon('t_check_sign', ['sign' => $check, 'is_delete' => 0], 'count(1) count');
         if ($count['count'] > 0) {
 
             self::returnMsg(4405);
@@ -102,7 +104,13 @@ trait Checkout
                     self::returnMsg(4406);
                 }
             }
-            model("Weixin")->insertCommon(
+
+            $isAdminFlag = 0;
+            $isAdmin = $weiXin->queryCommon('t_log_token', ['token' => $_SERVER['HTTP_TOKEN'], 'is_delete' => 0], 'is_admin isAdmin');
+            if (!empty($isAdmin)) {
+                $isAdminFlag = $isAdmin['isAdmin'];
+            }
+            $weiXin->insertCommon(
                 't_check_sign',
                 [
                     'user_type'  => $userType,
@@ -113,6 +121,7 @@ trait Checkout
                     'openid'     => $openid,
                     'method'     => $method,
                     'user_agent' => $_SERVER['HTTP_USER_AGENT'],
+                    'is_admin'   => $isAdminFlag,
                 ]
             );
         }

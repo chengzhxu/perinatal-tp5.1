@@ -112,6 +112,9 @@ class Constant
     /** 疾病组 */
     const DISEASE_GROUP = 'disease_group';
 
+    /** 高危组 */
+    const HIGH_RISK_GROUP = 'high_risk_group';
+
     /** 疾病组 */
     const OGTT_EXCEPTION = 'ogtt_exception';
 
