@@ -47,8 +47,6 @@ class AccurateValidate extends Validate
     protected $scene = [
         'scene' => [
             'consumerId',
-            'reportStartDate',
-            'reportEndDate',
             'type',
         ],
     ];

@@ -292,10 +292,6 @@ Route::group(['name' => ':version/doctor/column'], function () {
     // 获取面板数据
     Route::rule('getHospitalColumn', 'doctor/:version.column/getHospitalColumn', 'get|options');
 
-Route::group(['name' => ':version/doctor/column'], function () {
-    // 获取面板数据
-    Route::rule('getHospitalColumn', 'doctor/:version.column/getHospitalColumn', 'get|options');
-
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/accurate'], function () {
@@ -312,5 +308,8 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
     Route::rule('getAccurateReportList', 'doctor/:version.accurateMethod/getAccurateReportListForDoctor', 'get|options');
 
     // 精准日历
-    Route::rule('accurateCalendar', 'doctor/:version.accurateMethod/accurateCalendar', 'get|options');
+    Route::rule('accurateCalendar', 'doctor/:version.accurateMethod/accurateCalendarDoctor', 'get|options');
+
+    // 获取精准法列表
+    Route::rule('getAccurateList', 'doctor/:version.accurateMethod/getAccurateList', 'get|options');
 })->middleware('log');

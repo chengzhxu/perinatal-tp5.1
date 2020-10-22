@@ -89,6 +89,13 @@ class AccurateMethodController extends UserInfoController
 
         $result = [];
 
+        // 取医生的医院信息，科室信息返回数据
+        $hospitalName = model('Weixin')->queryCommon(
+            't_hospital',
+            ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
+            'name hospitalName'
+        );
+
         // 用户信息
         $consumerInfoArray = [
             'realName' => $consumerInfo['realName'],
@@ -98,11 +105,11 @@ class AccurateMethodController extends UserInfoController
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
             'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
             'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
+            'outpatientName' => $this->userInfo['outpatientName'],
+            'hospitalName' => $hospitalName['hospitalName'],
         ];
 
         $result['consumerInfo'] = $consumerInfoArray;
-
-        $result['nutrient'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual']);
 
         // 查询摄入热卡
         $bloodSugarModel = new BloodSugarModel();
@@ -117,10 +124,25 @@ class AccurateMethodController extends UserInfoController
         round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
         );
 
+        $result['food'] = [];
         if (!empty($kcalInfo)) {
             foreach ($kcalInfo as $item => $value) {
                 $result['food'][$value['recordDate']]['kcalInfo'] = $value;
             }
+
+            $result['report'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+
+            if (isset($result['food']) && !empty($result['food'])) {
+                foreach ($result['food'] as $item => $value) {
+                    if (isset($result['report']['dateComplete'][$item])) {
+                        $result['food'][$item]['isComplete'] = $result['report']['dateComplete'][$item];
+                    } else {
+                        $result['food'][$item]['isComplete'] = 0;
+                    }
+                }
+            }
+
+            unset($result['report']['dateComplete']);
         }
 
         // 将饮食加入其中
@@ -181,7 +203,7 @@ class AccurateMethodController extends UserInfoController
         $param = $request->post();
 
         $accurateValidate = new AccurateValidate();
-        if (!$accurateValidate->check($param)) {
+        if (!$accurateValidate->scene('scene')->check($param)) {
             self::returnMsg(4400, [], $accurateValidate->getError());
         }
 
@@ -302,6 +324,13 @@ class AccurateMethodController extends UserInfoController
 
         $result = [];
 
+        // 取医生的医院信息，科室信息返回数据
+        $hospitalName = model('Weixin')->queryCommon(
+            't_hospital',
+            ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
+            'name hospitalName'
+        );
+
         // 用户信息
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
@@ -310,6 +339,8 @@ class AccurateMethodController extends UserInfoController
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
             'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+            'outpatientName' => $this->userInfo['outpatientName'],
+            'hospitalName' => $hospitalName['hospitalName'],
         ];
 
         // 报告信息
@@ -328,16 +359,19 @@ class AccurateMethodController extends UserInfoController
 
         $prefix = '24/72h膳食回顾报告';
         $report = [
-            'totalKcal' => $res['total_kcal'],
+            'totalKcal' => round($res['total_kcal']),
             'targetKcal' => $res['target_kcal'],
             'dayNutrientIntake' => ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']],
             'recommended' => ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']],
             'currentIntake' => ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']],
             'recommendedIntake' => ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']],
             'otherNutrients' => json_decode($res['other_nutrients'], true),
-            'doctor_advice' => $res['doctor_advice'],
+            'doctorAdvice' => $res['doctor_advice'],
             'reportName' => $prefix . $reportDate,
             'reportCreateDate' => date('Y/m/d', strtotime($res['create_time'])),
+            'isSend' => $res['is_send'],
+            'isPrint' => $res['is_print'],
+            'isSave' => $res['is_save']
         ];
 
         $consumerInfo['gestationalWeek'] = $res['current_gestational_week'];
@@ -375,8 +409,28 @@ class AccurateMethodController extends UserInfoController
         $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
         $foodRecord = array_merge($standardFood, $nutritionAgent);
 
+        // 查询摄入热卡
+        $bloodSugarModel = new BloodSugarModel();
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $res['report_start_date']],
+                ['record_date', '<=', $res['report_end_date']],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $result['food'][$value['recordDate']]['kcalInfo'] = $value;
+            }
+        }
+
         if (!empty($foodRecord)) {
             foreach ($foodRecord as $item => $value) {
+                // TODo
                 $result['food'][$value['recordDate']][$value['indicatorCode']][] = $value;
             }
         }
@@ -423,15 +477,22 @@ class AccurateMethodController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function calculate($consumerId, $startDate, $endDate, $lastMenstrual)
+    private function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
     {
         $bloodSugarModel = new BloodSugarModel();
-        $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary', [
-            ['consumer_id', '=', $consumerId],
-            ['record_date', '>=', $startDate],
-            ['record_date', '<=', $endDate],
-            ['is_delete', '=', 0],
-        ], 'total_kcal totalKcal, target_kcal targetKcal');
+
+        if ($summary == []) {
+            $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['is_delete', '=', 0],
+                    ['record_date', '>=', $startDate],
+                    ['record_date', '<=', $endDate],
+                ],
+                'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+            );
+        }
 
         $nutrient = [
             'totalKcal' => 0,
@@ -441,8 +502,12 @@ class AccurateMethodController extends UserInfoController
             'currentIntake' => [],
             'recommendedIntake' => [],
             'otherNutrients' => [],
+            'isComplete' => 1,
+            'dateComplete' => [],
         ];
         if (!empty($summary)) {
+
+            // 计算平均热卡
             $totalKcal = 0;
             $targetKcal = 0;
             foreach ($summary as $item => $value) {
@@ -452,6 +517,25 @@ class AccurateMethodController extends UserInfoController
 
             $nutrient['totalKcal'] = round($totalKcal / count($summary));
             $nutrient['targetKcal'] = round($targetKcal / count($summary));
+
+            // 判断所选天中数据是否全部齐全
+            $flag = 0;
+            foreach ($summary as $item => $value) {
+                if (($value['breakfastKcal'] == null && $value['lunchKcal'] == null) || ($value['breakfastKcal'] == null && $value['dinnerKcal'] == null)
+                    || ($value['lunchKcal'] == null && $value['dinnerKcal'] == null)) {
+
+                    $flag = 1;
+                    $nutrient['dateComplete'][$value['recordDate']] = 0;
+                } else {
+                    $nutrient['dateComplete'][$value['recordDate']] = 1;
+                }
+            }
+
+            if ($flag == 1) {
+                $nutrient['isComplete'] = 0;
+                return $nutrient;
+            }
+
         } else {
             return $nutrient;
         }
@@ -527,15 +611,25 @@ class AccurateMethodController extends UserInfoController
      * @param Request $request
      * @return array
      */
-    public function accurateCalendar(Request $request)
+    public function accurateCalendarDoctor(Request $request)
     {
 
         $consumerId = $request->get("consumerId", '');
-        $date = $request->get("date", '');
+        $date = $request->get("date", date('Y-m-d', time()));
 
-        if ($consumerId == '' || $date == '') {
+        if ($consumerId == '') {
             self::returnMsg(4400);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $date = date('Y-m', strtotime($date));
 
@@ -569,5 +663,58 @@ class AccurateMethodController extends UserInfoController
         }
 
         self::returnMsg(200, $timeSequence);
+    }
+
+    /**
+     * 方法描述 查询精准法报告的用户列表
+     *
+     * @author   zhd
+     * @date 2020-10-21 19:12:30
+     * @name time
+     * @param Request $request
+     */
+    public function getAccurateList(Request $request)
+    {
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+        $search = $request->get("search", "");
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $where = [];
+        if ($search != '') {
+            $where = [
+                ['consumerInfo.real_name', 'like', "%$search%"]
+            ];
+        }
+
+
+        $accurateMethodModel = new AccurateMethodModel();
+        $list = $accurateMethodModel->getAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $page, $pageSize);
+        $count = $accurateMethodModel->countAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where);
+
+        $listArray = $list->toArray();
+        $listDate = $listArray['data'];
+        if (!empty($listDate)) {
+            foreach ($listDate as $item => $value) {
+                // 根据出生日期算出年龄
+                $age = birthday($value['birthDate'], '-');
+                $listDate[$item]['age'] = $age;
+                // 根据末次生理期算出孕周，预产期
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+                $listDate[$item]['gestationalWeek'] = $gestationalWeek;
+            }
+        }
+
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $count[0]['count']), 'data' => $listDate]);
     }
 }

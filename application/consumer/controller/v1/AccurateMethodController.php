@@ -22,6 +22,7 @@ use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use app\utils\SequenceUtil;
 use think\Request;
 
 class AccurateMethodController
@@ -135,9 +136,12 @@ class AccurateMethodController
             'currentIntake' => ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']],
             'recommendedIntake' => ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']],
             'otherNutrients' => json_decode($res['other_nutrients'], true),
-            'doctor_advice' => $res['doctor_advice'],
+            'doctorAdvice' => $res['doctor_advice'],
             'reportName' => $prefix . $reportDate,
             'reportCreateDate' => date('Y/m/d', strtotime($res['create_time'])),
+            'isSend' => $res['is_send'],
+            'isPrint' => $res['is_print'],
+            'isSave' => $res['is_save']
         ];
 
         $consumerInfo['gestationalWeek'] = $res['current_gestational_week'];
@@ -184,5 +188,54 @@ class AccurateMethodController
         ksort($result['food']);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 精准日历
+     *
+     * @author   zhd
+     * @date 2020-10-22 10:52:30
+     * @name time
+     * @param Request $request
+     */
+    public function accurateCalendar(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+        $date = $request->get("date", date('Y-m-d', time()));
+
+        $date = date('Y-m', strtotime($date));
+
+        $accurateMethodModel = new AccurateMethodModel();
+        // 查询饮食记录的日期
+        $dateList = $accurateMethodModel->queryRecordDateMonth($consumerId, $date);
+
+        $foodRecord = [];
+        if (!empty($dateList)) {
+            foreach ($dateList as $item => $value) {
+                $foodRecord[$value['recordDate']] = 2;
+            }
+        }
+
+        // 先查询记录六餐记录的日期
+        $continuousDate = $accurateMethodModel->queryContinuousDate($consumerId, $date);
+        if (!empty($continuousDate)) {
+            foreach ($continuousDate as $item => $value) {
+                $foodRecord[$value['recordDate']] = 1;
+            }
+        }
+
+        $beginDate = date('Y-m-01', strtotime($date));
+        $endDate = date('Y-m-d', strtotime("$beginDate +1 month -1 day"));
+        $timeSequence = SequenceUtil::timeSequence($beginDate, $endDate, 3);
+
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $timeSequence[$item] = $value;
+            }
+        }
+
+        self::returnMsg(200, $timeSequence);
     }
 }

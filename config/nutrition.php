@@ -270,14 +270,14 @@ return [
 
 
     'recommended' => [
-        'cho' => 52,
-        'protein' => 24,
-        'fat' => 24,
+        'cho' => "50-65%",
+        'protein' => "——",
+        'fat' => "20-30%",
     ],
 
     'recommendedIntake' => [
-        'cho' => '1000g',
-        'protein' => '270g',
-        'fat' => '200g',
+        'cho' => '520g',
+        'protein' => '240g',
+        'fat' => '240g',
     ],
 ];
