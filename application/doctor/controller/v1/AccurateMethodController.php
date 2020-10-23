@@ -679,6 +679,8 @@ class AccurateMethodController extends UserInfoController
         $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
         $search = $request->get("search", "");
+        $startTime = $request->get("startTime", "");
+        $endTime = $request->get("endTime", "");
 
         /** 校验签名 */
         self::checkSign(
@@ -697,10 +699,17 @@ class AccurateMethodController extends UserInfoController
             ];
         }
 
+        $row = [];
+        if ($startTime != '') {
+            $row[] = ['res.operateTime', '>=', $startTime];
+        }
+        if ($endTime != '') {
+            $row[] = ['res.operateTime', '<=', $endTime];
+        }
 
         $accurateMethodModel = new AccurateMethodModel();
-        $list = $accurateMethodModel->getAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $page, $pageSize);
-        $count = $accurateMethodModel->countAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where);
+        $list = $accurateMethodModel->getAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row, $page, $pageSize);
+        $count = $accurateMethodModel->countAccurateList($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
 
         $listArray = $list->toArray();
         $listDate = $listArray['data'];

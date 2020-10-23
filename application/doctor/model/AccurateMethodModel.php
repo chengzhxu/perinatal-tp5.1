@@ -124,9 +124,9 @@ FROM
         ");
     }
 
-    public function getAccurateList($hospitalId, $outpatientId, $where, $page, $pageSize)
+    public function getAccurateList($hospitalId, $outpatientId, $where, $row, $page, $pageSize)
     {
-        return Db::name('t_wx_consumer_info')
+        $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_log_accurate accurate', 'consumerInfo.`id` = accurate.`consumer_id`')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
@@ -149,12 +149,16 @@ FROM
             ')
             ->order("operateTime desc")
             ->group("consumerInfo.`real_name`, consumerInfo.`birth_date`, consumerInfo.`last_menstrual`, consumerInfo.`id`")
+            ->buildSql();
+        return Db::table($sql)
+            ->alias('res')
+            ->where($row)
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countAccurateList($hospitalId, $outpatientId, $where)
+    public function countAccurateList($hospitalId, $outpatientId, $where, $row)
     {
-        return Db::name('t_wx_consumer_info')
+        $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_log_accurate accurate', 'consumerInfo.`id` = accurate.`consumer_id`')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
@@ -167,8 +171,14 @@ FROM
                 ]
             )
             ->where($where)
+            ->field('consumerInfo.`id`, MAX(accurate.`operate_time`) operateTime')
+            ->group('consumerInfo.`id`')
+            ->buildSql();
+        return Db::table($sql)
+            ->alias('res')
+            ->where($row)
             ->field('
-                    count(DISTINCT consumerInfo.`id`) count
+                    count(res.`id`) count
             ')
             ->select();
     }

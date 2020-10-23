@@ -58,4 +58,25 @@ class ClientModel
             ->field('COUNT(DISTINCT consumerInfo.id) num')
             ->find();
     }
+
+    public function countAccurateNum($hospitalId, $outpatientId)
+    {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_log_accurate accurate', 'consumerInfo.`id` = accurate.`consumer_id`')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
+            ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")
+            ->where(
+                [
+                    'attention.source_type'        => 3,
+                    'consumerInfo.is_delete'       => 0,
+                    'attention.is_delete'          => 0,
+                ]
+            )
+            ->field('
+                    DISTINCT consumerInfo.`id` consumerId
+            ')
+            ->group("consumerInfo.`id`")
+            ->count();
+    }
 }
