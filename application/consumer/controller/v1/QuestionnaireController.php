@@ -96,6 +96,7 @@ class QuestionnaireController
             'oil' => 0,
             'snacks' => 0,
             'drinks' => 0,
+            'drinksSugarFree' => 0,
             'operationToken' => $chars,
         ];
 
@@ -105,7 +106,8 @@ class QuestionnaireController
         foreach ($param['answerList'] as $item => $value) {
 
             switch ($value['questionId']) {
-                case $value['questionId'] <= 10 :
+                // 38 为后来需求加的谷薯类 粥类
+                case $value['questionId'] <= 10 || $value['questionId'] = 38:
                     // 计算谷薯类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
@@ -217,8 +219,13 @@ class QuestionnaireController
                     break;
 
                 case $value['questionId'] == 32 :
-                    // 饮料 频次
+                    // 有糖饮料 频次
                     $result['drinks'] = $this->exchangForWeek($value['type'], 1, $value['count']);
+                    break;
+
+                case $value['questionId'] == 39 :
+                    // 无糖饮料 频次
+                    $result['drinksSugarFree'] = $this->exchangForWeek($value['type'], 1, $value['count']);
                     break;
 
                 case $value['questionId'] = 33 :
