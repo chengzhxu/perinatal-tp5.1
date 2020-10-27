@@ -557,12 +557,13 @@ class AccurateMethodController extends UserInfoController
             ];
 
             // 当前摄入值
-            $nutrient['currentIntake'] = ['cho' => $dayNutrient['cho'] . 'g', 'protein' => $dayNutrient['protein'] . 'g', 'fat' => $dayNutrient['fat'] . 'g'];
+            $nutrient['currentIntake'] = ['cho' => round($dayNutrient['cho']) . 'g', 'protein' => round($dayNutrient['protein']) . 'g', 'fat' => round($dayNutrient['fat']) . 'g'];
 
+            $gestationalWeek = getGestationalWeek($lastMenstrual, date('Y-m-d', time()));
             // 推荐摄入值
             $nutrient['recommendedIntake'] = [
                 'cho' => config('nutrition.recommendedIntake')['cho'],
-                'protein' => config('nutrition.recommendedIntake')['protein'],
+                'protein' => config('nutrition.recommendedIntake')['protein'][$gestationalWeek],
                 'fat' => config('nutrition.recommendedIntake')['fat'],
             ];
         }
