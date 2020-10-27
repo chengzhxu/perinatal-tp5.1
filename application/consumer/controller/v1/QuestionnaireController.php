@@ -107,7 +107,7 @@ class QuestionnaireController
 
             switch ($value['questionId']) {
                 // 38 为后来需求加的谷薯类 粥类
-                case $value['questionId'] <= 10 || $value['questionId'] = 38:
+                case $value['questionId'] <= 10 || $value['questionId'] == 38:
                     // 计算谷薯类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
