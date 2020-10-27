@@ -223,7 +223,8 @@ class ConsumerVisitModel extends Model
                 wxConsumer.birth_date birthDate,
                 wxConsumer.registration_number registrationNumber,
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
-                t.remark visitContent
+                t.remark visitContent,
+                t.id id
                 "
             )
             ->where(
