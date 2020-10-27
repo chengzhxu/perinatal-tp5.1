@@ -276,7 +276,7 @@ return [
     ],
 
     'recommendedIntake' => [
-        'cho' => '130g/d',
+        'cho' => '130g/d(最低需要量)',
         'protein' => [
             'early' => '55g/d',
             'mid'   => '70g/d',
