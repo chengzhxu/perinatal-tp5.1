@@ -341,17 +341,43 @@ class EvaluationController extends UserInfoController
             self::returnMsg(444);
         }
 
+        // 查询预警推送表
+        $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+        if (!empty($consumerInfo)) {
+            $gestationalWeek = gestationalWeek($consumerInfo['last_menstrual']);
+            $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
+            $week = $weekArray[0];
+        } else {
+            self::returnMsg(5601);
+        }
+
+        $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week, 'is_delete' => 0], '*');
+
         if ($operationType == 1) {
 
             if ($res['weightWarning'] != 0) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+
+                if (empty($warningPush)) {
+                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week, 'is_push' => 1]);
+                } else {
+                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                }
             }
         } else {
             // operationType == 2 已处理
             if ($res['weightWarning'] == 0) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => '增重异常', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+
+                if (empty($warningPush)) {
+                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week]);
+                } else {
+                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
+                }
+
             }
         }
+
 
 
         self::returnMsg();
