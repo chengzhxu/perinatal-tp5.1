@@ -238,4 +238,23 @@ class InterventionModel
             ->field('result.indicator_code indicatorCode, if(result.user_result_value = 0.00, "", result.user_result_value) userResultValue, result.value_unit valueUnit')
             ->select();
     }
+
+    public function selectDict($queryType, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->join('t_exchange_food exchangeFood', 'exchangeFood.id = di.item_key')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('di.op_status', 0)
+            ->where('dn.is_delete', 0)
+            ->where('dn.op_status', 0)
+            ->where('exchangeFood.is_delete', 0)
+            ->order('sort', $sort)
+            ->field('exchangeFood.id, exchangeFood.base_value baseValue, exchangeFood.food_unit foodUnit, di.item_value foodName, di.item_value1 category, di.item_value2 meal')
+            ->select();
+
+        return $subSql;
+    }
 }
