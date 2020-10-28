@@ -205,7 +205,8 @@ class InterventionModel
                        intervention.doctor_advice_value doctorAdviceValue,
                        intervention.print_function printFunction,
                        intervention.food_exchange_method foodExchangeMethod,
-                       intervention.illness_label illnessLabel
+                       intervention.illness_label illnessLabel,
+                       intervention.recipe
                        '
                 )
             ->find();
@@ -256,5 +257,14 @@ class InterventionModel
             ->select();
 
         return $subSql;
+    }
+
+    public function getExchangeFoodList($category, $row, $page, $pageSize)
+    {
+        return Db::table('t_exchange_food')
+            ->where($row)
+            ->where(['category' => $category])
+            ->field('category, food_name foodName, base_value baseValue, food_unit foodUnit')
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 }

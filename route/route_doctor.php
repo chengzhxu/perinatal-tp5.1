@@ -161,6 +161,9 @@ Route::group(
 
         // 计算饼图
         Route::rule('/countWeightRatio', 'doctor/:version.intervention/countWeightRatio', 'post|options');
+
+        // 查询一日食谱举例列表
+        Route::rule('/getExchangeFoodList', 'doctor/:version.intervention/getExchangeFoodList', 'get|options');
     }
 )->middleware('log');
 

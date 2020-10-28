@@ -26,6 +26,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
+use Monolog\Handler\IFTTTHandler;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
@@ -243,7 +244,7 @@ class InterventionController extends UserInfoController
                 $distribution = $weiXin->queryCommon(
                     't_nutrition_distribution',
                     ['template_type' => $target, 'is_delete' => 0],
-                    'distribution_list distributionList,weight_ratio weightRatio,recipe'
+                    'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
                 );
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
 
@@ -254,6 +255,7 @@ class InterventionController extends UserInfoController
 
                 $distribution['weightRatio'] = $weightRatio;
                 $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
             }
 
             $consumerInfo['bmi'] = round($bmi, 2);
@@ -371,6 +373,10 @@ class InterventionController extends UserInfoController
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
             $distribution['illness'] = json_decode($data['illnessLabel'], true);
+
+            // 如果一日食谱举例值为空 则加载老食谱举例值
+            $distribution['recipe'] = $data['recipe'] == null ? $distribution['oldRecipe'] : json_decode($data['recipe'], true);
+            unset($distribution['oldRecipe']);
         }
 
         // 加入ogtt数据
@@ -453,6 +459,7 @@ class InterventionController extends UserInfoController
             'distributionList'        => input('distributionList'),
             'doctorAdvice'            => input('doctorAdvice', ''),
             'confirm'                 => input('confirm', ''),
+            'recipe'                  => input('recipe', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -634,6 +641,7 @@ class InterventionController extends UserInfoController
                 'print_function'           => $permissions['print_function'],
                 'food_exchange_method'     => $permissions['food_exchange_method'],
                 'illness_label'            => json_encode($illness),
+                'recipe'                   => json_encode($data['recipe']),
             ]
         );
 
@@ -1013,6 +1021,38 @@ class InterventionController extends UserInfoController
         $weightRatio['recipe'] = $food;
 
         self::returnMsg(200, ['weightRatio' => $weightRatio]);
+    }
+
+    /**
+     * 方法描述 获取一日食谱食物列表
+     *
+     * @author   zhd
+     * @date 2020-10-28 17:43:30
+     * @param
+     * @name time
+     * @return array
+     */
+    public function getExchangeFoodList(Request $request)
+    {
+
+        $category = $request->get('category', '');
+        $search = $request->get('search', '');
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
+
+        if ($category == '') {
+            self::returnMsg(4400);
+        }
+
+        $interventionModel = new InterventionModel();
+
+        $row = [];
+        if ($search != '') {
+            $row[] = ['food_name', 'like', '%' . $search . '%'];
+        }
+        $result = $interventionModel->getExchangeFoodList($category, $row, $page, $pageSize);
+
+        self::returnMsg(200, $result);
     }
 
     private function addOgttException($consumerId)
