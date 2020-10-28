@@ -276,11 +276,11 @@ return [
     ],
 
     'recommendedIntake' => [
-        'cho' => '130g/d(最低需要量)',
+        'cho' => '≥130g',
         'protein' => [
-            'early' => '55g/d',
-            'mid'   => '70g/d',
-            'late'  => '85g/d',
+            'early' => '55g',
+            'mid'   => '70g',
+            'late'  => '85g',
         ],
         'fat' => '——',
     ],
