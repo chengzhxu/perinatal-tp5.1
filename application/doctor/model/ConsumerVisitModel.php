@@ -210,6 +210,7 @@ class ConsumerVisitModel extends Model
         $data = Db::table("t_consumer_visit")
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
+            ->json('t_wx_doctor_info doctor', 'doctor.id = t.create_by')
             ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
             ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
             ->field(
@@ -224,7 +225,8 @@ class ConsumerVisitModel extends Model
                 wxConsumer.registration_number registrationNumber,
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
                 t.remark visitContent,
-                t.id id
+                t.id id,
+                doctor.real_name doctorRealName
                 "
             )
             ->where(
