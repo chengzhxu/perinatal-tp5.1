@@ -210,7 +210,7 @@ class ConsumerVisitModel extends Model
         $data = Db::table("t_consumer_visit")
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
-            ->json('t_wx_doctor_info doctor', 'doctor.id = t.create_by')
+            ->join('t_wx_doctor_info doctor', 'doctor.id = t.create_by')
             ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
             ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
             ->field(
