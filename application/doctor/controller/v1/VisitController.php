@@ -213,6 +213,38 @@ class VisitController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
+    public function getConsumerVisitList(Request $request)
+    {
+        $pages = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+
+        $consumerId = $request->param('consumerId');
+        if (!isset($consumerId)) {
+
+            self::returnMsg(999, [], "患者信息不存在");
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $consumerVisitModel = new ConsumerVisitModel();
+        $result = $consumerVisitModel->getConsumerVisitList(
+            $consumerId,
+            $pageSize,
+            $pages,
+            "desc",
+            $this->userInfo['relOutpatientId']
+        );
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 方法描述 查询用户历史随访数量
      *
