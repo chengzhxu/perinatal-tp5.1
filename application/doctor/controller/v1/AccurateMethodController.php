@@ -374,6 +374,8 @@ class AccurateMethodController extends UserInfoController
             'isSave' => $res['is_save']
         ];
 
+        $result['reportDate'] = $reportDate;
+
         $consumerInfo['gestationalWeek'] = $res['current_gestational_week'];
 
         $result['consumerInfo'] = $consumerInfo;
