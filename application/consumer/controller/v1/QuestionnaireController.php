@@ -322,7 +322,7 @@ class QuestionnaireController
             'consumer_id' => $userInfo['id'],
             'is_delete'   => 0,
         ];
-        $prefix = '膳食筛查问卷（FFQ）记录';
+        $prefix = '食物频数法（FFQ）记录';
         $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken", $page, $pageSize, 'record_date desc, id desc');
 
         self::returnMsg(200, $result);
