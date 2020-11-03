@@ -183,6 +183,8 @@ Route::group(
         Route::rule('/visit/history', 'doctor/:version.visit/getVisitHistory', 'get|options');
         // 随访预约
         Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
+        // 随访预约
+        Route::rule('/visit/getConsumerVisitList', 'doctor/:version.visit/getConsumerVisitList', 'get|options');
         // 添加随访
         Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
         //删除随访
