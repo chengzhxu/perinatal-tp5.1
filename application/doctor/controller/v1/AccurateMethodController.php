@@ -721,6 +721,7 @@ class AccurateMethodController extends UserInfoController
                 // 根据出生日期算出年龄
                 $age = birthday($value['birthDate'], '-');
                 $listDate[$item]['age'] = $age;
+                $listDate[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
                 // 根据末次生理期算出孕周，预产期
                 $gestationalWeek = gestationalWeek($value['lastMenstrual']);
                 $listDate[$item]['gestationalWeek'] = $gestationalWeek;

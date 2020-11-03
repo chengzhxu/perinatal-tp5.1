@@ -145,10 +145,12 @@ FROM
             consumerInfo.`birth_date` birthDate,
             consumerInfo.`last_menstrual` lastMenstrual,
             MAX(accurate.`operate_time`) operateTime,
-            consumerInfo.`id` consumerId
+            consumerInfo.`id` consumerId,
+            consumerInfo.height,
+            consumerInfo.pregnancy_weight pregnancyWeight
             ')
             ->order("operateTime desc")
-            ->group("consumerInfo.`real_name`, consumerInfo.`birth_date`, consumerInfo.`last_menstrual`, consumerInfo.`id`")
+            ->group("consumerInfo.`real_name`, consumerInfo.`birth_date`, consumerInfo.`last_menstrual`, consumerInfo.`id`, consumerInfo.height, consumerInfo.pregnancy_weight")
             ->buildSql();
         return Db::table($sql)
             ->alias('res')
