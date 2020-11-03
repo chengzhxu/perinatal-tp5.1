@@ -83,7 +83,7 @@ return [
             'mid'   => '1.4',
             'late'  => '1.5',
         ],
-        'max_intake' => 'N/A',
+        'max_intake' => '——',
         'chinese_name' => '维生素B1',
         'unit' => '微克',
     ],
@@ -128,7 +128,7 @@ return [
             'mid'   => '30',
             'late'  => '30',
         ],
-        'max_intake' => 'N/A',
+        'max_intake' => '——',
         'chinese_name' => '膳食纤维',
         'unit' => '克',
     ],
@@ -173,7 +173,7 @@ return [
             'mid'   => '1.4',
             'late'  => '1.5',
         ],
-        'max_intake' => 'N/A',
+        'max_intake' => '——',
         'chinese_name' => '维生素B2',
         'unit' => '毫克',
     ],
@@ -203,7 +203,7 @@ return [
             'mid'   => '2.9',
             'late'  => '2.9',
         ],
-        'max_intake' => 'N/A',
+        'max_intake' => '——',
         'chinese_name' => '维生素B12',
         'unit' => '毫克',
     ],
@@ -248,7 +248,7 @@ return [
             'mid'   => '80',
             'late'  => '80',
         ],
-        'max_intake' => 'N/A',
+        'max_intake' => '——',
         'chinese_name' => '维生素K',
         'unit' => '微克',
     ],
@@ -266,5 +266,22 @@ return [
         'max_intake' => '3000',
         'chinese_name' => '胆碱',
         'unit' => '毫克',
+    ],
+
+
+    'recommended' => [
+        'cho' => "50-65%",
+        'protein' => "——",
+        'fat' => "20-30%",
+    ],
+
+    'recommendedIntake' => [
+        'cho' => '≥130g',
+        'protein' => [
+            'early' => '55g',
+            'mid'   => '70g',
+            'late'  => '85g',
+        ],
+        'fat' => '——',
     ],
 ];

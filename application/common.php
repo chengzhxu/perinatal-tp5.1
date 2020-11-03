@@ -608,4 +608,18 @@ if (!function_exists('get_client_ip'))
 
         return $ip[$type];
     }
+
+    function getGestationalWeek($lastMenstrual, $currentDate)
+    {
+        $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
+        if ($gestationalWeek < 13) {
+            return 'early';
+        }
+        if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
+            return 'mid';
+        }
+        if ($gestationalWeek >= 29) {
+            return 'late';
+        }
+    }
 }

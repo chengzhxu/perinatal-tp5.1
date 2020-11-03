@@ -208,3 +208,13 @@ Route::group(['name' => ':version/consumer/questionnaire'], function () {
 
     Route::rule('getScreeningRecordInfo', 'consumer/:version.questionnaire/getScreeningRecordInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/accurate'], function () {
+
+    Route::rule('getAccurateReportList', 'consumer/:version.accurateMethod/getAccurateReportList', 'get|options');
+
+    Route::rule('getAccurateReportInfo', 'consumer/:version.accurateMethod/getAccurateReportInfo', 'get|options');
+
+    // 精准日历
+    Route::rule('accurateCalendar', 'consumer/:version.accurateMethod/accurateCalendar', 'get|options');
+})->middleware(['log', 'cors', 'token']);

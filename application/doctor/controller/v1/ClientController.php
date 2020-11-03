@@ -99,6 +99,10 @@ class ClientController extends UserInfoController
         $screeningNum = $clientModel->getScreeningNum($this->userInfo['relOutpatientId']);
         $result['nutritionalScreening'] = $screeningNum['num'];
 
+        /** 24/72小时膳食回顾法 使用人数 */
+        $accurateNum = $clientModel->countAccurateNum($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+        $result['accurateNum'] = $accurateNum;
+
         self::returnMsg(200, $result);
     }
 

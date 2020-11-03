@@ -293,3 +293,23 @@ Route::group(['name' => ':version/doctor/column'], function () {
     Route::rule('getHospitalColumn', 'doctor/:version.column/getHospitalColumn', 'get|options');
 
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/accurate'], function () {
+    // 获取精准报告数据
+    Route::rule('queryAccurateReportInfo', 'doctor/:version.accurateMethod/queryAccurateReportInfo', 'get|options');
+
+    // 创建报告
+    Route::rule('saveAccurateReport', 'doctor/:version.accurateMethod/saveAccurateReport', 'post|options');
+
+    // 创建报告
+    Route::rule('getAccurateReportInfo', 'doctor/:version.accurateMethod/getAccurateReportInfo', 'get|options');
+
+    // 查询精准报告列表
+    Route::rule('getAccurateReportList', 'doctor/:version.accurateMethod/getAccurateReportListForDoctor', 'get|options');
+
+    // 精准日历
+    Route::rule('accurateCalendar', 'doctor/:version.accurateMethod/accurateCalendarDoctor', 'get|options');
+
+    // 获取精准法列表
+    Route::rule('getAccurateList', 'doctor/:version.accurateMethod/getAccurateList', 'get|options');
+})->middleware('log');
