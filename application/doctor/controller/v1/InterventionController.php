@@ -629,7 +629,7 @@ class InterventionController extends UserInfoController
                 'current_group'            => $consumerInfo['groupLabel'],
                 'current_weight'           => $lastWeight['weight'],
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
-                'distribution_list'        => $data['distributionList'],
+                'distribution_list'        => json_encode($data['distributionList']),
                 'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
                 'doctor_advice'            => $data['doctorAdvice'],
                 'table_each_meal'          => $permissions['table_each_meal'],
