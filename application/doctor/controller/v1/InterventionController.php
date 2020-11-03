@@ -254,7 +254,7 @@ class InterventionController extends UserInfoController
                 }
 
                 $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
                 $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
             }
 
@@ -292,7 +292,7 @@ class InterventionController extends UserInfoController
                         Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
                     $distribution['distributionList'] = $temp['distributionList'];
                     $distribution['weightRatio'] = $temp['weightRatio'];
-                    $distribution['recipe'] = $temp['recipe'];
+                    $distribution['recipe'] = [$temp['recipe']];
                 }
             }
         }
@@ -869,7 +869,7 @@ class InterventionController extends UserInfoController
                     $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
                 }
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
                 $distribution['weightRatio'] = $weightRatio;
                 /** 添加入缓存 */
                 Cache::store('redis')->set(
@@ -987,28 +987,28 @@ class InterventionController extends UserInfoController
             // 查询获取默认食物
             $defaultFood = $this->getDefaultFood();
 
-            foreach ($distribution as $item => $value) {
-                if (!empty($value)) {
-                    foreach ($value as $i => $v) {
-                        if ($i == 'total') continue;
-                        if ($v == "0" || $v == "") {
-                            $food[$item][$i] = [];
-                        } else {
-                            if (empty($food[$item][$i])) {
-                                // 如果是空 则查询默认食物 计算份数
-                                // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
-                                $food[$item][$i][] = [
-                                    'foodName' => $defaultFood[$item][$i]['foodName'],
-                                    'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
-                                    'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
-                                    'baseValue' => $defaultFood[$item][$i]['baseValue'],
-                                ];
-
+            foreach ($food as $key => $word) {
+                foreach ($distribution as $item => $value) {
+                    if (!empty($value)) {
+                        foreach ($value as $i => $v) {
+                            if ($i == 'total') continue;
+                            if ($v == "0" || $v == "") {
+                                $food[$key][$item][$i] = [];
                             } else {
-                                foreach ($food[$item][$i] as $i1 => $v1) {
+                                if (empty($food[$key][$item][$i])) {
+                                    // 如果是空 则查询默认食物 计算份数
                                     // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
-                                    if ($item == 'valley_potato') {
-                                        $food[$item][$i][$i1]['foodValue'] = $this->specialRound($food[$item][$i][$i1]['baseValue'] * $v, $item);
+                                    $food[$key][$item][$i][] = [
+                                        'foodName' => $defaultFood[$item][$i]['foodName'],
+                                        'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
+                                        'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
+                                        'baseValue' => $defaultFood[$item][$i]['baseValue'],
+                                    ];
+
+                                } else {
+                                    foreach ($food[$key][$item][$i] as $i1 => $v1) {
+                                        // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
+                                        $food[$key][$item][$i][$i1]['foodValue'] = $this->specialRound($food[$key][$item][$i][$i1]['baseValue'] * $v, $item);
                                     }
                                 }
                             }
