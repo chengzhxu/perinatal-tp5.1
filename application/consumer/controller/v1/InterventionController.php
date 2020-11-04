@@ -184,7 +184,7 @@ class InterventionController extends Controller
                 $distribution = $weiXin->queryCommon(
                     't_nutrition_distribution',
                     ['template_type' => $target, 'is_delete' => 0],
-                    'distribution_list distributionList,weight_ratio weightRatio,recipe'
+                    'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
                 );
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
 
@@ -195,6 +195,7 @@ class InterventionController extends Controller
 
                 $distribution['weightRatio'] = $weightRatio;
                 $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
             }
 
             $consumerInfo['bmi'] = round($bmi, 2);
@@ -247,6 +248,9 @@ class InterventionController extends Controller
         $distribution['permissions']['printFunction'] = $data['printFunction'];
         $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
         $distribution['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
+        // 如果一日食谱举例值为空 则加载老食谱举例值
+        $distribution['recipe'] = $data['recipe'] == null ? $distribution['oldRecipe'] : json_decode($data['recipe'], true);
+        unset($distribution['oldRecipe']);
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
