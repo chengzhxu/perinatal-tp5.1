@@ -194,7 +194,7 @@ class InterventionController extends Controller
                 }
 
                 $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
             }
 
             $consumerInfo['bmi'] = round($bmi, 2);
