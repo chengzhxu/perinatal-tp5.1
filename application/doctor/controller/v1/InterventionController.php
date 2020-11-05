@@ -1006,10 +1006,21 @@ class InterventionController extends UserInfoController
                                     ];
 
                                 } else {
-                                    foreach ($food[$key][$item][$i] as $i1 => $v1) {
-                                        // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
-                                        $food[$key][$item][$i][$i1]['foodValue'] = $this->specialRound($food[$key][$item][$i][$i1]['baseValue'] * $v, $item);
+                                    if (count($food[$key][$item][$i]) > 1) {
+                                        $food[$key][$item][$i] = [];
+                                        $food[$key][$item][$i][] = [
+                                            'foodName' => $defaultFood[$item][$i]['foodName'],
+                                            'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
+                                            'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
+                                            'baseValue' => $defaultFood[$item][$i]['baseValue'],
+                                        ];
+                                    } else {
+                                        $food[$key][$item][$i][0]['foodValue'] = $this->specialRound($food[$key][$item][$i][0]['baseValue'] * $v, $item);
                                     }
+                                    /*foreach ($food[$key][$item][$i] as $i1 => $v1) {
+
+                                        $food[$key][$item][$i][$i1]['foodValue'] = $this->specialRound($food[$key][$item][$i][$i1]['baseValue'] * $v, $item);
+                                    }*/
                                 }
                             }
                         }
@@ -1155,6 +1166,7 @@ class InterventionController extends UserInfoController
      */
     private function specialRound($foodValue, $category)
     {
+        // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
         $foodValue = round($foodValue);
         if ($category != 'valley_potato') {
             return $foodValue;
