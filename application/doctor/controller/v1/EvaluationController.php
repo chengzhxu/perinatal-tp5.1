@@ -237,9 +237,6 @@ class EvaluationController extends UserInfoController
         $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 7 重置体重数据
-        // 7.1 如果变化，问卷中的当前体重当作当天记体重的值
-        /* @var ConsumerWeightModel $consumerWeight */
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
@@ -252,6 +249,10 @@ class EvaluationController extends UserInfoController
             || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
             $weightService->resetWeight($consumer);
         }
+
+        // 7.1 如果变化，问卷中的当前体重当作当天记体重的值
+        /* @var ConsumerWeightModel $consumerWeight */
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         // 8.推送数据
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual) {
