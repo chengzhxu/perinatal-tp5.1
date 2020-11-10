@@ -262,7 +262,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('sendSendOgtt', 'doctor/:version.job/sendSendOgtt', 'get|options');
 
     // 脚本执行
-    Route::rule('sendSendOgtt', 'doctor/:version.job/fixDueDate', 'get|options');
+    Route::rule('fixDueDate', 'doctor/:version.job/fixDueDate', 'get|options');
 })->middleware('log');
 
 // permissions
