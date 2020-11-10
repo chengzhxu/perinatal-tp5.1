@@ -37,7 +37,7 @@ class InterventionModel
             ->field(
                 'consumerInfo.real_name realName,consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.height
             ,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,consumerInfo.group_label groupLabel,
-            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid,consumerInfo.register_status registerStatus'
+            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid,consumerInfo.register_status registerStatus, births'
             )
             ->find();
     }
@@ -205,7 +205,8 @@ class InterventionModel
                        intervention.doctor_advice_value doctorAdviceValue,
                        intervention.print_function printFunction,
                        intervention.food_exchange_method foodExchangeMethod,
-                       intervention.illness_label illnessLabel
+                       intervention.illness_label illnessLabel,
+                       intervention.current_births currentBirths
                        '
                 )
             ->find();

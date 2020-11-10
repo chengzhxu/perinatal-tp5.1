@@ -109,6 +109,7 @@ class QuestionnaireController extends UserInfoController
                 'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
                 'outpatientName'      => $this->userInfo['outpatientName'],
                 'hospitalName'    => $hospital['name'],
+                'births'          => $consumerInfo['births'],
             ],
             'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
             'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),

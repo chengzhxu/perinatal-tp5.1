@@ -174,6 +174,8 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
+                $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
+                $consumerInfo['births'] = $data['currentBirths'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -370,6 +372,7 @@ class InterventionController extends UserInfoController
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
             $distribution['illness'] = json_decode($data['illnessLabel'], true);
+            $distribution['consumerInfo']['births'] = $data['currentBirths'];
         }
 
         // 加入ogtt数据
@@ -633,6 +636,7 @@ class InterventionController extends UserInfoController
                 'print_function'           => $permissions['print_function'],
                 'food_exchange_method'     => $permissions['food_exchange_method'],
                 'illness_label'            => json_encode($illness),
+                'current_births'           => $consumerInfo['births'],
             ]
         );
 

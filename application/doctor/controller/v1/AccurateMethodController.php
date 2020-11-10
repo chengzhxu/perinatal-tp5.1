@@ -107,6 +107,7 @@ class AccurateMethodController extends UserInfoController
             'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
             'outpatientName' => $this->userInfo['outpatientName'],
             'hospitalName' => $hospitalName['hospitalName'],
+            'births'    => $consumerInfo['births'],
         ];
 
         $result['consumerInfo'] = $consumerInfoArray;
@@ -251,6 +252,7 @@ class AccurateMethodController extends UserInfoController
                 'doctor_advice' => $param['doctorAdvice'],
                 'is_save' => 1,
                 'saver' => $this->userInfo['id'],
+                'current_births' => $consumerInfo['births'],
             ];
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
