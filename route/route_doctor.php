@@ -260,6 +260,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 发生未完成ogtt的消息
     Route::rule('sendSendOgtt', 'doctor/:version.job/sendSendOgtt', 'get|options');
+
+    // 脚本执行
+    Route::rule('sendSendOgtt', 'doctor/:version.job/fixDueDate', 'get|options');
 })->middleware('log');
 
 // permissions

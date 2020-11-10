@@ -16,11 +16,13 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\utils\BaseUtil;
 use app\utils\Constant;
 use app\utils\Send;
+use think\Db;
 
 class JobController
 {
@@ -83,5 +85,22 @@ class JobController
         }
 
         self::returnMsg();
+    }
+
+    public function fixDueDate() {
+
+        $result = Db::table('t_wx_consumer_info')
+            ->whereRaw("last_menstrual IS NOT NULL AND due_date IS NULL")
+            ->field('id, last_menstrual')
+            ->select();
+
+        if (!empty($result)) {
+            $weiXin = new Weixin();
+            foreach ($result as $item => $value) {
+                $weiXin->updateCommon('t_wx_consumer_info', ['id' => $value['id']], ['due_date' => dueDate($value['last_menstrual'])]);
+            }
+        }
+
+        return count($result);
     }
 }
