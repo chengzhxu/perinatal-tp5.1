@@ -18,8 +18,6 @@ use app\utils\Send;
 class MenuController
 {
 
-    use Send;
-
     public function createWxMenu() {
         $result = model('Weixin')->selectInfoById(
             't_wx_menu',
