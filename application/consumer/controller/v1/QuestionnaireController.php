@@ -98,7 +98,7 @@ class QuestionnaireController
             'drinks' => 0,
             'drinksSugarFree' => 0,
             'operationToken' => $chars,
-            'current_births' => $userInfo['births'],
+            'currentBirths' => $userInfo['births'],
         ];
 
         $config = config('questionnaire.common');

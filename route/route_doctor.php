@@ -274,6 +274,7 @@ Route::group(['name' => ':version/doctor/client'], function () {
     // 获取面板数据
     Route::rule('getPanelData', 'doctor/:version.client/getPanelData', 'get|options');
 
+    Route::rule('userStatus', 'doctor/:version.client/userStatus', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/questionnaire'], function () {
