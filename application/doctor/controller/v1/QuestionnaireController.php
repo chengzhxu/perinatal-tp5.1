@@ -110,6 +110,7 @@ class QuestionnaireController extends UserInfoController
                 'outpatientName'      => $this->userInfo['outpatientName'],
                 'hospitalName'    => $hospital['name'],
                 'births'          => $consumerInfo['births'],
+                'registrationNumber' => $consumerInfo['registrationNumber']
             ],
             'record' => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
             'report' => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),

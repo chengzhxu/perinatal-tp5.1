@@ -369,6 +369,7 @@ class QuestionnaireController
                 'pregnancyWeight' => round($userInfo['pregnancy_weight']),
                 'bmi'             => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1),
                 'births'          => $userInfo['births'],
+                'registrationNumber' => $userInfo['registration_number']
             ],
             'record' => [],
             'report' => [],

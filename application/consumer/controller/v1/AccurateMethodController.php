@@ -112,6 +112,7 @@ class AccurateMethodController
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
             'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
             'births' => $consumerInfo['births'],
+            'registrationNumber' => $userInfo['registration_number']
         ];
 
         // 报告信息

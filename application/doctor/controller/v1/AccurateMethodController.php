@@ -108,6 +108,7 @@ class AccurateMethodController extends UserInfoController
             'outpatientName' => $this->userInfo['outpatientName'],
             'hospitalName' => $hospitalName['hospitalName'],
             'births'    => $consumerInfo['births'],
+            'registrationNumber' => $consumerInfo['registrationNumber'],
         ];
 
         $result['consumerInfo'] = $consumerInfoArray;
@@ -343,6 +344,8 @@ class AccurateMethodController extends UserInfoController
             'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
             'outpatientName' => $this->userInfo['outpatientName'],
             'hospitalName' => $hospitalName['hospitalName'],
+            'births'          => $consumerInfo['births'],
+            'registrationNumber' => $consumerInfo['registrationNumber']
         ];
 
         // 报告信息
