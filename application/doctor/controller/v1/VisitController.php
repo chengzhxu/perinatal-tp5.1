@@ -280,6 +280,33 @@ class VisitController extends UserInfoController
         self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
 
+    public function queryUserAllVisitNum(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+        // 查询本用户就诊和预约数量
+        $consumerVisitModel = new ConsumerVisitModel();
+        $where = [
+            ['consumer_id', '=', $consumerId],
+            ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        // 总数量
+        $total = $consumerVisitModel->countAllVisitTotal($where);
+
+        $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        // 就诊数量
+        $bloodSugarModel = new BloodSugarModel();
+        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
+
+        self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
+    }
+
     /**
      * 方法描述 : 医生添加随访记录
      * 1. 预约前7天推送通知；（以预约时间倒推）

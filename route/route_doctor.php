@@ -195,6 +195,9 @@ Route::group(
         // 查询用户历史随访数量
         Route::rule('/visit/total', 'doctor/:version.visit/queryUserHistoryVisitNum', 'get|options');
 
+        // 查询用户全部随访数量
+        Route::rule('/visit/allVisitNum', 'doctor/:version.visit/queryUserAllVisitNum', 'get|options');
+
         //随访管理 按天统计信息
         Route::rule('/outpatient/visit/calendar', 'doctor/:version.visit/calendarByOutpatientId', 'get|options');
         //随访管理 按天查询随访信息
