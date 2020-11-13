@@ -265,6 +265,8 @@ class CalculatUtil
             $sum += $value;
         }
 
+        krsort($food);
+
         $result['food'] = $food;
 
         /** 计算碳水化合物 */
