@@ -613,9 +613,9 @@ class BloodSugarController extends UserInfoController
         ];
         // 当前摄入值
         $result['currentIntake'] = [
-            'cho' => isset($dayNutrient['cho']) ? $dayNutrient['cho'] . 'g' : '',
-            'protein' => isset($dayNutrient['protein']) ? $dayNutrient['protein'] . 'g' : '',
-            'fat' => isset($dayNutrient['fat']) ? $dayNutrient['fat'] . 'g' : '',
+            'cho' => isset($dayNutrient['cho']) ? round($dayNutrient['cho']) . 'g' : '',
+            'protein' => isset($dayNutrient['protein']) ? round($dayNutrient['protein']) . 'g' : '',
+            'fat' => isset($dayNutrient['fat']) ? round($dayNutrient['fat']) . 'g' : '',
         ];
 
         $result['otherNutrition'] = [];
