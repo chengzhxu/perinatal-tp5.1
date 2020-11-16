@@ -978,6 +978,8 @@ class InterventionController extends UserInfoController
             $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
         }
 
+        $oldDistributionList = isset($param['oldDistributionList']) && !empty($param['oldDistributionList']) ? $param['oldDistributionList'] : [];
+
         // 计算一天食谱举例
         $distribution = is_array($param['distributionList']) ? $param['distributionList'] : json_decode($param['distributionList'], true);
         $food = $param['recipe'];
@@ -1007,13 +1009,15 @@ class InterventionController extends UserInfoController
 
                                 } else {
                                     if (count($food[$key][$item][$i]) > 1) {
-                                        $food[$key][$item][$i] = [];
-                                        $food[$key][$item][$i][] = [
-                                            'foodName' => $defaultFood[$item][$i]['foodName'],
-                                            'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
-                                            'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
-                                            'baseValue' => $defaultFood[$item][$i]['baseValue'],
-                                        ];
+                                        if (!empty($oldDistributionList) && $oldDistributionList[$item][$i] != $v) {
+                                            $food[$key][$item][$i] = [];
+                                            $food[$key][$item][$i][] = [
+                                                'foodName' => $defaultFood[$item][$i]['foodName'],
+                                                'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
+                                                'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
+                                                'baseValue' => $defaultFood[$item][$i]['baseValue'],
+                                            ];
+                                        }
                                     } else {
                                         $food[$key][$item][$i][0]['foodValue'] = $this->specialRound($food[$key][$item][$i][0]['baseValue'] * $v, $item);
                                     }
