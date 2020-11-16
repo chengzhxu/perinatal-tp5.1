@@ -338,7 +338,7 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['weightDifference'] =
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
 
-            if ($data['distributionList'] != null) {
+            if ($data['distributionList'] != null && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], true);
             }
 
