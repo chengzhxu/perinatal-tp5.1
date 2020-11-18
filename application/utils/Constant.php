@@ -310,4 +310,10 @@ class Constant
 
     /** 跳转营养测评报告链接 */
     const NUTRITION_URL = '/ffq-detail/%s';
+
+    /** 运动活动达标 */
+    const STANDARD_COMPLETE = '<strong>身体活动达标</strong>';
+
+    /** 运动活动不达标 */
+    const STANDARD_NOT_COMPLETE = '<strong>身体活动达标</strong>';
 }

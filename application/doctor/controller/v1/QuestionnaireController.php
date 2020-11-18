@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\QuestionnaireService;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -317,15 +318,53 @@ class QuestionnaireController extends UserInfoController
 
         $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
 
+        $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
+
         // 分析ffq
         $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
 
         // 孕期快速评估报告
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice];
 
-        //
+        // 生活方式及身体活动评估报告
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
+            [
+                'report_id' => $ffqInfo['id'],
+                'is_delete' => 0,
+                'consumer_id' => $consumerId
+            ],
+            'record_type recordType, question_code code, answer'
+        );
 
-        $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
+        $lifeList = [];
+        $sportList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+
+                if ($value['recordType'] == 1) {
+                    $lifeList[] = $value;
+                }
+
+                if ($value['recordType'] == 2) {
+                    $sportList[] = $value;
+                }
+            }
+        }
+
+        // 查询身体活动是否达标
+        $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqInfo['id'], 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
+        if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
+            $reach = 1;
+        }
+        if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+            $reach = 2;
+        }
+
+        $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+
+        // 加入体重模块信息
+
     }
 
     private function gestationalWeek($lastMenstrual)

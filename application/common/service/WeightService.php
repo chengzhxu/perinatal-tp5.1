@@ -462,10 +462,12 @@ class WeightService
                     $resultArray[0] = Config::get('corveweight.early.non_obese.overweight.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
+                    $resultArray[3] = Config::get('corveweight.early.non_obese.overweight.key4');
                 } elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.little.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.little.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
+                    $resultArray[3] = Config::get('corveweight.early.non_obese.little.key4');
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
@@ -480,6 +482,7 @@ class WeightService
                     $resultArray[0] = Config::get('corveweight.early.obese.overweight.key1');
                     $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
+                    $resultArray[3] = Config::get('corveweight.early.obese.overweight.key4');
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
                     $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
                 } else {
@@ -500,19 +503,22 @@ class WeightService
                 // BMI < 30 增重过少
                 $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.little.key1'));
                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.little.key2'));
-                $resultArray[2] = Config::get('corveweight.late.common.little.key3');
+                $resultArray[2] = Config::get('corveweight.late.common.little.key4');
+                $resultArray[3] = Config::get('corveweight.late.common.little.key3');
 
             } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // BMI >= 30 增重过少
                 $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.minus.key1'));
                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
                 $resultArray[2] = Config::get('corveweight.late.common.minus.key3');
+                $resultArray[3] = Config::get('corveweight.late.common.minus.key4');
             } else {
                 // 增重过多
                 if ($weightChange > $upperLimit) {
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.overweight.key1'));
                     $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.overweight.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
+                    $resultArray[3] = Config::get('corveweight.late.common.overweight.key4');
                 } else {
 
                     // 增重合理 需判断是否增重过快
