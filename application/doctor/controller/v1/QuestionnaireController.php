@@ -265,6 +265,69 @@ class QuestionnaireController extends UserInfoController
         self::returnMsg(200, ['page' => getPage($page, $pageSize, $resultArray['total']), 'data' => $resultArray['data']]);
     }
 
+    /**
+     * 方法描述 ffq打印报告详情
+     *
+     * @author   zhd
+     * @date 2020-11-18 17:15:30
+     * @param
+     * @name time
+     */
+    public function ffqReportInfo(Request $request)
+    {
+
+        $operationToken = $request->get('operationToken', '');
+        $consumerId = $request->get('consumerId', '');
+
+        if ($operationToken == '' || $consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
+        $result = [
+            'userInfo' => [
+                'realName' => $consumerInfo['realName'],
+                'age'      => birthday($consumerInfo['birthDate']),
+                'profession'      => $consumerInfo['profession'],
+                'height'          => round($consumerInfo['height']),
+                'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+                'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+                'outpatientName'      => $this->userInfo['outpatientName'],
+                'hospitalName'    => $hospital['name'],
+                'births'          => $consumerInfo['births'],
+                'registrationNumber' => $consumerInfo['registrationNumber']
+            ],
+        ];
+
+        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
+
+        // 分析ffq
+        $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
+
+        // 孕期快速评估报告
+        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice];
+
+        //
+
+        $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
+    }
+
     private function gestationalWeek($lastMenstrual)
     {
         $curr = strtotime(date('Y-m-d', time()));
