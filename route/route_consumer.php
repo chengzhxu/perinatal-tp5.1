@@ -218,3 +218,9 @@ Route::group(['name' => ':version/consumer/accurate'], function () {
     // 精准日历
     Route::rule('accurateCalendar', 'consumer/:version.accurateMethod/accurateCalendar', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/standard'], function () {
+
+    Route::rule('standard', 'consumer/:version.standardRecord/standard', 'post|options');
+
+})->middleware(['log', 'cors', 'token']);

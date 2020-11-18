@@ -135,7 +135,7 @@ class EvaluationController extends Controller
 
         // 7 重置体重数据
         // 7.1.初始化孕期体重表
-        $weightService->resetCurve($consumer, $bmi);
+        $weightService->resetCurve($consumer, $bmi, true);
         
         // 7.2问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);

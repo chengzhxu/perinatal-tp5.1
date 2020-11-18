@@ -87,7 +87,10 @@ class WeightService
         ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $weight, 'weight_change' => $weightChange], $where);
 
         // 向事件中心发送体重预警事件
-        $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => $weightChange, 'gestationAge' => $gestationAge]);
+        $resMsg = '';
+        if ($consumer->is_evaluation == 1) {
+            $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => $weightChange, 'gestationAge' => $gestationAge]);
+        }
 
         return $resMsg;
     }

@@ -15,10 +15,13 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
@@ -210,6 +213,14 @@ class AuthController extends Controller
                 'due_date' => dueDate($param['lastMenstrual']),
             ]
         );
+
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $userInfo['id'];
+
+        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $userInfo['pregnancy_weight']), 2);
+
+        $weightService = new WeightService();
+        $weightService->resetCurve($consumer, $bmi);
 
         self::returnMsg();
     }

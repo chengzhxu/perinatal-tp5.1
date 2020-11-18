@@ -14,8 +14,11 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\consumer\repo\WxConsumerInfoRepo;
 use app\common\model\WxUserInfoModel;
 use app\common\service\QuestionnaireService;
+use app\common\service\StandardRecordService;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
 use app\utils\CalculatUtil;
@@ -254,7 +257,24 @@ class QuestionnaireController
             $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => $value['type'], 'per_use' => $value['value']]);
         }
 
-        $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+        $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+
+        $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
+
+        // 添加当前体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+        (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+
+        $uuid = uuid();
+        // 加入生活方式的记录
+        if (isset($param['lifeList']) && $param['lifeList'] != null) {
+            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid);
+        }
+
+        // 加入运动方式的记录
+        if (isset($param['sportList']) && $param['sportList'] != null) {
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid);
+        }
 
         self::returnMsg(200, $result);
     }
@@ -389,6 +409,35 @@ class QuestionnaireController
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 break;
         }
+
+        // 加入生活方式和运动的数据
+        $bloodSugarModel = new BloodSugarModel();
+        $id = (new Weixin())->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken], 'id');
+        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
+            [
+                'report_id' => $id['id'],
+                'is_delete' => 0,
+                'consumer_id' => $userInfo['id']
+            ],
+        'record_type recordType, question_code code, answer'
+        );
+
+        if (empty($standard)) {
+            $result['lifeList'] = [];
+            $result['sportList'] = [];
+        } else {
+            foreach ($standard as $item => $value) {
+
+                if ($value['recordType'] == 1) {
+                    $result['lifeList'][] = $value;
+                }
+
+                if ($value['recordType'] == 2) {
+                    $result['sportList'][] = $value;
+                }
+            }
+        }
+
 
         self::returnMsg(200, $result);
     }
