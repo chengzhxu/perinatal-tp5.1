@@ -248,24 +248,38 @@ class CalculatUtil
         $result = [];
 
         $food = [];
+
+        $template = [
+            'valley_potato'   => [],
+            'milk_class'      => [],
+            'meat_egg_class'  => [],
+            'bean_class'      => [],
+            'vegetable_class' => [],
+            'fruit_class'     => [],
+            'oil_class'       => [],
+            'nuts_class'      => [],
+        ];
+
         $heat = 0;
 
         $sum = 0;
-        foreach ($totalArray as $item => $value) {
-            $food[] = [
-                'num' => $value,
-                'weight' => Constant::FOOD_WEIGHT[$item] * $value,
-                'carbohydrates' => '',
-                'protein' => '',
-                'fat' => '',
-                'heat' => $value * 90,
-                'name' => Constant::FOOD_CLASS[$item]
-            ];
-            $heat += $value * 90;
-            $sum += $value;
+        foreach ($template as $i => $v) {
+            foreach ($totalArray as $item => $value) {
+                if ($item == $i) {
+                    $food[] = [
+                        'num' => $value,
+                        'weight' => Constant::FOOD_WEIGHT[$item] * $value,
+                        'carbohydrates' => '',
+                        'protein' => '',
+                        'fat' => '',
+                        'heat' => $value * 90,
+                        'name' => Constant::FOOD_CLASS[$item]
+                    ];
+                    $heat += $value * 90;
+                    $sum += $value;
+                }
+            }
         }
-
-        krsort($food);
 
         $result['food'] = $food;
 
