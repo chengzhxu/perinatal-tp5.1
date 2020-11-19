@@ -357,6 +357,7 @@ class WeightService
             'bmiRange' => $bmiRange,
             'lastCurveWight' => $curveWeight,
             'weightCurve' => $curves,
+            'messageArray' => $msg
         ];
 
         return $data;

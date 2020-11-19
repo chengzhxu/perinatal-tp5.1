@@ -14,11 +14,13 @@ namespace app\common\service;
 
 
 use app\common\model\Weixin;
+use app\consumer\model\StandardRecordModel;
+use app\utils\Constant;
 
 class StandardRecordService
 {
 
-    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid)
+    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid, $groupLabel = '')
     {
 
         $weiXin = new Weixin();
@@ -32,7 +34,7 @@ class StandardRecordService
         ];
 
         if ($recordType == 2) {
-            $result = StandardRecordService::conclusion($answerList, $pregnancy);
+            $result = StandardRecordService::conclusion($answerList, $pregnancy, $consumerId, $groupLabel);
             $insert['conclusion'] = $result['conclusion'];
             $insert['advice'] = json_encode($result, JSON_UNESCAPED_UNICODE);
         }
@@ -55,7 +57,7 @@ class StandardRecordService
         }
     }
 
-    public static function conclusion($answerList, $pregnancy)
+    public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel)
     {
 
         $array = [];
@@ -90,6 +92,44 @@ class StandardRecordService
 
         if ($array[1] == 'c' && $array[2] == 'a' && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
+        }
+
+        if ($groupLabel == Constant::OTHER_DISEASE_GROUP) {
+            // 查询疾病标签
+            $ill = (new StandardRecordModel())->getIllness($consumerId, $groupLabel);
+            if (!empty($ill)) {
+                $illArray = [];
+                foreach ($ill as $item => $item) {
+                    array_push($illArray, $item['illnessLabel']);
+                }
+
+                $illFlag = 0;
+                if (in_array('high_blood_pressure', $illArray))
+                    $illFlag = 1;
+                if (in_array('hyperlipidemia', $illArray))
+                    $illFlag = 2;
+                if (in_array('high_blood_pressure', $illArray) && in_array('hyperlipidemia', $illArray))
+                    $illFlag = 3;
+
+                if ($illFlag != 0) {
+                    $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
+                    $result['conclusion'] = $flag == 1 ? '<strong>身体活动达标</strong>' : '<strong>身体活动不达标</strong>';
+
+                    if ($illFlag == 1) {
+                        $result['advice'] = config('standard.sport')['other'][1]['common'];
+                    }
+                    if ($illFlag == 2) {
+                        $str = $flag == 1 ? 'yes' : 'no';
+                        $result['advice'] = config('standard.sport')['other'][$pregnancy][$str];
+                    }
+
+                    if ($illFlag == 3) {
+                        $result['advice'] = config('standard.sport')['other'][3]['common'];
+                    }
+                }
+
+                return $result;
+            }
         }
 
         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];

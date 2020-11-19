@@ -315,5 +315,5 @@ class Constant
     const STANDARD_COMPLETE = '<strong>身体活动达标</strong>';
 
     /** 运动活动不达标 */
-    const STANDARD_NOT_COMPLETE = '<strong>身体活动达标</strong>';
+    const STANDARD_NOT_COMPLETE = '<strong>身体活动不达标</strong>';
 }

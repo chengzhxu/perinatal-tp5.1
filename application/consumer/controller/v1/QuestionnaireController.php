@@ -273,7 +273,7 @@ class QuestionnaireController
 
         // 加入运动方式的记录
         if (isset($param['sportList']) && $param['sportList'] != null) {
-            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid);
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
         }
 
         self::returnMsg(200, $result);

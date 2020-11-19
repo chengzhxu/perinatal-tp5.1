@@ -14,9 +14,13 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\EvaluationService;
+use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\utils\BaseUtil;
@@ -301,6 +305,8 @@ class QuestionnaireController extends UserInfoController
         $weiXin = new Weixin();
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
@@ -308,25 +314,27 @@ class QuestionnaireController extends UserInfoController
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
-                'bmi'             => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+                'bmi'             => $bmi,
                 'outpatientName'      => $this->userInfo['outpatientName'],
                 'hospitalName'    => $hospital['name'],
                 'births'          => $consumerInfo['births'],
-                'registrationNumber' => $consumerInfo['registrationNumber']
+                'registrationNumber' => $consumerInfo['registrationNumber'],
+                'groupLabel' => $consumerInfo['groupLabel'],
             ],
         ];
 
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
         $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
 
         $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
 
-        // 分析ffq
+        //1.1 分析ffq
         $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
 
-        // 孕期快速评估报告
+        //1.2 孕期快速评估报告
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice];
 
-        // 生活方式及身体活动评估报告
+        //2.1 生活方式及身体活动评估报告
         $bloodSugarModel = new BloodSugarModel();
         $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
             [
@@ -352,7 +360,7 @@ class QuestionnaireController extends UserInfoController
             }
         }
 
-        // 查询身体活动是否达标
+        //2.2 查询身体活动是否达标
         $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqInfo['id'], 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
         if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
             $reach = 1;
@@ -361,10 +369,53 @@ class QuestionnaireController extends UserInfoController
             $reach = 2;
         }
 
+        // 2.3
         $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
 
-        // 加入体重模块信息
+        //3.1 加入体重模块信息
+        /* @var WxConsumerInfoModel $model */
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        $weightDate = (new WeightService())->weightCurves('consumer', $consumer);
 
+        //3.2 检查是否体重异常
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+        $weightDate['weightFlag'] = $exception['type'];
+
+        $result['weightReport'] = $weightDate;
+
+        //4.1 问卷结果
+        $result['reportResult'] = [
+            'ffq' => $ffqRecord,
+            // 'life' => $lifeList,
+            // 'sport' => $sportList
+        ];
+
+        //5.1 健康指导建议
+        $healthGuide = [];
+        //5.2 获取风险评估结果 或 高危因素筛查结果 TODO 可能要改
+        $txt = '';
+        $keyword = [];
+        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
+            $evaluationResult  = (new EvaluationService())->getResult($consumer);
+            if (!empty($evaluationResult)) {
+                $txt = $evaluationResult->evaluation_txt;
+                $keyword = $evaluationResult->evaluation_keyword ?: [];
+            }
+        }
+
+        $healthGuide['evaluateResult'] = ['txt' => $txt, 'keyword' => $keyword];
+
+        //5.3 营养与膳食记录
+        // $healthGuide['resultAndAdvice'] = $resultAndAdvice;
+
+        // 5.4 加入孕期营养建议
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $key = $week == 'early' ? 'early' : 'midAndLate';
+        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+
+        $result['healthGuide'] = $healthGuide;
+
+        self::returnMsg(200, $result);
     }
 
     private function gestationalWeek($lastMenstrual)

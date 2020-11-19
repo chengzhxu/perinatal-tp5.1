@@ -291,6 +291,9 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
 
     // 获取膳食筛查详情
     Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfoDoctor', 'get|options');
+
+    // ffq打印报告详情
+    Route::rule('ffqReportInfo', 'doctor/:version.questionnaire/ffqReportInfo', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {

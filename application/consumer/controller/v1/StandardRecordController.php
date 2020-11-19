@@ -39,7 +39,7 @@ class StandardRecordController
 
         StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 1, 2, $uuid);
 
-        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid);
+        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid, $userInfo['group_abel']);
 
         self::returnMsg();
     }
