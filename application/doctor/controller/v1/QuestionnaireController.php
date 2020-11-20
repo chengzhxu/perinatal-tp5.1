@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
@@ -173,6 +174,13 @@ class QuestionnaireController extends UserInfoController
             if ($questionnaire['is_save'] == 0) {
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
+
+                $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
+                $data['nutritionAdvice'] = json_encode($param['nutrition_advice'], JSON_UNESCAPED_UNICODE);
+                $data['lifeAdvice'] = json_encode($param['life_advice'], JSON_UNESCAPED_UNICODE);
+                $data['sportAdvice'] = json_encode($param['sport_advice'], JSON_UNESCAPED_UNICODE);
+                $data['weightAdvice'] = json_encode($param['weight_advice'], JSON_UNESCAPED_UNICODE);
+
                 $data['saver'] = $this->userInfo['id'];
             }
 
@@ -329,10 +337,15 @@ class QuestionnaireController extends UserInfoController
         $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
 
         //1.1 分析ffq
-        $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
+        if ($ffqInfo['resultAdvice'] != null) {
+            $resultAndAdvice = json_decode($ffqInfo['resultAdvice'], true);
+        } else {
+            $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
+        }
 
         //1.2 孕期快速评估报告
-        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice];
+        $recommended = config('questionnaire.' . $ffqInfo['duringPregnancy']);
+        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
         //2.1 生活方式及身体活动评估报告
         $bloodSugarModel = new BloodSugarModel();
@@ -409,10 +422,46 @@ class QuestionnaireController extends UserInfoController
         // $healthGuide['resultAndAdvice'] = $resultAndAdvice;
 
         // 5.4 加入孕期营养建议
-        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
-        $key = $week == 'early' ? 'early' : 'midAndLate';
-        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+        if ($ffqInfo['nutritionAdvice'] != null) {
+            $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
+        } else {
+            $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            $key = $week == 'early' ? 'early' : 'midAndLate';
+            $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+        }
 
+        // 5.5 加入运动/身体活动建议
+        $standardRecordService = new StandardRecordService();
+        // 5.5.1 生活方式
+        if ($ffqInfo['lifeAdvice'] != null) {
+            $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
+        } else {
+            $lifeAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 1);
+            $healthGuide['lifeAdvice'] = $lifeAdvice;
+        }
+
+        // 5.5.2 运动方式
+        if ($ffqInfo['sportAdvice'] != null) {
+            $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
+        } else {
+            $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
+            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
+            $sportAdvice['reach'] = $reach;
+            $healthGuide['sportAdvice'] = $sportAdvice;
+        }
+
+        // 5.6 体重管理建议
+        if ($ffqInfo['weightAdvice'] != null) {
+            $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
+        } else {
+            $healthGuide['weightAdvice'] = $exception['message'];
+        }
+
+        if ($ffqInfo['doctorAdvice'] != null) {
+            $healthGuide['doctorAdvice'] = $ffqInfo['doctorAdvice'];
+        } else {
+            $healthGuide['doctorAdvice'] = '';
+        }
         $result['healthGuide'] = $healthGuide;
 
         self::returnMsg(200, $result);

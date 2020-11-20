@@ -14,6 +14,7 @@ namespace app\common\service;
 
 
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\model\StandardRecordModel;
 use app\utils\Constant;
 
@@ -42,6 +43,13 @@ class StandardRecordService
         $weiXin->insertCommon("t_standard_record", $insert);
 
         foreach ($answerList as $item => $value) {
+
+            $advice = '';
+            $conclusion = '';
+            if ($recordType == 1 && $value['answer'] != '') {
+                $advice = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'];
+                $conclusion = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['conclusion'];
+            }
             $weiXin->insertCommon("t_standard_record_info",
                 [
                     'report_id' => $reportId,
@@ -50,8 +58,8 @@ class StandardRecordService
                     'consumer_id' => $consumerId,
                     'question_code' => $value['code'],
                     'answer' => $value['answer'],
-                    'advice' => $recordType == 1 ? '' : $value['answer'] == '' ? '' : config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'],
-                    'conclusion' => $recordType == 1 ? '' : $value['answer'] == '' ? '' : config('standard.life')[$pregnancy][$value['code']][$value['answer']]['conclusion'],
+                    'advice' => $advice,
+                    'conclusion' => $conclusion,
                 ]
             );
         }
@@ -112,15 +120,14 @@ class StandardRecordService
                     $illFlag = 3;
 
                 if ($illFlag != 0) {
-                    $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
-                    $result['conclusion'] = $flag == 1 ? '<strong>身体活动达标</strong>' : '<strong>身体活动不达标</strong>';
-
                     if ($illFlag == 1) {
                         $result['advice'] = config('standard.sport')['other'][1]['common'];
                     }
                     if ($illFlag == 2) {
                         $str = $flag == 1 ? 'yes' : 'no';
                         $result['advice'] = config('standard.sport')['other'][$pregnancy][$str];
+                        $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
+                        $result['conclusion'] = $flag == 1 ? '<strong>身体活动达标</strong>' : '<strong>身体活动不达标</strong>';
                     }
 
                     if ($illFlag == 3) {
@@ -141,20 +148,40 @@ class StandardRecordService
             $result['advice'] = config('standard.sport')[$pregnancy]['no'];
         }
 
-        if ($pregnancy == 'middleLate') {
+        /*if ($pregnancy == 'middleLate') {
             $result['sportMethod'] = config('standard.sport')['sportMethod'];
             $result['secondaryStandard'] = config('standard.sport')['secondaryStandard'];
-        }
+        }*/
 
         return $result;
     }
 
-    public function getStandardInfo($reportId, $type)
+    public function getStandardInfoResult($reportId, $consumerId, $type)
     {
 
-        $weiXin = new Weixin();
+        // 查询生活方式的结论
         if ($type == 1) {
-
+            $bloodSugarModel = new BloodSugarModel();
+            return $bloodSugarModel->selectCommon('t_standard_record_info',
+                [
+                    'report_id' => $reportId,
+                    'consumer_id' => $consumerId,
+                    'is_delete' => 0,
+                    'record_type' => 1
+                ],
+            'question_code questionCode, answer, advice, conclusion'
+            );
+        } else {
+            $weiXin = new Weixin();
+            return $weiXin->queryCommon('t_standard_record',
+                [
+                    'report_id' => $reportId,
+                    'consumer_id' => $consumerId,
+                    'report_type' => 1,
+                    'record_type' => 2,
+                    'is_delete' => 0,
+                ],
+                'pregnancy, conclusion, advice');
         }
     }
 }
