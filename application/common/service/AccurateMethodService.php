@@ -83,6 +83,8 @@ class AccurateMethodService
             }
         }
 
+        $set['otherLow'] = empty($list1) ? [] : ['name' => ['']];
+
         $list2 = [];
         foreach ($template as $item => $value) {
             if ($otherNutrients[$value] > config('nutrition.' . $value)['max_intake']) {
@@ -106,10 +108,10 @@ class AccurateMethodService
         }
 
         if ($flag != 0) {
-            return config("nutrition.analysis.other." . $str)[$flag];
+            return ['name' => config('nutrition.' . $str)['chinese_name'], 'value' => config("nutrition.analysis.other." . $str)[$flag]];
         }
 
-        return ['result' => '', 'advice' => ''];
+        return [];
     }
 
     private function switchTwo($value, $array, $str)
@@ -124,9 +126,9 @@ class AccurateMethodService
         }
 
         if ($flag != 0) {
-            return config("nutrition.analysis.other." . $str)[$flag];
+            return ['name' => config('nutrition.' . $str)['chinese_name'], 'value' => config("nutrition.analysis.other." . $str)[$flag]];
         }
 
-        return ['result' => '', 'advice' => ''];
+        return [];
     }
 }
