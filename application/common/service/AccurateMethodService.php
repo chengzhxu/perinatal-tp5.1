@@ -25,11 +25,14 @@ class AccurateMethodService
             $array = config('nutrition.analysis.nutrients')['value']['cho'];
             $result['nutrients']['value']['cho']['result'] = $array[0];
             $result['nutrients']['value']['cho']['advice'] = $array[1];
-        }elseif ($currentIntake['protein'] < 70) {
+        }
+        if ($currentIntake['protein'] < 70) {
             $array = config('nutrition.analysis.nutrients')['value']['protein'];
-            $result['nutrients']['value']['cho']['result'] = $array[0];
-            $result['nutrients']['value']['cho']['advice'] = $array[1];
-        } else {
+            $result['nutrients']['value']['protein']['result'] = $array[0];
+            $result['nutrients']['value']['protein']['advice'] = $array[1];
+        }
+
+        if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
             $result['nutrients']['value']['cho']['result'] = config('nutrition.analysis.nutrients')['value']['yes'][0];
             $result['nutrients']['value']['cho']['advice'] = '';
         }
@@ -52,45 +55,61 @@ class AccurateMethodService
         }
 
         // 膳食纤维
-        $other['dietFiber'] = $this->switchTwo($otherNutrients['dietFiber'], [25, 25], 'dietFiber');
+        $other['dietFiber'] = $this->switchTwo($otherNutrients['dietFiber']['intake'], [25, 25], 'dietFiber');
 
         // 钙
-        $other['ca'] = $this->switchThree($otherNutrients['ca'], [config('nutrition.ca')['pregnant_value'][$week], config('nutrition.ca')['max_intake'][$week]], 'ca');
+        $other['ca'] = $this->switchThree($otherNutrients['ca']['intake'], [config('nutrition.ca')['pregnant_value'][$week], config('nutrition.ca')['max_intake']], 'ca');
 
         // 铁
-        $other['fe'] = $this->switchThree($otherNutrients['fe'], [config('nutrition.fe')['pregnant_value'][$week], config('nutrition.fe')['max_intake'][$week]], 'fe');
+        $other['fe'] = $this->switchThree($otherNutrients['fe']['intake'], [config('nutrition.fe')['pregnant_value'][$week], config('nutrition.fe')['max_intake']], 'fe');
 
         // 碘
-        $other['i'] = $this->switchThree($otherNutrients['i'], [config('nutrition.i')['pregnant_value'][$week], config('nutrition.i')['max_intake'][$week]], 'i');
+        $other['i'] = $this->switchThree($otherNutrients['i']['intake'], [config('nutrition.i')['pregnant_value'][$week], config('nutrition.i')['max_intake']], 'i');
 
         // vit a
-        $other['vitA'] = $this->switchThree($otherNutrients['vitA'], [config('nutrition.vitA')['pregnant_value'][$week], config('nutrition.vitA')['max_intake'][$week]], 'vitA');
+        $other['vitA'] = $this->switchThree($otherNutrients['vitA']['intake'], [config('nutrition.vitA')['pregnant_value'][$week], config('nutrition.vitA')['max_intake']], 'vitA');
 
         // vit d
-        $other['vitD'] = $this->switchThree($otherNutrients['vitD'], [config('nutrition.vitD')['pregnant_value'][$week], config('nutrition.vitD')['max_intake'][$week]], 'vitD');
+        $other['vitD'] = $this->switchThree($otherNutrients['vitD']['intake'], [config('nutrition.vitD')['pregnant_value'][$week], config('nutrition.vitD')['max_intake']], 'vitD');
 
         // 维生素B1
-        $other['thiamin'] = $this->switchTwo($otherNutrients['thiamin'], [config('nutrition.thiamin')['pregnant_value'][$week], config('nutrition.thiamin')['max_intake'][$week]], 'thiamin');
+        $other['thiamin'] = $this->switchTwo($otherNutrients['thiamin']['intake'], [config('nutrition.thiamin')['pregnant_value'][$week], config('nutrition.thiamin')['max_intake']], 'thiamin');
 
         // 叶酸
-        $other['folate'] = $this->switchThree($otherNutrients['folate'], [config('nutrition.folate')['pregnant_value'][$week], config('nutrition.folate')['max_intake'][$week]], 'folate');
+        $other['folate'] = $this->switchThree($otherNutrients['folate']['intake'], [config('nutrition.folate')['pregnant_value'][$week], config('nutrition.folate')['max_intake']], 'folate');
 
-        $template = ['vitE', 'vitK', 'riboflavin', 'b6', 'b12', 'vitC', 'zn', 'se', 'choline'];
+        $result['other'] = $other;
+
+        $template1 = ['vitE', 'vitK', 'riboflavin', 'b6', 'b12', 'vitC', 'zn', 'se', 'choline'];
+
+        $name = ['维生素E', '维生素K', '维生素B2', '维生素B6', '维生素B12', '维生素C', '锌', '硒', '胆碱'];
+
         $list1 = [];
-        foreach ($template as $item => $value) {
-            if ($otherNutrients[$value] < config('nutrition.' . $value)['pregnant_value'][$week]) {
+        foreach ($template1 as $item => $value) {
+            if ($otherNutrients[$value]['intake'] < config('nutrition.' . $value)['pregnant_value'][$week]) {
                 array_push($list1, config('nutrition.' . $value)['chinese_name']);
             }
         }
 
-        $set['otherLow'] = empty($list1) ? [] : ['name' => ['']];
+        $set['otherLow'] = empty($list1) ? [] : ['advice' => config('nutrition.analysis.other.common')[1]['advice'],
+            'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))];
 
+        $template2 = ['vitE', 'b12', 'vitC', 'zn', 'se', 'choline'];
         $list2 = [];
-        foreach ($template as $item => $value) {
-            if ($otherNutrients[$value] > config('nutrition.' . $value)['max_intake']) {
+        foreach ($template2 as $item => $value) {
+            if ($otherNutrients[$value]['intake'] > config('nutrition.' . $value)['max_intake']) {
                 array_push($list2, config('nutrition.' . $value)['chinese_name']);
             }
         }
+
+        $set['otherHigh'] = empty($list2) ? [] : ['advice' => config('nutrition.analysis.other.common')[2]['advice'],
+            'result' => sprintf(config('nutrition.analysis.other.common')[2]['result'], join('、', $list2))];
+
+        $result['set']['value'] = $set;
+        $result['set']['name'] = $name;
+
+        // 2.
+        return $result;
     }
 
     private function switchThree($value, $array, $str)

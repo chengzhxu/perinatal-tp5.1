@@ -320,4 +320,7 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
 
     // 获取精准法列表
     Route::rule('getAccurateList', 'doctor/:version.accurateMethod/getAccurateList', 'get|options');
+
+    // 精准法详情(报告集合页)
+    Route::rule('accurateInfo', 'doctor/:version.accurateMethod/accurateInfo', 'get|options');
 })->middleware('log');

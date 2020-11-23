@@ -184,4 +184,18 @@ FROM
             ')
             ->select();
     }
+
+    public function getLastLifeSport($consumerId)
+    {
+
+        return Db::table('t_standard_record_info')
+            ->whereRaw('operation_token = (SELECT operation_token FROM t_standard_record WHERE consumer_id = 1199 AND is_delete = 0 ORDER BY id LIMIT 1)')
+            ->where(
+                [
+                    'is_delete' => 0
+                ]
+            )
+            ->field('operation_token operationToken, record_type recordType, question_code `code`, answer')
+            ->select();
+    }
 }

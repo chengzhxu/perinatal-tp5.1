@@ -184,4 +184,33 @@ class StandardRecordService
                 'pregnancy, conclusion, advice');
         }
     }
+
+    public function getStandardInfoResultByOp($operationToken, $consumerId, $type)
+    {
+
+        // 查询生活方式的结论
+        if ($type == 1) {
+            $bloodSugarModel = new BloodSugarModel();
+            return $bloodSugarModel->selectCommon('t_standard_record_info',
+                [
+                    'operation_token' => $operationToken,
+                    'consumer_id' => $consumerId,
+                    'is_delete' => 0,
+                    'record_type' => 1
+                ],
+                'question_code questionCode, answer, advice, conclusion'
+            );
+        } else {
+            $weiXin = new Weixin();
+            return $weiXin->queryCommon('t_standard_record',
+                [
+                    'operation_token' => $operationToken,
+                    'consumer_id' => $consumerId,
+                    'report_type' => 1,
+                    'record_type' => 2,
+                    'is_delete' => 0,
+                ],
+                'pregnancy, conclusion, advice');
+        }
+    }
 }

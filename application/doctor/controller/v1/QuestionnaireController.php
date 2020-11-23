@@ -175,11 +175,12 @@ class QuestionnaireController extends UserInfoController
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
 
+                $data['current_group'] =$consumerInfo['groupLabel'];
                 $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
-                $data['nutritionAdvice'] = json_encode($param['nutrition_advice'], JSON_UNESCAPED_UNICODE);
-                $data['lifeAdvice'] = json_encode($param['life_advice'], JSON_UNESCAPED_UNICODE);
-                $data['sportAdvice'] = json_encode($param['sport_advice'], JSON_UNESCAPED_UNICODE);
-                $data['weightAdvice'] = json_encode($param['weight_advice'], JSON_UNESCAPED_UNICODE);
+                $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
+                $data['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
+                $data['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
+                $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
 
                 $data['saver'] = $this->userInfo['id'];
             }
@@ -315,6 +316,8 @@ class QuestionnaireController extends UserInfoController
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
@@ -325,16 +328,20 @@ class QuestionnaireController extends UserInfoController
                 'bmi'             => $bmi,
                 'outpatientName'      => $this->userInfo['outpatientName'],
                 'hospitalName'    => $hospital['name'],
-                'births'          => $consumerInfo['births'],
                 'registrationNumber' => $consumerInfo['registrationNumber'],
                 'groupLabel' => $consumerInfo['groupLabel'],
+                'pregnancy' => $week,
             ],
         ];
 
         $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
         $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
+        $result['userInfo']['births'] = $ffqInfo['currentBirths'];
 
         $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
+        if ($result['userInfo']['groupLabel'] != null) {
+            $result['userInfo']['groupLabel'] = $ffqInfo['currentGroup'];
+        }
 
         //1.1 分析ffq
         if ($ffqInfo['resultAdvice'] != null) {
@@ -425,7 +432,7 @@ class QuestionnaireController extends UserInfoController
         if ($ffqInfo['nutritionAdvice'] != null) {
             $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
         } else {
-            $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+
             $key = $week == 'early' ? 'early' : 'midAndLate';
             $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
         }
