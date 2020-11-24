@@ -107,8 +107,8 @@ class StandardRecordService
             $ill = (new StandardRecordModel())->getIllness($consumerId, $groupLabel);
             if (!empty($ill)) {
                 $illArray = [];
-                foreach ($ill as $item => $item) {
-                    array_push($illArray, $item['illnessLabel']);
+                foreach ($ill as $item => $value) {
+                    array_push($illArray, $value['illnessLabel']);
                 }
 
                 $illFlag = 0;
