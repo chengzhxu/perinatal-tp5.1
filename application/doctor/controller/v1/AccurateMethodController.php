@@ -784,7 +784,7 @@ class AccurateMethodController extends UserInfoController
         ];
 
         // 1 查询用户信息
-        $result['consumerInfo'] = $consumerInfoArray;
+        $result['userInfo'] = $consumerInfoArray;
 
         // 查询摄入热卡
         $bloodSugarModel = new BloodSugarModel();

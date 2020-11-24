@@ -339,13 +339,14 @@ class QuestionnaireController extends UserInfoController
         $result['userInfo']['births'] = $ffqInfo['currentBirths'];
 
         $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
-        if ($result['userInfo']['groupLabel'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $result['userInfo']['groupLabel'] = $ffqInfo['currentGroup'];
         }
 
         //1.1 分析ffq
-        if ($ffqInfo['resultAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $resultAndAdvice = json_decode($ffqInfo['resultAdvice'], true);
+            $ffqInfo['resultAdvice'] = '';
         } else {
             $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
         }
@@ -429,8 +430,9 @@ class QuestionnaireController extends UserInfoController
         // $healthGuide['resultAndAdvice'] = $resultAndAdvice;
 
         // 5.4 加入孕期营养建议
-        if ($ffqInfo['nutritionAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
+            $ffqInfo['nutritionAdvice'] = '';
         } else {
 
             $key = $week == 'early' ? 'early' : 'midAndLate';
@@ -440,16 +442,18 @@ class QuestionnaireController extends UserInfoController
         // 5.5 加入运动/身体活动建议
         $standardRecordService = new StandardRecordService();
         // 5.5.1 生活方式
-        if ($ffqInfo['lifeAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
+            $ffqInfo['lifeAdvice'] = '';
         } else {
             $lifeAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 1);
             $healthGuide['lifeAdvice'] = $lifeAdvice;
         }
 
         // 5.5.2 运动方式
-        if ($ffqInfo['sportAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
+            $ffqInfo['sportAdvice'] = '';
         } else {
             $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
             $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
@@ -458,13 +462,14 @@ class QuestionnaireController extends UserInfoController
         }
 
         // 5.6 体重管理建议
-        if ($ffqInfo['weightAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
+            $ffqInfo['weightAdvice'] = '';
         } else {
             $healthGuide['weightAdvice'] = $exception['message'];
         }
 
-        if ($ffqInfo['doctorAdvice'] != null) {
+        if ($ffqInfo['isSave'] == 1) {
             $healthGuide['doctorAdvice'] = $ffqInfo['doctorAdvice'];
         } else {
             $healthGuide['doctorAdvice'] = '';
