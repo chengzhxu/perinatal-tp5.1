@@ -950,7 +950,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
-    public function getScreeningReportList($consumerId, $prefix, $page, $pageSize)
+    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize)
     {
 
         return Db::name('t_ffq_questionnaire_result')
@@ -965,6 +965,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.id' => $consumerId
                 ]
             )
+            ->where($where)
             ->order('result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

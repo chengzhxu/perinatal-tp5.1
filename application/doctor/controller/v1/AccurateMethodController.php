@@ -822,6 +822,8 @@ class AccurateMethodController extends UserInfoController
             unset($report['dateComplete']);
         }
 
+        $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
+
         // 将饮食加入其中
         $bloodSugarModel = new BloodSugarModel();
         $standard = [

@@ -16,10 +16,13 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\utils\BaseUtil;
+use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
@@ -102,5 +105,31 @@ class JobController
         }
 
         return count($result);
+    }
+
+    /**
+     * 处理已完善完信息但未作过GDM的患者 及 未生成体重曲线的患者
+     */
+    public function createWeightCurve()
+    {
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_wx_consumer_info', ['is_evaluation' => 0, 'perfect_status' => 1], 'id, height, pregnancy_weight pregnancyWeight');
+
+        if (!empty($result)) {
+            foreach ($result as $item => $value) {
+                $consumer = new WxConsumerInfoModel();
+                $consumer->id = $value['id'];
+                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']), 2);
+
+                $weightService = new WeightService();
+                $weightService->resetCurve($consumer, $bmi);
+            }
+        }
+    }
+
+    public function fixOtherGroupResult()
+    {
+
+
     }
 }

@@ -46,6 +46,9 @@ class QuestionnaireController extends UserInfoController
     {
         $consumerId = $request->get('consumerId', '');
 
+        // 0:未处理报告 1:已处理报告
+        $type = $request->get('type', '');
+
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
@@ -65,7 +68,13 @@ class QuestionnaireController extends UserInfoController
 
         $prefix = '膳食筛查问卷（FFQ）记录';
         $studioModel = new StudioModel();
-        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $page, $pageSize);
+
+        $where = [];
+        if ($type != '') {
+            $where = ['result.is_save' => $type];
+        }
+
+        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
