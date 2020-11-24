@@ -353,7 +353,6 @@ class QuestionnaireController extends UserInfoController
 
         //1.2 孕期快速评估报告
         $recommended = config('questionnaire.' . $ffqInfo['duringPregnancy']);
-        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
         //2.1 生活方式及身体活动评估报告
         $bloodSugarModel = new BloodSugarModel();
@@ -475,6 +474,8 @@ class QuestionnaireController extends UserInfoController
             $healthGuide['doctorAdvice'] = '';
         }
         $result['healthGuide'] = $healthGuide;
+
+        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
         self::returnMsg(200, $result);
     }
