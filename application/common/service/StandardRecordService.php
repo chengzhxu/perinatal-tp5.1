@@ -120,6 +120,8 @@ class StandardRecordService
                     $illFlag = 3;
 
                 if ($illFlag != 0) {
+                    $result['conclusion'] = $flag == 1 ? '<strong>身体活动达标</strong>' : '<strong>身体活动不达标</strong>';
+
                     if ($illFlag == 1) {
                         $result['advice'] = config('standard.sport')['other'][1]['common'];
                     }
@@ -127,7 +129,6 @@ class StandardRecordService
                         $str = $flag == 1 ? 'yes' : 'no';
                         $result['advice'] = config('standard.sport')['other'][$pregnancy][$str];
                         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
-                        $result['conclusion'] = $flag == 1 ? '<strong>身体活动达标</strong>' : '<strong>身体活动不达标</strong>';
                     }
 
                     if ($illFlag == 3) {
