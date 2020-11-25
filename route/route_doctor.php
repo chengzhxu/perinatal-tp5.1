@@ -263,6 +263,12 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 脚本执行
     Route::rule('fixDueDate', 'doctor/:version.job/fixDueDate', 'get|options');
+
+    // 脚本执行 - 未生成体重曲线的患者
+    Route::rule('createWeightCurve', 'doctor/:version.job/createWeightCurve', 'get|options');
+
+    // 脚本执行 - 修改其他疾病组的测评结果
+    Route::rule('fixOtherGroupResult', 'doctor/:version.job/fixOtherGroupResult', 'get|options');
 })->middleware('log');
 
 // permissions

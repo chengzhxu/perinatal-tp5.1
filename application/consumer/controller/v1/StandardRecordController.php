@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\service\StandardRecordService;
 use app\utils\Checkout;
 use app\utils\Send;
@@ -24,6 +25,14 @@ class StandardRecordController
     use Send;
     use Checkout;
 
+    /**
+     * 方法描述 添加标准记录
+     *
+     * @author   zhd
+     * @date 2020-11-25 13:42:30
+     * @name time
+     * @param Request $request
+     */
     public function standard(Request $request)
     {
 
@@ -35,13 +44,32 @@ class StandardRecordController
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
-        $uuid = uuid();
+        $uuid = str_replace('-', '', uuid());
 
         StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 1, 2, $uuid);
 
-        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid, $userInfo['group_abel']);
+        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid, $userInfo['group_label']);
 
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 获取是否添加标准记录
+     *
+     * @author   zhd
+     * @date 2020-11-25 13:33:30
+     * @param $request
+     * @name time
+     */
+    public function getStandardStatus(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $flag = empty($res) ? 0 : 1;
+
+        self::returnMsg(200, ['standardFlag' => $flag]);
+    }
 }

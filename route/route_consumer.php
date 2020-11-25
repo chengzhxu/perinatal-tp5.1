@@ -223,4 +223,5 @@ Route::group(['name' => ':version/consumer/standard'], function () {
 
     Route::rule('standard', 'consumer/:version.standardRecord/standard', 'post|options');
 
+    Route::rule('getStandardStatus', 'consumer/:version.standardRecord/getStandardStatus', 'get|options');
 })->middleware(['log', 'cors', 'token']);

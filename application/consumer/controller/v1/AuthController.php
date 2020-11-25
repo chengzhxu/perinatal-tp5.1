@@ -217,7 +217,7 @@ class AuthController extends Controller
         $consumer = new WxConsumerInfoModel();
         $consumer->id = $userInfo['id'];
 
-        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $userInfo['pregnancy_weight']), 2);
+        $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
 
         $weightService = new WeightService();
         $weightService->resetCurve($consumer, $bmi);
