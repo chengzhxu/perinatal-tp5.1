@@ -124,9 +124,9 @@ return [
             'late'  => '25-30',
         ],
         'pregnant_value' => [
-            'early' => '30',
-            'mid'   => '30',
-            'late'  => '30',
+            'early' => '25',
+            'mid'   => '25',
+            'late'  => '25',
         ],
         'max_intake' => '——',
         'chinese_name' => '膳食纤维',
