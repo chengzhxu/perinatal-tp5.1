@@ -127,9 +127,25 @@ class JobController
         }
     }
 
+    /**
+     * 方法描述 修改其他疾病组的测评结果
+     *
+     * @author   zhd
+     * @date 2020-11-25 10:46:30
+     * @param
+     * @name time
+     */
     public function fixOtherGroupResult()
     {
 
+        $jobModel = new JobModel();
+        $res = $jobModel->getOtherGroupList();
+        $weiXin = new Weixin();
 
+        if (!empty($res)) {
+            foreach ($res as $i => $v) {
+
+            }
+        }
     }
 }

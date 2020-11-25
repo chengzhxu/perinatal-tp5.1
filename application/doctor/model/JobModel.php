@@ -84,4 +84,12 @@ GROUP BY source.attention_source ');
             ->field('distinct consumerInfo.id consumerId, userInfo.`openid`')
             ->select();
     }
+
+    public function getOtherGroupList()
+    {
+        return Db::table('t_consumer_evaluation_result')
+            ->whereRaw("consumer_id in (select id from t_wx_consumer_info where group_label = 'other_disease_group')")
+            ->field('consumer_id consumerId, evaluation_keyword evaluationKeyword')
+            ->select();
+    }
 }

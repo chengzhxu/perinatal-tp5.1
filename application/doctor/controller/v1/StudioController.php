@@ -1202,9 +1202,6 @@ class StudioController extends UserInfoController
                 }
             }
 
-            /**
-             * @author Dylan
-             */
             $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
             $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);

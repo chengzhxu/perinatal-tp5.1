@@ -300,7 +300,7 @@ class AccurateMethodController extends UserInfoController
                 break;
         }
 
-        self::returnMsg();
+        self::returnMsg(200, ['reportId' => $reportId]);
     }
 
     /**
