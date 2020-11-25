@@ -189,7 +189,7 @@ FROM
     {
 
         return Db::table('t_standard_record_info')
-            ->whereRaw('operation_token = (SELECT operation_token FROM t_standard_record WHERE consumer_id = 1199 AND is_delete = 0 ORDER BY id LIMIT 1)')
+            ->whereRaw("operation_token = (SELECT operation_token FROM t_standard_record WHERE consumer_id = $consumerId AND is_delete = 0 ORDER BY id LIMIT 1)")
             ->where(
                 [
                     'is_delete' => 0

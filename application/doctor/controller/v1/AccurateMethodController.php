@@ -892,16 +892,20 @@ class AccurateMethodController extends UserInfoController
             }
         }
 
-        $conclusion = $weiXin->queryCommon('t_standard_record', ['operation_token' => $standard[0]['operationToken'],  'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-        $reach = '';
-        if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-            $reach = 1;
-        }
-        if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-            $reach = 2;
-        }
+        if (!empty($standard)) {
+            $conclusion = $weiXin->queryCommon('t_standard_record', ['operation_token' => $standard[0]['operationToken'],  'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
+            $reach = '';
+            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
+                $reach = 1;
+            }
+            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                $reach = 2;
+            }
 
-        $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+            $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+        } else {
+            $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => '']];
+        }
 
         // 3 加入体重信息
         /* @var WxConsumerInfoModel $model */
