@@ -96,12 +96,43 @@ class ClientController extends UserInfoController
 
         /** 筛查次数 */
         $clientModel = new ClientModel();
-        $screeningNum = $clientModel->getScreeningNum($this->userInfo['relOutpatientId']);
-        $result['nutritionalScreening'] = $screeningNum['num'];
+        $screeningList = $clientModel->getScreeningNum($this->userInfo['relOutpatientId']);
+        $screenArray = [];
+        if (empty($screeningList)) {
+            $screeningNum = 0;
+        } else {
+            foreach ($screeningList as $item => $value) {
+                array_push($screenArray, $value['consumerId']);
+            }
+
+            $screeningNum = count($screenArray);
+        }
+
+        $result['nutritionalScreening'] = $screeningNum;
 
         /** 24/72小时膳食回顾法 使用人数 */
-        $accurateNum = $clientModel->countAccurateNum($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+        $accurateList = $clientModel->countAccurateNum($this->userInfo['hospital_id'], $this->userInfo['department_id']);
+        $accurateArray = [];
+        if (empty($accurateList)) {
+            $accurateNum = 0;
+        } else {
+            foreach ($accurateList as $item => $value) {
+                array_push($accurateArray, $value['consumerId']);
+            }
+
+            $accurateNum = count($accurateArray);
+        }
         $result['accurateNum'] = $accurateNum;
+
+        // 计算ffq和24小时去重后的数量
+        $sum = array_merge($screenArray, $accurateArray);
+        if (empty($sum)) {
+            $sum = 0;
+        } else {
+            $sum = count(array_unique($sum));
+        }
+
+        $result['ffqAndAccurate'] = $sum;
 
         self::returnMsg(200, $result);
     }

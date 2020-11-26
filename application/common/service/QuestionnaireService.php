@@ -189,7 +189,7 @@ class QuestionnaireService
         $result['oil']['advice'] = [$oil[1]];
 
         // 判断零食与含糖饮料
-        $snacksAndDrinksFlag = $ffq['drinks'] == 0 && $ffq['drinksSugarFree'] == 0 ? 1 : 2;
+        $snacksAndDrinksFlag = $ffq['drinks'] == 0 && $ffq['drinksSugarFree'] == 0 && $ffq['snacks'] == 0 ? 2 : 1;
         $snacksAndDrinks = config("ffq." . 'snacksAndDrinks')[$snacksAndDrinksFlag];
         $result['snacksAndDrinks']['result'] = [$snacksAndDrinks[0]];
         $result['snacksAndDrinks']['advice'] = [$snacksAndDrinks[1]];

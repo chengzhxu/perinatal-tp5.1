@@ -1212,7 +1212,7 @@ class StudioController extends UserInfoController
             $evaluationService = new EvaluationService();
             list($txt, $keyword) = $evaluationService->getSuggestion(
                 $consumer,
-                true,
+                false,
                 ($key > $keyOld) ? $originalGroup : false
             );
             $evaluationService->addResult($consumer, $txt, $keyword);

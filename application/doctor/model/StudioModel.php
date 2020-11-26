@@ -583,15 +583,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($copy)
             ->field(
-                'count(DISTINCT consumerInfo.id,
-                            consumerInfo.registration_number,
-	                        userInfo.head_img_url,
-	                        consumerInfo.mobile,
-	                        consumerInfo.birth_date,
-	                        consumerInfo.real_name,
-	                         consumerInfo.create_time,
-	                         consumerInfo.last_menstrual,
-	                         item.item_value) num'
+                'count(DISTINCT consumerInfo.id) num'
             )
             ->select();
     }

@@ -16,6 +16,8 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\StandardRecordModel;
+use app\doctor\model\AccurateMethodModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Constant;
 
 class StandardRecordService
@@ -213,5 +215,128 @@ class StandardRecordService
                 ],
                 'pregnancy, conclusion, advice');
         }
+    }
+
+    /**
+     * 方法描述 生活方式及身体活动评估报告
+     *
+     * @author   zhd
+     * @date 2020-11-26 15:52:30
+     * @name time
+     * @param $ffqId
+     * @param $consumerId
+     * @return array
+     */
+    public function lifeAndSport($ffqId, $consumerId)
+    {
+        $weiXin = new Weixin();
+        $lifeList = [];
+        $sportList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+
+                if ($value['recordType'] == 1) {
+                    $lifeList[] = $value;
+                }
+
+                if ($value['recordType'] == 2) {
+                    $sportList[] = $value;
+                }
+            }
+        }
+
+        //2.2 查询身体活动是否达标
+        $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqId, 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
+        if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
+            $reach = 1;
+        }
+        if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+            $reach = 2;
+        }
+
+        // 2.3 生活方式及身体活动评估报告
+        return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+    }
+
+    public function getLastLifeAndSport($consumerId)
+    {
+        $accurateMethodModel = new AccurateMethodModel();
+        $standard = $accurateMethodModel->getLastLifeSport($consumerId);
+        $lifeList = [];
+        $sportList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+
+                if ($value['recordType'] == 1) {
+                    $lifeList[] = $value;
+                }
+
+                if ($value['recordType'] == 2) {
+                    $sportList[] = $value;
+                }
+            }
+        }
+
+        $weiXin = new Weixin();
+        if (!empty($standard)) {
+            $conclusion = $weiXin->queryCommon('t_standard_record', ['operation_token' => $standard[0]['operationToken'],  'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
+            $reach = '';
+            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
+                $reach = 1;
+            }
+            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                $reach = 2;
+            }
+
+            return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+        } else {
+            return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => '']];
+        }
+    }
+
+    /**
+     * 方法描述 体重模块
+     *
+     * @author   zhd
+     * @date 2020-11-26 15:55:30
+     * @param $consumerId
+     * @param $bmi
+     * @name time
+     * @return
+     */
+    public function weightReport($consumer, $bmi)
+    {
+        $weightDate = (new WeightService())->weightCurves('consumer', $consumer);
+
+        //3.2 检查是否体重异常
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+        $weightDate['weightFlag'] = $exception['type'];
+        $weightDate['message'] = $exception['message'];
+
+        return $weightDate;
+    }
+
+    /**
+     * 方法描述 获取风险评估结果 或 高危因素筛查结果
+     *
+     * @author   zhd
+     * @date 2020:11:26 16:03:30
+     * @param
+     * @name time
+     */
+    public function resultTxt($consumerInfo, $consumer)
+    {
+
+        $txt = '';
+        $keyword = [];
+        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
+            $evaluationResult  = (new EvaluationService())->getResult($consumer);
+            if (!empty($evaluationResult)) {
+                $txt = $evaluationResult->evaluation_txt;
+                $keyword = $evaluationResult->evaluation_keyword ?: [];
+            }
+        }
+
+        return ['txt' => $txt, 'keyword' => $keyword];
     }
 }

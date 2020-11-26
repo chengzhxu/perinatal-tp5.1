@@ -55,8 +55,8 @@ class ClientModel
                     'attention.attention_source' => $relOutpatientId,
                 ]
             )
-            ->field('COUNT(DISTINCT consumerInfo.id) num')
-            ->find();
+            ->field('DISTINCT consumerInfo.id consumerId')
+            ->select();
     }
 
     public function countAccurateNum($hospitalId, $outpatientId)
@@ -77,6 +77,6 @@ class ClientModel
                     DISTINCT consumerInfo.`id` consumerId
             ')
             ->group("consumerInfo.`id`")
-            ->count();
+            ->select();
     }
 }

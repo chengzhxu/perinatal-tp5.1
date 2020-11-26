@@ -21,6 +21,7 @@ use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
+use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
@@ -438,6 +439,103 @@ class QuestionnaireController
             }
         }
 
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 ffq打印报告详情
+     *
+     * @author   zhd
+     * @date 2020-11-18 17:15:30
+     * @param
+     * @name time
+     */
+    public function getFfqReportInfo(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $operationToken = $request->get('operationToken', '');
+
+        if ($operationToken == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
+
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
+        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
+
+        $result = [
+            'userInfo' => [
+                'realName' => $consumerInfo['realName'],
+                'age'      => birthday($consumerInfo['birthDate']),
+                'profession'      => $consumerInfo['profession'],
+                'height'          => round($consumerInfo['height']),
+                'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+                'bmi'             => $bmi,
+                'registrationNumber' => $consumerInfo['registrationNumber'],
+                'groupLabel' => $ffqInfo['currentGroup'],
+                'pregnancy' => $week,
+                'gestationalWeek' => $ffqInfo['currentGestationalWeek'],
+                'births' => $ffqInfo['currentBirths']
+            ],
+        ];
+
+        // 1.1 分析ffq
+        $resultAndAdvice = json_decode($ffqInfo['resultAdvice'], true);
+        $ffqInfo['resultAdvice'] = '';
+
+        //1.2 孕期快速评估报告
+        $recommended = config('questionnaire.' . $ffqInfo['duringPregnancy']);
+
+        $standardRecordService = new StandardRecordService();
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+
+        // 1.3 生活方式及身体活动评估报告
+        $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id']);
+
+        //3.1 加入体重模块信息
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi);
+
+        //4.1 问卷结果
+        $result['reportResult'] = ['ffq' => $ffqRecord];
+
+        //5.1 健康指导建议
+        $healthGuide = [];
+
+        //5.2 获取风险评估结果 或 高危因素筛查结果
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+
+        // 5.3 加入孕期营养建议
+        $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
+        $ffqInfo['nutritionAdvice'] = '';
+
+        //5.4 生活方式
+        $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
+        $ffqInfo['lifeAdvice'] = '';
+
+        //5.5 运动方式
+        $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
+        $ffqInfo['sportAdvice'] = '';
+
+        //5.6 体重管理建议
+        $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
+        $ffqInfo['weightAdvice'] = '';
+
+        // 5.7 医嘱
+        $healthGuide['doctorAdvice'] = $ffqInfo['doctorAdvice'];
+
+        $result['healthGuide'] = $healthGuide;
+
+        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
         self::returnMsg(200, $result);
     }

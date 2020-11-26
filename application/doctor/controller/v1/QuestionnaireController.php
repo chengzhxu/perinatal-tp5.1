@@ -184,7 +184,7 @@ class QuestionnaireController extends UserInfoController
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
 
-                $data['current_group'] =$consumerInfo['groupLabel'];
+                $data['current_group'] = $consumerInfo['groupLabel'];
                 $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
                 $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
                 $data['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
@@ -339,7 +339,6 @@ class QuestionnaireController extends UserInfoController
                 'hospitalName'    => $hospital['name'],
                 'registrationNumber' => $consumerInfo['registrationNumber'],
                 'groupLabel' => $consumerInfo['groupLabel'],
-                'pregnancy' => $week,
             ],
         ];
 
@@ -364,75 +363,26 @@ class QuestionnaireController extends UserInfoController
         $recommended = config('questionnaire.' . $ffqInfo['duringPregnancy']);
 
         //2.1 生活方式及身体活动评估报告
-        $bloodSugarModel = new BloodSugarModel();
-        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
-            [
-                'report_id' => $ffqInfo['id'],
-                'is_delete' => 0,
-                'consumer_id' => $consumerId
-            ],
-            'record_type recordType, question_code code, answer'
-        );
+        $standardRecordService = new StandardRecordService();
 
-        $lifeList = [];
-        $sportList = [];
-        if (!empty($standard)) {
-            foreach ($standard as $item => $value) {
-
-                if ($value['recordType'] == 1) {
-                    $lifeList[] = $value;
-                }
-
-                if ($value['recordType'] == 2) {
-                    $sportList[] = $value;
-                }
-            }
-        }
-
-        //2.2 查询身体活动是否达标
-        $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqInfo['id'], 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-        if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-            $reach = 1;
-        }
-        if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-            $reach = 2;
-        }
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         // 2.3
-        $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+        $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $consumerId);
 
         //3.1 加入体重模块信息
-        /* @var WxConsumerInfoModel $model */
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $weightDate = (new WeightService())->weightCurves('consumer', $consumer);
-
-        //3.2 检查是否体重异常
-        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
-        $weightDate['weightFlag'] = $exception['type'];
-
-        $result['weightReport'] = $weightDate;
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi);
 
         //4.1 问卷结果
         $result['reportResult'] = [
             'ffq' => $ffqRecord,
-            // 'life' => $lifeList,
-            // 'sport' => $sportList
         ];
 
         //5.1 健康指导建议
         $healthGuide = [];
-        //5.2 获取风险评估结果 或 高危因素筛查结果 TODO 可能要改
-        $txt = '';
-        $keyword = [];
-        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
-            $evaluationResult  = (new EvaluationService())->getResult($consumer);
-            if (!empty($evaluationResult)) {
-                $txt = $evaluationResult->evaluation_txt;
-                $keyword = $evaluationResult->evaluation_keyword ?: [];
-            }
-        }
 
-        $healthGuide['evaluateResult'] = ['txt' => $txt, 'keyword' => $keyword];
+        // 获取风险评估结果 或 高危因素筛查结果
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         //5.3 营养与膳食记录
         // $healthGuide['resultAndAdvice'] = $resultAndAdvice;
@@ -448,7 +398,7 @@ class QuestionnaireController extends UserInfoController
         }
 
         // 5.5 加入运动/身体活动建议
-        $standardRecordService = new StandardRecordService();
+
         // 5.5.1 生活方式
         if ($ffqInfo['isSave'] == 1) {
             $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
@@ -465,7 +415,7 @@ class QuestionnaireController extends UserInfoController
         } else {
             $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
             $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-            $sportAdvice['reach'] = $reach;
+            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
             $healthGuide['sportAdvice'] = $sportAdvice;
         }
 
@@ -474,7 +424,7 @@ class QuestionnaireController extends UserInfoController
             $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
             $ffqInfo['weightAdvice'] = '';
         } else {
-            $healthGuide['weightAdvice'] = $exception['message'];
+            $healthGuide['weightAdvice'] =  $result['weightReport']['message'];
         }
 
         if ($ffqInfo['isSave'] == 1) {

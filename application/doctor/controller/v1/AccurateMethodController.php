@@ -503,7 +503,7 @@ class AccurateMethodController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
+    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
     {
         $bloodSugarModel = new BloodSugarModel();
 
@@ -867,6 +867,8 @@ class AccurateMethodController extends UserInfoController
         $result['accurateInfo']['startDate'] = $startDate;
         $result['accurateInfo']['endDate'] = $endDate;
 
+        $standardRecordService = new StandardRecordService();
+
         // 1.2 将结果小结加入到结果中
         if ($reportId != '') {
             $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
@@ -876,80 +878,35 @@ class AccurateMethodController extends UserInfoController
         }
 
         // 2.1 加入孕期生活方式及身体活动评估
-        $standard = $accurateMethodModel->getLastLifeSport($consumerId);
-        $lifeList = [];
-        $sportList = [];
-        if (!empty($standard)) {
-            foreach ($standard as $item => $value) {
-
-                if ($value['recordType'] == 1) {
-                    $lifeList[] = $value;
-                }
-
-                if ($value['recordType'] == 2) {
-                    $sportList[] = $value;
-                }
-            }
-        }
-
-        if (!empty($standard)) {
-            $conclusion = $weiXin->queryCommon('t_standard_record', ['operation_token' => $standard[0]['operationToken'],  'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-            $reach = '';
-            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-                $reach = 1;
-            }
-            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-                $reach = 2;
-            }
-
-            $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
-        } else {
-            $result['lifeAndSport'] = ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => '']];
-        }
+        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
 
         // 3 加入体重信息
-        /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $weightDate = (new WeightService())->weightCurves('consumer', $consumer);
-
-        //3.2 检查是否体重异常
-        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
-        $weightDate['weightFlag'] = $exception['type'];
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
 
         $result['weightReport'] = $weightDate;
 
         // 健康指导
         $healthGuide = [];
-        //4.1 获取风险评估结果 或 高危因素筛查结果 TODO 可能要改
-        $txt = '';
-        $keyword = [];
-        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
-            $evaluationResult  = (new EvaluationService())->getResult($consumer);
-            if (!empty($evaluationResult)) {
-                $txt = $evaluationResult->evaluation_txt;
-                $keyword = $evaluationResult->evaluation_keyword ?: [];
-            }
-        }
-
-        $healthGuide['evaluateResult'] = ['txt' => $txt, 'keyword' => $keyword];
+        //4.1 获取风险评估结果 或 高危因素筛查结果
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 4.2 孕期营养建议
         $key = $week == 'early' ? 'early' : 'midAndLate';
         $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
 
         // 4.3 生活方式
-        $standardRecordService = new StandardRecordService();
         $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $consumerId, 1);
         $healthGuide['lifeAdvice'] = $lifeAdvice;
 
         // 4.4 运动方式
         $sportAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $consumerId, 2);
         $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-        $sportAdvice['reach'] = $reach;
+        $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
         $healthGuide['sportAdvice'] = $sportAdvice;
 
         // 4.5 体重建议
-        $healthGuide['weightAdvice'] = $exception['message'];
+        $healthGuide['weightAdvice'] = $weightDate['message'];
 
         // 4.6 医嘱
         $healthGuide['doctorAdvice'] = '';
