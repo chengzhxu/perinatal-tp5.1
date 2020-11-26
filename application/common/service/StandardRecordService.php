@@ -232,6 +232,10 @@ class StandardRecordService
         $weiXin = new Weixin();
         $lifeList = [];
         $sportList = [];
+
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = $bloodSugarModel->selectCommon('t_standard_record_info', ['report_id' => $ffqId, 'consumer_id' => $consumerId, 'is_delete' => 0], 'question_code code, answer, record_type recordType');
+
         if (!empty($standard)) {
             foreach ($standard as $item => $value) {
 
