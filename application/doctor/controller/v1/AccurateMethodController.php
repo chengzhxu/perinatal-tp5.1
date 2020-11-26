@@ -896,11 +896,11 @@ class AccurateMethodController extends UserInfoController
         $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
 
         // 4.3 生活方式
-        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $consumerId, 1);
+        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport'][0]['operationToken'], $consumerId, 1);
         $healthGuide['lifeAdvice'] = $lifeAdvice;
 
         // 4.4 运动方式
-        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $consumerId, 2);
+        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport'][0]['operationToken'], $consumerId, 2);
         $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
         $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
         $healthGuide['sportAdvice'] = $sportAdvice;
