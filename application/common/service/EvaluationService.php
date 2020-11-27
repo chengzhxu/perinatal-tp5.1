@@ -312,7 +312,7 @@ class EvaluationService
 • 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加。
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊。';
             } else if($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP])) {
-                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS['other_disease_group']);
+                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label]);
                 $keyword = [''];
             }
         }

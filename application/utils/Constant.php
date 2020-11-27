@@ -318,5 +318,5 @@ class Constant
     const STANDARD_NOT_COMPLETE = '<strong>身体活动不达标</strong>';
 
     /** 转组文案 */
-    const EXCHANGE_GROUP = '您被转入%s组，具体原因请向医生咨询。';
+    const EXCHANGE_GROUP = '您被转入%s，具体原因请向医生咨询。';
 }

@@ -1217,7 +1217,7 @@ class StudioController extends UserInfoController
                     ($key > $keyOld) ? $originalGroup : false
                 );
             } else {
-                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS['other_disease_group']);
+                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$group]);
                 $keyword = [''];
             }
 
