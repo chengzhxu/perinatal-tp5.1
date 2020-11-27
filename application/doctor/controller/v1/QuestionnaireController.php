@@ -296,10 +296,42 @@ class QuestionnaireController extends UserInfoController
      * @param
      * @name time
      */
-    public function getFfqAndAccurateList()
+    public function getFfqAndAccurateList(Request $request)
     {
 
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 15);
+        $search = $request->get("search", '');
 
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
+
+        $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
+
+        $where = [
+            '`attention`.`attention_source`' => $this->userInfo['relOutpatientId'],
+            '`attention`.`source_type`' => 3,
+            '`result`.`is_delete`' => 0,
+            '`attention`.`is_delete`' => 0,
+        ];
+
+        $str = '1 = 1';
+        if ($search != '') {
+            $str = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
+        }
+
+        $startTimeStr = '1 = 1';
+        if ($startTime != '') {
+            $startTimeStr = 'result.create_time >= ' . "'$startTime'" . ' or accurate.operate_time >= ' . "'$startTime'";
+        }
+
+        $endTimeStr = '1 = 1';
+        if ($endTime != '') {
+            $endTimeStr = 'result.create_time <= ' . "'$startTime'" . ' or accurate.operate_time <= ' . "'$startTime'";
+        }
+
+        $result = $questionnaireModel->getFfqAndAccurateList($where, $page, $pageSize, $startTimeStr, $endTimeStr, $str);
+        self::returnMsg(200, $result);
     }
 
     /**
