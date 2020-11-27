@@ -1210,11 +1210,17 @@ class StudioController extends UserInfoController
 
             // 更新文案
             $evaluationService = new EvaluationService();
-            list($txt, $keyword) = $evaluationService->getSuggestion(
-                $consumer,
-                false,
-                ($key > $keyOld) ? $originalGroup : false
-            );
+            if ($key > $keyOld) {
+                list($txt, $keyword) = $evaluationService->getSuggestion(
+                    $consumer,
+                    false,
+                    ($key > $keyOld) ? $originalGroup : false
+                );
+            } else {
+                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS['other_disease_group']);
+                $keyword = [''];
+            }
+
             $evaluationService->addResult($consumer, $txt, $keyword);
 
 

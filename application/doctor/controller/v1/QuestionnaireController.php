@@ -382,6 +382,9 @@ class QuestionnaireController extends UserInfoController
         $healthGuide = [];
 
         // 获取风险评估结果 或 高危因素筛查结果
+        if ($ffqInfo['currentGroup'] != null) {
+            $consumerInfo['groupLabel'] = $ffqInfo['currentGroup'];
+        }
         $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         //5.3 营养与膳食记录

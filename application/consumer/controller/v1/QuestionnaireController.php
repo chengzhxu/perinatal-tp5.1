@@ -512,6 +512,7 @@ class QuestionnaireController
         $healthGuide = [];
 
         //5.2 获取风险评估结果 或 高危因素筛查结果
+        $consumerInfo['groupLabel'] = $ffqInfo['currentGroup'];
         $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 5.3 加入孕期营养建议

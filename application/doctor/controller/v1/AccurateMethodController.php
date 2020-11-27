@@ -234,6 +234,10 @@ class AccurateMethodController extends UserInfoController
         $weiXin = new Weixin();
 
         if (!isset($param['reportId']) || $param['reportId'] == null) {
+
+            $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            $week = $week == 'mid' ? 'middle' : $week;
+
             $res = $this->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
 
             $save = [
@@ -248,9 +252,9 @@ class AccurateMethodController extends UserInfoController
                 'r_cho' => $res['recommended']['cho'],
                 'r_protein' => $res['recommended']['protein'],
                 'r_fat' => $res['recommended']['fat'],
-                'current_intake_cho' => $res['currentIntake']['cho'],
-                'current_intake_protein' => $res['currentIntake']['protein'],
-                'current_intake_fat' => $res['currentIntake']['fat'],
+                'current_intake_cho' => round($res['currentIntake']['cho'], 2),
+                'current_intake_protein' => round($res['currentIntake']['protein'], 2),
+                'current_intake_fat' => round($res['currentIntake']['fat'], 2),
                 'recommended_intake_cho' => $res['recommendedIntake']['cho'],
                 'recommended_intake_protein' => $res['recommendedIntake']['protein'],
                 'recommended_intake_fat' => $res['recommendedIntake']['fat'],
@@ -266,7 +270,7 @@ class AccurateMethodController extends UserInfoController
                 'sport_advice' => json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE),
                 'weight_advice' => json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE),
                 'current_group' => $consumerInfo['groupLabel'],
-                'during_pregnancy' => getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time())),
+                'during_pregnancy' => $week,
             ];
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
@@ -766,7 +770,10 @@ class AccurateMethodController extends UserInfoController
         // 用户信息
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
-        $week = $reportId != null ? $res['during_pregnancy'] : getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = $week == 'mid' ? 'middle' : $week;
+
+        $week = $reportId != null ? $res['during_pregnancy'] : $week;
 
         $consumerInfoArray = [
             'realName' => $consumerInfo['realName'],
@@ -780,7 +787,6 @@ class AccurateMethodController extends UserInfoController
             'hospitalName' => $hospitalName['hospitalName'],
             'births'    => $reportId != '' ? $res['current_births'] : $consumerInfo['births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'pregnancy' => $week,
         ];
 
         // 1 查询用户信息
@@ -862,6 +868,7 @@ class AccurateMethodController extends UserInfoController
         ksort($food);
 
         $result['reportResult']['food'] = $food;
+        $report['duringPregnancy'] = $reportId != '' ? $res['during_pregnancy'] : $week;
         $result['accurateInfo']['report'] = $report;
 
         $result['accurateInfo']['startDate'] = $startDate;
@@ -889,21 +896,29 @@ class AccurateMethodController extends UserInfoController
         // 健康指导
         $healthGuide = [];
         //4.1 获取风险评估结果 或 高危因素筛查结果
+        if ($reportId != '') {
+            $consumerInfo['groupLabel'] = $res['current_group'];
+        }
         $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 4.2 孕期营养建议
         $key = $week == 'early' ? 'early' : 'midAndLate';
         $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
 
-        // 4.3 生活方式
-        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
-        $healthGuide['lifeAdvice'] = $lifeAdvice;
+        if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
+            // 4.3 生活方式
+            $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
+            $healthGuide['lifeAdvice'] = $lifeAdvice;
 
-        // 4.4 运动方式
-        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 2);
-        $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-        $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
-        $healthGuide['sportAdvice'] = $sportAdvice;
+            // 4.4 运动方式
+            $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 2);
+            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
+            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
+            $healthGuide['sportAdvice'] = $sportAdvice;
+        } else {
+            $healthGuide['lifeAdvice'] = [];
+            $healthGuide['sportAdvice'] = [];
+        }
 
         // 4.5 体重建议
         $healthGuide['weightAdvice'] = $weightDate['message'];

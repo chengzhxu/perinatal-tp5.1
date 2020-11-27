@@ -235,7 +235,6 @@ class AccurateMethodController
             'gestationalWeek' => $res['current_gestational_week'],
             'births'    => $res['current_births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'pregnancy' => $res['during_pregnancy'],
         ];
 
         // 1 查询用户信息
@@ -317,6 +316,7 @@ class AccurateMethodController
         ksort($food);
 
         $result['reportResult']['food'] = $food;
+        $report['duringPregnancy'] = $res['during_pregnancy'];
         $result['accurateInfo']['report'] = $report;
 
         $result['accurateInfo']['startDate'] = $startDate;
