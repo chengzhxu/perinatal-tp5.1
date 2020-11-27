@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\AccurateMethodService;
 use app\common\service\StandardRecordService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AccurateMethodModel;
@@ -261,8 +262,7 @@ class AccurateMethodController
                 $food[$value['recordDate']]['kcalInfo'] = $value;
             }
 
-            $report = (new \app\doctor\controller\v1\AccurateMethodController())->calculate($userInfo['id'], $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
-
+            $report = (new AccurateMethodService())->calculate($userInfo['id'], $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
             if (isset($food) && !empty($food)) {
                 foreach ($food as $item => $value) {
                     if (isset($report['dateComplete'][$item])) {
@@ -339,6 +339,7 @@ class AccurateMethodController
         // 健康指导
         $healthGuide = [];
         //4.1 获取风险评估结果 或 高危因素筛查结果
+        $consumerInfo['groupLabel'] = $res['current_group'];
         $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 4.2 孕期营养建议
@@ -346,11 +347,12 @@ class AccurateMethodController
         $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
 
         // 4.3 生活方式
-        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $userInfo['id'], 1);
+        // 2.1 加入孕期生活方式及身体活动评估
+        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 1);
         $healthGuide['lifeAdvice'] = $lifeAdvice;
 
         // 4.4 运动方式
-        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($standard[0]['operationToken'], $userInfo['id'], 2);
+        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 2);
         $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
         $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
         $healthGuide['sportAdvice'] = $sportAdvice;
@@ -359,7 +361,7 @@ class AccurateMethodController
         $healthGuide['weightAdvice'] = $weightDate['message'];
 
         // 4.6 医嘱
-        $healthGuide['doctorAdvice'] = $res['doctorAdvice'];
+        $healthGuide['doctorAdvice'] = $res['doctor_advice'];
 
         $result['healthGuide'] = $healthGuide;
 

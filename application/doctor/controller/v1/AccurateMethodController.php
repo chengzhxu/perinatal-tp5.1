@@ -138,7 +138,7 @@ class AccurateMethodController extends UserInfoController
                 $result['food'][$value['recordDate']]['kcalInfo'] = $value;
             }
 
-            $result['report'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            $result['report'] = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
 
             if (isset($result['food']) && !empty($result['food'])) {
                 foreach ($result['food'] as $item => $value) {
@@ -238,7 +238,7 @@ class AccurateMethodController extends UserInfoController
             $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
             $week = $week == 'mid' ? 'middle' : $week;
 
-            $res = $this->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
+            $res = (new AccurateMethodService())->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
 
             $save = [
                 'consumer_id' => $param['consumerId'],
@@ -813,7 +813,7 @@ class AccurateMethodController extends UserInfoController
                 $food[$value['recordDate']]['kcalInfo'] = $value;
             }
 
-            $report = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
 
             if (isset($food) && !empty($food)) {
                 foreach ($food as $item => $value) {
