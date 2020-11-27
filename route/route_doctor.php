@@ -300,6 +300,8 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
 
     // ffq打印报告详情
     Route::rule('ffqReportInfo', 'doctor/:version.questionnaire/ffqReportInfo', 'get|options');
+
+    Route::rule('getFfqAndAccurateList', 'doctor/:version.questionnaire/getFfqAndAccurateList', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {

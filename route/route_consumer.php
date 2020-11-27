@@ -209,8 +209,6 @@ Route::group(['name' => ':version/consumer/questionnaire'], function () {
     Route::rule('getScreeningRecordInfo', 'consumer/:version.questionnaire/getScreeningRecordInfo', 'get|options');
 
     Route::rule('getFfqReportInfo', 'consumer/:version.questionnaire/getFfqReportInfo', 'get|options');
-
-    Route::rule('getFfqAndAccurateList', 'consumer/:version.questionnaire/getFfqAndAccurateList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/accurate'], function () {
