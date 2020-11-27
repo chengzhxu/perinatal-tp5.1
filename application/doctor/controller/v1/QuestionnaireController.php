@@ -289,6 +289,20 @@ class QuestionnaireController extends UserInfoController
     }
 
     /**
+     * 方法描述 ffq和24小时孕妇列表
+     *
+     * @author   zhd
+     * @date 2020-11-27 17:37:30
+     * @param
+     * @name time
+     */
+    public function getFfqAndAccurateList()
+    {
+
+
+    }
+
+    /**
      * 方法描述 ffq打印报告详情
      *
      * @author   zhd

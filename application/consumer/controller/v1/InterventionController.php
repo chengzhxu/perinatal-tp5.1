@@ -95,6 +95,9 @@ class InterventionController extends Controller
 
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
+
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
