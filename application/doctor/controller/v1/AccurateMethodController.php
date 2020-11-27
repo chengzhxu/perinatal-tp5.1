@@ -880,7 +880,8 @@ class AccurateMethodController extends UserInfoController
         if ($reportId != '') {
             $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
         } else {
-            $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $week);
+            $weekLocal = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal);
             $result['accurateInfo']['resultAndAdvice'] = $resultAndAdvice;
         }
 
