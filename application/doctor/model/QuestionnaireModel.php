@@ -63,7 +63,7 @@ class QuestionnaireModel
             ->whereRaw($startTimeStr)
             ->whereRaw($endTimeStr)
             ->whereRaw($str)
-            ->group('`consumerInfo`.`id`')
+            ->group('consumerInfo.id')
             ->having('res IS NOT NULL ')
             ->order('screeningTime DESC')
             ->limit(($page - 1) * $pageSize, $pageSize)
@@ -84,9 +84,9 @@ class QuestionnaireModel
             ->whereRaw($startTimeStr)
             ->whereRaw($endTimeStr)
             ->whereRaw($str)
-            ->group('`consumerInfo`.`id`')
+            ->group('consumerInfo.id')
             ->having('res IS NOT NULL ')
-            ->order('`screeningTime` DESC')
+            ->order('screeningTime DESC')
             ->buildSql();
 
         return Db::table($sql)
