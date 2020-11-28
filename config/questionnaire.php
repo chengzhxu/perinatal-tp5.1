@@ -25,7 +25,7 @@ return [
         38 => ['value1' => 50, 'value2' => 390]
     ],
 
-    'middle' => [
+    'late' => [
         'oil' => '25-30克',
         'milk' => '300-500克',
         'bean' => '20克',
@@ -64,7 +64,7 @@ return [
         'friedNoodles' => '',
     ],
 
-    'late' => [
+    'middle' => [
         'oil' => '25-30克',
         'milk' => '300-500克',
         'bean' => '20克',

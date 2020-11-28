@@ -344,6 +344,14 @@ class QuestionnaireController extends UserInfoController
         $result = $questionnaireModel->getFfqAndAccurateList($where, $page, $pageSize, $startTimeStr, $endTimeStr, $str);
         $total = $questionnaireModel->countFfqAndAccurateList($where, $startTimeStr, $endTimeStr, $str);
 
+        if (!empty($result)) {
+            foreach ($result as $item => $value) {
+                $result[$item]['age'] = birthday($value['birthDate']);
+                $result[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
+                $result[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+            }
+        }
+
         self::returnMsg(200, ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $result]);
     }
 
