@@ -86,7 +86,6 @@ class QuestionnaireModel
             ->whereRaw($str)
             ->group('consumerInfo.id')
             ->having('res IS NOT NULL ')
-            ->order('screeningTime DESC')
             ->buildSql();
 
         return Db::table($sql)
