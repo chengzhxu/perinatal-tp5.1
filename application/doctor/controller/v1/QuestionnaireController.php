@@ -322,7 +322,6 @@ class QuestionnaireController extends UserInfoController
         $where = [
             'attention.attention_source' => $this->userInfo['relOutpatientId'],
             'attention.source_type' => 3,
-            'result.is_delete' => 0,
             'attention.is_delete' => 0,
         ];
 
