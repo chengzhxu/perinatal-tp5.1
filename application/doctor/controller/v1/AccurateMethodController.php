@@ -240,6 +240,17 @@ class AccurateMethodController extends UserInfoController
 
             $res = (new AccurateMethodService())->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
 
+            if (!empty($param['nutritionAdvice'])) {
+                $list = [];
+                foreach ($param['nutritionAdvice'] as $item => $value) {
+                    if ($value != '') {
+                        array_push($list, $value);
+                    }
+                }
+
+                $param['nutritionAdvice'] = $list;
+            }
+
             $save = [
                 'consumer_id' => $param['consumerId'],
                 'report_start_date' => $param['reportStartDate'],
