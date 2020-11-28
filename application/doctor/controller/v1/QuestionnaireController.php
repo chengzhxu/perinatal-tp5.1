@@ -309,10 +309,10 @@ class QuestionnaireController extends UserInfoController
         $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
 
         $where = [
-            '`attention`.`attention_source`' => $this->userInfo['relOutpatientId'],
-            '`attention`.`source_type`' => 3,
-            '`result`.`is_delete`' => 0,
-            '`attention`.`is_delete`' => 0,
+            'attention.attention_source' => $this->userInfo['relOutpatientId'],
+            'attention.source_type' => 3,
+            'result.is_delete' => 0,
+            'attention.is_delete' => 0,
         ];
 
         $str = '1 = 1';
