@@ -66,6 +66,30 @@ class QuestionnaireModel
             ->group('`consumerInfo`.`id`')
             ->having('res IS NOT NULL ')
             ->order('`screeningTime` DESC')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->limit(($page - 1) * $pageSize, $pageSize)
+            ->select();
+    }
+
+    public function countFfqAndAccurateList($where,$startTimeStr, $endTimeStr, $str)
+    {
+
+        $sql = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', '`attention`.`attention_user` = consumerInfo.id and attention.user_type = 2')
+            ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = `consumerInfo`.`id` AND result.is_delete = 0', 'left')
+            ->join('`t_log_accurate` `accurate`', 'consumerInfo.`id` = accurate.`consumer_id` AND accurate.is_delete = 0', 'left')
+            ->field('consumerInfo.id consumerId,
+  CASE WHEN result.id IS NOT NULL THEN result.id ELSE accurate.id END AS res ')
+            ->where($where)
+            ->whereRaw($startTimeStr)
+            ->whereRaw($endTimeStr)
+            ->whereRaw($str)
+            ->group('`consumerInfo`.`id`')
+            ->having('res IS NOT NULL ')
+            ->order('`screeningTime` DESC')
+            ->buildSql();
+
+        return Db::table($sql)
+            ->count();
     }
 }
