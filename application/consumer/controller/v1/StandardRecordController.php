@@ -15,6 +15,8 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\StandardRecordService;
+use app\common\service\WeightService;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Checkout;
 use app\utils\Send;
 use think\Request;
@@ -42,6 +44,10 @@ class StandardRecordController
         if (!isset($param['lifeList']) && !isset($param['sportList'])) {
             self::returnMsg(4400);
         }
+
+        // 添加当前体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+        (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
         $uuid = str_replace('-', '', uuid());

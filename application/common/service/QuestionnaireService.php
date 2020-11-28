@@ -161,7 +161,7 @@ class QuestionnaireService
         $result['vegetables']['advice'] = [$vegetables[1]];
 
         // 判断每周至少一次海藻类蔬菜
-        $useVegetables = $this->switchTwo($ffq['useVegetables'], [300, 300], 'useVegetables');
+        $useVegetables = $this->switchTwo($ffq['useVegetables'], [1, 1], 'useVegetables');
         array_push($result['vegetables']['result'], $useVegetables[0]);
         array_push($result['vegetables']['advice'], $useVegetables[1]);
 
