@@ -333,7 +333,7 @@ class QuestionnaireController extends UserInfoController
         $result = $questionnaireModel->getFfqAndAccurateList($where, $page, $pageSize, $startTimeStr, $endTimeStr, $str);
         $total = $questionnaireModel->countFfqAndAccurateList($where, $startTimeStr, $endTimeStr, $str);
 
-        self::returnMsg(200, ['page' => getPage($page, $pageSize, $total), 'data' => $result]);
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $result]);
     }
 
     /**

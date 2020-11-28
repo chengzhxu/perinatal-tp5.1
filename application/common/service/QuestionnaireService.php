@@ -140,7 +140,7 @@ class QuestionnaireService
         array_push($result['meatEgg']['advice'], $egg[1]);
 
         // 判断加工肉类
-        $processedMeatFlag = $ffq['processedMeat'] >= 0 ? 1 : 2;
+        $processedMeatFlag = $ffq['processedMeat'] > 0 ? 1 : 2;
         $processedMeat = config("ffq." . 'processedMeat')[$processedMeatFlag];
         array_push($result['meatEgg']['result'], $processedMeat[0]);
         array_push($result['meatEgg']['advice'], $processedMeat[1]);

@@ -65,7 +65,7 @@ class QuestionnaireModel
             ->whereRaw($str)
             ->group('`consumerInfo`.`id`')
             ->having('res IS NOT NULL ')
-            ->order('`screeningTime` DESC')
+            ->order('screeningTime DESC')
             ->limit(($page - 1) * $pageSize, $pageSize)
             ->select();
     }
@@ -90,6 +90,8 @@ class QuestionnaireModel
             ->buildSql();
 
         return Db::table($sql)
-            ->count();
+            ->alias('res')
+            ->field('count(distinct res.consumerId) countNum')
+            ->find();
     }
 }
