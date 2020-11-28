@@ -184,6 +184,17 @@ class QuestionnaireController extends UserInfoController
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
 
+                if (!empty($param['nutritionAdvice'])) {
+                    $list = [];
+                    foreach ($param['nutritionAdvice'] as $item => $value) {
+                        if ($value != '') {
+                            array_push($list, $value);
+                        }
+                    }
+
+                    $param['nutritionAdvice'] = $list;
+                }
+
                 $data['current_group'] = $consumerInfo['groupLabel'];
                 $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
                 $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
