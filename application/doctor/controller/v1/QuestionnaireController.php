@@ -327,7 +327,7 @@ class QuestionnaireController extends UserInfoController
 
         $endTimeStr = '1 = 1';
         if ($endTime != '') {
-            $endTimeStr = 'result.create_time <= ' . "'$startTime'" . ' or accurate.operate_time <= ' . "'$startTime'";
+            $endTimeStr = 'result.create_time <= ' . "'$endTime'" . ' or accurate.operate_time <= ' . "'$endTime'";
         }
 
         $result = $questionnaireModel->getFfqAndAccurateList($where, $page, $pageSize, $startTimeStr, $endTimeStr, $str);
