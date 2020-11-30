@@ -102,6 +102,8 @@ class QuestionnaireController
             'drinks' => 0,
             'drinksSugarFree' => 0,
             'operationToken' => $chars,
+            'currentBirths' => $userInfo['births'],
+            'editionRecord' => 1,
         ];
 
         $config = config('questionnaire.common');

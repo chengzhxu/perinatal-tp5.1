@@ -196,11 +196,21 @@ class QuestionnaireController extends UserInfoController
                 }
 
                 $data['current_group'] = $consumerInfo['groupLabel'];
-                $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
-                $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
-                $data['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
-                $data['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
-                $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+                if (isset($param['resultAndAdvice'])) {
+                    $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['nutritionAdvice'])) {
+                    $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['lifeAdvice'])) {
+                    $data['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['sportAdvice'])) {
+                    $data['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['weightAdvice'])) {
+                    $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+                }
 
                 $data['saver'] = $this->userInfo['id'];
             }

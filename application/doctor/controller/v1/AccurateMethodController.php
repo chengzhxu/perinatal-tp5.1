@@ -275,14 +275,26 @@ class AccurateMethodController extends UserInfoController
                 'is_save' => 1,
                 'saver' => $this->userInfo['id'],
                 'current_births' => $consumerInfo['births'],
-                'result_advice' => json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE),
-                'nutrition_advice' => json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE),
-                'life_advice' => json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE),
-                'sport_advice' => json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE),
-                'weight_advice' => json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE),
                 'current_group' => $consumerInfo['groupLabel'],
                 'during_pregnancy' => $week,
+                'edition_record' => 1,
             ];
+
+            if (isset($param['resultAndAdvice'])) {
+                $save['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['nutritionAdvice'])) {
+                $save['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['lifeAdvice'])) {
+                $save['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['sportAdvice'])) {
+                $save['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['weightAdvice'])) {
+                $save['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+            }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
