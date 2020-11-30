@@ -251,11 +251,14 @@ class StandardRecordService
 
         //2.2 查询身体活动是否达标
         $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqId, 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-        if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-            $reach = 1;
-        }
-        if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-            $reach = 2;
+        $reach = '';
+        if (!empty($conclusion)) {
+            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
+                $reach = 1;
+            }
+            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                $reach = 2;
+            }
         }
 
         // 2.3 生活方式及身体活动评估报告
