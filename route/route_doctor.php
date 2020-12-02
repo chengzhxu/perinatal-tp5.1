@@ -134,6 +134,9 @@ Route::group(
 
         // 修改用户基本信息
         Route::rule('/updateConsumerBaseInfo', 'doctor/:version.studio/updateConsumerBaseInfo', 'put|options');
+
+        // 加载健康中心功能列表
+        Route::rule('/getCenterList', 'doctor/:version.studio/getCenterList', 'get|options');
     }
 )->middleware('log');
 

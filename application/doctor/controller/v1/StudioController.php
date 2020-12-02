@@ -21,6 +21,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
@@ -1235,5 +1236,44 @@ class StudioController extends UserInfoController
         }
     }
 
+    /**
+     * 方法描述 加载健康中心功能列表
+     *
+     * @author   zhd
+     * @date 2020-12-02 14:30:30
+     * @param
+     * @name time
+     * @return
+     */
+    public function getCenterList(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $studioService = new StudioService();
+        $data = $studioService->getCenterList($consumerId);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 保存健康中心权限
+     *
+     * @author   zhd
+     * @date 2020-12-02 17:07:30
+     * @param $request
+     * @name time
+     */
+    public function saveCenterPermission(Request $request)
+    {
+
+        $param = $request->post();
+
+
+    }
 }
 
