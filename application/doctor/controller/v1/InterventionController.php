@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
@@ -25,6 +26,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
+use Monolog\Handler\IFTTTHandler;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
@@ -247,7 +249,7 @@ class InterventionController extends UserInfoController
                 $distribution = $weiXin->queryCommon(
                     't_nutrition_distribution',
                     ['template_type' => $target, 'is_delete' => 0],
-                    'distribution_list distributionList,weight_ratio weightRatio,recipe'
+                    'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
                 );
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
 
@@ -257,7 +259,8 @@ class InterventionController extends UserInfoController
                 }
 
                 $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
             }
 
             $consumerInfo['bmi'] = round($bmi, 2);
@@ -294,7 +297,7 @@ class InterventionController extends UserInfoController
                         Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
                     $distribution['distributionList'] = $temp['distributionList'];
                     $distribution['weightRatio'] = $temp['weightRatio'];
-                    $distribution['recipe'] = $temp['recipe'];
+                    $distribution['recipe'] = [$temp['recipe']];
                 }
             }
         }
@@ -340,7 +343,7 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['weightDifference'] =
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
 
-            if ($data['distributionList'] != null) {
+            if ($data['distributionList'] != null && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], true);
             }
 
@@ -375,6 +378,10 @@ class InterventionController extends UserInfoController
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
             $distribution['illness'] = json_decode($data['illnessLabel'], true);
+
+            // 如果一日食谱举例值为空 则加载老食谱举例值
+            $distribution['recipe'] = $data['recipe'] == null ? $distribution['oldRecipe'] : json_decode($data['recipe'], true);
+            unset($distribution['oldRecipe']);
             $distribution['consumerInfo']['births'] = $data['currentBirths'];
         }
 
@@ -458,6 +465,7 @@ class InterventionController extends UserInfoController
             'distributionList'        => input('distributionList'),
             'doctorAdvice'            => input('doctorAdvice', ''),
             'confirm'                 => input('confirm', ''),
+            'recipe'                  => input('recipe', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -627,7 +635,7 @@ class InterventionController extends UserInfoController
                 'current_group'            => $consumerInfo['groupLabel'],
                 'current_weight'           => $lastWeight['weight'],
                 'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
-                'distribution_list'        => $data['distributionList'],
+                'distribution_list'        => json_encode($data['distributionList']),
                 'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
                 'doctor_advice'            => $data['doctorAdvice'],
                 'table_each_meal'          => $permissions['table_each_meal'],
@@ -640,6 +648,7 @@ class InterventionController extends UserInfoController
                 'food_exchange_method'     => $permissions['food_exchange_method'],
                 'illness_label'            => json_encode($illness),
                 'current_births'           => $consumerInfo['births'],
+                'recipe'                   => json_encode($data['recipe']),
             ]
         );
 
@@ -867,7 +876,7 @@ class InterventionController extends UserInfoController
                     $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
                 }
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-                $distribution['recipe'] = json_decode($distribution['recipe'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
                 $distribution['weightRatio'] = $weightRatio;
                 /** 添加入缓存 */
                 Cache::store('redis')->set(
@@ -966,13 +975,106 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        if (!isset($param['recipe']) || $param['recipe'] == null) {
+            self::returnMsg(4400);
+        }
+
         $weightRatio = CalculatUtil::calculateWeightRatio($param['distributionList']);
 
         foreach ($weightRatio['food'] as $item => $value) {
             $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
         }
 
-        self::returnMsg(200, ['weightRatio' =>$weightRatio]);
+        $oldDistributionList = isset($param['oldDistributionList']) && !empty($param['oldDistributionList']) ? $param['oldDistributionList'] : [];
+
+        // 计算一天食谱举例
+        $distribution = is_array($param['distributionList']) ? $param['distributionList'] : json_decode($param['distributionList'], true);
+        $food = $param['recipe'];
+
+        if (!empty($distribution)) {
+
+            // 查询获取默认食物
+            $defaultFood = $this->getDefaultFood();
+
+            foreach ($food as $key => $word) {
+                foreach ($distribution as $item => $value) {
+                    if (!empty($value)) {
+                        foreach ($value as $i => $v) {
+                            if ($i == 'total') continue;
+                            if ($v == "0" || $v == "") {
+                                $food[$key][$item][$i] = [];
+                            } else {
+                                if (empty($food[$key][$item][$i])) {
+                                    // 如果是空 则查询默认食物 计算份数
+                                    // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
+                                    $food[$key][$item][$i][] = [
+                                        'foodName' => $defaultFood[$item][$i]['foodName'],
+                                        'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
+                                        'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
+                                        'baseValue' => $defaultFood[$item][$i]['baseValue'],
+                                    ];
+
+                                } else {
+                                    if (count($food[$key][$item][$i]) > 1) {
+                                        if (!empty($oldDistributionList) && $oldDistributionList[$item][$i] != $v) {
+                                            $food[$key][$item][$i] = [];
+                                            $food[$key][$item][$i][] = [
+                                                'foodName' => $defaultFood[$item][$i]['foodName'],
+                                                'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
+                                                'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
+                                                'baseValue' => $defaultFood[$item][$i]['baseValue'],
+                                            ];
+                                        }
+                                    } else {
+                                        $food[$key][$item][$i][0]['foodValue'] = $this->specialRound($food[$key][$item][$i][0]['baseValue'] * $v, $item);
+                                    }
+                                    /*foreach ($food[$key][$item][$i] as $i1 => $v1) {
+
+                                        $food[$key][$item][$i][$i1]['foodValue'] = $this->specialRound($food[$key][$item][$i][$i1]['baseValue'] * $v, $item);
+                                    }*/
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        $weightRatio['recipe'] = $food;
+
+        self::returnMsg(200, ['weightRatio' => $weightRatio]);
+    }
+
+    /**
+     * 方法描述 获取一日食谱食物列表
+     *
+     * @author   zhd
+     * @date 2020-10-28 17:43:30
+     * @param
+     * @name time
+     * @return array
+     */
+    public function getExchangeFoodList(Request $request)
+    {
+
+        $category = $request->get('category', '');
+        $search = $request->get('search', '');
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
+
+        if ($category == '') {
+            self::returnMsg(4400);
+        }
+
+        $interventionModel = new InterventionModel();
+
+        $row = [];
+        if ($search != '') {
+            $row[] = ['food_name', 'like', '%' . $search . '%'];
+        }
+        $result = $interventionModel->getExchangeFoodList($category, $row, $page, $pageSize);
+
+        self::returnMsg(200, $result);
     }
 
     private function addOgttException($consumerId)
@@ -1043,5 +1145,54 @@ class InterventionController extends UserInfoController
                 'is_ogtt'              => 1,
             ]
         );
+    }
+
+    /**
+     * 方法描述 获取食物交换法的默认食物
+     *
+     * @author   zhd
+     * @date 2020-10-28 14:06:30
+     * @param
+     * @name time
+     */
+    private function getDefaultFood()
+    {
+
+        $interventionModel = new InterventionModel();
+        $defaultFood = $interventionModel->selectDict('default_exchange_food');
+        $result = [];
+        foreach ($defaultFood as $item => $value) {
+            $result[$value['category']][$value['meal']] = ['foodName' => $value['foodName'], 'baseValue' => $value['baseValue'], 'foodUnit' => $value['foodUnit']];
+        }
+
+        return $result;
+    }
+
+    /**
+     * 方法描述 针对谷薯类的round
+     *
+     * @author   zhd
+     * @param
+     * @name time
+     */
+    private function specialRound($foodValue, $category)
+    {
+        // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
+        $foodValue = round($foodValue);
+        if ($category != 'valley_potato') {
+            return $foodValue;
+        }
+        $num = substr($foodValue, -1);
+        if (3 <= $num && $num < 8) {
+            $foodValue = substr($foodValue, 0, -1) . '5';
+        }
+        if ($num < 3) {
+            $foodValue = substr($foodValue, 0, -1) . '0';
+        }
+        if ($num >= 8) {
+            $foodValue = substr($foodValue, 0, -1) + 1 . '0';
+        }
+
+        return $foodValue;
     }
 }
