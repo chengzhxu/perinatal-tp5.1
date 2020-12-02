@@ -208,6 +208,7 @@ class AuthController extends Controller
                 'perfect_status' => 1,
                 'perfect_time' => date('Y-m-d H:i:s', time()),
                 'due_date' => dueDate($param['lastMenstrual']),
+                'births' => $param['births'],
             ]
         );
 

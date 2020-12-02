@@ -582,7 +582,6 @@ class BloodSugarController extends UserInfoController
         $result['userKcalInfo'] = $summary;
         $bloodSugarModel = new BloodSugarModel();
 
-
         // 计算三大营养素供热比
         if ($summary['totalKcal'] == '') {
             $dayNutrientIntake = [];
@@ -595,7 +594,29 @@ class BloodSugarController extends UserInfoController
             $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
         }
 
+        $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], date('Y-m-d', time()));
+
+        // 推荐比例
+        $result['recommended'] = [
+            'cho' => config('nutrition.recommendedGDM')['cho'][$gestationalWeek],
+            'protein' => config('nutrition.recommendedGDM')['protein'][$gestationalWeek],
+            'fat' => config('nutrition.recommendedGDM')['fat'][$gestationalWeek]
+        ];
+
         $result['dayNutrientIntake'] = $dayNutrientIntake;
+
+        // 推荐摄入值
+        $result['recommendedIntake'] = [
+            'cho' => config('nutrition.recommendedIntakeGDM')['cho'][$gestationalWeek],
+            'protein' => config('nutrition.recommendedIntakeGDM')['protein'][$gestationalWeek],
+            'fat' => config('nutrition.recommendedIntakeGDM')['fat'],
+        ];
+        // 当前摄入值
+        $result['currentIntake'] = [
+            'cho' => isset($dayNutrient['cho']) ? round($dayNutrient['cho']) . 'g' : '',
+            'protein' => isset($dayNutrient['protein']) ? round($dayNutrient['protein']) . 'g' : '',
+            'fat' => isset($dayNutrient['fat']) ? round($dayNutrient['fat']) . 'g' : '',
+        ];
 
         $result['otherNutrition'] = [];
 

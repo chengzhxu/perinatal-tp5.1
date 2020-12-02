@@ -142,6 +142,7 @@ class InterventionController extends Controller
                 $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['illness'] = json_decode($data['illnessLabel'], true);
+                $consumerInfo['births'] = $data['currentBirths'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -275,6 +276,7 @@ class InterventionController extends Controller
         $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
         $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
         $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+        $distribution['consumerInfo']['births'] = $data['currentBirths'];
 
         /** 设置生成报告时 用户当时的孕周 */
         if ($data['currentGestationalWeek'] != null) {

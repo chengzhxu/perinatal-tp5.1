@@ -271,4 +271,12 @@ class ConsumerVisitModel extends Model
             ->whereRaw("date_format(appointment_date, '%Y-%m-%d') < :date or is_sign = 1", ['date' => date('Y-m-d', time())])
             ->count();
     }
+
+    public function countAllVisitTotal($where)
+    {
+
+        return Db::table("t_consumer_visit")
+            ->where($where)
+            ->count();
+    }
 }

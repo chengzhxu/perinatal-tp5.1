@@ -284,4 +284,36 @@ return [
         ],
         'fat' => '——',
     ],
+
+    'recommendedIntakeGDM' => [
+        'cho' => [
+            'early' => '≥130g',
+            'mid'   => '≥150g',
+            'late'  => '≥150g',
+        ],
+        'protein' => [
+            'early' => '55g',
+            'mid'   => '70g',
+            'late'  => '85g',
+        ],
+        'fat' => '——',
+    ],
+
+    'recommendedGDM' => [
+        'cho' => [
+            'early' => "50-65%",
+            'mid' => "50-60%",
+            'late' => "50-60%",
+        ],
+        'protein' => [
+            'early' => "——",
+            'mid' => "15-20%",
+            'late' => "15-20%",
+        ],
+        'fat' => [
+            'early' => '20-30%',
+            'mid' => "25-30%",
+            'late' => "25-30%",
+        ],
+    ],
 ];

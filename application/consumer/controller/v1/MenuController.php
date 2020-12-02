@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\utils\Send;
 
 class MenuController
 {
@@ -26,16 +27,44 @@ class MenuController
         $array = [
             'button' => []
         ];
+        $res = [];
         if (!empty($result)) {
+
             foreach ($result as $item => $value) {
 
-                $array['button'][] = [
-                    'name' => $value['name'],
-                    'type' => $this->switchType($value['type']),
-                    'url'  => $value['value']
-                ];
+                if ($value['pid'] == 0) {
+                    $res[$value['id']] = $value;
+                    $res[$value['id']]['sub'] = [];
+                } else {
+                    $res[$value['pid']]['sub'][] = $value;
+                }
+            }
+
+            foreach ($res as $item => $value) {
+                if (empty($value['sub'])) {
+                    $array['button'][] = [
+                        'name' => $value['name'],
+                        'type' => $this->switchType($value['type']),
+                        'url'  => $value['value']
+                    ];
+                } else {
+
+                    $local = [];
+                    foreach ($value['sub'] as $i => $v) {
+                        $local[] = [
+                            'name' => $v['name'],
+                            'type' => $this->switchType($v['type']),
+                            'url'  => $v['value']
+                        ];
+                    }
+                    $array['button'][] = [
+                        'name' => $value['name'],
+                        'sub_button' => $local
+                    ];
+                }
             }
         }
+
         $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
         $wechat = new WechatUtilNew($config);
         $result = $wechat->createMenu($array);

@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\LogGroupModel;
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\ConsumerEvaluationResultRepo;
@@ -178,6 +179,11 @@ class EvaluationService
 
         (isset($questions[12]) && $questions[12] == 1) && $illnesses[] = 'high_blood_pressure';
         (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
+
+        // 更改本次妊娠胎数
+        if (isset($questions[41])) {
+            (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
+        }
 
         return [$groupItem, $illnesses];
     }

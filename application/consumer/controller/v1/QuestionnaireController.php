@@ -98,6 +98,7 @@ class QuestionnaireController
             'drinks' => 0,
             'drinksSugarFree' => 0,
             'operationToken' => $chars,
+            'currentBirths' => $userInfo['births'],
         ];
 
         $config = config('questionnaire.common');
@@ -367,6 +368,8 @@ class QuestionnaireController
                 'height'          => round($userInfo['height']),
                 'pregnancyWeight' => round($userInfo['pregnancy_weight']),
                 'bmi'             => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1),
+                'births'          => $userInfo['births'],
+                'registrationNumber' => $userInfo['registration_number']
             ],
             'record' => [],
             'report' => [],

@@ -4,10 +4,12 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\doctor\model\ClientModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use think\Request;
 
 /**
@@ -106,4 +108,22 @@ class ClientController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
+    public function userStatus(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $consumerInfo = (new InterventionModel())->selectConsumerInfo($consumerId);
+
+        if ($consumerInfo['groupLabel'] == null || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            $flag = 1;
+        } else {
+            $flag = 2;
+        }
+
+        self::returnMsg(200, ['flag' => $flag]);
+    }
 }
