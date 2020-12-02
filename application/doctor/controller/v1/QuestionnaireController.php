@@ -14,8 +14,14 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\EvaluationService;
+use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\StandardRecordService;
+use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\utils\BaseUtil;
@@ -40,6 +46,9 @@ class QuestionnaireController extends UserInfoController
     {
         $consumerId = $request->get('consumerId', '');
 
+        // 0:未处理报告 1:已处理报告
+        $type = $request->get('type', '');
+
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
@@ -59,7 +68,13 @@ class QuestionnaireController extends UserInfoController
 
         $prefix = '膳食筛查问卷（FFQ）记录';
         $studioModel = new StudioModel();
-        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $page, $pageSize);
+
+        $where = [];
+        if ($type != '') {
+            $where = ['result.is_save' => $type];
+        }
+
+        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
@@ -170,6 +185,35 @@ class QuestionnaireController extends UserInfoController
             if ($questionnaire['is_save'] == 0) {
                 $data['is_save'] = 1;
                 $data['doctor_advice'] = $param['doctorAdvice'];
+
+                if (!empty($param['nutritionAdvice'])) {
+                    $list = [];
+                    foreach ($param['nutritionAdvice'] as $item => $value) {
+                        if ($value != '') {
+                            array_push($list, $value);
+                        }
+                    }
+
+                    $param['nutritionAdvice'] = $list;
+                }
+
+                $data['current_group'] = $consumerInfo['groupLabel'];
+                if (isset($param['resultAndAdvice'])) {
+                    $data['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['nutritionAdvice'])) {
+                    $data['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['lifeAdvice'])) {
+                    $data['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['sportAdvice'])) {
+                    $data['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['weightAdvice'])) {
+                    $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+                }
+
                 $data['saver'] = $this->userInfo['id'];
             }
 
@@ -265,6 +309,215 @@ class QuestionnaireController extends UserInfoController
         }
 
         self::returnMsg(200, ['page' => getPage($page, $pageSize, $resultArray['total']), 'data' => $resultArray['data']]);
+    }
+
+    /**
+     * 方法描述 ffq和24小时孕妇列表
+     *
+     * @author   zhd
+     * @date 2020-11-27 17:37:30
+     * @param
+     * @name time
+     */
+    public function getFfqAndAccurateList(Request $request)
+    {
+
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 15);
+        $search = $request->get("search", '');
+
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
+
+        $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
+
+        $where = [
+            'attention.attention_source' => $this->userInfo['relOutpatientId'],
+            'attention.source_type' => 3,
+            'attention.is_delete' => 0,
+        ];
+
+        $str = '1 = 1';
+        if ($search != '') {
+            $str = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
+        }
+
+        $startTimeStr = '1 = 1';
+        if ($startTime != '') {
+            $startTimeStr = 'result.create_time >= ' . "'$startTime'" . ' or accurate.operate_time >= ' . "'$startTime'";
+        }
+
+        $endTimeStr = '1 = 1';
+        if ($endTime != '') {
+            $endTimeStr = 'result.create_time <= ' . "'$endTime'" . ' or accurate.operate_time <= ' . "'$endTime'";
+        }
+
+        $result = $questionnaireModel->getFfqAndAccurateList($where, $page, $pageSize, $startTimeStr, $endTimeStr, $str);
+        $total = $questionnaireModel->countFfqAndAccurateList($where, $startTimeStr, $endTimeStr, $str);
+
+        if (!empty($result)) {
+            foreach ($result as $item => $value) {
+                $result[$item]['age'] = birthday($value['birthDate']);
+                $result[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
+                $result[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+            }
+        }
+
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $result]);
+    }
+
+    /**
+     * 方法描述 ffq打印报告详情
+     *
+     * @author   zhd
+     * @date 2020-11-18 17:15:30
+     * @param
+     * @name time
+     */
+    public function ffqReportInfo(Request $request)
+    {
+
+        $operationToken = $request->get('operationToken', '');
+        $consumerId = $request->get('consumerId', '');
+
+        if ($operationToken == '' || $consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+
+        $result = [
+            'userInfo' => [
+                'realName' => $consumerInfo['realName'],
+                'age'      => birthday($consumerInfo['birthDate']),
+                'profession'      => $consumerInfo['profession'],
+                'height'          => round($consumerInfo['height']),
+                'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+                'bmi'             => $bmi,
+                'outpatientName'      => $this->userInfo['outpatientName'],
+                'hospitalName'    => $hospital['name'],
+                'registrationNumber' => $consumerInfo['registrationNumber'],
+                'groupLabel' => $consumerInfo['groupLabel'],
+            ],
+        ];
+
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
+        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
+        $result['userInfo']['births'] = $ffqInfo['currentBirths'];
+
+        $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
+        if ($ffqInfo['isSave'] == 1) {
+            $result['userInfo']['groupLabel'] = $ffqInfo['currentGroup'];
+        }
+
+        //1.1 分析ffq
+        if ($ffqInfo['isSave'] == 1) {
+            $resultAndAdvice = json_decode($ffqInfo['resultAdvice'], true);
+            $ffqInfo['resultAdvice'] = '';
+        } else {
+            $resultAndAdvice = (new QuestionnaireService())->ffqResultAndAdvice($ffqInfo);
+        }
+
+        //1.2 孕期快速评估报告
+        $recommended = config('questionnaire.' . $ffqInfo['duringPregnancy']);
+
+        //2.1 生活方式及身体活动评估报告
+        $standardRecordService = new StandardRecordService();
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
+        // 2.3
+        $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $consumerId);
+
+        //3.1 加入体重模块信息
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi);
+
+        //4.1 问卷结果
+        $result['reportResult'] = [
+            'ffq' => $ffqRecord,
+        ];
+
+        //5.1 健康指导建议
+        $healthGuide = [];
+
+        // 获取风险评估结果 或 高危因素筛查结果
+        if ($ffqInfo['currentGroup'] != null) {
+            $consumerInfo['groupLabel'] = $ffqInfo['currentGroup'];
+        }
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+
+        //5.3 营养与膳食记录
+        // $healthGuide['resultAndAdvice'] = $resultAndAdvice;
+
+        // 5.4 加入孕期营养建议
+        if ($ffqInfo['isSave'] == 1) {
+            $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
+            $ffqInfo['nutritionAdvice'] = '';
+        } else {
+
+            $key = $week == 'early' ? 'early' : 'midAndLate';
+            $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+        }
+
+        // 5.5 加入运动/身体活动建议
+
+        // 5.5.1 生活方式
+        if ($ffqInfo['isSave'] == 1) {
+            $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
+            $ffqInfo['lifeAdvice'] = '';
+        } else {
+            $lifeAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 1);
+            $healthGuide['lifeAdvice'] = $lifeAdvice;
+        }
+
+        // 5.5.2 运动方式
+        if ($ffqInfo['isSave'] == 1) {
+            $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
+            $ffqInfo['sportAdvice'] = '';
+        } else {
+            $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
+            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
+            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
+            $healthGuide['sportAdvice'] = $sportAdvice;
+        }
+
+        // 5.6 体重管理建议
+        if ($ffqInfo['isSave'] == 1) {
+            $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
+            $ffqInfo['weightAdvice'] = '';
+        } else {
+            $healthGuide['weightAdvice'] =  $result['weightReport']['message'];
+        }
+
+        if ($ffqInfo['isSave'] == 1) {
+            $healthGuide['doctorAdvice'] = $ffqInfo['doctorAdvice'];
+        } else {
+            $healthGuide['doctorAdvice'] = '';
+        }
+        $result['healthGuide'] = $healthGuide;
+
+        $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
+
+        self::returnMsg(200, $result);
     }
 
     private function gestationalWeek($lastMenstrual)

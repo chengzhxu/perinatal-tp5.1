@@ -51,10 +51,11 @@ class QuestionnaireService
                         'operation_token' => $operationToken,
                         'consumer_id' => $consumerId,
                         'is_delete' => 0
-                    ], 'record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
+                    ], 'id, record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
                 ifnull(snacks, 0) snacks, ifnull(drinks, 0) drinks, ifnull(drinks_sugar_free, 0) drinksSugarFree, ifnull(folic_acid, 0) folicAcid, ifnull(ca, 0) ca, ifnull(fe, 0) fe, ifnull(multivitamin, 0) multivitamin, ifnull(other_nutrition, 0) otherNutrition, other_remark otherRemark,
-                is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek');
+                is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, result_advice resultAdvice,
+                nutrition_advice nutritionAdvice, life_advice lifeAdvice, sport_advice sportAdvice, weight_advice weightAdvice, current_births currentBirths, current_group currentGroup');
                 if (!empty($array)) {
                     switch ($array['duringPregnancy']) {
                         case 'early' :
@@ -77,5 +78,197 @@ class QuestionnaireService
         }
 
         return $result;
+    }
+
+    /**
+     * 方法描述 ffq结构及建议
+     *
+     * @author   zhd
+     * @date 2020-11-18 14:06:30
+     * @name time
+     * @param $ffq
+     */
+    public function ffqResultAndAdvice($ffq)
+    {
+
+        $result = [];
+
+        // 判断谷薯类
+        $valleyPotato = $this->switchThree($ffq['valleyPotato'], [275, 325], 'valleyPotato');
+        $result['valleyPotato']['result'] = [$valleyPotato[0]];
+        $result['valleyPotato']['advice'] = [$valleyPotato[1]];
+
+        // 判断全谷物和杂豆
+        $grainsBeans = $this->switchThree($ffq['grainsBeans'], [75, 100], 'grainsBeans');
+        array_push($result['valleyPotato']['result'], $grainsBeans[0]);
+        array_push($result['valleyPotato']['advice'], $grainsBeans[1]);
+
+        // 判断薯类
+        $potatoClass = $this->switchThree($ffq['potatoClass'], [75, 100], 'potatoClass');
+        array_push($result['valleyPotato']['result'], $potatoClass[0]);
+        array_push($result['valleyPotato']['advice'], $potatoClass[1]);
+
+        // 判断油炸面食
+        $friedNoodles = $this->switchZero($ffq['friedNoodles'], [0], 'friedNoodles');
+        array_push($result['valleyPotato']['result'], $friedNoodles[0]);
+        array_push($result['valleyPotato']['advice'], $friedNoodles[1]);
+
+        // 判断鱼禽蛋肉类
+        $meatEgg = $this->switchThree($ffq['meatEgg'], [150, 200], 'meatEgg');
+        $result['meatEgg']['result'] = [$meatEgg[0]];
+        $result['meatEgg']['advice'] = [$meatEgg[1]];
+
+        // 判断瘦畜禽肉
+        $leanMeat = $this->switchThree($ffq['leanMeat'], [50, 75], 'leanMeat');
+        array_push($result['meatEgg']['result'], $leanMeat[0]);
+        array_push($result['meatEgg']['advice'], $leanMeat[1]);
+
+        // 判断动物血或肝脏
+        $useAnimalBloodFlag = $ffq['useAnimalBlood'] >= 1 ? 1 : 2;
+        $useAnimalBloodArray = config("ffq." . 'useAnimalBlood')[$useAnimalBloodFlag];
+        array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
+        array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
+
+        // 判断鱼虾类
+        $fishShrimp = $this->switchThree($ffq['fishShrimp'], [50, 75], 'fishShrimp');
+        array_push($result['meatEgg']['result'], $fishShrimp[0]);
+        array_push($result['meatEgg']['advice'], $fishShrimp[1]);
+
+        // 判断蛋类
+        $egg = $this->switchTwo($ffq['egg'], [50, 50], 'egg');
+        array_push($result['meatEgg']['result'], $egg[0]);
+        array_push($result['meatEgg']['advice'], $egg[1]);
+
+        // 判断加工肉类
+        $processedMeatFlag = $ffq['processedMeat'] > 0 ? 1 : 2;
+        $processedMeat = config("ffq." . 'processedMeat')[$processedMeatFlag];
+        array_push($result['meatEgg']['result'], $processedMeat[0]);
+        array_push($result['meatEgg']['advice'], $processedMeat[1]);
+
+        // 判断奶类
+        $milk = $this->switchThree($ffq['milk'], [300, 500], 'milk');
+        $result['milk']['result'] = [$milk[0]];
+        $result['milk']['advice'] = [$milk[1]];
+
+        // 判断豆类
+        $bean = $this->switchTwo($ffq['bean'], [20, 20], 'bean');
+        $result['bean']['result'] = [$bean[0]];
+        $result['bean']['advice'] = [$bean[1]];
+
+        // 判断蔬菜类
+        $vegetables = $this->switchTwo($ffq['vegetables'], [300, 300], 'vegetables');
+        $result['vegetables']['result'] = [$vegetables[0]];
+        $result['vegetables']['advice'] = [$vegetables[1]];
+
+        // 判断每周至少一次海藻类蔬菜
+        $useVegetables = $this->switchTwo($ffq['useVegetables'], [1, 1], 'useVegetables');
+        array_push($result['vegetables']['result'], $useVegetables[0]);
+        array_push($result['vegetables']['advice'], $useVegetables[1]);
+
+        // 判断腌制蔬菜
+        $pickledVegetablesFlag = $ffq['pickledVegetables'] > 0 ? 1 : 2;
+        $pickledVegetables = config("ffq." . 'pickledVegetables')[$pickledVegetablesFlag];
+        array_push($result['vegetables']['result'], $pickledVegetables[0]);
+        array_push($result['vegetables']['advice'], $pickledVegetables[1]);
+
+        // 判断水果类
+        $fruit = $this->switchThree($ffq['fruit'], [200, 400], 'fruit');
+        $result['fruit']['result'] = [$fruit[0]];
+        $result['fruit']['advice'] = [$fruit[1]];
+
+        // 判断坚果
+        $nutsFlag = $ffq['nuts'] < 10 ? 1 : 2;
+        $nuts = config("ffq." . 'nuts')[$nutsFlag];
+        $result['nuts']['result'] = [$nuts[0]];
+        $result['nuts']['advice'] = [$nuts[1]];
+
+        // 判断食用油
+        $oilFlag = $ffq['oil'] > 30 ? 1 : 2;
+        $oil = config("ffq." . 'oil')[$oilFlag];
+        $result['oil']['result'] = [$oil[0]];
+        $result['oil']['advice'] = [$oil[1]];
+
+        // 判断零食与含糖饮料
+        $snacksAndDrinksFlag = $ffq['drinks'] == 0 && $ffq['drinksSugarFree'] == 0 && $ffq['snacks'] == 0 ? 2 : 1;
+        $snacksAndDrinks = config("ffq." . 'snacksAndDrinks')[$snacksAndDrinksFlag];
+        $result['snacksAndDrinks']['result'] = [$snacksAndDrinks[0]];
+        $result['snacksAndDrinks']['advice'] = [$snacksAndDrinks[1]];
+
+        // 判断补充剂
+        $remark = [];
+        if ($ffq['folicAcid'] == 1)
+            array_push($remark, '叶酸');
+        if ($ffq['ca'] == 1)
+            array_push($remark, '钙剂');
+        if ($ffq['fe'] == 1)
+            array_push($remark, '铁剂');
+        if ($ffq['multivitamin'] == 1)
+            array_push($remark, '复合维生素');
+        if ($ffq['otherNutrition'] == 1)
+            array_push($remark, $ffq['otherRemark']);
+
+        $supplementFlag = empty($remark) ? 2 : 1;
+        $supplement = config("ffq." . 'supplement')[$supplementFlag];
+        $result['supplement']['result'] = [sprintf($supplement[0], join('、', $remark))];
+        $result['supplement']['advice'] = [$supplement[1]];
+
+        return $result;
+    }
+
+    private function switchThree($value, $array, $str)
+    {
+
+        $flag = 0;
+        if ($value < $array[0]) {
+            $flag = 1;
+        }
+        if ($value >= $array[0] && $value <= $array[1]) {
+            $flag = 2;
+        }
+        if ($value > $array[1]) {
+            $flag = 3;
+        }
+
+        if ($flag != 0) {
+            return config("ffq." . $str)[$flag];
+        }
+
+        return [];
+    }
+
+    private function switchTwo($value, $array, $str)
+    {
+
+        $flag = 0;
+        if ($value < $array[0]) {
+            $flag = 1;
+        }
+        if ($value >= $array[0]) {
+            $flag = 2;
+        }
+
+        if ($flag != 0) {
+            return config("ffq." . $str)[$flag];
+        }
+
+        return [];
+    }
+
+    private function switchZero($value, $array, $str)
+    {
+
+        $flag = 0;
+        if ($value > $array[0]) {
+            $flag = 1;
+        }
+        if ($value == $array[0]) {
+            $flag = 2;
+        }
+
+        if ($flag != 0) {
+            return config("ffq." . $str)[$flag];
+        }
+
+        return [];
     }
 }

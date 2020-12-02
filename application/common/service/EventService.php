@@ -243,6 +243,7 @@ class EventService
         // 孕早期
         $warningFlag = 0;
         $type = 0;
+        $message = [];
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
@@ -257,15 +258,29 @@ class EventService
                     $warningFlag = 1;
                     $type = 2;
                 }
+                if ($warningFlag == 1) {
+                    array_push($message, config('corveweight.early.non_obese')['overweight']['key3']);
+                    array_push($message, config('corveweight.early.non_obese')['overweight']['key4']);
+                } else {
+                    array_push($message, config('corveweight.early.non_obese')['reasonable']['key3']);
+                }
+
             } else {
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 增重预警
                     $warningFlag = 1;
                     $type = 1;
+                    array_push($message, config('corveweight.early.obese')['overweight']['key3']);
+                    array_push($message, config('corveweight.early.obese')['overweight']['key4']);
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
                     // 减重预警
                     $warningFlag = 1;
                     $type = 2;
+                    array_push($message, config('corveweight.early.obese')['minus']['key2']);
+                }
+
+                if ($warningFlag == 0) {
+                    array_push($message, config('corveweight.early.obese')['reasonable']['key2']);
                 }
             }
 
@@ -276,14 +291,20 @@ class EventService
                 // 减重预警
                 $warningFlag = 1;
                 $type = 2;
+                array_push($message, config('corveweight.late.common')['little']['key4']);
+                array_push($message, config('corveweight.late.common')['little']['key3']);
             } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                 // 减重预警
                 $warningFlag = 1;
                 $type = 2;
+                array_push($message, config('corveweight.late.common')['little']['key4']);
+                array_push($message, config('corveweight.late.common')['little']['key3']);
             }elseif ($weightChange > $curveWeight['upperLimit']) {
                 // 增重预警
                 $warningFlag = 1;
                 $type = 1;
+                array_push($message, config('corveweight.late.common')['overweight']['key3']);
+                array_push($message, config('corveweight.late.common')['overweight']['key4']);
             } else {
 
                 $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
@@ -293,9 +314,13 @@ class EventService
                     $type = 3;
                 }
             }
+
+            if ($warningFlag == 0) {
+                array_push($message, config('corveweight.late.common')['reasonable']['key3']);
+            }
         }
 
-        return ['warningFlag' => $warningFlag, 'type' => $type];
+        return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
     }
 
     private function kcalCalculate($data)

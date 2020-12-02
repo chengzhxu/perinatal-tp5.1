@@ -207,6 +207,8 @@ Route::group(['name' => ':version/consumer/questionnaire'], function () {
     Route::rule('getScreeningRecordList', 'consumer/:version.questionnaire/getScreeningRecordList', 'get|options');
 
     Route::rule('getScreeningRecordInfo', 'consumer/:version.questionnaire/getScreeningRecordInfo', 'get|options');
+
+    Route::rule('getFfqReportInfo', 'consumer/:version.questionnaire/getFfqReportInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/accurate'], function () {
@@ -217,4 +219,13 @@ Route::group(['name' => ':version/consumer/accurate'], function () {
 
     // 精准日历
     Route::rule('accurateCalendar', 'consumer/:version.accurateMethod/accurateCalendar', 'get|options');
+
+    Route::rule('getAccurateInfo', 'consumer/:version.accurateMethod/getAccurateInfo', 'get|options');
+})->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/standard'], function () {
+
+    Route::rule('standard', 'consumer/:version.standardRecord/standard', 'post|options');
+
+    Route::rule('getStandardStatus', 'consumer/:version.standardRecord/getStandardStatus', 'get|options');
 })->middleware(['log', 'cors', 'token']);

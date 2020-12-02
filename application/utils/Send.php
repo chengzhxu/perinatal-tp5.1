@@ -52,7 +52,7 @@ trait Send
         }*/
         $response = Single::getinstance();
         $response->create($return, 'json', $code == 200 ? 200 : 400)->send();
-        trace($return);
+        //trace($return);
         exit();
     }
 

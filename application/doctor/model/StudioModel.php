@@ -583,15 +583,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($copy)
             ->field(
-                'count(DISTINCT consumerInfo.id,
-                            consumerInfo.registration_number,
-	                        userInfo.head_img_url,
-	                        consumerInfo.mobile,
-	                        consumerInfo.birth_date,
-	                        consumerInfo.real_name,
-	                         consumerInfo.create_time,
-	                         consumerInfo.last_menstrual,
-	                         item.item_value) num'
+                'count(DISTINCT consumerInfo.id) num'
             )
             ->select();
     }
@@ -950,7 +942,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
-    public function getScreeningReportList($consumerId, $prefix, $page, $pageSize)
+    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize)
     {
 
         return Db::name('t_ffq_questionnaire_result')
@@ -959,12 +951,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = result.saver and result.is_delete = 0', 'left')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
             ->field("consumerInfo.real_name realName, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorRealName, result.create_time recordDate,
-            result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken")
+            result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken, edition_record editionRecord")
             ->where(
                 [
                     'consumerInfo.id' => $consumerId
                 ]
             )
+            ->where($where)
             ->order('result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

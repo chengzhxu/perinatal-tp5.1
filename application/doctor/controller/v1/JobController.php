@@ -16,10 +16,14 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\common\service\EvaluationService;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\utils\BaseUtil;
+use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
@@ -102,5 +106,82 @@ class JobController
         }
 
         return count($result);
+    }
+
+    /**
+     * 处理已完善完信息但未作过GDM的患者 及 未生成体重曲线的患者
+     */
+    public function createWeightCurve()
+    {
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_wx_consumer_info', ['is_evaluation' => 0, 'perfect_status' => 1], 'id, height, pregnancy_weight pregnancyWeight');
+
+        if (!empty($result)) {
+            foreach ($result as $item => $value) {
+                $consumer = new WxConsumerInfoModel();
+                $consumer->id = $value['id'];
+                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
+
+                $weightService = new WeightService();
+                $weightService->resetCurve($consumer, $bmi);
+            }
+        }
+    }
+
+    /**
+     * 方法描述 修改其他疾病组的测评结果
+     *
+     * @author   zhd
+     * @date 2020-11-25 10:46:30
+     * @param
+     * @name time
+     */
+    public function fixOtherGroupResult()
+    {
+
+        $jobModel = new JobModel();
+        $res = $jobModel->getOtherGroupList();
+
+        $evaluationService = new EvaluationService();
+        if (!empty($res)) {
+            foreach ($res as $i => $v) {
+
+                $consumer = new WxConsumerInfoModel();
+                $consumer->id = $v['consumerId'];
+                // 当前组是转组
+                $evaluation = json_decode($v['evaluationKeyword'], true);
+
+                if (count($evaluation) === 2) {
+                    $keyword = ['高血压', '高脂血症'];
+                    $txt = '亲爱的孕妈妈，您患有高血压和高脂血症，亟需引起重视。
+妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。
+而妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
+因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
+';
+                    $txt = str_replace("\n", "<br />", $txt);
+                    $evaluationService->addResult($consumer, $txt, $keyword);
+
+                }
+
+                if (in_array('高血压', $evaluation)) {
+                    $keyword = ['高血压'];
+                    $txt = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
+妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。妊娠期高血压与膳食有着密不可分的联系。
+因此建议孕妈妈及时向医生咨询，并关注日常的饮食，定期复诊
+';
+                    $txt = str_replace("\n", "<br />", $txt);
+                    $evaluationService->addResult($consumer, $txt, $keyword);
+                }
+
+                if (in_array('高脂血症', $evaluation)) {
+                    $keyword = ['高脂血症'];
+                    $txt = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
+因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
+';
+                    $txt = str_replace("\n", "<br />", $txt);
+                    $evaluationService->addResult($consumer, $txt, $keyword);
+                }
+            }
+        }
     }
 }

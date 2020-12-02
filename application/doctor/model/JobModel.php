@@ -84,4 +84,21 @@ GROUP BY source.attention_source ');
             ->field('distinct consumerInfo.id consumerId, userInfo.`openid`')
             ->select();
     }
+
+    public function getOtherGroupList()
+    {
+        return Db::query("
+        
+        select consumer_id consumerId, evaluation_keyword evaluationKeyword from t_consumer_evaluation_result where id in (
+SELECT 
+  max(result.id) resultId
+FROM
+  t_consumer_evaluation_result result 
+  join t_wx_consumer_info consumerInfo on result.`consumer_id` = consumerInfo.`id` 
+where consumerInfo.group_label = 'other_disease_group' and result.evaluation_keyword is not null 
+group by result.`consumer_id`
+)
+        
+        ");
+    }
 }

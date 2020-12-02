@@ -27,7 +27,7 @@ class AccurateMethodModel
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = accurate.saver and accurate.is_delete = 0', 'left')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
             ->field("consumerInfo.real_name realName, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorRealName, concat('{$prefix}', CASE WHEN accurate.`report_start_date` = accurate.`report_end_date` THEN DATE_FORMAT(accurate.report_start_date, '%Y/%m/%d') ELSE CONCAT(DATE_FORMAT(accurate.report_start_date, '%Y/%m/%d'), '~', DATE_FORMAT(accurate.report_end_date, '%Y/%m/%d')) END ) recordName, DATE_FORMAT(accurate.create_time, '%Y/%m/%d') createTime, accurate.id reportId,
-            accurate.is_send isSend, accurate.is_save isSave, accurate.is_print isPrint")
+            accurate.is_send isSend, accurate.is_save isSave, accurate.is_print isPrint, edition_record editionRecord")
             ->where(
                 [
                     'consumerInfo.id' => $consumerId
@@ -182,6 +182,20 @@ FROM
             ->field('
                     count(res.`id`) count
             ')
+            ->select();
+    }
+
+    public function getLastLifeSport($consumerId)
+    {
+
+        return Db::table('t_standard_record_info')
+            ->whereRaw("operation_token = (SELECT operation_token FROM t_standard_record WHERE consumer_id = $consumerId AND is_delete = 0 ORDER BY id LIMIT 1)")
+            ->where(
+                [
+                    'is_delete' => 0
+                ]
+            )
+            ->field('operation_token operationToken, record_type recordType, question_code `code`, answer')
             ->select();
     }
 }

@@ -15,9 +15,12 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\AccurateMethodService;
+use app\common\service\StandardRecordService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AccurateMethodModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
@@ -188,6 +191,181 @@ class AccurateMethodController
         }
 
         ksort($result['food']);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 精准法详情(报告集合页)
+     *
+     * @author   zhd
+     * @date 2020-11-26 16:26:30
+     * @param $request
+     * @name time
+     * @return
+     */
+    public function getAccurateInfo(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $reportId = $request->get("reportId", '');
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_food_accurate', ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $userInfo['id']], '*');
+
+        $startDate = $res['report_start_date'];
+        $endDate = $res['report_end_date'];
+
+        $result = [];
+
+        // 用户信息
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
+        $consumerInfoArray = [
+            'realName' => $consumerInfo['realName'],
+            'age' => birthday($consumerInfo['birthDate']),
+            'profession' => $consumerInfo['profession'],
+            'height' => round($consumerInfo['height']),
+            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'bmi' => $bmi,
+            'gestationalWeek' => $res['current_gestational_week'],
+            'births'    => $res['current_births'],
+            'registrationNumber' => $consumerInfo['registrationNumber'],
+        ];
+
+        // 1 查询用户信息
+        $result['userInfo'] = $consumerInfoArray;
+
+        // 查询摄入热卡
+        $bloodSugarModel = new BloodSugarModel();
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $userInfo['id']],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        $food = [];
+        $report = [];
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $food[$value['recordDate']]['kcalInfo'] = $value;
+            }
+
+            $report = (new AccurateMethodService())->calculate($userInfo['id'], $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            if (isset($food) && !empty($food)) {
+                foreach ($food as $item => $value) {
+                    if (isset($report['dateComplete'][$item])) {
+                        $food[$item]['isComplete'] = $report['dateComplete'][$item];
+                    } else {
+                        $food[$item]['isComplete'] = 0;
+                    }
+                }
+            }
+
+            unset($report['dateComplete']);
+        }
+
+        $report['isSave'] = $res['is_save'];
+
+        // 将饮食加入其中
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $userInfo['id']],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'standard_food_unit'],
+        ];
+        $standardFood = $bloodSugarModel->selectStandardFoodForPlus($standard);
+
+        // 2. 查询营养补充剂信息
+        $nutritionAgent = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $userInfo['id']],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'nutrition_agent_unit'],
+        ];
+        $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
+        $foodRecord = array_merge($standardFood, $nutritionAgent);
+
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $food[$value['recordDate']][$value['indicatorCode']][] = $value;
+            }
+        }
+        ksort($food);
+
+        $result['reportResult']['food'] = $food;
+        $report['duringPregnancy'] = $res['during_pregnancy'];
+        $result['accurateInfo']['report'] = $report;
+
+        $result['accurateInfo']['startDate'] = $startDate;
+        $result['accurateInfo']['endDate'] = $endDate;
+
+        $standardRecordService = new StandardRecordService();
+
+        // 结果及建议
+        $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
+
+        // 2.1 加入孕期生活方式及身体活动评估
+        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($userInfo['id']);
+
+        // 3 加入体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+
+        $result['weightReport'] = $weightDate;
+
+        // 健康指导
+        $healthGuide = [];
+        //4.1 获取风险评估结果 或 高危因素筛查结果
+        $consumerInfo['groupLabel'] = $res['current_group'];
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+
+        // 4.2 孕期营养建议
+        $key = $res['during_pregnancy'] == 'early' ? 'early' : 'midAndLate';
+        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+
+        // 4.3 生活方式
+        // 2.1 加入孕期生活方式及身体活动评估
+        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 1);
+        $healthGuide['lifeAdvice'] = $lifeAdvice;
+
+        // 4.4 运动方式
+        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 2);
+        $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
+        $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
+        $healthGuide['sportAdvice'] = $sportAdvice;
+
+        // 4.5 体重建议
+        $healthGuide['weightAdvice'] = $weightDate['message'];
+
+        // 4.6 医嘱
+        $healthGuide['doctorAdvice'] = $res['doctor_advice'];
+
+        $result['healthGuide'] = $healthGuide;
 
         self::returnMsg(200, $result);
     }

@@ -14,9 +14,15 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\AccurateMethodService;
+use app\common\service\EvaluationService;
+use app\common\service\EventService;
+use app\common\service\StandardRecordService;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AccurateMethodModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\validate\AccurateValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -132,7 +138,7 @@ class AccurateMethodController extends UserInfoController
                 $result['food'][$value['recordDate']]['kcalInfo'] = $value;
             }
 
-            $result['report'] = $this->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            $result['report'] = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
 
             if (isset($result['food']) && !empty($result['food'])) {
                 foreach ($result['food'] as $item => $value) {
@@ -228,7 +234,22 @@ class AccurateMethodController extends UserInfoController
         $weiXin = new Weixin();
 
         if (!isset($param['reportId']) || $param['reportId'] == null) {
-            $res = $this->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
+
+            $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            $week = $week == 'mid' ? 'middle' : $week;
+
+            $res = (new AccurateMethodService())->calculate($param['consumerId'], $param['reportStartDate'], $param['reportEndDate'], $consumerInfo['lastMenstrual']);
+
+            if (!empty($param['nutritionAdvice'])) {
+                $list = [];
+                foreach ($param['nutritionAdvice'] as $item => $value) {
+                    if ($value != '') {
+                        array_push($list, $value);
+                    }
+                }
+
+                $param['nutritionAdvice'] = $list;
+            }
 
             $save = [
                 'consumer_id' => $param['consumerId'],
@@ -242,9 +263,9 @@ class AccurateMethodController extends UserInfoController
                 'r_cho' => $res['recommended']['cho'],
                 'r_protein' => $res['recommended']['protein'],
                 'r_fat' => $res['recommended']['fat'],
-                'current_intake_cho' => $res['currentIntake']['cho'],
-                'current_intake_protein' => $res['currentIntake']['protein'],
-                'current_intake_fat' => $res['currentIntake']['fat'],
+                'current_intake_cho' => round($res['currentIntake']['cho'], 2),
+                'current_intake_protein' => round($res['currentIntake']['protein'], 2),
+                'current_intake_fat' => round($res['currentIntake']['fat'], 2),
                 'recommended_intake_cho' => $res['recommendedIntake']['cho'],
                 'recommended_intake_protein' => $res['recommendedIntake']['protein'],
                 'recommended_intake_fat' => $res['recommendedIntake']['fat'],
@@ -254,7 +275,26 @@ class AccurateMethodController extends UserInfoController
                 'is_save' => 1,
                 'saver' => $this->userInfo['id'],
                 'current_births' => $consumerInfo['births'],
+                'current_group' => $consumerInfo['groupLabel'],
+                'during_pregnancy' => $week,
+                'edition_record' => 1,
             ];
+
+            if (isset($param['resultAndAdvice'])) {
+                $save['result_advice'] = json_encode($param['resultAndAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['nutritionAdvice'])) {
+                $save['nutrition_advice'] = json_encode($param['nutritionAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['lifeAdvice'])) {
+                $save['life_advice'] = json_encode($param['lifeAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['sportAdvice'])) {
+                $save['sport_advice'] = json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['weightAdvice'])) {
+                $save['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+            }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -287,7 +327,7 @@ class AccurateMethodController extends UserInfoController
                 break;
         }
 
-        self::returnMsg();
+        self::returnMsg(200, ['reportId' => $reportId]);
     }
 
     /**
@@ -382,6 +422,12 @@ class AccurateMethodController extends UserInfoController
         $result['reportDate'] = $reportDate;
 
         $consumerInfo['gestationalWeek'] = $res['current_gestational_week'];
+        if ($res['current_births'] != null) {
+            $consumerInfo['births'] = $res['current_births'];
+        }
+
+        $consumerInfo['groupLabel'] = $res['current_group'];
+        $consumerInfo['duringPregnancy'] = $res['during_pregnancy'];
 
         $result['consumerInfo'] = $consumerInfo;
         $result['report'] = $report;
@@ -484,7 +530,7 @@ class AccurateMethodController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
+    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
     {
         $bloodSugarModel = new BloodSugarModel();
 
@@ -671,6 +717,242 @@ class AccurateMethodController extends UserInfoController
         }
 
         self::returnMsg(200, $timeSequence);
+    }
+
+    /**
+     * 方法描述 精准法详情(报告集合页)
+     *
+     * @author   zhd
+     * @date 2020-11-23 11:15:30
+     * @name time
+     * @param Request $request
+     */
+    public function accurateInfo(Request $request)
+    {
+
+        $startDate = $request->get("startDate", '');
+        $endDate = $request->get("endDate", '');
+        $consumerId = $request->get("consumerId", '');
+        $reportId = $request->get("reportId", '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        // 计算最近的饮食的开始时间和结束时间
+        $accurateMethodModel = new AccurateMethodModel();
+        $weiXin = new Weixin();
+
+        if ($reportId != '') {
+            $res = $weiXin->queryCommon('t_food_accurate', ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $consumerId], '*');
+            if (empty($res)) {
+                self::returnMsg(4400, '报告信息未找到');
+            }
+
+            $startDate = $res['report_start_date'];
+            $endDate = $res['report_end_date'];
+        }
+
+        if (!isset($reportId) && $startDate == '' && $endDate == '') {
+            $continuous = $accurateMethodModel->queryRecordDate($consumerId);
+            if (empty($continuous)) {
+                self::returnMsg(6401, [], '暂没有符合分析的数据');
+            } else {
+                $endDate = $continuous[0]['recordDate'];
+                $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($endDate)));
+                if (isset($continuous[1]) && $yesterday == $continuous[1]['recordDate']) {
+
+                    $beforeYesterday = date('Y-m-d', strtotime('-2 day', strtotime($endDate)));
+                    if (isset($continuous[2]) && $beforeYesterday == $continuous[2]['recordDate']) {
+                        $startDate = $continuous[2]['recordDate'];
+                    } else {
+                        $startDate = $continuous[1]['recordDate'];
+                    }
+                } else {
+                    $startDate = $continuous[0]['recordDate'];
+                }
+            }
+        }
+
+        $result = [];
+
+        // 取医生的医院信息，科室信息返回数据
+        $hospitalName = model('Weixin')->queryCommon(
+            't_hospital',
+            ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
+            'name hospitalName'
+        );
+
+        // 用户信息
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = $week == 'mid' ? 'middle' : $week;
+
+        $week = $reportId != null ? $res['during_pregnancy'] : $week;
+
+        $consumerInfoArray = [
+            'realName' => $consumerInfo['realName'],
+            'age' => birthday($consumerInfo['birthDate']),
+            'profession' => $consumerInfo['profession'],
+            'height' => round($consumerInfo['height']),
+            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'bmi' => $bmi,
+            'gestationalWeek' => $reportId != '' ? $res['current_gestational_week'] : gestationalWeek($consumerInfo['lastMenstrual']),
+            'outpatientName' => $this->userInfo['outpatientName'],
+            'hospitalName' => $hospitalName['hospitalName'],
+            'births'    => $reportId != '' ? $res['current_births'] : $consumerInfo['births'],
+            'registrationNumber' => $consumerInfo['registrationNumber'],
+        ];
+
+        // 1 查询用户信息
+        $result['userInfo'] = $consumerInfoArray;
+
+        // 查询摄入热卡
+        $bloodSugarModel = new BloodSugarModel();
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        $food = [];
+        $report = [];
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $food[$value['recordDate']]['kcalInfo'] = $value;
+            }
+
+            $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+
+            if (isset($food) && !empty($food)) {
+                foreach ($food as $item => $value) {
+                    if (isset($report['dateComplete'][$item])) {
+                        $food[$item]['isComplete'] = $report['dateComplete'][$item];
+                    } else {
+                        $food[$item]['isComplete'] = 0;
+                    }
+                }
+            }
+
+            unset($report['dateComplete']);
+        }
+
+        $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
+
+        // 将饮食加入其中
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'standard_food_unit'],
+        ];
+        $standardFood = $bloodSugarModel->selectStandardFoodForPlus($standard);
+
+        // 2. 查询营养补充剂信息
+        $nutritionAgent = [
+            ['result.is_delete' ,'=', 0],
+            ['result.op_status' ,'=', 0],
+            ['result.consumer_id' ,'=', $consumerId],
+            ['indicator.report_code' ,'=', 'meals_record_plus'],
+            ['indicator.is_delete' ,'=', 0],
+            ['indicator.op_status' ,'=', 0],
+            ['result.record_date', '>=', $startDate],
+            ['result.record_date', '<=', $endDate],
+            ['dict.code', '=', 'nutrition_agent_unit'],
+        ];
+        $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
+        $foodRecord = array_merge($standardFood, $nutritionAgent);
+
+        if (!empty($foodRecord)) {
+            foreach ($foodRecord as $item => $value) {
+                $food[$value['recordDate']][$value['indicatorCode']][] = $value;
+            }
+        }
+        ksort($food);
+
+        $result['reportResult']['food'] = $food;
+        $report['duringPregnancy'] = $reportId != '' ? $res['during_pregnancy'] : $week;
+        $result['accurateInfo']['report'] = $report;
+
+        $result['accurateInfo']['startDate'] = $startDate;
+        $result['accurateInfo']['endDate'] = $endDate;
+
+        $standardRecordService = new StandardRecordService();
+
+        // 1.2 将结果小结加入到结果中
+        if ($reportId != '') {
+            $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
+        } else {
+            $weekLocal = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal);
+            $result['accurateInfo']['resultAndAdvice'] = $resultAndAdvice;
+        }
+
+        // 2.1 加入孕期生活方式及身体活动评估
+        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+
+        // 3 加入体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+
+        $result['weightReport'] = $weightDate;
+
+        // 健康指导
+        $healthGuide = [];
+        //4.1 获取风险评估结果 或 高危因素筛查结果
+        if ($reportId != '') {
+            $consumerInfo['groupLabel'] = $res['current_group'];
+        }
+        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+
+        // 4.2 孕期营养建议
+        $key = $week == 'early' ? 'early' : 'midAndLate';
+        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+
+        if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
+            // 4.3 生活方式
+            $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
+            $healthGuide['lifeAdvice'] = $lifeAdvice;
+
+            // 4.4 运动方式
+            $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 2);
+            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
+            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
+            $healthGuide['sportAdvice'] = $sportAdvice;
+        } else {
+            $healthGuide['lifeAdvice'] = [];
+            $healthGuide['sportAdvice'] = [];
+        }
+
+        // 4.5 体重建议
+        $healthGuide['weightAdvice'] = $weightDate['message'];
+
+        // 4.6 医嘱
+        $healthGuide['doctorAdvice'] = '';
+
+        $result['healthGuide'] = $healthGuide;
+
+        self::returnMsg(200, $result);
     }
 
     /**

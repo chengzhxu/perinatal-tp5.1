@@ -429,6 +429,7 @@ class BloodSugarController
         $userInfo = $request->userInfo;
 
         $date = $request->get("date", date('Y-m-d', time()));
+        $type = $request->get("type", '');
 
         /** 校验签名 */
         self::checkSign(
@@ -450,11 +451,6 @@ class BloodSugarController
             'id desc'
         );
 
-        if (empty($res) || $res['id'] == null) {
-
-            self::returnMsg(200, ['status' => 5]);
-        }
-
         // 查询用户热卡记录表
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
@@ -464,6 +460,31 @@ class BloodSugarController
             ],
             '*'
         );
+
+        if (empty($res) || $res['id'] == null) {
+
+            if ($type == 1) {
+                if (empty($userKcalSummary)) {
+                    $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'target_kcal' => 0.0, 'current_group' => $userInfo['group_label']]);
+                }
+
+                $return = [
+                    'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != null ? round($userKcalSummary['breakfast_kcal']) : 0,
+                    'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != null ? round($userKcalSummary['breakfast_plus_kcal']) : 0,
+                    'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != null ? round($userKcalSummary['lunch_kcal']) : 0,
+                    'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != null ? round($userKcalSummary['lunch_plus_kcal']) : 0,
+                    'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != null ? round($userKcalSummary['dinner_kcal']) : 0,
+                    'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != null ? round($userKcalSummary['dinner_plus_kcal']) : 0,
+                    'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != null ? round((float)$userKcalSummary['total_kcal']) : 0,
+                    'targetKcal' => !empty($userKcalSummary) && $userKcalSummary['target_kcal'] != null ? $userKcalSummary['target_kcal'] : 0,
+                    'recordDate' => $date,
+                ];
+
+                self::returnMsg(200, $return);
+            }
+
+            self::returnMsg(200, ['status' => 5]);
+        }
 
         $group = $userInfo['group_label'];
 
@@ -502,7 +523,7 @@ class BloodSugarController
             if (date('Y-m-d', time()) == $date) {
                 $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
             } else {
-                if (empty($userKcalSummary)) {
+                if (empty($userKcalSummary) || $userKcalSummary['target_kcal'] === 0.0) {
                     $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                 } else {
                     $target = $userKcalSummary['target_kcal'];
@@ -525,7 +546,7 @@ class BloodSugarController
                         $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                     }
                 } else {
-                    $target = $userKcalSummary['target_kcal'];
+                    $target = $userKcalSummary['target_kcal'] === 0.0 ? $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
                 }
             }
         }
@@ -533,7 +554,7 @@ class BloodSugarController
         if (empty($userKcalSummary)) {
             $weiXin->insertCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
         } else {
-            if (date('Y-m-d', time()) == $date) {
+            if (date('Y-m-d', time()) == $date || $userKcalSummary['target_kcal'] === 0.0) {
                 $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $userInfo['id'], 'record_date' => $date], ['target_kcal' => $target, 'current_group' => $group]);
             }
         }

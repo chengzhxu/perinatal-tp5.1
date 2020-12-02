@@ -266,6 +266,12 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 脚本执行
     Route::rule('fixDueDate', 'doctor/:version.job/fixDueDate', 'get|options');
+
+    // 脚本执行 - 未生成体重曲线的患者
+    Route::rule('createWeightCurve', 'doctor/:version.job/createWeightCurve', 'get|options');
+
+    // 脚本执行 - 修改其他疾病组的测评结果
+    Route::rule('fixOtherGroupResult', 'doctor/:version.job/fixOtherGroupResult', 'get|options');
 })->middleware('log');
 
 // permissions
@@ -295,6 +301,11 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
 
     // 获取膳食筛查详情
     Route::rule('getScreeningRecordInfo', 'doctor/:version.questionnaire/getScreeningRecordInfoDoctor', 'get|options');
+
+    // ffq打印报告详情
+    Route::rule('ffqReportInfo', 'doctor/:version.questionnaire/ffqReportInfo', 'get|options');
+
+    Route::rule('getFfqAndAccurateList', 'doctor/:version.questionnaire/getFfqAndAccurateList', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {
@@ -321,4 +332,7 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
 
     // 获取精准法列表
     Route::rule('getAccurateList', 'doctor/:version.accurateMethod/getAccurateList', 'get|options');
+
+    // 精准法详情(报告集合页)
+    Route::rule('accurateInfo', 'doctor/:version.accurateMethod/accurateInfo', 'get|options');
 })->middleware('log');

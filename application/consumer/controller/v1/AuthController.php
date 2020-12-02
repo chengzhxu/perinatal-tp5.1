@@ -15,10 +15,13 @@ namespace app\consumer\controller\v1;
 
 use app\common\exception\FailureException;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\WeightService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
@@ -211,6 +214,14 @@ class AuthController extends Controller
                 'births' => $param['births'],
             ]
         );
+
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $userInfo['id'];
+
+        $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+
+        $weightService = new WeightService();
+        $weightService->resetCurve($consumer, $bmi);
 
         self::returnMsg();
     }

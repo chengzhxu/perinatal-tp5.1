@@ -114,6 +114,9 @@ class InterventionController extends UserInfoController
         $consumerInfo['weightDifference'] =
             str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
