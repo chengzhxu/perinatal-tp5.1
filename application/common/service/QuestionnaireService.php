@@ -93,18 +93,21 @@ class QuestionnaireService
 
         $result = [];
 
+        // 获取分析的具体数值
+        $value = config('questionnaire.analysis')[$ffq['duringPregnancy']];
+
         // 判断谷薯类
-        $valleyPotato = $this->switchThree($ffq['valleyPotato'], [275, 325], 'valleyPotato');
+        $valleyPotato = $this->switchThree($ffq['valleyPotato'], $value['valleyPotato'], 'valleyPotato');
         $result['valleyPotato']['result'] = [$valleyPotato[0]];
         $result['valleyPotato']['advice'] = [$valleyPotato[1]];
 
         // 判断全谷物和杂豆
-        $grainsBeans = $this->switchThree($ffq['grainsBeans'], [75, 100], 'grainsBeans');
+        $grainsBeans = $this->switchThree($ffq['grainsBeans'], $value['grainsBeans'], 'grainsBeans');
         array_push($result['valleyPotato']['result'], $grainsBeans[0]);
         array_push($result['valleyPotato']['advice'], $grainsBeans[1]);
 
         // 判断薯类
-        $potatoClass = $this->switchThree($ffq['potatoClass'], [75, 100], 'potatoClass');
+        $potatoClass = $this->switchThree($ffq['potatoClass'], $value['potatoClass'], 'potatoClass');
         array_push($result['valleyPotato']['result'], $potatoClass[0]);
         array_push($result['valleyPotato']['advice'], $potatoClass[1]);
 
@@ -114,12 +117,12 @@ class QuestionnaireService
         array_push($result['valleyPotato']['advice'], $friedNoodles[1]);
 
         // 判断鱼禽蛋肉类
-        $meatEgg = $this->switchThree($ffq['meatEgg'], [150, 200], 'meatEgg');
+        $meatEgg = $this->switchThree($ffq['meatEgg'], $value['meatEgg'], 'meatEgg');
         $result['meatEgg']['result'] = [$meatEgg[0]];
         $result['meatEgg']['advice'] = [$meatEgg[1]];
 
         // 判断瘦畜禽肉
-        $leanMeat = $this->switchThree($ffq['leanMeat'], [50, 75], 'leanMeat');
+        $leanMeat = $this->switchThree($ffq['leanMeat'], $value['leanMeat'], 'leanMeat');
         array_push($result['meatEgg']['result'], $leanMeat[0]);
         array_push($result['meatEgg']['advice'], $leanMeat[1]);
 
@@ -130,7 +133,7 @@ class QuestionnaireService
         array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
 
         // 判断鱼虾类
-        $fishShrimp = $this->switchThree($ffq['fishShrimp'], [50, 75], 'fishShrimp');
+        $fishShrimp = $this->switchThree($ffq['fishShrimp'], $value['fishShrimp'], 'fishShrimp');
         array_push($result['meatEgg']['result'], $fishShrimp[0]);
         array_push($result['meatEgg']['advice'], $fishShrimp[1]);
 
@@ -146,12 +149,12 @@ class QuestionnaireService
         array_push($result['meatEgg']['advice'], $processedMeat[1]);
 
         // 判断奶类
-        $milk = $this->switchThree($ffq['milk'], [300, 500], 'milk');
+        $milk = $this->switchThree($ffq['milk'], $value['milk'], 'milk');
         $result['milk']['result'] = [$milk[0]];
         $result['milk']['advice'] = [$milk[1]];
 
         // 判断豆类
-        $bean = $this->switchTwo($ffq['bean'], [20, 20], 'bean');
+        $bean = $this->switchTwo($ffq['bean'], [10, 10], 'bean');
         $result['bean']['result'] = [$bean[0]];
         $result['bean']['advice'] = [$bean[1]];
 
@@ -172,7 +175,7 @@ class QuestionnaireService
         array_push($result['vegetables']['advice'], $pickledVegetables[1]);
 
         // 判断水果类
-        $fruit = $this->switchThree($ffq['fruit'], [200, 400], 'fruit');
+        $fruit = $this->switchThree($ffq['fruit'], $value['fruit'], 'fruit');
         $result['fruit']['result'] = [$fruit[0]];
         $result['fruit']['advice'] = [$fruit[1]];
 
