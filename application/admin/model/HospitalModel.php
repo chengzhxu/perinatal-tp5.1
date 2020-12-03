@@ -302,4 +302,38 @@ class HospitalModel extends Model
             ->field('per.model_code modelCode')
             ->select();
     }
+
+    public function queryDataDict($queryType, $where, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->where($where)
+            ->order('sort', $sort)
+            ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
+            ->select();
+
+        return $subSql;
+    }
+
+    public function getPermissionLimit($queryType, $where, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->join('t_center_permission_limit limit', 'limit.center_value = di.item_value')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->where('limit.is_delete', 0)
+            ->where($where)
+            ->order('sort', $sort)
+            ->field('di.item_key centerValue, limit.time_limit timeLimit')
+            ->select();
+
+        return $subSql;
+    }
 }

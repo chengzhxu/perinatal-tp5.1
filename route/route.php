@@ -120,6 +120,13 @@ Route::group(
         Route::rule('/hospital', 'admin/:version.hospital/add', 'post|options');
         //修改医院信息
         Route::rule('/hospital', 'admin/:version.hospital/edit', 'put|options');
+
+        Route::rule('/centerPermissionLimit', 'admin/:version.hospital/centerPermissionLimit', 'post|options');
+
+        Route::rule('/getPermissionLimit', 'admin/:version.hospital/getPermissionLimit', 'get|options');
+
+        Route::rule('/getTimeLimitList', 'admin/:version.hospital/getTimeLimitList', 'get|options');
+
         //医院信息
         Route::rule('/hospital', 'admin/:version.hospital/get', 'get|options');
         Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');

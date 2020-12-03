@@ -27,7 +27,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 450, templet: function (data) {
+                field: 'lock', title: '操作', width: 500, templet: function (data) {
                     var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
@@ -45,7 +45,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     k = '<button class="layui-btn layui-btn-sm" lay-event="columnAuthorization" >列表授权</button>';
 
-                    return c + b + e + f + k + d;
+                    l = '<button class="layui-btn layui-btn-sm" lay-event="timeLimit" >限时设置</button>';
+
+                    return c + b + e + f + k + l + d;
                 }, unresize: true, align: 'center'
             },
             {
@@ -340,7 +342,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     })
                 },
             })
-        } else if (layEvent = 'selectRole') {
+        } else if (layEvent === 'selectRole') {
             showDialogByGet({
                 title: '设置角色'
                 , template: '/admin/hospital/sethospitalrole'
@@ -374,6 +376,42 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                         }
                     })
                 }
+            })
+        } else if (layEvent === 'timeLimit') {
+            showDialogByGet({
+                title: '授权'
+                , template: '/admin/hospital/template/center'
+                , tableObj: tableObj
+                , width: 600
+                , height: 500
+                , htmlData: data,
+                yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-center").parseForm();
+                    datas.hospitalId = data.id;
+                    console.log(datas);
+                    $.ajax({
+                        type: "POST",
+                        method: 'post',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/centerPermissionLimit',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                },
             })
         }
     });

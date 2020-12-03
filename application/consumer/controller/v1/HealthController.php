@@ -19,6 +19,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
+use app\common\service\StudioService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -154,4 +155,23 @@ class HealthController extends Controller
         self::returnMsg(200, $data);
     }
 
+    /**
+     * 方法描述 获取健康中心列表
+     *
+     * @author   zhd
+     * @date 2020-12-03 15:44:30
+     * @name time
+     * @param Request $request
+     */
+    public function getHealthCenterList(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $studioService = new StudioService();
+        $data = $studioService->getCenterList($consumerId);
+
+        self::returnMsg(200, $data);
+    }
 }

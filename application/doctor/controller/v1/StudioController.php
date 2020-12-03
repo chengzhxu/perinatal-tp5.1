@@ -23,6 +23,7 @@ use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -1283,9 +1284,46 @@ class StudioController extends UserInfoController
         if (!empty($param['centerList'])) {
             $uuid = str_replace('-', '', uuid());
 
+            // 查询健康中心权限信息
+            $res = $weiXin->queryDataDict('consumer_health_center', 1, 99);
+            $resArray = $res->toArray();
+            $data = $resArray['data'];
+
+            $center = [];
+
+            if (!empty($data)) {
+                foreach ($data as $item => $value) {
+                    $center[$value['item_value']] = $value;
+                }
+            }
+
+            // 查询医院显示权限功能
+            $bloodSugarModel = new BloodSugarModel();
+            $centerPermission = $bloodSugarModel->selectCommon('t_center_permission_limit', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0], 'center_value centerValue, time_limit timeLimit');
+            $hospital = [];
+            if (!empty($centerPermission)) {
+                foreach ($centerPermission as $item => $value) {
+                    $hospital[$value['centerValue']] = $value['timeLimit'];
+                }
+            } else {
+                self::returnMsg(4400, '医院未配置健康中心限时时间');
+            }
+
             $insertAll = [];
             foreach ($param['centerList'] as $item => $value) {
-                $insertAll[] = ['operation_token' => $uuid, 'consumer_id' => $consumerId, 'center_value' => $value, ];
+                $local = [
+                    'operation_token' => $uuid,
+                    'consumer_id' => $consumerId,
+                    'center_value' => $value,
+                    'start_date' => null,
+                    'end_date' => null
+                ];
+                if ($center[$value]['item_value2'] == 1) {
+                    $local['start_date'] = date('Y-m-d', time());
+                    $local['end_date'] = date('Y-m-d H:i:s',strtotime("+" . $hospital[$value] . " day"));
+                }
+
+                $insertAll[] = $local;
             }
 
             $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
