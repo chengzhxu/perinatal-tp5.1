@@ -154,7 +154,7 @@ class QuestionnaireService
         $result['milk']['advice'] = [$milk[1]];
 
         // 判断豆类
-        $bean = $this->switchTwo($ffq['bean'], [10, 10], 'bean');
+        $bean = $this->switchTwo($ffq['bean'], $value['bean'], 'bean');
         $result['bean']['result'] = [$bean[0]];
         $result['bean']['advice'] = [$bean[1]];
 

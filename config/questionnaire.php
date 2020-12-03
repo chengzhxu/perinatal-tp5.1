@@ -84,6 +84,7 @@ return [
 
     'analysis' => [
         'early' => [
+            'bean' => [15, 15],
             'milk' => [300, 500],
             'meatEgg' => [130, 180],
             'leanMeat' => [40, 65],
@@ -94,6 +95,7 @@ return [
             'potatoClass' => [50, 75],
         ],
         'middle' => [
+            'bean' => [20, 20],
             'milk' => [300, 500],
             'meatEgg' => [150, 200],
             'leanMeat' => [50, 75],
@@ -104,6 +106,7 @@ return [
             'potatoClass' => [75, 100],
         ],
         'late' => [
+            'bean' => [20, 20],
             'milk' => [300, 500],
             'meatEgg' => [200, 250],
             'leanMeat' => [75, 100],
