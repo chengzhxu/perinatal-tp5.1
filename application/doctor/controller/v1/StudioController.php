@@ -1273,7 +1273,24 @@ class StudioController extends UserInfoController
 
         $param = $request->post();
 
+        $consumerId = $param['consumerId'];
 
+        // 删除现有的权限
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_log_center_permission', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        // 如果权限数组不为空 则进行批量插入
+        if (!empty($param['centerList'])) {
+            $uuid = str_replace('-', '', uuid());
+
+            $insertAll = [];
+            foreach ($param['centerList'] as $item => $value) {
+                $insertAll[] = ['operation_token' => $uuid, 'consumer_id' => $consumerId, 'center_value' => $value, ];
+            }
+
+            $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
+        }
+
+        self::returnMsg();
     }
 }
-

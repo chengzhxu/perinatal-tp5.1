@@ -137,6 +137,9 @@ Route::group(
 
         // 加载健康中心功能列表
         Route::rule('/getCenterList', 'doctor/:version.studio/getCenterList', 'get|options');
+
+        // 保存健康中心权限
+        Route::rule('/saveCenterPermission', 'doctor/:version.studio/saveCenterPermission', 'post|options');
     }
 )->middleware('log');
 

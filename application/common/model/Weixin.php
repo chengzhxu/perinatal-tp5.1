@@ -103,6 +103,14 @@ class Weixin
     }
 
     /*
+     * 通用批量插入方法
+     * */
+    public function insertAllCommon($tablename, $data)
+    {
+        return Db::name('config')->name($tablename)->insertAll($data);
+    }
+
+    /*
      * 通用更新方法
      * */
     public function updateCommon($tablename, $where, $data)
