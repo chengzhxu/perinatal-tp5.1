@@ -253,6 +253,9 @@ class InterventionController extends Controller
         $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
         $distribution['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
         // 如果一日食谱举例值为空 则加载老食谱举例值
+        if (!is_array($distribution['oldRecipe'])) {
+            $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
+        }
         $distribution['recipe'] = $data['recipe'] == null ? $distribution['oldRecipe'] : json_decode($data['recipe'], true);
         unset($distribution['oldRecipe']);
 

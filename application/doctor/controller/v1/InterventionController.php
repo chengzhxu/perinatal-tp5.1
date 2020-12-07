@@ -380,6 +380,9 @@ class InterventionController extends UserInfoController
             $distribution['illness'] = json_decode($data['illnessLabel'], true);
 
             // 如果一日食谱举例值为空 则加载老食谱举例值
+            if (!is_array($distribution['oldRecipe'])) {
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
+            }
             $distribution['recipe'] = $data['recipe'] == null ? $distribution['oldRecipe'] : json_decode($data['recipe'], true);
             unset($distribution['oldRecipe']);
             $distribution['consumerInfo']['births'] = $data['currentBirths'];
