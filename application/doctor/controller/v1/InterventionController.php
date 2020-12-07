@@ -868,7 +868,7 @@ class InterventionController extends UserInfoController
             $distribution = $weiXin->queryCommon(
                 't_nutrition_distribution',
                 ['template_type' => $hotCardValue, 'is_delete' => 0],
-                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe'
+                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
             );
             if (!empty($distribution)) {
                 $weightRatio = json_decode($distribution['weightRatio'], true);
