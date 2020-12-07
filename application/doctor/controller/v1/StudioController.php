@@ -1331,15 +1331,15 @@ class StudioController extends UserInfoController
                 }
 
                 $insertAll[] = $local;
-                array_push($insertString, $center[$value]['item_key']);
+                array_push($insertString, "·" . $center[$value]['item_key']);
             }
 
             $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
 
             // 发送用户消息
             $string = '医生为您开通的一下服务，请及时记录
-            %s';
-            subSendCustomMsg($consumerInfo['openid'], sprintf($string, $insertString), 1);
+%s';
+            subSendCustomMsg($consumerInfo['openid'], sprintf($string, join("\r\n", $insertString)), 1);
         }
 
         self::returnMsg();
