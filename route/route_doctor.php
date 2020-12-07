@@ -324,3 +324,10 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
     // 获取精准法列表
     Route::rule('getAccurateList', 'doctor/:version.accurateMethod/getAccurateList', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/weight'], function () {
+
+    // 获取体重列表
+    Route::rule('getWeightList', 'doctor/:version.weight/getWeightList', 'get|options');
+
+})->middleware('log');

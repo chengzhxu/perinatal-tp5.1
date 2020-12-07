@@ -1276,6 +1276,12 @@ class StudioController extends UserInfoController
 
         $consumerId = $param['consumerId'];
 
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
         // 删除现有的权限
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_log_center_permission', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
@@ -1310,6 +1316,7 @@ class StudioController extends UserInfoController
             }
 
             $insertAll = [];
+            $insertString = [];
             foreach ($param['centerList'] as $item => $value) {
                 $local = [
                     'operation_token' => $uuid,
@@ -1324,9 +1331,15 @@ class StudioController extends UserInfoController
                 }
 
                 $insertAll[] = $local;
+                array_push($insertString, $center[$value]['item_key']);
             }
 
             $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
+
+            // 发送用户消息
+            $string = '医生为您开通的一下服务，请及时记录
+            %s';
+            subSendCustomMsg($consumerInfo['openid'], sprintf($string, $insertString), 1);
         }
 
         self::returnMsg();
