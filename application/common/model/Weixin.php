@@ -45,6 +45,18 @@ class Weixin
     /*
      * 通用查询方法
      * */
+    public function countCommon($tableName, $where)
+    {
+        $res = Db::table($tableName)
+            ->where($where)
+            ->count();
+
+        return $res;
+    }
+
+    /*
+     * 通用查询方法
+     * */
     public function queryCommonOrder($tableName, $where, $field, $order)
     {
         $res = Db::name('config')

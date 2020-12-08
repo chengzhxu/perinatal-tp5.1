@@ -109,9 +109,9 @@ class PushService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function getEvaluationResultPushTitle()
+    public function getEvaluationResultPushTitle($pushType)
     {
-          return  WxPushRuleRepo::getEvaluationResultTitle();
+          return  WxPushRuleRepo::getEvaluationResultTitle($pushType);
     }
 
 

@@ -1323,7 +1323,8 @@ class StudioController extends UserInfoController
                     'consumer_id' => $consumerId,
                     'center_value' => $value,
                     'start_date' => null,
-                    'end_date' => null
+                    'end_date' => null,
+                    'doctor_id' => $this->userInfo['id']
                 ];
                 if ($center[$value]['item_value2'] == 1) {
                     $local['start_date'] = date('Y-m-d', time());
@@ -1337,7 +1338,8 @@ class StudioController extends UserInfoController
             $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
 
             // 发送用户消息
-            $string = '医生为您开通的一下服务，请及时记录
+            $string = '医生已为您开通了以下服务，请点击下方“健康中心”进入，并及时完成相应评估及记录。
+            
 %s';
             subSendCustomMsg($consumerInfo['openid'], sprintf($string, join("\r\n", $insertString)), 1);
         }
