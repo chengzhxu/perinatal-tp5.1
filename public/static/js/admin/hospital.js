@@ -421,53 +421,74 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             })
         } else if (layEvent === 'startPermission') {
             datas = {"hospitalId": data.id, "type": 1};
-            showConfirm('确认启用配置权限的功能吗？', function (index) {
-                $.ajax({
-                    type: "PUT",
-                    method: 'put',
-                    headers: {token: localStorage.getItem("token")},
-                    url: '/v1/admin/api/updatePermission',
-                    data: JSON.stringify(datas),
-                    contentType: 'application/json',
-                    dataType: "json",
-                    success: function (result) {
-                        if (result.code == 200) {
-                            layer.msg(result.msg);
-                            reloadTable(tableObj);
-                        } else {
-                            layer.msg(result.msg);
-                        }
-                    },
-                    error: function (data) {
 
-                        layer.msg(data.responseJSON.msg);
-                    }
-                })
+            layer.confirm('确认启用配置权限的功能吗？', {
+                btn: ['确定','取消'] //按钮
+            }, function () {
+                if (!$(".layui-layer-btn0").hasClass("layui-btn-disabled")) {
+                    $(".layui-layer-btn0").addClass("layui-btn-disabled");
+                    layer.close();
+                    layer.msg('处理中...', {shade: [0.8, '#393D49'], time: 60 * 60 * 1000});
+                    $.ajax({
+                        type: "PUT",
+                        method: 'put',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/updatePermission',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                }
+                return
+            }, function () {
+
             });
         } else if (layEvent === 'stopPermission') {
             datas = {"hospitalId": data.id, "type": 0};
-            showConfirm('确认关闭配置权限的功能吗？', function (index) {
-                $.ajax({
-                    type: "PUT",
-                    method: 'put',
-                    headers: {token: localStorage.getItem("token")},
-                    url: '/v1/admin/api/updatePermission',
-                    data: JSON.stringify(datas),
-                    contentType: 'application/json',
-                    dataType: "json",
-                    success: function (result) {
-                        if (result.code == 200) {
-                            layer.msg(result.msg);
-                            reloadTable(tableObj);
-                        } else {
-                            layer.msg(result.msg);
-                        }
-                    },
-                    error: function (data) {
+            layer.confirm('确认关闭配置权限的功能吗？', {
+                btn: ['确定','取消'] //按钮
+            }, function () {
+                if (!$(".layui-layer-btn0").hasClass("layui-btn-disabled")) {
+                    $(".layui-layer-btn0").addClass("layui-btn-disabled");
+                    layer.close();
+                    layer.msg('处理中...', {shade: [0.8, '#393D49'], time: 60 * 60 * 1000});
+                    $.ajax({
+                        type: "PUT",
+                        method: 'put',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/updatePermission',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
 
-                        layer.msg(data.responseJSON.msg);
-                    }
-                })
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                }
+                return
+            }, function () {
+
             });
         }
     });
