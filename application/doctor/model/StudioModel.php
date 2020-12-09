@@ -968,4 +968,27 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->order('result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
+
+    public function countUseHealthCenter($consumerId)
+    {
+
+        return Db::table('t_attention')
+            ->alias('attention')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'attention.`attention_source` = hospitalOutpatient.`id`')
+            ->join('t_hospital hospital', 'hospital.`id` = hospitalOutpatient.`hospital_id`')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'hospital.is_delete' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.is_use_center' => 1,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.attention_user' => $consumerId,
+                ]
+            )
+            ->count();
+    }
 }

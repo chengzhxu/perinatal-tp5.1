@@ -114,6 +114,9 @@ Route::group(
         //选择医院信息
         Route::rule('/hospital/select', 'admin/:version.hospital/firstHospital', 'get|options');
         Route::rule('/hospital/list', 'admin/:version.hospital/hospitalList', 'get|options');
+
+        Route::rule('/updatePermission', 'admin/:version.hospital/updatePermission', 'put|options');
+
         //删除医院信息
         Route::rule('/hospital/:id', 'admin/:version.hospital/del', 'delete|options')->pattern(['id' => '\d+']);
         //添加医院信息

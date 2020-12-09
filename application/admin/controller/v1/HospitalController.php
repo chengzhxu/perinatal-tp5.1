@@ -14,9 +14,11 @@ use app\admin\validate\HospitalValidate;
 use app\common\model\SysDictModel;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\InterventionModel;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use think\Controller;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
@@ -898,5 +900,34 @@ class HospitalController extends Controller
         $data = $hospitalModel->getPermissionLimit($item, ['limit.hospital_id' => $hospitalId]);
 
         self::returnMsg(200, $data);
+    }
+
+    public function updatePermission(Request $request)
+    {
+
+        $hospitalId = $request->put('hospitalId', '');
+        $type = $request->put('type', '');
+
+        if ($hospitalId == '' || $type === '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_hospital', ['id' => $hospitalId, 'is_delete' => 0, 'op_status' => 0], ['is_use_center' => $type]);
+
+        // TODO 开启关闭后更改权限设置
+        $hospitalModel = new HospitalModel();
+        if ($type === 0) {
+            $hospitalModel->updateBatchPermission($hospitalId);
+        } else {
+            $interventionModel = new InterventionModel();
+            $data = $interventionModel->queryDataDict('auto_health_center');
+            if (!empty($data)) {
+                foreach ($data as $item => $value) {
+                    $hospitalModel->insertBatchPermission($hospitalId, $value['item_value']);
+                }
+            }
+        }
+        self::returnMsg();
     }
 }

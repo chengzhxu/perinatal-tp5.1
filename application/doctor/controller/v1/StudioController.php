@@ -1312,7 +1312,7 @@ class StudioController extends UserInfoController
                     $hospital[$value['centerValue']] = $value['timeLimit'];
                 }
             } else {
-                self::returnMsg(4400, '医院未配置健康中心限时时间');
+                self::returnMsg(4400, '医院限时配置未开启，如需开启请联系管理员');
             }
 
             $insertAll = [];

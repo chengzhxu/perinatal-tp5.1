@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\StudioModel;
 
 class StudioService
 {
@@ -33,13 +34,14 @@ class StudioService
         // 查询健康中心列表
         $weiXin = new Weixin();
 
-        $count = $weiXin->countCommon('t_attention', ['attention_source' => 5, 'source_type' => 3, 'attention_user' => $consumerId, 'user_type' => 2]);
+        $studioModel = new StudioModel();
+        $count = $studioModel->countUseHealthCenter($consumerId);
 
         $res = $weiXin->queryDataDict('consumer_health_center', 1, 99);
         $resArray = $res->toArray();
         $data = $resArray['data'];
 
-        // TODO 对除北京的医院限制
+        //
         if ($count == 0) {
 
             foreach ($data as $item => $value) {
