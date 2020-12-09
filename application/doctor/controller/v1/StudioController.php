@@ -1324,7 +1324,8 @@ class StudioController extends UserInfoController
                     'center_value' => $value,
                     'start_date' => null,
                     'end_date' => null,
-                    'doctor_id' => $this->userInfo['id']
+                    'doctor_id' => $this->userInfo['id'],
+                    'hospital_id' => $this->userInfo['hospital_id']
                 ];
                 if ($center[$value]['item_value2'] == 1) {
                     $local['start_date'] = date('Y-m-d', time());
