@@ -27,7 +27,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
             // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
-                field: 'lock', title: '操作', width: 450, templet: function (data) {
+                field: 'lock', title: '操作', width: 600, templet: function (data) {
                     var b, c, d, e;
                     b = '<button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="subEdit" >修改</button>';
                     c = '<button class="layui-btn  layui-btn-sm" lay-event="subAdd" >添加</button>';
@@ -45,7 +45,15 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     k = '<button class="layui-btn layui-btn-sm" lay-event="columnAuthorization" >列表授权</button>';
 
-                    return c + b + e + f + k + d;
+                    if (data.isUseCenter === 0) {
+                        l = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" disabled lay-event="timeLimit" >限时设置</button>';
+                        p = '<button class="layui-btn layui-btn-sm" lay-event="startPermission" >启动配置权限</button>';
+                    } else {
+                        l = '<button class="layui-btn layui-btn-sm" lay-event="timeLimit" >限时设置</button>';
+                        p = '<button class="layui-btn layui-btn-sm" lay-event="stopPermission" >关闭配置权限</button>';
+                    }
+
+                    return c + b + e + f + k + l + p + d;
                 }, unresize: true, align: 'center'
             },
             {
@@ -340,7 +348,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     })
                 },
             })
-        } else if (layEvent = 'selectRole') {
+        } else if (layEvent === 'selectRole') {
             showDialogByGet({
                 title: '设置角色'
                 , template: '/admin/hospital/sethospitalrole'
@@ -375,6 +383,92 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                     })
                 }
             })
+        } else if (layEvent === 'timeLimit') {
+            showDialogByGet({
+                title: '授权'
+                , template: '/admin/hospital/template/center'
+                , tableObj: tableObj
+                , width: 600
+                , height: 500
+                , htmlData: data,
+                yes: function (index, layero, layerInstance) {
+                    var datas = $(".fsh-center").parseForm();
+                    datas.hospitalId = data.id;
+                    console.log(datas);
+                    $.ajax({
+                        type: "POST",
+                        method: 'post',
+                        headers: {token: localStorage.getItem("token")},
+                        url: '/v1/admin/api/centerPermissionLimit',
+                        data: JSON.stringify(datas),
+                        contentType: 'application/json',
+                        dataType: "json",
+                        success: function (result) {
+                            if (result.code == 200) {
+                                layer.msg(result.msg);
+                                layerInstance.closeAll()
+                                reloadTable(tableObj);
+                            } else {
+                                layer.msg(result.msg);
+                            }
+                        },
+                        error: function (data) {
+
+                            layer.msg(data.responseJSON.msg);
+                        }
+                    })
+                },
+            })
+        } else if (layEvent === 'startPermission') {
+            datas = {"hospitalId": data.id, "type": 1};
+            showConfirm('确认启用配置权限的功能吗？', function (index) {
+                $.ajax({
+                    type: "PUT",
+                    method: 'put',
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/updatePermission',
+                    data: JSON.stringify(datas),
+                    contentType: 'application/json',
+                    dataType: "json",
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                        }
+                    },
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
+                    }
+                })
+            });
+        } else if (layEvent === 'stopPermission') {
+            datas = {"hospitalId": data.id, "type": 0};
+            showConfirm('确认关闭配置权限的功能吗？', function (index) {
+                $.ajax({
+                    type: "PUT",
+                    method: 'put',
+                    headers: {token: localStorage.getItem("token")},
+                    url: '/v1/admin/api/updatePermission',
+                    data: JSON.stringify(datas),
+                    contentType: 'application/json',
+                    dataType: "json",
+                    success: function (result) {
+                        if (result.code == 200) {
+                            layer.msg(result.msg);
+                            reloadTable(tableObj);
+                        } else {
+                            layer.msg(result.msg);
+                        }
+                    },
+                    error: function (data) {
+
+                        layer.msg(data.responseJSON.msg);
+                    }
+                })
+            });
         }
     });
 

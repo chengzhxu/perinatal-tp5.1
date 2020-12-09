@@ -134,6 +134,12 @@ Route::group(
 
         // 修改用户基本信息
         Route::rule('/updateConsumerBaseInfo', 'doctor/:version.studio/updateConsumerBaseInfo', 'put|options');
+
+        // 加载健康中心功能列表
+        Route::rule('/getCenterList', 'doctor/:version.studio/getCenterList', 'get|options');
+
+        // 保存健康中心权限
+        Route::rule('/saveCenterPermission', 'doctor/:version.studio/saveCenterPermission', 'post|options');
     }
 )->middleware('log');
 
@@ -338,4 +344,11 @@ Route::group(['name' => ':version/doctor/accurate'], function () {
 
     // 精准法详情(报告集合页)
     Route::rule('accurateInfo', 'doctor/:version.accurateMethod/accurateInfo', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/weight'], function () {
+
+    // 获取体重列表
+    Route::rule('getWeightList', 'doctor/:version.weight/getWeightList', 'get|options');
+
 })->middleware('log');

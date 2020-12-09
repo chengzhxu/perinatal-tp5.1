@@ -14,9 +14,11 @@ use app\admin\validate\HospitalValidate;
 use app\common\model\SysDictModel;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\InterventionModel;
 use app\utils\AdminConstant;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use think\Controller;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
@@ -157,22 +159,22 @@ class HospitalController extends Controller
         $map = [];
         if (!empty($query['keyword'])) {
 
-            $map[] = ['name', "like", '%'.$query['keyword'].'%'];
+            $map[] = ['name', "like", '%' . $query['keyword'] . '%'];
         }
 
         $data = HospitalModel::where(
             [
                 'sup_hospital_id' => 0,
-                'is_delete'       => 0,
-                'op_status'       => 0,
+                'is_delete' => 0,
+                'op_status' => 0,
             ]
         )->where($map)->paginate($pageSize, false, ['page' => $page])->toArray();
 
         $result = [
-            'code'  => 0,
-            'msg'   => '成功',
+            'code' => 0,
+            'msg' => '成功',
             'count' => $data['total'],
-            'data'  => $data['data'],
+            'data' => $data['data'],
         ];
 
         return json($result);
@@ -284,9 +286,9 @@ class HospitalController extends Controller
         $hospital = new HospitalModel();
         $hospital->update(
             [
-                'update_by'      => $userInfo['userId'],
-                'update_time'    => date('Y-m-d H:i:s', time()),
-                'op_status'      => 1,
+                'update_by' => $userInfo['userId'],
+                'update_time' => date('Y-m-d H:i:s', time()),
+                'op_status' => 1,
                 'op_update_time' => date('Y-m-d H:i:s', time()),
             ],
             [
@@ -326,8 +328,8 @@ class HospitalController extends Controller
             $outpatient = $result['data'];
             for ($i = 0; $i < count($outpatient); $i++) {
                 $data = [
-                    'id'               => $outpatient[$i]['id'],
-                    'outpatient_name'  => $outpatient[$i]['outpatient_name'],
+                    'id' => $outpatient[$i]['id'],
+                    'outpatient_name' => $outpatient[$i]['outpatient_name'],
                     'outpatient_level' => $outpatient[$i]['outpatient_level'],
                     'checked' => 0
                 ];
@@ -337,7 +339,7 @@ class HospitalController extends Controller
                 } else {
                     for ($j = 0; $j < count($hospitalOutpatient); $j++) {
                         if ($outpatient[$i]['id'] == $hospitalOutpatient[$j]['outpatient_id']) {
-                            if($hospitalOutpatient[$j]['op_status'] == 1) {
+                            if ($hospitalOutpatient[$j]['op_status'] == 1) {
                                 $data['checked'] = 0;
                             } else {
                                 $data['checked'] = 1;
@@ -353,9 +355,9 @@ class HospitalController extends Controller
         }
 
         $pageResult = [
-            'page'      => AdminConstant::PAGE_MIN,
-            'pageSize'  => AdminConstant::PAGE_SIZE_MAX,
-            'total'     => $result['total'],
+            'page' => AdminConstant::PAGE_MIN,
+            'pageSize' => AdminConstant::PAGE_SIZE_MAX,
+            'total' => $result['total'],
             'totalPage' => AdminConstant::PAGE_MIN,
         ];
 
@@ -442,8 +444,8 @@ class HospitalController extends Controller
                 $hospitalOutpatientModel = new HospitalOutpatientModel();
                 $hospitalOutpatientModel->save(
                     [
-                        'hospital_id'    => $data['hospitalId'],
-                        'outpatient_id'  => $outpatientIds[$i],
+                        'hospital_id' => $data['hospitalId'],
+                        'outpatient_id' => $outpatientIds[$i],
                         'create_user_id' => $userInfo['userId'],
                     ]
                 );
@@ -484,8 +486,8 @@ class HospitalController extends Controller
 
             $hospitalOutpatientModel->update(
                 [
-                    'hospital_id'    => $data['hospitalId'],
-                    'outpatient_id'  => $data['outpatientId'],
+                    'hospital_id' => $data['hospitalId'],
+                    'outpatient_id' => $data['outpatientId'],
                     'create_user_id' => $userInfo['userId'],
                     'op_status' => 0,
                     'op_update_time' => date('Y-m-d H:i:s', time())
@@ -497,8 +499,8 @@ class HospitalController extends Controller
         } else {
             $hospitalOutpatientModel->insert(
                 [
-                    'hospital_id'    => $data['hospitalId'],
-                    'outpatient_id'  => $data['outpatientId'],
+                    'hospital_id' => $data['hospitalId'],
+                    'outpatient_id' => $data['outpatientId'],
                     'create_user_id' => $userInfo['userId'],
                 ]
             );
@@ -541,8 +543,8 @@ class HospitalController extends Controller
 
             $hospitalOutpatientModel->update(
                 [
-                    'hospital_id'    => $data['hospitalId'],
-                    'outpatient_id'  => $data['outpatientId'],
+                    'hospital_id' => $data['hospitalId'],
+                    'outpatient_id' => $data['outpatientId'],
                     'update_user_id' => $userInfo['userId'],
                     'update_time' => date('Y-m-d H:i:s', time()),
                     'op_status' => 1,
@@ -716,10 +718,10 @@ class HospitalController extends Controller
         if (!empty($list)) {
             foreach ($list as $item => $value) {
                 $data = [
-                    'open'    => true,
-                    'id'      => $value['id'],
-                    'pId'     => $value['parent_id'],
-                    'name'    => $value['model_name'],
+                    'open' => true,
+                    'id' => $value['id'],
+                    'pId' => $value['parent_id'],
+                    'name' => $value['model_name'],
                     'nocheck' => false,
                 ];
 
@@ -809,6 +811,123 @@ class HospitalController extends Controller
             }
         }
 
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 查询限时列表
+     *
+     * @author   zhd
+     * @date 2020-12-03 16:13:30
+     * @param
+     * @name time
+     */
+    public function getTimeLimitList(Request $request)
+    {
+
+        $item = $request->get('item');
+        $where = [
+            'di.item_value2' => 1
+        ];
+
+        $hospitalModel = new HospitalModel();
+        $data = $hospitalModel->queryDataDict($item, $where);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 操作健康中心限时表
+     *
+     * @author   zhd
+     * @date 2020-12-03 16:42:30
+     * @param $request
+     * @name time
+     */
+    public function centerPermissionLimit(Request $request)
+    {
+
+        $param = $request->post();
+        if ($param['centerValue'] == '' || $param['timeLimit'] == '' || $param['hospitalId'] == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $info = $weiXin->queryCommon('t_center_permission_limit',
+            [
+                'hospital_id' => $param['hospitalId'],
+                'center_value' => $param['centerValue']
+            ], 'id');
+
+        if (empty($info)) {
+            $weiXin->insertCommon('t_center_permission_limit',
+                [
+                    'hospital_id' => $param['hospitalId'],
+                    'center_value' => $param['centerValue'],
+                    'time_limit' => $param['timeLimit'] - 1
+                ]
+            );
+        } else {
+            $weiXin->updateCommon('t_center_permission_limit',
+                [
+                    'hospital_id' => $param['hospitalId'],
+                    'center_value' => $param['centerValue'],
+                ],
+                [
+                    'time_limit' => $param['timeLimit'] - 1
+                ]
+            );
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取医院限时信息
+     *
+     * @author   zhd
+     * @date 2020-12-03 17:22:30
+     * @name time
+     * @param Request $request
+     */
+    public function getPermissionLimit(Request $request)
+    {
+
+        $hospitalId = $request->get("hospitalId");
+        $item = $request->get('item');
+
+        $hospitalModel = new HospitalModel();
+        $data = $hospitalModel->getPermissionLimit($item, ['limit.hospital_id' => $hospitalId]);
+
+        self::returnMsg(200, $data);
+    }
+
+    public function updatePermission(Request $request)
+    {
+
+        $hospitalId = $request->put('hospitalId', '');
+        $type = $request->put('type', '');
+
+        if ($hospitalId == '' || $type === '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_hospital', ['id' => $hospitalId, 'is_delete' => 0, 'op_status' => 0], ['is_use_center' => $type]);
+
+        // TODO 开启关闭后更改权限设置
+        $hospitalModel = new HospitalModel();
+        if ($type === 0) {
+            $hospitalModel->updateBatchPermission($hospitalId);
+        } else {
+            $interventionModel = new InterventionModel();
+            $data = $interventionModel->queryDataDict('auto_health_center');
+            if (!empty($data)) {
+                foreach ($data as $item => $value) {
+                    $hospitalModel->insertBatchPermission($hospitalId, $value['item_value']);
+                }
+            }
+        }
         self::returnMsg();
     }
 }

@@ -29,11 +29,11 @@ class WxPushRuleRepo
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getEvaluationResultTitle()
+    public static function getEvaluationResultTitle($pushType)
     {
 
         $model =  WxPushRuleModel::where('wechat_code', 2)
-            ->where('push_type', 7)
+            ->where('push_type', $pushType)
             ->where('wechat_event', 0)
             ->where('is_close', 0)
             ->where('is_delete', 0)

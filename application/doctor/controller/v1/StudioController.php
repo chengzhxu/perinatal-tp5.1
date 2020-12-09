@@ -21,7 +21,9 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\StudioService;
 use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -1238,5 +1240,114 @@ class StudioController extends UserInfoController
         }
     }
 
-}
+    /**
+     * 方法描述 加载健康中心功能列表
+     *
+     * @author   zhd
+     * @date 2020-12-02 14:30:30
+     * @param
+     * @name time
+     * @return
+     */
+    public function getCenterList(Request $request)
+    {
 
+        $consumerId = $request->get("consumerId", '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $studioService = new StudioService();
+        $data = $studioService->getCenterList($consumerId);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 保存健康中心权限
+     *
+     * @author   zhd
+     * @date 2020-12-02 17:07:30
+     * @param $request
+     * @name time
+     */
+    public function saveCenterPermission(Request $request)
+    {
+
+        $param = $request->post();
+
+        $consumerId = $param['consumerId'];
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        // 删除现有的权限
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_log_center_permission', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        // 如果权限数组不为空 则进行批量插入
+        if (!empty($param['centerList'])) {
+            $uuid = str_replace('-', '', uuid());
+
+            // 查询健康中心权限信息
+            $res = $weiXin->queryDataDict('consumer_health_center', 1, 99);
+            $resArray = $res->toArray();
+            $data = $resArray['data'];
+
+            $center = [];
+
+            if (!empty($data)) {
+                foreach ($data as $item => $value) {
+                    $center[$value['item_value']] = $value;
+                }
+            }
+
+            // 查询医院显示权限功能
+            $bloodSugarModel = new BloodSugarModel();
+            $centerPermission = $bloodSugarModel->selectCommon('t_center_permission_limit', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0], 'center_value centerValue, time_limit timeLimit');
+            $hospital = [];
+            if (!empty($centerPermission)) {
+                foreach ($centerPermission as $item => $value) {
+                    $hospital[$value['centerValue']] = $value['timeLimit'];
+                }
+            } else {
+                self::returnMsg(4400, '医院限时配置未开启，如需开启请联系管理员');
+            }
+
+            $insertAll = [];
+            $insertString = [];
+            foreach ($param['centerList'] as $item => $value) {
+                $local = [
+                    'operation_token' => $uuid,
+                    'consumer_id' => $consumerId,
+                    'center_value' => $value,
+                    'start_date' => null,
+                    'end_date' => null,
+                    'doctor_id' => $this->userInfo['id'],
+                    'hospital_id' => $this->userInfo['hospital_id']
+                ];
+                if ($center[$value]['item_value2'] == 1) {
+                    $local['start_date'] = date('Y-m-d', time());
+                    $local['end_date'] = date('Y-m-d H:i:s',strtotime("+" . $hospital[$value] . " day"));
+                }
+
+                $insertAll[] = $local;
+                array_push($insertString, "·" . $center[$value]['item_key']);
+            }
+
+            $weiXin->insertAllCommon('t_log_center_permission', $insertAll);
+
+            // 发送用户消息
+            $string = '医生已为您开通了以下服务，请点击下方“健康中心”进入，并及时完成相应评估及记录。
+            
+%s';
+            subSendCustomMsg($consumerInfo['openid'], sprintf($string, join("\r\n", $insertString)), 1);
+        }
+
+        self::returnMsg();
+    }
+}

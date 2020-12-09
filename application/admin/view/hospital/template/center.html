@@ -1,0 +1,88 @@
+<form class="fsh-center">
+    <input type="hidden" id="hospitalId" name="hospitalId" value="<%=id%>">
+    <div id="add_form" class="layui-form">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><i style="color: red">*</i> 类型</label>
+            <div class="layui-input-block">
+                <select name="centerValue" id="centerValue" lay-verify="required">
+                    <option value="" selected="selected" disabled>类型</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i style="color: red">*</i> 限时</label>
+            <div class="layui-input-block">
+                <input name="timeLimit"  lay-verify="required" placeholder="限时" class="layui-input"/>
+            </div>
+        </div>
+    </div>
+</form>
+
+<br/>
+<br/>
+<br/>
+<table id="permissionList" class="layui-hide" lay-filter="permissionList"></table>
+
+<script>
+    getAccountType();
+    loadList();
+    function getAccountType() {
+        $.ajax({
+            type: "GET",
+            method: 'GET',
+            headers: {token: localStorage.getItem("token")},
+            url: '/v1/admin/api/getTimeLimitList?item=consumer_health_center',
+            data: '',
+            success: function (result) {
+                if (result.code == 200) {
+                    var add = document.getElementById("centerValue");
+                    for(var i = 0; i < result.content.length; i++){
+                        var option = document.createElement("option");
+                        option.innerText = result.content[i].item_key;
+                        option.value = result.content[i].item_value;
+                        add.append(option);
+                        layui.form.render('select')
+                    }
+                } else {
+                    layer.msg(result.msg);
+                }
+            },
+            error: function (data) {
+
+                layer.msg(data.responseJSON.msg);
+            }
+        })
+    }
+    
+    function loadList() {
+        var hospitalId = $("input[name='hospitalId']").val();
+        $.ajax({
+            type: "GET",
+            method: 'GET',
+            headers: {token: localStorage.getItem("token")},
+            url: '/v1/admin/api/getPermissionLimit?item=consumer_health_center&hospitalId=' + hospitalId,
+            data: '',
+            success: function (result) {
+                if (result.code == 200) {
+                    layui.use('table', function(){
+                        var table = layui.table;
+                        table.render({
+                            elem: '#permissionList'
+                            ,cols: [[
+                                ,{field:'centerValue', title:'权限名' , width: 340, sort: true, align: 'center'}
+                                ,{field:'timeLimit', title:'限时天数', width: 200, sort: true, align: 'center'}
+                            ]]
+                            ,data: result.content
+                        });
+                    });
+                } else {
+                    layer.msg(result.msg);
+                }
+            },
+            error: function (data) {
+
+                layer.msg(data.responseJSON.msg);
+            }
+        });
+    }
+</script>

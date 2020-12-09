@@ -1,0 +1,116 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2020/12/4 13:46
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\model;
+
+
+use think\Db;
+
+class WeightModel
+{
+
+    public function getWeightList($attentionSource, $where, $page, $pageSize)
+    {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join(
+                't_attention attention',
+                'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
+            )
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                ]
+            )
+            ->whereRaw($where)
+            ->order('weightWarning desc, consumerInfo.reg_time desc')
+            ->field(
+                'DISTINCT consumerInfo.id consumerId,
+                            consumerInfo.registration_number registrationNumber,
+	                        consumerInfo.birth_date birthDate,
+	                        consumerInfo.real_name realName,
+	                         consumerInfo.last_menstrual lastMenstrual,
+	                         item.item_value groupLabelString,
+	                         consumerInfo.pregnancy_weight pregnancyWeight,
+	                         consumerInfo.height,
+	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
+                             IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
+            )
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function countWeightList($attentionSource, $where)
+    {
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join(
+                't_attention attention',
+                'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
+            )
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                ]
+            )
+            ->whereRaw($where)
+            ->field(
+                'count(DISTINCT consumerInfo.id) num'
+            )
+            ->find();
+    }
+
+    public function getPregnancyWeight($idList)
+    {
+
+        $sql = Db::table('t_consumer_pregnancy_weight')
+            ->whereIn('consumer_id', $idList)
+            ->where(
+                [
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                ]
+            )
+            ->whereNotNull('weight_change')
+            ->field('max(id) id')
+            ->group('consumer_id')
+            ->select();
+
+        return Db::table('t_consumer_pregnancy_weight')
+            ->order('update_time')
+            ->field('consumer_id consumerId, pregnancy_weight pregnancyWeight, weight_change weightChange, weight_low_limit weightLowLimit, weight_upper_limit weightUpperLimit, update_time updateTime')
+            ->whereIn('id', array_column($sql, 'id'))
+            ->select();
+    }
+}

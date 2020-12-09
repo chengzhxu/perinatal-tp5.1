@@ -18,6 +18,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\WeightService;
+use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -222,6 +223,10 @@ class AuthController extends Controller
 
         $weightService = new WeightService();
         $weightService->resetCurve($consumer, $bmi);
+        // 完善信息后给用户推送客服信息
+        if ($pushTitle = (new PushService)->getEvaluationResultPushTitle(9)) {
+            subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
+        }
 
         self::returnMsg();
     }

@@ -144,7 +144,7 @@ class EvaluationController extends Controller
         $pushService->addWeightTemplate($consumer);
 
         // 直接推送消息
-        if ($pushTitle = $pushService->getEvaluationResultPushTitle()) {
+        if ($pushTitle = $pushService->getEvaluationResultPushTitle(7)) {
             trace('consumer_id='.$consumerId . ', openid=' . $userInfo['openid'] .', push_title=' . $pushTitle);
             subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
         }

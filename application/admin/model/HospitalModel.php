@@ -302,4 +302,62 @@ class HospitalModel extends Model
             ->field('per.model_code modelCode')
             ->select();
     }
+
+    public function queryDataDict($queryType, $where, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->where($where)
+            ->order('sort', $sort)
+            ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
+            ->select();
+
+        return $subSql;
+    }
+
+    public function getPermissionLimit($queryType, $where, $sort = 'asc')
+    {
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->join('t_center_permission_limit limit', 'limit.center_value = di.item_value')
+            ->where('dn.code', $queryType)
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->where('limit.is_delete', 0)
+            ->where($where)
+            ->order('sort', $sort)
+            ->field('di.item_key centerValue, limit.time_limit timeLimit')
+            ->select();
+
+        return $subSql;
+    }
+
+    public function insertBatchPermission($hospitalId, $centerValue)
+    {
+
+        return Db::query("
+        INSERT INTO t_log_center_permission(operation_token, doctor_id, consumer_id, center_value)
+SELECT 'admin', 0, consumerInfo.id, '$centerValue' FROM `t_wx_consumer_info` consumerInfo JOIN (
+SELECT DISTINCT attention_user FROM t_attention WHERE attention_source IN (
+SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_delete = 0 AND op_status = 0
+) AND source_type = 3 AND user_type = 2
+) attention ON consumerInfo.id = attention.attention_user WHERE consumerInfo.is_evaluation = 1; ;
+        ");
+    }
+
+    public function updateBatchPermission($hospitalId)
+    {
+        return Db::query("
+        UPDATE t_log_center_permission permission JOIN (
+SELECT DISTINCT attention_user FROM t_attention WHERE attention_source IN (
+SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_delete = 0 AND op_status = 0
+) AND source_type = 3 AND user_type = 2
+) attention ON permission.consumer_id = attention.attention_user SET is_delete = 1;
+        ");
+    }
 }
