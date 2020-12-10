@@ -93,20 +93,6 @@ class TestController extends Controller
     public function testseven()
     {
 
-        $doctor = [
-            [
-                'openid' => 'oZzmts6Pgm0J221G4-ACNRno7MIM',
-                'id'     => 3
-            ]
-        ];
-
-        foreach ($doctor as $item => $value) {
-            $array = [
-                'keyword2' => 3 . Constant::INDICATORS_EXCEPTION_INFO,
-            ];
-            BaseUtil::sendInterventionInfo($array, $value['openid'], 0, Constant::INDICATORS_EXCEPTION);
-        }
-
-        self::returnMsg();
+        var_dump(birthdayAccurate('1993-10-07', '2019-12-10'));exit;
      }
 }

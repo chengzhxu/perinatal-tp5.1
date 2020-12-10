@@ -19,12 +19,17 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\repo\ConsumerWeightRepo;
+use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\Send;
 use think\facade\Config;
 
 class WeightService
 {
+
+    use Send;
+
     /**
      * 计算孕周, 当孕妇自己修改体重的时候
      *
@@ -332,8 +337,14 @@ class WeightService
 
         array_unshift($curves, $curve);
 
+        $data = [
+            'bmiRange' => $bmiRange,
+            'lastCurveWight' => $curveWeight,
+            'weightCurve' => $curves,
+        ];
+
         if ($type === 'consumer') {
-            $msg = $this->dealWeightCurveMsg(
+            list($msg, $advice) = $this->dealWeightCurveMsg(
                 $bmi,
                 $curveWeight['gestationAge'],
                 $curveWeight['weightChange'],
@@ -341,6 +352,9 @@ class WeightService
                 $curveWeight['upperLimit'],
                 $consumerId
             );
+            $data['message'] = join("；", $msg);
+            $data['messageArray'] = $msg;
+            $data['advice'] = $advice;
         } else {
             $msg = $this->dealDoctorWeightCurveMsg(
                 $bmi,
@@ -350,15 +364,10 @@ class WeightService
                 $curveWeight['upperLimit'],
                 $consumerId
             );
-        }
 
-        $data = [
-            'message'     => join("；", $msg),
-            'bmiRange' => $bmiRange,
-            'lastCurveWight' => $curveWeight,
-            'weightCurve' => $curves,
-            'messageArray' => $msg
-        ];
+            $data['message'] = join("；", $msg);
+            $data['messageArray'] = $msg;
+        }
 
         return $data;
     }
@@ -453,6 +462,7 @@ class WeightService
     public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, $consumerId)
     {
         $resultArray = [];
+        $advice = [];
         $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -464,19 +474,23 @@ class WeightService
                     $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.overweight.key4');
+                    $advice = config('weightadvice.early.non_obese.overweight');
                 } elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.little.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.little.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.little.key4');
+                    $advice = config('weightadvice.early.non_obese.little');
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
+                    $advice = config('weightadvice.early.non_obese.weight_loss');
                 }else {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.reasonable.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.reasonable.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.reasonable.key3');
+                    $advice = config('weightadvice.early.non_obese.reasonable');
                 }
             } else {
                 if ($weightChange > Constant::WEIGHT_UPPER) {
@@ -484,17 +498,22 @@ class WeightService
                     $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
                     $resultArray[3] = Config::get('corveweight.early.obese.overweight.key4');
+                    $advice = config('weightadvice.early.obese.overweight');
                 } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
                     $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
+                    $advice = config('weightadvice.early.obese.minus');
                 } else {
                     $resultArray[0] = Config::get('corveweight.early.obese.reasonable.key1');
+                    $advice = config('weightadvice.early.obese.reasonable');
                 }
             }
         } else {
             if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
                 $str = "中";
+                $week = 'middle';
             } else {
                 $str = "晚";
+                $week = 'late';
             }
 
             $rangeValue = $this->getRangeValue($bmi);
@@ -507,12 +526,15 @@ class WeightService
                 $resultArray[2] = Config::get('corveweight.late.common.little.key4');
                 $resultArray[3] = Config::get('corveweight.late.common.little.key3');
 
+                $advice = config('weightadvice.' . $week . '.non_obese.little');
             } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // BMI >= 30 增重过少
                 $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.minus.key1'));
                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
                 $resultArray[2] = Config::get('corveweight.late.common.minus.key3');
                 $resultArray[3] = Config::get('corveweight.late.common.minus.key4');
+
+                $advice = config('weightadvice.' . $week . '.obese.little');
             } else {
                 // 增重过多
                 if ($weightChange > $upperLimit) {
@@ -526,17 +548,21 @@ class WeightService
                     $warningRes = $this->checkWeightTooFast($consumerId, $bmi, $gestationAge);
                     $resultArray = $warningRes['result'];
 
+                    $advice = config('weightadvice.' . $week . '.common.reasonable');
+
                     // 如果为空 则为增重合理的结果
                     if (empty($resultArray)) {
                         $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.reasonable.key1'));
                         $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.reasonable.key2'));
                         $resultArray[2] = Config::get('corveweight.late.common.reasonable.key3');
+
+                        $advice = config('weightadvice.' . $week . '.common.too_fast');
                     }
                 }
             }
         }
 
-        return $resultArray;
+        return [$resultArray, $advice];
     }
 
     /**
@@ -736,4 +762,48 @@ class WeightService
 
         return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString];
     }
+
+    public function getWeightReportInfo($consumerId, $reportId)
+    {
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0],
+            'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek');
+        if (empty($res)) {
+            self::returnMsg(4400, '报告信息未找到');
+        }
+
+        $consumerInfo = [
+            'realName' => $consumerInfo['realName'],
+            'profession' => $consumerInfo['profession'],
+            'height' => round($consumerInfo['height']),
+            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+            'gestationalWeek' => $res['currentGestationalWeek'],
+            'births'    => $res['currentBirths'],
+            'registrationNumber' => $consumerInfo['registrationNumber'],
+            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate'])
+        ];
+
+        $report = [
+            'reportId' => $res['reportId'],
+            'dietAdvice' => json_decode($res['dietAdvice'], true),
+            'otherDietAdvice' => json_decode($res['otherDietAdvice'], true),
+            'sportAdvice' => json_decode($res['sportAdvice'], true),
+            'doctorAdvice' => $res['doctorAdvice'],
+            'isSave' => $res['isSave'],
+            'isSend' => $res['isSend'],
+            'isPrint' => $res['isPrint'],
+        ];
+
+        return ['consumerInfo' => $consumerInfo, 'report' => $report];
+    }
+
 }

@@ -71,6 +71,8 @@ Route::group(':version/consumer', function () {
         // 体重曲线
         Route::rule('curve', 'consumer/:version.weight/curve', 'get|options');
 
+        // 获取体重记录列表
+        Route::rule('getWeightReportList', 'consumer/:version.weight/getWeightReportList', 'get|options');
     });
 
     // my

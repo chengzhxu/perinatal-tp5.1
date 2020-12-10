@@ -116,7 +116,7 @@ class QuestionnaireController extends UserInfoController
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
-                'age'      => birthday($consumerInfo['birthDate']),
+                // 'age'      => birthday($consumerInfo['birthDate']),
                 //'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
@@ -132,6 +132,7 @@ class QuestionnaireController extends UserInfoController
         ];
 
         $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
+        $result['userInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $result['report']['recordDate']);
 
         $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
 
@@ -408,7 +409,7 @@ class QuestionnaireController extends UserInfoController
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
-                'age'      => birthday($consumerInfo['birthDate']),
+                // 'age'      => birthday($consumerInfo['birthDate']),
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
@@ -423,6 +424,7 @@ class QuestionnaireController extends UserInfoController
         $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
         $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
         $result['userInfo']['births'] = $ffqInfo['currentBirths'];
+        $result['userInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
         $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
         if ($ffqInfo['isSave'] == 1) {

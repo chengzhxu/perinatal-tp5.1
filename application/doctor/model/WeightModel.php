@@ -113,4 +113,34 @@ class WeightModel
             ->whereIn('id', array_column($sql, 'id'))
             ->select();
     }
+
+    public function getWeightReportList($where, $page, $pageSize)
+    {
+        return Db::table('t_weight_report')
+            ->alias('report')
+            ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
+            ->where(
+                [
+                    'report.is_delete' => 0,
+                    'outpatient.is_delete' => 0,
+                    'outpatient.op_status' => 0
+                ]
+            )
+            ->where($where)
+            ->field('
+            report.id reportId,
+  consumerInfo.id consumerId,
+  consumerInfo.real_name realName,
+  outpatient.outpatient_name outpatientName,
+  doctorInfo.real_name doctorRealName,
+  report.create_time createTime,
+  report.is_save isSave,
+  report.is_print isPrint,
+  report.is_send isSend')
+            ->order('report.create_time desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
 }

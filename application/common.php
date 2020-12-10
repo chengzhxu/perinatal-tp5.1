@@ -391,6 +391,32 @@ function birthday($birthday, $symbol = '-')
 }
 
 /**
+ * 方法描述
+ *
+ * @param    * @param $birthday
+ * @param $symbol
+ * @name  time
+ * @param $birthday
+ * @param $symbol
+ * @param $targetDate
+ * @author   zhd
+ * @date     2019-07-24 10:16:30
+ */
+function birthdayAccurate($birthday, $targetDate, $symbol = '-')
+{
+    list($by, $bm, $bd) = explode($symbol, $birthday);
+
+    list($age, $cm, $cd) = explode($symbol, $targetDate);
+
+    $age = $age - $by - 1;
+    if ($cm > $bm || $cm == $bm && $cd > $bd) {
+        $age++;
+    }
+
+    return $age;
+}
+
+/**
  * 方法描述 获取孕周
  *
  * @param $lastMenstrual : 最后生理期

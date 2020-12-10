@@ -351,4 +351,15 @@ Route::group(['name' => ':version/doctor/weight'], function () {
     // 获取体重列表
     Route::rule('getWeightList', 'doctor/:version.weight/getWeightList', 'get|options');
 
+    // 获取体重报告信息
+    Route::rule('weightInfo', 'doctor/:version.weight/weightInfo', 'get|options');
+
+    // 保存体重报告
+    Route::rule('saveWeightReport', 'doctor/:version.weight/saveWeightReport', 'post|options');
+
+    // 获取体重记录列表
+    Route::rule('getWeightReportList', 'doctor/:version.weight/getWeightReportListByDoctor', 'get|options');
+
+    // 查询体重报告详情
+    Route::rule('getWeightReportInfo', 'doctor/:version.weight/getWeightReportInfoByDoctor', 'get|options');
 })->middleware('log');

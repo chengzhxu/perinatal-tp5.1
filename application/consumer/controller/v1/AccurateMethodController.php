@@ -109,7 +109,8 @@ class AccurateMethodController
         // 用户信息
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
-            'age' => birthday($consumerInfo['birthDate']),
+            'birthDate' => $consumerInfo['birthDate'],
+            // 'age' => birthday($consumerInfo['birthDate']),
             'profession' => $consumerInfo['profession'],
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
@@ -150,6 +151,7 @@ class AccurateMethodController
         ];
 
         $consumerInfo['gestationalWeek'] = $res['current_gestational_week'];
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', strtotime($res['create_time'])));
 
         $result['consumerInfo'] = $consumerInfo;
         $result['report'] = $report;
@@ -230,7 +232,7 @@ class AccurateMethodController
 
         $consumerInfoArray = [
             'realName' => $consumerInfo['realName'],
-            'age' => birthday($consumerInfo['birthDate']),
+            'age' => birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', strtotime($res['create_time']))),
             'profession' => $consumerInfo['profession'],
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),

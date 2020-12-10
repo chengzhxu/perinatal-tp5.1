@@ -20,6 +20,7 @@ use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerWeightValidate;
+use app\doctor\model\WeightModel;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -165,5 +166,67 @@ class WeightController extends Controller
         $data = $weightService->weightCurves('consumer', $consumer);
 
         self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 获取体重记录列表
+     *
+     * @author   zhd
+     * @date 2020-12-10 16:21:30
+     * @name time
+     * @param Request $request
+     */
+    public function getWeightReportList(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $WeightModel = new WeightModel();
+        $data = $WeightModel->getWeightReportList(['report.consumer_id' => $userInfo['id'], 'report.is_send' => 1], $page, $pageSize);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 查询体重报告详情
+     *
+     * @author   zhd
+     * @date 2020-12-10 16:51:30
+     * @name time
+     * @param Request $request
+     */
+    public function getWeightReportInfo(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $reportId = $request->get('reportId', '');
+
+        if ($reportId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weightService = new WeightService();
+        $result = $weightService->getWeightReportInfo($userInfo['id'], $reportId);
+
+        self::returnMsg(200, $result);
     }
 }

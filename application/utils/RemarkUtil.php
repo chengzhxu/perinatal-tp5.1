@@ -79,6 +79,10 @@ class RemarkUtil
             'getScreeningRecordInfoDoctor'  => '医护端-获取膳食筛查详情',
             'saveQuestionnaireInfo'         => '医护端-操作膳食筛查报告',
             'getNutritionalScreeningList'   => '医护端-获取营养筛查列表',
+            'getWeightList'                 => '医生端-获取体重管理列表',
+            'weightInfo'                    => '医生端-体重报告信息',
+            'saveWeightReport'              => '医护端-保存体重报告',
+            'getWeightReportListByDoctor'   => '医护端-获取用户体重报告列表',
 
             'doctor-evaluation-index-get'         => '医生端-查看孕妇问卷',
             'doctor-evaluation-form-post'         => '医生端-修改孕妇问卷',
@@ -90,6 +94,7 @@ class RemarkUtil
             'queryAccurateReportInfo'             => '医护端-获取精准法报告信息',
             'accurateCalendarDoctor'              => '医护端-精准日历',
             'getAccurateList'                     => '医护端-查询精准法报告的用户列表',
+            'getWeightReportInfoByDoctor'         => '医护端-查询体重报告详情',
 
 
             // 孕妇端
@@ -139,6 +144,8 @@ class RemarkUtil
             'getScreeningRecordInfo'              => '孕妇端-获取膳食筛查详情',
             'getEstimateWeight'                   => '孕妇端-获取估算重量图片',
             'getAccurateReportList'               => '医护端-查询精准报告列表',
+            'getWeightReportList'                 => '孕妇端-获取用户体重报告列表',
+            'getWeightReportInfo'                 => '孕妇端-查询体重报告详情'
         ];
 
 
