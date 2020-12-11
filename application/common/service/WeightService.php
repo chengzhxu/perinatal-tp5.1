@@ -775,7 +775,7 @@ class WeightService
 
         $weiXin = new Weixin();
         $res = $weiXin->queryCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0],
-            'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek');
+            'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, weight_curve weightCurve');
         if (empty($res)) {
             self::returnMsg(4400, '报告信息未找到');
         }
@@ -801,6 +801,7 @@ class WeightService
             'isSave' => $res['isSave'],
             'isSend' => $res['isSend'],
             'isPrint' => $res['isPrint'],
+            'weightCurve' => json_decode($res['weightCurve'], true)
         ];
 
         return ['userInfo' => $consumerInfo, 'report' => $report];

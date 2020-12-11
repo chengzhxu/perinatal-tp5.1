@@ -214,6 +214,7 @@ class WeightController extends UserInfoController
                     'doctor_advice' => $param['doctorAdvice'],
                     'is_save' => 1,
                     'saver' => $this->userInfo['id'],
+                    'weight_curve' => json_encode($param['weightCurve'], JSON_UNESCAPED_UNICODE)
                 ]
             );
         }
