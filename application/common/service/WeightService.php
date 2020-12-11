@@ -803,7 +803,7 @@ class WeightService
             'isPrint' => $res['isPrint'],
         ];
 
-        return ['consumerInfo' => $consumerInfo, 'report' => $report];
+        return ['userInfo' => $consumerInfo, 'report' => $report];
     }
 
 }
