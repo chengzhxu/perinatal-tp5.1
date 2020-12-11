@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\EventService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
@@ -82,6 +83,9 @@ class WeightController extends UserInfoController
                     $data[$item]['weightLowLimit'] = $pregnancy[$value['consumerId']]['weightLowLimit'];
                     $data[$item]['weightUpperLimit'] = $pregnancy[$value['consumerId']]['weightUpperLimit'];
                     $data[$item]['screeningDate'] = $pregnancy[$value['consumerId']]['updateTime'];
+                    // 检查是否体重异常
+                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $data[$item]['bmi']]);
+                    $data['weightException'] = $exception['warningFlag'];
                 }
             }
         }

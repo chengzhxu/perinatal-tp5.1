@@ -33,6 +33,8 @@ class WeightModel
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id', 'left')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -41,9 +43,11 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
+                    'weight.is_delete' =>0
                 ]
             )
             ->whereRaw($where)
+            ->group('consumerInfo.id, consumerInfo.registration_number, consumerInfo.birth_date, consumerInfo.real_name, consumerInfo.last_menstrual, item.item_value, consumerInfo.pregnancy_weight, consumerInfo.height, weightWarning, weightWarningString')
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
@@ -54,6 +58,8 @@ class WeightModel
 	                         item.item_value groupLabelString,
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
+	                         max(weight.update_time) screeningDate,
+	                         0 weightException,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
             )
