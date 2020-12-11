@@ -181,6 +181,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['illness'] = json_decode($data['illnessLabel'], true) == null ? [] : json_decode($data['illnessLabel'], true);
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['births'] = $data['currentBirths'];
+                $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -338,6 +339,9 @@ class InterventionController extends UserInfoController
 
             /** 设置生成报告时 用户当时的体重 */
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
+
+            /** 计算报告创建日期时的年龄 */
+            $distribution['consumerInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
 
             /** 设置生成报告时 用户当时的体重差值 */
             $distribution['consumerInfo']['weightDifference'] =

@@ -207,7 +207,8 @@ class InterventionModel
                        intervention.food_exchange_method foodExchangeMethod,
                        intervention.illness_label illnessLabel,
                        intervention.current_births currentBirths,
-                       intervention.recipe
+                       intervention.recipe,
+                       intervention.create_time createTime
                        '
                 )
             ->find();
