@@ -160,4 +160,35 @@ class WeightModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
+    public function weightData($attentionSource)
+    {
+        $sql = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id ')
+            ->join('t_consumer_warning warning', 'warning.`consumer_id` = consumerInfo.`id` AND warning.`is_delete` = 0 AND warning.`op_status` = 0')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                    'weight.is_delete' => 0,
+                    'permission.is_delete' => 0
+                ]
+            )
+            ->field('DISTINCT consumerInfo.id,
+  CASE warning.weight_warning WHEN 0 THEN "增重正常" WHEN 1 THEN warning.remark ELSE "增重正常" END AS remark')
+            ->buildSql();
+
+        return Db::table($sql)
+            ->alias('table')
+            ->group('table.remark')
+            ->field('table.remark, COUNT(a.remark) countNum')
+            ->select();
+    }
 }
