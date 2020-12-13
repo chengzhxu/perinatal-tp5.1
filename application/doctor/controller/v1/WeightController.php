@@ -90,7 +90,7 @@ class WeightController extends UserInfoController
             }
         }
 
-        self::returnMsg(200, ['page' => getPage($page, $pageSize, $count['num']), 'data' => $data]);
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $count), 'data' => $data]);
     }
 
     /**
