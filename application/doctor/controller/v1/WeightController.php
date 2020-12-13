@@ -77,16 +77,17 @@ class WeightController extends UserInfoController
             foreach ($data as $item => $value) {
                 $data[$item]['age'] = $value['birthDate'] != null ? birthday($value['birthDate'], '-') : null;
                 $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
-                $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+                $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+                $data[$item]['bmi'] = $bmi;
                 if (isset($pregnancy[$value['consumerId']])) {
                     $data[$item]['weightChange'] = $pregnancy[$value['consumerId']]['weightChange'];
                     $data[$item]['weightLowLimit'] = $pregnancy[$value['consumerId']]['weightLowLimit'];
                     $data[$item]['weightUpperLimit'] = $pregnancy[$value['consumerId']]['weightUpperLimit'];
-                    $data[$item]['screeningDate'] = $pregnancy[$value['consumerId']]['updateTime'];
-                    // 检查是否体重异常
-                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $data[$item]['bmi']]);
-                    $data[$item]['weightException'] = $exception['warningFlag'];
                 }
+
+                // 检查是否体重异常
+                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $bmi]);
+                $data[$item]['weightException'] = $exception['warningFlag'];
             }
         }
 
