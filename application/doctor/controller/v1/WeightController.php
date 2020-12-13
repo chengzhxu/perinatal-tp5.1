@@ -85,7 +85,7 @@ class WeightController extends UserInfoController
                     $data[$item]['screeningDate'] = $pregnancy[$value['consumerId']]['updateTime'];
                     // 检查是否体重异常
                     $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $data[$item]['bmi']]);
-                    $data['weightException'] = $exception['warningFlag'];
+                    $data[$item]['weightException'] = $exception['warningFlag'];
                 }
             }
         }

@@ -34,7 +34,7 @@ class WeightModel
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
             ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
-            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id', 'left')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.is_delete' => 0,
