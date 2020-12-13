@@ -43,7 +43,8 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
-                    'weight.is_delete' =>0
+                    'weight.is_delete' =>0,
+                    'permission.is_delete' => 0
                 ]
             )
             ->whereRaw($where)
@@ -91,11 +92,11 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
-                    'weight.is_delete' =>0
+                    'weight.is_delete' =>0,
+                    'permission.is_delete' => 0
                 ]
             )
             ->whereRaw($where)
-            ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId'
@@ -103,6 +104,7 @@ class WeightModel
             ->buildSql();
 
         return Db::table($sql)
+            ->alias('table')
             ->count();
     }
 
