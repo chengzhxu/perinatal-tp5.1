@@ -47,7 +47,6 @@ class WeightModel
                 ]
             )
             ->whereRaw($where)
-            ->group('consumerInfo.id, consumerInfo.registration_number, consumerInfo.birth_date, consumerInfo.real_name, consumerInfo.last_menstrual, item.item_value, consumerInfo.pregnancy_weight, consumerInfo.height, weightWarning, weightWarningString')
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
