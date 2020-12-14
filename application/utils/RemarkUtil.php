@@ -95,6 +95,7 @@ class RemarkUtil
             'accurateCalendarDoctor'              => '医护端-精准日历',
             'getAccurateList'                     => '医护端-查询精准法报告的用户列表',
             'getWeightReportInfoByDoctor'         => '医护端-查询体重报告详情',
+            'weightCalendar'                      => '医护端-体重日历',
 
 
             // 孕妇端

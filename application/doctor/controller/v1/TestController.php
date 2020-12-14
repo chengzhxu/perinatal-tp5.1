@@ -8,6 +8,7 @@ use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
+use app\doctor\model\WeightModel;
 use app\doctor\validate\CheckOutValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -93,6 +94,7 @@ class TestController extends Controller
     public function testseven()
     {
 
-        var_dump(birthdayAccurate('1993-10-07', '2019-12-10'));exit;
+        $weightModel = new WeightModel();
+        self::returnMsg(200, $weightModel->weightData(17));
      }
 }

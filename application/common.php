@@ -648,4 +648,14 @@ if (!function_exists('get_client_ip'))
             return 'late';
         }
     }
+
+    function switchWeightException($type)
+    {
+        switch ($type) {
+            case 0 : return '增重合理';break;
+            case 1 : return '增重过多';break;
+            case 2 : return '增重过少';break;
+            case 3 : return '增重过快';break;
+        }
+    }
 }

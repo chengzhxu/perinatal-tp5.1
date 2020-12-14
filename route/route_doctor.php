@@ -362,4 +362,7 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     // 查询体重报告详情
     Route::rule('getWeightReportInfo', 'doctor/:version.weight/getWeightReportInfoByDoctor', 'get|options');
+
+    // 体重日历
+    Route::rule('weightCalendar', 'doctor/:version.weight/weightCalendar', 'get|options');
 })->middleware('log');

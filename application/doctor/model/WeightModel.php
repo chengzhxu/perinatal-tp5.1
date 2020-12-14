@@ -18,7 +18,7 @@ use think\Db;
 class WeightModel
 {
 
-    public function getWeightList($attentionSource, $where, $page, $pageSize)
+    public function getWeightList($attentionSource, $where, $raw, $page, $pageSize)
     {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -48,6 +48,7 @@ class WeightModel
                 ]
             )
             ->whereRaw($where)
+            ->whereRaw($raw)
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->group('consumerInfo.id')
             ->field(
@@ -60,14 +61,13 @@ class WeightModel
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
 	                         max(weight.update_time) screeningDate,
-	                         0 weightException,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
             )
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countWeightList($attentionSource, $where)
+    public function countWeightList($attentionSource, $where, $raw)
     {
         $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -97,6 +97,7 @@ class WeightModel
                 ]
             )
             ->whereRaw($where)
+            ->whereRaw($raw)
             ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId'
@@ -162,7 +163,7 @@ class WeightModel
 
     public function weightData($attentionSource)
     {
-        $sql = Db::table('t_wx_consumer_info')
+        return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
@@ -181,14 +182,40 @@ class WeightModel
                     'permission.is_delete' => 0
                 ]
             )
-            ->field('DISTINCT consumerInfo.id,
-  CASE warning.weight_warning WHEN 0 THEN "增重正常" WHEN 1 THEN warning.remark ELSE "增重正常" END AS remark')
-            ->buildSql();
+            ->field('count(DISTINCT consumerInfo.id) countNum')
+            ->find();
 
+        /*var_dump($sql);exit;
         return Db::table($sql)
             ->alias('table')
             ->group('table.remark')
-            ->field('table.remark, COUNT(a.remark) countNum')
-            ->select();
+            ->field('table.remark, COUNT(table.remark) countNum')
+            ->select();*/
+    }
+
+    public function weightException($attentionSource)
+    {
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id ')
+            ->join('t_consumer_warning warning', 'warning.`consumer_id` = consumerInfo.`id` AND warning.`is_delete` = 0 AND warning.`op_status` = 0 AND warning.weight_warning = 1')
+            ->join('(SELECT consumer_id, is_push FROM t_log_warning_push push JOIN (SELECT MAX(id) maxId FROM t_log_warning_push WHERE is_delete = 0 GROUP BY consumer_id) m  ON  m.maxId = push.id) push', 'push.consumer_id = consumerInfo.id AND (push.is_push = 0 OR push.is_push IS NULL)', 'left')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                    'weight.is_delete' => 0,
+                    'permission.is_delete' => 0
+                ]
+            )
+            ->field('count(DISTINCT consumerInfo.id) countNum')
+            ->find();
     }
 }

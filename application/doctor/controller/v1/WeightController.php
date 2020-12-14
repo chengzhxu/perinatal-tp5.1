@@ -18,6 +18,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\service\EventService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
+use app\consumer\repo\ConsumerWeightRepo;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\WeightModel;
 use app\utils\BaseUtil;
@@ -43,6 +44,7 @@ class WeightController extends UserInfoController
         $search = $request->get('search', '');
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $weightStatus = $request->get("weightStatus", '');
 
         /** 校验签名 */
         self::checkSign(
@@ -59,9 +61,26 @@ class WeightController extends UserInfoController
             $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
         }
 
+        $where = ' 1 = 1 ';
+        if ($weightStatus != '') {
+            switch ($weightStatus) {
+                case 1 :
+                    $where = ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1';
+                    break;
+
+                case 2 :
+                    $where = ' and (warningPush.is_push = 1 or warningPush.is_push IS NOT NULL)';
+                    break;
+
+                case 3 :
+                    $where = ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
+                    break;
+            }
+        }
+
         $weightModel = new WeightModel();
-        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $page, $pageSize);
-        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw);
+        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $page, $pageSize);
+        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where);
 
         $weightArray = $weightList->toArray();
         $data = $weightArray['data'];
@@ -126,6 +145,13 @@ class WeightController extends UserInfoController
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
+        // 取医生的医院信息，科室信息返回数据
+        $hospitalName = model('Weixin')->queryCommon(
+            't_hospital',
+            ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
+            'name hospitalName'
+        );
+
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
@@ -134,11 +160,10 @@ class WeightController extends UserInfoController
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
                 'bmi'             => $bmi,
-                'outpatientName'      => $this->userInfo['outpatientName'],
-                // 'hospitalName'    => $hospital['name'],
+                'outpatientName'  => $this->userInfo['outpatientName'],
+                'hospitalName'    => $hospitalName['hospitalName'],
                 'registrationNumber' => $consumerInfo['registrationNumber'],
                 'groupLabel' => $consumerInfo['groupLabel'],
-                ''
             ],
         ];
 
@@ -213,13 +238,15 @@ class WeightController extends UserInfoController
                     'current_gestational_week' => $gestationalWeek,
                     'current_births' => $consumerInfo['births'],
                     'during_pregnancy' => $week,
-                    'diet_advice' => json_encode($param['diet'], JSON_UNESCAPED_UNICODE),
+                    'diet_advice' => json_encode($param['dietAdvice'], JSON_UNESCAPED_UNICODE),
                     'other_diet_advice' => json_encode($param['otherDietAdvice'], JSON_UNESCAPED_UNICODE),
                     'sport_advice' => json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE),
                     'doctor_advice' => $param['doctorAdvice'],
                     'is_save' => 1,
                     'saver' => $this->userInfo['id'],
-                    'weight_curve' => json_encode($param['weightCurve'], JSON_UNESCAPED_UNICODE)
+                    'weight_curve' => json_encode($param['weightCurve'], JSON_UNESCAPED_UNICODE),
+                    'message_array' => json_encode($param['messageArray'], JSON_UNESCAPED_UNICODE),
+                    'weight_flag' => $param['weightFlag']
                 ]
             );
         }
@@ -318,7 +345,54 @@ class WeightController extends UserInfoController
         $weightService = new WeightService();
         $result = $weightService->getWeightReportInfo($consumerId, $reportId);
 
+        // 取医生的医院信息，科室信息返回数据
+        $hospitalName = model('Weixin')->queryCommon(
+            't_hospital',
+            ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
+            'name hospitalName'
+        );
+
+        $result['userInfo']['outpatientName'] = $this->userInfo['outpatientName'];
+        $result['userInfo']['hospitalName'] = $hospitalName['hospitalName'];
+
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 体重日历
+     *
+     * @author   zhd
+     * @date 2020-12-14 15:32:30
+     * @param
+     * @name time
+     */
+    public function weightCalendar(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $date = $request->get("date", '');
+        $consumerId = $request->get("consumerId", '');
+
+        if ($date == '') {
+            self::returnMsg(4400);
+        }
+
+        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $date);
+
+        $data = ['list' => $list];
+
+        $data['weightMethod'] = 0;
+
+        self::returnMsg(200, $data);
     }
 
     private function filter($array)

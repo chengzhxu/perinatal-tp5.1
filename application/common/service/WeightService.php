@@ -775,17 +775,18 @@ class WeightService
 
         $weiXin = new Weixin();
         $res = $weiXin->queryCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0],
-            'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, weight_curve weightCurve');
+            'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, weight_curve weightCurve, message_array messageArray, weight_flag weightFlag');
         if (empty($res)) {
             self::returnMsg(4400, '报告信息未找到');
         }
 
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1);
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
             'profession' => $consumerInfo['profession'],
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
-            'bmi' => round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1),
+            'bmi' => $bmi,
             'gestationalWeek' => $res['currentGestationalWeek'],
             'births'    => $res['currentBirths'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
@@ -793,18 +794,22 @@ class WeightService
         ];
 
         $report = [
+            'advice' => [
+                'diet' => json_decode($res['dietAdvice'], true),
+                'otherDiet' => json_decode($res['otherDietAdvice'], true),
+                'sport' => json_decode($res['sportAdvice'], true),
+            ],
             'reportId' => $res['reportId'],
-            'dietAdvice' => json_decode($res['dietAdvice'], true),
-            'otherDietAdvice' => json_decode($res['otherDietAdvice'], true),
-            'sportAdvice' => json_decode($res['sportAdvice'], true),
             'doctorAdvice' => $res['doctorAdvice'],
             'isSave' => $res['isSave'],
             'isSend' => $res['isSend'],
             'isPrint' => $res['isPrint'],
-            'weightCurve' => json_decode($res['weightCurve'], true)
+            'weightCurve' => json_decode($res['weightCurve'], true),
+            'messageArray' => json_decode($res['messageArray'], true),
+            'weightFlag' => $res['weightFlag'],
         ];
 
-        return ['userInfo' => $consumerInfo, 'report' => $report];
+        return ['userInfo' => $consumerInfo, 'weight' => $report];
     }
 
 }
