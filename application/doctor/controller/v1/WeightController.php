@@ -164,6 +164,8 @@ class WeightController extends UserInfoController
                 'hospitalName'    => $hospitalName['hospitalName'],
                 'registrationNumber' => $consumerInfo['registrationNumber'],
                 'groupLabel' => $consumerInfo['groupLabel'],
+                'births'    => $consumerInfo['births'],
+                'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
             ],
         ];
 
