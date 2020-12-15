@@ -485,11 +485,11 @@ class WeightService
                     $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.little.key4');
                     $advice = config('weightadvice.early.non_obese.little');
-                } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
+                /*} elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
-                    $advice = config('weightadvice.early.non_obese.weight_loss');
+                    $advice = config('weightadvice.early.non_obese.weight_loss');*/
                 }else {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.reasonable.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.reasonable.key2');
