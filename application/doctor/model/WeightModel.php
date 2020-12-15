@@ -30,10 +30,12 @@ class WeightModel
                 't_wx_user_info userInfo',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
-            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
@@ -44,11 +46,11 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' =>0,
-                    'permission.is_delete' => 0
                 ]
             )
             ->whereRaw($where)
             ->whereRaw($raw)
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->group('consumerInfo.id')
             ->field(
@@ -79,10 +81,12 @@ class WeightModel
                 't_wx_user_info userInfo',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
-            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
@@ -93,11 +97,11 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' =>0,
-                    'permission.is_delete' => 0
                 ]
             )
             ->whereRaw($where)
             ->whereRaw($raw)
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId'
