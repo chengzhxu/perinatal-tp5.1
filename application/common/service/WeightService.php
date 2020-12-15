@@ -625,11 +625,11 @@ class WeightService
                 //增长过多
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     $type = 'overweight';
-                } elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
+                } elseif ($weightChange  < Constant::WEIGHT_LIMIT) {
                     $type = 'little';
-                } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
-                    $type = 'weight_loss';
-                }else {
+                /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange < Constant::WEIGHT_MINIMUM) {
+                    $type = 'weight_loss';*/
+                } else {
                     $type = 'reasonable';
                 }
             } else {

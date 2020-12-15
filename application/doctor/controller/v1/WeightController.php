@@ -124,7 +124,7 @@ class WeightController extends UserInfoController
     public function weightInfo(Request $request)
     {
 
-        $consumerId = $request->get('consumerId');
+        $consumerId = $request->get('consumerId', '');
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
