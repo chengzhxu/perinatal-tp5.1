@@ -171,7 +171,9 @@ class WeightModel
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
-            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id ')
             ->join('t_consumer_warning warning', 'warning.`consumer_id` = consumerInfo.`id` AND warning.`is_delete` = 0 AND warning.`op_status` = 0')
             ->where(
@@ -183,9 +185,9 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' => 0,
-                    'permission.is_delete' => 0
                 ]
             )
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->field('count(DISTINCT consumerInfo.id) countNum')
             ->find();
 

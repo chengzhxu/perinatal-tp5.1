@@ -139,11 +139,10 @@ class ClientController extends UserInfoController
 
         // 查询体重信息
         $weightModel = new WeightModel();
-        $weightData = $weightModel->weightData($this->userInfo['relOutpatientId']);
-        $weightException = $weightModel->weightException($this->userInfo['relOutpatientId']);
+        $weightData = $weightModel->countWeightList($this->userInfo['relOutpatientId'], '1=1', '1=1');
 
-        $result['weightSum'] = $weightData['countNum'];
-        $result['weightException'] = $weightException['countNum'];
+        $result['weightSum'] = $weightData;
+        $result['weightException'] = 0;
 
         self::returnMsg(200, $result);
     }
