@@ -355,6 +355,10 @@ class WeightService
             $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
             $data['advice'] = $advice;
+
+            // 检查是否体重异常
+            $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+            $data['weightFlag'] = $exception['type'];
         } else {
             $msg = $this->dealDoctorWeightCurveMsg(
                 $bmi,
