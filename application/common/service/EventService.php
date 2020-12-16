@@ -253,7 +253,7 @@ class EventService
                     // 超重预警
                     $warningFlag = 1;
                     $type = 1;
-                } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
+                } elseif ($weightChange < Constant::WEIGHT_LIMIT) {
                     // 减重预警
                     $warningFlag = 1;
                     $type = 2;
@@ -272,7 +272,7 @@ class EventService
                     $type = 1;
                     array_push($message, config('corveweight.early.obese')['overweight']['key3']);
                     array_push($message, config('corveweight.early.obese')['overweight']['key4']);
-                } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
+                } elseif ($weightChange < Constant::WEIGHT_LIMIT ) {
                     // 减重预警
                     $warningFlag = 1;
                     $type = 2;
