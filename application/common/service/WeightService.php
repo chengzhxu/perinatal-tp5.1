@@ -543,6 +543,8 @@ class WeightService
                     $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.overweight.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
                     $resultArray[3] = Config::get('corveweight.late.common.overweight.key4');
+
+                    $advice = config('weightadvice.' . $week . '.common.overweight');
                 } else {
 
                     // 增重合理 需判断是否增重过快
