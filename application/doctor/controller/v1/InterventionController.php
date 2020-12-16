@@ -529,7 +529,13 @@ class InterventionController extends UserInfoController
                     $interventionInfo['consumerId'],
                     $data['interventionId']
                 );
-            } else {
+            } elseif ($interventionInfo['currentGroup'] == Constant::OTHER_DISEASE_GROUP) {
+                $url .= sprintf(
+                    Constant::CONSUMER_INTERVENTION_OTHER,
+                    $interventionInfo['consumerId'],
+                    $data['interventionId']
+                );
+            }else {
                 $url .= sprintf(
                     Constant::CONSUMER_INTERVENTION_HIGH,
                     $interventionInfo['consumerId'],
