@@ -305,6 +305,13 @@ class AccurateMethodController extends UserInfoController
             // 打印报告
             case 2:
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
+                $weiXin->insertCommon('t_log_print',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'doctor_id' => $this->userInfo['id'],
+                        'report_type' => Constant::ACCURATE,
+                        'report_id' => $reportId,
+                    ]);
                 break;
 
             // 发送报告
@@ -317,13 +324,6 @@ class AccurateMethodController extends UserInfoController
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::ACCURATE_TEMPLATE, $reportId);
 
-                $weiXin->insertCommon('t_log_print',
-                    [
-                        'consumer_id' => $param['consumerId'],
-                        'doctor_id' => $this->userInfo['id'],
-                        'report_type' => Constant::ACCURATE,
-                        'report_id' => $reportId,
-                    ]);
                 break;
         }
 
@@ -377,7 +377,8 @@ class AccurateMethodController extends UserInfoController
         // 用户信息
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
-            'age' => birthday($consumerInfo['birthDate']),
+            'birthDate' => $consumerInfo['birthDate'],
+            // 'age' => birthday($consumerInfo['birthDate']),
             'profession' => $consumerInfo['profession'],
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
@@ -395,6 +396,8 @@ class AccurateMethodController extends UserInfoController
         if (empty($res)) {
             self::returnMsg(4400, [], '报告信息不存在');
         }
+
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', strtotime($res['create_time'])));
 
         if ($res['report_start_date'] == $res['report_end_date']) {
             $reportDate = date('Y/m/d', strtotime($res['report_start_date']));
@@ -800,7 +803,7 @@ class AccurateMethodController extends UserInfoController
 
         $consumerInfoArray = [
             'realName' => $consumerInfo['realName'],
-            'age' => birthday($consumerInfo['birthDate']),
+            'age' => $reportId != '' ? birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', strtotime($res['create_time']))) : birthday($consumerInfo['birthDate']),
             'profession' => $consumerInfo['profession'],
             'height' => round($consumerInfo['height']),
             'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),

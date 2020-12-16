@@ -18,7 +18,7 @@ use think\Db;
 class WeightModel
 {
 
-    public function getWeightList($attentionSource, $where, $page, $pageSize)
+    public function getWeightList($attentionSource, $where, $raw, $page, $pageSize)
     {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -30,9 +30,13 @@ class WeightModel
                 't_wx_user_info userInfo',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -41,10 +45,14 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
+                    'weight.is_delete' =>0,
                 ]
             )
             ->whereRaw($where)
+            ->whereRaw($raw)
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->order('weightWarning desc, consumerInfo.reg_time desc')
+            ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
                             consumerInfo.registration_number registrationNumber,
@@ -54,15 +62,16 @@ class WeightModel
 	                         item.item_value groupLabelString,
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
+	                         max(weight.update_time) screeningDate,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
             )
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countWeightList($attentionSource, $where)
+    public function countWeightList($attentionSource, $where, $raw)
     {
-        return Db::name('t_wx_consumer_info')
+        $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join(
                 't_attention attention',
@@ -72,8 +81,13 @@ class WeightModel
                 't_wx_user_info userInfo',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) = warningPush.gestational_week', 'left')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -82,13 +96,21 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
+                    'weight.is_delete' =>0,
                 ]
             )
             ->whereRaw($where)
+            ->whereRaw($raw)
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
+            ->group('consumerInfo.id')
             ->field(
-                'count(DISTINCT consumerInfo.id) num'
+                'DISTINCT consumerInfo.id consumerId'
             )
-            ->find();
+            ->buildSql();
+
+        return Db::table($sql)
+            ->alias('table')
+            ->count();
     }
 
     public function getPregnancyWeight($idList)
@@ -112,5 +134,94 @@ class WeightModel
             ->field('consumer_id consumerId, pregnancy_weight pregnancyWeight, weight_change weightChange, weight_low_limit weightLowLimit, weight_upper_limit weightUpperLimit, update_time updateTime')
             ->whereIn('id', array_column($sql, 'id'))
             ->select();
+    }
+
+    public function getWeightReportList($where, $page, $pageSize)
+    {
+        return Db::table('t_weight_report')
+            ->alias('report')
+            ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
+            ->where(
+                [
+                    'report.is_delete' => 0,
+                    'outpatient.is_delete' => 0,
+                    'outpatient.op_status' => 0
+                ]
+            )
+            ->where($where)
+            ->field('
+            report.id reportId,
+  consumerInfo.id consumerId,
+  consumerInfo.real_name realName,
+  outpatient.outpatient_name outpatientName,
+  doctorInfo.real_name doctorRealName,
+  report.create_time createTime,
+  report.is_save isSave,
+  report.is_print isPrint,
+  report.is_send isSend')
+            ->order('report.create_time desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function weightData($attentionSource)
+    {
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id ')
+            ->join('t_consumer_warning warning', 'warning.`consumer_id` = consumerInfo.`id` AND warning.`is_delete` = 0 AND warning.`op_status` = 0')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                    'weight.is_delete' => 0,
+                ]
+            )
+            ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
+            ->field('count(DISTINCT consumerInfo.id) countNum')
+            ->find();
+
+        /*var_dump($sql);exit;
+        return Db::table($sql)
+            ->alias('table')
+            ->group('table.remark')
+            ->field('table.remark, COUNT(table.remark) countNum')
+            ->select();*/
+    }
+
+    public function weightException($attentionSource)
+    {
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` and attention.`user_type` = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.user_type = 1 and userInfo.is_delete = 0')
+            ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight"')
+            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id ')
+            ->join('t_consumer_warning warning', 'warning.`consumer_id` = consumerInfo.`id` AND warning.`is_delete` = 0 AND warning.`op_status` = 0 AND warning.weight_warning = 1')
+            ->join('(SELECT consumer_id, is_push FROM t_log_warning_push push JOIN (SELECT MAX(id) maxId FROM t_log_warning_push WHERE is_delete = 0 GROUP BY consumer_id) m  ON  m.maxId = push.id) push', 'push.consumer_id = consumerInfo.id AND (push.is_push = 0 OR push.is_push IS NULL)', 'left')
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.attention_source' => $attentionSource,
+                    'attention.user_type' => 2,
+                    'weight.is_delete' => 0,
+                    'permission.is_delete' => 0
+                ]
+            )
+            ->field('count(DISTINCT consumerInfo.id) countNum')
+            ->find();
     }
 }

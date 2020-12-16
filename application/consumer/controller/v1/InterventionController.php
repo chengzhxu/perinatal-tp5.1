@@ -146,6 +146,8 @@ class InterventionController extends Controller
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['illness'] = json_decode($data['illnessLabel'], true);
                 $consumerInfo['births'] = $data['currentBirths'];
+                /** 计算报告创建日期时的年龄 */
+                $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -287,6 +289,8 @@ class InterventionController extends Controller
         $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
         $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
         $distribution['consumerInfo']['births'] = $data['currentBirths'];
+        /** 计算报告创建日期时的年龄 */
+        $distribution['consumerInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
 
         /** 设置生成报告时 用户当时的孕周 */
         if ($data['currentGestationalWeek'] != null) {

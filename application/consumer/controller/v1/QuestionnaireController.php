@@ -384,7 +384,7 @@ class QuestionnaireController
         $result = [
             'userInfo' => [
                 'realName'        => $userInfo['real_name'],
-                'age'             => birthday($userInfo['birth_date']),
+                // 'age'             => birthday($userInfo['birth_date']),
                 'gestationalWeek' => gestationalWeek($userInfo['last_menstrual']),
                 'profession'      => $userInfo['profession'],
                 'height'          => round($userInfo['height']),
@@ -414,6 +414,8 @@ class QuestionnaireController
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 break;
         }
+
+        $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
         $bloodSugarModel = new BloodSugarModel();
@@ -479,7 +481,7 @@ class QuestionnaireController
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
-                'age'      => birthday($consumerInfo['birthDate']),
+                'age'      => birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']),
                 'profession'      => $consumerInfo['profession'],
                 'height'          => round($consumerInfo['height']),
                 'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),

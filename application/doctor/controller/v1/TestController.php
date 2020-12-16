@@ -8,6 +8,7 @@ use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
+use app\doctor\model\WeightModel;
 use app\doctor\validate\CheckOutValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -93,20 +94,7 @@ class TestController extends Controller
     public function testseven()
     {
 
-        $doctor = [
-            [
-                'openid' => 'oZzmts6Pgm0J221G4-ACNRno7MIM',
-                'id'     => 3
-            ]
-        ];
-
-        foreach ($doctor as $item => $value) {
-            $array = [
-                'keyword2' => 3 . Constant::INDICATORS_EXCEPTION_INFO,
-            ];
-            BaseUtil::sendInterventionInfo($array, $value['openid'], 0, Constant::INDICATORS_EXCEPTION);
-        }
-
-        self::returnMsg();
+        $weightModel = new WeightModel();
+        self::returnMsg(200, $weightModel->weightData(17));
      }
 }

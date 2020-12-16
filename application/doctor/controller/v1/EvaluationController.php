@@ -304,6 +304,7 @@ class EvaluationController extends UserInfoController
         // 检查是否体重异常
         $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
         $data['weightException'] = $exception['warningFlag'];
+        $data['weightFlag'] = $exception['type'];
 
         self::returnMsg(200, $data);
     }
@@ -368,7 +369,12 @@ class EvaluationController extends UserInfoController
         } else {
             // operationType == 2 已处理
             if ($res['weightWarning'] == 0) {
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => '增重异常', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                // 若从已处理回到未处理 则检查体重状态
+                $bmi = $bmi = $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
+                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+                $remark = switchWeightException($exception['type']);
+
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                 if (empty($warningPush)) {
                     $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week]);
@@ -378,8 +384,6 @@ class EvaluationController extends UserInfoController
 
             }
         }
-
-
 
         self::returnMsg();
     }

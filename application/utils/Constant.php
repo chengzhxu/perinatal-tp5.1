@@ -159,6 +159,9 @@ class Constant
     /** 膳食报告微信模板 */
     const ACCURATE_TEMPLATE = 'accurate_template';
 
+    /** 体重报告微信模板 */
+    const WEIGHT_REPORT_TEMPLATE = 'weight_report_template';
+
     /** 检测启动提醒 */
     const DETECTION_START_REMINDER = 'detection_start_reminder';
 
@@ -310,6 +313,9 @@ class Constant
 
     /** 精准法 */
     const ACCURATE = 'accurate';
+
+    /** 体重报告 */
+    const WEIGHT = 'weight';
 
     /** 跳转营养测评报告链接 */
     const NUTRITION_URL = '/ffq-detail/%s';

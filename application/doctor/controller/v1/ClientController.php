@@ -8,6 +8,7 @@ use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
+use app\doctor\model\WeightModel;
 use app\utils\CommonUtil;
 use app\utils\Constant;
 use think\Request;
@@ -135,6 +136,13 @@ class ClientController extends UserInfoController
         }
 
         $result['ffqAndAccurate'] = $sum;
+
+        // 查询体重信息
+        $weightModel = new WeightModel();
+        $weightData = $weightModel->countWeightList($this->userInfo['relOutpatientId'], '1=1', '1=1');
+
+        $result['weightSum'] = $weightData;
+        $result['weightException'] = 0;
 
         self::returnMsg(200, $result);
     }
