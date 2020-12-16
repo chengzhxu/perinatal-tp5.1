@@ -16,11 +16,13 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerWeightValidate;
 use app\doctor\model\WeightModel;
+use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -164,6 +166,12 @@ class WeightController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         $data = $weightService->weightCurves('consumer', $consumer);
+
+        // 检查是否体重异常
+        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $userInfo['pregnancy_weight']), 2);
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+        $weightDate['weightFlag'] = $exception['type'];
+        $weightDate['message'] = $exception['message'];
 
         self::returnMsg(200, $data);
     }
