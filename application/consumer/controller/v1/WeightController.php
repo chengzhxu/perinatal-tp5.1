@@ -167,12 +167,6 @@ class WeightController extends Controller
 
         $data = $weightService->weightCurves('consumer', $consumer);
 
-        // 检查是否体重异常
-        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $userInfo['pregnancy_weight']), 2);
-        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
-        $data['weightFlag'] = $exception['type'];
-        $data['message'] = $exception['message'];
-
         self::returnMsg(200, $data);
     }
 
