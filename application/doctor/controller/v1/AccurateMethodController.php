@@ -139,6 +139,14 @@ class AccurateMethodController extends UserInfoController
             }
 
             $result['report'] = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            // 处理其他营养素摄入为N/A时不显示文案
+            if (!empty($result['report']['otherNutrients'])) {
+                foreach ($result['report']['otherNutrients'] as $item => $value) {
+                    if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
+                        $otherNutrients[$item]['intake'] = 'N/A';
+                    }
+                }
+            }
 
             if (isset($result['food']) && !empty($result['food'])) {
                 foreach ($result['food'] as $item => $value) {
@@ -405,6 +413,16 @@ class AccurateMethodController extends UserInfoController
             $reportDate = date('Y/m/d', strtotime($res['report_start_date'])) . '~' . date('Y/m/d', strtotime($res['report_end_date']));
         }
 
+        $otherNutrients = json_decode($res['other_nutrients'], true);
+        // 处理其他营养素摄入为N/A时不显示文案
+        if (!empty($otherNutrients)) {
+            foreach ($otherNutrients as $item => $value) {
+                if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
+                    $otherNutrients[$item]['intake'] = 'N/A';
+                }
+            }
+        }
+
         $prefix = '24/72h膳食回顾报告';
         $report = [
             'totalKcal' => round($res['total_kcal']),
@@ -413,7 +431,7 @@ class AccurateMethodController extends UserInfoController
             'recommended' => ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']],
             'currentIntake' => ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']],
             'recommendedIntake' => ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']],
-            'otherNutrients' => json_decode($res['other_nutrients'], true),
+            'otherNutrients' => $otherNutrients,
             'doctorAdvice' => $res['doctor_advice'],
             'reportName' => $prefix . $reportDate,
             'reportCreateDate' => date('Y/m/d', strtotime($res['create_time'])),
@@ -763,7 +781,7 @@ class AccurateMethodController extends UserInfoController
             $endDate = $res['report_end_date'];
         }
 
-        if (!isset($reportId) && $startDate == '' && $endDate == '') {
+        if ($reportId == '' && $startDate == '' && $endDate == '') {
             $continuous = $accurateMethodModel->queryRecordDate($consumerId);
             if (empty($continuous)) {
                 self::returnMsg(6401, [], '暂没有符合分析的数据');
@@ -818,40 +836,52 @@ class AccurateMethodController extends UserInfoController
         // 1 查询用户信息
         $result['userInfo'] = $consumerInfoArray;
 
-        // 查询摄入热卡
-        $bloodSugarModel = new BloodSugarModel();
-        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
-            [
-                ['consumer_id', '=', $consumerId],
-                ['is_delete', '=', 0],
-                ['record_date', '>=', $startDate],
-                ['record_date', '<=', $endDate],
-            ],
-            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
-        round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
-        );
+        if ($reportId == '') {
+            // 查询摄入热卡
+            $bloodSugarModel = new BloodSugarModel();
+            $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['is_delete', '=', 0],
+                    ['record_date', '>=', $startDate],
+                    ['record_date', '<=', $endDate],
+                ],
+                'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+    round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+            );
 
-        $food = [];
-        $report = [];
+            $food = [];
+            $report = [];
 
-        if (!empty($kcalInfo)) {
-            foreach ($kcalInfo as $item => $value) {
-                $food[$value['recordDate']]['kcalInfo'] = $value;
-            }
+            if (!empty($kcalInfo)) {
+                foreach ($kcalInfo as $item => $value) {
+                    $food[$value['recordDate']]['kcalInfo'] = $value;
+                }
 
-            $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+                $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
 
-            if (isset($food) && !empty($food)) {
-                foreach ($food as $item => $value) {
-                    if (isset($report['dateComplete'][$item])) {
-                        $food[$item]['isComplete'] = $report['dateComplete'][$item];
-                    } else {
-                        $food[$item]['isComplete'] = 0;
+                if (isset($food) && !empty($food)) {
+                    foreach ($food as $item => $value) {
+                        if (isset($report['dateComplete'][$item])) {
+                            $food[$item]['isComplete'] = $report['dateComplete'][$item];
+                        } else {
+                            $food[$item]['isComplete'] = 0;
+                        }
                     }
                 }
-            }
 
-            unset($report['dateComplete']);
+                unset($report['dateComplete']);
+            }
+        }
+
+        if ($reportId != '') {
+            $report['otherNutrients'] = json_decode($res['other_nutrients'], true);
+            $report['currentIntake'] = ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']];
+            $report['dayNutrientIntake'] = ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']];
+            $report['totalKcal'] = $res['total_kcal'];
+            $report['targetKcal'] = $res['target_kcal'];
+            $report['recommendedIntake'] = ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']];
+            $report['recommended'] = ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']];
         }
 
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
@@ -909,6 +939,19 @@ class AccurateMethodController extends UserInfoController
             $weekLocal = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
             $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal);
             $result['accurateInfo']['resultAndAdvice'] = $resultAndAdvice;
+        }
+
+        // 处理其他营养素摄入为N/A时不显示文案
+        if (!empty($result['accurateInfo']['report']['otherNutrients'])) {
+            foreach ($result['accurateInfo']['report']['otherNutrients'] as $item => $value) {
+                if (in_array($item, Constant::RESULT_NA_ADVICE) && $value['intake'] == '0.00') {
+                    unset($result['accurateInfo']['resultAndAdvice']['other'][$item]);
+                }
+
+                if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
+                    $result['accurateInfo']['report']['otherNutrients'][$item]['intake'] = 'N/A';
+                }
+            }
         }
 
         // 2.1 加入孕期生活方式及身体活动评估

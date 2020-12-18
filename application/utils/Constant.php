@@ -328,4 +328,10 @@ class Constant
 
     /** 转组文案 */
     const EXCHANGE_GROUP = '您被转入%s，具体原因请向医生咨询。';
+
+    /** 摄入值为0时显示为N/A */
+    const NA_VALUE_ACCURATE = ['vitD', 'b6', 'b12', 'vitK', 'folate', 'i', 'choline'];
+
+    /** 摄入值为N/A时 去掉结果解读及建议中的文案 */
+    const RESULT_NA_ADVICE = ['vitD', 'b6', 'b12', 'vitK', 'choline'];
 }

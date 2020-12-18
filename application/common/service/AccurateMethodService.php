@@ -262,8 +262,10 @@ class AccurateMethodService
                 $recommend = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
                 $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
             }
+
+            $intake = sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference);
             $nutrient['otherNutrients'][$item] = [
-                'intake' => sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference),
+                'intake' => $intake,
                 'recommended' => $recommend,
                 'maxIntake' => config('nutrition.' . $item)['max_intake'],
                 'chineseName' => config('nutrition.' . $item)['chinese_name'],
