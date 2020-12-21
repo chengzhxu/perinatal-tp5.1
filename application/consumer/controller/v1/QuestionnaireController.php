@@ -607,6 +607,6 @@ class QuestionnaireController
     private function ffqNutrition($type, $value)
     {
 
-        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => $value['nutritionName']];
+        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => isset($value['nutritionName']) ? $value['nutritionName'] : null];
     }
 }
