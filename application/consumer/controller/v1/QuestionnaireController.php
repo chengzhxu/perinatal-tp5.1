@@ -259,7 +259,7 @@ class QuestionnaireController
                 case $value['questionId'] = 37 :
                     // 其他营养剂
                     $result['otherNutrition'] = 1;
-                    $result['otherRemark'] = $value['value'];
+                    $result['otherRemark'] = $value['nutritionName'];
                     $ffqNutritionRecord[] = $this->ffqNutrition(5, $value);
                     break;
             }
