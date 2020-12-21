@@ -94,6 +94,11 @@ class QuestionnaireService
                     $useVegetables = trim($array['useVegetables']);
                     $array['useVegetables'] = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
                 }
+
+                $questionnaireModel = new QuestionnaireModel();
+                $nutrition = $questionnaireModel->getReportNutrition($operationToken);
+                $array['nutritionFlag'] = empty($nutrition) ? 0 : 1;
+
                 $result = $array;
                 break;
         }
