@@ -93,4 +93,20 @@ class QuestionnaireModel
             ->field('count(distinct res.consumerId) countNum')
             ->find();
     }
+
+    public function getReportNutrition($operationToken)
+    {
+
+        return Db::table('t_ffq_questionnaire_result result')
+            ->join('t_ffq_nutrition_record record', 'record.report_id = result.id')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'record.is_delete' => 0,
+                    'result.operation_token' => $operationToken
+                ]
+            )
+            ->field('record.nutrition_name nutritionName, record.nutrition_type nutritionType, record.brand, record.time_long timeLong, record.dose')
+            ->select();
+    }
 }

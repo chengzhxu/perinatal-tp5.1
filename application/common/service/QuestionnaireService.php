@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\QuestionnaireModel;
 use app\utils\CommonUtil;
 
 class QuestionnaireService
@@ -37,8 +38,28 @@ class QuestionnaireService
                     'question_id questionId, use_count useCount, use_type useType, per_use perUse');
 
                 if (!empty($array)) {
+
                     foreach ($array as $item => $value) {
                         $result[$value['questionId']] = $value;
+                    }
+
+                    $questionnaireModel = new QuestionnaireModel();
+                    $nutrition = $questionnaireModel->getReportNutrition($operationToken);
+                    if (!empty($nutrition)) {
+                        foreach ($nutrition as $item => $value) {
+                            switch ($value['nutritionType']) {
+                                case 1 : $questionCode = 33;break;
+                                case 2 : $questionCode = 34;break;
+                                case 3 : $questionCode = 35;break;
+                                case 4 : $questionCode = 36;break;
+                                case 5 : $questionCode = 37;break;
+                            }
+
+                            $result[$questionCode]['nutritionName'] = $value['nutritionName'];
+                            $result[$questionCode]['brand'] = $value['brand'];
+                            $result[$questionCode]['timeLong'] = $value['timeLong'];
+                            $result[$questionCode]['dose'] = $value['dose'];
+                        }
                     }
                 }
 

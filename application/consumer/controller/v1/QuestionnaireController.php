@@ -109,6 +109,8 @@ class QuestionnaireController
         $config = config('questionnaire.common');
         $weiXin = new Weixin();
 
+        $ffqNutritionRecord = [];
+
         foreach ($param['answerList'] as $item => $value) {
 
             switch ($value['questionId']) {
@@ -237,23 +239,28 @@ class QuestionnaireController
                 case $value['questionId'] = 33 :
                     // 叶酸
                     $result['folicAcid'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(1, $value);
                     break;
                 case $value['questionId'] = 34 :
                     // 钙剂
                     $result['ca'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(2, $value);
                     break;
                 case $value['questionId'] = 35 :
                     // 铁剂
                     $result['fe'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(3, $value);
                     break;
                 case $value['questionId'] = 36 :
                     // 复合营养剂
                     $result['multivitamin'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(4, $value);
                     break;
                 case $value['questionId'] = 37 :
                     // 其他营养剂
                     $result['otherNutrition'] = 1;
                     $result['otherRemark'] = $value['value'];
+                    $ffqNutritionRecord[] = $this->ffqNutrition(5, $value);
                     break;
             }
 
@@ -267,6 +274,14 @@ class QuestionnaireController
         // 添加当前体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
         (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+
+        if (!empty($ffqNutritionRecord)) {
+            foreach ($ffqNutritionRecord as $item => $value) {
+                $ffqNutritionRecord[$item]['report_id'] = $reportId;
+            }
+
+            $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
+        }
 
         $uuid = uuid();
         // 加入生活方式的记录
@@ -589,4 +604,9 @@ class QuestionnaireController
         }
     }
 
+    private function ffqNutrition($type, $value)
+    {
+
+        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => $value['nutritionName']];
+    }
 }
