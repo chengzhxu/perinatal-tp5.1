@@ -235,7 +235,7 @@ class InterventionController extends Controller
 
             $distribution['distributionList'] = json_decode($data['distributionList'], true);
             if (!is_array($distribution['distributionList'])) {
-                $distribution['distributionList'] = json_decode($data['distributionList'], true);
+                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
             }
             $weightRatioNew = json_decode($data['weightRatio'], true);
             foreach ($weightRatioNew['food'] as $item => $value) {
