@@ -40,7 +40,7 @@ FROM
   JOIN t_attention attention ON attention.attention_user = warning.consumer_id AND attention.user_type = 2 AND attention.source_type = 3 
   JOIN t_hospital_outpatient hospitalOutpatient ON hospitalOutpatient.id = attention.attention_source AND hospitalOutpatient.is_delete = 0 AND hospitalOutpatient.op_status = 0
   
-WHERE warning.`weight_warning` = 1 
+WHERE warning.`weight_warning` = 1 and warning.`is_delete` = 0 and attention.`is_delete` = 0 
 ) source
 GROUP BY source.attention_source ');
     }
@@ -59,9 +59,15 @@ GROUP BY source.attention_source ');
 
         return Db::name('t_hospital_outpatient')
             ->alias('hospitalOutpatient')
-            ->join('t_wx_doctor_info doctorInfo', 'hospitalOutpatient.hospital_id = doctorInfo.hospital_id AND hospitalOutpatient.outpatient_id = doctorInfo.department_id AND doctorInfo.`verify_status` = 3')
+            ->join('t_wx_doctor_info doctorInfo', 'hospitalOutpatient.hospital_id = doctorInfo.hospital_id AND hospitalOutpatient.outpatient_id = doctorInfo.department_id AND doctorInfo.`verify_status` = 3 AND doctorInfo.is_delete = 0')
             ->join('t_wx_user_info userInfo', 'userInfo.id = doctorInfo.user_id AND userInfo.user_type = 0 AND userInfo.is_delete = 0')
             ->where([['hospitalOutpatient.id', 'in', $outpatientList]])
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                ]
+            )
             ->field('userInfo.openid, hospitalOutpatient.id')
             ->select();
     }
