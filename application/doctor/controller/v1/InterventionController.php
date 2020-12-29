@@ -349,6 +349,9 @@ class InterventionController extends UserInfoController
 
             if ($data['distributionList'] != null && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], true);
+                if (!is_array($distribution['distributionList'])) {
+                    $distribution['distributionList'] = json_decode($data['distributionList'], true);
+                }
             }
 
             if ($data['weightRatio'] != null) {

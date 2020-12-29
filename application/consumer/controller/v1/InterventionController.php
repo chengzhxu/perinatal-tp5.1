@@ -231,9 +231,12 @@ class InterventionController extends Controller
         }
 
         /** 重置分配表 和 饼图 */
-        if ($data['distributionList'] != null && $data['weightRatio'] != null) {
+        if ($data['distributionList'] != null && $data['distributionList'] != 'null' && $data['weightRatio'] != null) {
 
             $distribution['distributionList'] = json_decode($data['distributionList'], true);
+            if (!is_array($distribution['distributionList'])) {
+                $distribution['distributionList'] = json_decode($data['distributionList'], true);
+            }
             $weightRatioNew = json_decode($data['weightRatio'], true);
             foreach ($weightRatioNew['food'] as $item => $value) {
                 $weightRatioNew['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
