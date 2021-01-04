@@ -138,7 +138,7 @@ class EvaluationController extends UserInfoController
         empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
         $interventionModel = new InterventionModel();
-        $pushText = $interventionModel->queryDict('push_evaluation_test', $consumer->group_label);
+        $pushText = $interventionModel->queryDict('push_evaluation_test', $consumer->group_label . '_text');
 
         $data = [
             'baseInfo' => $baseInfo,
