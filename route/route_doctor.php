@@ -100,6 +100,9 @@ Route::group(
 
         // 体重预警处理
         Route::rule('/weightWarningConfirm', 'doctor/:version.evaluation/weightWarningConfirm', 'put|options');
+
+        // 审核问卷
+        Route::rule('/audit', 'dictor/:version.evaluation/audit', 'put|options');
     }
 )->middleware(['log']);
 

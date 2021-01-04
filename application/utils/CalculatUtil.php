@@ -74,7 +74,7 @@ class CalculatUtil
 
         } else if (18.5 <= $bmi && $bmi < 24){
 
-            $result = $standardWeight * ((35 + $itemValue) * $value - ($bmi - 18.5) * (10 / 11));
+            $result = $standardWeight * ((35 + $itemValue) * $value - ($bmi - 18.5) * round((10 / 11), 3));
         } else if(24 <= $bmi && $bmi < 28) {
 
             $result = $standardWeight * ((30 + $itemValue) * $value - ($bmi - 24) * 1.25);
@@ -90,10 +90,10 @@ class CalculatUtil
         }
 
         if ($week >= 13 && $week < 29) {
-            $result += 300;
+            $result += 200;
         }
         if ($week >= 29) {
-            $result += 450;
+            $result += 400;
         }
         return $result;
     }

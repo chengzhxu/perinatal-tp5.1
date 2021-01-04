@@ -21,6 +21,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
+use app\doctor\model\InterventionModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -136,12 +137,17 @@ class EvaluationController extends UserInfoController
 
         empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
+        $interventionModel = new InterventionModel();
+        $pushText = $interventionModel->queryDict('push_evaluation_test', $consumer->group_label);
+
         $data = [
             'baseInfo' => $baseInfo,
             'group_label_key' => $consumer->group_label,
             'group_label' => $groupLabel,
             'illness_labels_string' => $illnessLabelString,
             'questionList' => $answers,
+            'isAudit' => $consumer['is_audit'],
+            'pushText' => $pushText['item_value']
         ];
 
         self::returnMsg(200, $data);
@@ -384,6 +390,49 @@ class EvaluationController extends UserInfoController
 
             }
         }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 审核问卷
+     *
+     * @author   zhd
+     * @date 2021-01-04 14:08:30
+     * @param Request
+     * @name time
+     */
+    public function audit(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        $pushText = $request->get('pushText', '');
+
+        if ($consumerId == '' || $pushText == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        // 修改审核状态
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1]);
+
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
+        // 发送客服消息
+        subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
 
         self::returnMsg();
     }
