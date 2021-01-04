@@ -209,6 +209,10 @@ class DataController extends UserInfoController
 
                 $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
                 break;
+            case 'urine_ketone_body':
+
+                $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
+                break;
         }
 
         return $data;
