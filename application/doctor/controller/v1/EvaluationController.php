@@ -139,14 +139,6 @@ class EvaluationController extends UserInfoController
 
         empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
-        // 查询自定义推送模板
-        $bloodSugarModel = new BloodSugarModel();
-        $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
-            [
-                'doctor_id' => $userInfo['id'],
-                'is_delete' =>0
-            ], 'id templateId, push_title pushTitle, push_text pushText', 'id asc');
-
         $data = [
             'baseInfo' => $baseInfo,
             'group_label_key' => $consumer->group_label,
@@ -154,7 +146,6 @@ class EvaluationController extends UserInfoController
             'illness_labels_string' => $illnessLabelString,
             'questionList' => $answers,
             'isAudit' => $consumer['is_audit'],
-            'template' => $template
         ];
 
         self::returnMsg(200, $data);
@@ -463,6 +454,15 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
         $weiXin->insertCommon('t_evaluation_push_template', ['doctor_id' => $this->userInfo['id'], 'push_title' => $param['pushTitle'], 'push_text' => $param['pushText']]);
 
@@ -488,9 +488,52 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_evaluation_push_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_delete' => 1]);
 
         self::returnMsg();
     }
+
+    /**
+     * 方法描述 获取推送模板列表
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function getPushTemplate(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $userInfo = $this->userInfo;
+        // 查询自定义推送模板
+        $bloodSugarModel = new BloodSugarModel();
+        $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
+            [
+                'doctor_id' => $userInfo['id'],
+                'is_delete' =>0
+            ], 'id templateId, push_title pushTitle, push_text pushText', 'id asc');
+
+        self::returnMsg(200, $template);
+    }
+
 }

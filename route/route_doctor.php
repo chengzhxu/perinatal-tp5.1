@@ -109,6 +109,9 @@ Route::group(
 
         // 操作推送模板
         Route::rule('/operationPushTemplate', 'dictor/:version.evaluation/operationPushTemplate', 'put|options');
+
+        // 获取推送模板列表
+        Route::rule('/getPushTemplate', 'dictor/:version.evaluation/getPushTemplate', 'get|options');
     }
 )->middleware(['log']);
 
