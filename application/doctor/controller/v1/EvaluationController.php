@@ -403,8 +403,8 @@ class EvaluationController extends UserInfoController
     public function audit(Request $request)
     {
 
-        $consumerId = $request->get('consumerId', '');
-        $pushText = $request->get('pushText', '');
+        $consumerId = $request->put('consumerId', '');
+        $pushText = $request->put('pushText', '');
 
         if ($consumerId == '' || $pushText == '') {
             self::returnMsg(4400);
