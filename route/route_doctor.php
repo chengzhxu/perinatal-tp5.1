@@ -102,16 +102,16 @@ Route::group(
         Route::rule('/weightWarningConfirm', 'doctor/:version.evaluation/weightWarningConfirm', 'put|options');
 
         // 审核问卷
-        Route::rule('/audit', 'dictor/:version.evaluation/audit', 'put|options');
+        Route::rule('/audit', 'doctor/:version.evaluation/audit', 'put|options');
 
         // 保存推送模板
-        Route::rule('/savePushTemplate', 'dictor/:version.evaluation/savePushTemplate', 'post|options');
+        Route::rule('/savePushTemplate', 'doctor/:version.evaluation/savePushTemplate', 'post|options');
 
         // 操作推送模板
-        Route::rule('/operationPushTemplate', 'dictor/:version.evaluation/operationPushTemplate', 'put|options');
+        Route::rule('/operationPushTemplate', 'doctor/:version.evaluation/operationPushTemplate', 'put|options');
 
         // 获取推送模板列表
-        Route::rule('/getPushTemplate', 'dictor/:version.evaluation/getPushTemplate', 'get|options');
+        Route::rule('/getPushTemplate', 'doctor/:version.evaluation/getPushTemplate', 'get|options');
     }
 )->middleware(['log']);
 
