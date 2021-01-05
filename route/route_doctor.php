@@ -103,6 +103,12 @@ Route::group(
 
         // 审核问卷
         Route::rule('/audit', 'dictor/:version.evaluation/audit', 'put|options');
+
+        // 保存推送模板
+        Route::rule('/savePushTemplate', 'dictor/:version.evaluation/savePushTemplate', 'post|options');
+
+        // 操作推送模板
+        Route::rule('/operationPushTemplate', 'dictor/:version.evaluation/operationPushTemplate', 'put|options');
     }
 )->middleware(['log']);
 

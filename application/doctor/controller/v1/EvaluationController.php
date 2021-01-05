@@ -21,12 +21,14 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
+use app\doctor\validate\DoctorInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
@@ -137,8 +139,13 @@ class EvaluationController extends UserInfoController
 
         empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
 
-        $interventionModel = new InterventionModel();
-        $pushText = $interventionModel->queryDict('push_evaluation_test', $consumer->group_label . '_text');
+        // 查询自定义推送模板
+        $bloodSugarModel = new BloodSugarModel();
+        $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
+            [
+                'doctor_id' => $userInfo['id'],
+                'is_delete' =>0
+            ], 'id templateId, push_title pushTitle, push_text pushText', 'id asc');
 
         $data = [
             'baseInfo' => $baseInfo,
@@ -147,7 +154,7 @@ class EvaluationController extends UserInfoController
             'illness_labels_string' => $illnessLabelString,
             'questionList' => $answers,
             'isAudit' => $consumer['is_audit'],
-            'pushText' => $pushText['item_value']
+            'template' => $template
         ];
 
         self::returnMsg(200, $data);
@@ -433,6 +440,56 @@ class EvaluationController extends UserInfoController
 
         // 发送客服消息
         subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 保存推送模板
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function savePushTemplate(Request $request)
+    {
+
+        $param = $request->post();
+
+        $validate = new DoctorInfoValidate();
+        if (!$validate->scene('savePushTemplate')->check($param)) {
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->insertCommon('t_evaluation_push_template', ['doctor_id' => $this->userInfo['id'], 'push_title' => $param['pushTitle'], 'push_text' => $param['pushText']]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 操作推送模板
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function operationPushTemplate(Request $request)
+    {
+
+        $param = $request->put();
+
+        $validate = new DoctorInfoValidate();
+        if (!$validate->scene('operationPushTemplate')->check($param)) {
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_evaluation_push_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_delete' => 1]);
 
         self::returnMsg();
     }
