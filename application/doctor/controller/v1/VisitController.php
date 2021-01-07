@@ -378,6 +378,7 @@ class VisitController extends UserInfoController
                 $param['rel_outpatient_id']
             );
             $param['is_sign'] = 0;
+            $param['visit_type'] = $input['visitType'];
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
