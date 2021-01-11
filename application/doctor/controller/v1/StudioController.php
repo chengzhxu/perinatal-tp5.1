@@ -28,6 +28,7 @@ use app\doctor\model\BiochemicalModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
+use app\doctor\model\WeightModel;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -240,6 +241,18 @@ class StudioController extends UserInfoController
         $data = $resArray['data'];
 
         if (!empty($data)) {
+            $idList = [];
+            foreach ($data as $item => $value) {
+                array_push($idList, $value['consumerId']);
+            }
+
+            $weightModel = new WeightModel();
+            $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
+            $pregnancy = [];
+            foreach ($pregnancyWeight as $item => $value) {
+                $pregnancy[$value['consumerId']] = $value;
+            }
+
             foreach ($data as $item => $value) {
                 if ($value['illnessLabel'] != null) {
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
@@ -256,6 +269,12 @@ class StudioController extends UserInfoController
                 // 根据末次生理期算出孕周，预产期
                 $gestationalWeek = gestationalWeek($value['lastMenstrual']);
                 $data[$item]['gestationalWeek'] = $gestationalWeek;
+
+                if (isset($pregnancy[$value['consumerId']])) {
+                    if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
+                        $data[$item]['weightWarningString'] = 'N/A';
+                    }
+                }
             }
 
         }
