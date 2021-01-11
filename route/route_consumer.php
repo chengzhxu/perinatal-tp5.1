@@ -236,3 +236,18 @@ Route::group(['name' => ':version/consumer/standard'], function () {
 
     Route::rule('getStandardStatus', 'consumer/:version.standardRecord/getStandardStatus', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/visit'], function () {
+
+    // 患者添加随访记录
+    Route::rule('addVisitByConsumer', 'consumer/:version.visit/addVisitByConsumer', 'post|options');
+
+    // 患者修改随访记录
+    Route::rule('editVisitByConsumer', 'consumer/:version.visit/editVisitByConsumer', 'put|options');
+
+    // 随访预约列表未来
+    Route::rule('getVisitFuture', 'consumer/:version.visit/getVisitFuture', 'get|options');
+
+    // 随访预约列表历史
+    Route::rule('getVisitHistory', 'consumer/:version.visit/getVisitHistory', 'post|options');
+})->middleware(['log', 'cors', 'token']);

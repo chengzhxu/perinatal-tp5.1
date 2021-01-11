@@ -214,6 +214,8 @@ Route::group(
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
 
+        // 保存随访人数限制
+        Route::rule('/visit/saveVisitListInfo', 'doctor/:version.visit/saveVisitListInfo', 'post|options');
     }
 )->middleware('log');
 

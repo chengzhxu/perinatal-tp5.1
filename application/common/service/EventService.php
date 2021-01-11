@@ -460,12 +460,17 @@ class EventService
             return true;
         }
 
+        $visitType = [0];
+        if ($type == 1 && $type == 2) {
+            array_push($visitType, $type);
+        }
+
         $num = $weiXin->countCommon('t_consumer_visit',
             [
                 ['rel_outpatient_id', '=', $outpatientId],
                 ['is_delete', '=', 0],
                 ['appointment_date', '=', $appointmentDate],
-                ['visit_type', 'in', [0, $type]]
+                ['visit_type', 'in', $visitType]
             ]);
 
         $limitNum = $type == 1 ? $visitLimit['amNum'] : $visitLimit['pmNum'];

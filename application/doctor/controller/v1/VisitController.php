@@ -13,8 +13,11 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\EventService;
 use app\common\service\PermissionsService;
+use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\ConsumerVisitModel;
 use app\doctor\model\VisitModel;
@@ -25,7 +28,6 @@ use app\utils\BaseUtil;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
-use app\utils\Send;
 use think\Db;
 use think\db\exception\DataNotFoundException;
 use think\Request;
@@ -40,8 +42,6 @@ use think\response\Json;
  */
 class VisitController extends UserInfoController
 {
-
-    use Send;
 
     /**
      * 方法描述 : 随访历史记录表
@@ -354,6 +354,8 @@ class VisitController extends UserInfoController
                 //                }
             }
 
+            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['type']);
+
             /** 校验签名 */
             self::checkSign(
                 $this->userInfo['unionid'],
@@ -378,14 +380,15 @@ class VisitController extends UserInfoController
                 $param['rel_outpatient_id']
             );
             $param['is_sign'] = 0;
-            $param['visit_type'] = $input['visitType'];
+
+            $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
             $result = $consumerVisitModel->insertGetId($param);
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
             //时间大小
             $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
 
-            $pushNoticeBatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
+            $pushNoticeBatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
             $param['id'] = $result;
             //$openid, $content, $userType = 0
@@ -396,7 +399,7 @@ class VisitController extends UserInfoController
             //                $this->userInfo['real_name']
             //            );
             // 随访通知添加
-            self::addPushNoticeBatch($pushNoticeBatchModelArray, $param);
+            (new VisitService())->addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
             // 检查该用户是否具有发送
             $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $param['consumer_id']]);
@@ -495,9 +498,13 @@ class VisitController extends UserInfoController
                 );
             }
 
+            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['type']);
+
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '修改随访记录';
+
+            $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
 
             // 更新
             $consumerVisitModel = new ConsumerVisitModel();
@@ -521,9 +528,9 @@ class VisitController extends UserInfoController
                 $now = date('Y-m-d', time());
                 //时间大小
                 $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
-                $pushnoticebatchModelArray = self::appointmentArray($timeNum, $input['appointmentDate']);
+                $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
-                self::addPushNoticeBatch($pushnoticebatchModelArray, $param);
+                (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
 
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
@@ -609,60 +616,6 @@ class VisitController extends UserInfoController
         } else {
 
             self::returnMsg(111);
-        }
-    }
-
-    /**
-     * 方法描述 : 随访预约日期
-     *
-     * @param $num     : 比较大小
-     * @param $strDate : 当前日期
-     * @return array : 返回数组
-     * @author   rule
-     * @datetime 2019/8/9 17:13
-     *
-     */
-    private function appointmentArray($num, $strDate)
-    {
-        $date = array();
-
-        if ($num >= 7) {
-            $date[0] = DateUtil::dateBefore($strDate, 1);
-            $date[1] = DateUtil::dateBefore($strDate, 3);
-            $date[2] = DateUtil::dateBefore($strDate, 7);
-        } elseif ($num >= 3 && $num < 7) {
-            $date[0] = DateUtil::dateBefore($strDate, 1);
-            $date[1] = DateUtil::dateBefore($strDate, 3);
-        } elseif ($num >= 0 && $num < 3) {
-
-            $date[0] = DateUtil::dateBefore($strDate, 1);
-        }
-
-        return $date;
-    }
-
-    /**
-     * 方法描述 : 添加随访通知信息
-     *
-     * @param $pushnoticebatchModelArray : 随访数组
-     * @param $param                     : 入参
-     * @author   rule
-     * @datetime 2019/8/9 19:10
-     *
-     */
-    private function addPushNoticeBatch($pushnoticebatchModelArray, $param)
-    {
-        //添加随访通知
-        for ($i = 0; $i < count($pushnoticebatchModelArray); $i++) {
-            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->visit_id = $param['id'];
-            $wxPushnoticebatchModel->target_id = $param['consumer_id'];
-            $wxPushnoticebatchModel->user_type = 1;
-            $wxPushnoticebatchModel->operate_remark = "添加随访记录";
-            $wxPushnoticebatchModel->temp_id = "visit_template";
-            $wxPushnoticebatchModel->push_time = $pushnoticebatchModelArray[$i];
-
-            $wxPushnoticebatchModel->save();
         }
     }
 
@@ -905,5 +858,35 @@ class VisitController extends UserInfoController
         $result['daySignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', ['is_sign' => 1]);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 保存随访人数限制
+     *
+     * @author   zhd
+     * @date 2020-01-07 14:00:00
+     * @name time
+     * @param Request $request
+     */
+    public function saveVisitListInfo(Request $request)
+    {
+
+        $param = $request->post();
+        $outpatientId = $this->userInfo['relOutpatientId'];
+
+        if ($param['amNum'] == '' || $param['pmNum'] == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
+        if ($count == 0) {
+            $weiXin->insertCommon('t_visit_limit', ['am_num' => $param['amNum'], 'pm_num' => $param['pmNum'], 'hospital_outpatient_id' => $outpatientId]);
+        } else {
+            $weiXin->updateCommon('t_visit_limit',
+                ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], ['am_num' => $param['amNum'], 'pm_num' => $param['pmNum']]);
+        }
+
+        self::returnMsg();
     }
 }

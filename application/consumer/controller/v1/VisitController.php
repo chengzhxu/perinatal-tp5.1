@@ -1,0 +1,284 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/1/7 14:43
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\consumer\controller\v1;
+
+
+use app\common\model\Weixin;
+use app\common\service\PermissionsService;
+use app\common\service\VisitService;
+use app\consumer\model\ConsumerVisitModel;
+use app\doctor\validate\ConsumerVisitValidate;
+use app\utils\Checkout;
+use app\utils\CommonUtil;
+use app\utils\DateUtil;
+use app\utils\RemarkUtil;
+use app\utils\Send;
+use think\Request;
+
+class VisitController
+{
+
+    use Send;
+    use Checkout;
+
+    /**
+     * 方法描述 患者添加随访记录
+     *
+     * @author   zhd
+     * @date 2021-01-07 15:01:30
+     * @name time
+     * @param Request $request
+     */
+    public function addVisitByConsumer(Request $request)
+    {
+
+        $param = $request->post();
+        $userInfo = $request->userInfo;
+
+        if (isset($param['month'])) {
+            unset($param['month']);
+        }
+
+        $validate = new ConsumerVisitValidate();
+        // 校验 不合法添加信息
+        if (!$validate->scene('addVisitByConsumer')->check($param)) {
+
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        $now = time();
+        $appointmentDate = strtotime($param['appointmentDate']);
+        if ($appointmentDate - $now < 0) {
+            self::returnMsg(999, [], '当前日期不能预约');
+        }
+
+        (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['type']);
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['type']);
+
+        $param['is_sign'] = 0;
+
+        $weiXin = new Weixin();
+        $visitId = $weiXin->insertCommon('t_consumer_visit',
+            [
+                'consumer_id' => $userInfo['id'],
+                'appointment_date' => $param['appointmentDate'],
+                'remark' => $param['remark'],
+                'is_sign' => 0,
+                'rel_outpatient_id' => $param['createBy'],
+                'visit_type' => $param['visitType']
+            ]
+        );
+
+        $now = date('Y-m-d', time());
+        //时间大小
+        $pushBatch = (new VisitService())->appointmentArray(DateUtil::strDateDiff($param['appointmentDate'], $now), $param['appointmentDate']);
+
+        // 随访通知添加
+        (new VisitService())->addPushNoticeBatch($pushBatch, ['id' => $visitId, 'consumer_id' => $userInfo['id']]);
+
+        // 检查该用户是否具有发送
+        // TODO 发送预约成功消息 待定 因为推送消息模板没有医生信息
+        // $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $param['consumer_id']]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 编辑随访记录
+     *
+     * @author   zhd
+     * @date 2021-01-07 15:01:30
+     * @name time
+     * @param Request $request
+     */
+    public function editVisitByConsumer(Request $request)
+    {
+
+        $param = $request->put();
+        $userInfo = $request->userInfo;
+
+        if (isset($param['month'])) {
+            unset($param['month']);
+        }
+
+        $checkResult = db('t_consumer_visit')->where('id', $param['visitId'])->find();
+        // 不等于空表示该随访为患者自己发起的
+        if (!empty($checkResult) && $checkResult['create_by'] != '') {
+            self::returnMsg(999, [], '您不可编辑医生发起的随访信息');
+        }
+
+        $validate = new ConsumerVisitValidate();
+        // 校验 不合法添加信息
+        if (!$validate->scene('editVisitByConsumer')->check($param)) {
+
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        $now = time();
+        $appointmentDate = strtotime($param['appointmentDate']);
+        if ($appointmentDate - $now < 0) {
+            self::returnMsg(999, [], '当前日期不能预约');
+        }
+
+        if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
+            self::returnMsg(4400, [], '随访记录已删除!');
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        if (strtotime($checkResult['appointment_date']) != $appointmentDate) {
+
+            self::checkConsumerVisitIsExist(
+                $userInfo['id'],
+                $param['appointmentDate'],
+                $checkResult['rel_outpatient_id']
+            );
+        }
+
+        (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['type']);
+
+        $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
+            [
+                'appointment_date' => $param['appointmentDate'],
+                'remark' => '修改随访记录',
+                'appointment_time' => $param['appointmentTime']
+            ]
+        );
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 : 随访预约列表未来
+     *
+     * @param Request $request
+     * @return void
+     * @throws DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   zhd
+     * @datetime 2021-01-07 17:33:30
+     */
+    public function getVisitFuture(Request $request)
+    {
+
+        $pages = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $consumerVisitModel = new ConsumerVisitModel();
+        $result = $consumerVisitModel->getVisitList(
+            $userInfo['id'],
+            1,
+            $pageSize,
+            $pages,
+            'asc'
+        );
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 : 随访预约列表历史
+     *
+     * @param Request $request
+     * @return void
+     * @throws DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @author   zhd
+     * @datetime 2021-01-07 17:33:30
+     */
+    public function getVisitHistory(Request $request)
+    {
+
+        $pages = $request->param('page', 1);
+        $pageSize = $request->param('pageSize', 10);
+
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $consumerVisitModel = new ConsumerVisitModel();
+        $result = $consumerVisitModel->getVisitList(
+            $userInfo['id'],
+            2,
+            $pageSize,
+            $pages,
+            'desc'
+        );
+
+        self::returnMsg(200, $result);
+    }
+
+    private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)
+    {
+
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_consumer_visit',
+            [
+                "appointment_date"  => $appointmentDate,
+                "consumer_id"       => $consumerId,
+                "is_delete"         => 0,
+                "op_status"         => 0,
+                "rel_outpatient_id" => $outpatientId,
+            ]
+        );
+
+        if ($count == 1) {
+
+            self::returnMsg(999, [], '不能重复预约！');
+        }
+    }
+}
