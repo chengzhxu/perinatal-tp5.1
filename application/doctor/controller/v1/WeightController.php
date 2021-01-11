@@ -99,7 +99,12 @@ class WeightController extends UserInfoController
                 $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
                 $data[$item]['bmi'] = $bmi;
                 if (isset($pregnancy[$value['consumerId']])) {
-                    $data[$item]['weightChange'] = $pregnancy[$value['consumerId']]['weightChange'];
+                    if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
+                        $data[$item]['weightChange'] = '未记录';
+                        $data[$item]['weightWarningString'] = 'N/A';
+                    } else {
+                        $data[$item]['weightChange'] = $pregnancy[$value['consumerId']]['weightChange'];
+                    }
                     $data[$item]['weightLowLimit'] = $pregnancy[$value['consumerId']]['weightLowLimit'];
                     $data[$item]['weightUpperLimit'] = $pregnancy[$value['consumerId']]['weightUpperLimit'];
                 }
