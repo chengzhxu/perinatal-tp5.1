@@ -139,7 +139,7 @@ class AccurateMethodController
         if (!empty($otherNutrients)) {
             foreach ($otherNutrients as $item => $value) {
                 if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
-                    $otherNutrients[$item]['intake'] = 'N/A';
+                    $otherNutrients[$item]['intake'] = Constant::NA;
                 }
             }
         }
@@ -269,7 +269,7 @@ class AccurateMethodController
         if (!empty($report['otherNutrients'])) {
             foreach ($report['otherNutrients'] as $item => $value) {
                 if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
-                    $report['otherNutrients'][$item]['intake'] = 'N/A';
+                    $report['otherNutrients'][$item]['intake'] = Constant::NA;
                 }
             }
         }
@@ -331,7 +331,7 @@ class AccurateMethodController
                 }
 
                 if (in_array($item, Constant::NA_VALUE_ACCURATE) && $value['intake'] == '0.00') {
-                    $result['accurateInfo']['report']['otherNutrients'][$item]['intake'] = 'N/A';
+                    $result['accurateInfo']['report']['otherNutrients'][$item]['intake'] = Constant::NA;
                 }
             }
         }
