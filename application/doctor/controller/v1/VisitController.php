@@ -576,13 +576,11 @@ class VisitController extends UserInfoController
         }
 
         $checkResult = db('t_consumer_visit')->where('id', $id)->find();
-        if ($checkResult['create_by'] != $this->userInfo['id']) {
+        if ($checkResult['create_by'] != null && $checkResult['create_by'] != $this->userInfo['id']) {
             self::returnMsg(999, [], '该医生没有删除权限！');
         }
 
-        $result = db('t_consumer_visit')->where('id', $id)->where('is_delete = 1')->find();
-        if (is_array($result) || $result['op_status' == 1]) {
-
+        if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
             self::returnMsg(4400, [], '随访记录已删除!');
         }
 

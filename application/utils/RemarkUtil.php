@@ -147,7 +147,8 @@ class RemarkUtil
             'getAccurateReportList'               => '医护端-查询精准报告列表',
             'getWeightReportList'                 => '孕妇端-获取用户体重报告列表',
             'getWeightReportInfo'                 => '孕妇端-查询体重报告详情',
-            'addVisitByConsumer'                  => '孕妇端-添加随访预约'
+            'addVisitByConsumer'                  => '孕妇端-添加随访预约',
+            'delVisit'                            => '孕妇端-删除随访预约'
         ];
 
 

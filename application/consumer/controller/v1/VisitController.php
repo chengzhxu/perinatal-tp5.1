@@ -17,12 +17,14 @@ use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\ConsumerVisitModel;
+use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use MongoDB\Driver\WriteError;
 use think\Request;
 
 class VisitController
@@ -122,7 +124,8 @@ class VisitController
             unset($param['month']);
         }
 
-        $checkResult = db('t_consumer_visit')->where('id', $param['visitId'])->find();
+        $weiXin = new Weixin();
+        $checkResult = $weiXin->queryCommon('t_consumer_visit', ['id' => $param['visitId']], '*');
         // 不等于空表示该随访为患者自己发起的
         if (!empty($checkResult) && $checkResult['create_by'] != '') {
             self::returnMsg(999, [], '您不可编辑医生发起的随访信息');
@@ -166,16 +169,31 @@ class VisitController
 
         (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['type']);
 
-        $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
+        // 不同一天修改通知信息
+        if ($param['appointment_date'] != $checkResult['appointment_date']) {
 
-        $weiXin = new Weixin();
-        $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
-            [
-                'appointment_date' => $param['appointmentDate'],
-                'remark' => '修改随访记录',
-                'appointment_time' => $param['appointmentTime']
-            ]
-        );
+            $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
+
+            $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
+                [
+                    'appointment_date' => $param['appointmentDate'],
+                    'remark' => '修改随访记录',
+                    'appointment_time' => $param['appointmentTime']
+                ]
+            );
+
+            // 标识之前记录为业务删除状态
+            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+            $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['id']]);
+
+            //妈妈端-随访推送 添加随访记录
+            $now = date('Y-m-d', time());
+            //时间大小
+            $timeNum = DateUtil::strDateDiff($param['appointmentDate'], $now);
+            $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $param['appointmentDate']);
+
+            (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+        }
 
         self::returnMsg();
     }
@@ -260,6 +278,56 @@ class VisitController
         );
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 删除随访
+     *
+     * @author   zhd
+     * @date 2021-01-12 13:44:30
+     * @param $request
+     * @name time
+     */
+    public function delVisit(Request $request)
+    {
+
+        $visitId = $request->put("visitId", '');
+
+        $userInfo = $request->userInfo;
+
+        if ($visitId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $visitInfo = $weiXin->queryCommon('t_consumer_visit', ['id' => $visitId], '*');
+        if (empty($visitInfo)) {
+            self::returnMsg(4400, [], '随访信息不存在');
+        }
+
+        if ($visitInfo['is_delete'] == 1) {
+            self::returnMsg(4400, [], '随访记录已删除!');
+        }
+
+        if ($visitInfo['create_by'] != null) {
+            self::returnMsg(5010);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin->updateCommon('t_consumer_visit', ['id' => $visitId], ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]);
+
+        $pushModel = new WxPushnoticebatchModel();
+        $pushModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $visitId]);
+
+        self::returnMsg();
     }
 
     private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)

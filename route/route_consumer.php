@@ -250,4 +250,7 @@ Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 随访预约列表历史
     Route::rule('getVisitHistory', 'consumer/:version.visit/getVisitHistory', 'post|options');
+
+    // 删除随访
+    Route::rule('delVisit', 'consumer/:version.visit/delVisit', 'put|options');
 })->middleware(['log', 'cors', 'token']);
