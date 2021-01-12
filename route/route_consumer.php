@@ -253,4 +253,7 @@ Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 删除随访
     Route::rule('delVisit', 'consumer/:version.visit/delVisit', 'put|options');
+
+    // 获取扫码的医院列表
+    Route::rule('getScanHospitalList', 'consumer/:version.visit/getScanHospitalList', 'get|options');
 })->middleware(['log', 'cors', 'token']);

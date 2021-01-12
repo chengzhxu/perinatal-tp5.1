@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\ConsumerVisitModel;
+use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\Checkout;
@@ -328,6 +329,51 @@ class VisitController
         $pushModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $visitId]);
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取扫码的医院列表
+     *
+     * @author   zhd
+     * @date 2021-01-12 14:30:30
+     * @param Request
+     * @name time
+     */
+    public function getScanHospitalList(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $visitModel = new VisitModel();
+        $hospitalList = $visitModel->getScanHospitalList($userInfo['id']);
+
+        if (!empty($hospitalList)) {
+            $temp = [];
+            foreach ($hospitalList as $item => $value) {
+                if (!isset($temp[$value['hospitalName']])) {
+                    $temp[$value['hospitalName']] = [
+                        'hospitalId' => $value['hospitalId'],
+                        'hospitalName' => $value['hospitalName'],
+                        'outpatientList' => []
+                    ];
+                }
+
+                array_push($temp[$value['hospitalName']]['outpatientList'], ['createBy' => $value['createBy'], 'outpatientName' => $value['outpatientName']]);
+            }
+
+            self::returnMsg(200, restore_array($temp));
+        }
+
+        self::returnMsg(200, $hospitalList);
     }
 
     private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)
