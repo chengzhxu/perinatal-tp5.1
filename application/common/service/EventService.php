@@ -63,7 +63,7 @@ class EventService
             // 检查目标随访日是否已经预约人数已满
             case 'check_visit_limit' :
 
-                $this->checkVisitLimit($data['outpatientId'], $data['appointmentDate'], $data['type']);
+                return $this->checkVisitLimit($data['outpatientId'], $data['appointmentDate'], $data['type']);
                 break;
 
             default:
@@ -452,7 +452,7 @@ class EventService
         $visitLimit = $weiXin->queryCommon('t_visit_limit',
             [
                 'hospital_outpatient_id' => $outpatientId,
-                'is_open' => 1,
+                'is_open' => 0,
                 'is_delete' => 0
             ], 'id, am_num amNum, pm_num pmNum');
 
