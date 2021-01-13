@@ -62,7 +62,7 @@ class VisitController
             self::returnMsg(999, [], '当前日期不能预约');
         }
 
-        (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['type']);
+        (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['visitType']);
 
         /** 校验签名 */
         self::checkSign(
@@ -165,7 +165,7 @@ class VisitController
             );
         }
 
-        (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['type']);
+        (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['visitType']);
 
         // 不同一天修改通知信息
         if ($param['appointment_date'] != $checkResult['appointment_date']) {
