@@ -44,4 +44,20 @@ class VisitModel
             ->select();
     }
 
+    public function countVisitNum($relOutpatient, $date)
+    {
+
+        return Db::table('t_consumer_visit')
+            ->where(
+                [
+                    'rel_outpatient_id' => $relOutpatient,
+                    'op_status' => 0,
+                    'is_delete' => 0,
+                    'appointment_date' => $date,
+                ]
+            )
+            ->group('rel_outpatient_id, visit_type')
+            ->field('visit_type visitType, count(1) num')
+            ->select();
+    }
 }

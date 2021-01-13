@@ -194,6 +194,10 @@ Route::group(
         Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
         // 随访预约
         Route::rule('/visit/getConsumerVisitList', 'doctor/:version.visit/getConsumerVisitList', 'get|options');
+
+        // 开启/关闭随访人数限制开关
+        Route::rule('/visit/openVisitLimit', 'doctor/:version.visit/openVisitLimit', 'post|options');
+
         // 添加随访
         Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
         //删除随访

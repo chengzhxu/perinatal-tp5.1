@@ -14,18 +14,15 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
-use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\ConsumerVisitModel;
 use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\Checkout;
-use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
-use MongoDB\Driver\WriteError;
 use think\Request;
 
 class VisitController
@@ -374,6 +371,65 @@ class VisitController
         }
 
         self::returnMsg(200, $hospitalList);
+    }
+
+    /**
+     * 方法描述 查询某天预约的人数
+     *
+     * @author   zhd
+     * @date 2021-01-13 13:46:30
+     * @param
+     * @name time
+     */
+    public function getVisitNum(Request $request)
+    {
+
+        $relOutpatient = $request->get('createBy', '');
+        $date = $request->get('date', date('Y-m-d', time()));
+
+        if ($relOutpatient == '') {
+            self::returnMsg(4400);
+        }
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $result = [
+            1 => ['todayNum' => 0],
+            2 => ['todayNum' => 0],
+        ];
+
+        // 查询随访预约信息
+        $visitModel = new VisitModel();
+        $data = $visitModel->countVisitNum($relOutpatient, $date);
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                if ($value['visitType'] === 0 || $value['visitType'] === 1) {
+                    $result[1]['todayNum'] += $value['num'];
+                }
+                if ($value['visitType'] === 2) {
+                    $result[2]['todayNum'] += $value['num'];
+                }
+            }
+        }
+
+        // 查询随访人数限制信息
+        $weiXin = new Weixin();
+        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum');
+
+        if (!empty($limit)) {
+            $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
+            $result[2]['limitNum'] = $limit['pmNum'] == null ? '∞' : $limit['pmNum'];
+        }
+
+        self::returnMsg(200, $result);
     }
 
     private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)

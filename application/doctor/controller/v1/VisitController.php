@@ -887,4 +887,30 @@ class VisitController extends UserInfoController
 
         self::returnMsg();
     }
+
+    /**
+     * 方法描述 开启/关闭随访人数限制
+     *
+     * @author   zhd
+     * @date 2021-01-13 14:28:30
+     * @name time
+     * @param Request $request
+     */
+    public function openVisitLimit(Request $request)
+    {
+        $open = $request->post('isOpen', '');
+        if ($open === '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $data = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id');
+        if (empty($data)) {
+            $weiXin->insertCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
+        } else {
+            $weiXin->updateCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
+        }
+
+        self::returnMsg();
+    }
 }

@@ -469,6 +469,7 @@ class EventService
             [
                 ['rel_outpatient_id', '=', $outpatientId],
                 ['is_delete', '=', 0],
+                ['is_open', '=', 0],
                 ['appointment_date', '=', $appointmentDate],
                 ['visit_type', 'in', $visitType]
             ]);
