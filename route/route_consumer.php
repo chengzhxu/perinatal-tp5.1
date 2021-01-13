@@ -249,7 +249,7 @@ Route::group(['name' => ':version/consumer/visit'], function () {
     Route::rule('getVisitFuture', 'consumer/:version.visit/getVisitFuture', 'get|options');
 
     // 随访预约列表历史
-    Route::rule('getVisitHistory', 'consumer/:version.visit/getVisitHistory', 'post|options');
+    Route::rule('getVisitHistory', 'consumer/:version.visit/getVisitHistory', 'get|options');
 
     // 删除随访
     Route::rule('delVisit', 'consumer/:version.visit/delVisit', 'put|options');
