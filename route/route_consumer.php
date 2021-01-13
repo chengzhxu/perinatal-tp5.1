@@ -259,4 +259,7 @@ Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 查询某天预约的人数
     Route::rule('getVisitNum', 'consumer/:version.visit/getVisitNum', 'get|options');
+
+    // 查询用户历史随访数量
+    Route::rule('total', 'consumer/:version.visit/queryHistoryVisitNum', 'get|options');
 })->middleware(['log', 'cors', 'token']);

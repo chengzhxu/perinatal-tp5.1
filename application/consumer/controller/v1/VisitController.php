@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\VisitService;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\model\ConsumerVisitModel;
 use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
@@ -433,6 +434,37 @@ class VisitController
         }
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 查询用户历史随访数量
+     *
+     * @author   zhd
+     * @date     2020-06-16 20:52:30
+     * @name          time
+     * @param Request $request
+     */
+    public function queryHistoryVisitNum(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+
+        // 查询本用户就诊和预约数量
+        $consumerVisitModel = new \app\doctor\model\ConsumerVisitModel();
+        $where = [
+            ['consumer_id', '=', $userInfo['id']],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        // 总数量
+        $total = $consumerVisitModel->countHistoryTotal($where);
+
+        $where1 = ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        // 就诊数量
+        $bloodSugarModel = new BloodSugarModel();
+        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
+
+        self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
 
     private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)
