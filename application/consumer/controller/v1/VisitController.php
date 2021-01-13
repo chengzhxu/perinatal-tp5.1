@@ -74,7 +74,7 @@ class VisitController
             0
         );
 
-        $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['type']);
+        $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['createBy']);
 
         $param['is_sign'] = 0;
 
