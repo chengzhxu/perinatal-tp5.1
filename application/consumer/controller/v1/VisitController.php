@@ -385,7 +385,7 @@ class VisitController
     {
 
         $relOutpatient = $request->get('createBy', '');
-        $date = $request->get('date', date('Y-m-d', time()));
+        $date = $request->get('appointmentDate', date('Y-m-d', time()));
 
         if ($relOutpatient == '') {
             self::returnMsg(4400);
