@@ -256,4 +256,7 @@ Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 获取扫码的医院列表
     Route::rule('getScanHospitalList', 'consumer/:version.visit/getScanHospitalList', 'get|options');
+
+    // 查询某天预约的人数
+    Route::rule('getVisitNum', 'consumer/:version.visit/getVisitNum', 'get|options');
 })->middleware(['log', 'cors', 'token']);

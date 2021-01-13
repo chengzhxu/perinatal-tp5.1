@@ -427,6 +427,9 @@ class VisitController
         if (!empty($limit)) {
             $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
             $result[2]['limitNum'] = $limit['pmNum'] == null ? '∞' : $limit['pmNum'];
+        } else {
+            $result[1]['limitNum'] = '∞';
+            $result[2]['limitNum'] = '∞';
         }
 
         self::returnMsg(200, $result);
