@@ -45,7 +45,7 @@ class ConsumerVisitModel
         $date = date('Y-m-d', time());
 
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign")
+            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
             ->where("consumer_id", $consumerId)
             ->whereRaw($where, ['date1' => $date])
             ->whereRaw('op_status = 0 and  is_delete = 0')

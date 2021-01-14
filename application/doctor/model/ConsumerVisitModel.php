@@ -95,7 +95,7 @@ class ConsumerVisitModel extends Model
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign")
+            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
@@ -112,7 +112,7 @@ class ConsumerVisitModel extends Model
     public function getConsumerVisitList($consumerId, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign")
+            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
@@ -197,7 +197,8 @@ class ConsumerVisitModel extends Model
                 date_format(wxConsumer.reg_time, '%Y-%m-%d') regTime,
                 wxConsumer.birth_date birthDate,
                 wxConsumer.registration_number registrationNumber,
-                case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign
+                case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
+                visit_type visitType
                 "
             )
             ->where(
@@ -240,7 +241,8 @@ class ConsumerVisitModel extends Model
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
                 t.remark visitContent,
                 t.id id,
-                doctor.real_name doctorRealName
+                doctor.real_name doctorRealName,
+                t.visit_type visitType
                 "
             )
             ->where(

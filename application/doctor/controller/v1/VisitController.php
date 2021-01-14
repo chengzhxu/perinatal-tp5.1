@@ -354,7 +354,7 @@ class VisitController extends UserInfoController
                 //                }
             }
 
-            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['type']);
+            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             /** 校验签名 */
             self::checkSign(
@@ -498,7 +498,7 @@ class VisitController extends UserInfoController
                 );
             }
 
-            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['type']);
+            (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
