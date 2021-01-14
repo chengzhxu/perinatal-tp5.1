@@ -53,6 +53,9 @@ class AutoPushController extends UserInfoController
             $weiXin->insertCommon('t_auto_push', $data);
         }
 
+        // 计算门诊患者的消息推送数据
+
+
         self::returnMsg();
     }
 

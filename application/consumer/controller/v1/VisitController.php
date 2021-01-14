@@ -96,7 +96,7 @@ class VisitController
         $pushBatch = (new VisitService())->appointmentArray(DateUtil::strDateDiff($param['appointmentDate'], $now), $param['appointmentDate']);
 
         // 随访通知添加
-        (new VisitService())->addPushNoticeBatch($pushBatch, ['id' => $visitId, 'consumer_id' => $userInfo['id']]);
+        (new VisitService())->addPushNoticeBatch($pushBatch, ['visitId' => $visitId, 'consumer_id' => $userInfo['id']]);
 
         // 检查该用户是否具有发送
         // TODO 发送预约成功消息 待定 因为推送消息模板没有医生信息
