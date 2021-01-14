@@ -174,7 +174,8 @@ class VisitController
             [
                 'appointment_date' => $param['appointmentDate'],
                 'remark' => $param['remark'],
-                'appointment_time' => $param['appointmentTime']
+                'appointment_time' => $param['appointmentTime'],
+                'visit_type' => $param['visitType'],
             ]
         );
 
