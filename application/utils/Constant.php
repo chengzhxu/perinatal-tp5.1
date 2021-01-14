@@ -334,4 +334,7 @@ class Constant
 
     /** 摄入值为N/A时 去掉结果解读及建议中的文案 */
     const RESULT_NA_ADVICE = ['vitD', 'b6', 'b12', 'vitK', 'choline'];
+
+    /** N/A */
+    const NA = 'N/A';
 }

@@ -116,24 +116,22 @@ class WeightModel
     public function getPregnancyWeight($idList)
     {
 
-        $sql = Db::table('t_consumer_pregnancy_weight')
-            ->whereIn('consumer_id', $idList)
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_consumer_pregnancy_weight weight', 'consumerInfo.id = weight.consumer_id')
             ->where(
                 [
-                    'is_delete' => 0,
-                    'op_status' => 0,
+                    'weight.op_status' => 0,
+                    'weight.is_delete' => 0,
                 ]
             )
-            ->whereNotNull('weight_change')
-            ->field('max(id) id')
-            ->group('consumer_id')
+            ->whereIn('consumerInfo.id', $idList)
+            ->whereRaw("weight.gestation_age = IF(TIMESTAMPDIFF(DAY,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) % 7 = 0, 
+  TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')),
+  TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) + 1)")
+            ->field('consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
-        return Db::table('t_consumer_pregnancy_weight')
-            ->order('update_time')
-            ->field('consumer_id consumerId, pregnancy_weight pregnancyWeight, weight_change weightChange, weight_low_limit weightLowLimit, weight_upper_limit weightUpperLimit, update_time updateTime')
-            ->whereIn('id', array_column($sql, 'id'))
-            ->select();
     }
 
     public function getWeightReportList($where, $page, $pageSize)

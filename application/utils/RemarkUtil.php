@@ -96,6 +96,10 @@ class RemarkUtil
             'getAccurateList'                     => '医护端-查询精准法报告的用户列表',
             'getWeightReportInfoByDoctor'         => '医护端-查询体重报告详情',
             'weightCalendar'                      => '医护端-体重日历',
+            'audit'                               => '医护端-审核问卷',
+            'getPushTemplate'                     => '医护端-获取推送模板列表',
+            'operationPushTemplate'               => '医护端-操作推送模板',
+            'savePushTemplate'                    => '医护端-获取推送模板列表',
 
 
             // 孕妇端

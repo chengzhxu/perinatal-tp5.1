@@ -100,6 +100,18 @@ Route::group(
 
         // 体重预警处理
         Route::rule('/weightWarningConfirm', 'doctor/:version.evaluation/weightWarningConfirm', 'put|options');
+
+        // 审核问卷
+        Route::rule('/audit', 'doctor/:version.evaluation/audit', 'put|options');
+
+        // 保存推送模板
+        Route::rule('/savePushTemplate', 'doctor/:version.evaluation/savePushTemplate', 'post|options');
+
+        // 操作推送模板
+        Route::rule('/operationPushTemplate', 'doctor/:version.evaluation/operationPushTemplate', 'put|options');
+
+        // 获取推送模板列表
+        Route::rule('/getPushTemplate', 'doctor/:version.evaluation/getPushTemplate', 'get|options');
     }
 )->middleware(['log']);
 

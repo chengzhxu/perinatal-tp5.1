@@ -21,11 +21,14 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
+use app\doctor\validate\DoctorInfoValidate;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
@@ -142,6 +145,7 @@ class EvaluationController extends UserInfoController
             'group_label' => $groupLabel,
             'illness_labels_string' => $illnessLabelString,
             'questionList' => $answers,
+            'isAudit' => $consumer['is_audit'],
         ];
 
         self::returnMsg(200, $data);
@@ -387,4 +391,149 @@ class EvaluationController extends UserInfoController
 
         self::returnMsg();
     }
+
+    /**
+     * 方法描述 审核问卷
+     *
+     * @author   zhd
+     * @date 2021-01-04 14:08:30
+     * @param Request
+     * @name time
+     */
+    public function audit(Request $request)
+    {
+
+        $consumerId = $request->put('consumerId', '');
+        $pushText = $request->put('pushText', '');
+
+        if ($consumerId == '' || $pushText == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        // 修改审核状态
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1]);
+
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
+        // 发送客服消息
+        subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 保存推送模板
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function savePushTemplate(Request $request)
+    {
+
+        $param = $request->post();
+
+        $validate = new DoctorInfoValidate();
+        if (!$validate->scene('savePushTemplate')->check($param)) {
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->insertCommon('t_evaluation_push_template', ['doctor_id' => $this->userInfo['id'], 'push_title' => $param['pushTitle'], 'push_text' => $param['pushText']]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 操作推送模板
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function operationPushTemplate(Request $request)
+    {
+
+        $param = $request->put();
+
+        $validate = new DoctorInfoValidate();
+        if (!$validate->scene('operationPushTemplate')->check($param)) {
+            self::returnMsg(4400, [], $validate->getError());
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_evaluation_push_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取推送模板列表
+     *
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function getPushTemplate(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $userInfo = $this->userInfo;
+        // 查询自定义推送模板
+        $bloodSugarModel = new BloodSugarModel();
+        $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
+            [
+                'doctor_id' => $userInfo['id'],
+                'is_delete' =>0
+            ], 'id templateId, push_title pushTitle, push_text pushText', 'id asc');
+
+        self::returnMsg(200, $template);
+    }
+
 }
