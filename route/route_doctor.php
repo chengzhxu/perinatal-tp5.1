@@ -112,6 +112,9 @@ Route::group(
 
         // 获取推送模板列表
         Route::rule('/getPushTemplate', 'doctor/:version.evaluation/getPushTemplate', 'get|options');
+
+        // 获取审核时间
+        Route::rule('/getAuditNum', 'doctor/:version.evaluation/getAuditNum', 'get|options');
     }
 )->middleware(['log']);
 

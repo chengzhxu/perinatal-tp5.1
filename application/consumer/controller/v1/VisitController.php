@@ -168,18 +168,18 @@ class VisitController
 
         (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['visitType']);
 
+        $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
+
+        $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
+            [
+                'appointment_date' => $param['appointmentDate'],
+                'remark' => $param['remark'],
+                'appointment_time' => $param['appointmentTime']
+            ]
+        );
+
         // 不同一天修改通知信息
         if ($param['appointmentDate'] != $checkResult['appointment_date']) {
-
-            $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
-
-            $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
-                [
-                    'appointment_date' => $param['appointmentDate'],
-                    'remark' => '修改随访记录',
-                    'appointment_time' => $param['appointmentTime']
-                ]
-            );
 
             // 标识之前记录为业务删除状态
             $wxPushnoticebatchModel = new WxPushnoticebatchModel();
