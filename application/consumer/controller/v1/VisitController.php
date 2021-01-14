@@ -169,7 +169,7 @@ class VisitController
         (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['visitType']);
 
         // 不同一天修改通知信息
-        if ($param['appointment_date'] != $checkResult['appointment_date']) {
+        if ($param['appointmentDate'] != $checkResult['appointment_date']) {
 
             $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
 
@@ -183,7 +183,7 @@ class VisitController
 
             // 标识之前记录为业务删除状态
             $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['id']]);
+            $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['visitId']]);
 
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());

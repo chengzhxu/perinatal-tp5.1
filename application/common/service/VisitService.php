@@ -79,7 +79,7 @@ class VisitService
         //添加随访通知
         for ($i = 0; $i < count($pushModelArray); $i++) {
             $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->visit_id = $param['id'];
+            $wxPushnoticebatchModel->visit_id = $param['visitId'];
             $wxPushnoticebatchModel->target_id = $param['consumer_id'];
             $wxPushnoticebatchModel->user_type = 1;
             $wxPushnoticebatchModel->operate_remark = "添加随访记录";
