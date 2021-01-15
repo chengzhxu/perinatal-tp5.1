@@ -201,6 +201,9 @@ Route::group(
 Route::group(
     ':version/doctor',
     function () {
+
+        // 保存随访人数限制
+        Route::rule('/visit/saveVisitListInfo', 'doctor/:version.visit/saveVisitListInfo', 'post|options');
         //随访日历
         Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get|options');
         // 随访历史
@@ -233,8 +236,8 @@ Route::group(
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
 
-        // 保存随访人数限制
-        Route::rule('/visit/saveVisitListInfo', 'doctor/:version.visit/saveVisitListInfo', 'post|options');
+        // 获取随访限制信息
+        Route::rule('/visit/getVisitLimitInfo', 'doctor/:version.visit/getVisitLimitInfo', 'get|options');
     }
 )->middleware('log');
 

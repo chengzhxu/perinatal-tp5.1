@@ -100,6 +100,9 @@ class RemarkUtil
             'getPushTemplate'                     => '医护端-获取推送模板列表',
             'operationPushTemplate'               => '医护端-操作推送模板',
             'savePushTemplate'                    => '医护端-获取推送模板列表',
+            'saveVisitListInfo'                   => '医护端-保存随访人数限制',
+            'openVisitLimit'                      => '医护端-开启/关闭随访人数限制',
+            'getVisitLimitInfo'                   => '医护端-获取随访限制信息',
 
 
             // 孕妇端

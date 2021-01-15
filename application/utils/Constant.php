@@ -43,6 +43,8 @@ class Constant
     /** 周 */
     const WEEK_DAY = '周';
 
+    const CUSTOM_WEEK_DAY = '%s周%s天';
+
     /** 热卡计算*/
     const KCAL_EIGHT = 105;
 

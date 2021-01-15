@@ -15,6 +15,7 @@ namespace app\doctor\command;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\repo\PermissionsRepo;
 use app\common\service\PermissionsService;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
@@ -55,7 +56,7 @@ class SendWxTemplateMsg extends Command
         $output->writeln('推送成功');
     }
 
-    private function send($userType)
+    public function send($userType)
     {
         $date = [
             'userType' => $userType,
@@ -78,13 +79,26 @@ class SendWxTemplateMsg extends Command
             $result = $send->selectSendConsumerList($pushTime);
             if (!empty($result)) {
 
+                $idList = [];
+                foreach ($result as $item => $value) {
+                    if (!in_array($value['consumerId'], $idList)) {
+                        array_push($idList, $value['consumerId']);
+                    }
+                }
+                $permissionsList = PermissionsRepo::getUserPermissions([['consumerInfo.id', 'in', $idList],
+                    ['permissionsList.model_code', 'in', ['visit_remind', 'track_weight_record', 'pregnancy_news']]]);
+                $userList = [];
+                foreach ($permissionsList as $item => $value) {
+                    $userList[$value['consumerId']][$value['modelCode']] = $value['modelCode'];
+                }
+
                 foreach ($result as $item => $value) {
 
                     // 检查该用户是否具有发送
-                    $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $value['consumerId']]);
+                    // $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $value['consumerId']]);
 
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
-                        if ($permissions['visit_remind'] == 0) {
+                        if (!isset($userList[$value['consumerId']]['visit_remind'])) {
                             continue;
                         }
                         $templateMsg = json_decode($value['templateMsg'], true);
@@ -100,7 +114,7 @@ class SendWxTemplateMsg extends Command
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
 
-                        if ($permissions['track_weight_record'] == 0) {
+                        if (!isset($userList[$value['consumerId']]['track_weight_record'])) {
                             continue;
                         }
                         $templateMsg = json_decode($value['templateMsg'], true);
@@ -112,21 +126,25 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword3}', $value['consumerRealName'], $templateMsg['keyword3']);
                     }
 
-                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                    $fp = fsockopen('ssl://api.weixin.qq.com', 443, $error_code, $error_msg, 1);
-                    if (!$fp) {
-                        trace($fp);
-                    }
-                    stream_set_blocking($fp, 0);
-                    $param = json_encode($param, JSON_UNESCAPED_UNICODE);
-                    $http =
-                        "POST /cgi-bin/message/template/send?access_token={$accessToken} HTTP/1.1\r\nHost: api.weixin.qq.com\r\nContent-type: application/x-www-form-urlencoded\r\nContent-Length: "
-                        .strlen($param)."\r\nConnection:close\r\n\r\n$param\r\n\r\n";
+                    if ($value['tempId'] == Constant::AUTO_VISIT_TEMPLATE) {
+                        if (!isset($userList[$value['consumerId']]['pregnancy_news'])) {
+                            continue;
+                        }
 
-                    fwrite($fp, $http);
-                    fclose($fp);
-                    $count++;
-                    usleep(1000);
+                        $templateMsg = json_decode($value['templateMsg'], true);
+                        $templateMsg['keyword1'] =
+                            str_replace('{keyword1}', '孕期体检', $templateMsg['keyword1']);
+                        $templateMsg['keyword2'] =
+                            str_replace('{keyword2}', $value['weekNum'] . sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
+                        $templateMsg['remark'] =
+                            str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
+                    }
+
+                    if (isset($templateMsg)) {
+                        $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
+                        httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', $param);
+                        $count++;
+                    }
                 }
             }
 

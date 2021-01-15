@@ -870,13 +870,22 @@ class VisitController extends UserInfoController
      */
     public function saveVisitListInfo(Request $request)
     {
-
         $param = $request->post();
         $outpatientId = $this->userInfo['relOutpatientId'];
 
         if ($param['amNum'] == '' || $param['pmNum'] == '') {
             self::returnMsg(4400);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $weiXin = new Weixin();
         $count = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
@@ -905,6 +914,16 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $weiXin = new Weixin();
         $data = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id');
         if (empty($data)) {
@@ -914,5 +933,32 @@ class VisitController extends UserInfoController
         }
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取随访限制信息
+     *
+     * @author   zhd
+     * @date 2021-01-15 15:15:30
+     * @param $request
+     * @name time
+     */
+    public function getVisitLimitInfo(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen, am_num amNum, pm_num pmNum');
+
+        self::returnMsg(200, $result);
     }
 }
