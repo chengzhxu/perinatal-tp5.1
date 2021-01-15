@@ -390,3 +390,15 @@ Route::group(['name' => ':version/doctor/weight'], function () {
     // 体重日历
     Route::rule('weightCalendar', 'doctor/:version.weight/weightCalendar', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/autopush'], function () {
+
+    // 保存自动退送信息
+    Route::rule('operationAutoPushRole', 'doctor/:version.autoPush/operationAutoPushRole', 'post|options');
+
+    // 开启/关闭自动推送
+    Route::rule('openAutoPush', 'doctor/:version.autoPush/openAutoPush', 'post|options');
+
+    // 获取孕周自动推送配置列表
+    Route::rule('getAutoPushList', 'doctor/:version.autoPush/getAutoPushList', 'get|options');
+})->middleware('log');

@@ -14,10 +14,12 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AutoPushModel;
 use app\doctor\model\VisitModel;
 use app\doctor\validate\AutoPushValidate;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use think\Request;
 
 class AutoPushController extends UserInfoController
@@ -43,6 +45,16 @@ class AutoPushController extends UserInfoController
             self::returnMsg(4400, [], $autoPushValidate->getError());
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         $data = [
             'week_num' => $param['weekNum'],
             'day_num' => $param['dayNum'],
@@ -66,6 +78,7 @@ class AutoPushController extends UserInfoController
                 ]
             );
         } else {
+            $data['hospital_outpatient_id'] = $this->userInfo['relOutpatientId'];
             $param['autoId'] = $weiXin->insertCommon('t_auto_push', $data);
         }
 
@@ -77,4 +90,68 @@ class AutoPushController extends UserInfoController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 护球孕周自动推送配置列表
+     *
+     * @author   zhd
+     * @date 2021-01-15 15:53:30
+     * @name time
+     * @param Request $request
+     */
+    public function getAutoPushList(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id autoId, week_num weekNum, day_num dayNum, push_text pushText');
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 开启/关闭自动推送
+     *
+     * @author   zhd
+     * @date 2021-01-15 15:58:30
+     * @name time
+     * @param Request $request
+     */
+    public function openAutoPush(Request $request)
+    {
+
+        $open = $request->post('isOpen', '');
+        $autoId = $request->post('autoId', '');
+
+        if ($open === '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        if ($autoId == '') {
+            $weiXin->insertCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
+        } else {
+            $weiXin->updateCommon('t_auto_push', ['id' => $autoId], ['is_open' => $open]);
+        }
+
+        self::returnMsg();
+    }
 }

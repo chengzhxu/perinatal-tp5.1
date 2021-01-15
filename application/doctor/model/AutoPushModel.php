@@ -24,11 +24,12 @@ class AutoPushModel
         
         INSERT INTO t_wx_pushnoticebatch(target_id, user_type, visit_id, push_time, temp_id) 
         SELECT 
+           DISTINCT
            consumerInfo.id,
            $userType,
            $visitId,
            DATE_ADD(consumerInfo.`last_menstrual`, INTERVAL $addDay DAY),
-           $tempId
+           '$tempId'
            
         FROM
           `t_attention` attention 

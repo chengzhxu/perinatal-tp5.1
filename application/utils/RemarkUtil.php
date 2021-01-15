@@ -103,6 +103,9 @@ class RemarkUtil
             'saveVisitListInfo'                   => '医护端-保存随访人数限制',
             'openVisitLimit'                      => '医护端-开启/关闭随访人数限制',
             'getVisitLimitInfo'                   => '医护端-获取随访限制信息',
+            'operationAutoPushRole'               => '医护端-保存/修改自动退送信息',
+            'getAutoPushList'                     => '医护端-获取孕周自动推送配置列表',
+            'openAutoPush'                        => '医护端-开启/关闭自动推送',
 
 
             // 孕妇端
