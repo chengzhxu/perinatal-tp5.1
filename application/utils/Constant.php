@@ -177,6 +177,9 @@ class Constant
     /** 指标异常微信模板 */
     const INDICATORS_EXCEPTION = 'indicators_exception';
 
+    /** 孕周随访模板 */
+    const AUTO_VISIT_TEMPLATE = 'auto_visit_template';
+
     const INDICATORS_EXCEPTION_INFO = '位孕妇体重出现异常';
 
     /** 食物交换类别 */

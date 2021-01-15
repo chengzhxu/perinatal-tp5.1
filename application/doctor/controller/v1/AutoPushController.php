@@ -14,7 +14,10 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\doctor\model\AutoPushModel;
+use app\doctor\model\VisitModel;
 use app\doctor\validate\AutoPushValidate;
+use app\utils\Constant;
 use think\Request;
 
 class AutoPushController extends UserInfoController
@@ -49,12 +52,27 @@ class AutoPushController extends UserInfoController
         $weiXin = new Weixin();
         if (isset($param['autoId']) && $param['autoId'] != null) {
             $weiXin->updateCommon('t_auto_push', ['id' => $param['autoId']], $data);
+
+            // 删除推送时间记录
+            $weiXin->updateCommon('t_wx_pushnoticebatch',
+                [
+                    'visit_id' => $param['autoId'],
+                    'temp_id' => Constant::AUTO_VISIT_TEMPLATE,
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                ],
+                [
+                    'op_status' => 1,
+                ]
+            );
         } else {
-            $weiXin->insertCommon('t_auto_push', $data);
+            $param['autoId'] = $weiXin->insertCommon('t_auto_push', $data);
         }
 
         // 计算门诊患者的消息推送数据
-
+        $addDay = $param['weekNum'] * 7 + $param['dayNum'];
+        $autoPushModel = new AutoPushModel();
+        $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay);
 
         self::returnMsg();
     }

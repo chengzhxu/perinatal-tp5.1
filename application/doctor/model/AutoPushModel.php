@@ -34,10 +34,10 @@ class AutoPushModel
           `t_attention` attention 
           JOIN `t_wx_consumer_info` consumerInfo ON attention.`attention_user` = consumerInfo.`id`
         
-        WHERE attention.`attention_source` = 17
+        WHERE attention.`attention_source` = $relOutpatient
           AND attention.`source_type` = 3
           AND attention.`is_delete` = 0 
-          
+          AND datediff(now(), consumerInfo.`last_menstrual`) < $addDay 
        ");
     }
 
