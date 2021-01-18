@@ -57,21 +57,30 @@ class BaseUtil
      * @param    $appointmentDate 随访时间
      * @param    $consumerOpenid 用户openid
      */
-    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate, $consumerRealName, $visitRemark) {
+    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate, $consumerRealName, $visitRemark, $visitType = Constant::VISIT_TEMPLATE) {
         $intervention = new InterventionModel();
-        $res = $intervention->queryDict(Constant::WX_TEMPLATE, Constant::VISIT_TEMPLATE);
+        $res = $intervention->queryDict(Constant::WX_TEMPLATE, $visitType);
 
         $template = $res['item_value'];
         $templateArray = json_decode($template, true);
-        $templateArray['keyword2'] =
-            str_replace('{keyword2}', $doctorRealName, $templateArray['keyword2']);
-        $templateArray['keyword3'] =
-            str_replace('{keyword3}', $appointmentDate . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))], $templateArray['keyword3']);
-        $templateArray['keyword1'] =
-            str_replace('{keyword1}', $visitRemark, $templateArray['keyword1']);
-        $templateArray['first'] =
-            str_replace('{first}', $consumerRealName, $templateArray['first']);
+        if ($visitType == Constant::VISIT_TEMPLATE) {
+            $templateArray['keyword2'] =
+                str_replace('{keyword2}', $doctorRealName, $templateArray['keyword2']);
+            $templateArray['keyword3'] =
+                str_replace('{keyword3}', $appointmentDate . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))], $templateArray['keyword3']);
+            $templateArray['keyword1'] =
+                str_replace('{keyword1}', $visitRemark, $templateArray['keyword1']);
+            $templateArray['first'] =
+                str_replace('{first}', $consumerRealName, $templateArray['first']);
+        } else {
 
+            $templateArray['keyword2'] =
+                str_replace('{keyword2}', $appointmentDate . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))], $templateArray['keyword2']);
+            $templateArray['keyword1'] =
+                str_replace('{keyword1}', $consumerRealName, $templateArray['keyword1']);
+            $templateArray['first'] =
+                str_replace('{first}', $consumerRealName, $templateArray['first']);
+        }
 
         $postData = [];
         foreach ($templateArray as $key => $value) {

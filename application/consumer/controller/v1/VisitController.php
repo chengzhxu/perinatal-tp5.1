@@ -14,13 +14,16 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\ConsumerVisitModel;
 use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
+use app\utils\BaseUtil;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -87,20 +90,36 @@ class VisitController
                 'remark' => $param['remark'],
                 'is_sign' => 0,
                 'rel_outpatient_id' => $param['createBy'],
-                'visit_type' => $param['visitType']
+                'visit_type' => $param['visitType'],
+                'appointment_time' => (new VisitService())->switchTime($param['visitType']),
             ]
         );
 
-        $now = date('Y-m-d', time());
+        // $now = date('Y-m-d', time());
         //时间大小
-        $pushBatch = (new VisitService())->appointmentArray(DateUtil::strDateDiff($param['appointmentDate'], $now), $param['appointmentDate']);
+        // $pushBatch = (new VisitService())->appointmentArray(DateUtil::strDateDiff($param['appointmentDate'], $now), $param['appointmentDate']);
 
         // 随访通知添加
-        (new VisitService())->addPushNoticeBatch($pushBatch, ['visitId' => $visitId, 'consumer_id' => $userInfo['id']]);
+        // (new VisitService())->addPushNoticeBatch($pushBatch, ['visitId' => $visitId, 'consumer_id' => $userInfo['id']]);
 
         // 检查该用户是否具有发送
         // TODO 发送预约成功消息 待定 因为推送消息模板没有医生信息
-        // $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $param['consumer_id']]);
+
+        $amOrPm = $param['visitType'] == 1 ? '上午' : '下午';
+        // 检查该用户是否具有发送
+        $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        if ($permissions['visit_remind'] == 1) {
+            $base = new BaseUtil();
+
+            $base->pushVisitTemplate(
+                $userInfo['openid'],
+                '',
+                $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']),
+                $userInfo['real_name'],
+                '',
+                Constant::CONSUMER_VISIT_TEMPLATE
+            );
+        }
 
         self::returnMsg();
     }
@@ -187,12 +206,26 @@ class VisitController
             $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['visitId']]);
 
             //妈妈端-随访推送 添加随访记录
-            $now = date('Y-m-d', time());
+            // $now = date('Y-m-d', time());
             //时间大小
-            $timeNum = DateUtil::strDateDiff($param['appointmentDate'], $now);
-            $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $param['appointmentDate']);
+            // $timeNum = DateUtil::strDateDiff($param['appointmentDate'], $now);
+            // $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $param['appointmentDate']);
 
-            (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+            // (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+            // 检查该用户是否具有发送
+            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+            if ($permissions['visit_remind'] == 1) {
+                $base = new BaseUtil();
+
+                $base->pushVisitTemplate(
+                    $userInfo['openid'],
+                    '',
+                    $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']),
+                    $userInfo['real_name'],
+                    '',
+                    Constant::CONSUMER_VISIT_TEMPLATE
+                );
+            }
         }
 
         self::returnMsg();
