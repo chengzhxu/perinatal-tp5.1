@@ -470,7 +470,8 @@ class EventService
                 ['rel_outpatient_id', '=', $outpatientId],
                 ['is_delete', '=', 0],
                 ['appointment_date', '=', $appointmentDate],
-                ['visit_type', 'in', $visitType]
+                ['visit_type', 'in', $visitType],
+                ['op_status', '=', 0]
             ]);
 
         $limitNum = $type == 1 ? $visitLimit['amNum'] : $visitLimit['pmNum'];
