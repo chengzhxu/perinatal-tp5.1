@@ -149,23 +149,91 @@ class AutoPushController extends UserInfoController
             0
         );
 
-        $bloodSugarModel = new BloodSugarModel();
-        $data = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id limitId');
-        if (empty($data)) {
-            self::returnMsg(200, [], '请先设置孕期消息推送规则');
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0]);
+        if ($count == 0) {
+            $weiXin->insertCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
+        } else {
+            $weiXin->updateCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
         }
 
-        $limitList = array_column($data, 'limitId');
-        $weiXin = new Weixin();
-        $weiXin->updateCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
+        $bloodSugarModel = new BloodSugarModel();
+        $data = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id limitId');
+        if (!empty($data)) {
 
-        $update = [
-            ['visit_id', 'in', $limitList],
-            ['temp_id', '=', Constant::AUTO_VISIT_TEMPLATE],
-            ['user_type', '=', 1],
-            ['is_delete', '=', 0],
-        ];
-        $weiXin->updateCommon('t_wx_pushnoticebatch', $update, ['op_status' => $open]);
+            $weiXin->updateCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
+            $limitList = array_column($data, 'limitId');
+            $update = [
+                ['visit_id', 'in', $limitList],
+                ['temp_id', '=', Constant::AUTO_VISIT_TEMPLATE],
+                ['user_type', '=', 1],
+                ['is_delete', '=', 0],
+            ];
+            $weiXin->updateCommon('t_wx_pushnoticebatch', $update, ['op_status' => $open]);
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 查询自动推送开启状态
+     *
+     * @author   zhd
+     * @date 2021-01-18 15:00:00
+     * @name time
+     * @param Request $request
+     */
+    public function getAutoOpenStatus(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen');
+
+        $isOpen = empty($res) ? 1 : $res['isOpen'];
+
+        self::returnMsg(200, ['isOpen' => $isOpen]);
+    }
+
+    /**
+     * 方法描述 删除自动推送配置
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function delAutoPush(Request $request)
+    {
+
+        $autoId = $request->put('autoId', '');
+        if ($autoId == '') {
+
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_auto_push', ['id' => $autoId], ['is_delete' => 1]);
 
         self::returnMsg();
     }

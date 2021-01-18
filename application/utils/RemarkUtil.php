@@ -106,7 +106,8 @@ class RemarkUtil
             'operationAutoPushRole'               => '医护端-保存/修改自动退送信息',
             'getAutoPushList'                     => '医护端-获取孕周自动推送配置列表',
             'openAutoPush'                        => '医护端-开启/关闭自动推送',
-
+            'getAutoOpenStatus'                   => '医护端-查询自动推送开启状态',
+            'delAutoPush'                         => '医护端-删除自动推送配置',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

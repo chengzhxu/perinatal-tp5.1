@@ -401,4 +401,10 @@ Route::group(['name' => ':version/doctor/autopush'], function () {
 
     // 获取孕周自动推送配置列表
     Route::rule('getAutoPushList', 'doctor/:version.autoPush/getAutoPushList', 'get|options');
+
+    // 查询自动推送开启状态
+    Route::rule('getAutoOpenStatus', 'doctor/:version.autoPush/getAutoOpenStatus', 'get|options');
+
+    // 删除自动推送配置
+    Route::rule('delAutoPush', 'doctor/:version.autoPush/delAutoPush', 'put|options');
 })->middleware('log');
