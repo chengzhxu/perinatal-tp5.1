@@ -129,7 +129,6 @@ class AutoPushController extends UserInfoController
     {
 
         $open = $request->post('isOpen', '');
-        $autoId = $request->post('autoId', '');
 
         if ($open === '') {
             self::returnMsg(4400);
@@ -145,12 +144,23 @@ class AutoPushController extends UserInfoController
             0
         );
 
-        $weiXin = new Weixin();
-        if ($autoId == '') {
-            $weiXin->insertCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
-        } else {
-            $weiXin->updateCommon('t_auto_push', ['id' => $autoId], ['is_open' => $open]);
+        $bloodSugarModel = new BloodSugarModel();
+        $data = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id limitId');
+        if (empty($data)) {
+            self::returnMsg(200, [], '请先设置孕期消息推送规则');
         }
+
+        $limitList = array_column($data, 'limitId');
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
+
+        $update = [
+            ['visit_id', 'in', $limitList],
+            ['temp_id', '=', Constant::AUTO_VISIT_TEMPLATE],
+            ['user_type', '=', 1],
+            ['is_delete', '=', 0],
+        ];
+        $weiXin->updateCommon('t_wx_pushnoticebatch', $update, ['op_status' => $open]);
 
         self::returnMsg();
     }

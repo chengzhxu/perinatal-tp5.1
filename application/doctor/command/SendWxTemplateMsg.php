@@ -126,7 +126,7 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword3}', $value['consumerRealName'], $templateMsg['keyword3']);
                     }
 
-                    if ($value['tempId'] == Constant::AUTO_VISIT_TEMPLATE) {
+                    if ($value['tempId'] == Constant::AUTO_VISIT_TEMPLATE && $value['pushText'] != '') {
                         if (!isset($userList[$value['consumerId']]['pregnancy_news'])) {
                             continue;
                         }
