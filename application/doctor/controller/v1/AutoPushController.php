@@ -84,6 +84,11 @@ class AutoPushController extends UserInfoController
 
         // 计算门诊患者的消息推送数据
         $addDay = $param['weekNum'] * 7 + $param['dayNum'];
+        if ($addDay === 0) {
+            self::returnMsg(4400, [], '请选择正确的日期');
+        }
+
+        $addDay -= 1;
         $autoPushModel = new AutoPushModel();
         $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay);
 
