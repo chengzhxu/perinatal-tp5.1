@@ -461,7 +461,7 @@ class EventService
         }
 
         $visitType = [0];
-        if ($type == 1 && $type == 2) {
+        if ($type == 1 || $type == 2) {
             array_push($visitType, $type);
         }
 
