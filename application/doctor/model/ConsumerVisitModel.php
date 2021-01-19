@@ -242,6 +242,7 @@ class ConsumerVisitModel extends Model
                 t.remark visitContent,
                 t.id id,
                 doctor.real_name doctorRealName,
+                t.visit_type visitType,
                 t.visit_type visitType
                 "
             )
