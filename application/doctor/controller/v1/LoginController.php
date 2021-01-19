@@ -58,7 +58,7 @@ class LoginController
             ];
         }
 
-        $data = $loginModel->queryUserInfo($where, 'doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName');
+        $data = $loginModel->queryUserInfo($where, 'doctorInfo.real_name realName, doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName');
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -100,6 +100,7 @@ class LoginController
                 'accountType' => $data['account_type'],
                 'hospitalName' => $data['hospitalName'],
                 'outpatientName' => $data['outpatientName'],
+                'realName' => $data['realName'],
             ]
         );
     }
