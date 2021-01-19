@@ -49,8 +49,8 @@ class ConsumerVisitValidate  extends Validate
         'addVisit'   =>  ['remark', 'consumerId', 'createBy','appointmentDate'],
         'editVisit'  =>   ['remark', 'consumerId', 'createBy','appointmentDate', 'id'],
         'delete' => ['id', 'doctorId'],
-        'editVisitByConsumer'  =>   ['remark', 'appointmentDate', 'visitId'],
-        'addVisitByConsumer'   =>  ['remark', 'createBy','appointmentDate'],
+        'editVisitByConsumer'  =>   ['appointmentDate', 'visitId'],
+        'addVisitByConsumer'   =>  ['createBy','appointmentDate'],
     ];
 
     /**

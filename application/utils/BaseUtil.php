@@ -75,7 +75,7 @@ class BaseUtil
         } else {
 
             $templateArray['keyword2'] =
-                str_replace('{keyword2}', $appointmentDate . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))], $templateArray['keyword2']);
+                str_replace('{keyword2}', $appointmentDate, $templateArray['keyword2']);
             $templateArray['keyword1'] =
                 str_replace('{keyword1}', $consumerRealName, $templateArray['keyword1']);
             $templateArray['first'] =

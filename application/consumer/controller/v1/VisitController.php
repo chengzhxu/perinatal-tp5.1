@@ -111,10 +111,12 @@ class VisitController
         if ($permissions['visit_remind'] == 1) {
             $base = new BaseUtil();
 
+            $w = Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))];
+
             $base->pushVisitTemplate(
                 $userInfo['openid'],
                 '',
-                $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']),
+                $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w,
                 $userInfo['real_name'],
                 '',
                 Constant::CONSUMER_VISIT_TEMPLATE
@@ -217,10 +219,12 @@ class VisitController
             if ($permissions['visit_remind'] == 1) {
                 $base = new BaseUtil();
 
+                $w = Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))];
+
                 $base->pushVisitTemplate(
                     $userInfo['openid'],
                     '',
-                    $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']),
+                    $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w,
                     $userInfo['real_name'],
                     '',
                     Constant::CONSUMER_VISIT_TEMPLATE
