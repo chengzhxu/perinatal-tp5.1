@@ -95,7 +95,7 @@ class LoginController
                 'token' => $uuid,
                 'unionid' => isset($data['unionid']) ? $data['unionid'] : "",
                 'openid' => $data['openid'],
-                'nickname' => $data['nickname'],
+                'nickname' => $data['realName'],
                 'headImgUrl' => $data['head_img_url'],
                 'accountType' => $data['account_type'],
                 'hospitalName' => $data['hospitalName'],
