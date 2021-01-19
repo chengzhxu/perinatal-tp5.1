@@ -456,6 +456,7 @@ class VisitController extends UserInfoController
         }
 
         if (isset($input['visitId'])) {
+            $input['id'] = $input['visitId'];
             unset($input['visitId']);
         }
 
