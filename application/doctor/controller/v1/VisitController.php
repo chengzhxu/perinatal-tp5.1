@@ -536,7 +536,7 @@ class VisitController extends UserInfoController
                 $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
                 $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
-                $param['visitId'] = $param['id']
+                $param['visitId'] = $param['id'];
                 (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
 
                 $base = new BaseUtil();
