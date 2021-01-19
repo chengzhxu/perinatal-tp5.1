@@ -111,7 +111,7 @@ class VisitController
         if ($permissions['visit_remind'] == 1) {
             $base = new BaseUtil();
 
-            $w = Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))];
+            $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
 
             $base->pushVisitTemplate(
                 $userInfo['openid'],
@@ -219,7 +219,7 @@ class VisitController
             if ($permissions['visit_remind'] == 1) {
                 $base = new BaseUtil();
 
-                $w = Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))];
+                $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
 
                 $base->pushVisitTemplate(
                     $userInfo['openid'],
