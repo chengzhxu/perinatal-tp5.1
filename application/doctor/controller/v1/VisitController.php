@@ -961,4 +961,31 @@ class VisitController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 方法描述 查询某天预约的人数
+     *
+     * @author   zhd
+     * @date 2021-01-13 13:46:30
+     * @param
+     * @name time
+     */
+    public function getVisitNumByDoctor(Request $request)
+    {
+
+        $date = $request->get('appointmentDate', date('Y-m-d', time()));
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $result = (new VisitService())->getVisitNum($this->userInfo['relOutpatientId'], $date);
+
+        self::returnMsg(200, $result);
+    }
 }

@@ -13,6 +13,8 @@
 namespace app\common\service;
 
 
+use app\common\model\Weixin;
+use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\utils\BaseUtil;
 use app\utils\DateUtil;
@@ -99,5 +101,41 @@ class VisitService
                 return '14:00:00';break;
             default:
         }
+    }
+
+    public function getVisitNum($relOutpatient, $date)
+    {
+        $result = [
+            1 => ['todayNum' => 0],
+            2 => ['todayNum' => 0],
+        ];
+
+        // 查询随访预约信息
+        $visitModel = new VisitModel();
+        $data = $visitModel->countVisitNum($relOutpatient, $date);
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                if ($value['visitType'] === 0 || $value['visitType'] === 1) {
+                    $result[1]['todayNum'] += $value['num'];
+                }
+                if ($value['visitType'] === 2) {
+                    $result[2]['todayNum'] += $value['num'];
+                }
+            }
+        }
+
+        // 查询随访人数限制信息
+        $weiXin = new Weixin();
+        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum');
+
+        if (!empty($limit)) {
+            $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
+            $result[2]['limitNum'] = $limit['pmNum'] == null ? '∞' : $limit['pmNum'];
+        } else {
+            $result[1]['limitNum'] = '∞';
+            $result[2]['limitNum'] = '∞';
+        }
+
+        return $result;
     }
 }
