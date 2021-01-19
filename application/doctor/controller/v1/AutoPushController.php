@@ -235,6 +235,14 @@ class AutoPushController extends UserInfoController
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_auto_push', ['id' => $autoId], ['is_delete' => 1]);
 
+        $weiXin->updateCommon('t_wx_pushnoticebatch',
+            [
+                'temp_id' => Constant::AUTO_VISIT_TEMPLATE,
+                'visit_id' => $autoId,
+                'op_status' => 0,
+                'user_type' => 1
+            ], ['op_status' => 1]);
+
         self::returnMsg();
     }
 }
