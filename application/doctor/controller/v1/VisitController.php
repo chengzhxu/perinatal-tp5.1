@@ -455,6 +455,10 @@ class VisitController extends UserInfoController
             unset($input['month']);
         }
 
+        if (isset($input['visitId'])) {
+            unset($input['visitId']);
+        }
+
         $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
         if ($checkResult['create_by'] != $input['createBy']) {
             self::returnMsg(999, [], '该医生没有编辑权限！');
