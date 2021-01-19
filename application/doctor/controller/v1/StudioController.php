@@ -752,6 +752,7 @@ class StudioController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
         $search = $request->get('search', '');
+        $auditStatus = $request->get('auditStatus');
 
         /** 校验签名 */
         self::checkSign(
@@ -770,11 +771,17 @@ class StudioController extends UserInfoController
             $where = 'consumerInfo.real_name like "%' . $search . '%"';
         }
 
+        $row = [];
+        if ($auditStatus !== null) {
+            $row = ['consumerInfo.is_audit' => $auditStatus];
+        }
+
         $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
             $this->userInfo['hospital_id'],
             $this->userInfo['department_id'],
             $where,
+            $row,
             $page,
             $pageSize
         );
@@ -789,7 +796,7 @@ class StudioController extends UserInfoController
         }
 
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
 
         self::returnMsg(
             200,
