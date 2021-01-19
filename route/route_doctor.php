@@ -238,6 +238,9 @@ Route::group(
 
         // 获取随访限制信息
         Route::rule('/visit/getVisitLimitInfo', 'doctor/:version.visit/getVisitLimitInfo', 'get|options');
+
+        // 查询某天预约的人数
+        Route::rule('/visit/getVisitNum', 'doctor/:version.visit/getVisitNumByDoctor', 'get|options');
     }
 )->middleware('log');
 
@@ -407,7 +410,4 @@ Route::group(['name' => ':version/doctor/autopush'], function () {
 
     // 删除自动推送配置
     Route::rule('delAutoPush', 'doctor/:version.autoPush/delAutoPush', 'put|options');
-
-    // 查询某天预约的人数
-    Route::rule('getVisitNum', 'doctor/:version.autoPush/getVisitNumByDoctor', 'get|options');
 })->middleware('log');
