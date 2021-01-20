@@ -64,7 +64,7 @@ class EvaluationModel extends Model
                     ['hospitalOutpatient.op_status', '=', 0],
                     ['hospitalOutpatient.is_delete', '=', 0],
                     ['hospital.is_delete', '=', 0],
-                    ['hospital', '=', 'op_status', 0]
+                    ['hospital.op_status', '=', 0]
                 ]
             )
             ->group('visit.appointment_date ASC')
