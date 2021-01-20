@@ -969,11 +969,12 @@ class StudioController extends UserInfoController
         );
 
         // 删除 t_consumer_pregnancy_weight 删除孕周为空
-        $weiXin->updateCommon(
+        // update 需求改动 体重曲线生成规则前置 驳回问卷时不再删除体重曲线 2021-01-20
+        /*$weiXin->updateCommon(
             't_consumer_pregnancy_weight',
             ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
             ['op_status' => 1, 'is_delete' => 1]
-        );
+        );*/
     }
 
     /**
