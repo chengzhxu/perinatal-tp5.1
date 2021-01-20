@@ -95,7 +95,7 @@ class ConsumerVisitModel extends Model
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
+            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType, rel_outpatient_id createBy")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
