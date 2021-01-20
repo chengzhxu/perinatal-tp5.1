@@ -112,6 +112,9 @@ Route::group(
 
         // 获取推送模板列表
         Route::rule('/getPushTemplate', 'doctor/:version.evaluation/getPushTemplate', 'get|options');
+
+        // 获取审核时间
+        Route::rule('/getAuditNum', 'doctor/:version.evaluation/getAuditNum', 'get|options');
     }
 )->middleware(['log']);
 
@@ -198,6 +201,9 @@ Route::group(
 Route::group(
     ':version/doctor',
     function () {
+
+        // 保存随访人数限制
+        Route::rule('/visit/saveVisitListInfo', 'doctor/:version.visit/saveVisitListInfo', 'post|options');
         //随访日历
         Route::rule('/visit/calendar', 'doctor/:version.visit/getVisitCalendar', 'get|options');
         // 随访历史
@@ -206,6 +212,10 @@ Route::group(
         Route::rule('/visit/future', 'doctor/:version.visit/getVisitFuture', 'get|options');
         // 随访预约
         Route::rule('/visit/getConsumerVisitList', 'doctor/:version.visit/getConsumerVisitList', 'get|options');
+
+        // 开启/关闭随访人数限制开关
+        Route::rule('/visit/openVisitLimit', 'doctor/:version.visit/openVisitLimit', 'post|options');
+
         // 添加随访
         Route::rule('/visit', 'doctor/:version.visit/addVisit', 'post|options');
         //删除随访
@@ -226,6 +236,11 @@ Route::group(
         //随访管理 按月查询总数
         Route::rule('/outpatient/visit/count', 'doctor/:version.visit/countByMonth', 'get|options');
 
+        // 获取随访限制信息
+        Route::rule('/visit/getVisitLimitInfo', 'doctor/:version.visit/getVisitLimitInfo', 'get|options');
+
+        // 查询某天预约的人数
+        Route::rule('/visit/getVisitNum', 'doctor/:version.visit/getVisitNumByDoctor', 'get|options');
     }
 )->middleware('log');
 
@@ -377,4 +392,22 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     // 体重日历
     Route::rule('weightCalendar', 'doctor/:version.weight/weightCalendar', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/autopush'], function () {
+
+    // 保存自动退送信息
+    Route::rule('operationAutoPushRole', 'doctor/:version.autoPush/operationAutoPushRole', 'post|options');
+
+    // 开启/关闭自动推送
+    Route::rule('openAutoPush', 'doctor/:version.autoPush/openAutoPush', 'post|options');
+
+    // 获取孕周自动推送配置列表
+    Route::rule('getAutoPushList', 'doctor/:version.autoPush/getAutoPushList', 'get|options');
+
+    // 查询自动推送开启状态
+    Route::rule('getAutoOpenStatus', 'doctor/:version.autoPush/getAutoOpenStatus', 'get|options');
+
+    // 删除自动推送配置
+    Route::rule('delAutoPush', 'doctor/:version.autoPush/delAutoPush', 'put|options');
 })->middleware('log');

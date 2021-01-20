@@ -32,7 +32,6 @@ class SendModel
             'pushBatch.user_type'        => 1,
             'pushBatch.push_time'        => $pushTime,
             'pushBatch.op_status'        => 0,
-            'consumerInfo.is_evaluation' => 0,
         ];
 
         return Db::name('t_wx_pushnoticebatch')
@@ -52,6 +51,11 @@ class SendModel
                 'left'
             )
             ->join(
+                't_auto_push autoPush',
+                'autoPush.id = pushBatch.visit_id and autoPush.is_delete = 0 and autoPush.is_open = 0',
+                'left'
+            )
+            ->join(
                 't_wx_doctor_info doctorInfo',
                 'doctorInfo.id = visit.create_by and doctorInfo.is_delete = 0',
                 'left'
@@ -68,7 +72,10 @@ class SendModel
                            visit.appointment_date appointmentDate,
                            consumerInfo.real_name consumerRealName,
                            pushBatch.weight_last_time weightLastTime,
-                           visit.remark remark'
+                           visit.remark remark,
+                           autoPush.push_text pushText,
+                           autoPush.week_num weekNum,
+                           autoPush.day_num dayNum'
             )
             ->select();
     }

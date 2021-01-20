@@ -100,7 +100,15 @@ class RemarkUtil
             'getPushTemplate'                     => '医护端-获取推送模板列表',
             'operationPushTemplate'               => '医护端-操作推送模板',
             'savePushTemplate'                    => '医护端-获取推送模板列表',
-
+            'saveVisitListInfo'                   => '医护端-保存随访人数限制',
+            'openVisitLimit'                      => '医护端-开启/关闭随访人数限制',
+            'getVisitLimitInfo'                   => '医护端-获取随访限制信息',
+            'operationAutoPushRole'               => '医护端-保存/修改自动退送信息',
+            'getAutoPushList'                     => '医护端-获取孕周自动推送配置列表',
+            'openAutoPush'                        => '医护端-开启/关闭自动推送',
+            'getAutoOpenStatus'                   => '医护端-查询自动推送开启状态',
+            'delAutoPush'                         => '医护端-删除自动推送配置',
+            'getVisitNumByDoctor'                 => '医护端-查询某天预约的人数',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -150,7 +158,11 @@ class RemarkUtil
             'getEstimateWeight'                   => '孕妇端-获取估算重量图片',
             'getAccurateReportList'               => '医护端-查询精准报告列表',
             'getWeightReportList'                 => '孕妇端-获取用户体重报告列表',
-            'getWeightReportInfo'                 => '孕妇端-查询体重报告详情'
+            'getWeightReportInfo'                 => '孕妇端-查询体重报告详情',
+            'addVisitByConsumer'                  => '孕妇端-添加随访预约',
+            'delVisit'                            => '孕妇端-删除随访预约',
+            'getScanHospitalList'                 => '孕妇端-获取扫码的医院列表',
+
         ];
 
 

@@ -766,7 +766,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $where
      * @return \think\Paginator
      */
-    public function selectBothManagement($hospitalId, $outpatientId, $where, $page, $pageSize)
+    public function selectBothManagement($hospitalId, $outpatientId, $where, $row, $page, $pageSize)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -798,6 +798,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 ]
             )
             ->where($where)
+            ->where($row)
             ->where('interventions.consumer_id is null')
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
@@ -815,7 +816,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.reg_time create_time,
 	                        consumerInfo.group_label groupLabel,
 	                        consumerInfo.last_menstrual lastMenstrual,
-	                        item.item_value groupLabelString'
+	                        item.item_value groupLabelString,
+	                        consumerInfo.is_audit isAudit'
             )
             ->order('consumerInfo.reg_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
@@ -832,7 +834,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $hospitalId
      * @return \think\Paginator
      */
-    public function countBothManagement($hospitalId, $outpatientId, $where)
+    public function countBothManagement($hospitalId, $outpatientId, $where, $row)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -863,6 +865,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 ]
             )
             ->where($where)
+            ->where($row)
             ->where("interventions.consumer_id is null")
             ->where(
                 'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '

@@ -54,6 +54,8 @@ class Error
             case 5006:$msg = '您的分组暂无干预指导';break;
             case 5007:$msg = '非法的权限值';break;
             case 5008:$msg = '用户名已存在';break;
+            case 5009:$msg = '所选时段预约人数已达上限，请更换其他时段';break;
+            case 5010:$msg = '此随访为医生所创建，孕妇不可删除';break;
 
             // 医生端测评问卷
             case 5601:$msg = '该消费者不存在';break;

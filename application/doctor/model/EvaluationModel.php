@@ -13,6 +13,7 @@
 namespace app\doctor\model;
 
 
+use think\Db;
 use think\Model;
 
 /**
@@ -28,4 +29,23 @@ class EvaluationModel extends Model
     protected $name = 't_consumer_evaluation';
 
 
+    public function getAuditNum($relOutpatient, $start, $end)
+    {
+
+        return Db::table('t_attention')
+            ->alias('attention')
+            ->join('t_wx_consumer_info consumerInfo', 'attention.attention_user = consumerInfo.id')
+            ->where(
+                [
+                    ['attention.attention_source', '=', $relOutpatient],
+                    ['attention.source_type', '=', 3],
+                    ['attention.is_delete', '=', 0],
+                    ['consumerInfo.is_audit', '=', 1],
+                    ['consumerInfo.audit_time', '>=', $start],
+                    ['consumerInfo.audit_time', '<=', $end],
+                ]
+            )
+            ->field('count(distinct consumerInfo.id) num')
+            ->find();
+    }
 }

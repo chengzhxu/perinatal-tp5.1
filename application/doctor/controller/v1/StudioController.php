@@ -752,6 +752,7 @@ class StudioController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
         $search = $request->get('search', '');
+        $auditStatus = $request->get('auditStatus');
 
         /** 校验签名 */
         self::checkSign(
@@ -770,11 +771,17 @@ class StudioController extends UserInfoController
             $where = 'consumerInfo.real_name like "%' . $search . '%"';
         }
 
+        $row = [];
+        if ($auditStatus !== null) {
+            $row = ['consumerInfo.is_audit' => $auditStatus];
+        }
+
         $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
             $this->userInfo['hospital_id'],
             $this->userInfo['department_id'],
             $where,
+            $row,
             $page,
             $pageSize
         );
@@ -789,7 +796,7 @@ class StudioController extends UserInfoController
         }
 
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
 
         self::returnMsg(
             200,
@@ -921,7 +928,7 @@ class StudioController extends UserInfoController
         $array = [
             'keyword2' => date('Y-m-d H:i:s', time()),
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, config('app.location.consumer.measurement'));
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, '');
 
         // 将驳回结果插入到 测评驳回表中
         $reject = [
@@ -962,11 +969,12 @@ class StudioController extends UserInfoController
         );
 
         // 删除 t_consumer_pregnancy_weight 删除孕周为空
-        $weiXin->updateCommon(
+        // update 需求改动 体重曲线生成规则前置 驳回问卷时不再删除体重曲线 2021-01-20
+        /*$weiXin->updateCommon(
             't_consumer_pregnancy_weight',
             ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
             ['op_status' => 1, 'is_delete' => 1]
-        );
+        );*/
     }
 
     /**

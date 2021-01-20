@@ -49,4 +49,29 @@ class EvaluationModel extends Model
         return $reject;
     }
 
+    public function getVisitList($consumerId)
+    {
+
+        return Db::table('t_consumer_visit visit')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'visit.rel_outpatient_id = hospitalOutpatient.id')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
+            ->where(
+                [
+                    ['visit.consumer_id', '=', $consumerId],
+                    ['visit.is_delete', '=', 0],
+                    ['visit.op_status', '=', 0],
+                    ['visit.appointment_date', '>=', date('Y-m-d')],
+                    ['hospitalOutpatient.op_status', '=', 0],
+                    ['hospitalOutpatient.is_delete', '=', 0],
+                    ['hospital.is_delete', '=', 0],
+                    ['hospital.op_status', '=', 0]
+                ]
+            )
+            ->group('visit.appointment_date ASC')
+            ->field('hospital.id hospitalId,
+  hospital.name hospitalName,
+  visit.appointment_date appointmentDate,
+  visit.remark ')
+            ->select();
+    }
 }

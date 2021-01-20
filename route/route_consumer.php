@@ -236,3 +236,30 @@ Route::group(['name' => ':version/consumer/standard'], function () {
 
     Route::rule('getStandardStatus', 'consumer/:version.standardRecord/getStandardStatus', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/visit'], function () {
+
+    // 患者添加随访记录
+    Route::rule('addVisitByConsumer', 'consumer/:version.visit/addVisitByConsumer', 'post|options');
+
+    // 患者修改随访记录
+    Route::rule('editVisitByConsumer', 'consumer/:version.visit/editVisitByConsumer', 'put|options');
+
+    // 随访预约列表未来
+    Route::rule('getVisitFuture', 'consumer/:version.visit/getVisitFuture', 'get|options');
+
+    // 随访预约列表历史
+    Route::rule('getVisitHistory', 'consumer/:version.visit/getVisitHistory', 'get|options');
+
+    // 删除随访
+    Route::rule('delVisit', 'consumer/:version.visit/delVisit', 'put|options');
+
+    // 获取扫码的医院列表
+    Route::rule('getScanHospitalList', 'consumer/:version.visit/getScanHospitalList', 'get|options');
+
+    // 查询某天预约的人数
+    Route::rule('getVisitNum', 'consumer/:version.visit/getVisitNum', 'get|options');
+
+    // 查询用户历史随访数量
+    Route::rule('total', 'consumer/:version.visit/queryHistoryVisitNum', 'get|options');
+})->middleware(['log', 'cors', 'token']);

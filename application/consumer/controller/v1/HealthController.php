@@ -20,6 +20,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\StudioService;
+use app\consumer\model\EvaluationModel;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -95,25 +96,15 @@ class HealthController extends Controller
         ];
 
         /* 3.随访记录 */
-        $consumerVisits = ConsumerVisitModel::with('doctor.hospital')
-            ->where('consumer_id', $consumerId)
-            ->where('is_delete', 0)
-            ->where('op_status', 0)
-            ->where('appointment_date', '>=', date('Y-m-d'))
-            ->order(['appointment_date' => 'ASC'])
-            ->select();
+        $evaluationModel = new EvaluationModel();
+        $consumerVisits = $evaluationModel->getVisitList($consumerId);
 
         $visit = [];
-        if (!$consumerVisits->isEmpty()) {
-            /* @var ConsumerVisitModel $consumerVisit  */
-            foreach ($consumerVisits as $consumerVisit) {
-                $remark = !empty($consumerVisit->remark) ? $consumerVisit->remark : '随访';
-                if (isset($consumerVisit->doctor) && !empty($consumerVisit->doctor) && isset($consumerVisit->doctor->hospital) && !empty($consumerVisit->doctor->hospital)) {
-                    $hospitalId = $consumerVisit->doctor->hospital->id;
-                    $visit[$hospitalId]['hospital'] = $consumerVisit->doctor->hospital->name;
-                    $visit[$hospitalId]['list'][] = '您预约的' . $consumerVisit->appointment_date . ' ' . $remark;
-
-                }
+        if (!empty($consumerVisits)) {
+            foreach ($consumerVisits as $item => $consumerVisit) {
+                $remark = $consumerVisit['remark'] != '' ? $consumerVisit['remark'] : '随访';
+                $visit[$consumerVisit['hospitalId']]['hospital'] = $consumerVisit['hospitalName'];
+                $visit[$consumerVisit['hospitalId']]['list'][] = '您预约的' . $consumerVisit['appointmentDate'] . ' ' . $remark;
             }
         }
 

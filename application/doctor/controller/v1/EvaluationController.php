@@ -22,7 +22,9 @@ use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\EvaluationModel;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\VisitModel;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -421,7 +423,7 @@ class EvaluationController extends UserInfoController
 
         // 修改审核状态
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1]);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         $intervention = new InterventionModel();
         $consumerInfo = $intervention->selectConsumerInfo($consumerId);
@@ -433,6 +435,29 @@ class EvaluationController extends UserInfoController
         subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取审核时间
+     *
+     * @author   zhd
+     * @date 2021-01-14 14:44:30
+     * @name time
+     * @param Request $request
+     */
+    public function getAuditNum(Request $request)
+    {
+
+        $startDate = $request->get('startDate', '');
+        $endDate = $request->get('endDate', '');
+        if ($startDate == '' || $endDate == '') {
+            self::returnMsg(4400);
+        }
+
+        $evaluationModel = new EvaluationModel();
+        $result = $evaluationModel->getAuditNum($this->userInfo['relOutpatientId'], $startDate . ' 00:00:00', $endDate . ' 23:59:59');
+
+        self::returnMsg(200, ['auditNum' => $result['num']]);
     }
 
     /**
@@ -531,7 +556,7 @@ class EvaluationController extends UserInfoController
             [
                 'doctor_id' => $userInfo['id'],
                 'is_delete' =>0
-            ], 'id templateId, push_title pushTitle, push_text pushText', 'id asc');
+            ], 'id templateId, push_title pushTitle, push_text pushText', 'id desc');
 
         self::returnMsg(200, $template);
     }

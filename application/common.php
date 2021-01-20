@@ -658,4 +658,25 @@ if (!function_exists('get_client_ip'))
             case 3 : return '增重过快';break;
         }
     }
+
+    function restore_array($arr){
+        if (!is_array($arr)) {
+            return $arr;
+        }
+        $c = 0; $new = array();
+        foreach ($arr as $key => $value) {
+            $new[$c] = $value;
+            $c++;
+        }
+
+        return $new;
+    }
+
+    function switchAmPm($type)
+    {
+        switch ($type) {
+            case 1 : return '上午';break;
+            case 2 : return '下午';break;
+        }
+    }
 }

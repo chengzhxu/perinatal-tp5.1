@@ -48,7 +48,9 @@ class ConsumerVisitValidate  extends Validate
     protected $scene = [
         'addVisit'   =>  ['remark', 'consumerId', 'createBy','appointmentDate'],
         'editVisit'  =>   ['remark', 'consumerId', 'createBy','appointmentDate', 'id'],
-        'delete' => ['id', 'doctorId']
+        'delete' => ['id', 'doctorId'],
+        'editVisitByConsumer'  =>   ['appointmentDate', 'visitId'],
+        'addVisitByConsumer'   =>  ['createBy','appointmentDate'],
     ];
 
     /**

@@ -43,6 +43,8 @@ class Constant
     /** 周 */
     const WEEK_DAY = '周';
 
+    const CUSTOM_WEEK_DAY = '%s周%s天';
+
     /** 热卡计算*/
     const KCAL_EIGHT = 105;
 
@@ -176,6 +178,12 @@ class Constant
 
     /** 指标异常微信模板 */
     const INDICATORS_EXCEPTION = 'indicators_exception';
+
+    /** 孕周随访模板 */
+    const AUTO_VISIT_TEMPLATE = 'auto_visit_template';
+
+    /** 患者随访推送提醒消息 */
+    const CONSUMER_VISIT_TEMPLATE = 'consumer_visit_template';
 
     const INDICATORS_EXCEPTION_INFO = '位孕妇体重出现异常';
 

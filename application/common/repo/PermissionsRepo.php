@@ -55,7 +55,7 @@ class PermissionsRepo
                 ]
             )
             ->where($where)
-            ->field('distinct permissionsList.model_name modelName, permissionsList.model_code modelCode')
+            ->field('distinct consumerInfo.id consumerId, permissionsList.model_name modelName, permissionsList.model_code modelCode')
             ->select();
     }
 

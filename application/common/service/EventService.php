@@ -59,6 +59,13 @@ class EventService
 
                 $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual']);
                 break;
+
+            // 检查目标随访日是否已经预约人数已满
+            case 'check_visit_limit' :
+
+                return $this->checkVisitLimit($data['outpatientId'], $data['appointmentDate'], $data['type']);
+                break;
+
             default:
         }
     }
@@ -436,5 +443,42 @@ class EventService
             default:
         }
 
+    }
+
+    private function checkVisitLimit($outpatientId, $appointmentDate, $type)
+    {
+
+        $weiXin = new Weixin();
+        $visitLimit = $weiXin->queryCommon('t_visit_limit',
+            [
+                'hospital_outpatient_id' => $outpatientId,
+                'is_open' => 0,
+                'is_delete' => 0
+            ], 'id, am_num amNum, pm_num pmNum');
+
+        if (empty($visitLimit)) {
+            return true;
+        }
+
+        $visitType = [0];
+        if ($type == 1 || $type == 2) {
+            array_push($visitType, $type);
+        }
+
+        $num = $weiXin->countCommon('t_consumer_visit',
+            [
+                ['rel_outpatient_id', '=', $outpatientId],
+                ['is_delete', '=', 0],
+                ['appointment_date', '=', $appointmentDate],
+                ['visit_type', 'in', $visitType],
+                ['op_status', '=', 0]
+            ]);
+
+        $limitNum = $type == 1 ? $visitLimit['amNum'] : $visitLimit['pmNum'];
+        if ($num >= $limitNum) {
+            return false;
+        }
+
+        return true;
     }
 }
