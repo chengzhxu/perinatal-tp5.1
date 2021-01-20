@@ -52,7 +52,7 @@ class ClientController extends UserInfoController
         // 获取初诊人数
         $studioModel = new StudioModel();
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], []);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], [], []);
 
         if (!empty($countBothManagement) && $countBothManagement['count'] != '') {
             $result['bothManagement'] = $countBothManagement['count'];
