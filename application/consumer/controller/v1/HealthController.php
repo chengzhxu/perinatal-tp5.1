@@ -104,7 +104,7 @@ class HealthController extends Controller
             foreach ($consumerVisits as $item => $consumerVisit) {
                 $remark = $consumerVisit['remark'] != '' ? $consumerVisit['remark'] : '随访';
                 $visit[$consumerVisit['hospitalId']]['hospital'] = $consumerVisit['hospitalName'];
-                $visit[$consumerVisit['hospitalId']]['list'][] = '您预约的' . $consumerVisit->appointment_date . ' ' . $remark;
+                $visit[$consumerVisit['hospitalId']]['list'][] = '您预约的' . $consumerVisit['appointment_date'] . ' ' . $remark;
             }
         }
 
