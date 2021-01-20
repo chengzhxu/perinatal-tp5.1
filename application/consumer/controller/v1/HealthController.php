@@ -100,7 +100,7 @@ class HealthController extends Controller
         $consumerVisits = $evaluationModel->getVisitList($consumerId);
 
         $visit = [];
-        if (!$consumerVisits->isEmpty()) {
+        if (!empty($consumerVisits)) {
             foreach ($consumerVisits as $item => $consumerVisit) {
                 $remark = $consumerVisit['remark'] != '' ? $consumerVisit['remark'] : '随访';
                 $visit[$consumerVisit['hospitalId']]['hospital'] = $consumerVisit['hospitalName'];
