@@ -928,7 +928,7 @@ class StudioController extends UserInfoController
         $array = [
             'keyword2' => date('Y-m-d H:i:s', time()),
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, config('app.location.consumer.measurement'));
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, '');
 
         // 将驳回结果插入到 测评驳回表中
         $reject = [
