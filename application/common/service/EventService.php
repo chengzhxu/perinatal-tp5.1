@@ -475,7 +475,7 @@ class EventService
             ]);
 
         $limitNum = $type == 1 ? $visitLimit['amNum'] : $visitLimit['pmNum'];
-        if ($num > $limitNum) {
+        if ($num >= $limitNum) {
             return false;
         }
 
