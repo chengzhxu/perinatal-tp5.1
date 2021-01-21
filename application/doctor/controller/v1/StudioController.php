@@ -918,9 +918,6 @@ class StudioController extends UserInfoController
             self::returnMsg(6133);
         }
 
-        // 删除相关表信息
-        $this->deleteEvaluationInfo($consumerId);
-
         // 修改用户表是否测评字段为未测评
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0]);
 
@@ -946,36 +943,6 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
-    /**
-     * 方法描述 删除用户相关的测评信息
-     *
-     * @author   zhd
-     * @date     2020-1-13 16:29:30
-     * @param
-     * @name time
-     */
-    private function deleteEvaluationInfo($consumerId)
-    {
-        $weiXin = new Weixin();
-
-        // 删除 t_answer 问卷答案表数据
-        $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
-
-        // 删除 t_consumer_illness 测评问卷结论表
-        $weiXin->updateCommon(
-            't_consumer_illness',
-            ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
-            ['op_status' => 1]
-        );
-
-        // 删除 t_consumer_pregnancy_weight 删除孕周为空
-        // update 需求改动 体重曲线生成规则前置 驳回问卷时不再删除体重曲线 2021-01-20
-        /*$weiXin->updateCommon(
-            't_consumer_pregnancy_weight',
-            ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
-            ['op_status' => 1, 'is_delete' => 1]
-        );*/
-    }
 
     /**
      * 方法描述 确认就诊

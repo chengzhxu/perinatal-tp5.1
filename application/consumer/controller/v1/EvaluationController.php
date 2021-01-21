@@ -13,14 +13,20 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\ConsumerWeightModel;
+use app\common\model\LogGroupModel;
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\doctor\repo\AnswerRepo;
+use app\doctor\repo\QuestionRepo;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
@@ -93,6 +99,8 @@ class EvaluationController extends Controller
             RemarkUtil::remark($request->moduleControllerAction)
         );
 
+        // 删除相关表信息
+        $this->deleteEvaluationInfo($consumerId);
 
         $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
         $bmi = round($bmi, 2);
@@ -150,6 +158,51 @@ class EvaluationController extends Controller
         }
 
         self::returnMsg(200, [], '测评成功');
+    }
+
+    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+        if (!is_null($lastWeight)) {
+            $nowWeight = $lastWeight->weight;
+        } else {
+            $nowWeight = floatval($userInfo['now_weight']);
+        }
+
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
+        $baseInfo['birthDate'] = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
+        $baseInfo['profession'] = $userInfo['profession'];
+
+        $baseInfo['age'] = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
+        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi'] = round($bmi, 2);
+        // 2.获取答案列表
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
+
+        $questionCodes = QuestionRepo::getQuestionCodes();
+
+        $answers = array_filter($answers, function ($item) use($questionCodes){
+            return in_array($item['questionCode'], $questionCodes);
+        });
+        $answers = array_values($answers);
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $answers,
+        ];
+
+        self::returnMsg(200, $data);
     }
 
     /**
@@ -228,5 +281,38 @@ class EvaluationController extends Controller
         self::returnMsg(200, $rejectedReason);
     }
 
+    /**
+     * 方法描述 删除用户相关的测评信息
+     *
+     * @author   zhd
+     * @date     2020-1-13 16:29:30
+     * @param
+     * @name time
+     */
+    private function deleteEvaluationInfo($consumerId)
+    {
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        if ($count > 0) {
+            // 删除 t_answer 问卷答案表数据
+            $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+
+            // 删除 t_consumer_illness 测评问卷结论表
+            $weiXin->updateCommon(
+                't_consumer_illness',
+                ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+                ['op_status' => 1]
+            );
+
+            // 删除 t_consumer_pregnancy_weight 删除孕周为空
+            // update 需求改动 体重曲线生成规则前置 驳回问卷时不再删除体重曲线 2021-01-20
+            /*$weiXin->updateCommon(
+                't_consumer_pregnancy_weight',
+                ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+                ['op_status' => 1, 'is_delete' => 1]
+            );*/
+        }
+
+    }
 }
 

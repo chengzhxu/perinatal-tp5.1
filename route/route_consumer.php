@@ -41,6 +41,9 @@ Route::group(':version/consumer', function () {
 
         // 查询测评拒绝原因
         Route::rule('queryRejectedReason', 'consumer/:version.evaluation/queryRejectedReason', 'get|options');
+
+        // 获取测评信息
+        Route::rule('getEvaluationInfo', 'consumer/:version.evaluation/getEvaluationInfo', 'get|options');
     });
 
     // index
