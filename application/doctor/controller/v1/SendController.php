@@ -92,7 +92,7 @@ class SendController
      * @param $url    点击跳转的url
      * @return array
      */
-    private function jsonTemplate($openid, $data, $tplId)
+    public function jsonTemplate($openid, $data, $tplId)
     {
         $template = array(
             'touser'      => $openid,
