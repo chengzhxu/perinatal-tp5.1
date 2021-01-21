@@ -143,10 +143,8 @@ class SendWxTemplateMsg extends Command
 
                     if (isset($templateMsg)) {
 
-                        $send = new SendController();
-
-                        $param = $send->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                        httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', $param);
+                        $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
+                        httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
                         $count++;
                     }
                 }
