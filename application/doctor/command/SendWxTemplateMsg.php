@@ -17,6 +17,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\repo\PermissionsRepo;
 use app\common\service\PermissionsService;
+use app\doctor\controller\v1\SendController;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
 use think\console\Command;
@@ -141,7 +142,10 @@ class SendWxTemplateMsg extends Command
                     }
 
                     if (isset($templateMsg)) {
-                        $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
+
+                        $send = new SendController();
+
+                        $param = $send->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
                         httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', $param);
                         $count++;
                     }
