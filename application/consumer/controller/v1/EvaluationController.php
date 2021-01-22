@@ -182,6 +182,7 @@ class EvaluationController extends Controller
         $baseInfo['birthDate'] = $userInfo['birth_date'];
         $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
         $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
 
         $baseInfo['age'] = birthday($userInfo['birth_date']);
         $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
