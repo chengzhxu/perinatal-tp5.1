@@ -136,7 +136,7 @@ class SendWxTemplateMsg extends Command
                         $templateMsg['keyword1'] =
                             str_replace('{keyword1}', '孕期体检', $templateMsg['keyword1']);
                         $templateMsg['keyword2'] =
-                            str_replace('{keyword2}', $value['weekNum'] . sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
+                            str_replace('{keyword2}', sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
                         $templateMsg['remark'] =
                             str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
                     }
