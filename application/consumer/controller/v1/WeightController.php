@@ -153,6 +153,8 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        $date = $request->get('date', date('Y-m-d', time()));
+
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -165,7 +167,7 @@ class WeightController extends Controller
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves('consumer', $consumer);
+        $data = $weightService->weightCurves('consumer', $consumer, $date);
 
         self::returnMsg(200, $data);
     }
