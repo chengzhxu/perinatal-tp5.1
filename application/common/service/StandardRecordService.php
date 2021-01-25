@@ -306,9 +306,9 @@ class StandardRecordService
      * @name time
      * @return
      */
-    public function weightReport($consumer, $bmi)
+    public function weightReport($consumer, $bmi, $reportDate = '')
     {
-        $weightDate = (new WeightService())->weightCurves('consumer', $consumer);
+        $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate);
 
         //3.2 检查是否体重异常
         $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);

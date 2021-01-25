@@ -679,4 +679,19 @@ if (!function_exists('get_client_ip'))
             case 2 : return '下午';break;
         }
     }
+
+    function plusWeightValue($bmi)
+    {
+
+        switch ($bmi) {
+            case $bmi < 18.5 :
+                return '12.5-18';break;
+            case 18.5 <= $bmi && $bmi < 24.9 :
+                return '11.5-16';break;
+            case 25.0 <= $bmi && $bmi < 29.9 :
+                return '7-11.5';break;
+            case $bmi >= 30 :
+                return '5-9';break;
+        }
+    }
 }

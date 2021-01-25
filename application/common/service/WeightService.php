@@ -379,6 +379,22 @@ class WeightService
 
         if ($currentDate != '') {
 
+            $currentWeight = [];
+            $week = week($consumer->last_menstrual, strtotime($currentDate));
+            $currentWeek = $data['weightCurve'][$week];
+            $currentWeight['currentWeight'] = $currentWeek['weightChange'];
+
+            // 判断是孕早中晚期
+            $status = getGestationalWeek($consumer->last_menstrual, strtotime($currentDate));
+            if ($status == 'early') {
+                $currentWeight['adviceWeight'] = $bmi < 30 ? '0.5-2' : '0-2';
+            } else {
+                $currentWeight['adviceWeight'] = $currentWeek['lowLimit'] . '-' . $currentWeek['upperLimit'];
+            }
+
+            $currentWeight['weightPlusValue'] = plusWeightValue($bmi);
+
+            $data['currentWeight'] = $currentWeight;
         }
 
         return $data;
@@ -804,7 +820,7 @@ class WeightService
             'gestationalWeek' => $res['currentGestationalWeek'],
             'births'    => $res['currentBirths'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate'])
+            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate']),
         ];
 
         $report = [
@@ -821,7 +837,19 @@ class WeightService
             'weightCurve' => json_decode($res['weightCurve'], true),
             'messageArray' => json_decode($res['messageArray'], true),
             'weightFlag' => $res['weightFlag'],
+            'recordDate' => $res['recordDate'],
         ];
+
+        // 获取体重曲线数据
+        // 加入体重曲线信息
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $consumerId;
+        $consumer->height = $consumerInfo['height'];
+        $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
+        //3.1 加入体重模块信息
+        $standardRecordService = new StandardRecordService();
+        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate']);
+        $report['weightInfo'] = $weightDate;
 
         return ['userInfo' => $consumerInfo, 'weight' => $report];
     }
