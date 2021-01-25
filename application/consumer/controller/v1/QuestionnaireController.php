@@ -236,32 +236,38 @@ class QuestionnaireController
                     $result['drinksSugarFree'] = $this->exchangForWeek($value['type'], 1, $value['count']);
                     break;
 
-                case $value['questionId'] = 33 :
+                case $value['questionId'] == 33 :
                     // 叶酸
                     $result['folicAcid'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(1, $value);
                     break;
-                case $value['questionId'] = 34 :
+                case $value['questionId'] == 34 :
                     // 钙剂
                     $result['ca'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(2, $value);
                     break;
-                case $value['questionId'] = 35 :
+                case $value['questionId'] == 35 :
                     // 铁剂
                     $result['fe'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(3, $value);
                     break;
-                case $value['questionId'] = 36 :
+                case $value['questionId'] == 36 :
                     // 复合营养剂
                     $result['multivitamin'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(4, $value);
                     break;
-                case $value['questionId'] = 37 :
+                case $value['questionId'] == 37 :
                     // 其他营养剂
                     $result['otherNutrition'] = 1;
                     $result['otherRemark'] = $value['nutritionName'];
                     $ffqNutritionRecord[] = $this->ffqNutrition(5, $value);
                     break;
+
+                case $value['questionId'] == 40 :
+                    // 肥肉食用习惯
+                    $result['leanMeat'] = $value['value'];
+                    break;
+
             }
 
             $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => $value['value']]);

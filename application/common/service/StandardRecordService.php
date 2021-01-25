@@ -77,7 +77,7 @@ class StandardRecordService
         $countB = 0;
         foreach ($answerList as $item => $value) {
             $array[$value['code']] = $value['answer'];
-            if ($value['code'] >= 3) {
+            if ($value['code'] >= 4) {
                 if ($value['answer'] == 'c') {
                     $countC++;
                 }
@@ -88,19 +88,14 @@ class StandardRecordService
         }
 
         $flag = 0;
+
         if ($array[1] == 'c' && ($array[2] == 'b' || $array[2] == 'c')) {
             $flag = 1;
-        }
-
-        if ($array[1] == 'a' && ($countC >= 1 || $countB >= 2)) {
+        } elseif ($array[1] == 'a' && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
-        }
-
-        if ($array[1] == 'b' && ($array[2] == 'a' || $array[2] == 'b' || $array[2] == 'c') && ($countC >= 1 || $countB >= 2)) {
+        } elseif ($array[1] == 'b' && ($array[2] == 'a' || $array[2] == 'b' || $array[2] == 'c') && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
-        }
-
-        if ($array[1] == 'c' && $array[2] == 'a' && ($countC >= 1 || $countB >= 2)) {
+        } elseif ($array[1] == 'c' && $array[2] == 'a' && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
         }
 

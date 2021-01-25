@@ -294,14 +294,14 @@ class WeightService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function weightCurves($type, WxConsumerInfoModel $consumer)
+    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '')
     {
         $consumerId = $consumer->id;
 
         $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
 
-        $str = '适用于BMI';
+        $str = '孕前BMI ';
         if ($bmi < Constant::LIMIT_BIM) {
             $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
         } elseif ($bmi < 25) {
@@ -311,6 +311,9 @@ class WeightService
         } else {
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
+
+        $bmiRange .= ' 的体重曲线';
+
         $curves = $this->getCurves($consumerId);
 
         $curveWeight = $this->lastCurveWeight($consumerId);
@@ -372,6 +375,10 @@ class WeightService
 
             $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
+        }
+
+        if ($currentDate != '') {
+
         }
 
         return $data;

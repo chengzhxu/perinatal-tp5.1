@@ -85,7 +85,7 @@ return [
     'analysis' => [
         'early' => [
             'bean' => [15, 15],
-            'milk' => [300, 500],
+            'milk' => [300, 700],
             'meatEgg' => [130, 180],
             'leanMeat' => [40, 65],
             'fishShrimp' => [40, 65],
@@ -96,7 +96,7 @@ return [
         ],
         'middle' => [
             'bean' => [20, 20],
-            'milk' => [300, 500],
+            'milk' => [300, 700],
             'meatEgg' => [150, 200],
             'leanMeat' => [50, 75],
             'fishShrimp' => [50, 75],
@@ -107,7 +107,7 @@ return [
         ],
         'late' => [
             'bean' => [20, 20],
-            'milk' => [300, 500],
+            'milk' => [300, 700],
             'meatEgg' => [200, 250],
             'leanMeat' => [75, 100],
             'fishShrimp' => [75, 100],

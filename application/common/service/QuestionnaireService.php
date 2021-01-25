@@ -76,7 +76,7 @@ class QuestionnaireService
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
                 ifnull(snacks, 0) snacks, ifnull(drinks, 0) drinks, ifnull(drinks_sugar_free, 0) drinksSugarFree, ifnull(folic_acid, 0) folicAcid, ifnull(ca, 0) ca, ifnull(fe, 0) fe, ifnull(multivitamin, 0) multivitamin, ifnull(other_nutrition, 0) otherNutrition, other_remark otherRemark,
                 is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, result_advice resultAdvice,
-                nutrition_advice nutritionAdvice, life_advice lifeAdvice, sport_advice sportAdvice, weight_advice weightAdvice, current_births currentBirths, current_group currentGroup');
+                nutrition_advice nutritionAdvice, life_advice lifeAdvice, sport_advice sportAdvice, weight_advice weightAdvice, current_births currentBirths, current_group currentGroup, fat_meat fatMeat');
                 if (!empty($array)) {
                     switch ($array['duringPregnancy']) {
                         case 'early' :
@@ -217,11 +217,17 @@ class QuestionnaireService
         $result['oil']['result'] = [$oil[0]];
         $result['oil']['advice'] = [$oil[1]];
 
-        // 判断零食与含糖饮料
-        $snacksAndDrinksFlag = $ffq['drinks'] == 0 && $ffq['drinksSugarFree'] == 0 && $ffq['snacks'] == 0 ? 2 : 1;
-        $snacksAndDrinks = config("ffq." . 'snacksAndDrinks')[$snacksAndDrinksFlag];
-        $result['snacksAndDrinks']['result'] = [$snacksAndDrinks[0]];
-        $result['snacksAndDrinks']['advice'] = [$snacksAndDrinks[1]];
+        // 判断饮料
+        $drinks = $ffq['drinks'] == 0 ? 2 : 1;
+        $drinks = config("ffq." . 'drinks')[$drinks];
+        $result['drinks']['result'] = [$drinks[0]];
+        $result['drinks']['advice'] = [$drinks[1]];
+
+        // 判断零食
+        $snacks = $ffq['snacks'] == 0 ? 2 : 1;
+        $snacks = config("ffq." . 'snacks')[$snacks];
+        $result['snacks']['result'] = [$snacks[0]];
+        $result['snacks']['advice'] = [$snacks[1]];
 
         // 判断补充剂
         $remark = [];
