@@ -959,7 +959,8 @@ class AccurateMethodController extends UserInfoController
 
         // 3 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+        $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate);
 
         $result['weightReport'] = $weightDate;
 
