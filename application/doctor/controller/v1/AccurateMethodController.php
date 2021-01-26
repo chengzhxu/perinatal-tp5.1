@@ -874,8 +874,11 @@ class AccurateMethodController extends UserInfoController
             }
         }
 
+        $bloodSugarModel = new BloodSugarModel();
+
         if ($reportId != '') {
-            $report['otherNutrients'] = json_decode($res['other_nutrients'], true);
+            $otherArray = json_decode($res['other_nutrients'], true);
+            $report['otherNutrients'] = (new AccurateMethodService())->addNutrientValue($otherArray, $consumerId, $startDate, $endDate);
             $report['currentIntake'] = ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']];
             $report['dayNutrientIntake'] = ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']];
             $report['totalKcal'] = $res['total_kcal'];
@@ -887,7 +890,6 @@ class AccurateMethodController extends UserInfoController
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
 
         // 将饮食加入其中
-        $bloodSugarModel = new BloodSugarModel();
         $standard = [
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],

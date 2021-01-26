@@ -271,9 +271,24 @@ class AccurateMethodService
                 'chineseName' => config('nutrition.' . $item)['chinese_name'],
                 'unit' => config('nutrition.' . $item)['unit'],
                 'recommendedValue' => $recommendValue,
+                'nutrientValue' => sprintf("%.1f", $other[$item])
             ];
         }
 
         return $nutrient;
+    }
+
+    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate)
+    {
+
+        if (!empty($otherArray) && !isset(current($otherArray)['nutrientValue'])) {
+            $bloodSugarModel = new BloodSugarModel();
+            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+            foreach ($other as $item => $value) {
+                $otherArray[$item]['nutrientValue'] = $value;
+            }
+        }
+
+        return $otherArray;
     }
 }

@@ -271,7 +271,7 @@ return [
 
     'recommended' => [
         'cho' => "50-65%",
-        'protein' => "——",
+        'protein' => "15-20%",
         'fat' => "20-30%",
     ],
 
