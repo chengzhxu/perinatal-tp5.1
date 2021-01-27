@@ -265,7 +265,7 @@ class QuestionnaireController
 
                 case $value['questionId'] == 40 :
                     // 肥肉食用习惯
-                    $result['leanMeat'] = $value['value'];
+                    $result['fatMeat'] = $value['type'];
                     break;
 
             }

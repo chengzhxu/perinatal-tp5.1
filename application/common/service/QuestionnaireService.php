@@ -152,21 +152,28 @@ class QuestionnaireService
         array_push($result['meatEgg']['result'], $leanMeat[0]);
         array_push($result['meatEgg']['advice'], $leanMeat[1]);
 
+        // 判断蛋类
+        $egg = $this->switchTwo($ffq['egg'], [50, 50], 'egg');
+        array_push($result['meatEgg']['result'], $egg[0]);
+        array_push($result['meatEgg']['advice'], $egg[1]);
+
         // 判断动物血或肝脏
         $useAnimalBloodFlag = $ffq['useAnimalBlood'] >= 1 ? 1 : 2;
         $useAnimalBloodArray = config("ffq." . 'useAnimalBlood')[$useAnimalBloodFlag];
         array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
         array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
 
+        if ($ffq['fatMeat'] != null) {
+            $fatMeatFlag = $ffq['fatMeat'] === 0 ? 2 : 1;
+            $fatMeatArray = config("ffq." . 'fatMeat')[$fatMeatFlag];
+            array_push($result['meatEgg']['result'], $fatMeatArray[0]);
+            array_push($result['meatEgg']['advice'], $fatMeatArray[1]);
+        }
+
         // 判断鱼虾类
         $fishShrimp = $this->switchThree($ffq['fishShrimp'], $value['fishShrimp'], 'fishShrimp');
         array_push($result['meatEgg']['result'], $fishShrimp[0]);
         array_push($result['meatEgg']['advice'], $fishShrimp[1]);
-
-        // 判断蛋类
-        $egg = $this->switchTwo($ffq['egg'], [50, 50], 'egg');
-        array_push($result['meatEgg']['result'], $egg[0]);
-        array_push($result['meatEgg']['advice'], $egg[1]);
 
         // 判断加工肉类
         $processedMeatFlag = $ffq['processedMeat'] > 0 ? 1 : 2;
