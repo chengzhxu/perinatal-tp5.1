@@ -163,7 +163,7 @@ class QuestionnaireService
         array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
         array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
 
-        if ($ffq['fatMeat'] != null) {
+        if ($ffq['fatMeat'] !== null) {
             $fatMeatFlag = $ffq['fatMeat'] === 0 ? 2 : 1;
             $fatMeatArray = config("ffq." . 'fatMeat')[$fatMeatFlag];
             array_push($result['meatEgg']['result'], $fatMeatArray[0]);
