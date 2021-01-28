@@ -268,6 +268,17 @@ class QuestionnaireController
                     $result['fatMeat'] = $value['type'];
                     break;
 
+                case $value['questionId'] == 41 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3);
+
+                case $value['questionId'] == 42 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5);
             }
 
             $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => $value['value']]);
