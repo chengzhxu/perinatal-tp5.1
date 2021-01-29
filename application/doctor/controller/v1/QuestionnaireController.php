@@ -451,7 +451,7 @@ class QuestionnaireController extends UserInfoController
         $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $consumerId);
 
         //3.1 加入体重模块信息
-        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi);
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1);
 
         //4.1 问卷结果
         $result['reportResult'] = [

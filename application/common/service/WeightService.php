@@ -294,23 +294,26 @@ class WeightService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function weightCurves($type, WxConsumerInfoModel $consumer)
+    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '')
     {
         $consumerId = $consumer->id;
 
         $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
 
-        $str = '适用于BMI';
+        $str = '孕前BMI ';
         if ($bmi < Constant::LIMIT_BIM) {
             $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
         } elseif ($bmi < 25) {
-            $bmiRange = $str . '在 ' . Constant::LIMIT_BIM . '-' . 25;
+            $bmiRange = $str . Constant::LIMIT_BIM . '-' . 24.9;
         } elseif ($bmi < Constant::MAX_BIM) {
-            $bmiRange = $str . '在 ' . 25 . '-' . Constant::MAX_BIM;
+            $bmiRange = $str . 25.0 . '-' . 29.9;
         } else {
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
+
+        $bmiRange .= 'kg/㎡ 的体重曲线';
+
         $curves = $this->getCurves($consumerId);
 
         $curveWeight = $this->lastCurveWeight($consumerId);
@@ -372,6 +375,28 @@ class WeightService
 
             $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
+        }
+
+        if ($currentDate != '') {
+
+            $currentWeight = [];
+            $week = week($consumer->last_menstrual, strtotime($currentDate));
+
+            $week = $week > 40 ? 40 : $week;
+            $currentWeek = $data['weightCurve'][$week];
+            $currentWeight['currentWeight'] = $currentWeek['weightChange'];
+
+            // 判断是孕早中晚期
+            $status = getGestationalWeek($consumer->last_menstrual, strtotime($currentDate));
+            if ($status == 'early') {
+                $currentWeight['adviceWeight'] = $bmi < 30 ? '0.5-2' : '0-2';
+            } else {
+                $currentWeight['adviceWeight'] = $currentWeek['lowLimit'] . '-' . $currentWeek['upperLimit'];
+            }
+
+            $currentWeight['weightPlusValue'] = plusWeightValue($bmi);
+
+            $data['currentWeight'] = $currentWeight;
         }
 
         return $data;
@@ -797,7 +822,7 @@ class WeightService
             'gestationalWeek' => $res['currentGestationalWeek'],
             'births'    => $res['currentBirths'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate'])
+            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate']),
         ];
 
         $report = [
@@ -814,7 +839,20 @@ class WeightService
             'weightCurve' => json_decode($res['weightCurve'], true),
             'messageArray' => json_decode($res['messageArray'], true),
             'weightFlag' => $res['weightFlag'],
+            'recordDate' => $res['recordDate'],
         ];
+
+        // 获取体重曲线数据
+        // 加入体重曲线信息
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $consumerId;
+        $consumer->height = $consumerInfo['height'];
+        $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
+        $consumer->last_menstrual = $consumerInfo['lastMenstrual'];
+        //3.1 加入体重模块信息
+        $standardRecordService = new StandardRecordService();
+        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate']);
+        $report['weightInfo'] = $weightDate;
 
         return ['userInfo' => $consumerInfo, 'weight' => $report];
     }

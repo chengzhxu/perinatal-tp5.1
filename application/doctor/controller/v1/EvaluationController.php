@@ -285,6 +285,8 @@ class EvaluationController extends UserInfoController
     {
         $userInfo = $this->userInfo;
 
+        $date = $request->get("date", date('Y-m-d', time()));
+
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -297,7 +299,7 @@ class EvaluationController extends UserInfoController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves('doctor', $consumer);
+        $data = $weightService->weightCurves('doctor', $consumer, $date);
 
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);

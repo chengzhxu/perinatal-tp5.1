@@ -32,7 +32,7 @@ return [
         'obese'     => [
             //增重过多
             'overweight' => [
-                'key1' => '该孕妇的孕早期<span style="color: red">增重已超过标准</span>，且该孕妇BMI>=30，属于肥胖，是妊娠糖尿病的高危人群，孕早期体重可以0增长，但是最多不超过2kg',
+                'key1' => '该孕妇的孕早期<span style="color: red">增重已超过标准</span>，且该孕妇BMI>=30，属于肥胖，是妊娠糖尿病等代谢性疾病的高危人群，孕早期体重可以0增长，但是最多不超过2kg',
             ],
             //
             'reasonable' => [

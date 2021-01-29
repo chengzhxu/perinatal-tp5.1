@@ -179,9 +179,10 @@ class WeightController extends UserInfoController
         $consumer->id = $consumerId;
         $consumer->height = $consumerInfo['height'];
         $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
+        $consumer->last_menstrual = $consumerInfo['lastMenstrual'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, date('Y-m-d', time()));
 
         $result['weight'] = $weightDate;
 

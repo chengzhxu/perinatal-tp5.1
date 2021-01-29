@@ -257,7 +257,9 @@ class AccurateMethodController
         $result['userInfo'] = $consumerInfoArray;
 
         // 加入报告信息
-        $report['otherNutrients'] = json_decode($res['other_nutrients'], true);
+        $otherArray = json_decode($res['other_nutrients'], true);
+        $report['otherNutrients'] = (new AccurateMethodService())->addNutrientValue($otherArray, $userInfo['id'], $startDate, $endDate);
+
         $report['currentIntake'] = ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']];
         $report['dayNutrientIntake'] = ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']];
         $report['totalKcal'] = $res['total_kcal'];
@@ -341,7 +343,7 @@ class AccurateMethodController
 
         // 3 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $res['create_time'], 1);
 
         $result['weightReport'] = $weightDate;
 

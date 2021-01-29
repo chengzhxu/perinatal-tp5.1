@@ -93,7 +93,7 @@ class CalculatUtil
             $result += 200;
         }
         if ($week >= 29) {
-            $result += 400;
+            $result += 200;
         }
         return $result;
     }

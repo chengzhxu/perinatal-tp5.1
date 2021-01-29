@@ -119,6 +119,12 @@ class InterventionController extends UserInfoController
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
+
+        if ($data['interventionId'] != null) {
+            $hospitalInfo = $weiXin->selectHosOut($data['doctorId']);
+            $consumerInfo['hospitalName'] = $hospitalInfo['hospitalName'];
+            $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
+        }
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面

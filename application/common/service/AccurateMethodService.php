@@ -229,8 +229,18 @@ class AccurateMethodService
                 'fat' => config('nutrition.recommended')['fat']
             ];
 
+            // 计算两个日期之前相差的天数
+            $difference = 1;
+            if ($startDate != $endDate) {
+                $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
+            }
+
             // 当前摄入值
-            $nutrient['currentIntake'] = ['cho' => round($dayNutrient['cho']) . 'g', 'protein' => round($dayNutrient['protein']) . 'g', 'fat' => round($dayNutrient['fat']) . 'g'];
+            $nutrient['currentIntake'] = [
+                'cho' => sprintf("%.1f", $dayNutrient['cho'] / $difference) . 'g',
+                'protein' => sprintf("%.1f", $dayNutrient['protein'] / $difference) . 'g',
+                'fat' => sprintf("%.1f", $dayNutrient['fat'] / $difference) . 'g'
+            ];
 
             $gestationalWeek = getGestationalWeek($lastMenstrual, date('Y-m-d', time()));
             // 推荐摄入值
@@ -247,12 +257,6 @@ class AccurateMethodService
 
         $startGestationalWeek = getGestationalWeek($lastMenstrual, $startDate);
         $endGestationalWeek = getGestationalWeek($lastMenstrual, $endDate);
-
-        // 计算两个日期之前相差的天数
-        $difference = 1;
-        if ($startDate != $endDate) {
-            $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
-        }
 
         foreach ($other as $item => $value) {
             if ($startGestationalWeek != $endGestationalWeek) {
@@ -271,9 +275,30 @@ class AccurateMethodService
                 'chineseName' => config('nutrition.' . $item)['chinese_name'],
                 'unit' => config('nutrition.' . $item)['unit'],
                 'recommendedValue' => $recommendValue,
+                'nutrientValue' => sprintf("%.1f", $other[$item] / $difference)
             ];
         }
 
         return $nutrient;
+    }
+
+    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate)
+    {
+
+        // 计算两个日期之前相差的天数
+        $difference = 1;
+        if ($startDate != $endDate) {
+            $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
+        }
+
+        if (!empty($otherArray) && !isset(current($otherArray)['nutrientValue'])) {
+            $bloodSugarModel = new BloodSugarModel();
+            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+            foreach ($other as $item => $value) {
+                $otherArray[$item]['nutrientValue'] = sprintf("%.1f", $value / $difference);
+            }
+        }
+
+        return $otherArray;
     }
 }

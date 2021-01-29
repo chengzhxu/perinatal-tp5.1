@@ -872,8 +872,11 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             unset($report['dateComplete']);
         }
 
+        $bloodSugarModel = new BloodSugarModel();
+
         if ($reportId != '') {
-            $report['otherNutrients'] = json_decode($res['other_nutrients'], true);
+            $otherArray = json_decode($res['other_nutrients'], true);
+            $report['otherNutrients'] = (new AccurateMethodService())->addNutrientValue($otherArray, $consumerId, $startDate, $endDate);
             $report['currentIntake'] = ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']];
             $report['dayNutrientIntake'] = ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']];
             $report['totalKcal'] = $res['total_kcal'];
@@ -885,7 +888,6 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
 
         // 将饮食加入其中
-        $bloodSugarModel = new BloodSugarModel();
         $standard = [
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],
@@ -957,7 +959,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         // 3 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi);
+        $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
 
         $result['weightReport'] = $weightDate;
 

@@ -236,31 +236,50 @@ class QuestionnaireController
                     $result['drinksSugarFree'] = $this->exchangForWeek($value['type'], 1, $value['count']);
                     break;
 
-                case $value['questionId'] = 33 :
+                case $value['questionId'] == 33 :
                     // 叶酸
                     $result['folicAcid'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(1, $value);
                     break;
-                case $value['questionId'] = 34 :
+                case $value['questionId'] == 34 :
                     // 钙剂
                     $result['ca'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(2, $value);
                     break;
-                case $value['questionId'] = 35 :
+                case $value['questionId'] == 35 :
                     // 铁剂
                     $result['fe'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(3, $value);
                     break;
-                case $value['questionId'] = 36 :
+                case $value['questionId'] == 36 :
                     // 复合营养剂
                     $result['multivitamin'] = 1;
                     $ffqNutritionRecord[] = $this->ffqNutrition(4, $value);
                     break;
-                case $value['questionId'] = 37 :
+                case $value['questionId'] == 37 :
                     // 其他营养剂
                     $result['otherNutrition'] = 1;
                     $result['otherRemark'] = $value['nutritionName'];
                     $ffqNutritionRecord[] = $this->ffqNutrition(5, $value);
+                    break;
+
+                case $value['questionId'] == 40 :
+                    // 肥肉食用习惯
+                    $result['fatMeat'] = $value['type'];
+                    break;
+
+                case $value['questionId'] == 41 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3);
+                    break;
+
+                case $value['questionId'] == 42 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5);
                     break;
             }
 
@@ -526,7 +545,7 @@ class QuestionnaireController
         $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id']);
 
         //3.1 加入体重模块信息
-        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi);
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1);
 
         //4.1 问卷结果
         $result['reportResult'] = ['ffq' => $ffqRecord];
