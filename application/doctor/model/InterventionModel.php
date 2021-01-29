@@ -184,6 +184,7 @@ class InterventionModel
             ->field('
                        intervention.id interventionId,
                        intervention.consumer_id consumerId,
+                       intervention.doctor_id doctorId,
                        item.item_value1 physicalActivityLevel,
                        intervention.physical_activity_level physicalActivityLevelString,
                        intervention.total_heat hotCardValue,

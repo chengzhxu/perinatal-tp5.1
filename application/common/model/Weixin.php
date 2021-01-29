@@ -247,15 +247,21 @@ WHERE consumerInfo.is_delete = 0
         return Db::name('t_wx_doctor_info')
             ->alias('doctorInfo')
             ->join('t_hospital_outpatient hosOut', 'hosOut.hospital_id = doctorInfo.hospital_id AND doctorInfo.department_id = hosOut.outpatient_id')
+            ->join('t_hospital hospital', 'hospital.id = hosOut.hospital_id')
+            ->join('t_outpatient outpatient', 'outpatient.id = hosOut.outpatient_id')
             ->where(
                 [
                     'doctorInfo.id' => $doctorId,
                     'hosOut.is_delete' => 0,
                     'hosOut.op_status' => 0,
-                    'doctorInfo.is_delete' => 0
+                    'doctorInfo.is_delete' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.is_delete' => 0,
+                    'outpatient.op_status' => 0,
+                    'outpatient.is_delete' => 0,
                 ]
             )
-            ->field('hosOut.id hosOutId')
+            ->field('hosOut.id hosOutId, hospital.name hospitalName, outpatient.outpatient_name outpatientName')
             ->find();
     }
 }
