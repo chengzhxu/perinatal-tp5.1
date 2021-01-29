@@ -545,7 +545,7 @@ class QuestionnaireController
         $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id']);
 
         //3.1 加入体重模块信息
-        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate']);
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1);
 
         //4.1 问卷结果
         $result['reportResult'] = ['ffq' => $ffqRecord];

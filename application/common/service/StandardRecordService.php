@@ -306,7 +306,7 @@ class StandardRecordService
      * @name time
      * @return
      */
-    public function weightReport($consumer, $bmi, $reportDate = '')
+    public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0)
     {
         $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate);
 
@@ -314,6 +314,15 @@ class StandardRecordService
         $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
         $weightDate['weightFlag'] = $exception['type'];
         $weightDate['message'] = $exception['message'];
+
+        // flag = 1标识需要删除体重文案中的建议文案
+        if ($flag == 1) {
+            foreach ($weightDate['messageArray'] as $item => $value) {
+                if (in_array($value, $weightDate['message'])) {
+                    unset($weightDate['messageArray'][$item]);
+                }
+            }
+        }
 
         return $weightDate;
     }
