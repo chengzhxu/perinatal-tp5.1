@@ -836,42 +836,40 @@ class AccurateMethodController extends UserInfoController
         // 1 查询用户信息
         $result['userInfo'] = $consumerInfoArray;
 
-        if ($reportId == '') {
-            // 查询摄入热卡
-            $bloodSugarModel = new BloodSugarModel();
-            $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
-                [
-                    ['consumer_id', '=', $consumerId],
-                    ['is_delete', '=', 0],
-                    ['record_date', '>=', $startDate],
-                    ['record_date', '<=', $endDate],
-                ],
-                'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
-    round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
-            );
+        // 查询摄入热卡
+        $bloodSugarModel = new BloodSugarModel();
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
 
-            $food = [];
-            $report = [];
+        $food = [];
+        $report = [];
 
-            if (!empty($kcalInfo)) {
-                foreach ($kcalInfo as $item => $value) {
-                    $food[$value['recordDate']]['kcalInfo'] = $value;
-                }
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $food[$value['recordDate']]['kcalInfo'] = $value;
+            }
 
-                $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
+            $report = (new AccurateMethodService())->calculate($consumerId, $startDate, $endDate, $consumerInfo['lastMenstrual'], $kcalInfo);
 
-                if (isset($food) && !empty($food)) {
-                    foreach ($food as $item => $value) {
-                        if (isset($report['dateComplete'][$item])) {
-                            $food[$item]['isComplete'] = $report['dateComplete'][$item];
-                        } else {
-                            $food[$item]['isComplete'] = 0;
-                        }
+            if (isset($food) && !empty($food)) {
+                foreach ($food as $item => $value) {
+                    if (isset($report['dateComplete'][$item])) {
+                        $food[$item]['isComplete'] = $report['dateComplete'][$item];
+                    } else {
+                        $food[$item]['isComplete'] = 0;
                     }
                 }
-
-                unset($report['dateComplete']);
             }
+
+            unset($report['dateComplete']);
         }
 
         if ($reportId != '') {
@@ -994,7 +992,7 @@ class AccurateMethodController extends UserInfoController
         $healthGuide['weightAdvice'] = $weightDate['message'];
 
         // 4.6 医嘱
-        $healthGuide['doctorAdvice'] = '';
+        $healthGuide['doctorAdvice'] = $reportId != '' ? $res['doctor_advice'] : '';
 
         $result['healthGuide'] = $healthGuide;
 
