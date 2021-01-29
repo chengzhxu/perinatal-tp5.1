@@ -312,7 +312,7 @@ class WeightService
             $bmiRange = $str . '> ' . Constant::MAX_BIM;
         }
 
-        $bmiRange .= ' 的体重曲线';
+        $bmiRange .= 'kg/㎡ 的体重曲线';
 
         $curves = $this->getCurves($consumerId);
 
@@ -381,6 +381,8 @@ class WeightService
 
             $currentWeight = [];
             $week = week($consumer->last_menstrual, strtotime($currentDate));
+
+            $week = $week > 40 ? 40 : $week;
             $currentWeek = $data['weightCurve'][$week];
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
