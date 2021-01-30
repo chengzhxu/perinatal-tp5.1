@@ -98,9 +98,7 @@ class BloodSugarService
         }
 
         // 根据日期判断孕周
-        $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($value['recordDate']));
-        $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
-        $week = $weekArray[0];
+        $week = week($lastMenstrual, strtotime($value['recordDate']));
 
         $baseKcal = $week < 13 ? 1500 : 1800;
         // 判断是否是警示

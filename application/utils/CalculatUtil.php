@@ -61,12 +61,11 @@ class CalculatUtil
      */
     public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '') {
         if ($currentDate != '') {
-            $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
+            $week = week($lastMenstrual, strtotime($currentDate));
         } else {
-            $gestationalWeek = gestationalWeek($lastMenstrual);
+            $week = week($lastMenstrual);
         }
-        $weekArray = explode(Constant::WEEK_DAY,$gestationalWeek);
-        $week = $weekArray[0];
+
         $standardWeight = $height - 105;
         $value = 1;
         if($bmi < 18.5) {
