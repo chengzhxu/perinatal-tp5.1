@@ -642,7 +642,7 @@ if (!function_exists('get_client_ip'))
 
     function getGestationalWeek($lastMenstrual, $currentDate)
     {
-        $gestationalWeek = gestationalWeek($lastMenstrual, strtotime($currentDate));
+        $gestationalWeek = week($lastMenstrual, strtotime($currentDate));
         if ($gestationalWeek < 13) {
             return 'early';
         }
