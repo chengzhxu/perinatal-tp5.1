@@ -475,6 +475,10 @@ function week($lastMenstrual, $currTime = '')
         $week = 42;
     }
 
+    if ($day !== 0) {
+        $week++;
+    }
+
     return $week;
 }
 
