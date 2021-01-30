@@ -457,7 +457,7 @@ function week($lastMenstrual, $currTime = '')
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
     if ($last == $curr) {
-        return '0';
+        return 1;
     }
     $time = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17
@@ -470,11 +470,12 @@ function week($lastMenstrual, $currTime = '')
     }
     if ($day == 7) {
         $week++;
+        $day = 0;
     }
     if ($week >= 42) {
         $week = 42;
+        $day = 0;
     }
-
     if ($day !== 0) {
         $week++;
     }
