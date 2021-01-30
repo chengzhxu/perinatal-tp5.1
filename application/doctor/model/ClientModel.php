@@ -53,6 +53,7 @@ class ClientModel
                 [
                     'attention.source_type' => 3,
                     'attention.attention_source' => $relOutpatientId,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field('DISTINCT consumerInfo.id consumerId')
