@@ -63,6 +63,9 @@ Route::group(':version/consumer', function () {
 
         // 健康中心列表
         Route::rule('/getHealthCenterList', 'consumer/:version.health/getHealthCenterList', 'get|options');
+
+        // 获取健康中心状态
+        Route::rule('/getHealthCenterStatus', 'consumer/:version.health/getHealthCenterStatus', 'get|options');
     });
 
     // weight

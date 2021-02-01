@@ -162,7 +162,7 @@ class RemarkUtil
             'addVisitByConsumer'                  => '孕妇端-添加随访预约',
             'delVisit'                            => '孕妇端-删除随访预约',
             'getScanHospitalList'                 => '孕妇端-获取扫码的医院列表',
-
+            'getHealthCenterStatus'               => '孕妇端-获取健康中心状态',
         ];
 
 

@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\ConsumerVisitModel;
 use app\common\model\LogGroupModel;
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
@@ -164,5 +165,36 @@ class HealthController extends Controller
         $data = $studioService->getCenterList($consumerId);
 
         self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 获取健康中心状态
+     *
+     * @author   zhd
+     * @date 2021-02-01 15:44:30
+     * @name time
+     * @param Request $request
+     */
+    public function getHealthCenterStatus(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $ffqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+
+        $ffqStatus = $ffqCount === 0 ? 0 : 1;
+
+        self::returnMsg(200, ['ffq' => $ffqStatus, 'gdm' => $userInfo['is_evaluation']]);
     }
 }
