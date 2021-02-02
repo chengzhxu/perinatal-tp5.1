@@ -353,11 +353,12 @@ class EvaluationController extends UserInfoController
 
         // 查询预警推送表
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-        if (!empty($consumerInfo)) {
-            $week = week($consumerInfo['last_menstrual']);
-        } else {
+
+        if (empty($consumerInfo)) {
             self::returnMsg(5601);
         }
+
+        $week = week($consumerInfo['last_menstrual']);
 
         $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week, 'is_delete' => 0], '*');
 
