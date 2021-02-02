@@ -270,6 +270,12 @@ class BloodSugarController
         }
         $foodInfo['unit'] = $unitList;
 
+        $foodInfo['isEstimate'] = 0;
+        if ($table == 't_standard_food') {
+            $isEstimate = $weiXin->queryCommon('t_food_estimate_weight', ['food_id' => $foodInfo['foodId'], 'is_delete' => 0], 'id');
+            $foodInfo['isEstimate'] = empty($isEstimate) ? 0 : 1;
+        }
+
         self::returnMsg(200, $foodInfo);
     }
 
