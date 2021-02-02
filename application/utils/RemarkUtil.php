@@ -163,6 +163,7 @@ class RemarkUtil
             'delVisit'                            => '孕妇端-删除随访预约',
             'getScanHospitalList'                 => '孕妇端-获取扫码的医院列表',
             'getHealthCenterStatus'               => '孕妇端-获取健康中心状态',
+            'getHolidayList'                      => '孕妇端-查询节假日列表'
         ];
 
 

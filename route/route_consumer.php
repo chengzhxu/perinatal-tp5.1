@@ -268,4 +268,8 @@ Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 查询用户历史随访数量
     Route::rule('total', 'consumer/:version.visit/queryHistoryVisitNum', 'get|options');
+
+
+    // 查询节假日列表
+    Route::rule('getHolidayList', 'consumer/:version.visit/getHolidayList', 'get|options');
 })->middleware(['log', 'cors', 'token']);

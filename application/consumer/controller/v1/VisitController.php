@@ -496,4 +496,37 @@ class VisitController
             self::returnMsg(999, [], '不能重复预约！');
         }
     }
+
+    /**
+     * 方法描述 查询节假日列表
+     *
+     * @author   zhd
+     * @date 2021-02-02
+     * @param
+     * @name time
+     */
+    public function getHolidayList(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        /** 校验签名 */
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $bloodSugarModel =  new BloodSugarModel();
+        $where = [
+            ['date', '>=', date('Y') . '-01-01'],
+            ['date', '<=', date('Y') . '-12-31'],
+            ['is_delete', '=', 0]
+        ];
+        $result = $bloodSugarModel->selectCommon('t_holiday_list', $where, 'date, holiday_name holidayName, type');
+
+        self::returnMsg(200, $result);
+    }
 }
