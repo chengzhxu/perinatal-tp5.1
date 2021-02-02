@@ -699,4 +699,27 @@ if (!function_exists('get_client_ip'))
                 return '5-9';break;
         }
     }
+
+    function getBmiRangeValue($bmi)
+    {
+
+        switch ($bmi) {
+            // bmi小于18.5
+            case $bmi < Constant::LIMIT_BIM:
+                return '消瘦';
+                break;
+            // bmi大于30
+            case $bmi >= 28:
+                return '肥胖';
+                break;
+            // bmi大于18.5 小于 25
+            case $bmi >= Constant::LIMIT_BIM && $bmi < 25:
+                return '正常';
+                break;
+            // bmi大于25 小于 30
+            case $bmi >=25  && $bmi < 28:
+                return '超重';
+                break;
+        }
+    }
 }
