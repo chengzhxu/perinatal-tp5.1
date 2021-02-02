@@ -353,6 +353,11 @@ class WeightController extends UserInfoController
         $weightService = new WeightService();
         $result = $weightService->getWeightReportInfo($consumerId, $reportId);
 
+        if (isset($result['weight']['weightInfo']['currentWeight'])) {
+            $result['weight']['currentWeight'] = $result['weight']['weightInfo']['currentWeight'];
+            unset($result['weight']['weightInfo']['currentWeight']);
+        }
+
         // 取医生的医院信息，科室信息返回数据
         $hospitalName = model('Weixin')->queryCommon(
             't_hospital',

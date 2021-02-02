@@ -231,6 +231,11 @@ class WeightController extends Controller
         $weightService = new WeightService();
         $result = $weightService->getWeightReportInfo($userInfo['id'], $reportId);
 
+        if (isset($result['weight']['weightInfo']['currentWeight'])) {
+            $result['weight']['currentWeight'] = $result['weight']['weightInfo']['currentWeight'];
+            unset($result['weight']['weightInfo']['currentWeight']);
+        }
+
         self::returnMsg(200, $result);
     }
 }
