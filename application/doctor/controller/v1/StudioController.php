@@ -563,6 +563,8 @@ class StudioController extends UserInfoController
             // 计算bmi
             $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
             $userInfo['bmi'] = $bmi;
+            $bmiRange = getBmiRangeValue($bmi);
+            $userInfo['bmiRange'] = $bmiRange;
             // 加入是否参与过膳食筛查的记录
             $weiXin = new Weixin();
             $count = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'id');
