@@ -116,7 +116,7 @@ class WeightController extends UserInfoController
             foreach ($data as $item => $value) {
                 $data[$item]['age'] = $value['birthDate'] != null ? birthday($value['birthDate'], '-') : null;
                 $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
-                $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+                $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
                 $data[$item]['bmi'] = $bmi;
                 if (isset($pregnancy[$value['consumerId']])) {
                     if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
