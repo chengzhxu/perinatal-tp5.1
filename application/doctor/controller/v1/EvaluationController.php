@@ -227,6 +227,7 @@ class EvaluationController extends UserInfoController
         $consumer->profession = $baseInfo['profession'];
         $consumer->educational_level = $baseInfo['educationalLevel'];
         $consumer->household_income = $baseInfo['householdIncome'];
+        $consumer->registration_number = $baseInfo['registrationNumber'];
         $consumer->save();
 
         // 判断是否发生ogtt模板消息

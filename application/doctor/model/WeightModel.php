@@ -18,7 +18,7 @@ use think\Db;
 class WeightModel
 {
 
-    public function getWeightList($attentionSource, $where, $raw, $page, $pageSize)
+    public function getWeightList($attentionSource, $where, $raw, $bmiWhere, $page, $pageSize)
     {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -50,6 +50,7 @@ class WeightModel
             )
             ->whereRaw($where)
             ->whereRaw($raw)
+            ->whereRaw($bmiWhere)
             ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->group('consumerInfo.id')
@@ -69,7 +70,7 @@ class WeightModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countWeightList($attentionSource, $where, $raw)
+    public function countWeightList($attentionSource, $where, $raw, $bmiWhere)
     {
         $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -101,6 +102,7 @@ class WeightModel
             )
             ->whereRaw($where)
             ->whereRaw($raw)
+            ->whereRaw($bmiWhere)
             ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
             ->group('consumerInfo.id')
             ->field(

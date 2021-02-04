@@ -45,6 +45,7 @@ class WeightController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
         $weightStatus = $request->get("weightStatus", '');
+        $bmiStatus = $request->get("bmiStatus", '');
 
         /** 校验签名 */
         self::checkSign(
@@ -78,9 +79,28 @@ class WeightController extends UserInfoController
             }
         }
 
+        $bmiWhere = '1=1';
+        if ($bmiStatus != '') {
+            $sc = 'round(consumerInfo.pregnancy_weight / ((consumerInfo.height / 100) * (consumerInfo.height / 100)), 2)';
+            switch ($bmiStatus) {
+                case 1 :
+                    $bmiWhere .= "{$sc} < 18.5";
+                    break;
+                case 2 :
+                    $bmiWhere .= "{$sc} >= 18.5 and {$sc} < 24.9";
+                    break;
+                case 3 :
+                    $bmiWhere .= "{$sc} >= 25 and {$sc} < 27.9";
+                    break;
+                case 4 :
+                    $bmiWhere .= "{$sc} >= 28";
+                    break;
+            }
+        }
+
         $weightModel = new WeightModel();
-        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $page, $pageSize);
-        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where);
+        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere, $page, $pageSize);
+        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere);
 
         $weightArray = $weightList->toArray();
         $data = $weightArray['data'];
