@@ -79,21 +79,21 @@ class WeightController extends UserInfoController
             }
         }
 
-        $bmiWhere = '1=1';
+        $bmiWhere = ' 1=1 ';
         if ($bmiStatus != '') {
             $sc = 'round(consumerInfo.pregnancy_weight / ((consumerInfo.height / 100) * (consumerInfo.height / 100)), 2)';
             switch ($bmiStatus) {
                 case 1 :
-                    $bmiWhere .= "{$sc} < 18.5";
+                    $bmiWhere = "{$sc} < 18.5";
                     break;
                 case 2 :
-                    $bmiWhere .= "{$sc} >= 18.5 and {$sc} < 24.9";
+                    $bmiWhere = "{$sc} >= 18.5 and {$sc} < 24.9";
                     break;
                 case 3 :
-                    $bmiWhere .= "{$sc} >= 25 and {$sc} < 27.9";
+                    $bmiWhere = "{$sc} >= 25 and {$sc} < 27.9";
                     break;
                 case 4 :
-                    $bmiWhere .= "{$sc} >= 28";
+                    $bmiWhere = "{$sc} >= 28";
                     break;
             }
         }
