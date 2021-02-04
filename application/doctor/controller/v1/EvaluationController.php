@@ -108,14 +108,13 @@ class EvaluationController extends UserInfoController
         $baseInfo['householdIncome'] = floatval($baseInfo['householdIncome']);
 
         $baseInfo['age'] = birthday($consumer->birth_date);
-        $consumer->registration_number = $baseInfo['registrationNumber'];
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
         $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
         $baseInfo['bmi'] = round($bmi, 2);
 
         $bmiRange = getBmiRangeValue($bmi);
         $baseInfo['bmiRange'] = $bmiRange;
-
+        $baseInfo['registrationNumber'] = $consumer->registration_number;
         // 2.获取答案列表
         $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
 
