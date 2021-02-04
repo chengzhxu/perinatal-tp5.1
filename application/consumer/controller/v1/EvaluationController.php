@@ -188,6 +188,7 @@ class EvaluationController extends Controller
         $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
         $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
         $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         // 2.获取答案列表
         $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
 
