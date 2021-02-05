@@ -756,7 +756,7 @@ class StudioController extends UserInfoController
         $search = $request->get('search', '');
         $auditStatus = $request->get('auditStatus');
         $startTime = $request->get('startTime', '');
-        $endTime = $request->get('startTime', '');
+        $endTime = $request->get('endTime', '');
 
         /** 校验签名 */
         self::checkSign(
@@ -776,6 +776,7 @@ class StudioController extends UserInfoController
         }
 
         $row = [];
+        $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }

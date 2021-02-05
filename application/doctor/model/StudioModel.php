@@ -800,10 +800,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($row)
             ->where('interventions.consumer_id is null')
-            ->where(
-                'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
-                .$hospitalId.' AND outpatient_id = '.$outpatientId.' AND is_delete = 0 AND op_status = 0 )'
-            )
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
                             consumerInfo.registration_number registrationNumber,
@@ -867,10 +863,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where($where)
             ->where($row)
             ->where("interventions.consumer_id is null")
-            ->where(
-                'attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '
-                .$hospitalId.' AND outpatient_id = '.$outpatientId.' AND is_delete = 0 AND op_status = 0 )'
-            )
             ->field(
                 'count(DISTINCT consumerInfo.id,
 	                        userInfo.head_img_url,
