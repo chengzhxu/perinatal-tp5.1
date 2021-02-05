@@ -755,6 +755,8 @@ class StudioController extends UserInfoController
         $pageSize = $request->get('pageSize', 10);
         $search = $request->get('search', '');
         $auditStatus = $request->get('auditStatus');
+        $startTime = $request->get('startTime', '');
+        $endTime = $request->get('startTime', '');
 
         /** 校验签名 */
         self::checkSign(
@@ -775,7 +777,13 @@ class StudioController extends UserInfoController
 
         $row = [];
         if ($auditStatus !== null) {
-            $row = ['consumerInfo.is_audit' => $auditStatus];
+            $row = ['consumerInfo.is_audit', '=', $auditStatus];
+        }
+        if ($startTime != '') {
+            $row = ['consumerInfo.reg_time', '>=', $startTime];
+        }
+        if ($endTime != '') {
+            $row = ['consumerInfo.reg_time', '<=', $endTime];
         }
 
         $studioModel = new StudioModel();
