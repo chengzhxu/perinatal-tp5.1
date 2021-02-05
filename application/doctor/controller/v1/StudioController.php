@@ -777,13 +777,13 @@ class StudioController extends UserInfoController
 
         $row = [];
         if ($auditStatus !== null) {
-            $row = ['consumerInfo.is_audit', '=', $auditStatus];
+            $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
         if ($startTime != '') {
-            $row = ['consumerInfo.reg_time', '>=', $startTime];
+            $row[] = ['consumerInfo.reg_time', '>=', $startTime];
         }
         if ($endTime != '') {
-            $row = ['consumerInfo.reg_time', '<=', $endTime];
+            $row[] = ['consumerInfo.reg_time', '<=', $endTime];
         }
 
         $studioModel = new StudioModel();
