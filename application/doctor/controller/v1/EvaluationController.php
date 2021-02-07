@@ -414,8 +414,33 @@ class EvaluationController extends UserInfoController
         $consumerId = $request->put('consumerId', '');
         $pushText = $request->put('pushText', '');
 
-        if ($consumerId == '' || $pushText == '') {
+        if ($consumerId == '') {
             self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        if ($pushText == '') {
+            $interventionModel = new InterventionModel();
+            $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+            if (empty($consumerInfo)) {
+                self::returnMsg(5601);
+            }
+            if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+                $push = $weiXin->queryCommon('t_evaluation_push_template',
+                    [
+                        'group_label' => Constant::LOW_RISK_GROUP,
+                        'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                        'is_delete' => 0
+                    ], 'id, push_text pushText');
+
+                if (empty($push)) {
+                    self::returnMsg(4400, [], '未设置低危组审核推送文案，请先设置文案');
+                } else {
+                    $pushText = $push['pushText'];
+                }
+            } else {
+                self::returnMsg(4400);
+            }
         }
 
         /** 校验签名 */
@@ -428,7 +453,6 @@ class EvaluationController extends UserInfoController
         );
 
         // 修改审核状态
-        $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         $intervention = new InterventionModel();
@@ -495,7 +519,23 @@ class EvaluationController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $weiXin->insertCommon('t_evaluation_push_template', ['doctor_id' => $this->userInfo['id'], 'push_title' => $param['pushTitle'], 'push_text' => $param['pushText']]);
+        if ($param['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            $count = $weiXin->countCommon('t_evaluation_push_template', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'group_label' => Constant::LOW_RISK_GROUP]);
+
+            if ($count > 0) {
+                self::returnMsg(4400, [], '已存在低危组文案，低危组文案只能添加一个');
+            }
+        }
+
+        $weiXin->insertCommon('t_evaluation_push_template',
+            [
+                'doctor_id' => $this->userInfo['id'],
+                'push_title' => $param['pushTitle'],
+                'push_text' => $param['pushText'],
+                'group_label' => $param['groupLabel'],
+                'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+            ]
+        );
 
         self::returnMsg();
     }
@@ -555,12 +595,11 @@ class EvaluationController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        $userInfo = $this->userInfo;
         // 查询自定义推送模板
         $bloodSugarModel = new BloodSugarModel();
         $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
             [
-                'doctor_id' => $userInfo['id'],
+                'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
                 'is_delete' =>0
             ], 'id templateId, push_title pushTitle, push_text pushText', 'id desc');
 

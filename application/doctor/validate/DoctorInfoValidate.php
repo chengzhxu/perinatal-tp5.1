@@ -41,6 +41,7 @@ class DoctorInfoValidate extends Validate
         'savePushTemplate' => [
             'pushTitle',
             'pushText',
+            'groupLabel'
         ],
 
         'operationPushTemplate' => [
