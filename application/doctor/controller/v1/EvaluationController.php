@@ -608,7 +608,7 @@ class EvaluationController extends UserInfoController
         // 查询自定义推送模板
         $bloodSugarModel = new BloodSugarModel();
         $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
-            $where, 'id templateId, push_title pushTitle, push_text pushText', 'id desc');
+            $where, 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel', 'id desc');
 
         self::returnMsg(200, $template);
     }
