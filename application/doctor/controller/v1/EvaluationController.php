@@ -586,6 +586,7 @@ class EvaluationController extends UserInfoController
     public function getPushTemplate(Request $request)
     {
 
+        $groupLabel = $request->get('groupLabel', '');
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -595,13 +596,19 @@ class EvaluationController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
+        $where = [
+            ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
+            ['is_delete', '=', 0]
+        ];
+
+        if ($groupLabel != '') {
+            $where[] = ['group_label', '=', $groupLabel];
+        }
+
         // 查询自定义推送模板
         $bloodSugarModel = new BloodSugarModel();
         $template = $bloodSugarModel->selectCommon('t_evaluation_push_template',
-            [
-                'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                'is_delete' =>0
-            ], 'id templateId, push_title pushTitle, push_text pushText', 'id desc');
+            $where, 'id templateId, push_title pushTitle, push_text pushText', 'id desc');
 
         self::returnMsg(200, $template);
     }
