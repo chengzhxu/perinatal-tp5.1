@@ -813,7 +813,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        consumerInfo.group_label groupLabel,
 	                        consumerInfo.last_menstrual lastMenstrual,
 	                        item.item_value groupLabelString,
-	                        consumerInfo.is_audit isAudit'
+	                        consumerInfo.is_audit isAudit,
+	                        consumerInfo.audit_time auditTime'
             )
             ->order('consumerInfo.reg_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
