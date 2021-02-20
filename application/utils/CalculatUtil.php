@@ -97,6 +97,29 @@ class CalculatUtil
         return $result;
     }
 
+    public static function dailylTargetCal($daily)
+    {
+        /** 计算相应的干预指导模板值 */
+        $value = InterventionTemplateUtil::calculateTempValue($daily);
+
+        if ($value != null && !empty($value)) {
+            if (is_array($value) && count($value) == 2) {
+                $value1 = $daily - $value[0]['item_value'];
+                $value2 = $value[1]['item_value'] - $daily;
+                if ($value1 > $value2) {
+                    $target = $value[1]['item_value'];
+                } else {
+                    $target = $value[0]['item_value'];
+                }
+            } else {
+                $target = $value['item_value'];
+            }
+
+            return $target;
+        }
+
+    }
+
     /**
      * 方法描述 ：体重曲线的计算
      *　计算四十周孕周的曲线数据
