@@ -59,7 +59,7 @@ class SendController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0]);
+        $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'push_event' => $param['pushEvent']]);
 
         if ($count == 0) {
             $weiXin->insertCommon('t_push_custom_message',
@@ -70,7 +70,12 @@ class SendController extends UserInfoController
                     'create_by' => $this->userInfo['id']
                 ]);
         } else {
-            $weiXin->updateCommon('t_push_custom_message', ['id' => $param['messageId'], 'is_delete' => 0], ['push_message' => $param['pushMessage'], 'update_by' => $this->userInfo['id']]);
+            $weiXin->updateCommon('t_push_custom_message',
+                [
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'push_event' => $param['pushEvent'],
+                    'is_delete' => 0
+                ], ['push_message' => $param['pushMessage'], 'update_by' => $this->userInfo['id']]);
         }
 
         self::returnMsg();

@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\EventService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\common\model\WxUserInfoModel;
 use app\common\service\QuestionnaireService;
@@ -313,6 +314,9 @@ class QuestionnaireController
         if (isset($param['sportList']) && $param['sportList'] != null) {
             StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
         }
+
+        // 发送自定义的消息
+        (new EventService())->sendEvent('send_custom_message', ['consumerId' => $userInfo['id'], 'openId' => $userInfo['openid'], 'event' => 'ffq']);
 
         self::returnMsg(200, $result);
     }
