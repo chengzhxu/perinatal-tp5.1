@@ -97,7 +97,7 @@ class SendModel
                     'message.rel_outpatient_id' => $relOutpatientId
                 ]
             )
-            ->field('message.id messageId, message.push_message pushMessage, item.item_value pushEvent, item.item_key pushEventFlag')
+            ->field('message.id messageId, message.push_message pushMessage, item.item_key pushEvent')
             ->select();
     }
 }
