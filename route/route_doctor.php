@@ -411,3 +411,15 @@ Route::group(['name' => ':version/doctor/autopush'], function () {
     // 删除自动推送配置
     Route::rule('delAutoPush', 'doctor/:version.autoPush/delAutoPush', 'put|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/send'], function () {
+
+    // 保存自定义事件消息推送
+    Route::rule('saveCustomMessage', 'doctor/:version.send/saveCustomMessage', 'post|options');
+
+    // 删除自定义事件消息
+    Route::rule('delCustomMessage', 'doctor/:version.send/delCustomMessage', 'put|options');
+
+    // 保存自定义事件消息推送
+    Route::rule('customMessageList', 'doctor/:version.send/customMessageList', 'get|options');
+})->middleware('log');

@@ -80,4 +80,24 @@ class SendModel
             ->select();
     }
 
+    public function getCustomMessageList($relOutpatientId)
+    {
+        return Db::table('t_push_custom_message')
+            ->alias('message')
+            ->join('t_sys_dict_item item', 'item.item_key = message.push_event')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->where(
+                [
+                    'message.is_delete' => 0,
+                    'item.is_delete' => 0,
+                    'item.op_status' => 0,
+                    'dict.is_delete' => 0,
+                    'dict.op_status' => 0,
+                    'dict.code' => 'custom_message',
+                    'message.rel_outpatient_id' => $relOutpatientId
+                ]
+            )
+            ->field('message.id messageId, message.push_message pushMessage, item.item_value pushEvent')
+            ->select();
+    }
 }

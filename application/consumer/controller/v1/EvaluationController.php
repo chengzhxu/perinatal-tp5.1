@@ -152,11 +152,7 @@ class EvaluationController extends Controller
         // 8.推送记体重数据
         $pushService->addWeightTemplate($consumer);
 
-        // 直接推送消息
-        if ($pushTitle = $pushService->getEvaluationResultPushTitle(7)) {
-            trace('consumer_id='.$consumerId . ', openid=' . $userInfo['openid'] .', push_title=' . $pushTitle);
-            subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
-        }
+        (new EventService())->sendEvent('send_custom_message', ['consumerId' => $userInfo['id'], 'openId' => $userInfo['openid'], 'event' => 'gdm']);
 
         self::returnMsg(200, [], '测评成功');
     }

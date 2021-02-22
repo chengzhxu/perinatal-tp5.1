@@ -13,11 +13,11 @@
 
 namespace app\doctor\controller\v1;
 
-use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\model\WxUserInfoModel;
 use app\doctor\model\SendModel;
 use app\doctor\validate\SendValidate;
-use app\utils\Constant;
+use app\utils\RemarkUtil;
 use think\Request;
 
 /**
@@ -30,7 +30,7 @@ class SendController extends UserInfoController
 {
 
     /**
-     * 方法描述 保存自定义时间消息推送
+     * 方法描述 保存自定义事件消息推送
      *
      * @author   zhd
      * @date 2021-02-20 16:34:30
@@ -47,6 +47,16 @@ class SendController extends UserInfoController
         if ( !$sendValidate->scene('saveCustomMessage')->check($param)) {
             self::returnMsg(4400, [], $sendValidate->getError());
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
 
         $weiXin = new Weixin();
         $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0]);
@@ -66,5 +76,63 @@ class SendController extends UserInfoController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 删除自定义消息
+     *
+     * @author   zhd
+     * @date 2021-02-22 11:02:30
+     * @param $request
+     * @name time
+     */
+    public function delCustomMessage(Request $request)
+    {
 
+        $param = $request->put();
+
+        if (!isset($param['messageId']) || $param['messageId'] == null) {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_push_custom_message', ['id' => $param['messageId'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取自定义消息列表
+     *
+     * @author   zhd
+     * @date 2021-02-22 11:33:30
+     * @name time
+     * @param Request $request
+     */
+    public function customMessageList(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $sendModel = new SendModel();
+        $data = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);
+
+        self::returnMsg(200, $data);
+    }
 }
