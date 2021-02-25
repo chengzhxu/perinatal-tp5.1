@@ -31,7 +31,7 @@ class QuestionnaireModel
                     'result.is_delete'   => 0
                 ]
             )
-            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, edition_record editionRecord')
+            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state')
             ->order('result.record_date desc, result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

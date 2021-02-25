@@ -522,6 +522,60 @@ class QuestionnaireController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
+    /**
+     * 方法描述 ffq驳回
+     *
+     * @author   zhd
+     * @date 2021-02-23 14:44:30
+     * @name time
+     * @param Request $request
+     */
+    public function ffqRejected(Request $request)
+    {
+
+        $operationToken = $request->put('operationToken', '');
+        if ($operationToken == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'state, consumer_id consumerId');
+
+        if (empty($ffq)) {
+            self::returnMsg(4400, [], 'ffq问卷信息为空');
+        }
+
+        if ($ffq['state'] == 2) {
+            self::returnMsg(4400, [], '问卷已被驳回，请勿重复操作');
+        }
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($ffq['consumerId']);
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(6601);
+        }
+
+        // 将该报告修改为驳回状态
+        $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], ['state' => 2]);
+
+        // TODO 发送模板通知消息
+
+        subSendCustomMsg($consumerInfo['openid'], 'ffq问卷被驳回了驳回了', 1);
+
+        self::returnMsg();
+    }
+
     private function gestationalWeek($lastMenstrual)
     {
         $curr = strtotime(date('Y-m-d', time()));

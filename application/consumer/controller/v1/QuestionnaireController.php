@@ -66,6 +66,13 @@ class QuestionnaireController
 
         $param = $request->post();
 
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+            $report= QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
+            if (empty($report)) {
+                self::returnMsg(4400, [], '报告未找到');
+            }
+        }
+
         $lastMenstrual = $userInfo['last_menstrual'];
         $week = week($lastMenstrual);
 
@@ -288,7 +295,22 @@ class QuestionnaireController
             $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => $value['value']]);
         }
 
-        $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+
+            // 删除ffq营养剂量记录表信息
+            $weiXin->updateCommon('t_ffq_nutrition_record', ['report_id' => $report['id'], 'is_delete' => 0], ['is_delete' => 1]);
+
+            // 删除运动和生活方式的记录
+            $weiXin->updateCommon('t_standard_record', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+
+            $weiXin->updateCommon('t_standard_record_info', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+
+            $result['state'] = 1;
+            $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $param['reportId'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));
+            $reportId = $param['reportId'];
+        } else {
+            $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+        }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
 
@@ -385,7 +407,7 @@ class QuestionnaireController
             'is_delete'   => 0,
         ];
         $prefix = '食物频数法（FFQ）记录';
-        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken", $page, $pageSize, 'record_date desc, id desc');
+        $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, state", $page, $pageSize, 'record_date desc, id desc');
 
         self::returnMsg(200, $result);
     }
