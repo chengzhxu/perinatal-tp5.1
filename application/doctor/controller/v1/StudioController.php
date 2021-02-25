@@ -772,7 +772,7 @@ class StudioController extends UserInfoController
         $where = '';
         if ($search != '') {
 
-            $where = 'consumerInfo.real_name like "%' . $search . '%"';
+            $where = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
         }
 
         $row = [];
