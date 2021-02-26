@@ -492,7 +492,7 @@ class EventService
         $weiXin = new Weixin();
 
         // 查询扫码关注信息
-        $attention = $weiXin->queryCommonOrder('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'source_type' => 3], 'attention_source', 'id desc');
+        $attention = $weiXin->queryCommonOrder('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'source_type' => 3, 'is_delete' => 0], 'attention_source', 'id desc');
 
         if (empty($attention)) {
             $this->defaultMessagePush($event, $openId);
