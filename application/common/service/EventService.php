@@ -16,6 +16,7 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -66,6 +67,9 @@ class EventService
                 return $this->checkVisitLimit($data['outpatientId'], $data['appointmentDate'], $data['type']);
                 break;
 
+            case 'send_custom_message' :
+                return $this->sendCustomMessage($data['consumerId'], $data['openId'], $data['event']);
+                break;
             default:
         }
     }
@@ -480,5 +484,45 @@ class EventService
         }
 
         return true;
+    }
+
+    private function sendCustomMessage($consumerId, $openId, $event)
+    {
+
+        $weiXin = new Weixin();
+
+        // 查询扫码关注信息
+        $attention = $weiXin->queryCommonOrder('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'source_type' => 3], 'attention_source', 'id desc');
+
+        if (empty($attention)) {
+            $this->defaultMessagePush($event, $openId);
+            return false;
+        }
+
+        $data = $weiXin->queryCommon('t_push_custom_message', ['rel_outpatient_id' => $attention['attention_source'], 'push_event' => $event, 'is_delete' => 0], 'push_message pushMessage');
+        // 若未设置 则推送默认文案
+        if (empty($data) || $data['pushMessage'] == '') {
+
+            $this->defaultMessagePush($event, $openId);
+            return false;
+        }
+
+        // 发送自定义事件消息
+        subSendCustomMsg($openId, $data['pushMessage'], WxUserInfoModel::USER_TYPE_CONSUMER);
+
+        return true;
+    }
+
+    private function defaultMessagePush($openId, $event)
+    {
+        switch ($event) {
+            case 'gdm' :
+                if ($pushTitle = (new PushService())->getEvaluationResultPushTitle(7)) {
+                    subSendCustomMsg($openId, $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
+                }
+                break;
+
+            default:
+        }
     }
 }

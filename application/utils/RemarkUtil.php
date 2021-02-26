@@ -109,6 +109,9 @@ class RemarkUtil
             'getAutoOpenStatus'                   => '医护端-查询自动推送开启状态',
             'delAutoPush'                         => '医护端-删除自动推送配置',
             'getVisitNumByDoctor'                 => '医护端-查询某天预约的人数',
+            'saveCustomMessage'                   => '医护端-保存自定义事件消息推送',
+            'delCustomMessage'                    => '医护端-删除自定义事件消息',
+            'customMessageList'                   => '医护端-获取自定义事件消息列表',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

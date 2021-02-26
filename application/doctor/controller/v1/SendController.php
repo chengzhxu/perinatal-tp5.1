@@ -13,117 +13,131 @@
 
 namespace app\doctor\controller\v1;
 
-use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
+use app\common\model\WxUserInfoModel;
 use app\doctor\model\SendModel;
-use app\utils\Constant;
+use app\doctor\validate\SendValidate;
+use app\utils\RemarkUtil;
+use think\Request;
 
 /**
  * Class SendController
- * 描述：发送微信模板消息
+ * 描述：消息相关
  *
  * @package app\doctor\controller\v1
  */
-class SendController
+class SendController extends UserInfoController
 {
 
-    public function sendWxTemplateMsg()
-    {
-        $date = [
-            'userType' => input('userType'),
-        ];
-
-        $pushTime = date('Y-m-d', time());
-        $send = new SendModel();
-
-        $count = 0;
-        $startTime = time();
-        if ($date['userType'] == 1) {
-            $config = model('Weixin')->queryCommon(
-                't_wx_config',
-                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
-                '*'
-            );
-            $weChat = new WechatUtilNew($config);
-            $accessToken = $weChat->getAccessToken();
-            $result = $send->selectSendConsumerList($pushTime);
-            if (!empty($result)) {
-                foreach ($result as $item => $value) {
-                    if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
-                        $templateMsg = json_decode($value['templateMsg'], true);
-                        $templateMsg['keyword2'] =
-                            str_replace('{keyword2}', $value['keyword2'], $templateMsg['keyword2']);
-                        $templateMsg['keyword3'] =
-                            str_replace('{keyword3}', $value['keyword3'], $templateMsg['keyword3']);
-                    }
-
-                    $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                    $fp = fsockopen('api.weixin.qq.com', 80, $error_code, $error_msg, 1);
-                    if (!$fp) {
-                        trace($fp);
-                    }
-                    stream_set_blocking($fp, 0);
-                    $param = json_encode($param, JSON_UNESCAPED_UNICODE);
-                    $http =
-                        "POST /cgi-bin/message/template/send?access_token={$accessToken} HTTP/1.1\r\nHost: api.weixin.qq.com\r\nContent-type: application/x-www-form-urlencoded\r\nContent-Length: "
-                        .strlen($param)."\r\nConnection:close\r\n\r\n$param\r\n\r\n";
-
-                    fwrite($fp, $http);
-                    fclose($fp);
-                    $count++;
-                    usleep(1000);
-                }
-            }
-
-            $endTime = time();
-            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.($startTime - $endTime));
-        }
-    }
-
     /**
-     * 方法描述
+     * 方法描述 保存自定义事件消息推送
      *
      * @author   zhd
-     * @date     ${DATE} ${TIME}
-     * @param    * @param $openid
-     * @param $tplId  微信模板id
-     * @name  time
-     * @param $openid 用户openid
-     * @param $data
-     * @param $url    点击跳转的url
-     * @return array
+     * @date 2021-02-20 16:34:30
+     * @name time
+     * @param Request $request
      */
-    public function jsonTemplate($openid, $data, $tplId)
+    public function saveCustomMessage(Request $request)
     {
-        $template = array(
-            'touser'      => $openid,
-            'template_id' => $tplId,
-            //'url'         => $url,
-            'data'        => $this->commonData($data),
+
+        $param = $request->post();
+
+        $sendValidate = new SendValidate();
+        // 校验参数
+        if ( !$sendValidate->scene('saveCustomMessage')->check($param)) {
+            self::returnMsg(4400, [], $sendValidate->getError());
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
         );
 
-        return $template;
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'push_event' => $param['pushEvent']]);
+
+        if ($count == 0) {
+            $weiXin->insertCommon('t_push_custom_message',
+                [
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'push_event' => $param['pushEvent'],
+                    'push_message' => $param['pushMessage'],
+                    'create_by' => $this->userInfo['id']
+                ]);
+        } else {
+            $weiXin->updateCommon('t_push_custom_message',
+                [
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'push_event' => $param['pushEvent'],
+                    'is_delete' => 0
+                ], ['push_message' => $param['pushMessage'], 'update_by' => $this->userInfo['id']]);
+        }
+
+        self::returnMsg();
     }
 
     /**
-     * 方法描述 重组拼数组
+     * 方法描述 删除自定义消息
      *
      * @author   zhd
-     * @date     2019-08-12 14:04:30
-     * @param    * @param $rawDataArr
-     * @name  time
-     * @param $rawDataArr
-     * @return array
+     * @date 2021-02-22 11:02:30
+     * @param $request
+     * @name time
      */
-    private function commonData($rawDataArr)
+    public function delCustomMessage(Request $request)
     {
-        $postData = [];
-        foreach ($rawDataArr as $key => $value) {
-            $rawDataArr[$key] = [
-                $postData[$key]['value'] = $value,
-                $postData[$key]['color'] = isset($rawDataArr['color']) ? $rawDataArr['color'] : '',
-            ];
+
+        $param = $request->put();
+
+        if (!isset($param['messageId']) || $param['messageId'] == null) {
+            self::returnMsg(4400);
         }
 
-        return $postData;
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_push_custom_message', ['id' => $param['messageId'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取自定义消息列表
+     *
+     * @author   zhd
+     * @date 2021-02-22 11:33:30
+     * @name time
+     * @param Request $request
+     */
+    public function customMessageList(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $sendModel = new SendModel();
+        $data = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);
+
+        self::returnMsg(200, $data);
     }
 }
