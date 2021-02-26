@@ -217,7 +217,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         if (!empty($kcalInfo)) {
             foreach ($kcalInfo as $item => $value) {
-                $food[$value['recordDate']]['kcalInfo'] = $value;
+                $result['food'][$value['recordDate']]['kcalInfo'] = $value;
             }
         }
         ksort($result['food']);
