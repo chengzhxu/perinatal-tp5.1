@@ -203,6 +203,23 @@ class AccurateMethodController
             }
         }
 
+        // 查询热卡信息
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $userInfo['id']],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $res['report_start_date']],
+                ['record_date', '<=', $res['report_end_date']],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $food[$value['recordDate']]['kcalInfo'] = $value;
+            }
+        }
         ksort($result['food']);
 
         self::returnMsg(200, $result);
@@ -309,6 +326,24 @@ class AccurateMethodController
         if (!empty($foodRecord)) {
             foreach ($foodRecord as $item => $value) {
                 $food[$value['recordDate']][$value['indicatorCode']][] = $value;
+            }
+        }
+
+        // 查询热卡信息
+        $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
+            [
+                ['consumer_id', '=', $userInfo['id']],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate],
+            ],
+            'record_date recordDate, round(breakfast_kcal) breakfastKcal, round(breakfast_plus_kcal) breakfastPlusKcal, round(lunch_kcal) lunchKcal, round(lunch_plus_kcal) lunchPlusKcal, 
+round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(total_kcal) totalKcal, round(target_kcal) targetKcal'
+        );
+
+        if (!empty($kcalInfo)) {
+            foreach ($kcalInfo as $item => $value) {
+                $food[$value['recordDate']]['kcalInfo'] = $value;
             }
         }
         ksort($food);
