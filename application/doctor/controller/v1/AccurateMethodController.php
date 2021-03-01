@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\AccurateMethodService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\QuestionnaireService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
@@ -302,6 +303,9 @@ class AccurateMethodController extends UserInfoController
             }
             if (isset($param['weightAdvice'])) {
                 $save['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
+            }
+            if (isset($param['recipe'])) {
+                $save['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
             }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
@@ -886,6 +890,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
+        $report['isSend'] = $reportId != '' ? $res['is_send'] : 0;
 
         // 将饮食加入其中
         $standard = [
@@ -998,6 +1003,17 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $healthGuide['doctorAdvice'] = $reportId != '' ? $res['doctor_advice'] : '';
 
         $result['healthGuide'] = $healthGuide;
+
+        // 加入食谱
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            if ($reportId != '') {
+                $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+            } else {
+
+                $result['healthGuide']['recipe'] = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+            }
+        }
+
 
         self::returnMsg(200, $result);
     }
