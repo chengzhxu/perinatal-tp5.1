@@ -581,6 +581,28 @@ class QuestionnaireController
 
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
+        // 为低危组加入食谱数据
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            if ($ffqInfo['isSave'] == 1) {
+                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+            } else {
+
+                $weiXin = new Weixin();
+                // 体力活动水平默认为轻体力活动
+                $daily =  CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], 0, $ffqInfo['recordDate']);
+                $kcal = CalculatUtil::dailylTargetCal($daily);
+                /** 查询模板值对应的干预数据 */
+                $distribution = $weiXin->queryCommon(
+                    't_nutrition_distribution',
+                    ['template_type' => $kcal, 'is_delete' => 0],
+                    'recipe'
+                );
+
+                $recipe = json_decode($distribution['recipe'], true);
+                $result['quickAssessmentReport']['recipe'] = $recipe;
+            }
+        }
+
         self::returnMsg(200, $result);
     }
 
