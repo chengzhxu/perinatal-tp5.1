@@ -1033,8 +1033,6 @@ class StudioController extends UserInfoController
 
         $param = $request->put();
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
-
         // 保存用户基本信息
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']],
@@ -1049,6 +1047,8 @@ class StudioController extends UserInfoController
                 'pregnancy_weight' => $param['pregnancyWeight'],
                 'born_weight' => $param['bornWeight'],
             ]);
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
 
         // 如果完成GDM测评 则进行GDM数据厝里
         if ($consumer['is_evaluation'] == 1) {
