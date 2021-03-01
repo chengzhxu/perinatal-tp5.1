@@ -1056,9 +1056,6 @@ class StudioController extends UserInfoController
             $weiXin = new Weixin();
             $weightService = new WeightService();
 
-            // 进行当日体重处理
-            $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
-
             $flag = 0;
             // 判断年龄
             $age = birthday($param['birthDate']);
@@ -1120,6 +1117,9 @@ class StudioController extends UserInfoController
                 (new EventService())->sendEvent('check_ogtt',
                     ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
             }
+
+            // 进行当日体重处理
+            $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
         }
 
         self::returnMsg();
