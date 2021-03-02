@@ -419,12 +419,15 @@ class EvaluationController extends UserInfoController
         }
 
         $weiXin = new Weixin();
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo)) {
+            self::returnMsg(5601);
+        }
+
         if ($pushText == '') {
-            $interventionModel = new InterventionModel();
-            $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
-            if (empty($consumerInfo)) {
-                self::returnMsg(5601);
-            }
+
             if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
                 $push = $weiXin->queryCommon('t_evaluation_push_template',
                     [
@@ -454,12 +457,6 @@ class EvaluationController extends UserInfoController
 
         // 修改审核状态
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1, 'audit_time' => date('Y-m-d H:i:s', time())]);
-
-        $intervention = new InterventionModel();
-        $consumerInfo = $intervention->selectConsumerInfo($consumerId);
-        if (empty($consumerInfo) || $consumerInfo == null) {
-            self::returnMsg(5601);
-        }
 
         // 发送客服消息
         subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
