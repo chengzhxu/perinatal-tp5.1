@@ -41,7 +41,7 @@ class RecipeController extends UserInfoController
         $param = $request->post();
 
         $validate = new RecipeValidate();
-        if (!$validate->scene('evaluation')->check($param)) {
+        if (!$validate->scene('saveRecipeTemplate')->check($param)) {
             self::returnMsg(4400, [], $validate->getError());
         }
 
@@ -71,4 +71,47 @@ class RecipeController extends UserInfoController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 设置默认食谱模板
+     *
+     * @author   zhd
+     * @date 2021-03-02 17:43:30
+     * @name time
+     * @param Request $request
+     */
+    public function setDefaultTemplate(Request $request)
+    {
+
+        $param = $request->put();
+        if (!isset($param['templateId']) || $param['templateId'] == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], 'id, template_type templateType');
+        if (empty($recipeInfo)) {
+            self::returnMsg(4400, [], '食谱模板信息未找到');
+        }
+
+        $templateType = $recipeInfo['templateType'];
+
+        // 1 为设置默认模板
+        if ($param['type'] == 1) {
+            // 取消该热卡模板下的所有的食谱模板
+            $weiXin->updateCommon('t_recipe_template',
+                [
+                    'template_type' => $templateType,
+                    'rel_outpatient_id' => $this->userInfo['rel_outpatient_id'],
+                    'is_default' => 1,
+                    'is_delete' => 0
+                ], ['is_default' => 0]);
+
+            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_default' => 0]);
+        } else {
+            // 设置为非默认模板
+            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_default' => 0]);
+        }
+
+        self::returnMsg();
+    }
 }

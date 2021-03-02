@@ -112,6 +112,7 @@ class RemarkUtil
             'saveCustomMessage'                   => '医护端-保存自定义事件消息推送',
             'delCustomMessage'                    => '医护端-删除自定义事件消息',
             'customMessageList'                   => '医护端-获取自定义事件消息列表',
+            'saveRecipeTemplate'                  => '医护端-保存医院自定义食谱',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
