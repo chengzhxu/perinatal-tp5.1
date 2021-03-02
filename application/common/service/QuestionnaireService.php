@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\QuestionnaireModel;
+use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 
 class QuestionnaireService
@@ -312,5 +313,23 @@ class QuestionnaireService
         }
 
         return [];
+    }
+
+    public function getKcalRecipe($height, $bmi, $lastMenstrual, $recordDate)
+    {
+        // 体力活动水平默认为轻体力活动
+        $weiXin = new Weixin();
+        $daily =  CalculatUtil::dailylcal($height, $bmi, $lastMenstrual, 0, $recordDate);
+        $kcal = CalculatUtil::dailylTargetCal($daily);
+        /** 查询模板值对应的干预数据 */
+        $distribution = $weiXin->queryCommon(
+            't_nutrition_distribution',
+            ['template_type' => $kcal, 'is_delete' => 0],
+            'recipe'
+        );
+
+        $recipe = json_decode($distribution['recipe'], true);
+        
+        return $recipe;
     }
 }

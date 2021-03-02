@@ -607,6 +607,11 @@ class QuestionnaireController
 
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
+        // 为低危组加入食谱数据
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+        }
+
         self::returnMsg(200, $result);
     }
 
