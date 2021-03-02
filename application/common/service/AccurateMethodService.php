@@ -260,10 +260,10 @@ class AccurateMethodService
 
         foreach ($other as $item => $value) {
             if ($startGestationalWeek != $endGestationalWeek) {
-                $recommend = (config('nutrition.' . $item)['pregnant'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant'][$endGestationalWeek]) / 2;
+                $recommend = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
                 $recommendValue = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
             } else {
-                $recommend = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
+                $recommend = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
                 $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
             }
 
