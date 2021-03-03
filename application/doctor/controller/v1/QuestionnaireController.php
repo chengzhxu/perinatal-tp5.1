@@ -528,7 +528,9 @@ class QuestionnaireController extends UserInfoController
                 $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
             } else {
 
-                $result['quickAssessmentReport']['recipe'] = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+                $result['quickAssessmentReport']['recipe'] = $recipe;
+                $result['quickAssessmentReport']['kcal'] = $kcal;
             }
         }
 

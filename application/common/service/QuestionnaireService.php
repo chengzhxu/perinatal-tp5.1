@@ -330,6 +330,6 @@ class QuestionnaireService
 
         $recipe = json_decode($distribution['recipe'], true);
         
-        return $recipe;
+        return [$recipe, $kcal];
     }
 }

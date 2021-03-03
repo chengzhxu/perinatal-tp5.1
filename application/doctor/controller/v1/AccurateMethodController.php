@@ -835,6 +835,7 @@ class AccurateMethodController extends UserInfoController
             'hospitalName' => $hospitalName['hospitalName'],
             'births'    => $reportId != '' ? $res['current_births'] : $consumerInfo['births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
+            'groupLabel' => $consumerInfo['groupLabel'],
         ];
 
         // 1 查询用户信息
@@ -1010,7 +1011,10 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
                 $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
             } else {
 
-                $result['healthGuide']['recipe'] = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+                $result['healthGuide']['recipe'] = $recipe;
+                $result['healthGuide']['kcal'] = $kcal;
             }
         }
 
