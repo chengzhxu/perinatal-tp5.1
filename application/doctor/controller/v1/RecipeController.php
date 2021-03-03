@@ -114,4 +114,52 @@ class RecipeController extends UserInfoController
 
         self::returnMsg();
     }
+
+    /**
+     * 方法描述 删除食谱模板
+     *
+     * @author   zhd
+     * @date 2021-03-03 13:53:30
+     * @name time
+     * @param Request $request
+     */
+    public function delRecipeTemplate(Request $request)
+    {
+
+        $templateId = $request->put('templateId', '');
+        if ($templateId == '') {
+            self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+
+        $count = $weiXin->countCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['rel_outpatient_id']]);
+        if ($count == 0) {
+            self::returnMsg(4400, [], '食谱模板未发现');
+        }
+
+        $weiXin->updateCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        self::returnMsg();
+    }
+
+
+    /**
+     * 方法描述 食谱列表
+     *
+     * @author   zhd
+     * @date 2021-03-03 13:50:30
+     * @name time
+     * @param Request $request
+     */
+    public function recipeList(Request $request)
+    {
+
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
+        $kcal = $request->get('kcal', '');
+        $title = $request->get('title', '');
+
+
+    }
 }
