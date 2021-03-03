@@ -160,6 +160,22 @@ class RecipeController extends UserInfoController
         $kcal = $request->get('kcal', '');
         $title = $request->get('title', '');
 
+        $where = [];
+        if ($kcal != '') {
+            $where[] = ['template_type', '=', $kcal];
+        }
+        if ($title != '') {
+            $where[] = ['title', 'like', '%' . $title . '%'];
+        }
 
+        $weiXin = new Weixin();
+        $data = $weiXin->selectCommon('t_recipe_template', $where, 'id templateId, template_type kcal, title, is_default isDefault, recipe', $page, $pageSize);
+
+        $resArray = $data->toArray();
+        $dataList = $resArray['data'];
+
+        foreach ($dataList as $item => $value) {
+            $dataList[$item]['recipe'] = json_decode($value['recipe'], true);
+        }
     }
 }
