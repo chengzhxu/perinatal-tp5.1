@@ -423,3 +423,13 @@ Route::group(['name' => ':version/doctor/send'], function () {
     // 保存自定义事件消息推送
     Route::rule('customMessageList', 'doctor/:version.send/customMessageList', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/recipe'], function () {
+
+    // 保存医院自定义食谱
+    Route::rule('saveRecipeTemplate', 'doctor/:version.recipe/saveRecipeTemplate', 'post|options');
+
+    // 食谱列表
+    Route::rule('recipeList', 'doctor/:version.recipe/recipeList', 'get|options');
+
+})->middleware('log');

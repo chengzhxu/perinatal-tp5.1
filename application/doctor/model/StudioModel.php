@@ -617,6 +617,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND IF(TIMESTAMPDIFF(DAY, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) % 7 = 0,TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')),TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) + 1) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
+            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
                 .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
@@ -647,6 +648,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.last_menstrual lastMenstrual,
 	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
+	                         case when consumerInfo.is_audit = 1 then 1 when consumerInfo.is_audit = 0 and reject.id is not null then 2 else 0 end as isAudit,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
@@ -685,6 +687,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND IF(TIMESTAMPDIFF(DAY, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) % 7 = 0,TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')),TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) + 1) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
+            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
                 .$data['hospitalId']." and outpatient_id = ".$data['departmentId']

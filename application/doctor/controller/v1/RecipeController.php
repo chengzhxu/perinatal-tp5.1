@@ -177,5 +177,9 @@ class RecipeController extends UserInfoController
         foreach ($dataList as $item => $value) {
             $dataList[$item]['recipe'] = json_decode($value['recipe'], true);
         }
+
+        $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
+
+        self::returnMsg(200, ['page' => $page, 'data' => $dataList]);
     }
 }
