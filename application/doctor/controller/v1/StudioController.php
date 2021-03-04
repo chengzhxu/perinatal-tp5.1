@@ -776,9 +776,12 @@ class StudioController extends UserInfoController
         }
 
         $row = [];
+        $raw = '';
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
+        } else {
+            $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         }
         if ($startTime != '') {
             $row[] = ['consumerInfo.reg_time', '>=', $startTime];
@@ -793,6 +796,7 @@ class StudioController extends UserInfoController
             $this->userInfo['department_id'],
             $where,
             $row,
+            $raw,
             $page,
             $pageSize
         );
@@ -807,7 +811,7 @@ class StudioController extends UserInfoController
         }
 
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row, $raw);
 
         self::returnMsg(
             200,

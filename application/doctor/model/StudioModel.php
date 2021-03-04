@@ -617,7 +617,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND IF(TIMESTAMPDIFF(DAY, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) % 7 = 0,TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')),TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) + 1) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
-            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0', 'left')
+            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
                 .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
@@ -769,7 +769,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $where
      * @return \think\Paginator
      */
-    public function selectBothManagement($hospitalId, $outpatientId, $where, $row, $page, $pageSize)
+    public function selectBothManagement($hospitalId, $outpatientId, $where, $row, $raw, $page, $pageSize)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -802,6 +802,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($row)
+            ->where($raw)
             ->where('interventions.consumer_id is null')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
@@ -834,7 +835,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $hospitalId
      * @return \think\Paginator
      */
-    public function countBothManagement($hospitalId, $outpatientId, $where, $row)
+    public function countBothManagement($hospitalId, $outpatientId, $where, $row, $raw)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -866,6 +867,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($row)
+            ->where($raw)
             ->where("interventions.consumer_id is null")
             ->field(
                 'count(DISTINCT consumerInfo.id,
