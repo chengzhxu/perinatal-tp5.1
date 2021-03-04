@@ -219,6 +219,14 @@ class QuestionnaireController extends UserInfoController
                 }
 
                 $data['saver'] = $this->userInfo['id'];
+
+                // 设置保存时孕周
+                $data['current_gestational_week'] = $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+
+                // 设置保存时孕期
+                $week = week($consumerInfo['lastMenstrual']);
+                $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
+                $data['during_pregnancy'] = $status;
             }
 
             // 保存并打印

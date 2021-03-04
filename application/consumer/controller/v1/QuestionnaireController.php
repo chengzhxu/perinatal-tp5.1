@@ -74,11 +74,6 @@ class QuestionnaireController
         }
 
         $lastMenstrual = $userInfo['last_menstrual'];
-        $week = week($lastMenstrual);
-
-        $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
-
-        $gestationalWeek = gestationalWeek($lastMenstrual);
 
         // 生成标识
         $chars = md5(uniqid(mt_rand(), true).time());
@@ -87,8 +82,6 @@ class QuestionnaireController
             'consumerId' => $userInfo['id'],
             'lastMenstrual' => $lastMenstrual,
             'recordDate' => date('Y-m-d', time()),
-            'currentGestationalWeek' => $gestationalWeek,
-            'duringPregnancy' => $status,
             'valleyPotato' => 0,
             'grainsBeans' => 0,
             'potatoClass' => 0,
