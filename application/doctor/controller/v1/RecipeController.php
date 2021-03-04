@@ -58,7 +58,9 @@ class RecipeController extends UserInfoController
             'template_type' => $param['templateType'],
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
-            'rel_outpatient_id' => $this->userInfo['rel_outpatient_id']
+            'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
+            'weight_ratio' => json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE),
+            'rel_outpatient_id' => $this->userInfo['rel_outpatient_id'],
         ];
 
         $weiXin = new Weixin();
