@@ -1014,7 +1014,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
                 if ($res['recipe'] != '' || $res['recipe_kcal'] == '') {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
-                    $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => $recipe, 'recipe_kcal' => $kcal]);
+                    $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
                     $result['healthGuide']['recipe'] = $recipe;
                     $result['healthGuide']['kcal'] = $kcal;
                 } else {
