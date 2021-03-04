@@ -988,10 +988,17 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $healthGuide['lifeAdvice'] = $lifeAdvice;
 
             // 4.4 运动方式
-            $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 2);
-            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
-            $healthGuide['sportAdvice'] = $sportAdvice;
+            $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
+            if (!empty($sportAdvice)) {
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+                    $reach = 1;
+                }
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                    $reach = 2;
+                }
+                $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
+                $result['lifeAndSport']['sport']['reach'] = $reach;
+            }
         } else {
             $healthGuide['lifeAdvice'] = [];
             $healthGuide['sportAdvice'] = [];

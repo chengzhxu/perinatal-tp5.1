@@ -246,18 +246,9 @@ class StandardRecordService
 
         //2.2 查询身体活动是否达标
         $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqId, 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-        $reach = '';
-        if (!empty($conclusion)) {
-            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-                $reach = 1;
-            }
-            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-                $reach = 2;
-            }
-        }
 
         // 2.3 生活方式及身体活动评估报告
-        return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
+        return ['life' => $lifeList, 'sport' => ['sportList' => $sportList]];
     }
 
     public function getLastLifeAndSport($consumerId)
@@ -279,21 +270,7 @@ class StandardRecordService
             }
         }
 
-        $weiXin = new Weixin();
-        if (!empty($standard)) {
-            $conclusion = $weiXin->queryCommon('t_standard_record', ['operation_token' => $standard[0]['operationToken'],  'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
-            $reach = '';
-            if ($conclusion['conclusion'] == Constant::STANDARD_COMPLETE) {
-                $reach = 1;
-            }
-            if ($conclusion['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-                $reach = 2;
-            }
-
-            return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => $reach]];
-        } else {
-            return ['life' => $lifeList, 'sport' => ['sportList' => $sportList, 'reach' => '']];
-        }
+        return ['life' => $lifeList, 'sport' => ['sportList' => $sportList]];
     }
 
     /**
