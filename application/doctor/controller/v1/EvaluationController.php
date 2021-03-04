@@ -31,6 +31,7 @@ use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\ConsumerInfoValidate;
 use app\doctor\validate\DoctorInfoValidate;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\CommonUtil;
@@ -459,7 +460,14 @@ class EvaluationController extends UserInfoController
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         // 发送客服消息
-        subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
+        // subSendCustomMsg($consumerInfo['openid'], $pushText, 1);
+
+        // 推送驳回模板消息到用户端
+        $array = [
+            'keyword3' => date('Y-m-d H:i:s', time()),
+            'remark' => $pushText
+        ];
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::AUDIT_TEMPLATE, '');
 
         self::returnMsg();
     }
