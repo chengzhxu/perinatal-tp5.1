@@ -307,6 +307,9 @@ class AccurateMethodController extends UserInfoController
             if (isset($param['recipe'])) {
                 $save['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
             }
+            if (isset($param['kcal']) && $param['kcal'] != '') {
+                $save['recipe_kcal'] = $param['kcal'];
+            }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -1008,7 +1011,16 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 加入食谱
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             if ($reportId != '') {
-                $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+
+                if ($res['recipe'] != '' || $res['recipe_kcal'] == '') {
+                    list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+                    $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => $recipe, 'recipe_kcal' => $kcal]);
+                    $result['healthGuide']['recipe'] = $recipe;
+                    $result['healthGuide']['kcal'] = $kcal;
+                } else {
+                    $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+                    $result['healthGuide']['kcal'] = $res['recipe_kcal'];
+                }
             } else {
 
 

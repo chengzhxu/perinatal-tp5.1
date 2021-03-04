@@ -416,6 +416,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 加入食谱
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+            $result['healthGuide']['kcal'] = $res['recipe_kcal'];
         }
 
         self::returnMsg(200, $result);

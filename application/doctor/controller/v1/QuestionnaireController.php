@@ -217,6 +217,9 @@ class QuestionnaireController extends UserInfoController
                 if (isset($param['recipe'])) {
                     $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
                 }
+                if (isset($param['kcal']) && $param['kcal'] != '') {
+                    $data['recipe_kcal'] = $param['kcal'];
+                }
 
                 $data['saver'] = $this->userInfo['id'];
             }
@@ -525,7 +528,19 @@ class QuestionnaireController extends UserInfoController
         // 为低危组加入食谱数据
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             if ($ffqInfo['isSave'] == 1) {
-                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+
+                if ($ffqInfo['recipe'] != '' || $ffqInfo['recipeKcal'] == '') {
+                    list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+
+                    $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
+                        ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
+
+                    $result['quickAssessmentReport']['recipe'] = $recipe;
+                    $result['quickAssessmentReport']['kcal'] = $kcal;
+                } else {
+                    $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                    $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+                }
             } else {
 
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
