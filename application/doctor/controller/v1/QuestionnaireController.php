@@ -529,7 +529,7 @@ class QuestionnaireController extends UserInfoController
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             if ($ffqInfo['isSave'] == 1) {
 
-                if ($ffqInfo['recipe'] != '' || $ffqInfo['recipeKcal'] == '') {
+                if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
 
                     $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],

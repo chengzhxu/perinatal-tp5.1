@@ -609,8 +609,17 @@ class QuestionnaireController
 
         // 为低危组加入食谱数据
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
-            $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
-            $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+            if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+                (new Weixin())->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
+                    ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
+
+                $result['quickAssessmentReport']['recipe'] = $recipe;
+                $result['quickAssessmentReport']['kcal'] = $kcal;
+            } else {
+                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+            }
         }
 
         self::returnMsg(200, $result);
