@@ -610,7 +610,7 @@ class QuestionnaireController
         // 为低危组加入食谱数据
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
-            $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipe_kcal'];
+            $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
         }
 
         self::returnMsg(200, $result);
