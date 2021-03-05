@@ -268,16 +268,6 @@ class InterventionController extends UserInfoController
             );
         } else {
             $distribution = $interventionInfo;
-            if ($data['hotCardValue'] != null) {
-                if ($distribution['calorie'] != $data['hotCardValue']) {
-                    /** 查询热卡模板缓存 */
-                    $temp =
-                        Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
-                    $distribution['distributionList'] = $temp['distributionList'];
-                    $distribution['weightRatio'] = $temp['weightRatio'];
-                    $distribution['recipe'] = [$temp['recipe']];
-                }
-            }
         }
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
