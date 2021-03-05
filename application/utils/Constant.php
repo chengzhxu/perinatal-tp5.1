@@ -185,6 +185,9 @@ class Constant
     /** 患者随访推送提醒消息 */
     const CONSUMER_VISIT_TEMPLATE = 'consumer_visit_template';
 
+    /** GDM审核通知 */
+    const AUDIT_TEMPLATE = 'audit_template';
+
     const INDICATORS_EXCEPTION_INFO = '位孕妇体重出现异常';
 
     /** 食物交换类别 */

@@ -222,6 +222,14 @@ class QuestionnaireController extends UserInfoController
                 }
 
                 $data['saver'] = $this->userInfo['id'];
+
+                // 设置保存时孕周
+                $data['current_gestational_week'] = $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+
+                // 设置保存时孕期
+                $week = week($consumerInfo['lastMenstrual']);
+                $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
+                $data['during_pregnancy'] = $status;
             }
 
             // 保存并打印
@@ -432,7 +440,17 @@ class QuestionnaireController extends UserInfoController
         $result['userInfo']['births'] = $ffqInfo['currentBirths'];
         $result['userInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
-        $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
+
+        // 计算报告的孕周
+        $gesWeek = week($consumerInfo['lastMenstrual']);
+        $status = $gesWeek < 29 ? $gesWeek < 13 ? "early" : "middle" : "late";
+        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+
+        // 加入孕周和孕期
+        $result['userInfo']['gestationalWeek'] = $gestationalWeek;
+        $ffqInfo['currentGestationalWeek'] = $gestationalWeek;
+        $ffqInfo['duringPregnancy'] = $status;
+
         if ($ffqInfo['isSave'] == 1) {
             $result['userInfo']['groupLabel'] = $ffqInfo['currentGroup'];
         }
@@ -502,10 +520,17 @@ class QuestionnaireController extends UserInfoController
             $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
             $ffqInfo['sportAdvice'] = '';
         } else {
-            $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
-            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
-            $healthGuide['sportAdvice'] = $sportAdvice;
+            $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
+            if (!empty($sportAdvice)) {
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+                    $reach = 1;
+                }
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                    $reach = 2;
+                }
+                $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
+                $result['lifeAndSport']['sport']['reach'] = $reach;
+            }
         }
 
         // 5.6 体重管理建议
