@@ -308,7 +308,7 @@ class CalculatUtil
         $radio = [];
         /** 加入各类食物的热卡分配占比 */
         foreach ($food as $item => $value) {
-            $radio[$value['foodCategory']] = ['heat' => $value['heat'], 'than' => round($value['heat'] / $heat)];
+            $radio[$value['foodCategory']] = ['heat' => $value['heat'], 'than' => round($value['heat'] / $heat * 100)];
         }
         $result['radio'] = $radio;
 
