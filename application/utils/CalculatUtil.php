@@ -289,6 +289,7 @@ class CalculatUtil
             foreach ($totalArray as $item => $value) {
                 if ($item == $i) {
                     $food[] = [
+                        'foodCategory' => $item,
                         'num' => $value,
                         'weight' => Constant::FOOD_WEIGHT[$item] * $value,
                         'carbohydrates' => '',
@@ -304,6 +305,12 @@ class CalculatUtil
         }
 
         $result['food'] = $food;
+        $radio = [];
+        /** 加入各类食物的热卡分配占比 */
+        foreach ($food as $item => $value) {
+            $radio[$value['foodCategory']] = ['heat' => $value['heat'], 'than' => round($value['heat'] / $heat)];
+        }
+        $result['radio'] = $radio;
 
         /** 计算碳水化合物 */
         $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);
