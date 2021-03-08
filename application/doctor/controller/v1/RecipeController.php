@@ -53,14 +53,14 @@ class RecipeController extends UserInfoController
             WxUserInfoModel::USER_TYPE_DOCTOR,
             RemarkUtil::remark(__FUNCTION__)
         );
-
         $data = [
             'template_type' => $param['templateType'],
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
             'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
             'weight_ratio' => json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE),
-            'rel_outpatient_id' => $this->userInfo['rel_outpatient_id'],
+            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+            'food_num' => $param['foodNum'],
         ];
 
         $weiXin = new Weixin();
@@ -103,12 +103,12 @@ class RecipeController extends UserInfoController
             $weiXin->updateCommon('t_recipe_template',
                 [
                     'template_type' => $templateType,
-                    'rel_outpatient_id' => $this->userInfo['rel_outpatient_id'],
+                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
                     'is_default' => 1,
                     'is_delete' => 0
                 ], ['is_default' => 0]);
 
-            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_default' => 0]);
+            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_default' => 1]);
         } else {
             // 设置为非默认模板
             $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_default' => 0]);
@@ -135,7 +135,7 @@ class RecipeController extends UserInfoController
 
         $weiXin = new Weixin();
 
-        $count = $weiXin->countCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['rel_outpatient_id']]);
+        $count = $weiXin->countCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']]);
         if ($count == 0) {
             self::returnMsg(4400, [], '食谱模板未发现');
         }
@@ -183,5 +183,20 @@ class RecipeController extends UserInfoController
         $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
 
         self::returnMsg(200, ['page' => $page, 'data' => $dataList]);
+    }
+
+    /**
+     * 方法描述 获取自定义食谱信息
+     *
+     * @author   zhd
+     * @date 2021-03-08 17:09:30
+     * @name time
+     * @param Request $request
+     */
+    public function customRecipeTemplate(Request $request)
+    {
+
+        $kcal = $request->get('kcal', '');
+
     }
 }

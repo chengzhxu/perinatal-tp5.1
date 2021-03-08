@@ -429,6 +429,12 @@ Route::group(['name' => ':version/doctor/recipe'], function () {
     // 保存医院自定义食谱
     Route::rule('saveRecipeTemplate', 'doctor/:version.recipe/saveRecipeTemplate', 'post|options');
 
+    // 设置默认食谱模板
+    Route::rule('setDefaultTemplate', 'doctor/:version.recipe/setDefaultTemplate', 'put|options');
+
+    // 删除食谱模板
+    Route::rule('delRecipeTemplate', 'doctor/:version.recipe/delRecipeTemplate', 'put|options');
+
     // 食谱列表
     Route::rule('recipeList', 'doctor/:version.recipe/recipeList', 'get|options');
 
