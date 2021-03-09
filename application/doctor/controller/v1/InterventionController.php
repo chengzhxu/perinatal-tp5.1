@@ -221,11 +221,11 @@ class InterventionController extends UserInfoController
             $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
 
             /** 查询模板值对应的干预数据 */
-            $distribution['distributionList'] = json_decode($recipe['distributionList'], true);
+            $distribution['distributionList'] = $recipe['distributionList'];
 
             $distribution['weightRatio'] = $recipe['weightRatio'];
-            $distribution['recipe'] = [json_decode($recipe['recipe'], true)];
-            $distribution['oldRecipe'] = json_decode($recipeInfo['oldRecipe'], true);
+            $distribution['recipe'] = [$recipe['recipe']];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
 
             $consumerInfo['bmi'] = $bmi;
             $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
