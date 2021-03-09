@@ -196,11 +196,15 @@ class InterventionController extends UserInfoController
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
-        /** 查询相应体力活动水平的值 */
-        $itemValue = $weiXin->queryCommon('t_sys_dict_item', ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
-        /** 计算热卡 */
-        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
-        $kcal = CalculatUtil::dailylTargetCal($daily);
+        if ($valueContent == 1) {
+            $kcal = $data['hotCardValue'];
+        } else {
+            /** 查询相应体力活动水平的值 */
+            $itemValue = $weiXin->queryCommon('t_sys_dict_item', ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
+            /** 计算热卡 */
+            $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            $kcal = CalculatUtil::dailylTargetCal($daily);
+        }
 
         /** 查询redis */
         $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
