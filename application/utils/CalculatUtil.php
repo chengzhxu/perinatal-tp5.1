@@ -257,12 +257,14 @@ class CalculatUtil
         $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
 
         $totalArray = [];
+        $eachMeal = [];
         foreach ($distribution as $key => $value) {
             $heat = 0;
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
                     $heat+=$v;
                 }
+                $eachMeal[$k] += $v;
             }
             $totalArray[$key] = $heat;
         }
@@ -307,8 +309,8 @@ class CalculatUtil
         $result['food'] = $food;
         $radio = [];
         /** 加入各类食物的热卡分配占比 */
-        foreach ($food as $item => $value) {
-            $radio[$value['foodCategory']] = ['heat' => $value['heat'], 'than' => round($value['heat'] / $heat * 100, 1)];
+        foreach ($eachMeal as $item => $value) {
+            $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $heat * 100, 1)];
         }
         $result['radio'] = $radio;
 
@@ -369,7 +371,7 @@ class CalculatUtil
 
         /** 加入各类食物的热卡分配占比 */
         foreach ($totalArray as $item => $value) {
-            $radio[$item] = ['heat' => $value * 90, 'than' => round($value['heat'] / $kcal * 100, 1)];
+            $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $kcal * 100, 1)];
         }
 
         return $radio;
