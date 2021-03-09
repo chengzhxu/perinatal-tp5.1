@@ -438,4 +438,7 @@ Route::group(['name' => ':version/doctor/recipe'], function () {
     // 食谱列表
     Route::rule('recipeList', 'doctor/:version.recipe/recipeList', 'get|options');
 
+    // 获取自定义食谱信息
+    Route::rule('customRecipeTemplate/:hotCardValue', 'doctor/:version.recipe/customRecipeTemplate', 'get|options');
+
 })->middleware('log');

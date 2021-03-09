@@ -213,7 +213,7 @@ class RecipeController extends UserInfoController
         foreach ($custom as $item => $value) {
             $recipe[] = [
                 'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院默认）' : $value['title'],
-                'recipe' => $value['recipe'],
+                'recipe' => json_decode($value['recipe'], true),
             ];
         }
 
