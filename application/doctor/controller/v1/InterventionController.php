@@ -216,35 +216,16 @@ class InterventionController extends UserInfoController
 
         if ($interventionInfo == null) {
 
-            $flag = 0;
-            /** 查询热卡模板缓存 */
-            $temp =
-                Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $kcal));
+            /** 查询食谱模板信息 */
+            $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
+            $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
 
-            if (!empty($temp) && $temp != null) {
-                $flag = 1;
-            }
+            /** 查询模板值对应的干预数据 */
+            $distribution['distributionList'] = json_decode($recipe['distributionList'], true);
 
-            if ($flag == 1) {
-                $distribution = $temp;
-            } else {
-                /** 查询模板值对应的干预数据 */
-                $distribution = $weiXin->queryCommon(
-                    't_nutrition_distribution',
-                    ['template_type' => $kcal, 'is_delete' => 0],
-                    'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
-                );
-                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-
-                $weightRatio = json_decode($distribution['weightRatio'], true);
-                foreach ($weightRatio['food'] as $item => $value) {
-                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
-                }
-
-                $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
-                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
-            }
+            $distribution['weightRatio'] = $recipe['weightRatio'];
+            $distribution['recipe'] = [json_decode($recipe['recipe'], true)];
+            $distribution['oldRecipe'] = json_decode($recipeInfo['oldRecipe'], true);
 
             $consumerInfo['bmi'] = $bmi;
             $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
@@ -851,9 +832,33 @@ class InterventionController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
-
-        $distribution = (new StudioService())->hotCardTemplate($hotCardValue);
-
+        /** 查询缓存 */
+        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
+        if ($temp == null || $temp == false) {
+            $weiXin = new Weixin();
+            $distribution = $weiXin->queryCommon(
+                't_nutrition_distribution',
+                ['template_type' => $hotCardValue, 'is_delete' => 0],
+                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
+            );
+            if (!empty($distribution)) {
+                $weightRatio = json_decode($distribution['weightRatio'], true);
+                foreach ($weightRatio['food'] as $item => $value) {
+                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                }
+                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
+                $distribution['weightRatio'] = $weightRatio;
+                /** 添加入缓存 */
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
+                    $distribution,
+                    43200
+                );
+            }
+        } else {
+            $distribution = $temp;
+        }
         self::returnMsg(200, $distribution);
     }
 

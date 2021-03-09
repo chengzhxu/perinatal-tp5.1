@@ -105,6 +105,7 @@ class StudioService
                 $distribution['weightRatio'] = $weightRatio;
 
                 $distribution['radio'] = CalculatUtil::calculateRadio($distribution['distributionList']);
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
 
                 /** 添加入缓存 */
                 Cache::store('redis')->set(
@@ -118,5 +119,66 @@ class StudioService
         }
 
         return $distribution;
+    }
+
+    /**
+     * 方法描述 获取目标食谱模板
+     *
+     * @author   zhd
+     * @date 2021-03-09 15:16:30
+     * @name time
+     * @param $hotCardValue
+     */
+    public function targetRecipeTemplate($hotCardValue, $relOutpatientId)
+    {
+
+        // 1. 查询是否存在医院自定义的对应食谱模板
+        $bloodSugarModel = new BloodSugarModel();
+        $recipeList = $bloodSugarModel->selectCommon('t_recipe_template',
+            [
+                'template_type' => $hotCardValue,
+                'rel_outpatient_id' => $relOutpatientId,
+                'is_delete' => 0
+            ], 'template_type templateType, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+
+        $recipe = [
+            'recipeList' => [],
+            'defaultRecipe' => [],
+            'computer' => []
+        ];
+
+        foreach ($recipeList as $item => $value) {
+            $local = [
+                'templateType' => $value['templateType'],
+                'foodNum' => $value['foodNum'],
+                'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院模板）' : $value['title'],
+                'recipe' => json_decode($value['recipe'], true),
+                'distributionList' => json_decode($value['distributionList'], true),
+                'weightRatio' => json_decode($value['weightRatio'], true),
+                'isDefault' => $value['isDefault']
+            ];
+            $recipe['recipeList'][] = $local;
+
+            if ($value['isDefault'] == 1) {
+                $recipe['defaultRecipe'] = $local;
+            }
+        }
+
+        // 获取系统内置模板
+        $computer = $this->hotCardTemplate($hotCardValue);
+        $computer['weightRatio']['radio'] = $computer['radio'];
+        $recipe['computer'] = [
+            'templateType' => $hotCardValue,
+            'foodNum' => $computer['weightRatio']['total_num']['num'],
+            'title' => '内置模板（系统默认）',
+            'recipe' => $computer['recipe'][0],
+            'distributionList' => $computer['distributionList'],
+            'weightRatio' => $computer['weightRatio'],
+            'isDefault' => 1,
+        ];
+
+        $recipe['oldRecipe'] = $computer['oldRecipe'];
+
+        return $recipe;
     }
 }
