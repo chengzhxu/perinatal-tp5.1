@@ -849,6 +849,7 @@ class InterventionController extends UserInfoController
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
                 $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
                 $distribution['weightRatio'] = $weightRatio;
+                $distribution['radio'] = CalculatUtil::calculateRadio($distribution['distributionList']);
                 /** 添加入缓存 */
                 Cache::store('redis')->set(
                     sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
