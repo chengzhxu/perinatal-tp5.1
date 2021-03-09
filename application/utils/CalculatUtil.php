@@ -319,7 +319,7 @@ class CalculatUtil
         $radio = [];
         /** 加入各类食物的热卡分配占比 */
         foreach ($eachMeal as $item => $value) {
-            $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $heat * 100, 1)];
+            $radio[$item] = ['heat' => intval($value * 90), 'than' => round($value * 90 / $heat * 100, 1)];
         }
         $result['radio'] = CalculatUtil::eachSwitch($radio);;
 
@@ -389,7 +389,7 @@ class CalculatUtil
 
         /** 加入各类食物的热卡分配占比 */
         foreach ($totalArray as $item => $value) {
-            $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $kcal * 100, 1)];
+            $radio[$item] = ['heat' => intval($value * 90), 'than' => round($value * 90 / $kcal * 100, 1)];
         }
 
         $radio = CalculatUtil::eachSwitch($radio);
