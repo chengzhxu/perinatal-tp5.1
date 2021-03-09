@@ -257,7 +257,14 @@ class CalculatUtil
         $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
 
         $totalArray = [];
-        $eachMeal = [];
+        $eachMeal = [
+            'breakfast' => 0,
+            'dinner' => 0,
+            'early_plus' => 0,
+            'evening_plus' => 0,
+            'lunch' => 0,
+            'middle_plus' => 0,
+        ];
         foreach ($distribution as $key => $value) {
             $heat = 0;
             foreach ($value as $k => $v) {
@@ -352,7 +359,14 @@ class CalculatUtil
     {
         $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
 
-        $totalArray = [];
+        $totalArray = [
+            'breakfast' => 0,
+            'dinner' => 0,
+            'early_plus' => 0,
+            'evening_plus' => 0,
+            'lunch' => 0,
+            'middle_plus' => 0,
+        ];
         $sum = 0;
         foreach ($distribution as $key => $value) {
             $heat = 0;
