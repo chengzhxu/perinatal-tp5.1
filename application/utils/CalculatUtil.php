@@ -270,8 +270,9 @@ class CalculatUtil
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
                     $heat+=$v;
+                } else {
+                    $eachMeal[$k] += $v;
                 }
-                $eachMeal[$k] += $v;
             }
             $totalArray[$key] = $heat;
         }
@@ -373,8 +374,9 @@ class CalculatUtil
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
                     $heat+=$v;
+                } else {
+                    $totalArray[$k] += $v;
                 }
-                $totalArray[$k] += $v;
             }
 
             $sum += $heat;
