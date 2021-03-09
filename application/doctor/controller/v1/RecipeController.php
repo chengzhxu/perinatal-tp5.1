@@ -15,6 +15,8 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\StudioService;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\validate\RecipeValidate;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -193,10 +195,33 @@ class RecipeController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function customRecipeTemplate(Request $request)
+    public function customRecipeTemplate($hotCardValue)
     {
 
-        $kcal = $request->get('kcal', '');
+        // 获取系统默认数据
+        $distributionLocal = (new StudioService())->hotCardTemplate($hotCardValue);
+        $local = [
+            'title' => '内置模板（系统默认）',
+            'recipe' => $distributionLocal['recipe'][0],
+        ];
 
+        // 获取自定义数据
+        $bloodSugarModel = new BloodSugarModel();
+        $custom = $bloodSugarModel->selectCommon('t_recipe_template', ['template_type' => $hotCardValue, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']], 'recipe, is_default isDefault, title', 'is_default desc');
+
+        $recipe = [];
+        foreach ($custom as $item => $value) {
+            $recipe[] = [
+                'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院默认）' : $value['title'],
+                'recipe' => $value['recipe'],
+            ];
+        }
+
+        $result = [
+            'computer' => $local,
+            'custom' => $recipe
+        ];
+
+        self::returnMsg(200, $result);
     }
 }

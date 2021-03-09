@@ -16,6 +16,9 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\StudioModel;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use think\facade\Cache;
 
 class StudioService
 {
@@ -81,4 +84,39 @@ class StudioService
         return $data;
     }
 
+    public function hotCardTemplate($hotCardValue)
+    {
+        /** 查询缓存 */
+        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
+        if ($temp == null || $temp == false) {
+            $weiXin = new Weixin();
+            $distribution = $weiXin->queryCommon(
+                't_nutrition_distribution',
+                ['template_type' => $hotCardValue, 'is_delete' => 0],
+                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
+            );
+            if (!empty($distribution)) {
+                $weightRatio = json_decode($distribution['weightRatio'], true);
+                foreach ($weightRatio['food'] as $item => $value) {
+                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                }
+                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
+                $distribution['weightRatio'] = $weightRatio;
+
+                $distribution['radio'] = CalculatUtil::calculateRadio($distribution['distributionList']);
+
+                /** 添加入缓存 */
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
+                    $distribution,
+                    43200
+                );
+            }
+        } else {
+            $distribution = $temp;
+        }
+
+        return $distribution;
+    }
 }
