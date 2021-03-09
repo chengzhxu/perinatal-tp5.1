@@ -165,11 +165,6 @@ class InterventionController extends Controller
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             /** 查询相应体力活动水平的值 */
-            $itemValue = $weiXin->queryCommon(
-                't_sys_dict_item',
-                ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0],
-                'item_value'
-            );
             $flag = 0;
             $temp = [];
             $target = 0;

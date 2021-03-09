@@ -16,6 +16,7 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\AccurateMethodService;
+use app\common\service\QuestionnaireService;
 use app\common\service\StandardRecordService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AccurateMethodModel;
@@ -268,6 +269,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             'gestationalWeek' => $res['current_gestational_week'],
             'births'    => $res['current_births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
+            'groupLabel' => $consumerInfo['groupLabel'],
         ];
 
         // 1 查询用户信息
@@ -410,6 +412,19 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $healthGuide['doctorAdvice'] = $res['doctor_advice'];
 
         $result['healthGuide'] = $healthGuide;
+
+        // 加入食谱
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            if ($res['recipe'] != '' && $res['recipe_kcal'] == '') {
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $res['create_time']);
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
+                $result['healthGuide']['recipe'] = $recipe;
+                $result['healthGuide']['kcal'] = $kcal;
+            } else {
+                $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+                $result['healthGuide']['kcal'] = $res['recipe_kcal'];
+            }
+        }
 
         self::returnMsg(200, $result);
     }

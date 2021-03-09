@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\QuestionnaireModel;
+use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 
 class QuestionnaireService
@@ -76,7 +77,7 @@ class QuestionnaireService
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
                 ifnull(snacks, 0) snacks, ifnull(drinks, 0) drinks, ifnull(drinks_sugar_free, 0) drinksSugarFree, ifnull(folic_acid, 0) folicAcid, ifnull(ca, 0) ca, ifnull(fe, 0) fe, ifnull(multivitamin, 0) multivitamin, ifnull(other_nutrition, 0) otherNutrition, other_remark otherRemark,
                 is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, result_advice resultAdvice,
-                nutrition_advice nutritionAdvice, life_advice lifeAdvice, sport_advice sportAdvice, weight_advice weightAdvice, current_births currentBirths, current_group currentGroup, fat_meat fatMeat, recipe, state');
+                nutrition_advice nutritionAdvice, life_advice lifeAdvice, sport_advice sportAdvice, weight_advice weightAdvice, current_births currentBirths, current_group currentGroup, fat_meat fatMeat, recipe, state, recipe_kcal recipeKcal');
                 if (!empty($array)) {
                     switch ($array['duringPregnancy']) {
                         case 'early' :
@@ -312,5 +313,23 @@ class QuestionnaireService
         }
 
         return [];
+    }
+
+    public function getKcalRecipe($height, $bmi, $lastMenstrual, $recordDate)
+    {
+        // 体力活动水平默认为轻体力活动
+        $weiXin = new Weixin();
+        $daily =  CalculatUtil::dailylcal($height, $bmi, $lastMenstrual, 0, $recordDate);
+        $kcal = CalculatUtil::dailylTargetCal($daily);
+        /** 查询模板值对应的干预数据 */
+        $distribution = $weiXin->queryCommon(
+            't_nutrition_distribution',
+            ['template_type' => $kcal, 'is_delete' => 0],
+            'recipe'
+        );
+
+        $recipe = json_decode($distribution['recipe'], true);
+        
+        return [$recipe, $kcal];
     }
 }

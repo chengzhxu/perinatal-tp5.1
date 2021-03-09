@@ -74,11 +74,6 @@ class QuestionnaireController
         }
 
         $lastMenstrual = $userInfo['last_menstrual'];
-        $week = week($lastMenstrual);
-
-        $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
-
-        $gestationalWeek = gestationalWeek($lastMenstrual);
 
         // 生成标识
         $chars = md5(uniqid(mt_rand(), true).time());
@@ -87,8 +82,6 @@ class QuestionnaireController
             'consumerId' => $userInfo['id'],
             'lastMenstrual' => $lastMenstrual,
             'recordDate' => date('Y-m-d', time()),
-            'currentGestationalWeek' => $gestationalWeek,
-            'duringPregnancy' => $status,
             'valleyPotato' => 0,
             'grainsBeans' => 0,
             'potatoClass' => 0,
@@ -606,6 +599,21 @@ class QuestionnaireController
         $result['healthGuide'] = $healthGuide;
 
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
+
+        // 为低危组加入食谱数据
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+            if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+                (new Weixin())->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
+                    ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
+
+                $result['quickAssessmentReport']['recipe'] = $recipe;
+                $result['quickAssessmentReport']['kcal'] = $kcal;
+            } else {
+                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+            }
+        }
 
         self::returnMsg(200, $result);
     }

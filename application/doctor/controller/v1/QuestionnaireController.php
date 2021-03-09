@@ -214,8 +214,22 @@ class QuestionnaireController extends UserInfoController
                 if (isset($param['weightAdvice'])) {
                     $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
                 }
+                if (isset($param['recipe'])) {
+                    $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                }
+                if (isset($param['kcal']) && $param['kcal'] != '') {
+                    $data['recipe_kcal'] = $param['kcal'];
+                }
 
                 $data['saver'] = $this->userInfo['id'];
+
+                // 设置保存时孕周
+                $data['current_gestational_week'] = $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+
+                // 设置保存时孕期
+                $week = week($consumerInfo['lastMenstrual']);
+                $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
+                $data['during_pregnancy'] = $status;
             }
 
             // 保存并打印
@@ -426,7 +440,17 @@ class QuestionnaireController extends UserInfoController
         $result['userInfo']['births'] = $ffqInfo['currentBirths'];
         $result['userInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
-        $result['userInfo']['gestationalWeek'] = $ffqInfo['currentGestationalWeek'];
+
+        // 计算报告的孕周
+        $gesWeek = week($consumerInfo['lastMenstrual']);
+        $status = $gesWeek < 29 ? $gesWeek < 13 ? "early" : "middle" : "late";
+        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+
+        // 加入孕周和孕期
+        $result['userInfo']['gestationalWeek'] = $gestationalWeek;
+        $ffqInfo['currentGestationalWeek'] = $gestationalWeek;
+        $ffqInfo['duringPregnancy'] = $status;
+
         if ($ffqInfo['isSave'] == 1) {
             $result['userInfo']['groupLabel'] = $ffqInfo['currentGroup'];
         }
@@ -496,10 +520,17 @@ class QuestionnaireController extends UserInfoController
             $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
             $ffqInfo['sportAdvice'] = '';
         } else {
-            $sportAdvice = $standardRecordService->getStandardInfoResult($ffqInfo['id'], $consumerId, 2);
-            $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-            $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
-            $healthGuide['sportAdvice'] = $sportAdvice;
+            $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
+            if (!empty($sportAdvice)) {
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+                    $reach = 1;
+                }
+                if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                    $reach = 2;
+                }
+                $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
+                $result['lifeAndSport']['sport']['reach'] = $reach;
+            }
         }
 
         // 5.6 体重管理建议
@@ -522,21 +553,24 @@ class QuestionnaireController extends UserInfoController
         // 为低危组加入食谱数据
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             if ($ffqInfo['isSave'] == 1) {
-                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+
+                if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {
+                    list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+
+                    $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
+                        ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
+
+                    $result['quickAssessmentReport']['recipe'] = $recipe;
+                    $result['quickAssessmentReport']['kcal'] = $kcal;
+                } else {
+                    $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                    $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+                }
             } else {
 
-                // 体力活动水平默认为轻体力活动
-                $daily =  CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], 0, $ffqInfo['recordDate']);
-                $kcal = CalculatUtil::dailylTargetCal($daily);
-                /** 查询模板值对应的干预数据 */
-                $distribution = $weiXin->queryCommon(
-                    't_nutrition_distribution',
-                    ['template_type' => $kcal, 'is_delete' => 0],
-                    'recipe'
-                );
-
-                $recipe = json_decode($distribution['recipe'], true);
+                list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
                 $result['quickAssessmentReport']['recipe'] = $recipe;
+                $result['quickAssessmentReport']['kcal'] = $kcal;
             }
         }
 

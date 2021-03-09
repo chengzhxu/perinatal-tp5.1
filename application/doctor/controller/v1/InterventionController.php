@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
+use app\common\service\QuestionnaireService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -126,12 +127,14 @@ class InterventionController extends UserInfoController
             $consumerInfo['hospitalName'] = $hospitalInfo['hospitalName'];
             $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
         }
+
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
             /** 计算bmi */
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = round($bmi, 2);
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['ogtt'] = $ogttArray;
             $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
@@ -193,61 +196,33 @@ class InterventionController extends UserInfoController
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
-        $hotValue = isset($data['hotCardValue']) ? $data['hotCardValue'] : null;
+
+        if ($valueContent == 1) {
+            $kcal = $data['hotCardValue'];
+        } else {
+            /** 查询相应体力活动水平的值 */
+            $itemValue = $weiXin->queryCommon('t_sys_dict_item', ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
+            /** 计算热卡 */
+            $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            $kcal = CalculatUtil::dailylTargetCal($daily);
+        }
+
         /** 查询redis */
         $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
             : $data['physicalActivityLevel'];
         $interventionInfo = Cache::store('redis')->get(
-            sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $hotValue)
+            sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $kcal)
         );
 
-        if ($interventionInfo == null
-            || $consumerInfo['pregnancyWeight'] != $interventionInfo['consumerInfo']['pregnancyWeight']
-        ) {
+        if ($interventionInfo == null) {
 
-            /** 计算bmi */
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            /** 查询相应体力活动水平的值 */
-            $itemValue = $weiXin->queryCommon(
-                't_sys_dict_item',
-                ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0],
-                'item_value'
-            );
             $flag = 0;
-            $temp = [];
-            $target = 0;
-            if ($data['hotCardValue'] != null) {
-                /** 查询热卡模板缓存 */
-                $temp =
-                    Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
-                $target = $data['hotCardValue'];
-                if (!empty($temp)) {
-                    $flag = 1;
-                }
-            } else {
-                /** 计算热卡 */
-                $daily = CalculatUtil::dailylcal(
-                    $consumerInfo['height'],
-                    round($bmi, 2),
-                    $consumerInfo['lastMenstrual'],
-                    $itemValue['item_value']
-                );
-                /** 计算相应的干预指导模板值 */
-                $value = InterventionTemplateUtil::calculateTempValue($daily);
+            /** 查询热卡模板缓存 */
+            $temp =
+                Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $kcal));
 
-                if ($value != null && !empty($value)) {
-                    if (is_array($value) && count($value) == 2) {
-                        $value1 = $daily - $value[0]['item_value'];
-                        $value2 = $value[1]['item_value'] - $daily;
-                        if ($value1 > $value2) {
-                            $target = $value[1]['item_value'];
-                        } else {
-                            $target = $value[0]['item_value'];
-                        }
-                    } else {
-                        $target = $value['item_value'];
-                    }
-                }
+            if (!empty($temp) && $temp != null) {
+                $flag = 1;
             }
 
             if ($flag == 1) {
@@ -256,7 +231,7 @@ class InterventionController extends UserInfoController
                 /** 查询模板值对应的干预数据 */
                 $distribution = $weiXin->queryCommon(
                     't_nutrition_distribution',
-                    ['template_type' => $target, 'is_delete' => 0],
+                    ['template_type' => $kcal, 'is_delete' => 0],
                     'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
                 );
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
@@ -271,13 +246,13 @@ class InterventionController extends UserInfoController
                 $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
             }
 
-            $consumerInfo['bmi'] = round($bmi, 2);
+            $consumerInfo['bmi'] = $bmi;
             $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['gestationalWeek'] = $gestationalWeek;
 
             $distribution['consumerInfo'] = $consumerInfo;
             /** 热卡 */
-            $distribution['calorie'] = $data['hotCardValue'] == null ? $target : $data['hotCardValue'];
+            $distribution['calorie'] = $kcal;
             /** 查询gi列表 */
             $giList = $weiXin->queryDataDict('gi_list', 1, 99);
             $giArray = $giList->toArray();
@@ -298,16 +273,6 @@ class InterventionController extends UserInfoController
             );
         } else {
             $distribution = $interventionInfo;
-            if ($data['hotCardValue'] != null) {
-                if ($distribution['calorie'] != $data['hotCardValue']) {
-                    /** 查询热卡模板缓存 */
-                    $temp =
-                        Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
-                    $distribution['distributionList'] = $temp['distributionList'];
-                    $distribution['weightRatio'] = $temp['weightRatio'];
-                    $distribution['recipe'] = [$temp['recipe']];
-                }
-            }
         }
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
