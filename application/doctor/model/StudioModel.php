@@ -794,7 +794,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.source_type'        => 3,
-                    'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,
@@ -859,7 +858,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->where(
                 [
                     'attention.source_type'        => 3,
-                    'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,

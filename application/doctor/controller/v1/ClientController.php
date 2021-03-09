@@ -50,9 +50,10 @@ class ClientController extends UserInfoController
             'managementEd'  => 0,
         ];
         // 获取初诊人数
+        $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         $studioModel = new StudioModel();
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], ['attention.attention_source' => $this->userInfo['relOutpatientId']], []);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], ['attention.attention_source' => $this->userInfo['relOutpatientId']], [], $raw);
 
         if (!empty($countBothManagement) && $countBothManagement['count'] != '') {
             $result['bothManagement'] = $countBothManagement['count'];
