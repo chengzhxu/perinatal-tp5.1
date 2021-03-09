@@ -321,7 +321,7 @@ class CalculatUtil
         foreach ($eachMeal as $item => $value) {
             $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $heat * 100, 1)];
         }
-        $result['radio'] = $radio;
+        $result['radio'] = CalculatUtil::eachSwitch($radio);;
 
         /** 计算碳水化合物 */
         $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);
@@ -392,6 +392,8 @@ class CalculatUtil
             $radio[$item] = ['heat' => $value * 90, 'than' => round($value * 90 / $kcal * 100, 1)];
         }
 
+        $radio = CalculatUtil::eachSwitch($radio);
+
         return $radio;
     }
 
@@ -403,4 +405,21 @@ class CalculatUtil
         return round(($count / $heat) * 100);
     }
 
+    public static function eachSwitch($radio)
+    {
+
+        $mapper = [];
+        foreach ($radio as $item => $value) {
+            switch ($item) {
+                case 'breakfast': $mapper['breakfastKcal'] = $value;break;
+                case 'early_plus': $mapper['breakfastPlusKcal'] = $value;break;
+                case 'lunch': $mapper['lunchKcal'] = $value;break;
+                case 'middle_plus': $mapper['lunchPlusKcal'] = $value;break;
+                case 'dinner': $mapper['dinnerKcal'] = $value;break;
+                case 'evening_plus': $mapper['dinnerPlusKcal'] = $value;break;
+            }
+        }
+
+        return $mapper;
+    }
 }
