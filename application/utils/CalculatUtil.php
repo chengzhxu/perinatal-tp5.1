@@ -351,55 +351,25 @@ class CalculatUtil
         $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
 
         $totalArray = [];
+        $sum = 0;
         foreach ($distribution as $key => $value) {
             $heat = 0;
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
                     $heat+=$v;
                 }
+                $totalArray[$k] += $v;
             }
-            $totalArray[$key] = $heat;
-        }
 
-        $food = [];
-
-        $template = [
-            'valley_potato'   => [],
-            'milk_class'      => [],
-            'meat_egg_class'  => [],
-            'bean_class'      => [],
-            'vegetable_class' => [],
-            'fruit_class'     => [],
-            'oil_class'       => [],
-            'nuts_class'      => [],
-        ];
-
-        $heat = 0;
-
-        $sum = 0;
-        foreach ($template as $i => $v) {
-            foreach ($totalArray as $item => $value) {
-                if ($item == $i) {
-                    $food[] = [
-                        'foodCategory' => $item,
-                        'num' => $value,
-                        'weight' => Constant::FOOD_WEIGHT[$item] * $value,
-                        'carbohydrates' => '',
-                        'protein' => '',
-                        'fat' => '',
-                        'heat' => $value * 90,
-                        'name' => Constant::FOOD_CLASS[$item]
-                    ];
-                    $heat += $value * 90;
-                    $sum += $value;
-                }
-            }
+            $sum += $heat;
         }
 
         $radio = [];
+        $kcal = $sum * 90;
+
         /** 加入各类食物的热卡分配占比 */
-        foreach ($food as $item => $value) {
-            $radio[$value['foodCategory']] = ['heat' => $value['heat'], 'than' => round($value['heat'] / $heat * 100, 1)];
+        foreach ($totalArray as $item => $value) {
+            $radio[$item] = ['heat' => $value * 90, 'than' => round($value['heat'] / $kcal * 100, 1)];
         }
 
         return $radio;
