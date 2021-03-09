@@ -271,6 +271,7 @@ class CalculatUtil
                 if ($k == 'total') {
                     $heat+=$v;
                 } else {
+                    $v = $v == '' ? 0 : $v;
                     $eachMeal[$k] += $v;
                 }
             }
@@ -375,6 +376,7 @@ class CalculatUtil
                 if ($k == 'total') {
                     $heat+=$v;
                 } else {
+                    $v = $v == '' ? 0 : $v;
                     $totalArray[$k] += $v;
                 }
             }
