@@ -94,6 +94,15 @@ class RecipeController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
         $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], 'id, calorie');
         if (empty($recipeInfo)) {
@@ -138,6 +147,15 @@ class RecipeController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
 
         $count = $weiXin->countCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']]);
@@ -161,6 +179,15 @@ class RecipeController extends UserInfoController
      */
     public function recipeList(Request $request)
     {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
@@ -203,6 +230,15 @@ class RecipeController extends UserInfoController
     public function customRecipeTemplate($hotCardValue)
     {
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         // 获取系统默认数据
         $distributionLocal = (new StudioService())->hotCardTemplate($hotCardValue);
         $local = [
@@ -228,5 +264,31 @@ class RecipeController extends UserInfoController
         ];
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date 获取食谱详情
+     * @param
+     * @name time
+     */
+    public function recipeInfo(Request $request)
+    {
+
+        $templateId = $request->get('templateId', '');
+        $weiXin = new Weixin();
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calories, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+
+        if (empty($recipeInfo)) {
+            self::returnMsg(4400, [], '食谱未发现');
+        }
+
+        $recipeInfo['recipe'] = json_decode($recipeInfo['recipe'], true);
+        $recipeInfo['distributionList'] = json_decode($recipeInfo['distributionList'], true);
+        $recipeInfo['weightRatio'] = json_decode($recipeInfo['weightRatio'], true);
+
+        self::returnMsg(200, $recipeInfo);
     }
 }

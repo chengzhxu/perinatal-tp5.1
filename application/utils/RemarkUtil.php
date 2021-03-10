@@ -113,6 +113,11 @@ class RemarkUtil
             'delCustomMessage'                    => '医护端-删除自定义事件消息',
             'customMessageList'                   => '医护端-获取自定义事件消息列表',
             'saveRecipeTemplate'                  => '医护端-保存医院自定义食谱',
+            'setDefaultTemplate'                  => '医护端-设置默认食谱模板',
+            'delRecipeTemplate'                   => '医护端-删除自定义食谱模板',
+            'recipeList'                          => '医护端-自定义食谱列表',
+            'customRecipeTemplate'                => '医护端-获取自定义食谱信息',
+            'recipeInfo'                          => '医护端-获取自定义食谱详情',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
