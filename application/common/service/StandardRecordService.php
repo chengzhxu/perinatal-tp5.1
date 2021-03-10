@@ -124,7 +124,7 @@ class StandardRecordService
                     }
                     if ($illFlag == 2) {
                         $str = $flag == 1 ? 'yes' : 'no';
-                        $result['advice'] = config('standard.sport')['other'][$pregnancy][$str];
+                        $result['advice'] = config('standard.sport')['other'][2][$pregnancy][$str];
                         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
                     }
 
