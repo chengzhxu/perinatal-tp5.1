@@ -28,7 +28,7 @@ class RecipeValidate extends Validate
      * @var array 规则，信息
      */
     protected $rule = [
-        'calories'  => 'require',
+        'calorie'  => 'require',
         'title'   => 'require',
         'recipe' => 'require',
         'foodNum' => 'require',
@@ -40,7 +40,7 @@ class RecipeValidate extends Validate
      * @var array 状态信息
      */
     protected $message = [
-        'calories'   => '请选择热卡',
+        'calorie'   => '请选择热卡',
         'title'    => '请填写标题',
         'recipe'  => '请填写食谱',
         'distributionList' => '请填写各餐分配表',
@@ -50,7 +50,7 @@ class RecipeValidate extends Validate
 
     protected $scene = [
         'saveRecipeTemplate' => [
-            'calories',
+            'calorie',
             'title',
             'recipe',
             'distributionList',
