@@ -136,10 +136,10 @@ class StudioService
         $bloodSugarModel = new BloodSugarModel();
         $recipeList = $bloodSugarModel->selectCommon('t_recipe_template',
             [
-                'template_type' => $hotCardValue,
+                'calories' => $hotCardValue,
                 'rel_outpatient_id' => $relOutpatientId,
                 'is_delete' => 0
-            ], 'template_type templateType, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+            ], 'calories, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
 
         $recipe = [
             'recipeList' => [],
@@ -149,7 +149,7 @@ class StudioService
 
         foreach ($recipeList as $item => $value) {
             $local = [
-                'templateType' => $value['templateType'],
+                'calories' => $value['calories'],
                 'foodNum' => $value['foodNum'],
                 'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院模板）' : $value['title'],
                 'recipe' => json_decode($value['recipe'], true),
@@ -168,7 +168,7 @@ class StudioService
         $computer = $this->hotCardTemplate($hotCardValue);
         $computer['weightRatio']['radio'] = $computer['radio'];
         $recipe['computer'] = [
-            'templateType' => $hotCardValue,
+            'calories' => $hotCardValue,
             'foodNum' => $computer['weightRatio']['total_num']['num'],
             'title' => '内置模板（系统默认）',
             'recipe' => $computer['recipe'][0],

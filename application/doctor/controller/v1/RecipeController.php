@@ -56,7 +56,7 @@ class RecipeController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
         $data = [
-            'template_type' => $param['templateType'],
+            'calories' => $param['calories'],
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
             'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
@@ -92,19 +92,19 @@ class RecipeController extends UserInfoController
         }
 
         $weiXin = new Weixin();
-        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], 'id, template_type templateType');
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], 'id, calories');
         if (empty($recipeInfo)) {
             self::returnMsg(4400, [], '食谱模板信息未找到');
         }
 
-        $templateType = $recipeInfo['templateType'];
+        $calories = $recipeInfo['calories'];
 
         // 1 为设置默认模板
         if ($param['type'] == 1) {
             // 取消该热卡模板下的所有的食谱模板
             $weiXin->updateCommon('t_recipe_template',
                 [
-                    'template_type' => $templateType,
+                    'calories' => $calories,
                     'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
                     'is_default' => 1,
                     'is_delete' => 0
@@ -161,19 +161,19 @@ class RecipeController extends UserInfoController
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
-        $kcal = $request->get('kcal', '');
+        $calories = $request->get('calories', '');
         $title = $request->get('title', '');
 
         $where = [];
-        if ($kcal != '') {
-            $where[] = ['template_type', '=', $kcal];
+        if ($calories != '') {
+            $where[] = ['calories', '=', $calories];
         }
         if ($title != '') {
             $where[] = ['title', 'like', '%' . $title . '%'];
         }
 
         $weiXin = new Weixin();
-        $data = $weiXin->selectCommon('t_recipe_template', $where, 'id templateId, template_type kcal, title, is_default isDefault, recipe', $page, $pageSize);
+        $data = $weiXin->selectCommon('t_recipe_template', $where, 'id templateId, calories, title, is_default isDefault, recipe', $page, $pageSize);
 
         $resArray = $data->toArray();
         $dataList = $resArray['data'];
@@ -207,7 +207,7 @@ class RecipeController extends UserInfoController
 
         // 获取自定义数据
         $bloodSugarModel = new BloodSugarModel();
-        $custom = $bloodSugarModel->selectCommon('t_recipe_template', ['template_type' => $hotCardValue, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']], 'recipe, is_default isDefault, title', 'is_default desc');
+        $custom = $bloodSugarModel->selectCommon('t_recipe_template', ['calories' => $hotCardValue, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']], 'recipe, is_default isDefault, title', 'is_default desc');
 
         $recipe = [];
         foreach ($custom as $item => $value) {
