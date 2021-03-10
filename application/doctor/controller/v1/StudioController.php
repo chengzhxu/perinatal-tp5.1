@@ -197,8 +197,8 @@ class StudioController extends UserInfoController
                     $raw .= ' and res.id is not null ';
                     break;
                 case 2 :
-                    // $base[] = ['consumerInfo.is_evaluation', '=', 1];
-                    $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+                    $base[] = ['consumerInfo.is_evaluation', '=', 1];
+                    // $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
                     break;
             }
         }
@@ -780,13 +780,12 @@ class StudioController extends UserInfoController
         }
 
         $row = [];
-        $raw = '';
+        // $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
-        } else {
-            $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         }
+
         if ($startTime != '') {
             $row[] = ['consumerInfo.reg_time', '>=', $startTime];
         }
@@ -800,7 +799,7 @@ class StudioController extends UserInfoController
             $this->userInfo['department_id'],
             $where,
             $row,
-            $raw,
+            // $raw,
             $page,
             $pageSize
         );
@@ -815,7 +814,7 @@ class StudioController extends UserInfoController
         }
 
         $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row, $raw);
+            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
 
         self::returnMsg(
             200,
@@ -938,7 +937,7 @@ class StudioController extends UserInfoController
         }
 
         // 修改用户表是否测评字段为未测评
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0]);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 2, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         // 推送驳回模板消息到用户端
         $array = [

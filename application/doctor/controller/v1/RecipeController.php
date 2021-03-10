@@ -168,6 +168,8 @@ class RecipeController extends UserInfoController
         $title = $request->get('title', '');
 
         $where = [];
+
+        $where[] = ['is_delete', '=', 0];
         if ($calorie != '') {
             $where[] = ['calorie', '=', $calorie];
         }
