@@ -55,14 +55,17 @@ class RecipeController extends UserInfoController
             WxUserInfoModel::USER_TYPE_DOCTOR,
             RemarkUtil::remark(__FUNCTION__)
         );
+
+        $weightRatio = json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE);
+
         $data = [
             'calories' => $param['calories'],
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
             'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
-            'weight_ratio' => json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE),
+            'weight_ratio' => $weightRatio,
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-            'food_num' => $param['foodNum'],
+            'food_num' => $param['weightRatio']['total_num']['num'],
         ];
 
         $weiXin = new Weixin();
