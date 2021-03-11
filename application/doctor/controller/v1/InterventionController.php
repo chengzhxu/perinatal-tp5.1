@@ -207,55 +207,29 @@ class InterventionController extends UserInfoController
             $kcal = CalculatUtil::dailylTargetCal($daily);
         }
 
-        /** 查询redis */
-        $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
-            : $data['physicalActivityLevel'];
-        $interventionInfo = Cache::store('redis')->get(
-            sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $kcal)
-        );
-
         /** 查询食谱模板信息 */
         $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
 
-        if ($interventionInfo == null) {
+        $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
 
-            $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+        /** 查询模板值对应的干预数据 */
+        $distribution['distributionList'] = $recipe['distributionList'];
 
-            /** 查询模板值对应的干预数据 */
-            $distribution['distributionList'] = $recipe['distributionList'];
+        $distribution['weightRatio'] = $recipe['weightRatio'];
+        $distribution['recipe'] = $recipe['recipe'];
+        $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
 
-            $distribution['weightRatio'] = $recipe['weightRatio'];
-            $distribution['recipe'] = $recipe['recipe'];
-            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
+        $consumerInfo['bmi'] = $bmi;
+        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+        $consumerInfo['gestationalWeek'] = $gestationalWeek;
 
-            $consumerInfo['bmi'] = $bmi;
-            $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
-            $consumerInfo['gestationalWeek'] = $gestationalWeek;
-
-            $distribution['consumerInfo'] = $consumerInfo;
-            /** 热卡 */
-            $distribution['calorie'] = $kcal;
-            /** 查询gi列表 */
-            $giList = $weiXin->queryDataDict('gi_list', 1, 99);
-            $giArray = $giList->toArray();
-            $distribution['giList'] = $giArray['data'];
-
-            $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
-                : $data['physicalActivityLevel'];
-
-            Cache::store('redis')->set(
-                sprintf(
-                    Constant::REDIS_INTERVENTION,
-                    $data['consumerId'],
-                    $physicalActivityLevel,
-                    $distribution['calorie']
-                ),
-                $distribution,
-                600
-            );
-        } else {
-            $distribution = $interventionInfo;
-        }
+        $distribution['consumerInfo'] = $consumerInfo;
+        /** 热卡 */
+        $distribution['calorie'] = $kcal;
+        /** 查询gi列表 */
+        $giList = $weiXin->queryDataDict('gi_list', 1, 99);
+        $giArray = $giList->toArray();
+        $distribution['giList'] = $giArray['data'];
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
