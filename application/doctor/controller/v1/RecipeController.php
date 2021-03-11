@@ -279,7 +279,7 @@ class RecipeController extends UserInfoController
 
         $templateId = $request->get('templateId', '');
         $weiXin = new Weixin();
-        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calories, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
 
         if (empty($recipeInfo)) {
             self::returnMsg(4400, [], '食谱未发现');
