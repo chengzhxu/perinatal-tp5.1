@@ -139,7 +139,7 @@ class StudioService
                 'calorie' => $hotCardValue,
                 'rel_outpatient_id' => $relOutpatientId,
                 'is_delete' => 0
-            ], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+            ], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio');
 
         $recipe = [
             'recipeList' => [],
@@ -155,7 +155,8 @@ class StudioService
                 'recipe' => json_decode($value['recipe'], true),
                 'distributionList' => json_decode($value['distributionList'], true),
                 'weightRatio' => json_decode($value['weightRatio'], true),
-                'isDefault' => $value['isDefault']
+                'isDefault' => $value['isDefault'],
+                'radio' => json_decode($value['radio'], true),
             ];
             $recipe['recipeList'][] = $local;
 
@@ -166,7 +167,6 @@ class StudioService
 
         // 获取系统内置模板
         $computer = $this->hotCardTemplate($hotCardValue);
-        $computer['weightRatio']['radio'] = $computer['radio'];
         $recipe['computer'] = [
             'calorie' => $hotCardValue,
             'foodNum' => $computer['weightRatio']['total_num']['num'],
@@ -175,6 +175,7 @@ class StudioService
             'distributionList' => $computer['distributionList'],
             'weightRatio' => $computer['weightRatio'],
             'isDefault' => 1,
+            'radio' => $computer['radio'],
         ];
 
         $recipe['oldRecipe'] = $computer['oldRecipe'];

@@ -808,9 +808,18 @@ class InterventionController extends UserInfoController
             0
         );
         /** 查询缓存 */
-        $distribution = (new StudioService())->hotCardTemplate($hotCardValue);
+        $distribution = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
+        $target = empty($distribution['defaultRecipe']) ? $distribution['computer'] : $distribution['defaultRecipe'];
 
-        self::returnMsg(200, $distribution);
+        $result = [
+            'distributionList' => $target['distributionList'],
+            'oldRecipe' => $distribution['oldRecipe'],
+            'radio' => $target['radio'],
+            'recipe' => $target['recipe'],
+            'weightRatio' => $target['weightRatio']
+        ];
+
+        self::returnMsg(200, $result);
     }
 
     /**
