@@ -64,6 +64,7 @@ class RecipeController extends UserInfoController
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
             'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
             'weight_ratio' => $weightRatio,
+            'radio' => json_encode($param['radio'], JSON_UNESCAPED_UNICODE),
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
             'food_num' => $param['weightRatio']['total_num']['num'],
         ];
@@ -239,29 +240,7 @@ class RecipeController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        // 获取系统默认数据
-        $distributionLocal = (new StudioService())->hotCardTemplate($hotCardValue);
-        $local = [
-            'title' => '内置模板（系统默认）',
-            'recipe' => $distributionLocal['recipe'][0],
-        ];
-
-        // 获取自定义数据
-        $bloodSugarModel = new BloodSugarModel();
-        $custom = $bloodSugarModel->selectCommon('t_recipe_template', ['calorie' => $hotCardValue, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']], 'recipe, is_default isDefault, title', 'is_default desc');
-
-        $recipe = [];
-        foreach ($custom as $item => $value) {
-            $recipe[] = [
-                'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院默认）' : $value['title'],
-                'recipe' => json_decode($value['recipe'], true),
-            ];
-        }
-
-        $result = [
-            'computer' => $local,
-            'custom' => $recipe
-        ];
+        $result = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, $result);
     }
@@ -279,7 +258,7 @@ class RecipeController extends UserInfoController
 
         $templateId = $request->get('templateId', '');
         $weiXin = new Weixin();
-        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault');
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio');
 
         if (empty($recipeInfo)) {
             self::returnMsg(4400, [], '食谱未发现');
@@ -288,6 +267,7 @@ class RecipeController extends UserInfoController
         $recipeInfo['recipe'] = json_decode($recipeInfo['recipe'], true);
         $recipeInfo['distributionList'] = json_decode($recipeInfo['distributionList'], true);
         $recipeInfo['weightRatio'] = json_decode($recipeInfo['weightRatio'], true);
+        $recipeInfo['radio'] = json_decode($recipeInfo['radio'], true);
 
         self::returnMsg(200, $recipeInfo);
     }
