@@ -171,7 +171,7 @@ class StudioService
             'calorie' => $hotCardValue,
             'foodNum' => $computer['weightRatio']['total_num']['num'],
             'title' => '内置模板（系统默认）',
-            'recipe' => $computer['recipe'][0],
+            'recipe' => $computer['recipe'],
             'distributionList' => $computer['distributionList'],
             'weightRatio' => $computer['weightRatio'],
             'isDefault' => 1,
