@@ -31,7 +31,6 @@ class RecipeValidate extends Validate
         'calorie'  => 'require',
         'title'   => 'require',
         'recipe' => 'require',
-        'foodNum' => 'require',
         'distributionList' => 'require',
         'weightRatio' => 'require'
     ];
@@ -45,7 +44,6 @@ class RecipeValidate extends Validate
         'recipe'  => '请填写食谱',
         'distributionList' => '请填写各餐分配表',
         'weightRatio' => '体重饼图信息不能为空',
-        'foodNum' => '食物份数不能为空'
     ];
 
     protected $scene = [
@@ -55,7 +53,6 @@ class RecipeValidate extends Validate
             'recipe',
             'distributionList',
             'weightRatio',
-            'foodNum'
         ],
     ];
 
