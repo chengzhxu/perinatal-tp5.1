@@ -225,7 +225,7 @@ class InterventionController extends UserInfoController
             $distribution['distributionList'] = $recipe['distributionList'];
 
             $distribution['weightRatio'] = $recipe['weightRatio'];
-            $distribution['recipe'] = [$recipe['recipe']];
+            $distribution['recipe'] = is_array($recipe['recipe']) ? $recipe['recipe'] : json_decode(json_encode($recipe['recipe']),true);
             $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
 
             $consumerInfo['bmi'] = $bmi;
