@@ -219,6 +219,11 @@ class InterventionController extends UserInfoController
             $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
         }
 
+        if (!isset($distribution['oldRecipe'])) {
+            $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
+            $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
+        }
+
         $consumerInfo['bmi'] = $bmi;
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $consumerInfo['gestationalWeek'] = $gestationalWeek;
