@@ -216,7 +216,6 @@ class InterventionController extends UserInfoController
 
         /** 查询食谱模板信息 */
         $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
-        $distribution['recipeTemplate'] = $recipeInfo;
 
         if ($interventionInfo == null) {
 
