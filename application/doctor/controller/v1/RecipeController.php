@@ -56,6 +56,12 @@ class RecipeController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_recipe_template', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'title' => $param['title']]);
+        if ($count == 1) {
+            self::returnMsg(4400, [], '已存在该标题的食谱，请更换标题');
+        }
+
         $weightRatio = json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE);
 
         $data = [
@@ -69,7 +75,6 @@ class RecipeController extends UserInfoController
             'food_num' => $param['weightRatio']['total_num']['num'],
         ];
 
-        $weiXin = new Weixin();
         if (isset($param['templateId']) && $param['templateId'] != '') {
             $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], $data);
         } else {

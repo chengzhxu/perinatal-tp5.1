@@ -205,19 +205,19 @@ class InterventionController extends UserInfoController
             /** 计算热卡 */
             $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
             $kcal = CalculatUtil::dailylTargetCal($daily);
+
+            /** 查询食谱模板信息 */
+            $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
+
+            $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+
+            /** 查询模板值对应的干预数据 */
+            $distribution['distributionList'] = $recipe['distributionList'];
+
+            $distribution['weightRatio'] = $recipe['weightRatio'];
+            $distribution['recipe'] = $recipe['recipe'];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
         }
-
-        /** 查询食谱模板信息 */
-        $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
-
-        $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
-
-        /** 查询模板值对应的干预数据 */
-        $distribution['distributionList'] = $recipe['distributionList'];
-
-        $distribution['weightRatio'] = $recipe['weightRatio'];
-        $distribution['recipe'] = $recipe['recipe'];
-        $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
 
         $consumerInfo['bmi'] = $bmi;
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
