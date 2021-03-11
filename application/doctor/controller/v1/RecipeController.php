@@ -198,6 +198,8 @@ class RecipeController extends UserInfoController
         $where = [];
 
         $where[] = ['is_delete', '=', 0];
+        $where[] = ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']];
+
         if ($calorie != '') {
             $where[] = ['calorie', '=', $calorie];
         }
