@@ -91,12 +91,38 @@ class TestController extends Controller
             self::returnMsg(4400);
         }
 
-        $flag = Cache::store('redis')->rm($key);
-        if ($flag) {
-            self::returnMsg();
+        $list = [];
+        $total = [];
+        $sum = 0;
+
+        if (strpos($key, '*') !== false) {
+            $keysArray = Cache::store('redis')->keys($key);
+            if (!empty($keysArray)) {
+                $sum = count($keysArray);
+                $total = $keysArray;
+                foreach ($keysArray as $item => $value) {
+                    $flag = Cache::store('redis')->rm($value);
+                    if ($flag) {
+                        array_push($list, $value);
+                    }
+                }
+            }
         } else {
-            self::returnMsg(4400, [], '删除redis缓存失败');
+            $sum = 1;
+            array_push($total, $key);
+            $flag = Cache::store('redis')->rm($key);
+            if ($flag) {
+                array_push($list, $key);
+            }
         }
+
+        $result = [
+            'sum' => $sum,
+            'success' => $list,
+            'total' => $total
+        ];
+
+        self::returnMsg(200, $result);
     }
 
     /**
