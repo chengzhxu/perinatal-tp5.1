@@ -937,7 +937,7 @@ class StudioController extends UserInfoController
         }
 
         // 修改用户表是否测评字段为未测评
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 2, 'audit_time' => date('Y-m-d H:i:s', time())]);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 0, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         // 推送驳回模板消息到用户端
         $array = [
