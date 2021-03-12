@@ -118,6 +118,7 @@ class RemarkUtil
             'recipeList'                          => '医护端-自定义食谱列表',
             'customRecipeTemplate'                => '医护端-获取自定义食谱信息',
             'recipeInfo'                          => '医护端-获取自定义食谱详情',
+            'getFoodExchange'                     => '医护端-获取食物交换表记录',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

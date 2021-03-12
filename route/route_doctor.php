@@ -185,6 +185,9 @@ Route::group(
 
         // 查询一日食谱举例列表
         Route::rule('/getExchangeFoodList', 'doctor/:version.intervention/getExchangeFoodList', 'get|options');
+
+        // 获取食物交换表记录
+        Route::rule('/getFoodExchange', 'doctor/:version.intervention/getFoodExchange', 'get|options');
     }
 )->middleware('log');
 

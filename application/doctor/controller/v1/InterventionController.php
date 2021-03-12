@@ -794,6 +794,38 @@ class InterventionController extends UserInfoController
         self::returnMsg(200);
     }
 
+    public function getFoodExchange(Request $request)
+    {
+
+        $operationToken = $request->get('operationToken', '');
+        if ($operationToken == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $foodList = [];
+        foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+            $list =
+                Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+            if ($list != null) {
+                $arr = json_decode($list, true);
+                $food = json_decode($arr['foodList'], true);
+                $foodList[$value] = $food;
+            }
+        }
+
+        self::returnMsg(200, $foodList);
+    }
+
     /**
      * 方法描述 根据热卡模板值查询相应模板
      *
