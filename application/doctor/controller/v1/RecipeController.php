@@ -73,13 +73,14 @@ class RecipeController extends UserInfoController
         $weiXin = new Weixin();
         if (isset($param['templateId']) && $param['templateId'] != '') {
 
+            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], $data);
+        } else {
+
             $count = $weiXin->countCommon('t_recipe_template', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'title' => $param['title']]);
+
             if ($count == 1) {
                 self::returnMsg(4400, [], '已存在该标题的食谱，请更换标题');
             }
-
-            $weiXin->updateCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], $data);
-        } else {
             $weiXin->insertCommon('t_recipe_template', $data);
         }
 
