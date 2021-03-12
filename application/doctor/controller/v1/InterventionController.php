@@ -815,7 +815,7 @@ class InterventionController extends UserInfoController
         $foodList = [];
         foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
             $list =
-                Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+                Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $operationToken, $value));
             if ($list != null) {
                 $arr = json_decode($list, true);
                 $food = json_decode($arr['foodList'], true);
