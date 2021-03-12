@@ -52,6 +52,8 @@ class PermissionsRepo
                     'hospitalRole.is_delete'       => 0,
                     'permissionsRole.is_delete'    => 0,
                     'permissionsList.is_delete'    => 0,
+                    'attention.source_type'        => 3,
+                    'attention.user_type'          => 2,
                 ]
             )
             ->where($where)
