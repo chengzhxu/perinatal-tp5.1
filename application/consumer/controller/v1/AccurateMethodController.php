@@ -402,7 +402,14 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 4.4 运动方式
         $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 2);
         $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-        $sportAdvice['reach'] = $result['lifeAndSport']['sport']['reach'];
+
+        if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+            $reach = 1;
+        }
+        if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+            $reach = 2;
+        }
+        $sportAdvice['reach'] = $reach;
         $healthGuide['sportAdvice'] = $sportAdvice;
 
         // 4.5 体重建议
