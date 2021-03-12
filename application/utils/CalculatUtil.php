@@ -257,11 +257,22 @@ class CalculatUtil
         $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
 
         $totalArray = [];
+        $eachMeal = [
+            'breakfast' => 0,
+            'dinner' => 0,
+            'early_plus' => 0,
+            'evening_plus' => 0,
+            'lunch' => 0,
+            'middle_plus' => 0,
+        ];
         foreach ($distribution as $key => $value) {
             $heat = 0;
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
                     $heat+=$v;
+                } else {
+                    $v = $v == '' ? 0 : $v;
+                    $eachMeal[$k] += $v;
                 }
             }
             $totalArray[$key] = $heat;
@@ -289,6 +300,7 @@ class CalculatUtil
             foreach ($totalArray as $item => $value) {
                 if ($item == $i) {
                     $food[] = [
+                        'foodCategory' => $item,
                         'num' => $value,
                         'weight' => Constant::FOOD_WEIGHT[$item] * $value,
                         'carbohydrates' => '',
@@ -304,6 +316,12 @@ class CalculatUtil
         }
 
         $result['food'] = $food;
+        $radio = [];
+        /** 加入各类食物的热卡分配占比 */
+        foreach ($eachMeal as $item => $value) {
+            $radio[$item] = ['heat' => intval($value * 90), 'than' => round($value * 90 / $heat * 100, 1)];
+        }
+        $result['radio'] = CalculatUtil::eachSwitch($radio);;
 
         /** 计算碳水化合物 */
         $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);
@@ -339,6 +357,46 @@ class CalculatUtil
         return $result;
     }
 
+    public static function calculateRadio($distributionList)
+    {
+        $distribution = is_array($distributionList) ? $distributionList : json_decode($distributionList, true);
+
+        $totalArray = [
+            'breakfast' => 0,
+            'dinner' => 0,
+            'early_plus' => 0,
+            'evening_plus' => 0,
+            'lunch' => 0,
+            'middle_plus' => 0,
+        ];
+        $sum = 0;
+        foreach ($distribution as $key => $value) {
+            $heat = 0;
+            foreach ($value as $k => $v) {
+                if ($k == 'total') {
+                    $heat+=$v;
+                } else {
+                    $v = $v == '' ? 0 : $v;
+                    $totalArray[$k] += $v;
+                }
+            }
+
+            $sum += $heat;
+        }
+
+        $radio = [];
+        $kcal = $sum * 90;
+
+        /** 加入各类食物的热卡分配占比 */
+        foreach ($totalArray as $item => $value) {
+            $radio[$item] = ['heat' => intval($value * 90), 'than' => round($value * 90 / $kcal * 100, 1)];
+        }
+
+        $radio = CalculatUtil::eachSwitch($radio);
+
+        return $radio;
+    }
+
     public static function countHotProportion($totalArray, $heat, $v1, $v2, $v3, $v4, $v5, $v6, $v7, $v8, $v9)
     {
         $count = ($v1 * $totalArray['valley_potato'] + $v2 * $totalArray['milk_class'] + $v3 * $totalArray['meat_egg_class'] + $v4 * $totalArray['bean_class']
@@ -347,4 +405,21 @@ class CalculatUtil
         return round(($count / $heat) * 100);
     }
 
+    public static function eachSwitch($radio)
+    {
+
+        $mapper = [];
+        foreach ($radio as $item => $value) {
+            switch ($item) {
+                case 'breakfast': $mapper['breakfastKcal'] = $value;break;
+                case 'early_plus': $mapper['breakfastPlusKcal'] = $value;break;
+                case 'lunch': $mapper['lunchKcal'] = $value;break;
+                case 'middle_plus': $mapper['lunchPlusKcal'] = $value;break;
+                case 'dinner': $mapper['dinnerKcal'] = $value;break;
+                case 'evening_plus': $mapper['dinnerPlusKcal'] = $value;break;
+            }
+        }
+
+        return $mapper;
+    }
 }

@@ -198,7 +198,7 @@ class StudioController extends UserInfoController
                     break;
                 case 2 :
                     $base[] = ['consumerInfo.is_evaluation', '=', 1];
-                    $raw .= '';
+                    // $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
                     break;
             }
         }
@@ -780,10 +780,12 @@ class StudioController extends UserInfoController
         }
 
         $row = [];
+        // $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
+
         if ($startTime != '') {
             $row[] = ['consumerInfo.reg_time', '>=', $startTime];
         }
@@ -797,6 +799,7 @@ class StudioController extends UserInfoController
             $this->userInfo['department_id'],
             $where,
             $row,
+            // $raw,
             $page,
             $pageSize
         );
@@ -934,7 +937,7 @@ class StudioController extends UserInfoController
         }
 
         // 修改用户表是否测评字段为未测评
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0]);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 0, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         // 推送驳回模板消息到用户端
         $array = [

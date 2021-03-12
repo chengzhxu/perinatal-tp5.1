@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\StudioService;
 use app\common\service\QuestionnaireService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
@@ -204,75 +205,36 @@ class InterventionController extends UserInfoController
             /** 计算热卡 */
             $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
             $kcal = CalculatUtil::dailylTargetCal($daily);
+
+            /** 查询食谱模板信息 */
+            $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $this->userInfo['relOutpatientId']);
+
+            $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+
+            /** 查询模板值对应的干预数据 */
+            $distribution['distributionList'] = $recipe['distributionList'];
+
+            $distribution['weightRatio'] = $recipe['weightRatio'];
+            $distribution['recipe'] = $recipe['recipe'];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
         }
 
-        /** 查询redis */
-        $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
-            : $data['physicalActivityLevel'];
-        $interventionInfo = Cache::store('redis')->get(
-            sprintf(Constant::REDIS_INTERVENTION, $data['consumerId'], $physicalActivityLevel, $kcal)
-        );
-
-        if ($interventionInfo == null) {
-
-            $flag = 0;
-            /** 查询热卡模板缓存 */
-            $temp =
-                Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $kcal));
-
-            if (!empty($temp) && $temp != null) {
-                $flag = 1;
-            }
-
-            if ($flag == 1) {
-                $distribution = $temp;
-            } else {
-                /** 查询模板值对应的干预数据 */
-                $distribution = $weiXin->queryCommon(
-                    't_nutrition_distribution',
-                    ['template_type' => $kcal, 'is_delete' => 0],
-                    'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
-                );
-                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-
-                $weightRatio = json_decode($distribution['weightRatio'], true);
-                foreach ($weightRatio['food'] as $item => $value) {
-                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
-                }
-
-                $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
-                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
-            }
-
-            $consumerInfo['bmi'] = $bmi;
-            $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
-            $consumerInfo['gestationalWeek'] = $gestationalWeek;
-
-            $distribution['consumerInfo'] = $consumerInfo;
-            /** 热卡 */
-            $distribution['calorie'] = $kcal;
-            /** 查询gi列表 */
-            $giList = $weiXin->queryDataDict('gi_list', 1, 99);
-            $giArray = $giList->toArray();
-            $distribution['giList'] = $giArray['data'];
-
-            $physicalActivityLevel = isset($data['physicalActivityLevelString']) ? $data['physicalActivityLevelString']
-                : $data['physicalActivityLevel'];
-
-            Cache::store('redis')->set(
-                sprintf(
-                    Constant::REDIS_INTERVENTION,
-                    $data['consumerId'],
-                    $physicalActivityLevel,
-                    $distribution['calorie']
-                ),
-                $distribution,
-                600
-            );
-        } else {
-            $distribution = $interventionInfo;
+        if (!isset($distribution['oldRecipe'])) {
+            $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
+            $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
         }
+
+        $consumerInfo['bmi'] = $bmi;
+        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+        $consumerInfo['gestationalWeek'] = $gestationalWeek;
+
+        $distribution['consumerInfo'] = $consumerInfo;
+        /** 热卡 */
+        $distribution['calorie'] = $kcal;
+        /** 查询gi列表 */
+        $giList = $weiXin->queryDataDict('gi_list', 1, 99);
+        $giArray = $giList->toArray();
+        $distribution['giList'] = $giArray['data'];
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
@@ -832,6 +794,38 @@ class InterventionController extends UserInfoController
         self::returnMsg(200);
     }
 
+    public function getFoodExchange(Request $request)
+    {
+
+        $operationToken = $request->get('operationToken', '');
+        if ($operationToken == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $foodList = [];
+        foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+            $list =
+                Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $operationToken, $value));
+            if ($list != null) {
+                $arr = json_decode($list, true);
+                $food = json_decode($arr['foodList'], true);
+                $foodList[$value] = $food;
+            }
+        }
+
+        self::returnMsg(200, $foodList);
+    }
+
     /**
      * 方法描述 根据热卡模板值查询相应模板
      *
@@ -851,33 +845,18 @@ class InterventionController extends UserInfoController
             0
         );
         /** 查询缓存 */
-        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
-        if ($temp == null || $temp == false) {
-            $weiXin = new Weixin();
-            $distribution = $weiXin->queryCommon(
-                't_nutrition_distribution',
-                ['template_type' => $hotCardValue, 'is_delete' => 0],
-                'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
-            );
-            if (!empty($distribution)) {
-                $weightRatio = json_decode($distribution['weightRatio'], true);
-                foreach ($weightRatio['food'] as $item => $value) {
-                    $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
-                }
-                $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
-                $distribution['recipe'] = [json_decode($distribution['recipe'], true)];
-                $distribution['weightRatio'] = $weightRatio;
-                /** 添加入缓存 */
-                Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
-                    $distribution,
-                    43200
-                );
-            }
-        } else {
-            $distribution = $temp;
-        }
-        self::returnMsg(200, $distribution);
+        $distribution = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
+        $target = empty($distribution['defaultRecipe']) ? $distribution['computer'] : $distribution['defaultRecipe'];
+
+        $result = [
+            'distributionList' => $target['distributionList'],
+            'oldRecipe' => $distribution['oldRecipe'],
+            'radio' => $target['radio'],
+            'recipe' => $target['recipe'],
+            'weightRatio' => $target['weightRatio']
+        ];
+
+        self::returnMsg(200, $result);
     }
 
     /**

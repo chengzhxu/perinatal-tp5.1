@@ -185,6 +185,9 @@ Route::group(
 
         // 查询一日食谱举例列表
         Route::rule('/getExchangeFoodList', 'doctor/:version.intervention/getExchangeFoodList', 'get|options');
+
+        // 获取食物交换表记录
+        Route::rule('/getFoodExchange', 'doctor/:version.intervention/getFoodExchange', 'get|options');
     }
 )->middleware('log');
 
@@ -422,4 +425,25 @@ Route::group(['name' => ':version/doctor/send'], function () {
 
     // 保存自定义事件消息推送
     Route::rule('customMessageList', 'doctor/:version.send/customMessageList', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/recipe'], function () {
+
+    // 保存医院自定义食谱
+    Route::rule('saveRecipeTemplate', 'doctor/:version.recipe/saveRecipeTemplate', 'post|options');
+
+    // 设置默认食谱模板
+    Route::rule('setDefaultTemplate', 'doctor/:version.recipe/setDefaultTemplate', 'put|options');
+
+    // 删除食谱模板
+    Route::rule('delRecipeTemplate', 'doctor/:version.recipe/delRecipeTemplate', 'put|options');
+
+    // 食谱列表
+    Route::rule('recipeList', 'doctor/:version.recipe/recipeList', 'get|options');
+
+    // 获取自定义食谱信息
+    Route::rule('customRecipeTemplate/:hotCardValue', 'doctor/:version.recipe/customRecipeTemplate', 'get|options');
+
+    // 获取自定义食谱详情
+    Route::rule('recipeInfo', 'doctor/:version.recipe/recipeInfo', 'get|options');
 })->middleware('log');
