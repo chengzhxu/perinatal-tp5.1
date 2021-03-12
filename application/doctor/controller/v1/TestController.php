@@ -83,6 +83,22 @@ class TestController extends Controller
         return $kid.','.$yushu;
     }
 
+    public function delRedis(Request $request)
+    {
+
+        $key = $request->get('key', '');
+        if ($key == '') {
+            self::returnMsg(4400);
+        }
+
+        $flag = Cache::store('redis')->rm($key);
+        if ($flag) {
+            self::returnMsg();
+        } else {
+            self::returnMsg(4400, [], '删除redis缓存失败');
+        }
+    }
+
     /**
      * 方法描述
      *

@@ -15,6 +15,7 @@ use think\facade\Route;
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
 Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
+Route::rule(':version/test/delRedis', 'doctor/:version.test/delRedis', 'get');
 
 //token
 //获取系统时间
