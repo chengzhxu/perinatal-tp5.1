@@ -222,14 +222,28 @@ class EvaluationController extends UserInfoController
         $consumer->birth_date = $baseInfo['birthDate'];
         $consumer->height = $baseInfo['height'];
         $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
-//        $consumer->now_weight = $baseInfo['nowWeight'];
         $consumer->born_weight = $baseInfo['bornWeight'];
         $consumer->group_label = $groupItem;
         $consumer->profession = $baseInfo['profession'];
         $consumer->educational_level = $baseInfo['educationalLevel'];
         $consumer->household_income = $baseInfo['householdIncome'];
         $consumer->registration_number = $baseInfo['registrationNumber'];
-        $consumer->save();
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId],
+            [
+                'last_menstrual' => $baseInfo['lastMenstrual'],
+                'due_date' => dueDate($baseInfo['lastMenstrual']),
+                'birth_date' => $baseInfo['birthDate'],
+                'height' => $baseInfo['height'],
+                'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+                'born_weight' => $baseInfo['bornWeight'],
+                'group_label' => $groupItem,
+                'profession' => $baseInfo['profession'],
+                'educational_level' => $baseInfo['educationalLevel'],
+                'household_income' => $baseInfo['householdIncome'],
+                'registration_number' => $baseInfo['registrationNumber']
+            ]);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
