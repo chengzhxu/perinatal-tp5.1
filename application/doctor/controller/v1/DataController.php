@@ -16,6 +16,8 @@ use app\doctor\validate\DataValidate;
 use app\utils\CalculatUtil;
 use app\utils\RemarkUtil;
 use PHPExcel;
+use PHPExcel_CachedObjectStorageFactory;
+use PHPExcel_Settings;
 use think\facade\Env;
 use think\Request;
 
@@ -116,6 +118,9 @@ class DataController extends UserInfoController
             $export[$v['indicatorCode']] = $v['sheetName'];
         }
 
+        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheSettings = [' memoryCacheSize ' => '212MB'];
+        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
         $excel = new PHPExcel();
 
         $index = 0;
