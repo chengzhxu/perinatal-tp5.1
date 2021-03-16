@@ -269,6 +269,7 @@ class InterventionModel
         return Db::table('t_exchange_food')
             ->where($row)
             ->where(['category' => $category])
+            ->where(['is_delete' => 0])
             ->field('category, food_name foodName, base_value baseValue, food_unit foodUnit')
             ->paginate($pageSize, false, ['page' => $page]);
     }
