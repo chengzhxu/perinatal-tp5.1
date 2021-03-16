@@ -1053,6 +1053,7 @@ class StudioController extends UserInfoController
                 'height' => $param['height'],
                 'pregnancy_weight' => $param['pregnancyWeight'],
                 'born_weight' => $param['bornWeight'],
+                'due_date' => dueDate($param['lastMenstrual']),
             ]);
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
