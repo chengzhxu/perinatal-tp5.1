@@ -15,6 +15,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\HospitalModel;
 use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -981,8 +982,6 @@ class StudioController extends UserInfoController
     {
 
         $consumerId = $request->get('consumerId', '');
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 15);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -998,8 +997,25 @@ class StudioController extends UserInfoController
             0
         );
 
-        $weiXin = new Weixin();
-        $result = $weiXin->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime', $page, $pageSize, 'id desc');
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime');
+
+        if (!empty($result)) {
+            $hospitalModel = new HospitalModel();
+            $rejectedReason = $hospitalModel->queryDataDict('rejected_reason', []);
+            $mapper = [];
+            if (!empty($rejectedReason)) {
+                foreach ($rejectedReason as $item => $value) {
+                    $mapper[$value['item_key']] = $value['item_value'];
+                }
+            }
+
+            foreach ($result as $item => $value) {
+                if ($value['reasonType'] != '' && isset($mapper[$value['reasonType']])) {
+                    $result[$item]['reasonType'] = $mapper[$value['reasonType']];
+                }
+            }
+        }
 
         self::returnMsg(200, $result);
     }

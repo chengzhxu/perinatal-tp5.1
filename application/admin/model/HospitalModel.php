@@ -311,6 +311,8 @@ class HospitalModel extends Model
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
             ->where('dn.is_delete', 0)
+            ->where('di.op_status', 0)
+            ->where('dn.op_status', 0)
             ->where($where)
             ->order('sort', $sort)
             ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
