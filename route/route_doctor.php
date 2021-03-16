@@ -155,6 +155,9 @@ Route::group(
 
         // 保存健康中心权限
         Route::rule('/saveCenterPermission', 'doctor/:version.studio/saveCenterPermission', 'post|options');
+
+        // 获取消息记录
+        Route::rule('/getMessageLog', 'doctor/:version.studio/getMessageLog', 'get|options');
     }
 )->middleware('log');
 

@@ -945,6 +945,16 @@ class StudioController extends UserInfoController
         ];
         BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, '');
 
+        $weiXin->insertCommon('t_log_message',
+            [
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $consumerId,
+                'type' => 1,
+                'message_type' => 2,
+                'reason_type' => $reasonType,
+                'reason' => $reason,
+            ]);
+
         // 将驳回结果插入到 测评驳回表中
         $reject = [
             'consumer_id' => $consumerId,
@@ -959,6 +969,41 @@ class StudioController extends UserInfoController
         $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取消息记录
+     *
+     * @author   zhd
+     * @date 2021-03-16 10:41:30
+     * @name time
+     * @param Request $request
+     */
+    public function getMessageLog(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 15);
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $weiXin = new Weixin();
+        $result = $weiXin->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime', $page, $pageSize, 'id desc');
+
+        self::returnMsg(200, $result);
     }
 
 
