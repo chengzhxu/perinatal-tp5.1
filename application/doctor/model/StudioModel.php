@@ -988,4 +988,21 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->count();
     }
+
+    public function countInterventionNum($consumerId, $hospitalId, $outpatientId)
+    {
+        return Db::table('t_log_intervention')
+            ->alias('intervention')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
+            ->where(
+                [
+                    'intervention.consumer_id' => $consumerId,
+                    'doctorInfo.hospital_id' => $hospitalId,
+                    'doctorInfo.department_id' => $outpatientId,
+                    'intervention.is_delete' => 0,
+                    'intervention.op_status' => 0
+                ]
+            )
+            ->count();
+    }
 }
