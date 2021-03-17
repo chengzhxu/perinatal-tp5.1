@@ -119,7 +119,7 @@ class DataController extends UserInfoController
         }
 
         $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
-        $cacheSettings = [' memoryCacheSize ' => '212MB'];
+        $cacheSettings = ['memoryCacheSize' => '512MB'];
         PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
         $excel = new PHPExcel();
 
@@ -148,12 +148,13 @@ class DataController extends UserInfoController
             $index++;
         }
 
-        $objWriter = new \PHPExcel_Writer_Excel5($excel);
+        // $objWriter = new \PHPExcel_Writer_Excel5($excel);
+        $objWriter = new \PHPExcel_Writer_CSV($excel);
         if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xls';
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.csv';
         $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
         $objWriter->save($save);
         // 获取文件下载地址
