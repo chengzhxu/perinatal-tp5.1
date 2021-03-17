@@ -495,7 +495,7 @@ class EventService
         $attention = $weiXin->queryCommonOrder('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'source_type' => 3, 'is_delete' => 0], 'attention_source', 'id desc');
 
         if (empty($attention)) {
-            $this->defaultMessagePush($event, $openId);
+            $this->defaultMessagePush($openId, $event);
             return false;
         }
 
@@ -503,7 +503,7 @@ class EventService
         // 若未设置 则推送默认文案
         if (empty($data) || $data['pushMessage'] == '') {
 
-            $this->defaultMessagePush($event, $openId);
+            $this->defaultMessagePush($openId, $event);
             return false;
         }
 
