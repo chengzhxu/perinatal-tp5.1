@@ -792,6 +792,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'left'
             )
             ->join('t_sys_dict_item item', 'item.is_delete = 0 AND item.item_key = consumerInfo.group_label', 'left')
+            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->where(
                 [
                     'attention.source_type'        => 3,
@@ -801,6 +802,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                 ]
             )
+            ->whereRaw('((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))')
             ->where($where)
             ->where($row)
             ->where('interventions.consumer_id is null')
@@ -856,6 +858,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1',
                 'left'
             )
+            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->where(
                 [
                     'attention.source_type'        => 3,
@@ -865,6 +868,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.is_delete'          => 0,
                 ]
             )
+            ->whereRaw('((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))')
             ->where($where)
             ->where($row)
             ->where("interventions.consumer_id is null")
