@@ -15,6 +15,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\HospitalModel;
 use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -197,8 +198,8 @@ class StudioController extends UserInfoController
                     $raw .= ' and res.id is not null ';
                     break;
                 case 2 :
-                    $base[] = ['consumerInfo.is_evaluation', '=', 1];
-                    // $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+                    // $base[] = ['consumerInfo.is_evaluation', '=', 1];
+                    $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
                     break;
             }
         }
@@ -780,7 +781,6 @@ class StudioController extends UserInfoController
         }
 
         $row = [];
-        // $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
@@ -799,7 +799,6 @@ class StudioController extends UserInfoController
             $this->userInfo['department_id'],
             $where,
             $row,
-            // $raw,
             $page,
             $pageSize
         );
@@ -937,13 +936,23 @@ class StudioController extends UserInfoController
         }
 
         // 修改用户表是否测评字段为未测评
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 0, 'audit_time' => date('Y-m-d H:i:s', time())]);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 2, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
         // 推送驳回模板消息到用户端
         $array = [
             'keyword2' => date('Y-m-d H:i:s', time()),
         ];
         BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, '');
+
+        $weiXin->insertCommon('t_log_message',
+            [
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $consumerId,
+                'type' => 1,
+                'message_type' => 2,
+                'reason_type' => $reasonType,
+                'reason' => $reason,
+            ]);
 
         // 将驳回结果插入到 测评驳回表中
         $reject = [
@@ -959,6 +968,56 @@ class StudioController extends UserInfoController
         $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 获取消息记录
+     *
+     * @author   zhd
+     * @date 2021-03-16 10:41:30
+     * @name time
+     * @param Request $request
+     */
+    public function getMessageLog(Request $request)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime');
+
+        if (!empty($result)) {
+            $hospitalModel = new HospitalModel();
+            $rejectedReason = $hospitalModel->queryDataDict('rejected_reason', []);
+            $mapper = [];
+            if (!empty($rejectedReason)) {
+                foreach ($rejectedReason as $item => $value) {
+                    $mapper[$value['item_key']] = $value['item_value'];
+                }
+            }
+
+            foreach ($result as $item => $value) {
+                if ($value['reasonType'] != '' && isset($mapper[$value['reasonType']])) {
+                    $result[$item]['reasonType'] = $mapper[$value['reasonType']];
+                }
+            }
+        }
+
+        self::returnMsg(200, $result);
     }
 
 
@@ -1328,7 +1387,7 @@ class StudioController extends UserInfoController
                     $hospital[$value['centerValue']] = $value['timeLimit'];
                 }
             } else {
-                self::returnMsg(4400, '医院限时配置未开启，如需开启请联系管理员');
+                self::returnMsg(4400, [], '医院限时配置未开启，如需开启请联系管理员');
             }
 
             $insertAll = [];

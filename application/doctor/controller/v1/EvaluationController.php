@@ -483,6 +483,15 @@ class EvaluationController extends UserInfoController
         ];
         BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::AUDIT_TEMPLATE, '');
 
+        $weiXin->insertCommon('t_log_message',
+            [
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $consumerId,
+                'type' => 1,
+                'message_type' => 1,
+                'reason' => $pushText
+            ]);
+
         self::returnMsg();
     }
 

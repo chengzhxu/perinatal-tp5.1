@@ -34,6 +34,7 @@ use think\Model;
  * @property string $group_label
  * @property int $is_evaluation
  * @property int $fetus_number
+ * @property int $is_audit
  *
  */
 class WxConsumerInfoModel extends Model
