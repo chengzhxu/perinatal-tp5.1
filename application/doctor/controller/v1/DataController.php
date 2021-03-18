@@ -134,10 +134,21 @@ class DataController extends UserInfoController
             $excel->setActiveSheetIndex($index);
             // 设置工作表名
             $excel->getActiveSheet()->setTitle($export[$value]);
+            $userId = array_keys($userArray);
+            if (count($userId) > 200) {
+                $idArray = array_chunk($userId, 100);
+                foreach ($idArray as $a => $b) {
+                    $date = $this->templatesAndHeaders($value, $b);
 
-            $date = $this->templatesAndHeaders($value, array_keys($userArray));
+                    $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+                    unset($date);
+                }
+            } else {
+                $date = $this->templatesAndHeaders($value, $userId);
 
-            $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+                $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+                unset($date);
+            }
 
             $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
             if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
