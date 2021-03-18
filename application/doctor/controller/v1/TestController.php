@@ -136,7 +136,12 @@ class TestController extends Controller
     public function testseven()
     {
 
-        $weightModel = new WeightModel();
-        self::returnMsg(200, $weightModel->weightData(17));
+        $as = [
+            'a' => 1,
+            'b' => 2,
+            'c' => 3
+        ];
+
+        self::returnMsg(200, array_chunk(array_keys($as), 2));
      }
 }
