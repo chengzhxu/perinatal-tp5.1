@@ -175,7 +175,6 @@ class StandardRecordService
                 [
                     'report_id' => $reportId,
                     'consumer_id' => $consumerId,
-                    'report_type' => 1,
                     'record_type' => 2,
                     'is_delete' => 0,
                 ],
@@ -223,7 +222,6 @@ class StandardRecordService
      */
     public function lifeAndSport($ffqId, $consumerId)
     {
-        $weiXin = new Weixin();
         $lifeList = [];
         $sportList = [];
 
@@ -244,7 +242,7 @@ class StandardRecordService
         }
 
         //2.2 查询身体活动是否达标
-        $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqId, 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
+        // $conclusion = $weiXin->queryCommon('t_standard_record', ['report_id' => $ffqId, 'report_type' => 1, 'record_type' => 2, 'consumer_id' => $consumerId], 'conclusion');
 
         // 2.3 生活方式及身体活动评估报告
         return ['life' => $lifeList, 'sport' => ['sportList' => $sportList]];
