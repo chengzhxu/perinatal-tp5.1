@@ -204,7 +204,6 @@ class StandardRecordService
                 [
                     'operation_token' => $operationToken,
                     'consumer_id' => $consumerId,
-                    'report_type' => 1,
                     'record_type' => 2,
                     'is_delete' => 0,
                 ],
