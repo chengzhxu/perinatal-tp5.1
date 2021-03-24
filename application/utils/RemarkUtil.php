@@ -120,7 +120,7 @@ class RemarkUtil
             'recipeInfo'                          => '医护端-获取自定义食谱详情',
             'getFoodExchange'                     => '医护端-获取食物交换表记录',
             'getMessageLog'                       => '医护端-审核消息',
-            'ffqRecordInfo'                       => '医护端-获取ffq问卷填写信息',
+            'updateFfqRecode'                     => '医护端-修改ffq记录信息',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

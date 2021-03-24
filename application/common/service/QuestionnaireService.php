@@ -95,11 +95,11 @@ class QuestionnaireService
                     $array['useAnimalBlood'] = $animalBlood{strlen($animalBlood) - 1} == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
                     $useVegetables = trim($array['useVegetables']);
                     $array['useVegetables'] = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
-                }
 
-                $questionnaireModel = new QuestionnaireModel();
-                $nutrition = $questionnaireModel->getReportNutrition($operationToken);
-                $array['nutritionFlag'] = empty($nutrition) ? 0 : 1;
+                    $questionnaireModel = new QuestionnaireModel();
+                    $nutrition = $questionnaireModel->getReportNutrition($operationToken);
+                    $array['nutritionFlag'] = empty($nutrition) ? 0 : 1;
+                }
 
                 $result = $array;
                 break;
@@ -346,7 +346,7 @@ class QuestionnaireService
     {
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
-            $report= QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
+            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
             if (empty($report)) {
                 return [false, '报告未找到'];
             }
@@ -354,8 +354,17 @@ class QuestionnaireService
 
         $lastMenstrual = $userInfo['last_menstrual'];
 
+        $weiXin = new Weixin();
         // 生成标识
-        $chars = md5(uniqid(mt_rand(), true).time());
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+            $chars = $param['operationToken'];
+
+            // 删除答案记录信息
+            $weiXin->updateCommon('t_ffq_questionnaire_answer', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        } else {
+            $chars = md5(uniqid(mt_rand(), true).time());
+        }
 
         $result = [
             'consumerId' => $userInfo['id'],
@@ -388,7 +397,6 @@ class QuestionnaireService
         ];
 
         $config = config('questionnaire.common');
-        $weiXin = new Weixin();
 
         $ffqNutritionRecord = [];
 
@@ -573,12 +581,9 @@ class QuestionnaireService
             $weiXin->updateCommon('t_ffq_nutrition_record', ['report_id' => $report['id'], 'is_delete' => 0], ['is_delete' => 1]);
 
             // 删除运动和生活方式的记录
-            $weiXin->updateCommon('t_standard_record', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
 
-            $weiXin->updateCommon('t_standard_record_info', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
-
-            // 删除答案记录信息
-            $weiXin->updateCommon('t_ffq_questionnaire_answer', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record_info', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
 
             $result['state'] = 1;
             $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $param['operationToken'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));
@@ -589,16 +594,18 @@ class QuestionnaireService
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
 
-        // 添加当前体重信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        if (isset($param['nowWeight'])) {
+            // 添加当前体重信息
+            $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
-        if (!empty($ffqNutritionRecord)) {
-            foreach ($ffqNutritionRecord as $item => $value) {
-                $ffqNutritionRecord[$item]['report_id'] = $reportId;
+            if (!empty($ffqNutritionRecord)) {
+                foreach ($ffqNutritionRecord as $item => $value) {
+                    $ffqNutritionRecord[$item]['report_id'] = $reportId;
+                }
+
+                $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
             }
-
-            $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
         }
 
         $uuid = uuid();

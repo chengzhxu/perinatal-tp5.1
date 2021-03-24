@@ -349,7 +349,7 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
 
     Route::rule('getFfqAndAccurateList', 'doctor/:version.questionnaire/getFfqAndAccurateList', 'get|options');
 
-    Route::rule('ffqRecordInfo', 'doctor/:version.questionnaire/ffqRecordInfo', 'get|options');
+    Route::rule('updateFfqRecode', 'doctor/:version.questionnaire/updateFfqRecode', 'post|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {

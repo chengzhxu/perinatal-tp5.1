@@ -216,33 +216,9 @@ class QuestionnaireController
         $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
-        $bloodSugarModel = new BloodSugarModel();
-        $id = (new Weixin())->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken], 'id');
-        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
-            [
-                'report_id' => $id['id'],
-                'is_delete' => 0,
-                'consumer_id' => $userInfo['id']
-            ],
-        'record_type recordType, question_code code, answer'
-        );
-
-        if (empty($standard)) {
-            $result['lifeList'] = [];
-            $result['sportList'] = [];
-        } else {
-            foreach ($standard as $item => $value) {
-
-                if ($value['recordType'] == 1) {
-                    $result['lifeList'][] = $value;
-                }
-
-                if ($value['recordType'] == 2) {
-                    $result['sportList'][] = $value;
-                }
-            }
-        }
-
+        list($life, $sport) = (new StandardRecordService())->lifeAndSport($result['report']['id'], $userInfo['id']);
+        $result['lifeList'] = $life;
+        $result['sportList'] = $sport['sportList'];
 
         self::returnMsg(200, $result);
     }

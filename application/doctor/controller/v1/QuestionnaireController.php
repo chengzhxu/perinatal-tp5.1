@@ -683,68 +683,6 @@ class QuestionnaireController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    /**
-     * 方法描述 获取ffq问卷填写信息
-     *
-     * @author   zhd
-     * @date 2021-03-23 14:41:30
-     * @name time
-     * @param Request $request
-     */
-    public function ffqRecordInfo(Request $request)
-    {
-
-        $operationToken = $request->get('operationToken', '');
-        $consumerId = $request->get('consumerId', '');
-        if ($operationToken == '' || $consumerId == '') {
-            self::returnMsg(4400);
-        }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
-        $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
-        $report = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
-        $result['report']['recordDate'] = $report['recordDate'];
-
-        // 加入生活方式和运动的数据
-        $bloodSugarModel = new BloodSugarModel();
-        $id = (new Weixin())->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken], 'id');
-        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
-            [
-                'report_id' => $id['id'],
-                'is_delete' => 0,
-                'consumer_id' => $consumerId
-            ],
-            'record_type recordType, question_code code, answer'
-        );
-
-        if (empty($standard)) {
-            $result['lifeList'] = [];
-            $result['sportList'] = [];
-        } else {
-            foreach ($standard as $item => $value) {
-
-                if ($value['recordType'] == 1) {
-                    $result['lifeList'][] = $value;
-                }
-
-                if ($value['recordType'] == 2) {
-                    $result['sportList'][] = $value;
-                }
-            }
-        }
-
-        self::returnMsg(200, $result);
-    }
-
     private function gestationalWeek($lastMenstrual)
     {
         $curr = strtotime(date('Y-m-d', time()));
