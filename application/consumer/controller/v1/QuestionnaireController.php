@@ -219,9 +219,9 @@ class QuestionnaireController
         $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
-        list($life, $sport) = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id']);
-        $result['lifeList'] = $life;
-        $result['sportList'] = $sport['sportList'];
+        $lifeAndSport = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id']);
+        $result['lifeList'] = $lifeAndSport['life'];
+        $result['sportList'] = $lifeAndSport['sport']['sportList'];
 
         self::returnMsg(200, $result);
     }
