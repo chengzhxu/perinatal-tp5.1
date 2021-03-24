@@ -199,24 +199,27 @@ class QuestionnaireController
                 $report = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['report']['recordDate'] = $report['recordDate'];
                 $result['report']['nutritionFlag'] = $report['nutritionFlag'];
+                $reportId = $report['id'];
                 break;
             case 2 :
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
+                $reportId = $result['report']['id'];
                 break;
             case 3 :
                 $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
                 $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
+                $reportId = $result['report']['id'];
                 break;
         }
 
         $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
-        list($life, $sport) = (new StandardRecordService())->lifeAndSport($result['report']['id'], $userInfo['id']);
+        list($life, $sport) = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id']);
         $result['lifeList'] = $life;
         $result['sportList'] = $sport['sportList'];
 
