@@ -121,6 +121,7 @@ class RemarkUtil
             'getFoodExchange'                     => '医护端-获取食物交换表记录',
             'getMessageLog'                       => '医护端-审核消息',
             'updateFfqRecode'                     => '医护端-修改ffq记录信息',
+            'ffqRejected'                         => '医护端-ffq驳回',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
