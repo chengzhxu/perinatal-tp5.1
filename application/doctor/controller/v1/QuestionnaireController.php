@@ -636,8 +636,12 @@ class QuestionnaireController extends UserInfoController
                 'reason' => $reason
             ]);
 
-        // TODO 发送模板通知消息
-        subSendCustomMsg($consumerInfo['openid'], $reason, 1);
+        // 推送驳回模板消息到用户端
+        $array = [
+            'keyword2' => date('Y-m-d H:i:s', time()),
+            'remark' => $reason
+        ];
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, '');
 
         self::returnMsg();
     }
