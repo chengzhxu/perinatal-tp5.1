@@ -1016,7 +1016,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $result['healthGuide'] = $healthGuide;
 
         // 加入食谱
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == null) {
             if ($reportId != '') {
 
                 if ($res['recipe'] != '' && $res['recipe_kcal'] == '') {
