@@ -598,14 +598,14 @@ class QuestionnaireService
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
             (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        }
 
-            if (!empty($ffqNutritionRecord)) {
-                foreach ($ffqNutritionRecord as $item => $value) {
-                    $ffqNutritionRecord[$item]['report_id'] = $reportId;
-                }
-
-                $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
+        if (!empty($ffqNutritionRecord)) {
+            foreach ($ffqNutritionRecord as $item => $value) {
+                $ffqNutritionRecord[$item]['report_id'] = $reportId;
             }
+
+            $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
         }
 
         $uuid = uuid();
