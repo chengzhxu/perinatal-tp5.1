@@ -43,8 +43,14 @@ class RecipeController extends UserInfoController
         $param = $request->post();
 
         $validate = new RecipeValidate();
-        if (!$validate->scene('saveRecipeTemplate')->check($param)) {
-            self::returnMsg(4400, [], $validate->getError());
+        if ($param['category'] == 'gdm') {
+            if (!$validate->scene('saveRecipeTemplate')->check($param)) {
+                self::returnMsg(4400, [], $validate->getError());
+            }
+        } else {
+            if (!$validate->scene('saveOtherRecipeTemplate')->check($param)) {
+                self::returnMsg(4400, [], $validate->getError());
+            }
         }
 
         /** 校验签名 */

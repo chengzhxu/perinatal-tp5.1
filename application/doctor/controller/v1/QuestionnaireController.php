@@ -551,7 +551,7 @@ class QuestionnaireController extends UserInfoController
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended, 'recipe' => []];
 
         // 为低危组加入食谱数据
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == null) {
+        if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
             if ($ffqInfo['isSave'] == 1) {
 
                 if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {

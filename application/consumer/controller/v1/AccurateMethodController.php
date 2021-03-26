@@ -421,7 +421,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $result['healthGuide'] = $healthGuide;
 
         // 加入食谱
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+        if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
             if ($res['recipe'] != '' && $res['recipe_kcal'] == '') {
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $res['create_time']);
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
