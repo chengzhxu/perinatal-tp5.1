@@ -650,7 +650,7 @@ class QuestionnaireController extends UserInfoController
             'keyword2' => date('Y-m-d H:i:s', time()),
             'remark' => $reason
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, '');
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $operationToken);
 
         self::returnMsg();
     }
