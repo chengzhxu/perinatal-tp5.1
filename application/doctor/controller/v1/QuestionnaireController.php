@@ -608,7 +608,7 @@ class QuestionnaireController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'state, consumer_id consumerId');
+        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId');
 
         if (empty($ffq)) {
             self::returnMsg(4400, [], 'ffq问卷信息为空');
@@ -635,6 +635,15 @@ class QuestionnaireController extends UserInfoController
                 'message_type' => 2,
                 'reason' => $reason
             ]);
+
+        $reject = [
+            'consumer_id' => $ffq['consumerId'],
+            'reason'      => $reason,
+            'doctor_id'   => $this->userInfo['id'],
+            'type'        => 2,
+            'report_id'   => $ffq['id']
+        ];
+        $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
         // 推送驳回模板消息到用户端
         $array = [

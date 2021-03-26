@@ -223,6 +223,11 @@ class QuestionnaireController
         $result['lifeList'] = $lifeAndSport['life'];
         $result['sportList'] = $lifeAndSport['sport']['sportList'];
 
+        $weiXin = new Weixin();
+        $reason = $weiXin->queryCommonOrder('t_log_evaluation_reject', ['report_id' => $reportId, 'is_delete' => 0, 'type' => 2, 'consumer_id' => $userInfo['id']], 'reason', 'id desc');
+
+        $result['reason'] = $reason['reason'];
+
         self::returnMsg(200, $result);
     }
 
