@@ -96,13 +96,13 @@ class Weixin
      * */
     public function selectCommon($tablename, $where = '', $field, $page, $pageSize, $order = '')
     {
-        $res = Db::name('config')
-            ->name($tablename)
+        $res = Db::name($tablename)
             ->where($where)
             ->field($field)
             ->order($order)
-            ->paginate($pageSize, false, ['page' => $page]);
-
+            ->buildSql();
+            // ->paginate($pageSize, false, ['page' => $page]);
+var_dump($res);exit;
         return $res;
     }
 

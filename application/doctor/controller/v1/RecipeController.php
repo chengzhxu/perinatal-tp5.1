@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\StudioService;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\RecipeModel;
 use app\doctor\validate\RecipeValidate;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -63,17 +64,19 @@ class RecipeController extends UserInfoController
         );
 
 
-        $weightRatio = json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE);
+        $weightRatio = isset($param['weightRatio']) ? json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE) : null;
 
         $data = [
-            'calorie' => $param['calorie'],
+            'calorie' => isset($param['calorie']) ? $param['calorie'] : null,
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
-            'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
+            'distribution_list' => isset($param['distributionList']) ? json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE) : null,
             'weight_ratio' => $weightRatio,
-            'radio' => json_encode($param['radio'], JSON_UNESCAPED_UNICODE),
+            'radio' => isset($param['radio']) ? json_encode($param['radio'], JSON_UNESCAPED_UNICODE) : null,
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-            'food_num' => $param['weightRatio']['total_num']['num'],
+            'food_num' => isset($param['weightRatio']['total_num']['num']) ? $param['weightRatio']['total_num']['num'] : null,
+            'category' => $param['category'],
+            'remark' => isset($param['remark']) ? $param['remark'] : '',
         ];
 
         $weiXin = new Weixin();
@@ -94,7 +97,7 @@ class RecipeController extends UserInfoController
     }
 
     /**
-     * 方法描述 设置默认食谱模板
+     * 方法描述 设置GDM默认食谱模板
      *
      * @author   zhd
      * @date 2021-03-02 17:43:30
@@ -208,21 +211,10 @@ class RecipeController extends UserInfoController
         $pageSize = $request->get('pageSize', 10);
         $calorie = $request->get('calorie', '');
         $title = $request->get('title', '');
+        $category = $request->get('category', '');
 
-        $where = [];
-
-        $where[] = ['is_delete', '=', 0];
-        $where[] = ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']];
-
-        if ($calorie != '') {
-            $where[] = ['calorie', '=', $calorie];
-        }
-        if ($title != '') {
-            $where[] = ['title', 'like', '%' . $title . '%'];
-        }
-
-        $weiXin = new Weixin();
-        $data = $weiXin->selectCommon('t_recipe_template', $where, 'id templateId, calorie, title, is_default isDefault, recipe', $page, $pageSize);
+        $recipeModel = new RecipeModel();
+        $data = $recipeModel->recipeList($calorie, $title, $category, $this->userInfo['relOutpatientId'],$page, $pageSize);
 
         $resArray = $data->toArray();
         $dataList = $resArray['data'];

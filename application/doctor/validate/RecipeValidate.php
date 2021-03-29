@@ -55,7 +55,6 @@ class RecipeValidate extends Validate
             'weightRatio',
         ],
         'saveOtherRecipeTemplate' => [
-            'calorie',
             'title',
             'recipe',
         ],
