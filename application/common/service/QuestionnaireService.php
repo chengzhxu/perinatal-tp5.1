@@ -572,7 +572,7 @@ class QuestionnaireService
                     break;
             }
 
-            $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => $value['value']]);
+            $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => $value['count'], 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => isset($value['value']) ? $value['value'] : 0]);
         }
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
