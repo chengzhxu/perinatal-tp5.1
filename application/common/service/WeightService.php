@@ -18,6 +18,7 @@ use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\common\repo\ConsumerWeightRepo;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
@@ -353,7 +354,7 @@ class WeightService
                 $curveWeight['weightChange'],
                 $curveWeight['lowLimit'],
                 $curveWeight['upperLimit'],
-                $consumerId
+                $consumer
             );
             $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
@@ -370,7 +371,7 @@ class WeightService
                 $curveWeight['weightChange'],
                 $curveWeight['lowLimit'],
                 $curveWeight['upperLimit'],
-                $consumerId
+                $consumer
             );
 
             $data['message'] = join("；", $msg);
@@ -489,13 +490,24 @@ class WeightService
      * @param $upperLimit
      * @return array
      */
-    public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, $consumerId)
+    public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, WxConsumerInfoModel $consumer)
     {
+
         $resultArray = [];
         $advice = [];
         $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
+
+            // 若孕妇为多胎
+            if ($consumer->is_evaluation == 1 && $consumer->births > 1) {
+                $resultArray[0] = Config::get('corveweight.births.common');
+
+                $advice = config('weightadvice.early.births');
+
+                return [$resultArray, $advice];
+            }
+
             //非肥胖
             if ($bmi < Constant::MAX_BIM) {
                 //增长过多
@@ -546,6 +558,15 @@ class WeightService
                 $week = 'late';
             }
 
+            // 若孕妇为多胎
+            if ($consumer->is_evaluation == 1 && $consumer->births > 1) {
+                $resultArray[0] = Config::get('corveweight.births.common');
+
+                $advice = config('weightadvice.' . $week . '.births');
+
+                return [$resultArray, $advice];
+            }
+
             $rangeValue = $this->getRangeValue($bmi);
 
             // 新改 2020-06-02
@@ -577,7 +598,7 @@ class WeightService
                 } else {
 
                     // 增重合理 需判断是否增重过快
-                    $warningRes = $this->checkWeightTooFast($consumerId, $bmi, $gestationAge);
+                    $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
                     $resultArray = $warningRes['result'];
 
                     $advice = config('weightadvice.' . $week . '.common.reasonable');
@@ -641,7 +662,7 @@ class WeightService
      * @param $upperLimit
      * @return array
      */
-    public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, $consumerId)
+    public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, WxConsumerInfoModel $consumer)
     {
         $result = [];
         $weightChange = (string)$weightChange;
@@ -690,7 +711,7 @@ class WeightService
         } else if ($weightChange < $lowLimit) {
             $type = 'little';
         } else {
-            $warningRes = $this->checkWeightTooFast($consumerId, $bmi, $gestationAge);
+            $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
             $resultArray = $warningRes['result'];
 
             $type = empty($resultArray) ? 'reasonable' : 'too_fast';
@@ -851,6 +872,8 @@ class WeightService
         $consumer->height = $consumerInfo['height'];
         $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
         $consumer->last_menstrual = $lastMenstrual;
+        $consumer->is_evaluation = $consumerInfo['isEvaluation'];
+        $consumer->births = $consumerInfo['births'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
         $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate']);
