@@ -176,6 +176,9 @@ class Constant
     /** 测评推送模板 */
     const EVALUATION_TEMPLATE = 'evaluation_template';
 
+    /** 测评推送模板 */
+    const FFQ_REJECT_TEMPLATE = 'ffq_reject_template';
+
     /** 指标异常微信模板 */
     const INDICATORS_EXCEPTION = 'indicators_exception';
 

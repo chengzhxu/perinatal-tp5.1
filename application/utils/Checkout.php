@@ -16,6 +16,7 @@ namespace app\utils;
 
 use app\common\model\Weixin;
 use app\doctor\validate\CheckOutValidate;
+use think\facade\Request;
 
 trait Checkout
 {
@@ -73,7 +74,6 @@ trait Checkout
         $token = substr($_SERVER['HTTP_TOKEN'],3,8);
         $cars = array($input['noncestr'], $token, $sign_salt);
         sort($cars);
-        trace($cars);
         $cars['timestamp'] = $input['timestamp'];
         $checkString = '';
         foreach ($cars as $i => $v) {
@@ -86,6 +86,8 @@ trait Checkout
 
             self::returnMsg(4404);
         }
+
+        trace(['sign' => $input['sign'], 'param' => Request::param()]);
 
         $weiXin = new Weixin();
         $count = $weiXin->queryCommon('t_check_sign', ['sign' => $check, 'is_delete' => 0], 'count(1) count');
