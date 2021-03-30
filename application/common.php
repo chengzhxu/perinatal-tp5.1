@@ -724,7 +724,7 @@ if (!function_exists('get_client_ip'))
         }
     }
 
-    function sendMail($data, $mailTital = '服务错误邮件')
+    function sendMail($data, $mailTitle = '服务错误邮件')
     {
         $mail = new PHPMailer();
         $mail->isSMTP();// 使用SMTP服务
@@ -740,7 +740,7 @@ if (!function_exists('get_client_ip'))
 
         $mail->addAddress('Kirito.zhang@doctopia.com.cn','Kirito');
 
-        $mail->Subject = $mailTital;
+        $mail->Subject = $mailTitle;
 
         $mail->IsHTML(true);
         $mail->Body = $data;
