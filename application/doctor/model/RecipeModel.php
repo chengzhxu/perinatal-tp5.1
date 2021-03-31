@@ -35,6 +35,7 @@ class RecipeModel
         }
 
         $table->where(['is_delete' => 0, 'rel_outpatient_id' => $relOutpatientId]);
+        $table->field('id templateId, calorie, title, is_default isDefault, recipe, category, remark');
 
         return $table->paginate($pageSize, false, ['page' => $page]);
     }
