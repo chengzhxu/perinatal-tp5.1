@@ -265,6 +265,20 @@ class RecipeController extends UserInfoController
     {
 
         $templateId = $request->get('templateId', '');
+
+        if ($templateId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
         $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio, remark, category');
 
@@ -278,5 +292,44 @@ class RecipeController extends UserInfoController
         $recipeInfo['radio'] = json_decode($recipeInfo['radio'], true);
 
         self::returnMsg(200, $recipeInfo);
+    }
+
+    /**
+     * 方法描述 获取分类内容标题
+     *
+     * @author   zhd
+     * @date 2021-03-31 17:51:30
+     * @param $request
+     * @name time
+     */
+    public function getCategoryItem(Request $request)
+    {
+
+        $category = $request->get('category', '');
+        if ($category == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        switch ($category) {
+            case 'system' :
+
+                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue');
+                break;
+
+            default:
+                $result = $bloodSugarModel->selectCommon('t_recipe_template', ['rel_outpatient_id' => $this->userInfo['id'], 'is_delete' => 0], "title, id templateId, '{$category}' as 'category'");
+        }
+
+        self::returnMsg(200, $result);
     }
 }
