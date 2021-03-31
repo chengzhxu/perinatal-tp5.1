@@ -46,6 +46,7 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' =>0,
+                    'attention.source_type' => 3
                 ]
             )
             ->whereRaw($where)
@@ -98,6 +99,7 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' =>0,
+                    'attention.source_type' => 3
                 ]
             )
             ->whereRaw($where)
@@ -185,6 +187,7 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' => 0,
+                    'attention.source_type' => 3
                 ]
             )
             ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
@@ -218,7 +221,8 @@ class WeightModel
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
                     'weight.is_delete' => 0,
-                    'permission.is_delete' => 0
+                    'permission.is_delete' => 0,
+                    'attention.source_type' => 3
                 ]
             )
             ->field('count(DISTINCT consumerInfo.id) countNum')
