@@ -310,6 +310,9 @@ class AccurateMethodController extends UserInfoController
             if (isset($param['kcal']) && $param['kcal'] != '') {
                 $save['recipe_kcal'] = $param['kcal'];
             }
+            if (isset($param['isHiddenRecipe'])) {
+                $save['is_hidden_recipe'] = $param['isHiddenRecipe'];
+            }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -895,6 +898,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
         $report['isSend'] = $reportId != '' ? $res['is_send'] : 0;
+        $report['isHiddenRecipe'] = $reportId != '' ? $res['is_hidden_recipe'] : 0;
 
         // 将饮食加入其中
         $standard = [

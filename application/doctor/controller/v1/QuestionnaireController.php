@@ -221,10 +221,14 @@ class QuestionnaireController extends UserInfoController
                     $data['recipe_kcal'] = $param['kcal'];
                 }
 
+                if (isset($param['isHiddenRecipe'])) {
+                    $data['is_hidden_recipe'] = $param['isHiddenRecipe'];
+                }
+
                 $data['saver'] = $this->userInfo['id'];
 
                 // 设置保存时孕周
-                $data['current_gestational_week'] = $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+                $data['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
                 // 设置保存时孕期
                 $week = week($consumerInfo['lastMenstrual']);
