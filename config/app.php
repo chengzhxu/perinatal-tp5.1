@@ -22,6 +22,8 @@ return [
     'app_host'               => '',
     // 应用调试模式
     'app_debug'              => Env::get('APP_DEBUG', false),
+    // 应用调试模式
+    'app_exception'          => Env::get('APP_EXCEPTION', false),
     // 应用Trace
     'app_trace'              => Env::get('APP_TRACE', false),
     // 是否支持多模块
