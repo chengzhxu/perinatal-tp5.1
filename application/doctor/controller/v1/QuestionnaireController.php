@@ -225,6 +225,10 @@ class QuestionnaireController extends UserInfoController
                     $data['is_hidden_recipe'] = $param['isHiddenRecipe'];
                 }
 
+                if (isset($param['recipeCategory'])) {
+                    $data['recipe_category'] = $param['isHiddenRecipe'];
+                }
+
                 $data['saver'] = $this->userInfo['id'];
 
                 // 设置保存时孕周
