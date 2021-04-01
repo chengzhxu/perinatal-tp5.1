@@ -102,7 +102,7 @@ class Weixin
             ->order($order)
             ->buildSql();
             // ->paginate($pageSize, false, ['page' => $page]);
-var_dump($res);exit;
+
         return $res;
     }
 
