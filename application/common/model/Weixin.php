@@ -100,8 +100,7 @@ class Weixin
             ->where($where)
             ->field($field)
             ->order($order)
-            ->buildSql();
-            // ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, false, ['page' => $page]);
 
         return $res;
     }
