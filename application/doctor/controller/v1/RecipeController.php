@@ -327,7 +327,7 @@ class RecipeController extends UserInfoController
                 break;
 
             default:
-                $result = $bloodSugarModel->selectCommon('t_recipe_template', ['category' => $category, 'rel_outpatient_id' => $this->userInfo['id'], 'is_delete' => 0], "title, id templateId, '{$category}' as 'category'");
+                $result = $bloodSugarModel->selectCommon('t_recipe_template', ['category' => $category, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], "title, id templateId, '{$category}' as 'category'");
                 break;
         }
 
