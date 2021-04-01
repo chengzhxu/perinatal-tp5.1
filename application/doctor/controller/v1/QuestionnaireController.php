@@ -226,7 +226,7 @@ class QuestionnaireController extends UserInfoController
                 }
 
                 if (isset($param['recipeCategory'])) {
-                    $data['recipe_category'] = $param['isHiddenRecipe'];
+                    $data['recipe_category'] = $param['recipeCategory'];
                 }
 
                 $data['saver'] = $this->userInfo['id'];
