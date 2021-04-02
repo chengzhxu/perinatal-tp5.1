@@ -14,6 +14,7 @@ namespace app\doctor\repo;
 
 
 use app\common\model\AnswerModel;
+use app\common\model\RiskScreeningAnswerModel;
 
 class AnswerRepo
 {
@@ -31,9 +32,13 @@ class AnswerRepo
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getConsumerAnswers($consumerId, $field = [])
+    public static function getConsumerAnswers($consumerId, $field = [], $flag = 0)
     {
-        $query = AnswerModel::where('consumer_id', $consumerId);
+        if ($flag == 1) {
+            $query = RiskScreeningAnswerModel::where('consumer_id', $consumerId);
+        } else {
+            $query = AnswerModel::where('consumer_id', $consumerId);
+        }
 
         if ($field) {
             $query->field($field);

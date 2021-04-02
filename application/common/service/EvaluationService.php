@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\LogGroupModel;
+use app\common\model\RiskScreeningAnswerModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -86,7 +87,7 @@ class EvaluationService
      * @param  array  $data
      * @return bool
      */
-    public function answer($consumerId, $data)
+    public function answer($consumerId, $data, $flag = 0)
     {
         if (empty($consumerId)) return false;
 
@@ -101,7 +102,11 @@ class EvaluationService
             ];
         }
 
-        $model = new AnswerModel;
+        if ($flag == 1) {
+            $model = new RiskScreeningAnswerModel();
+        } else {
+            $model = new AnswerModel;
+        }
 
         try {
             $model->saveAll($list);
@@ -184,6 +189,61 @@ class EvaluationService
         // 更改本次妊娠胎数
         if (isset($questions[41])) {
             (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
+        }
+
+        return [$groupItem, $illnesses];
+    }
+
+    public function getRiskScreeningIllness(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
+    {
+
+        $bmi = intval($bmi);
+
+        $groupItem = WxConsumerInfoModel::LOW_RISK_GROUP;
+
+        $questions = [];
+        foreach ($questionList as $question) {
+            $questions[$question['questionCode']] = $question['answer'];
+        }
+
+        $illnesses = [];
+
+
+        ($bmi >= 24) && $illnesses['bmi'][] = '≥ 24';
+        ($bmi < 18.5) && $illnesses['bmi'][] = '< 18.5';
+        ($age >= 35) && $illnesses['age'][] = '≥ 35';
+        (isset($questions[11]) && $questions[11] == 1) && $illnesses['medical_history'][] = '糖尿病';
+        (isset($questions[12]) && $questions[12] == 1) && $illnesses['medical_history'][] = '高血压';
+        (isset($questions[13]) && $questions[13] == 1) && $illnesses['medical_history'][] = '高脂血症';
+        (isset($questions[18]) && $questions[18] == 1) && $illnesses['medical_history'][] = '贫血';
+        (isset($questions[14]) && $questions[14] == 1) && $illnesses['medical_history'][] = '甲亢';
+        (isset($questions[15]) && $questions[15] == 1) && $illnesses['medical_history'][] = '甲减';
+
+        (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
+        (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
+        (isset($questions[2103]) && $questions[2103] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹糖尿病';
+
+        (isset($questions[19]) && $questions[19] == 1) && $illnesses['previousBirthHistory'][] = 'PCOS';
+        (isset($questions[31]) && $questions[31] == 1) && $illnesses['previousBirthHistory'][] = 'GDM史';
+        (isset($questions[33]) && $questions[33] == 1) && $illnesses['previousBirthHistory'][] = '早产';
+        (isset($questions[32]) && $questions[32] == 1) && $illnesses['previousBirthHistory'][] = '高血压史（妊娠期高血压或子痫前期史）';
+
+        (isset($questions[28]) && $questions[28] == 1) && $illnesses['previousBirthHistory'][] = '巨大儿分娩史';
+
+        (isset($questions[29])) && $illnesses['previousBirthHistory'][] = '低出生体重儿分娩史';
+
+        if (isset($questions[41])) {
+            switch ($questions[41]) {
+                case 2 : $illnesses['pregnancy'][] = '双胎妊娠';break;
+                case 3 : $illnesses['pregnancy'][] = '三胎及以上';break;
+                case 4 : $illnesses['pregnancy'][] = 'IVF';break;
+                case 5 : $illnesses['pregnancy'][] = '孕早期保胎';break;
+                case 6 : $illnesses['pregnancy'][] = '贫血';break;
+            }
+        }
+
+        if (!empty($illnesses)) {
+            $groupItem = Constant::HIGH_RISK_GROUP;
         }
 
         return [$groupItem, $illnesses];

@@ -1,0 +1,74 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/4/2 16:57
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\model;
+
+
+use think\Db;
+
+class RiskScreeningModel
+{
+
+    public function riskScreeningList($row, $relOutpatientId, $page, $pageSize)
+    {
+
+        return Db::table('t_risk_screening_result')
+            ->alias('result')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'result.is_audio' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'attention.attention_source' => $relOutpatientId,
+                ]
+            )
+            ->where($row)
+            ->field('
+            distinct
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.id consumerId,
+            consumerInfo.real_name realName,
+            consumerInfo.height,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.update_time screeningTime')
+            ->order('update_time desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function countRiskScreeningList($row, $relOutpatientId)
+    {
+
+        return Db::table('t_risk_screening_result')
+            ->alias('result')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'result.is_audio' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'attention.attention_source' => $relOutpatientId,
+                ]
+            )
+            ->where($row)
+            ->field('count(distinct consumerInfo.id consumerId) count')
+            ->select();
+    }
+}

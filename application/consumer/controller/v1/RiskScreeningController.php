@@ -1,0 +1,224 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/4/2 14:25
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\consumer\controller\v1;
+
+
+use app\common\model\ConsumerWeightModel;
+use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\common\model\WxUserInfoModel;
+use app\common\service\EvaluationService;
+use app\common\service\PushService;
+use app\common\service\WeightService;
+use app\consumer\validate\ConsumerInfoValidate;
+use app\consumer\repo\WxConsumerInfoRepo;
+use app\doctor\repo\AnswerRepo;
+use app\doctor\repo\QuestionRepo;
+use app\utils\CalculatUtil;
+use app\utils\Checkout;
+use app\utils\RemarkUtil;
+use app\utils\Send;
+use think\Request;
+
+class RiskScreeningController
+{
+
+    use Send;
+    use Checkout;
+
+
+    /**
+     * 方法描述 保存高危因素筛查信息
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
+     * @param PushService $pushService
+     * @name time
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
+     * @param PushService $pushService
+     */
+    public function saveRiskScreening(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $data = $request->param();
+
+        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
+
+        $questions = isset($data['questionList']) ? $data['questionList'] : [];
+
+        if (empty($baseInfo)) {
+            self::returnMsg(6130, [], '请输入测评信息');
+        }
+
+        // 1.参数验证
+        $validate = new ConsumerInfoValidate();
+        if (!$validate->scene('evaluation')->check($baseInfo)) {
+            self::returnMsg(6131, [], $validate->getError());
+        }
+
+        // 1.获取孕妇基本信息
+        /* @var WxConsumerInfoModel $model */
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if (empty($consumer) || $consumer->is_evaluation == 1) {
+            self::returnMsg(6131);
+        }
+
+        $oldConsumer = clone $consumer;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
+        // 删除相关表信息
+        // $this->deleteEvaluationInfo($consumerId);
+
+        $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
+        $bmi = round($bmi, 2);
+
+        $age = birthday($baseInfo['birthDate']);
+
+        // 2.孕妇端归组 低危组、高危组、疾病组（提示）
+        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+
+        // 3.更新数据
+        $consumerInfo = [
+            'last_menstrual' => $baseInfo['lastMenstrual'],
+            'due_date' => dueDate($baseInfo['lastMenstrual']),
+            'birth_date' => $baseInfo['birthDate'],
+            'height' => $baseInfo['height'],
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'now_weight' => $baseInfo['nowWeight'],
+            'born_weight' => $baseInfo['bornWeight'],
+            'profession' => $baseInfo['profession'],
+            'educational_level' => $baseInfo['educationalLevel'],
+            'household_income' => $baseInfo['householdIncome'],
+            'registration_number' => $baseInfo['registrationNumber'],
+            'husband_birthday' => $baseInfo['husbandBirthday'],
+            'husband_height' => $baseInfo['husbandHeight'],
+            'husband_weight' => $baseInfo['husbandWeight'],
+            'attending_group' => $baseInfo['attendingGroup']
+        ];
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
+
+        // 4.插入测评答案数据
+        $evaluationService->answer($consumerId, $questions, 1);
+
+        // 5.筛查结果
+        $risk = $weiXin->countCommon('t_risk_screecing_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
+        if ($risk == 0) {
+            $weiXin->insertCommon('t_risk_screecing_result',
+                [
+                    'consumer_id' => $userInfo['id'],
+                    'group_label' => $groupItem,
+                    'illness_list' => json_encode($illnesses, JSON_UNESCAPED_UNICODE)
+                ]
+            );
+        } else {
+            $weiXin->updateCommon('t_risk_screecing_result',
+                [
+                    'consumer_id' => $userInfo['id'],
+                    'is_delete' => 0
+                ],
+                [
+                    'consumer_id' => $userInfo['id'],
+                    'group_label' => $groupItem,
+                    'illness_list' => json_encode($illnesses, JSON_UNESCAPED_UNICODE),
+                    'is_audio' => 0
+                ]
+            );
+        }
+
+        // 7 重置体重数据
+        // 7.1.初始化孕期体重表
+        // 7.2重置孕妇体重数据
+        if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
+            || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
+            $weightService->resetCurve($consumer, $bmi, true);
+        }
+
+        // 7.3.生理周期导致孕周变化
+        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
+            || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
+            $weightService->resetWeight($consumer);
+        }
+
+        // 7.2问卷中的当前体重当作当天记体重的值
+        $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
+
+        self::returnMsg(200, [], '测评成功');
+    }
+
+    public function getRiskScreeningInfo(Request $request, WeightService $weightService)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
+        $baseInfo['birthDate'] = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
+        $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
+
+        $baseInfo['age'] = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
+        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
+        $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight'] = $userInfo['husband_height'];
+        $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+
+        // 2.获取答案列表
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], 1);
+
+        $questionCodes = QuestionRepo::getQuestionCodes();
+
+        $answers = array_filter($answers, function ($item) use($questionCodes){
+            return in_array($item['questionCode'], $questionCodes);
+        });
+        $answers = array_values($answers);
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $answers,
+        ];
+
+        self::returnMsg(200, $data);
+    }
+}
