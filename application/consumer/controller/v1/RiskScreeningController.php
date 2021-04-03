@@ -78,9 +78,6 @@ class RiskScreeningController
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        if (empty($consumer) || $consumer->is_evaluation == 1) {
-            self::returnMsg(6131);
-        }
 
         $oldConsumer = clone $consumer;
 
@@ -148,7 +145,7 @@ class RiskScreeningController
             );
         } else {
             $reportId = $risk['id'];
-            $weiXin->updateCommon('t_risk_screecing_result',
+            $weiXin->updateCommon('t_risk_screening_result',
                 [
                     'consumer_id' => $userInfo['id'],
                     'is_delete' => 0
