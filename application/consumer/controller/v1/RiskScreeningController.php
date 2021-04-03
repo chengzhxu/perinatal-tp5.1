@@ -247,7 +247,7 @@ class RiskScreeningController
         $answers = array_values($answers);
 
         $bloodSugarModel = new BloodSugarModel();
-        $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3, dose');
+        $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
         $standardList = [];
         if (!empty($standard)) {
             foreach ($standard as $item => $value) {
