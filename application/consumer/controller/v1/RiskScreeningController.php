@@ -134,9 +134,9 @@ class RiskScreeningController
 
 
         // 5.筛查结果
-        $risk = $weiXin->queryCommon('t_risk_screecing_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
         if (empty($risk)) {
-            $reportId = $weiXin->insertCommon('t_risk_screecing_result',
+            $reportId = $weiXin->insertCommon('t_risk_screening_result',
                 [
                     'consumer_id' => $userInfo['id'],
                     'group_label' => $groupItem,
