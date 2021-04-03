@@ -20,6 +20,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
 use app\common\service\PushService;
 use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\doctor\repo\AnswerRepo;
@@ -89,7 +90,7 @@ class RiskScreeningController
             $userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         // 删除相关表信息
@@ -126,12 +127,19 @@ class RiskScreeningController
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
 
         // 4.插入测评答案数据
-        $evaluationService->answer($consumerId, $questions, 1);
+        $answerCount = $weiXin->countCommon('t_risk_screening_answer', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
+        if ($answerCount == 0) {
+            $evaluationService->answer($consumerId, $questions, 1);
+        } else {
+            $weiXin->updateCommon('t_risk_screening_answer', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], ['is_delete' => 1]);
+            $evaluationService->answer($consumerId, $questions, 1);
+        }
+
 
         // 5.筛查结果
-        $risk = $weiXin->countCommon('t_risk_screecing_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
-        if ($risk == 0) {
-            $weiXin->insertCommon('t_risk_screecing_result',
+        $risk = $weiXin->queryCommon('t_risk_screecing_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        if (empty($risk)) {
+            $reportId = $weiXin->insertCommon('t_risk_screecing_result',
                 [
                     'consumer_id' => $userInfo['id'],
                     'group_label' => $groupItem,
@@ -139,6 +147,7 @@ class RiskScreeningController
                 ]
             );
         } else {
+            $reportId = $risk['id'];
             $weiXin->updateCommon('t_risk_screecing_result',
                 [
                     'consumer_id' => $userInfo['id'],
@@ -151,6 +160,23 @@ class RiskScreeningController
                     'is_audio' => 0
                 ]
             );
+        }
+
+        if (isset($data['standardList'])) {
+            $standard = [];
+            foreach ($data['standardList'] as $item => $value) {
+                $standard[] = [
+                    'consumer_id' => $userInfo['id'],
+                    'report_id' => $reportId,
+                    'question_code' => $value['code'],
+                    'answer' => $value['answer'],
+                    'value_1' =>  isset($value['brand']) ? $value['brand'] : NULL,
+                    'value_2' => isset($value['timeLong']) ? $value['timeLong'] : NULL,
+                    'value_3' => isset($value['dose']) ? $value['dose'] : NULL,
+                ];
+
+                $weiXin->insertAllCommon('t_ffq_nutrition_record', $standard);
+            }
         }
 
         // 7 重置体重数据
@@ -173,6 +199,15 @@ class RiskScreeningController
         self::returnMsg(200, [], '测评成功');
     }
 
+    /**
+     * 方法描述 查询高危因素筛查信息
+     *
+     * @author   zhd
+     * @date 2021-04-03 14:53:30
+     * @param Request $request
+     * @param WeightService $weightService
+     * @param WeightService $weightService
+     */
     public function getRiskScreeningInfo(Request $request, WeightService $weightService)
     {
 
@@ -214,9 +249,20 @@ class RiskScreeningController
         });
         $answers = array_values($answers);
 
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3, dose');
+        $standardList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+                $standardList[$value['code']] = $value;
+            }
+            unset($standard);
+        }
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
+            'standardList' => $standardList,
         ];
 
         self::returnMsg(200, $data);
