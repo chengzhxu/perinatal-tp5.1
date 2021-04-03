@@ -39,6 +39,8 @@ class RiskScreeningController extends UserInfoController
     {
 
         $search = $request->get('search', '');
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
@@ -57,13 +59,21 @@ class RiskScreeningController extends UserInfoController
             $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
         }
 
+        $where = [];
+        if ($startTime != '') {
+            $where[] = ['result.update_time', '>=', $startTime];
+        }
+        if ($endTime != '') {
+            $where[] = ['result.update_time', '<=', $endTime];
+        }
+
         $riskScreeningModel = new RiskScreeningModel();
-        $data = $riskScreeningModel->riskScreeningList($raw, $this->userInfo['relOutpatientId'], $page, $pageSize);
+        $data = $riskScreeningModel->riskScreeningList($raw, $where, $this->userInfo['relOutpatientId'], $page, $pageSize);
         $array = $data->toArray();
         $res = $array['data'];
 
-        $total = $riskScreeningModel->countRiskScreeningList($raw, $this->userInfo['relOutpatientId']);
-        $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
+        $total = $riskScreeningModel->countRiskScreeningList($raw, $where, $this->userInfo['relOutpatientId']);
+        $page = getPage($page, $pageSize, $total[0]['total']);
 
         if (!empty($res)) {
             foreach ($res as $item => $value) {

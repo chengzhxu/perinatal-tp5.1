@@ -18,7 +18,7 @@ use think\Db;
 class RiskScreeningModel
 {
 
-    public function riskScreeningList($row, $relOutpatientId, $page, $pageSize)
+    public function riskScreeningList($row, $where, $relOutpatientId, $page, $pageSize)
     {
 
         return Db::table('t_risk_screening_result')
@@ -36,6 +36,7 @@ class RiskScreeningModel
                 ]
             )
             ->where($row)
+            ->where($where)
             ->field('
             distinct
             consumerInfo.registration_number registrationNumber,
@@ -46,11 +47,11 @@ class RiskScreeningModel
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.update_time screeningTime')
-            ->order('update_time desc')
+            ->order('result.update_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countRiskScreeningList($row, $relOutpatientId)
+    public function countRiskScreeningList($row, $where, $relOutpatientId)
     {
 
         return Db::table('t_risk_screening_result')
@@ -68,7 +69,8 @@ class RiskScreeningModel
                 ]
             )
             ->where($row)
-            ->field('count(distinct consumerInfo.id consumerId) count')
+            ->where($where)
+            ->field('count(distinct consumerInfo.id) total')
             ->select();
     }
 }
