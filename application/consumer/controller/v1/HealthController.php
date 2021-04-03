@@ -195,6 +195,10 @@ class HealthController extends Controller
 
         $ffqStatus = $ffqCount === 0 ? 0 : 1;
 
-        self::returnMsg(200, ['ffq' => $ffqStatus, 'gdm' => $userInfo['is_evaluation']]);
+        $riskCount = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+
+        $risk = $riskCount == 0 ? 0 : 1;
+
+        self::returnMsg(200, ['ffq' => $ffqStatus, 'gdm' => $userInfo['is_evaluation'], 'risk' => $risk]);
     }
 }

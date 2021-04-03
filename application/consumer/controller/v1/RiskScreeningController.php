@@ -19,6 +19,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\EvaluationService;
 use app\common\service\PushService;
+use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -205,7 +206,7 @@ class RiskScreeningController
      * @param WeightService $weightService
      * @param WeightService $weightService
      */
-    public function getRiskScreeningInfo(Request $request, WeightService $weightService)
+    public function getRiskScreeningInfo(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
 
         $userInfo = $request->userInfo;
@@ -237,14 +238,7 @@ class RiskScreeningController
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
 
         // 2.获取答案列表
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], 1);
-
-        $questionCodes = QuestionRepo::getQuestionCodes();
-
-        $answers = array_filter($answers, function ($item) use($questionCodes){
-            return in_array($item['questionCode'], $questionCodes);
-        });
-        $answers = array_values($answers);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id']);
 
         $bloodSugarModel = new BloodSugarModel();
         $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');

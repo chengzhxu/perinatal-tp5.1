@@ -20,6 +20,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EventService;
 use app\common\service\PushService;
+use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\EvaluationModel;
@@ -68,7 +69,7 @@ class EvaluationController extends UserInfoController
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId)
+    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId, RiskScreeningService $riskScreeningService)
     {
 
         // 1.获取孕妇基本信息
@@ -117,14 +118,7 @@ class EvaluationController extends UserInfoController
         $baseInfo['bmiRange'] = $bmiRange;
         $baseInfo['registrationNumber'] = $consumer->registration_number;
         // 2.获取答案列表
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
-
-        $questionCodes = QuestionRepo::getQuestionCodes();
-
-        $answers = array_filter($answers, function ($item) use($questionCodes){
-            return in_array($item['questionCode'], $questionCodes);
-        });
-        $answers = array_values($answers);
+        $answers = $riskScreeningService->getAnswerList($consumerId);
 
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
 

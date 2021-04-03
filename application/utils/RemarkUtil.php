@@ -122,6 +122,8 @@ class RemarkUtil
             'getMessageLog'                       => '医护端-审核消息',
             'updateFfqRecode'                     => '医护端-修改ffq记录信息',
             'ffqRejected'                         => '医护端-ffq驳回',
+            'riskScreeningList'                   => '医护端-高危因素筛查列表',
+            'getRiskScreeningInfoByDoctor'        => '医护端-查询高危因素筛查信息',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

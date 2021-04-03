@@ -454,3 +454,12 @@ Route::group(['name' => ':version/doctor/recipe'], function () {
     // 获取自定义食谱详情
     Route::rule('recipeInfo', 'doctor/:version.recipe/recipeInfo', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/riskScreening'], function () {
+
+    // 获取自定义食谱详情
+    Route::rule('riskScreeningList', 'doctor/:version.riskScreening/RiskScreeningList', 'get|options');
+
+    // 查询高危因素筛查信息
+    Route::rule('getRiskScreeningInfo', 'doctor/:version.riskScreening/getRiskScreeningInfoByDoctor', 'get|options');
+})->middleware('log');

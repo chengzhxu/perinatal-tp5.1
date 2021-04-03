@@ -13,7 +13,12 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\ConsumerWeightModel;
+use app\common\service\RiskScreeningService;
+use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\RiskScreeningModel;
+use app\consumer\repo\WxConsumerInfoRepo;
 use app\utils\CalculatUtil;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -30,7 +35,7 @@ class RiskScreeningController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function RiskScreeningList(Request $request)
+    public function riskScreeningList(Request $request)
     {
 
         $search = $request->get('search', '');
@@ -71,5 +76,81 @@ class RiskScreeningController extends UserInfoController
         }
 
         self::returnMsg(200, ['page' => $page, 'data' => $res]);
+    }
+
+    /**
+     * 方法描述 查询高危因素筛查信息
+     *
+     * @author   zhd
+     * @date 2021-04-03 14:53:30
+     * @param Request $request
+     * @param WeightService $weightService
+     * @param WeightService $weightService
+     */
+    public function getRiskScreeningInfoByDoctor(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
+        $baseInfo['birthDate'] = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
+        $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
+
+        $baseInfo['age'] = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
+        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
+        $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight'] = $userInfo['husband_height'];
+        $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+
+        // 2.获取答案列表
+        $answers = $riskScreeningService->getAnswerList($userInfo['id']);
+
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
+        $standardList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+                $standardList[$value['code']] = $value;
+            }
+            unset($standard);
+        }
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $answers,
+            'standardList' => $standardList,
+        ];
+
+        self::returnMsg(200, $data);
     }
 }

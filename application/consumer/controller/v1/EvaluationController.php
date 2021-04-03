@@ -22,6 +22,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
+use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -165,7 +166,7 @@ class EvaluationController extends Controller
         self::returnMsg(200, [], '测评成功');
     }
 
-    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
 
         $userInfo = $request->userInfo;
@@ -195,14 +196,7 @@ class EvaluationController extends Controller
         $baseInfo['bmi'] = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         // 2.获取答案列表
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
-
-        $questionCodes = QuestionRepo::getQuestionCodes();
-
-        $answers = array_filter($answers, function ($item) use($questionCodes){
-            return in_array($item['questionCode'], $questionCodes);
-        });
-        $answers = array_values($answers);
+        $answers = $riskScreeningService->getAnswerList($consumerId);
 
         $data = [
             'baseInfo' => $baseInfo,
