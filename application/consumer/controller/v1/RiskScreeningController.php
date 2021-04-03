@@ -99,7 +99,7 @@ class RiskScreeningController
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses) = $evaluationService->getRiskScreeningIllness($consumer, $questions, $bmi, $age);
 
         // 3.更新数据
         $consumerInfo = [
@@ -172,8 +172,8 @@ class RiskScreeningController
                     'value_3' => isset($value['dose']) ? $value['dose'] : NULL,
                 ];
 
-                $weiXin->insertAllCommon('t_ffq_nutrition_record', $standard);
             }
+            $weiXin->insertAllCommon('t_screening_standard_record', $standard);
         }
 
         // 7 重置体重数据
