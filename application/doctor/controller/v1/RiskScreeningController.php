@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\ConsumerWeightModel;
+use app\common\model\Weixin;
 use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
@@ -156,10 +157,16 @@ class RiskScreeningController extends UserInfoController
             unset($standard);
         }
 
+        // 查询报告结果信息
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['onsumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $res['illnessList'] = json_decode($res['illnessList'], TRUE);
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
             'standardList' => $standardList,
+            'result' => $res
         ];
 
         self::returnMsg(200, $data);
