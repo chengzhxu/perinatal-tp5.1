@@ -46,7 +46,7 @@ class RiskScreeningModel
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
-            consumerInfo.update_time screeningTime')
+            result.update_time screeningTime')
             ->order('result.update_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

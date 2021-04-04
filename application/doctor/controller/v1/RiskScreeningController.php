@@ -73,7 +73,7 @@ class RiskScreeningController extends UserInfoController
         $res = $array['data'];
 
         $total = $riskScreeningModel->countRiskScreeningList($raw, $where, $this->userInfo['relOutpatientId']);
-        $page = getPage($page, $pageSize, $total[0]['total']);
+        $page = getPage($array['current_page'], $array['per_page'], $total[0]['total']);
 
         if (!empty($res)) {
             foreach ($res as $item => $value) {
