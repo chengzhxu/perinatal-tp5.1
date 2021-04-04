@@ -141,6 +141,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['husbandHeight'] = $userInfo['husband_height'];
         $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+        $baseInfo['realName'] = $userInfo['real_name'];
 
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id']);
