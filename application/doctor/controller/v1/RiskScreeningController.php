@@ -159,7 +159,7 @@ class RiskScreeningController extends UserInfoController
 
         // 查询报告结果信息
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_risk_screening_result', ['onsumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $data = [

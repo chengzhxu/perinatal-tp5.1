@@ -77,7 +77,7 @@ class StudioService
                     $data[$item]['flag'] = 0;
                 }
             } else {
-                $data[$item]['flag'] = 0;
+                $data[$item]['flag'] = $value['item_value2'];
             }
         }
 
