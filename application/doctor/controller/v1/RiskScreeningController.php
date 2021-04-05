@@ -118,6 +118,9 @@ class RiskScreeningController extends UserInfoController
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
 
@@ -143,6 +146,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
         $baseInfo['realName'] = $userInfo['real_name'];
+        $baseInfo['hospitalName'] = $hospital['name'];
 
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id']);
@@ -158,7 +162,6 @@ class RiskScreeningController extends UserInfoController
         }
 
         // 查询报告结果信息
-        $weiXin = new Weixin();
         $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
