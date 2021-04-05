@@ -147,6 +147,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
         $baseInfo['realName'] = $userInfo['real_name'];
         $baseInfo['hospitalName'] = $hospital['name'];
+        $baseInfo['outpatientName'] = $this->userInfo['outpatientName'];
 
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id']);
