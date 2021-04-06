@@ -195,6 +195,8 @@ class BloodSugarController
             $where .= ' and ('.join(" or ", $res).')';
         }*/
         if ($search != '') {
+            $target = array('*', '$', '\\', '/', "'", '"');
+            $search = str_replace($target, '', $search);
             $where .= " and food.food_name like '%{$search}%'";
         }
 

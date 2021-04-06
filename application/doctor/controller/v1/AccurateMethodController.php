@@ -963,18 +963,58 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        // 4、健康指导
+        $healthGuide = [];
+
         // 2.1 加入孕期生活方式及身体活动评估
-        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+        if ($reportId != '') {
+            $sportAdvice = json_decode($res['sport_advice'], true);
+
+            if ($res['standard_record'] == '') {
+                $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+                $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
+
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['standard_record' => json_encode($result['lifeAndSport'], JSON_UNESCAPED_UNICODE)]);
+            } else {
+                $result['lifeAndSport'] = json_decode($res['standard_record'], true);
+            }
+
+            $healthGuide['sportAdvice'] = $sportAdvice;
+            $healthGuide['lifeAdvice'] = json_decode($res['life_advice'], true);
+
+        } else {
+            $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+            if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
+                // 4.3 生活方式
+                $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
+                $healthGuide['lifeAdvice'] = $lifeAdvice;
+
+                // 4.4 运动方式
+                $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
+                if (!empty($sportAdvice)) {
+                    if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+                        $reach = 1;
+                    }
+                    if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                        $reach = 2;
+                    }
+                    $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
+                    $result['lifeAndSport']['sport']['reach'] = $reach;
+                }
+            } else {
+                $healthGuide['lifeAdvice'] = [];
+                $healthGuide['sportAdvice'] = [];
+            }
+        }
+
+        // 查询孕妇信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         // 3 加入体重信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
         $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
-
         $result['weightReport'] = $weightDate;
 
-        // 健康指导
-        $healthGuide = [];
         //4.1 获取风险评估结果 或 高危因素筛查结果
         if ($reportId != '') {
             $consumerInfo['groupLabel'] = $res['current_group'];
@@ -985,30 +1025,12 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $key = $week == 'early' ? 'early' : 'midAndLate';
         $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
 
-        if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
-            // 4.3 生活方式
-            $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
-            $healthGuide['lifeAdvice'] = $lifeAdvice;
-
-            // 4.4 运动方式
-            $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
-            if (!empty($sportAdvice)) {
-                if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
-                    $reach = 1;
-                }
-                if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-                    $reach = 2;
-                }
-                $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
-                $result['lifeAndSport']['sport']['reach'] = $reach;
-            }
-        } else {
-            $healthGuide['lifeAdvice'] = [];
-            $healthGuide['sportAdvice'] = [];
-        }
-
         // 4.5 体重建议
-        $healthGuide['weightAdvice'] = $weightDate['message'];
+        if ($reportId != '') {
+            $healthGuide['weightAdvice'] = json_decode($res['weight_advice'], true);
+        } else {
+            $healthGuide['weightAdvice'] = $weightDate['message'];
+        }
 
         // 4.6 医嘱
         $healthGuide['doctorAdvice'] = $reportId != '' ? $res['doctor_advice'] : '';
