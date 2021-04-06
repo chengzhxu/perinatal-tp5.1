@@ -23,10 +23,10 @@ class RiskScreeningService
      * @name time
      * @return array
      */
-    public function getAnswerList($consumerId)
+    public function getAnswerList($consumerId, $flag = 0)
     {
 
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], 1);
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag);
 
         $questionCodes = QuestionRepo::getQuestionCodes();
 

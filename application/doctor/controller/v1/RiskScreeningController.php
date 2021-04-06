@@ -150,7 +150,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['outpatientName'] = $this->userInfo['outpatientName'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id']);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
 
         $bloodSugarModel = new BloodSugarModel();
         $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
