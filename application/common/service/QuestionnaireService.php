@@ -594,7 +594,7 @@ class QuestionnaireService
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
 
-        if (isset($param['nowWeight'])) {
+        if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
             (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
