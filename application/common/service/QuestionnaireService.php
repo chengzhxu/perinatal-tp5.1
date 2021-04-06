@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\repo\WxConsumerInfoRepo;
 use app\doctor\model\QuestionnaireModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -94,11 +95,11 @@ class QuestionnaireService
                     $array['useAnimalBlood'] = $animalBlood{strlen($animalBlood) - 1} == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
                     $useVegetables = trim($array['useVegetables']);
                     $array['useVegetables'] = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
-                }
 
-                $questionnaireModel = new QuestionnaireModel();
-                $nutrition = $questionnaireModel->getReportNutrition($operationToken);
-                $array['nutritionFlag'] = empty($nutrition) ? 0 : 1;
+                    $questionnaireModel = new QuestionnaireModel();
+                    $nutrition = $questionnaireModel->getReportNutrition($operationToken);
+                    $array['nutritionFlag'] = empty($nutrition) ? 0 : 1;
+                }
 
                 $result = $array;
                 break;
@@ -331,5 +332,341 @@ class QuestionnaireService
         $recipe = json_decode($distribution['recipe'], true);
         
         return [$recipe, $kcal];
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param
+     * @name time
+     */
+    public function operationFfqReport($param, $userInfo)
+    {
+
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
+            if (empty($report)) {
+                return [false, '报告未找到'];
+            }
+        }
+
+        $lastMenstrual = $userInfo['last_menstrual'];
+
+        $weiXin = new Weixin();
+        // 生成标识
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+            $chars = $param['operationToken'];
+
+            // 删除答案记录信息
+            $weiXin->updateCommon('t_ffq_questionnaire_answer', ['operation_token' => $param['operationToken'], 'is_delete' => 0], ['is_delete' => 1]);
+
+        } else {
+            $chars = md5(uniqid(mt_rand(), true).time());
+        }
+
+        $result = [
+            'consumerId' => $userInfo['id'],
+            'lastMenstrual' => $lastMenstrual,
+            'recordDate' => date('Y-m-d', time()),
+            'valleyPotato' => 0,
+            'grainsBeans' => 0,
+            'potatoClass' => 0,
+            'friedNoodles' => 0,
+            'milk' => 0,
+            'bean' => 0,
+            'nuts' => 0,
+            'meatEgg' => 0,
+            'leanMeat' => 0,
+            'fishShrimp' => 0,
+            'egg' => 0,
+            'processedMeat' => 0,
+            'useAnimalBlood' => 0,
+            'vegetables' => 0,
+            'pickledVegetables' => 0,
+            'useVegetables' => 0,
+            'fruit' => 0,
+            'oil' => 0,
+            'snacks' => 0,
+            'drinks' => 0,
+            'drinksSugarFree' => 0,
+            'operationToken' => $chars,
+            'currentBirths' => $userInfo['births'],
+            'editionRecord' => 1,
+        ];
+
+        $config = config('questionnaire.common');
+
+        $ffqNutritionRecord = [];
+
+        foreach ($param['answerList'] as $item => $value) {
+
+            switch ($value['questionId']) {
+                // 38 为后来需求加的谷薯类 粥类
+                case $value['questionId'] <= 10 || $value['questionId'] == 38:
+                    // 计算谷薯类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $local = $config[$value['questionId']];
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * ($local['value1'] / $local['value2']));
+
+                    // 计算全谷物和杂豆
+                    if ($value['questionId'] == 7 || $value['questionId'] == 8) {
+                        $result['grainsBeans'] = $result['grainsBeans'] + $valueLocal;
+                    }
+
+                    // 计算薯类
+                    if ($value['questionId'] == 9) {
+                        $result['potatoClass'] = $result['potatoClass'] + $valueLocal;
+                    }
+
+                    // 计算油炸面食
+                    if ($value['questionId'] == 10) {
+                        $result['friedNoodles'] = $result['friedNoodles'] + $valueLocal;
+                    }
+                    break;
+
+                case $value['questionId'] <= 16 && $value['questionId'] >= 11 :
+                    // 计算鱼禽蛋肉类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    // 计算瘦畜禽肉
+                    if ($value['questionId'] == 11 || $value['questionId'] == 12) {
+                        $result['leanMeat'] = $result['leanMeat'] + $valueLocal;
+                    }
+
+                    // 计算鱼虾类
+                    if ($value['questionId'] == 15) {
+                        $result['fishShrimp'] = $result['fishShrimp'] + $valueLocal;
+                    }
+
+                    // 计算蛋类
+                    if ($value['questionId'] == 16) {
+                        // 一个鸡蛋为55克
+                        $result['egg'] = round($result['egg'] + $valueLocal * 55);
+                    }
+
+                    // 计算加工肉类
+                    if ($value['questionId'] == 13) {
+                        $result['processedMeat'] = $result['processedMeat'] + $valueLocal;
+                    }
+
+                    // 计算动物血或肝脏频次
+                    if ($value['questionId'] == 14) {
+                        $result['useAnimalBlood'] = $this->exchangForWeek($value['type'], 1, $value['count'], 1);
+                    }
+
+                    // 计算鱼禽蛋肉类
+                    if ($value['questionId'] == 16) {
+                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg']);
+                    } else {
+                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal);
+                    }
+                    break;
+
+                case $value['questionId'] <= 20 && $value['questionId'] >= 17 :
+                    // 计算奶类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $local = $config[$value['questionId']];
+                    $result['milk'] = $result['milk'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    break;
+
+                case $value['questionId'] >= 21 && $value['questionId'] <= 24 :
+                    // 计算大豆
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $local = $config[$value['questionId']];
+                    $result['bean'] = $result['bean'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    break;
+
+                case $value['questionId'] >= 25 && $value['questionId'] <= 27 :
+                    // 计算蔬菜类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['vegetables'] = $result['vegetables'] + $valueLocal;
+
+                    // 计算腌制蔬菜
+                    if ($value['questionId'] == 26) {
+                        $result['pickledVegetables'] = $result['pickledVegetables'] + $valueLocal;
+                    }
+
+                    // 计算海藻类蔬菜频率
+                    if ($value['questionId'] == 27) {
+                        $result['useVegetables'] = $this->exchangForWeek($value['type'], 1, $value['count'], 1);
+                    }
+                    break;
+
+                case $value['questionId'] == 28 :
+                    // 计算水果类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['fruit'] = $result['fruit'] + $valueLocal;
+                    break;
+
+                case $value['questionId'] == 29 :
+                    // 计算坚果类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['nuts'] = $result['nuts'] + $valueLocal;
+                    break;
+
+                case $value['questionId'] == 30 :
+                    // 计算食用油
+                    $result['oil'] = $value['value'];
+                    break;
+
+                case $value['questionId'] == 31 :
+                    // 零食 频次
+                    $result['snacks'] = $this->exchangForWeek($value['type'], 1, $value['count']);
+                    break;
+
+                case $value['questionId'] == 32 :
+                    // 有糖饮料 频次
+                    $result['drinks'] = $this->exchangForWeek($value['type'], 1, $value['count']);
+                    break;
+
+                case $value['questionId'] == 39 :
+                    // 无糖饮料 频次
+                    $result['drinksSugarFree'] = $this->exchangForWeek($value['type'], 1, $value['count']);
+                    break;
+
+                case $value['questionId'] == 33 :
+                    // 叶酸
+                    $result['folicAcid'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(1, $value);
+                    break;
+                case $value['questionId'] == 34 :
+                    // 钙剂
+                    $result['ca'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(2, $value);
+                    break;
+                case $value['questionId'] == 35 :
+                    // 铁剂
+                    $result['fe'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(3, $value);
+                    break;
+                case $value['questionId'] == 36 :
+                    // 复合营养剂
+                    $result['multivitamin'] = 1;
+                    $ffqNutritionRecord[] = $this->ffqNutrition(4, $value);
+                    break;
+                case $value['questionId'] == 37 :
+                    // 其他营养剂
+                    $result['otherNutrition'] = 1;
+                    $result['otherRemark'] = $value['nutritionName'];
+                    $ffqNutritionRecord[] = $this->ffqNutrition(5, $value);
+                    break;
+
+                case $value['questionId'] == 40 :
+                    // 肥肉食用习惯
+                    $result['fatMeat'] = $value['type'];
+                    break;
+
+                case $value['questionId'] == 41 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3);
+                    break;
+
+                case $value['questionId'] == 42 :
+                    // 包子
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5);
+                    break;
+            }
+
+            $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => isset($value['count']) ? $value['count'] : 0, 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => isset($value['value']) ? $value['value'] : 0]);
+        }
+
+        if (isset($param['operationToken']) && $param['operationToken'] != '') {
+
+            // 删除ffq营养剂量记录表信息
+            $weiXin->updateCommon('t_ffq_nutrition_record', ['report_id' => $report['id'], 'is_delete' => 0], ['is_delete' => 1]);
+
+            // 删除运动和生活方式的记录
+            $weiXin->updateCommon('t_standard_record', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+
+            $weiXin->updateCommon('t_standard_record_info', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+
+            $result['state'] = 1;
+            $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $param['operationToken'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));
+            $reportId = $report['id'];
+        } else {
+            $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+        }
+
+        $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
+
+        if (isset($param['nowWeight'])) {
+            // 添加当前体重信息
+            $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        }
+
+        if (!empty($ffqNutritionRecord)) {
+            foreach ($ffqNutritionRecord as $item => $value) {
+                $ffqNutritionRecord[$item]['report_id'] = $reportId;
+            }
+
+            $weiXin->insertAllCommon('t_ffq_nutrition_record', $ffqNutritionRecord);
+        }
+
+        $uuid = uuid();
+        // 加入生活方式的记录
+        if (isset($param['lifeList']) && $param['lifeList'] != null) {
+            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid);
+        }
+
+        // 加入运动方式的记录
+        if (isset($param['sportList']) && $param['sportList'] != null) {
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
+        }
+
+        return [true, $result];
+    }
+
+    private function exchangForDay($type, $value, $count)
+    {
+        switch ($type) {
+            case 1:
+                return $value * $count;
+                break;
+
+            case 2:
+                return round($value * $count / 7);
+                break;
+
+            case 3:
+                return round($value * $count / 30);
+                break;
+
+            case 4:
+                return 0;
+                break;
+        }
+    }
+
+    private function exchangForWeek($type, $value, $count, $f = 0)
+    {
+        switch ($type) {
+            case 1:
+                return $value * $count * 7;
+                break;
+
+            case 2:
+                return round($value * $count, $f);
+                break;
+
+            case 3:
+                return round($value * $count / 4, $f);
+                break;
+
+            case 4:
+                return 0;
+                break;
+        }
+    }
+
+    private function ffqNutrition($type, $value)
+    {
+
+        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => isset($value['nutritionName']) ? $value['nutritionName'] : null];
     }
 }

@@ -12,6 +12,7 @@
 // 应用公共文件
 use app\common\logic\wechat\WechatUtilNew;
 use app\utils\Constant;
+use phpmailer\PHPMailer;
 
 /**
  * http请求
@@ -720,6 +721,34 @@ if (!function_exists('get_client_ip'))
             case $bmi >=25  && $bmi < 28:
                 return '超重';
                 break;
+        }
+    }
+
+    function sendMail($data, $mailTitle = '服务错误邮件')
+    {
+        $mail = new PHPMailer();
+        $mail->isSMTP();// 使用SMTP服务
+        $mail->CharSet = "utf8";
+        $mail->Host = "smtp.exmail.qq.com";// 发送方的SMTP服务器地址
+        $mail->SMTPAuth = true;// 是否使用身份验证
+        $mail->Username = 'itservice@doctopia.com.cn';/// 发送方的邮箱用户名
+        $mail->Password = 'Shanghai2018';// 发送方的邮箱密码
+        $mail->SMTPSecure = "ssl";// 使用ssl协议方式
+        $mail->Port = 465;
+
+        $mail->setFrom("itservice@doctopia.com.cn","admin");// 设置发件人信息
+
+        $mail->addAddress('Kirito.zhang@doctopia.com.cn','Kirito');
+
+        $mail->Subject = $mailTitle;
+
+        $mail->IsHTML(true);
+        $mail->Body = $data;
+
+        if(!$mail->send()){
+            return FALSE;
+        }else{
+            return TRUE;
         }
     }
 }

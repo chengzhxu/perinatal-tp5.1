@@ -243,6 +243,15 @@ Route::group(['name' => ':version/consumer/standard'], function () {
     Route::rule('getStandardStatus', 'consumer/:version.standardRecord/getStandardStatus', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
+Route::group(['name' => ':version/consumer/riskScreening'], function () {
+
+    // 保存高危因素筛查信息
+    Route::rule('saveRiskScreening', 'consumer/:version.riskScreening/saveRiskScreening', 'post|options');
+
+    // 查询高危因素筛查信息
+    Route::rule('getRiskScreeningInfo', 'consumer/:version.riskScreening/getRiskScreeningInfo', 'get|options');
+})->middleware(['log', 'cors', 'token']);
+
 Route::group(['name' => ':version/consumer/visit'], function () {
 
     // 患者添加随访记录

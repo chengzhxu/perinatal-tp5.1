@@ -348,6 +348,10 @@ Route::group(['name' => ':version/doctor/questionnaire'], function () {
     Route::rule('ffqReportInfo', 'doctor/:version.questionnaire/ffqReportInfo', 'get|options');
 
     Route::rule('getFfqAndAccurateList', 'doctor/:version.questionnaire/getFfqAndAccurateList', 'get|options');
+
+    Route::rule('updateFfqRecode', 'doctor/:version.questionnaire/updateFfqRecode', 'post|options');
+
+    Route::rule('ffqRejected', 'doctor/:version.questionnaire/ffqRejected', 'put|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/column'], function () {
@@ -452,4 +456,13 @@ Route::group(['name' => ':version/doctor/recipe'], function () {
 
     // 获取分类内容标题
     Route::rule('getCategoryItem', 'doctor/:version.recipe/getCategoryItem', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/riskScreening'], function () {
+
+    // 获取自定义食谱详情
+    Route::rule('riskScreeningList', 'doctor/:version.riskScreening/RiskScreeningList', 'get|options');
+
+    // 查询高危因素筛查信息
+    Route::rule('getRiskScreeningInfo', 'doctor/:version.riskScreening/getRiskScreeningInfoByDoctor', 'get|options');
 })->middleware('log');

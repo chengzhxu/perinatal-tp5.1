@@ -1,0 +1,41 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: 12435
+ * Date: 2021/4/3
+ * Time: 19:41
+ */
+
+namespace app\common\service;
+
+use app\doctor\repo\AnswerRepo;
+use app\doctor\repo\QuestionRepo;
+
+class RiskScreeningService
+{
+
+    /**
+     * 方法描述 获取报告答案列表
+     *
+     * @author   zhd
+     * @date 2021-04-03 19:43:30
+     * @param $consumerId
+     * @name time
+     * @return array
+     */
+    public function getAnswerList($consumerId, $flag = 0)
+    {
+
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag);
+
+        $questionCodes = QuestionRepo::getQuestionCodes();
+
+        $answers = array_filter($answers, function ($item) use($questionCodes){
+            return in_array($item['questionCode'], $questionCodes);
+        });
+        $answers = array_values($answers);
+
+        return $answers;
+    }
+
+}

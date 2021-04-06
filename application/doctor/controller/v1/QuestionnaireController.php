@@ -69,9 +69,11 @@ class QuestionnaireController extends UserInfoController
         $prefix = '膳食筛查问卷（FFQ）记录';
         $studioModel = new StudioModel();
 
-        $where = [];
+        $where = [
+            'state' => 1
+        ];
         if ($type != '') {
-            $where = ['result.is_save' => $type];
+            $where['result.is_save'] = $type;
         }
 
         $result = $studioModel->getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize);
@@ -597,7 +599,9 @@ class QuestionnaireController extends UserInfoController
     {
 
         $operationToken = $request->put('operationToken', '');
-        if ($operationToken == '') {
+        $reason = $request->put('reason', '');
+
+        if ($operationToken == '' || $reason == '') {
             self::returnMsg(4400);
         }
 
@@ -612,7 +616,7 @@ class QuestionnaireController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'state, consumer_id consumerId');
+        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId');
 
         if (empty($ffq)) {
             self::returnMsg(4400, [], 'ffq问卷信息为空');
@@ -631,12 +635,73 @@ class QuestionnaireController extends UserInfoController
 
         // 将该报告修改为驳回状态
         $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], ['state' => 2]);
+        $weiXin->insertCommon('t_log_message',
+            [
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $ffq['consumerId'],
+                'type' => 2,
+                'message_type' => 2,
+                'reason' => $reason
+            ]);
 
-        // TODO 发送模板通知消息
+        $reject = [
+            'consumer_id' => $ffq['consumerId'],
+            'reason'      => $reason,
+            'doctor_id'   => $this->userInfo['id'],
+            'type'        => 2,
+            'report_id'   => $ffq['id']
+        ];
+        $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
-        subSendCustomMsg($consumerInfo['openid'], 'ffq问卷被驳回了驳回了', 1);
+        // 推送驳回模板消息到用户端
+        $array = [
+            'keyword2' => date('Y-m-d H:i:s', time()),
+            'remark' => $reason
+        ];
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $operationToken);
 
         self::returnMsg();
+    }
+
+    /**
+     * 方法描述 修改ffq记录信息
+     *
+     * @author   zhd
+     * @date 2021-03-19 15:58:30
+     * @param $request
+     * @name time
+     */
+    public function updateFfqRecode(Request $request)
+    {
+
+        $param = $request->put();
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        // 查询用户信息
+        $consumerInfo = (new InterventionModel())->selectConsumerInfo($param['consumerId']);
+
+        $userInfo = [
+            'id' => $param['consumerId'],
+            'last_menstrual' => $consumerInfo['lastMenstrual'],
+            'births' => $consumerInfo['births'],
+            'group_label' => $consumerInfo['groupLabel']
+        ];
+
+        list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);
+        if (!$flag) {
+            self::returnMsg(4400, [], $result);
+        }
+
+        self::returnMsg(200, $result);
     }
 
     private function gestationalWeek($lastMenstrual)

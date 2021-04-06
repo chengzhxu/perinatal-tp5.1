@@ -22,6 +22,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
+use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -90,6 +91,8 @@ class EvaluationController extends Controller
             self::returnMsg(6131);
         }
 
+        $oldConsumer = clone $consumer;
+
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -146,6 +149,11 @@ class EvaluationController extends Controller
         // 7 重置体重数据
         // 7.1.初始化孕期体重表
         $weightService->resetCurve($consumer, $bmi, true);
+
+        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
+            || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
+            $weightService->resetWeight($consumer);
+        }
         
         // 7.2问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
@@ -158,7 +166,7 @@ class EvaluationController extends Controller
         self::returnMsg(200, [], '测评成功');
     }
 
-    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
 
         $userInfo = $request->userInfo;
@@ -188,14 +196,7 @@ class EvaluationController extends Controller
         $baseInfo['bmi'] = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         // 2.获取答案列表
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer']);
-
-        $questionCodes = QuestionRepo::getQuestionCodes();
-
-        $answers = array_filter($answers, function ($item) use($questionCodes){
-            return in_array($item['questionCode'], $questionCodes);
-        });
-        $answers = array_values($answers);
+        $answers = $riskScreeningService->getAnswerList($consumerId);
 
         $data = [
             'baseInfo' => $baseInfo,

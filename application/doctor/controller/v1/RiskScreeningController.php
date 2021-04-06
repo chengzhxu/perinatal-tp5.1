@@ -1,0 +1,178 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/4/2 14:25
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\controller\v1;
+
+
+use app\common\model\ConsumerWeightModel;
+use app\common\model\Weixin;
+use app\common\service\RiskScreeningService;
+use app\common\service\WeightService;
+use app\consumer\model\BloodSugarModel;
+use app\doctor\model\RiskScreeningModel;
+use app\consumer\repo\WxConsumerInfoRepo;
+use app\utils\CalculatUtil;
+use app\utils\RemarkUtil;
+use think\Request;
+
+class RiskScreeningController extends UserInfoController
+{
+
+    /**
+     * 方法描述 高危因素筛查列表
+     *
+     * @author   zhd
+     * @date 2021-04-02 16:55:30
+     * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function riskScreeningList(Request $request)
+    {
+
+        $search = $request->get('search', '');
+        $startTime = $request->get("startTime", '');
+        $endTime = $request->get("endTime", '');
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 15);
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $raw = ' 1 = 1';
+        if ($search != '') {
+            $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
+        }
+
+        $where = [];
+        if ($startTime != '') {
+            $where[] = ['result.update_time', '>=', $startTime];
+        }
+        if ($endTime != '') {
+            $where[] = ['result.update_time', '<=', $endTime];
+        }
+
+        $riskScreeningModel = new RiskScreeningModel();
+        $data = $riskScreeningModel->riskScreeningList($raw, $where, $this->userInfo['relOutpatientId'], $page, $pageSize);
+        $array = $data->toArray();
+        $res = $array['data'];
+
+        $total = $riskScreeningModel->countRiskScreeningList($raw, $where, $this->userInfo['relOutpatientId']);
+        $page = getPage($array['current_page'], $array['per_page'], $total[0]['total']);
+
+        if (!empty($res)) {
+            foreach ($res as $item => $value) {
+                $res[$item]['age'] = birthday($value['birthDate'], '-');
+                // 根据末次生理期算出孕周，预产期
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+                $res[$item]['gestationalWeek'] = $gestationalWeek;
+                $res[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+            }
+        }
+
+        self::returnMsg(200, ['page' => $page, 'data' => $res]);
+    }
+
+    /**
+     * 方法描述 查询高危因素筛查信息
+     *
+     * @author   zhd
+     * @date 2021-04-03 14:53:30
+     * @param Request $request
+     * @param WeightService $weightService
+     * @param WeightService $weightService
+     */
+    public function getRiskScreeningInfoByDoctor(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
+        $baseInfo['birthDate'] = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
+        $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
+
+        $baseInfo['age'] = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
+        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
+        $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight'] = $userInfo['husband_height'];
+        $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+        $baseInfo['realName'] = $userInfo['real_name'];
+        $baseInfo['hospitalName'] = $hospital['name'];
+        $baseInfo['outpatientName'] = $this->userInfo['outpatientName'];
+
+        // 2.获取答案列表
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
+
+        $bloodSugarModel = new BloodSugarModel();
+        $standard = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
+        $standardList = [];
+        if (!empty($standard)) {
+            foreach ($standard as $item => $value) {
+                $standardList[$value['code']] = $value;
+            }
+            unset($standard);
+        }
+
+        // 查询报告结果信息
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $res['illnessList'] = json_decode($res['illnessList'], TRUE);
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $answers,
+            'standardList' => $standardList,
+            'result' => $res
+        ];
+
+        self::returnMsg(200, $data);
+    }
+}

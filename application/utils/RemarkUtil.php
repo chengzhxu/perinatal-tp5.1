@@ -121,6 +121,10 @@ class RemarkUtil
             'getFoodExchange'                     => '医护端-获取食物交换表记录',
             'getMessageLog'                       => '医护端-审核消息',
             'getCategoryItem'                     => '医护端-获取食谱分类内容',
+            'updateFfqRecode'                     => '医护端-修改ffq记录信息',
+            'ffqRejected'                         => '医护端-ffq驳回',
+            'riskScreeningList'                   => '医护端-高危因素筛查列表',
+            'getRiskScreeningInfoByDoctor'        => '医护端-查询高危因素筛查信息',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -175,7 +179,9 @@ class RemarkUtil
             'delVisit'                            => '孕妇端-删除随访预约',
             'getScanHospitalList'                 => '孕妇端-获取扫码的医院列表',
             'getHealthCenterStatus'               => '孕妇端-获取健康中心状态',
-            'getHolidayList'                      => '孕妇端-查询节假日列表'
+            'getHolidayList'                      => '孕妇端-查询节假日列表',
+            'saveRiskScreening'                   => '孕妇端-保存/修改高危因素筛查信息',
+            'getRiskScreeningInfo'                => '孕妇端-查询高危因素筛查信息',
         ];
 
 
