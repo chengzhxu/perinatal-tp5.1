@@ -218,12 +218,12 @@ class EvaluationService
         (isset($questions[18]) && $questions[18] == 1) && $illnesses['medical_history'][] = '贫血';
         (isset($questions[14]) && $questions[14] == 1) && $illnesses['medical_history'][] = '甲亢';
         (isset($questions[15]) && $questions[15] == 1) && $illnesses['medical_history'][] = '甲减';
+        (isset($questions[19]) && $questions[19] == 1) && $illnesses['medical_history'][] = 'PCOS';
 
         (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
         (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
         (isset($questions[2103]) && $questions[2103] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹糖尿病';
 
-        (isset($questions[19]) && $questions[19] == 1) && $illnesses['previousBirthHistory'][] = 'PCOS';
         (isset($questions[31]) && $questions[31] == 1) && $illnesses['previousBirthHistory'][] = 'GDM史';
         (isset($questions[33]) && $questions[33] == 1) && $illnesses['previousBirthHistory'][] = '早产';
         (isset($questions[32]) && $questions[32] == 1) && $illnesses['previousBirthHistory'][] = '高血压史（妊娠期高血压或子痫前期史）';
