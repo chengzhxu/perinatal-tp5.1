@@ -22,6 +22,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\RiskScreeningService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
@@ -1097,7 +1098,7 @@ class StudioController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService)
+    public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService, RiskScreeningService $riskScreeningService)
     {
 
         $param = $request->put();
@@ -1186,6 +1187,14 @@ class StudioController extends UserInfoController
 
             // 如果ff == 1 更新测评结果结论
             if ($ff == 1) {
+                $answers = $riskScreeningService->getAnswerList($param['consumerInfoId']);
+                list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
+                $weiXin->updateCommon(
+                    't_wx_consumer_info',
+                    ['id' => $param['consumerInfoId'], 'is_delete' => 0],
+                    ['group_label' => $groupItem]
+                );
+                $evaluationService->doIllness($consumer, $illnesses);
                 list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
                 $evaluationService->addResult($consumer, $txt, $keyword);
             }
