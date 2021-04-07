@@ -335,6 +335,7 @@ class WeightService
                 'bmiRange' => $bmiRange,
                 'lastCurveWight' => [],
                 'weightCurve' => $curves,
+                'births' => $consumer->births,
             ];
         }
 
@@ -345,6 +346,7 @@ class WeightService
             'bmiRange' => $bmiRange,
             'lastCurveWight' => $curveWeight,
             'weightCurve' => $curves,
+            'births' => $consumer->births,
         ];
 
         if ($type === 'consumer') {
