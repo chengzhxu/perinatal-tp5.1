@@ -1097,7 +1097,7 @@ class StudioController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function updateConsumerBaseInfo(Request $request)
+    public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService)
     {
 
         $param = $request->put();
@@ -1127,37 +1127,48 @@ class StudioController extends UserInfoController
             $weightService = new WeightService();
 
             $flag = 0;
+            $ff = 0;
             // 判断年龄
+            $advanced = $weiXin->queryCommon('t_consumer_illness',
+                [
+                    'consumer_id' => $param['consumerInfoId'],
+                    'illness_label' => 'advanced_age',
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                ], 'id');
             $age = birthday($param['birthDate']);
             if ($age >= 35) {
                 $flag = 1;
-                $advanced = $weiXin->queryCommon('t_consumer_illness',
-                    [
-                        'consumer_id' => $param['consumerInfoId'],
-                        'illness_label' => 'advanced_age',
-                        'is_delete' => 0,
-                        'op_status' => 0,
-                    ], 'id');
-
                 if (empty($advanced)) {
                     $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age']);
+                    $ff = 1;
+                }
+            } else {
+                if (!empty($advanced)) {
+                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age'], ['is_delete' => 1]);
+                    $ff = 1;
                 }
             }
 
             // 计算BMI
             $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
+            $bmiResult = $weiXin->queryCommon('t_consumer_illness',
+                [
+                    'consumer_id' => $param['consumerInfoId'],
+                    'illness_label' => 'fat',
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                ], 'id');
             if ($bmi >= 28) {
                 $flag = 1;
-                $bmiResult = $weiXin->queryCommon('t_consumer_illness',
-                    [
-                        'consumer_id' => $param['consumerInfoId'],
-                        'illness_label' => 'fat',
-                        'is_delete' => 0,
-                        'op_status' => 0,
-                    ], 'id');
-
                 if (empty($bmiResult)) {
                     $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat']);
+                    $ff = 1;
+                }
+            } else {
+                if (!empty($bmiResult)) {
+                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat'], ['is_delete' => 1]);
+                    $ff = 1;
                 }
             }
 
@@ -1168,8 +1179,15 @@ class StudioController extends UserInfoController
                     ['id' => $param['consumerInfoId'], 'is_delete' => 0],
                     ['group_label' => Constant::HIGH_RISK_GROUP]
                 );
+                $consumer->group_label = Constant::HIGH_RISK_GROUP;
 
                 $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label']);
+            }
+
+            // 如果ff == 1 更新测评结果结论
+            if ($ff == 1) {
+                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
+                $evaluationService->addResult($consumer, $txt, $keyword);
             }
 
             // 重置孕妇体重数据

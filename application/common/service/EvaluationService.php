@@ -390,9 +390,7 @@ class EvaluationService
         // 获取疾病标签
         $consumerIllnesses = [];
         if (!$isAlter) {
-            if (in_array($consumer->group_label, [WxConsumerInfoModel::HIGH_RISK_GROUP,  WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
-                $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
-            }
+            $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
         }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
