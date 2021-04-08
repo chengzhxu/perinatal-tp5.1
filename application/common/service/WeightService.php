@@ -94,7 +94,7 @@ class WeightService
 
         // 向事件中心发送体重预警事件
         $resMsg = '';
-        if ($consumer->is_evaluation == 1) {
+        if ($consumer->is_evaluation == 1 && $consumer->births == 1) {
             $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => $weightChange, 'gestationAge' => $gestationAge]);
         }
 
