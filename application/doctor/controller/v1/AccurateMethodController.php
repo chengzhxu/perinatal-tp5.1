@@ -1039,7 +1039,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $healthGuide['weightAdvice'] = json_decode($res['weight_advice'], true);
 
             // 4.2 孕期营养建议
-            $healthGuide['nutritionAdvice'] = $res['nutrition_advice'];
+            $healthGuide['nutritionAdvice'] = json_decode($res['nutrition_advice'], true);
         } else {
             $healthGuide['weightAdvice'] = $weightDate['message'];
 

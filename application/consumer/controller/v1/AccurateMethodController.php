@@ -405,7 +405,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         // 4.2 孕期营养建议
-        $healthGuide['nutritionAdvice'] = $res['nutrition_advice'];
+        $healthGuide['nutritionAdvice'] = json_decode($res['nutrition_advice'], true);
 
         // 4.3 生活方式
         // 2.1 加入孕期生活方式及身体活动评估
