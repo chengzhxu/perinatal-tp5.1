@@ -844,7 +844,7 @@ class AccurateMethodController extends UserInfoController
             'hospitalName' => $hospitalName['hospitalName'],
             'births'    => $reportId != '' ? $res['current_births'] : $consumerInfo['births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'groupLabel' => $consumerInfo['groupLabel'],
+            'groupLabel' => $reportId != '' ? $res['current_group'] : $consumerInfo['groupLabel'],
         ];
 
         // 1 查询用户信息

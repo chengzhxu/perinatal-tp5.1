@@ -269,7 +269,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             'gestationalWeek' => $res['current_gestational_week'],
             'births'    => $res['current_births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'groupLabel' => $consumerInfo['groupLabel'],
+            'groupLabel' => $res['current_group']
         ];
 
         // 1 查询用户信息
