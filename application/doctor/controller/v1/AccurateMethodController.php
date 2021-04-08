@@ -1032,15 +1032,20 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
-        // 4.2 孕期营养建议
-        $key = $week == 'early' ? 'early' : 'midAndLate';
-        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+
 
         // 4.5 体重建议
         if ($reportId != '') {
             $healthGuide['weightAdvice'] = json_decode($res['weight_advice'], true);
+
+            // 4.2 孕期营养建议
+            $healthGuide['nutritionAdvice'] = $res['nutrition_advice'];
         } else {
             $healthGuide['weightAdvice'] = $weightDate['message'];
+
+            // 4.2 孕期营养建议
+            $key = $week == 'early' ? 'early' : 'midAndLate';
+            $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
         }
 
         // 4.6 医嘱
