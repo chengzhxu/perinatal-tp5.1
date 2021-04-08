@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\common\service\AccurateMethodService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
@@ -214,7 +215,7 @@ class AccurateMethodController extends UserInfoController
      * @param $request
      * @name time
      */
-    public function saveAccurateReport(Request $request)
+    public function saveAccurateReport(Request $request, StandardRecordService $standardRecordService)
     {
 
         $param = $request->post();
@@ -310,6 +311,11 @@ class AccurateMethodController extends UserInfoController
             if (isset($param['kcal']) && $param['kcal'] != '') {
                 $save['recipe_kcal'] = $param['kcal'];
             }
+
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $param['consumerId'];
+            $resultTxt = $standardRecordService->resultTxt($consumerInfo, $consumer);
+            $save['evaluate_result'] = json_encode($resultTxt, JSON_UNESCAPED_UNICODE);
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -1018,8 +1024,13 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         //4.1 获取风险评估结果 或 高危因素筛查结果
         if ($reportId != '') {
             $consumerInfo['groupLabel'] = $res['current_group'];
+            if ($res['evaluate_result'] == '') {
+                $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['evaluate_result' => json_encode($healthGuide['evaluateResult'], JSON_UNESCAPED_UNICODE)]);
+            } else {
+                $healthGuide['evaluateResult'] = json_decode($res['evaluate_result'], true);
+            }
         }
-        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 4.2 孕期营养建议
         $key = $week == 'early' ? 'early' : 'midAndLate';
