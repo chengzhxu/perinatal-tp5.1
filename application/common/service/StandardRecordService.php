@@ -291,7 +291,7 @@ class StandardRecordService
         //3.2 检查是否体重异常
         $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
         $weightDate['weightFlag'] = $exception['type'];
-        $weightDate['message'] = $exception['message'];
+        $weightDate['message'] = $consumer->births > 1 ? [] : $exception['message'];
 
         // flag = 1标识需要删除体重文案中的建议文案
         if ($flag == 1) {
