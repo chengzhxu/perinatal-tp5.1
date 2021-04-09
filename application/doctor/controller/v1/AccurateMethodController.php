@@ -310,6 +310,12 @@ class AccurateMethodController extends UserInfoController
             if (isset($param['kcal']) && $param['kcal'] != '') {
                 $save['recipe_kcal'] = $param['kcal'];
             }
+            if (isset($param['isHiddenRecipe'])) {
+                $save['is_hidden_recipe'] = $param['isHiddenRecipe'];
+            }
+            if (isset($param['recipeCategory'])) {
+                $save['recipe_category'] = $param['recipeCategory'];
+            }
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -895,6 +901,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         $report['isSave'] = $reportId != '' ? $res['is_save'] : 0;
         $report['isSend'] = $reportId != '' ? $res['is_send'] : 0;
+        $report['isHiddenRecipe'] = $reportId != '' ? $res['is_hidden_recipe'] : 0;
+        $report['recipeCategory'] = $reportId != '' ? $res['recipe_category'] : '';
 
         // 将饮食加入其中
         $standard = [
@@ -1019,7 +1027,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == null) {
             if ($reportId != '') {
 
-                if ($res['recipe'] != '' && $res['recipe_kcal'] == '') {
+                if ($res['recipe'] != '' && $res['recipe_kcal'] == '' && ($res['recipe_category'] == 'system' || $res['recipe_category'] == 'gdm')) {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], date('Y-m-d', time()));
                     $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
                     $result['healthGuide']['recipe'] = $recipe;

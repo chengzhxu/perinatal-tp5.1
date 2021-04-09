@@ -286,6 +286,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $report['recommendedIntake'] = ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']];
         $report['recommended'] = ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']];
         $report['isSave'] = $res['is_save'];
+        $report['isHiddenRecipe'] = $res['is_hidden_recipe'];
+        $report['recipeCategory'] = $res['recipe_category'];
 
         if (!empty($report['otherNutrients'])) {
             foreach ($report['otherNutrients'] as $item => $value) {
@@ -421,8 +423,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $result['healthGuide'] = $healthGuide;
 
         // 加入食谱
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
-            if ($res['recipe'] != '' && $res['recipe_kcal'] == '') {
+        if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
+            if ($res['recipe'] != '' && $res['recipe_kcal'] == '' && ($res['recipe_category'] == 'system' || $res['recipe_category'] == 'gdm')) {
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $res['create_time']);
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
                 $result['healthGuide']['recipe'] = $recipe;

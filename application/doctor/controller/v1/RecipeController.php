@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\StudioService;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\RecipeModel;
 use app\doctor\validate\RecipeValidate;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -43,8 +44,14 @@ class RecipeController extends UserInfoController
         $param = $request->post();
 
         $validate = new RecipeValidate();
-        if (!$validate->scene('saveRecipeTemplate')->check($param)) {
-            self::returnMsg(4400, [], $validate->getError());
+        if ($param['category'] == 'gdm') {
+            if (!$validate->scene('saveRecipeTemplate')->check($param)) {
+                self::returnMsg(4400, [], $validate->getError());
+            }
+        } else {
+            if (!$validate->scene('saveOtherRecipeTemplate')->check($param)) {
+                self::returnMsg(4400, [], $validate->getError());
+            }
         }
 
         /** 校验签名 */
@@ -57,17 +64,19 @@ class RecipeController extends UserInfoController
         );
 
 
-        $weightRatio = json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE);
+        $weightRatio = isset($param['weightRatio']) ? json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE) : null;
 
         $data = [
-            'calorie' => $param['calorie'],
+            'calorie' => isset($param['calorie']) ? $param['calorie'] : null,
             'title' => $param['title'],
             'recipe' => json_encode($param['recipe'], JSON_UNESCAPED_UNICODE),
-            'distribution_list' => json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE),
+            'distribution_list' => isset($param['distributionList']) ? json_encode($param['distributionList'], JSON_UNESCAPED_UNICODE) : null,
             'weight_ratio' => $weightRatio,
-            'radio' => json_encode($param['radio'], JSON_UNESCAPED_UNICODE),
+            'radio' => isset($param['radio']) ? json_encode($param['radio'], JSON_UNESCAPED_UNICODE) : null,
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-            'food_num' => $param['weightRatio']['total_num']['num'],
+            'food_num' => isset($param['weightRatio']['total_num']['num']) ? $param['weightRatio']['total_num']['num'] : null,
+            'category' => $param['category'],
+            'remark' => isset($param['remark']) ? $param['remark'] : '',
         ];
 
         $weiXin = new Weixin();
@@ -88,7 +97,7 @@ class RecipeController extends UserInfoController
     }
 
     /**
-     * 方法描述 设置默认食谱模板
+     * 方法描述 设置GDM默认食谱模板
      *
      * @author   zhd
      * @date 2021-03-02 17:43:30
@@ -202,21 +211,10 @@ class RecipeController extends UserInfoController
         $pageSize = $request->get('pageSize', 10);
         $calorie = $request->get('calorie', '');
         $title = $request->get('title', '');
+        $category = $request->get('category', '');
 
-        $where = [];
-
-        $where[] = ['is_delete', '=', 0];
-        $where[] = ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']];
-
-        if ($calorie != '') {
-            $where[] = ['calorie', '=', $calorie];
-        }
-        if ($title != '') {
-            $where[] = ['title', 'like', '%' . $title . '%'];
-        }
-
-        $weiXin = new Weixin();
-        $data = $weiXin->selectCommon('t_recipe_template', $where, 'id templateId, calorie, title, is_default isDefault, recipe', $page, $pageSize);
+        $recipeModel = new RecipeModel();
+        $data = $recipeModel->recipeList($calorie, $title, $category, $this->userInfo['relOutpatientId'],$page, $pageSize);
 
         $resArray = $data->toArray();
         $dataList = $resArray['data'];
@@ -267,8 +265,22 @@ class RecipeController extends UserInfoController
     {
 
         $templateId = $request->get('templateId', '');
+
+        if ($templateId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
         $weiXin = new Weixin();
-        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio');
+        $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio, remark, category');
 
         if (empty($recipeInfo)) {
             self::returnMsg(4400, [], '食谱未发现');
@@ -280,5 +292,45 @@ class RecipeController extends UserInfoController
         $recipeInfo['radio'] = json_decode($recipeInfo['radio'], true);
 
         self::returnMsg(200, $recipeInfo);
+    }
+
+    /**
+     * 方法描述 获取分类内容标题
+     *
+     * @author   zhd
+     * @date 2021-03-31 17:51:30
+     * @param $request
+     * @name time
+     */
+    public function getCategoryItem(Request $request)
+    {
+
+        $category = $request->get('category', '');
+        if ($category == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        switch ($category) {
+            case 'system' :
+
+                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue');
+                break;
+
+            default:
+                $result = $bloodSugarModel->selectCommon('t_recipe_template', ['category' => $category, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], "title, id templateId, '{$category}' as 'category'");
+                break;
+        }
+
+        self::returnMsg(200, $result);
     }
 }
