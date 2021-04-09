@@ -323,7 +323,7 @@ class RecipeController extends UserInfoController
         switch ($category) {
             case 'system' :
 
-                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue');
+                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue', 'template_type desc');
                 break;
 
             default:
