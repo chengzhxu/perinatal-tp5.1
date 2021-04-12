@@ -977,6 +977,11 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 3 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
+
+        if ($reportId != '') {
+            $consumer->births = $res['currentBirths'];
+        }
+
         $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
 
         $result['weightReport'] = $weightDate;

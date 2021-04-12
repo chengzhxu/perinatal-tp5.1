@@ -14,10 +14,12 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
+use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
 use app\common\service\QuestionnaireService;
+use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -130,6 +132,13 @@ class InterventionController extends UserInfoController
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
+        // 加入体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
+        if ($data['interventionId'] != null) {
+            $consumer->births = $data['currentBirths'];
+        }
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer);
+
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
@@ -144,6 +153,8 @@ class InterventionController extends UserInfoController
                 $consumerInfo['illness'][$item] = $value;
             }
 
+            $consumerInfo['weightReport'] = $weightDate;
+
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
         }
 
@@ -154,6 +165,8 @@ class InterventionController extends UserInfoController
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+
+            $consumerInfo['weightReport'] = $weightDate;
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
                 /** 设置用户当时的生化指标 */
@@ -379,6 +392,9 @@ class InterventionController extends UserInfoController
                 }
             }
         }
+
+        // 加入体重数据
+        $distribution['weightReport'] = $weightDate;
 
         self::returnMsg(200, $distribution);
     }
