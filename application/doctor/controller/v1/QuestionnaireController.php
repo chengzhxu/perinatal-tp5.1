@@ -223,10 +223,18 @@ class QuestionnaireController extends UserInfoController
                     $data['recipe_kcal'] = $param['kcal'];
                 }
 
+                if (isset($param['isHiddenRecipe'])) {
+                    $data['is_hidden_recipe'] = $param['isHiddenRecipe'];
+                }
+
+                if (isset($param['recipeCategory'])) {
+                    $data['recipe_category'] = $param['recipeCategory'];
+                }
+
                 $data['saver'] = $this->userInfo['id'];
 
                 // 设置保存时孕周
-                $data['current_gestational_week'] = $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+                $data['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
                 // 设置保存时孕期
                 $week = week($consumerInfo['lastMenstrual']);
@@ -553,10 +561,10 @@ class QuestionnaireController extends UserInfoController
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended, 'recipe' => []];
 
         // 为低危组加入食谱数据
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == null) {
+        if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
             if ($ffqInfo['isSave'] == 1) {
 
-                if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '') {
+                if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '' && ($ffqInfo['recipeCategory'] == 'system' || $ffqInfo['recipeCategory'] == 'gdm')) {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
 
                     $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],

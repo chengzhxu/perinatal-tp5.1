@@ -54,6 +54,10 @@ class RecipeValidate extends Validate
             'distributionList',
             'weightRatio',
         ],
+        'saveOtherRecipeTemplate' => [
+            'title',
+            'recipe',
+        ],
     ];
 
 }

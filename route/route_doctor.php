@@ -453,6 +453,9 @@ Route::group(['name' => ':version/doctor/recipe'], function () {
 
     // 获取自定义食谱详情
     Route::rule('recipeInfo', 'doctor/:version.recipe/recipeInfo', 'get|options');
+
+    // 获取分类内容标题
+    Route::rule('getCategoryItem', 'doctor/:version.recipe/getCategoryItem', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/riskScreening'], function () {

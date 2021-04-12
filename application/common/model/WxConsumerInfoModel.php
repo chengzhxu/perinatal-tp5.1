@@ -35,6 +35,7 @@ use think\Model;
  * @property int $is_evaluation
  * @property int $fetus_number
  * @property int $is_audit
+ * @property int births
  *
  */
 class WxConsumerInfoModel extends Model
