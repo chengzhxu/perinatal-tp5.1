@@ -979,7 +979,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
 
         if ($reportId != '') {
-            $consumer->births = $res['currentBirths'];
+            $consumer->births = $res['current_births'];
         }
 
         $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
