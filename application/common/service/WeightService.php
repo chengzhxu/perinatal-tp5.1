@@ -848,6 +848,7 @@ class WeightService
             'births'    => $res['currentBirths'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
             'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate']),
+            'isEvaluation' => $consumerInfo['isEvaluation'],
         ];
 
         $report = [
