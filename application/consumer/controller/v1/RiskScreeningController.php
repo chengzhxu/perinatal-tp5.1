@@ -80,8 +80,6 @@ class RiskScreeningController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $oldConsumer = clone $consumer;
-
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -180,19 +178,22 @@ class RiskScreeningController
         // 7 重置体重数据
         // 7.1.初始化孕期体重表
         // 7.2重置孕妇体重数据
-        if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
-            || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
+        if ($consumer->pregnancy_weight != $baseInfo['pregnancyWeight']
+            || intval($consumer->height * 100) !== intval($baseInfo['height'] * 100)) {
             $weightService->resetCurve($consumer, $bmi, true);
         }
 
         // 7.3.生理周期导致孕周变化
-        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
-            || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
+        if ($consumer->last_menstrual !== $baseInfo['lastMenstrual']
+            || intval($consumer->pregnancy_weight * 100) !== intval($baseInfo['pregnancyWeight'] * 100)) {
             $weightService->resetWeight($consumer);
         }
 
         // 7.2问卷中的当前体重当作当天记体重的值
-        $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
+        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
+
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         self::returnMsg(200, [], '测评成功');
     }
