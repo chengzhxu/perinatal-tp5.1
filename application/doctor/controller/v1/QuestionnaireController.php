@@ -237,8 +237,8 @@ class QuestionnaireController extends UserInfoController
                 $data['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
                 // 设置保存时孕期
-                $week = week($consumerInfo['lastMenstrual']);
-                $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
+                $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+                $status = $week == 'mid' ? 'middle' : $week;
                 $data['during_pregnancy'] = $status;
             }
 
@@ -452,8 +452,8 @@ class QuestionnaireController extends UserInfoController
 
 
         // 计算报告的孕周
-        $gesWeek = week($consumerInfo['lastMenstrual']);
-        $status = $gesWeek < 29 ? $gesWeek < 13 ? "early" : "middle" : "late";
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $status = $week == 'mid' ? 'middle' : $week;
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
 
         // 加入孕周和孕期

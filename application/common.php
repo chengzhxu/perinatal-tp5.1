@@ -644,10 +644,10 @@ if (!function_exists('get_client_ip'))
     function getGestationalWeek($lastMenstrual, $currentDate)
     {
         $gestationalWeek = week($lastMenstrual, strtotime($currentDate));
-        if ($gestationalWeek < 13) {
+        if ($gestationalWeek < 15) {
             return 'early';
         }
-        if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
+        if ($gestationalWeek >= 15 && $gestationalWeek < 29) {
             return 'mid';
         }
         if ($gestationalWeek >= 29) {
