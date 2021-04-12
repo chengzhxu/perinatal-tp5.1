@@ -502,7 +502,7 @@ class WeightService
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
             // 若孕妇为多胎
-            if ($consumer->is_evaluation == 1 && $consumer->births > 1) {
+            if ($consumer->births > 1) {
                 $resultArray[0] = Config::get('corveweight.births.common');
 
                 $advice = config('weightadvice.early.births');
@@ -561,7 +561,7 @@ class WeightService
             }
 
             // 若孕妇为多胎
-            if ($consumer->is_evaluation == 1 && $consumer->births > 1) {
+            if ($consumer->births > 1) {
                 $resultArray[0] = Config::get('corveweight.births.common');
 
                 $advice = config('weightadvice.' . $week . '.births');
