@@ -197,16 +197,104 @@ class JobController
      */
     public function resetWeightCurve()
     {
+        $res = Db::name('z_reset_weight_list')
+            ->where(['flag' => 0])
+            ->limit(2000)
+            ->select();
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy(188);
         $weightService = new WeightService();
-        $bmi = CalculatUtil::bmi($consumer['height']  / 100, $consumer['pregnancy_weight']);
-        $bmi = round($bmi, 2);
+        foreach ($res as $item => $value) {
+            $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
+            $bmi = round($bmi, 2);
 
-        $weightService->resetCurve($consumer, $bmi, true);
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $value['id'];
+
+            $weightService->resetCurve($consumer, $bmi, true);
+        }
+
 
         $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => 0, 'gestationAge' => 0]);
 
         self::returnMsg();
+    }
+
+    private function weightWarning($gestationAge, $weightChange, $bmi)
+    {
+        // 孕早期
+        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+
+            // bmi小于30 非肥胖
+            if ($bmi < Constant::MAX_BIM) {
+
+                if ($weightChange > Constant::WEIGHT_UPPER) {
+                    // 超重预警
+                    $warningType = '孕早期-bmi小于30-超重预警';
+                    $warningString = '增重过多';
+                    $resultArray[0] = config('corveweight.early.non_obese.overweight.key1');
+                    $resultArray[1] = config('corveweight.early.non_obese.overweight.key2');
+                    $resultArray[2] = config('corveweight.early.non_obese.overweight.key3');
+                } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
+                    // 减重预警
+                    $warningType = '孕早期-bmi小于30-减重预警';
+                    $warningString = '减重';
+                    $resultArray[0] = config('corveweight.early.non_obese.weight_loss.key1');
+                    $resultArray[1] = config('corveweight.early.non_obese.weight_loss.key2');
+                    $resultArray[2] = config('corveweight.early.non_obese.weight_loss.key3');
+                }
+            } else {
+                if ($weightChange > Constant::WEIGHT_UPPER) {
+                    // 增重预警
+                    $warningType = '孕早期-bmi大等30-增重预警';
+                    $warningString = '增重过多';
+                    $resultArray[0] = config('corveweight.early.obese.overweight.key1');
+                    $resultArray[1] = config('corveweight.early.obese.overweight.key2');
+                    $resultArray[2] = config('corveweight.early.obese.overweight.key3');
+                } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
+                    // 减重预警
+                    $warningType = '孕早期-bmi大等30-减重预警';
+                    $warningString = '减重';
+                    $resultArray[0] = config('corveweight.early.obese.minus.key1');
+                }
+            }
+
+        } else {
+
+            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
+                $str = "中";
+            } else {
+                $str = "晚";
+            }
+
+            // 孕中晚期
+            if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+                // 减重预警
+                $warningType = '孕中晚期-bmi小于30-增重过少预警';
+                $warningString = '增重过少';
+                $resultArray[0] = str_replace('midnight', $str, config('corveweight.late.common.little.key1'));
+                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], config('corveweight.late.common.little.key2'));
+                $resultArray[2] = config('corveweight.late.common.little.key3');
+            } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+                // 减重预警
+                $warningType = '孕中晚期-bmi大等30-增重过少预警';
+                $warningString = '增重过少';
+                $resultArray[0] = str_replace('midnight', $str, config('corveweight.late.common.minus.key1'));
+                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], config('corveweight.late.common.minus.key2'));
+                $resultArray[2] = config('corveweight.late.common.minus.key3');
+            }elseif ($weightChange > $curveWeight['upperLimit']) {
+                // 增重预警
+                $warningType = '孕中晚期-增重预警';
+                $warningString = '增重过多';
+                $resultArray[0] = str_replace('midnight', $str, config('corveweight.late.common.overweight.key1'));
+                $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], config('corveweight.late.common.overweight.key2'));
+                $resultArray[2] = config('corveweight.late.common.overweight.key3');
+            } else {
+
+                $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                $warningType = $warningRes['warning'];
+                $resultArray = $warningRes['result'];
+                $warningString = $warningRes['warningString'];
+            }
+        }
     }
 }
