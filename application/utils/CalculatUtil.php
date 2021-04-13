@@ -88,7 +88,7 @@ class CalculatUtil
             $result = 1500;
         }
 
-        if ($week >= 13 && $week < 29) {
+        if ($week >= 15 && $week < 29) {
             $result += 200;
         }
         if ($week >= 29) {

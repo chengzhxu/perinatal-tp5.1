@@ -453,7 +453,7 @@ function gestationalWeek($lastMenstrual, $currTime = '')
     return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
-function week($lastMenstrual, $currTime = '')
+function week($lastMenstrual, $currTime = '', $flag = 0)
 {
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
@@ -477,7 +477,7 @@ function week($lastMenstrual, $currTime = '')
         $week = 42;
         $day = 0;
     }
-    if ($day !== 0) {
+    if ($day !== 0 && $flag == 0) {
         $week++;
     }
 

@@ -165,7 +165,6 @@ class WeightService
 
         $lastMenstrual = $consumer->last_menstrual;
         $pregnancyWeight = $consumer->pregnancy_weight;
-        $startDate = date_create($lastMenstrual);
 
 
         $weekWeights = [];
@@ -174,16 +173,7 @@ class WeightService
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
             if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
 
-            $endDate = date_create($consumerWeight['record_date']);
-
-            $days = date_diff($endDate, $startDate)->days;
-
-            // 计算孕周
-            if ($days % 7 === 0) {
-                $gestationAge = $days/7 + 1;
-            } else {
-                $gestationAge = floor($days/7) + 1;
-            }
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
 
             $weekWeights[$gestationAge] = $consumerWeight['weight'];
         }
