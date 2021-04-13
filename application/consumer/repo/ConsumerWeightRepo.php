@@ -74,6 +74,7 @@ class ConsumerWeightRepo extends base
             ->where('is_delete', '=', 0)
             ->where('record_date', '>=', $startDate)
             ->where('record_date', '<', $endDate)
+            ->whereNotNull('weight')
             ->order('record_date', 'ASC')
             ->select()
             ->toArray();

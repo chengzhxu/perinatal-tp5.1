@@ -269,7 +269,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             'gestationalWeek' => $res['current_gestational_week'],
             'births'    => $res['current_births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'groupLabel' => $consumerInfo['groupLabel'],
+            'groupLabel' => $res['current_group']
         ];
 
         // 1 查询用户信息
@@ -377,8 +377,18 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        $healthGuide = [];
         // 2.1 加入孕期生活方式及身体活动评估
-        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($userInfo['id']);
+        $sportAdvice = json_decode($res['sport_advice'], true);
+
+        if ($res['standard_record'] == '') {
+            $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($userInfo['id']);
+            $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
+
+            $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['standard_record' => json_encode($result['lifeAndSport'], JSON_UNESCAPED_UNICODE)]);
+        } else {
+            $result['lifeAndSport'] = json_decode($res['standard_record'], true);
+        }
 
         // 3 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
@@ -389,35 +399,27 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $result['weightReport'] = $weightDate;
 
         // 健康指导
-        $healthGuide = [];
         //4.1 获取风险评估结果 或 高危因素筛查结果
         $consumerInfo['groupLabel'] = $res['current_group'];
-        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+        if ($res['evaluate_result'] == '') {
+            $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+            $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['evaluate_result' => json_encode($healthGuide['evaluateResult'], JSON_UNESCAPED_UNICODE)]);
+        } else {
+            $healthGuide['evaluateResult'] = json_decode($res['evaluate_result'], true);
+        }
 
         // 4.2 孕期营养建议
-        $key = $res['during_pregnancy'] == 'early' ? 'early' : 'midAndLate';
-        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+        $healthGuide['nutritionAdvice'] = json_decode($res['nutrition_advice'], true);
 
         // 4.3 生活方式
         // 2.1 加入孕期生活方式及身体活动评估
-        $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 1);
-        $healthGuide['lifeAdvice'] = $lifeAdvice;
+        $healthGuide['lifeAdvice'] = json_decode($res['life_advice'], true);
 
         // 4.4 运动方式
-        $sportAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $userInfo['id'], 2);
-        $sportAdvice['advice'] = json_decode($sportAdvice['advice'], true);
-
-        if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
-            $reach = 1;
-        }
-        if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-            $reach = 2;
-        }
-        $sportAdvice['reach'] = $reach;
         $healthGuide['sportAdvice'] = $sportAdvice;
 
         // 4.5 体重建议
-        $healthGuide['weightAdvice'] = $weightDate['message'];
+        $healthGuide['weightAdvice'] = json_decode($res['weight_advice'], true);
 
         // 4.6 医嘱
         $healthGuide['doctorAdvice'] = $res['doctor_advice'];

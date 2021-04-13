@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\common\service\AccurateMethodService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
@@ -214,7 +215,7 @@ class AccurateMethodController extends UserInfoController
      * @param $request
      * @name time
      */
-    public function saveAccurateReport(Request $request)
+    public function saveAccurateReport(Request $request, StandardRecordService $standardRecordService)
     {
 
         $param = $request->post();
@@ -316,6 +317,11 @@ class AccurateMethodController extends UserInfoController
             if (isset($param['recipeCategory'])) {
                 $save['recipe_category'] = $param['recipeCategory'];
             }
+
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $param['consumerId'];
+            $resultTxt = $standardRecordService->resultTxt($consumerInfo, $consumer);
+            $save['evaluate_result'] = json_encode($resultTxt, JSON_UNESCAPED_UNICODE);
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
         } else {
@@ -844,7 +850,7 @@ class AccurateMethodController extends UserInfoController
             'hospitalName' => $hospitalName['hospitalName'],
             'births'    => $reportId != '' ? $res['current_births'] : $consumerInfo['births'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'groupLabel' => $consumerInfo['groupLabel'],
+            'groupLabel' => $reportId != '' ? $res['current_group'] : $consumerInfo['groupLabel'],
         ];
 
         // 1 查询用户信息
@@ -971,11 +977,54 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        // 4、健康指导
+        $healthGuide = [];
+
         // 2.1 加入孕期生活方式及身体活动评估
-        $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+        if ($reportId != '') {
+            $sportAdvice = json_decode($res['sport_advice'], true);
+
+            if ($res['standard_record'] == '') {
+                $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+                $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
+
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['standard_record' => json_encode($result['lifeAndSport'], JSON_UNESCAPED_UNICODE)]);
+            } else {
+                $result['lifeAndSport'] = json_decode($res['standard_record'], true);
+            }
+
+            $healthGuide['sportAdvice'] = $sportAdvice;
+            $healthGuide['lifeAdvice'] = json_decode($res['life_advice'], true);
+
+        } else {
+            $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
+            if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
+                // 4.3 生活方式
+                $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
+                $healthGuide['lifeAdvice'] = $lifeAdvice;
+
+                // 4.4 运动方式
+                $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
+                if (!empty($sportAdvice)) {
+                    if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
+                        $reach = 1;
+                    }
+                    if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
+                        $reach = 2;
+                    }
+                    $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
+                    $result['lifeAndSport']['sport']['reach'] = $reach;
+                }
+            } else {
+                $healthGuide['lifeAdvice'] = [];
+                $healthGuide['sportAdvice'] = [];
+            }
+        }
+
+        // 查询孕妇信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         // 3 加入体重信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $reportDate = $reportId != '' ? $res['create_time'] : date('Y-m-d', time());
 
         if ($reportId != '') {
@@ -983,45 +1032,34 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
-
         $result['weightReport'] = $weightDate;
 
-        // 健康指导
-        $healthGuide = [];
         //4.1 获取风险评估结果 或 高危因素筛查结果
         if ($reportId != '') {
             $consumerInfo['groupLabel'] = $res['current_group'];
-        }
-        $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
-
-        // 4.2 孕期营养建议
-        $key = $week == 'early' ? 'early' : 'midAndLate';
-        $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
-
-        if (isset($result['lifeAndSport']['life']) && !empty($result['lifeAndSport']['life'])) {
-            // 4.3 生活方式
-            $lifeAdvice = $standardRecordService->getStandardInfoResultByOp($result['lifeAndSport']['life'][0]['operationToken'], $consumerId, 1);
-            $healthGuide['lifeAdvice'] = $lifeAdvice;
-
-            // 4.4 运动方式
-            $sportAdvice = StandardRecordService::conclusion($result['lifeAndSport']['sport']['sportList'], $week == 'early' ? 'early' : 'middleLate', $consumerId, $consumerInfo['groupLabel']);
-            if (!empty($sportAdvice)) {
-                if ($sportAdvice['conclusion'] == Constant::STANDARD_COMPLETE) {
-                    $reach = 1;
-                }
-                if ($sportAdvice['conclusion'] == Constant::STANDARD_NOT_COMPLETE) {
-                    $reach = 2;
-                }
-                $healthGuide['sportAdvice'] = ['advice' => $sportAdvice, 'reach' => $reach, 'pregnancy' => $week == 'early' ? 'early' : 'middleLate', 'conclusion' => $sportAdvice['conclusion']];
-                $result['lifeAndSport']['sport']['reach'] = $reach;
+            if ($res['evaluate_result'] == '') {
+                $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
+                $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['evaluate_result' => json_encode($healthGuide['evaluateResult'], JSON_UNESCAPED_UNICODE)]);
+            } else {
+                $healthGuide['evaluateResult'] = json_decode($res['evaluate_result'], true);
             }
-        } else {
-            $healthGuide['lifeAdvice'] = [];
-            $healthGuide['sportAdvice'] = [];
         }
+
+
 
         // 4.5 体重建议
-        $healthGuide['weightAdvice'] = $weightDate['message'];
+        if ($reportId != '') {
+            $healthGuide['weightAdvice'] = json_decode($res['weight_advice'], true);
+
+            // 4.2 孕期营养建议
+            $healthGuide['nutritionAdvice'] = json_decode($res['nutrition_advice'], true);
+        } else {
+            $healthGuide['weightAdvice'] = $weightDate['message'];
+
+            // 4.2 孕期营养建议
+            $key = $week == 'early' ? 'early' : 'midAndLate';
+            $healthGuide['nutritionAdvice'] = config('nutrition.nutrition')[$key];
+        }
 
         // 4.6 医嘱
         $healthGuide['doctorAdvice'] = $reportId != '' ? $res['doctor_advice'] : '';
