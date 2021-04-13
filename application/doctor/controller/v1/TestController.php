@@ -5,6 +5,8 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\redis\RedisManager;
 use app\common\model\Weixin;
+use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
@@ -136,12 +138,15 @@ class TestController extends Controller
     public function testseven()
     {
 
-        $as = [
-            'a' => 1,
-            'b' => 2,
-            'c' => 3
-        ];
+        $consumer = WxConsumerInfoRepo::getConsumerBy(188);
+        $weightService = new WeightService();
+        $bmi = CalculatUtil::bmi($consumer['height']  / 100, $consumer['pregnancy_weight']);
+        $bmi = round($bmi, 2);
 
-        self::returnMsg(200, array_chunk(array_keys($as), 2));
-     }
+        $weightService->resetCurve($consumer, $bmi, true);
+
+        $weightService->resetWeight($consumer);
+
+        self::returnMsg();
+    }
 }

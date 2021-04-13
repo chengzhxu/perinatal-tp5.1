@@ -340,7 +340,6 @@ class WeightService
         }
 
 
-        array_unshift($curves, $curve);
 
         $data = [
             'bmiRange' => $bmiRange,
