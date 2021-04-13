@@ -17,7 +17,9 @@ namespace app\doctor\controller\v1;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\EvaluationService;
+use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
@@ -183,5 +185,28 @@ class JobController
                 }
             }
         }
+    }
+
+    /**
+     * 方法描述 重置体重曲线上下中线
+     *
+     * @author   zhd
+     * @date 2021-04-13 16:31:30
+     * @param
+     * @name time
+     */
+    public function resetWeightCurve()
+    {
+
+        $consumer = WxConsumerInfoRepo::getConsumerBy(188);
+        $weightService = new WeightService();
+        $bmi = CalculatUtil::bmi($consumer['height']  / 100, $consumer['pregnancy_weight']);
+        $bmi = round($bmi, 2);
+
+        $weightService->resetCurve($consumer, $bmi, true);
+
+        $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => 0, 'gestationAge' => 0]);
+
+        self::returnMsg();
     }
 }
