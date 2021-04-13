@@ -14,6 +14,8 @@
 namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
+use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
@@ -98,6 +100,13 @@ class InterventionController extends Controller
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
 
+        // 加入体重信息
+        $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
+        if ($data['interventionId'] != null) {
+            $consumer->births = $data['currentBirths'];
+        }
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer);
+
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
@@ -106,6 +115,8 @@ class InterventionController extends Controller
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             $consumerInfo['bmi'] = round($bmi, 2);
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+
+            $consumerInfo['weightReport'] = $weightDate;
 
             if (isset($data['interventionId']) && $data['interventionId'] != null) {
                 /** 设置用户当时的生化指标 */
@@ -338,6 +349,9 @@ class InterventionController extends Controller
         $giTable = $this->getGiTable();
         $distribution['giLowTable'] = $giTable['giLowTable'];
         $distribution['giMediumTable'] = $giTable['giMediumTable'];
+
+        // 加入体重数据
+        $distribution['weightReport'] = $weightDate;
 
         self::returnMsg(200, $distribution);
     }

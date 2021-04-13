@@ -392,7 +392,6 @@ class QuestionnaireService
             'drinks' => 0,
             'drinksSugarFree' => 0,
             'operationToken' => $chars,
-            'currentBirths' => $userInfo['births'],
             'editionRecord' => 1,
         ];
 
