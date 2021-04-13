@@ -236,6 +236,9 @@ class QuestionnaireController extends UserInfoController
                 // 设置保存时孕周
                 $data['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
+                // 设置保存时胎数
+                $data['current_births'] = $consumerInfo['births'];
+
                 // 设置保存时孕期
                 $week = week($consumerInfo['lastMenstrual']);
                 $status = $week < 29 ? $week < 13 ? "early" : "middle" : "late";
@@ -447,7 +450,7 @@ class QuestionnaireController extends UserInfoController
 
         $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
         $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
-        $result['userInfo']['births'] = $ffqInfo['currentBirths'];
+        $result['userInfo']['births'] = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
         $result['userInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
 
@@ -485,7 +488,7 @@ class QuestionnaireController extends UserInfoController
         $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $consumerId);
 
         //3.1 加入体重模块信息
-        $consumer->births = $ffqInfo['currentBirths'];
+        $consumer->births = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
         $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1);
 
         //4.1 问卷结果
