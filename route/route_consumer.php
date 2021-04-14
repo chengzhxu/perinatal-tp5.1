@@ -250,6 +250,9 @@ Route::group(['name' => ':version/consumer/riskScreening'], function () {
 
     // 查询高危因素筛查信息
     Route::rule('getRiskScreeningInfo', 'consumer/:version.riskScreening/getRiskScreeningInfo', 'get|options');
+
+    // 获取高危因素筛查结果
+    Route::rule('getRiskScreeningResult', 'consumer/:version.riskScreening/getRiskScreeningResult', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/visit'], function () {
