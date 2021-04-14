@@ -1146,7 +1146,7 @@ class StudioController extends UserInfoController
                 }
             } else {
                 if (!empty($advanced)) {
-                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age'], ['is_delete' => 1]);
+                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age'], ['op_status' => 1]);
                     $ff = 1;
                 }
             }
@@ -1168,7 +1168,7 @@ class StudioController extends UserInfoController
                 }
             } else {
                 if (!empty($bmiResult)) {
-                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat'], ['is_delete' => 1]);
+                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat'], ['op_status' => 1]);
                     $ff = 1;
                 }
             }
