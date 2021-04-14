@@ -466,3 +466,12 @@ Route::group(['name' => ':version/doctor/riskScreening'], function () {
     // 查询高危因素筛查信息
     Route::rule('getRiskScreeningInfo', 'doctor/:version.riskScreening/getRiskScreeningInfoByDoctor', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/script'], function () {
+
+    // 重置体重曲线上下中线
+    Route::rule('resetWeightCurve', 'doctor/:version.script/resetWeightCurve', 'get|options');
+
+    // 查询高危因素筛查信息
+    Route::rule('resetWeightWarning', 'doctor/:version.script/resetWeightWarning', 'get|options');
+})->middleware('log');
