@@ -194,7 +194,7 @@ class RiskScreeningController
         // 7.2问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
 
-        self::returnMsg(200, [], '测评成功');
+        self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }
 
     /**
