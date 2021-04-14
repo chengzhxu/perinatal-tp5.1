@@ -203,6 +203,7 @@ class JobController
             ->select();
 
         $weightService = new WeightService();
+        $weiXin = new Weixin();
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
             $bmi = round($bmi, 2);
@@ -211,16 +212,43 @@ class JobController
             $consumer->id = $value['id'];
 
             $weightService->resetCurve($consumer, $bmi, true);
+            $weightService->resetWeight($consumer);
+
+
         }
-
-
-        $resMsg = (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => 0, 'gestationAge' => 0]);
 
         self::returnMsg();
     }
 
-    private function weightWarning($gestationAge, $weightChange, $bmi)
+    public function resetWeightWarning()
     {
+        $res = Db::table('z_reset_weight_list')
+            ->where(['flag' => 1, 'weight' => 0])
+            ->limit(2000)
+            ->select();
+
+        $weightService = new WeightService();
+        $weiXin = new Weixin();
+
+        foreach ($res as $item => $value) {
+            $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
+            $bmi = round($bmi, 2);
+
+            $rangeValue = $weightService->getRangeValue($bmi);
+
+            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $rangeValue, $bmi, $weightService, $weiXin);
+        }
+
+    }
+
+    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $rangeValue, $bmi, WeightService $weightService, Weixin $weiXin)
+    {
+
+        $warningType = '';
+        $warningString = '';
+        $resultArray = [];
+        $update = 1;
+
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
@@ -260,28 +288,28 @@ class JobController
 
         } else {
 
-            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
+            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
                 $str = "中";
             } else {
                 $str = "晚";
             }
 
             // 孕中晚期
-            if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+            if ($bmi < Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // 减重预警
                 $warningType = '孕中晚期-bmi小于30-增重过少预警';
                 $warningString = '增重过少';
                 $resultArray[0] = str_replace('midnight', $str, config('corveweight.late.common.little.key1'));
                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], config('corveweight.late.common.little.key2'));
                 $resultArray[2] = config('corveweight.late.common.little.key3');
-            } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+            } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // 减重预警
                 $warningType = '孕中晚期-bmi大等30-增重过少预警';
                 $warningString = '增重过少';
                 $resultArray[0] = str_replace('midnight', $str, config('corveweight.late.common.minus.key1'));
                 $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], config('corveweight.late.common.minus.key2'));
                 $resultArray[2] = config('corveweight.late.common.minus.key3');
-            }elseif ($weightChange > $curveWeight['upperLimit']) {
+            }elseif ($weightChange > $upperLimit) {
                 // 增重预警
                 $warningType = '孕中晚期-增重预警';
                 $warningString = '增重过多';
@@ -290,10 +318,27 @@ class JobController
                 $resultArray[2] = config('corveweight.late.common.overweight.key3');
             } else {
 
-                $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
                 $warningType = $warningRes['warning'];
                 $resultArray = $warningRes['result'];
                 $warningString = $warningRes['warningString'];
+            }
+        }
+
+        if ($warningType != '') {
+            if (empty($warning)) {
+                $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'weight_warning' => 1, 'remark' => $warningString]);
+            } else {
+                if ($warning['weightWarning'] != 1) {
+                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
+                }
+            }
+
+            $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumerId, 'remark' => $warningType, 'warning_type' => 'weight']);
+        } else {
+
+            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
     }
