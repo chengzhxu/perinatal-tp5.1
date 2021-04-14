@@ -51,20 +51,12 @@ class WeightService
         $consumerId = $consumer->id;
 
         // 1.根据日期，计算是那一次孕周
-        $startDate = date_create($consumer->last_menstrual);
-        $endDate = date_create($date);
-        $days = date_diff($endDate, $startDate)->days;
         // 末次生理期=孕1周的第一天
 
         // 计算孕周
-        if ($days % 7 === 0) {
-            $gestationAge = $days/7 + 1;
-        } else {
-            $gestationAge = intval(floor($days/7)) + 1;
-        }
-
-        $prevDays = ($gestationAge - 1) * 7;
-        $nextDays = $gestationAge * 7;
+        $gestationAge = week($consumer->last_menstrual, strtotime($date), 1);
+        $prevDays = $gestationAge * 7;
+        $nextDays = ($gestationAge + 1) * 7;
 
         $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($consumer->last_menstrual)));
         $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($consumer->last_menstrual)));
