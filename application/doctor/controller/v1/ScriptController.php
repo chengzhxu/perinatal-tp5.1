@@ -49,6 +49,8 @@ class ScriptController
 
             $consumer = new WxConsumerInfoModel();
             $consumer->id = $value['id'];
+            $consumer->last_menstrual = $value['last_menstrual'];
+            $consumer->pregnancy_weight = $value['pregnancy_weight'];
 
             $weightService->resetCurve($consumer, $bmi, true);
             $weightService->resetWeight($consumer);
