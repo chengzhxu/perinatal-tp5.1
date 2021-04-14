@@ -497,7 +497,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
@@ -559,7 +559,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
@@ -608,7 +608,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0 
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
@@ -679,7 +679,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
@@ -731,7 +731,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
                 'left'
@@ -786,7 +786,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join(
                 '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
 JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 
+WHERE ill.op_status = 0 and ill.is_delete = 0
 GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1',
                 'left'
