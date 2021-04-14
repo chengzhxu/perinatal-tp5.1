@@ -65,6 +65,7 @@ class WeightModel
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
 	                         max(weight.update_time) screeningDate,
+	                         consumerInfo.births,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
             )

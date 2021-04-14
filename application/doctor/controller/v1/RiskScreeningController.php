@@ -40,6 +40,7 @@ class RiskScreeningController extends UserInfoController
     {
 
         $search = $request->get('search', '');
+        $groupLabel = $request->get('groupLabel', '');
         $startTime = $request->get("startTime", '');
         $endTime = $request->get("endTime", '');
         $page = $request->get('page', 1);
@@ -61,6 +62,10 @@ class RiskScreeningController extends UserInfoController
         }
 
         $where = [];
+        if ($groupLabel != '') {
+            $where[] = ['result.group_label', '=', $groupLabel];
+        }
+
         if ($startTime != '') {
             $where[] = ['result.update_time', '>=', $startTime];
         }

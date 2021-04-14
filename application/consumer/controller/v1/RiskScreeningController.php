@@ -195,7 +195,7 @@ class RiskScreeningController
 
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
-        self::returnMsg(200, [], '测评成功');
+        self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }
 
     /**
@@ -212,6 +212,15 @@ class RiskScreeningController
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
@@ -258,5 +267,33 @@ class RiskScreeningController
         ];
 
         self::returnMsg(200, $data);
+    }
+
+    public function getRiskScreeningResult(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+
+        $result = [
+            'groupLabel' => '',
+            'illnessList' => [],
+        ];
+        if (!empty($risk)) {
+            $result['groupLabel'] = $risk['groupLabel'];
+            $result['illnessList'] = json_decode($risk['illnessList'], true);
+        }
+
+        self::returnMsg(200, $result);
     }
 }
