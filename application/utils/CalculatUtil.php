@@ -198,7 +198,7 @@ class CalculatUtil
      *
      */
     private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight, $formula_before_midlineweight) {
-        for ($x = 1; $x < 14; $x++) {
+        for ($x = 0; $x < 14; $x++) {
             $result[] = [
                 'week' => $x,
                 'lowestweight' => number_format( $formula_before_lowestweight * $x , 2),

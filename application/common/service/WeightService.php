@@ -181,8 +181,11 @@ class WeightService
         // 重置孕妇孕周体重数据
         ConsumerPregnancyWeightRepo::updateData(
             ['pregnancy_weight' => 0.00, 'weight_change' => null],
-            ['consumer_id' => $consumerId]
+            [['consumer_id', '=', $consumerId], ['gestation_age', '<>', 0]]
         );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_consumer_pregnancy_weight', [['consumer_id', '=', $consumerId], ['gestation_age', '=', 0]], ['weight_change' => 0]);
 
         // 重新赋值新的数据
         foreach ($weekWeights as $week => $value) {
