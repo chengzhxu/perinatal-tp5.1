@@ -38,7 +38,7 @@ class ScriptController
     {
         $res = Db::name('z_reset_weight_list')
             ->where(['flag' => 0])
-            ->limit(2000)
+            ->limit(1000)
             ->select();
 
         $weightService = new WeightService();
@@ -73,7 +73,7 @@ class ScriptController
     {
         $res = Db::table('z_reset_weight_list')
             ->where(['flag' => 1, 'weight' => 0])
-            ->limit(2000)
+            ->limit(1000)
             ->select();
 
         $weightService = new WeightService();
