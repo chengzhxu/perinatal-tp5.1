@@ -100,6 +100,9 @@ class ScriptController
     public function resetWeightWarning()
     {
         $res = Db::table('z_reset_weight_list')
+            ->alias('weight')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = weight.consumer_id and warning.is_delete = 0', 'left')
+            ->field('weight.*, warning.id warningId, warning.weight_warning')
             ->where(['flag' => 1, 'weight' => 0])
             ->limit(1000)
             ->select();
@@ -111,7 +114,7 @@ class ScriptController
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
             $bmi = round($bmi, 2);
 
-            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $bmi, $weightService, $weiXin);
+            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $bmi, $value['warningId'], $value['weightWarning'], $weightService, $weiXin);
 
             $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['weight' => 1]);
         }
@@ -119,13 +122,12 @@ class ScriptController
         self::returnMsg();
     }
 
-    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, WeightService $weightService, Weixin $weiXin)
+    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, $warningId, $weightWarning, WeightService $weightService, Weixin $weiXin)
     {
 
         $warningType = '';
         $warningString = '';
         $resultArray = [];
-        $update = 1;
 
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -184,10 +186,10 @@ class ScriptController
         }
 
         if ($warningType != '') {
-            if (empty($warning)) {
+            if ($warningId == null) {
                 $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
-                if ($warning['weightWarning'] != 1) {
+                if ($weightWarning != 1) {
                     $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
                 }
             }
@@ -195,7 +197,7 @@ class ScriptController
             $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumerId, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
-            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
+            if ($warningId != null && $weightWarning == 1) {
                 $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
