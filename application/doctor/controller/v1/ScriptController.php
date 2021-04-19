@@ -114,7 +114,7 @@ class ScriptController
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
             $bmi = round($bmi, 2);
 
-            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $bmi, $value['warningId'], $value['weightWarning'], $weightService, $weiXin);
+            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $bmi, $value['warningId'], $value['weight_warning'], $weightService, $weiXin);
 
             $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['weight' => 1]);
         }
