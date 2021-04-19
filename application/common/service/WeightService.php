@@ -367,7 +367,7 @@ class WeightService
         if ($currentDate != '') {
 
             $currentWeight = [];
-            $week = week($consumer->last_menstrual, strtotime($currentDate));
+            $week = week($consumer->last_menstrual, strtotime($currentDate), 1);
 
             $week = $week > 40 ? 40 : $week;
             $currentWeek = $data['weightCurve'][$week];
