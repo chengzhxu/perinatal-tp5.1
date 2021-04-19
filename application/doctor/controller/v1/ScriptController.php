@@ -20,6 +20,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
+use think\facade\Cache;
 
 class ScriptController
 {
@@ -52,7 +53,34 @@ class ScriptController
             $consumer->last_menstrual = $value['last_menstrual'];
             $consumer->pregnancy_weight = $value['pregnancy_weight'];
 
-            $weightService->resetCurve($consumer, $bmi, true);
+            $redis = '';
+            switch ($bmi) {
+                case $bmi < 18.5 : $redis = 'redis:weight:curve:low';break;
+                case 18.5 <= $bmi && $bmi < 25 : $redis = 'redis:weight:curve:middle';break;
+                case 25 <= $bmi && $bmi < 30 : $redis = 'redis:weight:curve:high';break;
+                case 30 <= $bmi : $redis = 'redis:weight:curve:fat';break;
+            }
+
+            $list = Cache::store('redis')->get($redis);
+            if ($list == null) {
+                // 计算曲线数值
+                $list = CalculatUtil::curve($bmi);
+                Cache::store('redis')->set($redis, $list, 1800);
+            }
+
+            // 修改体重曲线
+            foreach ($list as &$weight) {
+                $data = [
+                    'weight_low_limit' => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
+                    'weight_midline_limit' => $weight['midlineWeight']
+                ];
+
+                $weiXin->updateCommon('t_consumer_pregnancy_weight', ['consumer_id' => $consumer->id, 'gestation_age' => $weight['week']], $data);
+            }
+
+            unset($list);
+
             $weightService->resetWeight($consumer);
 
             $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['flag' => 1]);
