@@ -256,9 +256,10 @@ class WeightService
             unset($weights);
 
             $model = new ConsumerPregnancyWeightModel;
-
+            ConsumerPregnancyWeightRepo::updateData(['weight_change' => 0], ['consumer_id' => $consumerId, 'gestation_age' => 0]);
             try {
                 $model->insertAll($list);
+
             } catch (\Exception $e) {
                 return false;
             }
