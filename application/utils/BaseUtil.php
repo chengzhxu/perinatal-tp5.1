@@ -125,6 +125,7 @@ class BaseUtil
      */
     public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $consumerId = '', $url = '') {
 
+        $weiXinTemplate = $template;
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
 
@@ -153,7 +154,7 @@ class BaseUtil
             $weChatCode = 'perinatal';
         } else {
             $weChatCode = 'perinatal_consumer';
-            BaseUtil::switchMessageSetting($consumerId, $template, $templateArray, isset($data['url']) ? $data['url'] : null);
+            BaseUtil::switchMessageSetting($consumerId, $weiXinTemplate, $templateArray, isset($data['url']) ? $data['url'] : null);
         }
         $config = model('Weixin')->queryCommon(
             't_wx_config',
