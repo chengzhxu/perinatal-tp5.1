@@ -101,7 +101,7 @@ class ScriptController
     {
         $res = Db::table('z_reset_weight_list')
             ->alias('weight')
-            ->join('t_consumer_warning warning', 'warning.consumer_id = weight.consumer_id and warning.is_delete = 0', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = weight.id and warning.is_delete = 0', 'left')
             ->field('weight.*, warning.id warningId, warning.weight_warning')
             ->where(['flag' => 1, 'weight' => 0])
             ->limit(1000)
