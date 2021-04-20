@@ -216,7 +216,7 @@ class RiskScreeningController
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
 
-        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         $baseInfo['height'] = floatval($userInfo['height']);
         $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);

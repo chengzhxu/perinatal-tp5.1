@@ -177,7 +177,7 @@ class EvaluationController extends Controller
         if (!is_null($lastWeight)) {
             $nowWeight = $lastWeight->weight;
         } else {
-            $nowWeight = floatval($userInfo['now_weight']);
+            $nowWeight = '';
         }
 
         $baseInfo['height'] = floatval($userInfo['height']);
