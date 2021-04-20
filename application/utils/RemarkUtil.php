@@ -183,7 +183,8 @@ class RemarkUtil
             'saveRiskScreening'                   => '孕妇端-保存/修改高危因素筛查信息',
             'getRiskScreeningInfo'                => '孕妇端-查询高危因素筛查信息',
             'getRiskScreeningResult'              => '孕妇端-获取高危因素筛查结果',
-            'messageList'                         => '孕妇端-获取消息中心列表'
+            'messageList'                         => '孕妇端-获取消息中心列表',
+            'messageReview'                       => '孕妇端-未读消息审阅',
         ];
 
 

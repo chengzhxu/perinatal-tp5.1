@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EventService;
+use app\common\service\MessageService;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
@@ -26,6 +27,7 @@ use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\BaseUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
 use think\Db;
@@ -410,6 +412,7 @@ class VisitController extends UserInfoController
                 if (!empty($wxUserInfo)) {
 
                     $base->pushVisitTemplate(
+                        $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
                         $input['appointmentDate'],
@@ -544,6 +547,7 @@ class VisitController extends UserInfoController
                 if (!empty($wxUserInfo)) {
 
                     $base->pushVisitTemplate(
+                        $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
                         $input['appointmentDate'],

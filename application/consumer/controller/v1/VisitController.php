@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\MessageService;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
@@ -113,10 +114,13 @@ class VisitController
 
             $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
 
+            $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
+
             $base->pushVisitTemplate(
+                $userInfo['id'],
                 $userInfo['openid'],
                 '',
-                $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w,
+                $appointment,
                 $userInfo['real_name'],
                 '',
                 Constant::CONSUMER_VISIT_TEMPLATE
@@ -221,10 +225,12 @@ class VisitController
 
                 $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
 
+                $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
                 $base->pushVisitTemplate(
+                    $userInfo['id'],
                     $userInfo['openid'],
                     '',
-                    $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w,
+                    $appointment,
                     $userInfo['real_name'],
                     '',
                     Constant::CONSUMER_VISIT_TEMPLATE

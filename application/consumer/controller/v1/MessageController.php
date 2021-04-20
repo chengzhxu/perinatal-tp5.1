@@ -51,9 +51,40 @@ class MessageController
         );
 
         $weiXin = new Weixin();
-        $result = $weiXin->selectCommon('t_message_center', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'message_title messageTitle, message_content messageContent, message_url messageUrl, is_review isReview', $page, $pageSize, 'id desc');
+        $result = $weiXin->selectCommon('t_message_center', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id messageId, message_title messageTitle, message_content messageContent, message_url messageUrl, is_review isReview, DATE_FORMAT(create_time, "%Y-%m-%d") createTime', $page, $pageSize, 'id desc');
 
         self::returnMsg(200, $result);
     }
 
+    /**
+     * 方法描述 消息审阅
+     *
+     * @author   zhd
+     * @date 2021-04-20
+     * @name time
+     * @param Request $request
+     */
+    public function messageReview(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $messageId = $request->put('messageId', '');
+        if ($messageId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_message_center', ['id' => $messageId], ['is_review' => 1]);
+
+        self::returnMsg();
+    }
 }

@@ -16,6 +16,7 @@ namespace app\doctor\command;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\repo\PermissionsRepo;
+use app\common\service\MessageService;
 use app\common\service\PermissionsService;
 use app\doctor\controller\v1\SendController;
 use app\doctor\model\SendModel;
@@ -97,6 +98,7 @@ class SendWxTemplateMsg extends Command
 
                     // 检查该用户是否具有发送
                     // $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $value['consumerId']]);
+                    $message = Constant::TEMPLATE_MAPPER_TITLE[$value['tempId']];
 
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
                         if (!isset($userList[$value['consumerId']]['visit_remind'])) {
@@ -111,6 +113,8 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword1}', $value['remark'], $templateMsg['keyword1']);
                         $templateMsg['first'] =
                             str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
+
+                        $message['content'] = sprintf($message['content'], $templateMsg['keyword3']);
                     }
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
@@ -139,6 +143,8 @@ class SendWxTemplateMsg extends Command
                             str_replace('{keyword2}', sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
                         $templateMsg['remark'] =
                             str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
+
+                        $message['content'] = sprintf($message['content'], $templateMsg['remark']);
                     }
 
                     if (isset($templateMsg)) {
@@ -146,6 +152,8 @@ class SendWxTemplateMsg extends Command
                         $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
                         httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
                         $count++;
+
+                        MessageService::insertMessageCenter($value['consumerId'], $value['tempId'], $message['title'], $message['content']);
                     }
                 }
             }
