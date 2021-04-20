@@ -85,7 +85,7 @@ class Constant
     const LIMIT_BIM = 18.5;
 
     /**孕早期分接口*/
-    const EARLY_PREGNANCY = 15;
+    const EARLY_PREGNANCY = 14;
 
     /**体重增加上限*/
     const WEIGHT_UPPER = 2;

@@ -170,7 +170,7 @@ class EventService
 
             } else {
 
-                if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 29) {
+                if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 28) {
                     $str = "中";
                 } else {
                     $str = "晚";
@@ -411,7 +411,7 @@ class EventService
             $weiXin = new Weixin();
             $res = $weiXin->queryCommon('t_biochemical_results', ['consumer_id' => $consumerId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
             if (empty($res)) {
-                $week = week($lastMenstrual);
+                $week = week($lastMenstrual, '', 1);
                 if ($week >= 24) {
                     $wxConsumerInfoModel = new WxConsumerInfoModel();
                     $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);

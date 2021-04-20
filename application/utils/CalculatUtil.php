@@ -61,9 +61,9 @@ class CalculatUtil
      */
     public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '') {
         if ($currentDate != '') {
-            $week = week($lastMenstrual, strtotime($currentDate));
+            $week = week($lastMenstrual, strtotime($currentDate), 1);
         } else {
-            $week = week($lastMenstrual);
+            $week = week($lastMenstrual, '', 1);
         }
 
         $standardWeight = $height - 105;

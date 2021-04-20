@@ -537,7 +537,7 @@ class WeightService
                 }
             }
         } else {
-            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
                 $str = "中";
                 $week = 'middle';
             } else {
@@ -685,7 +685,7 @@ class WeightService
         }
 
         // 孕中期  孕晚期
-        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
             $str = "中";
         } else {
             $str = "晚";

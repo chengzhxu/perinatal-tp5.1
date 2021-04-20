@@ -98,9 +98,9 @@ class BloodSugarService
         }
 
         // 根据日期判断孕周
-        $week = week($lastMenstrual, strtotime($value['recordDate']));
+        $week = week($lastMenstrual, strtotime($value['recordDate']), 1);
 
-        $baseKcal = $week < 15 ? 1500 : 1800;
+        $baseKcal = $week < 14 ? 1500 : 1800;
         // 判断是否是警示
         if ($value['totalKcal'] < $baseKcal) {
             return 3;
