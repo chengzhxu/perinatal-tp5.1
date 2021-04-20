@@ -182,7 +182,8 @@ class RemarkUtil
             'getHolidayList'                      => '孕妇端-查询节假日列表',
             'saveRiskScreening'                   => '孕妇端-保存/修改高危因素筛查信息',
             'getRiskScreeningInfo'                => '孕妇端-查询高危因素筛查信息',
-            'getRiskScreeningResult'              => '孕妇端-获取高危因素筛查结果'
+            'getRiskScreeningResult'              => '孕妇端-获取高危因素筛查结果',
+            'messageList'                         => '孕妇端-获取消息中心列表'
         ];
 
 
