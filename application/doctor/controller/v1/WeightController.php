@@ -301,7 +301,7 @@ class WeightController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $reportId);
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $this->userInfo['id'], $reportId);
 
                 break;
         }

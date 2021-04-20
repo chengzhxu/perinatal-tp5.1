@@ -499,7 +499,7 @@ class InterventionController extends UserInfoController
                 );
             }
 
-            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $url);
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $interventionInfo['consumerId'], $url);
             self::returnMsg();
         }
 
@@ -687,7 +687,7 @@ class InterventionController extends UserInfoController
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
 
-            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $url);
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
         }
 
         self::returnMsg(200, $result);

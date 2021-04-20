@@ -265,7 +265,7 @@ class QuestionnaireController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
             }
 
             $weiXin->updateCommon('t_ffq_questionnaire_result',
@@ -662,7 +662,7 @@ class QuestionnaireController extends UserInfoController
             'keyword2' => date('Y-m-d H:i:s', time()),
             'remark' => $reason
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $operationToken);
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
 
         self::returnMsg();
     }

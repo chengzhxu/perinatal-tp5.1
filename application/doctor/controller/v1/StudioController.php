@@ -946,7 +946,7 @@ class StudioController extends UserInfoController
         $array = [
             'keyword2' => date('Y-m-d H:i:s', time()),
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, '');
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, $consumerId);
 
         $weiXin->insertCommon('t_log_message',
             [

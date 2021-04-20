@@ -418,7 +418,7 @@ class EventService
                     $content = BaseUtil::querySendMsg(8, 0, 2);
                     if ($content != '') {
                         //subSendCustomMsg($consumerInfo['openId'], $content, 1);
-                        BaseUtil::sendInterventionInfo([], $consumerInfo['openId'], 1, 'detection_start_reminder', '');
+                        BaseUtil::sendInterventionInfo([], $consumerInfo['openId'], 1, 'detection_start_reminder', $consumerId);
 
                         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_send_ogtt' => 1]);
                     }

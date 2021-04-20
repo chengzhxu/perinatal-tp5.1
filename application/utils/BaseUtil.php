@@ -123,7 +123,7 @@ class BaseUtil
      * @name time
      * @return bool
      */
-    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $url = '') {
+    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $consumerId = '', $url = '') {
 
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
@@ -153,6 +153,7 @@ class BaseUtil
             $weChatCode = 'perinatal';
         } else {
             $weChatCode = 'perinatal_consumer';
+            BaseUtil::switchMessageSetting($consumerId, $template, $templateArray, isset($data['url']) ? $data['url'] : null);
         }
         $config = model('Weixin')->queryCommon(
             't_wx_config',
@@ -198,5 +199,17 @@ class BaseUtil
         }
 
         return $content;
+    }
+
+    public static function switchMessageSetting($consumerId, $template, $templateArray, $url)
+    {
+
+        $message = Constant::TEMPLATE_MAPPER_TITLE[$template];
+        switch ($template) {
+            case Constant::AUDIT_TEMPLATE : $message['content'] = sprintf($message['content'], $templateArray['remark']);break;
+            case Constant::FFQ_REJECT_TEMPLATE : $message['content'] = sprintf($message['content'], $templateArray['remark']);break;
+        }
+
+        MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
     }
 }
