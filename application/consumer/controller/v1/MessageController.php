@@ -26,7 +26,7 @@ class MessageController
     use Checkout;
 
     /**
-     * 方法描述
+     * 方法描述 获取消息中心列表
      *
      * @author   zhd
      * @date 2021-04-20 11:14:30

@@ -285,3 +285,10 @@ Route::group(['name' => ':version/consumer/visit'], function () {
     // 查询节假日列表
     Route::rule('getHolidayList', 'consumer/:version.visit/getHolidayList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/message'], function () {
+
+    // 获取消息中心列表
+    Route::rule('messageList', 'consumer/:version.message/messageList', 'get|options');
+
+})->middleware(['log', 'cors', 'token']);
