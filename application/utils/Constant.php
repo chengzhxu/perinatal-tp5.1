@@ -79,7 +79,7 @@ class Constant
     const DOCTOR_QR_CODE = 'doctor_';
 
     /**肥胖分界口*/
-    const MAX_BIM = 30;
+    const MAX_BIM = 28;
 
     /**体重不足分界口*/
     const LIMIT_BIM = 18.5;

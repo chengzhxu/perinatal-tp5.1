@@ -154,7 +154,7 @@ class CalculatUtil
                     'midlineWeight' => number_format( 0.51 * ($x - 13) + 1.25,2)
                 ];
             }
-        }else if(18.5<= $bmi && $bmi < 25){
+        }else if(18.5<= $bmi && $bmi < 24){
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
@@ -163,7 +163,7 @@ class CalculatUtil
                     'midlineWeight' => number_format( 0.42 * ($x - 13) + 1.25,2)
                 ];
             }
-        } else if(25<= $bmi && $bmi < 30) {
+        } else if(24 <= $bmi && $bmi < 28) {
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
@@ -172,7 +172,7 @@ class CalculatUtil
                     'midlineWeight' => number_format( 0.28 * ($x - 13) + 1.25,2)
                 ];
             }
-        } else if(30 <= $bmi){
+        } else if(28 <= $bmi){
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
