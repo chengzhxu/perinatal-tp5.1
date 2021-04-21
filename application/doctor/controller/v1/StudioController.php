@@ -202,6 +202,9 @@ class StudioController extends UserInfoController
                     // $base[] = ['consumerInfo.is_evaluation', '=', 1];
                     $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
                     break;
+                case 3 :
+                    $raw .= ' and riskScreening.id is not null';
+                    break;
             }
         }
 
