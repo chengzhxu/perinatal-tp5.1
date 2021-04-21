@@ -137,7 +137,7 @@ class TestController extends Controller
      */
     public function testseven()
     {
-        $a = new ScriptController();
-        $a->resetWeight(189, '2021-01-15', 79.00);
+        $gestationAge = week('2020-07-30', strtotime('2021-04-21'), 1);
+        var_dump($gestationAge);
     }
 }

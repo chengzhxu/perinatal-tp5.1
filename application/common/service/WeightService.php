@@ -163,7 +163,6 @@ class WeightService
         foreach ($consumerWeights as $consumerWeight) {
 
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
-            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
 
             $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
 
