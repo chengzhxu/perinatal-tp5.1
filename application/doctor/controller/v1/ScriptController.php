@@ -13,6 +13,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\ConsumerPregnancyWeightModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
@@ -45,6 +46,7 @@ class ScriptController
             ->select();
 
         $weiXin = new Weixin();
+        $model = new ConsumerPregnancyWeightModel;
 
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
@@ -64,20 +66,22 @@ class ScriptController
                 $list = CalculatUtil::curve($bmi);
                 Cache::store('redis')->set($redis, $list, 1800);
             }
-
-            // 修改体重曲线
+            ConsumerPregnancyWeightRepo::delCurveWeight($value['id']);
+            $weights = [];
             foreach ($list as &$weight) {
-                $data = [
-                    'weight_low_limit' => $weight['lowestweight'],
-                    'weight_upper_limit' => $weight['highestweight'],
+                $weights[] = [
+                    'consumer_id'          => $value['id'],
+                    'pregnancy_weight'     => 0,
+                    'gestation_age'        => $weight['week'],
+                    'weight_low_limit'     => $weight['lowestweight'],
+                    'weight_upper_limit'   => $weight['highestweight'],
                     'weight_midline_limit' => $weight['midlineWeight']
                 ];
-
-                $weiXin->updateCommon('t_consumer_pregnancy_weight', ['consumer_id' => $value['id'], 'gestation_age' => $weight['week']], $data);
             }
 
+            $model->insertAll($weights);
             unset($list);
-
+            unset($weights);
             $this->resetWeight($value['id'], $value['last_menstrual'], $value['pregnancy_weight']);
 
             $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['flag' => 1]);
