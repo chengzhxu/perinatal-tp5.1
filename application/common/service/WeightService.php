@@ -55,8 +55,8 @@ class WeightService
 
         // 计算孕周
         $gestationAge = week($consumer->last_menstrual, strtotime($date), 1);
-        $prevDays = $gestationAge * 7;
-        $nextDays = ($gestationAge + 1) * 7;
+        $prevDays = $gestationAge * 7 - 1;
+        $nextDays = ($gestationAge + 1) * 7 - 1;
 
         $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($consumer->last_menstrual)));
         $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($consumer->last_menstrual)));
@@ -296,7 +296,7 @@ class WeightService
         } elseif ($bmi < Constant::MAX_BIM) {
             $bmiRange = $str . 24.0 . '-' . 27.9;
         } else {
-            $bmiRange = $str . '> ' . Constant::MAX_BIM;
+            $bmiRange = $str . '>= ' . Constant::MAX_BIM;
         }
 
         $bmiRange .= 'kg/㎡ 的体重曲线';
