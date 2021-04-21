@@ -1198,9 +1198,12 @@ class StudioController extends UserInfoController
                 $evaluationService->addResult($consumer, $txt, $keyword);
             }
 
+            $localPregnancyWeight = $consumer->pregnancy_weight;
+            $localHeight = $consumer->height;
+            $localLastMenstrual = $consumer->last_menstrual;
             // 重置孕妇体重数据
-            if ($consumer->pregnancy_weight != $param['pregnancyWeight']
-                || intval($consumer->height * 100) !== intval($param['height'] * 100)) {
+            if ($localPregnancyWeight != $param['pregnancyWeight']
+                || intval($localHeight * 100) !== intval($param['height'] * 100)) {
 
                 $consumer->pregnancy_weight = $param['pregnancyWeight'];
                 $consumer->height = $param['height'];
@@ -1208,8 +1211,8 @@ class StudioController extends UserInfoController
             }
 
             // 生理周期导致孕周变化
-            if ($consumer->last_menstrual !== $param['lastMenstrual']
-                || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
+            if ($localLastMenstrual !== $param['lastMenstrual']
+                || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
                 $consumer->last_menstrual = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $param['pregnancyWeight'];
                 $weightService->resetWeight($consumer);
