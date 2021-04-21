@@ -1206,7 +1206,7 @@ class StudioController extends UserInfoController
             }
 
             // 生理周期导致孕周变化
-            if ($consumer->last_menstrual !== $consumer->last_menstrual
+            if ($consumer->last_menstrual !== $param['lastMenstrual']
                 || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
                 $weightService->resetWeight($consumer);
 
