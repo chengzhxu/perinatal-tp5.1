@@ -291,4 +291,6 @@ Route::group(['name' => ':version/consumer/message'], function () {
     // 获取消息中心列表
     Route::rule('messageList', 'consumer/:version.message/messageList', 'get|options');
 
+    // 消息审阅
+    Route::rule('messageReview', 'consumer/:version.message/messageReview', 'put|options');
 })->middleware(['log', 'cors', 'token']);
