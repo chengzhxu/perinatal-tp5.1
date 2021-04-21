@@ -15,6 +15,8 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\repo\ConsumerWeightRepo;
 use app\common\service\WeightService;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -42,17 +44,11 @@ class ScriptController
             ->limit(1000)
             ->select();
 
-        $weightService = new WeightService();
         $weiXin = new Weixin();
 
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
             $bmi = round($bmi, 2);
-
-            $consumer = new WxConsumerInfoModel();
-            $consumer->id = $value['id'];
-            $consumer->last_menstrual = $value['last_menstrual'];
-            $consumer->pregnancy_weight = $value['pregnancy_weight'];
 
             $redis = '';
             switch ($bmi) {
@@ -77,12 +73,12 @@ class ScriptController
                     'weight_midline_limit' => $weight['midlineWeight']
                 ];
 
-                $weiXin->updateCommon('t_consumer_pregnancy_weight', ['consumer_id' => $consumer->id, 'gestation_age' => $weight['week']], $data);
+                $weiXin->updateCommon('t_consumer_pregnancy_weight', ['consumer_id' => $value['id'], 'gestation_age' => $weight['week']], $data);
             }
 
             unset($list);
 
-            $weightService->resetWeight($consumer);
+            $this->resetWeight($value['id'], $value['last_menstrual'], $value['pregnancy_weight']);
 
             $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['flag' => 1]);
         }
@@ -204,4 +200,41 @@ class ScriptController
         }
     }
 
+    public function resetWeight($consumerId, $lastMenstrual, $pregnancyWeight)
+    {
+
+        // 1.先重新计算每次孕周的体重
+        // 1.1获得每天记录的体重
+        $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
+
+
+        $weekWeights = [];
+        foreach ($consumerWeights as $consumerWeight) {
+
+            if ($consumerWeight['record_date'] < $lastMenstrual) continue;
+            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
+
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
+
+            $weekWeights[$gestationAge] = $consumerWeight['weight'];
+        }
+
+        // 重置孕妇孕周体重数据
+        ConsumerPregnancyWeightRepo::updateData(
+            ['pregnancy_weight' => 0.00, 'weight_change' => null],
+            [['consumer_id', '=', $consumerId], ['gestation_age', '<>', 0]]
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_consumer_pregnancy_weight', [['consumer_id', '=', $consumerId], ['gestation_age', '=', 0]], ['weight_change' => 0]);
+
+        // 重新赋值新的数据
+        foreach ($weekWeights as $week => $value) {
+            $weightChange = $value - $pregnancyWeight;
+            ConsumerPregnancyWeightRepo::updateData(
+                ['pregnancy_weight' => $value, 'weight_change' => $weightChange],
+                ['consumer_id' => $consumerId, 'gestation_age' => $week]
+            );
+        }
+    }
 }
