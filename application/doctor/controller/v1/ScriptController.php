@@ -44,11 +44,12 @@ class ScriptController
 
         $weightService = new WeightService();
         $weiXin = new Weixin();
-        $consumer = new WxConsumerInfoModel();
+
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
             $bmi = round($bmi, 2);
 
+            $consumer = new WxConsumerInfoModel();
             $consumer->id = $value['id'];
             $consumer->last_menstrual = $value['last_menstrual'];
             $consumer->pregnancy_weight = $value['pregnancy_weight'];

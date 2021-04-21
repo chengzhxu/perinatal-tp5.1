@@ -137,16 +137,32 @@ class TestController extends Controller
      */
     public function testseven()
     {
+        $lastMenstrual = '2021-01-13';
+        $gestationAge = week($lastMenstrual, strtotime('2021-04-08'), 1);
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy(188);
-        $weightService = new WeightService();
-        $bmi = CalculatUtil::bmi($consumer['height']  / 100, $consumer['pregnancy_weight']);
-        $bmi = round($bmi, 2);
+        $con = [
+            ['record_date' => '2021-04-05', 'weight' => 68.00],
+            ['record_date' => '2021-04-06', 'weight' => 63.00],
+            ['record_date' => '2021-04-07', 'weight' => 53.00],
+            ['record_date' => '2021-04-08', 'weight' => 52.00],
+            ['record_date' => '2021-04-09', 'weight' => 65.00],
+            ['record_date' => '2021-04-13', 'weight' => 65.00],
+            ['record_date' => '2021-04-14', 'weight' => 65.00],
+            ['record_date' => '2021-04-20', 'weight' => 65.00],
+        ];
 
-        $weightService->resetCurve($consumer, $bmi, true);
 
-        $weightService->resetWeight($consumer);
+        $weekWeights = [];
+        foreach ($con as $consumerWeight) {
 
-        self::returnMsg();
+            if ($consumerWeight['record_date'] < $lastMenstrual) continue;
+            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
+
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
+
+            $weekWeights[$gestationAge] = $consumerWeight['weight'];
+        }
+
+        self::returnMsg(200, $weekWeights);
     }
 }
