@@ -1103,6 +1103,7 @@ class StudioController extends UserInfoController
 
         $param = $request->put();
 
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
         // 保存用户基本信息
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']],
@@ -1118,8 +1119,6 @@ class StudioController extends UserInfoController
                 'born_weight' => $param['bornWeight'],
                 'due_date' => dueDate($param['lastMenstrual']),
             ]);
-
-        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
 
         // 如果完成GDM测评 则进行GDM数据厝里
         if ($consumer['is_evaluation'] == 1) {
@@ -1152,7 +1151,7 @@ class StudioController extends UserInfoController
             }
 
             // 计算BMI
-            $bmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
+            $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
             $bmiResult = $weiXin->queryCommon('t_consumer_illness',
                 [
                     'consumer_id' => $param['consumerInfoId'],
@@ -1199,15 +1198,23 @@ class StudioController extends UserInfoController
                 $evaluationService->addResult($consumer, $txt, $keyword);
             }
 
+            $localPregnancyWeight = $consumer->pregnancy_weight;
+            $localHeight = $consumer->height;
+            $localLastMenstrual = $consumer->last_menstrual;
             // 重置孕妇体重数据
-            if ($consumer->pregnancy_weight != $param['pregnancyWeight']
-                || intval($consumer->height * 100) !== intval($param['height'] * 100)) {
+            if ($localPregnancyWeight != $param['pregnancyWeight']
+                || intval($localHeight * 100) !== intval($param['height'] * 100)) {
+
+                $consumer->pregnancy_weight = $param['pregnancyWeight'];
+                $consumer->height = $param['height'];
                 $weightService->resetCurve($consumer, $bmi, true);
             }
 
             // 生理周期导致孕周变化
-            if ($consumer->last_menstrual !== $consumer->last_menstrual
-                || intval($param['pregnancyWeight'] * 100) !== intval($consumer->pregnancy_weight * 100)) {
+            if ($localLastMenstrual !== $param['lastMenstrual']
+                || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
+                $consumer->last_menstrual = $param['lastMenstrual'];
+                $consumer->pregnancy_weight = $param['pregnancyWeight'];
                 $weightService->resetWeight($consumer);
 
                 // 判断是否发生ogtt模板消息

@@ -49,13 +49,13 @@ class Constant
     const KCAL_EIGHT = 105;
 
     /**低限体重比例*/
-    const BEFORE_LOWESTWEIGHT = 1 / 24;
+    const BEFORE_LOWESTWEIGHT = 1 / 26;
 
     /**高限体重比例*/
-    const BEFORE_HIGHESTWEIGHT = 1 / 6;
+    const BEFORE_HIGHESTWEIGHT = 2 / 13;
 
     /* 中线曲线 */
-    const BEFORE_MIDLINEWEIGHT = 5 / 48;
+    const BEFORE_MIDLINEWEIGHT = 5 / 52;
 
     /** 永久码 字符串场景值 */
     const STR_SCENE = '{"action_name": "QR_LIMIT_STR_SCENE", "action_info": {"scene": {"scene_str": "%s"}}}';
@@ -79,13 +79,13 @@ class Constant
     const DOCTOR_QR_CODE = 'doctor_';
 
     /**肥胖分界口*/
-    const MAX_BIM = 30;
+    const MAX_BIM = 28;
 
     /**体重不足分界口*/
     const LIMIT_BIM = 18.5;
 
     /**孕早期分接口*/
-    const EARLY_PREGNANCY = 13;
+    const EARLY_PREGNANCY = 14;
 
     /**体重增加上限*/
     const WEIGHT_UPPER = 2;

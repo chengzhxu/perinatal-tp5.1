@@ -51,20 +51,12 @@ class WeightService
         $consumerId = $consumer->id;
 
         // 1.根据日期，计算是那一次孕周
-        $startDate = date_create($consumer->last_menstrual);
-        $endDate = date_create($date);
-        $days = date_diff($endDate, $startDate)->days;
         // 末次生理期=孕1周的第一天
 
         // 计算孕周
-        if ($days % 7 === 0) {
-            $gestationAge = $days/7 + 1;
-        } else {
-            $gestationAge = intval(floor($days/7)) + 1;
-        }
-
-        $prevDays = ($gestationAge - 1) * 7;
-        $nextDays = $gestationAge * 7;
+        $gestationAge = week($consumer->last_menstrual, strtotime($date), 1);
+        $prevDays = $gestationAge * 7 - 1;
+        $nextDays = ($gestationAge + 1) * 7 - 1;
 
         $startWeekDate = date("Y-m-d", strtotime("+".$prevDays." days", strtotime($consumer->last_menstrual)));
         $endWeekDate = date("Y-m-d", strtotime("+".$nextDays." days", strtotime($consumer->last_menstrual)));
@@ -165,25 +157,14 @@ class WeightService
 
         $lastMenstrual = $consumer->last_menstrual;
         $pregnancyWeight = $consumer->pregnancy_weight;
-        $startDate = date_create($lastMenstrual);
 
 
         $weekWeights = [];
         foreach ($consumerWeights as $consumerWeight) {
 
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
-            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
 
-            $endDate = date_create($consumerWeight['record_date']);
-
-            $days = date_diff($endDate, $startDate)->days;
-
-            // 计算孕周
-            if ($days % 7 === 0) {
-                $gestationAge = $days/7 + 1;
-            } else {
-                $gestationAge = floor($days/7) + 1;
-            }
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
 
             $weekWeights[$gestationAge] = $consumerWeight['weight'];
         }
@@ -191,8 +172,11 @@ class WeightService
         // 重置孕妇孕周体重数据
         ConsumerPregnancyWeightRepo::updateData(
             ['pregnancy_weight' => 0.00, 'weight_change' => null],
-            ['consumer_id' => $consumerId]
+            [['consumer_id', '=', $consumerId], ['gestation_age', '<>', 0]]
         );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_consumer_pregnancy_weight', [['consumer_id', '=', $consumerId], ['gestation_age', '=', 0]], ['weight_change' => 0]);
 
         // 重新赋值新的数据
         foreach ($weekWeights as $week => $value) {
@@ -271,9 +255,10 @@ class WeightService
             unset($weights);
 
             $model = new ConsumerPregnancyWeightModel;
-
+            ConsumerPregnancyWeightRepo::updateData(['weight_change' => 0], ['consumer_id' => $consumerId, 'gestation_age' => 0]);
             try {
                 $model->insertAll($list);
+
             } catch (\Exception $e) {
                 return false;
             }
@@ -305,12 +290,12 @@ class WeightService
         $str = '孕前BMI ';
         if ($bmi < Constant::LIMIT_BIM) {
             $bmiRange = $str . '< ' . Constant::LIMIT_BIM;
-        } elseif ($bmi < 25) {
-            $bmiRange = $str . Constant::LIMIT_BIM . '-' . 24.9;
+        } elseif ($bmi < 24) {
+            $bmiRange = $str . Constant::LIMIT_BIM . '-' . 23.9;
         } elseif ($bmi < Constant::MAX_BIM) {
-            $bmiRange = $str . 25.0 . '-' . 29.9;
+            $bmiRange = $str . 24.0 . '-' . 27.9;
         } else {
-            $bmiRange = $str . '> ' . Constant::MAX_BIM;
+            $bmiRange = $str . '>= ' . Constant::MAX_BIM;
         }
 
         $bmiRange .= 'kg/㎡ 的体重曲线';
@@ -340,7 +325,6 @@ class WeightService
         }
 
 
-        array_unshift($curves, $curve);
 
         $data = [
             'bmiRange' => $bmiRange,
@@ -383,7 +367,7 @@ class WeightService
         if ($currentDate != '') {
 
             $currentWeight = [];
-            $week = week($consumer->last_menstrual, strtotime($currentDate));
+            $week = week($consumer->last_menstrual, strtotime($currentDate), 1);
 
             $week = $week > 40 ? 40 : $week;
             $currentWeek = $data['weightCurve'][$week];
@@ -392,7 +376,7 @@ class WeightService
             // 判断是孕早中晚期
             $status = getGestationalWeek($consumer->last_menstrual, strtotime($currentDate));
             if ($status == 'early') {
-                $currentWeight['adviceWeight'] = $bmi < 30 ? '0.5-2' : '0-2';
+                $currentWeight['adviceWeight'] = $bmi < 28 ? '0.5-2' : '0-2';
             } else {
                 $currentWeight['adviceWeight'] = $currentWeek['lowLimit'] . '-' . $currentWeek['upperLimit'];
             }
@@ -552,7 +536,7 @@ class WeightService
                 }
             }
         } else {
-            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
                 $str = "中";
                 $week = 'middle';
             } else {
@@ -641,11 +625,11 @@ class WeightService
                 return ['0.17-0.27', '5-9'];
                 break;
             // bmi大于18.5 小于 25
-            case $bmi >= Constant::LIMIT_BIM && $bmi < 25:
+            case $bmi >= Constant::LIMIT_BIM && $bmi < 24:
                 return ['0.35-0.50', '11.5-16'];
                 break;
             // bmi大于25 小于 30
-            case $bmi >=25  && $bmi < Constant::MAX_BIM:
+            case $bmi >= 24  && $bmi < Constant::MAX_BIM:
                 return ['0.23-0.33', '7-11.5'];
                 break;
         }
@@ -700,7 +684,7 @@ class WeightService
         }
 
         // 孕中期  孕晚期
-        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 29) {
+        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
             $str = "中";
         } else {
             $str = "晚";

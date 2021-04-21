@@ -372,7 +372,7 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        $week = week($consumerInfo['last_menstrual']);
+        $week = week($consumerInfo['last_menstrual'], '', 1);
 
         $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' =>$consumerId, 'gestational_week' => $week, 'is_delete' => 0], '*');
 

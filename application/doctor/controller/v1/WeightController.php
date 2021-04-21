@@ -87,10 +87,10 @@ class WeightController extends UserInfoController
                     $bmiWhere = "{$sc} < 18.5";
                     break;
                 case 2 :
-                    $bmiWhere = "{$sc} >= 18.5 and {$sc} < 24.9";
+                    $bmiWhere = "{$sc} >= 18.5 and {$sc} < 23.9";
                     break;
                 case 3 :
-                    $bmiWhere = "{$sc} >= 25 and {$sc} < 27.9";
+                    $bmiWhere = "{$sc} >= 24 and {$sc} < 27.9";
                     break;
                 case 4 :
                     $bmiWhere = "{$sc} >= 28";
