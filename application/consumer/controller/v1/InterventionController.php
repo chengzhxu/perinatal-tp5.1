@@ -105,7 +105,7 @@ class InterventionController extends Controller
         if ($data['interventionId'] != null) {
             $consumer->births = $data['currentBirths'];
         }
-        $weightDate = (new WeightService())->weightCurves('doctor', $consumer);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime']);
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {

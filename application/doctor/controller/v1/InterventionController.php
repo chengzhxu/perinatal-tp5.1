@@ -137,7 +137,9 @@ class InterventionController extends UserInfoController
         if ($data['interventionId'] != null) {
             $consumer->births = $data['currentBirths'];
         }
-        $weightDate = (new WeightService())->weightCurves('doctor', $consumer);
+
+        $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
