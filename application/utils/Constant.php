@@ -28,6 +28,9 @@ class Constant
     /** 短信模板id */
     const TEMPLATE_ID = 'SMS_172595324';
 
+    /** 短信消息模板id */
+    const MESSAGE_TEMPLATE_ID = 'SMS_215795231';
+
     /** 生成签名时所需的盐 */
     const SIGN_SALT = 'super101star';
 
