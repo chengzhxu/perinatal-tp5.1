@@ -328,7 +328,7 @@ class QuestionnaireController
         $result['quickAssessmentReport'] = ['report' => $ffqInfo, 'resultAndAdvice' => $resultAndAdvice, 'recommended' => $recommended];
 
         // 为低危组加入食谱数据
-        if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+        if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
             if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '' && ($ffqInfo['recipeCategory'] == 'system' || $ffqInfo['recipeCategory'] == 'gdm')) {
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
                 (new Weixin())->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
