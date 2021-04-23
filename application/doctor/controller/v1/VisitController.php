@@ -30,6 +30,7 @@ use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
+use app\utils\SendSmsUtil;
 use think\Db;
 use think\db\exception\DataNotFoundException;
 use think\Request;
@@ -419,6 +420,8 @@ class VisitController extends UserInfoController
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
+
+                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
@@ -554,6 +557,8 @@ class VisitController extends UserInfoController
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
+
+                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
@@ -694,7 +699,7 @@ class VisitController extends UserInfoController
     {
         $res = Db::name("t_wx_user_info")
             ->alias("t")
-            ->field("t.openid, t.unionid, t.nickname, t1.real_name")
+            ->field("t.openid, t.unionid, t.nickname, t1.real_name, t1.mobile")
             ->join("t_wx_consumer_info t1", "t.id = t1.user_id", "inner")
             ->where("t.is_delete = 0 and t1.is_delete = 0")
             ->where(

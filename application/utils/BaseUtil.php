@@ -212,5 +212,12 @@ class BaseUtil
         }
 
         MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
+        if ($message['isSend'] == 1) {
+            $weiXin = new Weixin();
+            $sms = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'mobile');
+            if (!empty($sms) && $sms['mobile'] != null) {
+                (new SendSmsUtil())->sendSms($sms['mobile'], Constant::MESSAGE_TEMPLATE_ID);
+            }
+        }
     }
 }
