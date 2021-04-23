@@ -67,6 +67,16 @@ Route::group(['name' => ':version/doctor/biochemical'], function () {
 
     // 查询
     Route::rule('getBiochemicalList', 'doctor/:version.biochemical/getBiochemicalList', 'get|options');
+
+    // 修改生化报告
+    Route::rule('updateIndicatorInfo', 'doctor/:version.biochemical/updateBiochemicalInfo', 'put|options');
+
+    // 新增生化报告
+    Route::rule('insertIndicatorInfo', 'doctor/:version.biochemical/insertBiochemicalInfo', 'post|options');
+
+    // 删除生化报告详情
+    Route::rule('deleteBiochemicalInfo', 'doctor/:version.biochemical/deleteBiochemicalInfo', 'put|options');
+
 })->middleware('log');
 
 // 登陆
