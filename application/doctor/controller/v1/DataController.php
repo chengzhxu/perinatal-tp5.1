@@ -135,18 +135,21 @@ class DataController extends UserInfoController
             // 设置工作表名
             $excel->getActiveSheet()->setTitle($export[$value]);
             $userId = array_keys($userArray);
+            $startRow = 2;
             if (count($userId) > 200) {
                 $idArray = array_chunk($userId, 100);
                 foreach ($idArray as $a => $b) {
                     $date = $this->templatesAndHeaders($value, $b);
 
-                    $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+                    $endRow = $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
+                    $startRow = $endRow;
+
                     unset($date);
                 }
             } else {
                 $date = $this->templatesAndHeaders($value, $userId);
 
-                $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel);
+                $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
                 unset($date);
             }
 
@@ -160,13 +163,13 @@ class DataController extends UserInfoController
             $index++;
         }
 
-        $objWriter = new \PHPExcel_Writer_Excel5($excel);
+        $objWriter = new \PHPExcel_Writer_Excel2007($excel);
         // $objWriter = new \PHPExcel_Writer_CSV($excel);
         if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xls';
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xlsx';
         $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
         $objWriter->save($save);
         // 获取文件下载地址
@@ -461,7 +464,7 @@ class DataController extends UserInfoController
     /**
      * 将数据输出到excel中
      */
-    private function writeFile($userInfo, $data, $baseMapper, $mapper, $excel)
+    private function writeFile($userInfo, $data, $baseMapper, $mapper, $excel, $startRow)
     {
 
         // 取出excel头信息
@@ -484,7 +487,7 @@ class DataController extends UserInfoController
 
         // 添加数据集
         if (!empty($data)) {
-            $sub = 2;
+            $sub = $startRow;
             $subStart = "A";
             foreach ($data as $item => $value) {
                 foreach ($value as $i => $v) {
@@ -538,6 +541,7 @@ class DataController extends UserInfoController
             }
 
             unset($data);
+            return $sub;
         }
 
     }
