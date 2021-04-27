@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BioChemicalService;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
@@ -264,5 +265,112 @@ class BiochemicalController extends UserInfoController
         }
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 新增生化指标报告
+     *
+     * @author   zhd
+     * @date     2021-04-23 11:50:30
+     * @name          time
+     * @param Request $request
+     */
+    public function insertBiochemicalInfo(Request $request)
+    {
+        $data = $request->post();
+
+        $biochemicalValidate = new BiochemicalValidate();
+        if (!$biochemicalValidate->scene('checkInsert2')->check($data)) {
+            self::returnMsg(4400, [], $biochemicalValidate->getError());
+        }
+        if (!isset($data['indicatorList']) || $data['indicatorList'] == null) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        /** 添加生化指标信息 */
+        BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id']);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 删除生化指标
+     *
+     * @author   zhd
+     * @date 2021-04-23 11:53:30
+     * @name time
+     * @param Request $request
+     */
+    public function deleteBiochemicalInfo(Request $request)
+    {
+        $data = $request->put();
+
+        if ($data['reportDate'] == null || $data['reportCode'] == null) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        /** 删除生化指标 */
+        BioChemicalService::deleteBiochemical($data, $data['consumerId']);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 修改生化指标
+     *
+     * @author   zhd
+     * @date 2021-04-23 11:54:30
+     * @name time
+     * @param Request $request
+     */
+    public function updateBiochemicalInfo(Request $request)
+    {
+
+        $data = $request->put();
+
+        if ($data['reportDate'] == null || !isset($data['indicatorList'])) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        foreach ($data['indicatorList'] as $item => $value) {
+            $weiXin->updateCommon(
+                't_biochemical_results',
+                [
+                    'consumer_id'    => $data['consumerId'],
+                    'indicator_code' => $value['indicatorCode'],
+                    'report_date'    => $data['reportDate'],
+                    'is_delete'      => 0,
+                    'op_status'      => 0,
+                ],
+                ['user_result_value' => $value['value'], 'value_unit' => $value['valueUnit']]
+            );
+        }
+
+        self::returnMsg();
     }
 }
