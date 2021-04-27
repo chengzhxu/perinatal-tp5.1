@@ -197,8 +197,6 @@ class EvaluationService
     public function getRiskScreeningIllness(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
     {
 
-        $bmi = intval($bmi);
-
         $groupItem = WxConsumerInfoModel::LOW_RISK_GROUP;
 
         $questions = [];
