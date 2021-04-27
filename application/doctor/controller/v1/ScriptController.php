@@ -18,6 +18,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\repo\ConsumerWeightRepo;
+use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -40,13 +41,30 @@ class ScriptController
      */
     public function resetWeightCurve()
     {
-        $res = Db::name('z_reset_weight_list')
-            ->where(['flag' => 0])
-            ->limit(1000)
-            ->select();
+        $res = Db::query('SELECT 
+  c.id,
+  c.`height`,
+  c.pregnancy_weight,
+  c.last_menstrual,
+  warning.`weight_warning`,
+  warning.id warningId
+  
+FROM
+  t_consumer_pregnancy_weight a
+  JOIN t_wx_consumer_info c ON a.`consumer_id` = c.`id`
+  LEFT JOIN t_consumer_warning warning ON warning.`consumer_id` = c.`id` AND warning.`is_delete` = 0
+WHERE a.consumer_id NOT IN 
+  (SELECT 
+    consumer_id 
+  FROM
+    t_consumer_pregnancy_weight 
+  WHERE gestation_age = 0)
+  and a.consumer_id = 22545 
+GROUP BY a.consumer_id ');
 
         $weiXin = new Weixin();
         $model = new ConsumerPregnancyWeightModel;
+        $weightService = new WeightService();
 
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
@@ -82,12 +100,18 @@ class ScriptController
             $model->insertAll($weights);
             unset($list);
             unset($weights);
-            $this->resetWeight($value['id'], $value['last_menstrual'], $value['pregnancy_weight']);
+            $flag = $this->resetWeight($value['id'], $value['last_menstrual'], $value['pregnancy_weight']);
 
-            $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['flag' => 1]);
+            if ($flag === true) {
+                $curveWeight = $weightService->lastCurveWeight($value['id']);
+                if (!empty($curveWeight)) {
+                    $this->weightWarning($value['id'], $curveWeight['gestationAge'], $curveWeight['weightChange'], $curveWeight['lowLimit'], $curveWeight['upperLimit'], $bmi, $value['warningId'], $value['weight_warning'], $weightService, $weiXin);
+                }
+            }
+
         }
 
-        self::returnMsg();
+        self::returnMsg(200, ['count' => count($res)]);
     }
 
     /**
@@ -211,7 +235,9 @@ class ScriptController
         // 1.1获得每天记录的体重
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
 
-
+        if (empty($consumerWeights)) {
+            return false;
+        }
         $weekWeights = [];
         foreach ($consumerWeights as $consumerWeight) {
 
@@ -240,5 +266,7 @@ class ScriptController
                 ['consumer_id' => $consumerId, 'gestation_age' => $week]
             );
         }
+
+        return true;
     }
 }
