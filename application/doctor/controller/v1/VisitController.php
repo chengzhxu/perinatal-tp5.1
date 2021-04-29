@@ -411,8 +411,8 @@ class VisitController extends UserInfoController
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if (!empty($wxUserInfo)) {
-                    $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
-                    $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
+                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
+                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
                     $base->pushVisitTemplate(
                         $input['consumerId'],
                         $wxUserInfo['openid'],
