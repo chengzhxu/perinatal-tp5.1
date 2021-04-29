@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EventService;
+use app\common\service\MessageService;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
@@ -26,8 +27,10 @@ use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\BaseUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
+use app\utils\SendSmsUtil;
 use think\Db;
 use think\db\exception\DataNotFoundException;
 use think\Request;
@@ -408,14 +411,18 @@ class VisitController extends UserInfoController
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if (!empty($wxUserInfo)) {
-
+                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
+                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
                     $base->pushVisitTemplate(
+                        $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
-                        $input['appointmentDate'],
+                        $appointment,
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
+
+                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
@@ -542,14 +549,18 @@ class VisitController extends UserInfoController
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if (!empty($wxUserInfo)) {
-
+                    $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
+                    $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
                     $base->pushVisitTemplate(
+                        $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
-                        $input['appointmentDate'],
+                        $appointment,
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
+
+                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
@@ -690,7 +701,7 @@ class VisitController extends UserInfoController
     {
         $res = Db::name("t_wx_user_info")
             ->alias("t")
-            ->field("t.openid, t.unionid, t.nickname, t1.real_name")
+            ->field("t.openid, t.unionid, t.nickname, t1.real_name, t1.mobile")
             ->join("t_wx_consumer_info t1", "t.id = t1.user_id", "inner")
             ->where("t.is_delete = 0 and t1.is_delete = 0")
             ->where(

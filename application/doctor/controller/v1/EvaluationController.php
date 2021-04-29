@@ -475,7 +475,7 @@ class EvaluationController extends UserInfoController
             'keyword3' => date('Y-m-d H:i:s', time()),
             'remark' => $pushText
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::AUDIT_TEMPLATE, '');
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::AUDIT_TEMPLATE, $consumerId);
 
         $weiXin->insertCommon('t_log_message',
             [

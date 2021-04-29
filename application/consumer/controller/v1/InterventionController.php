@@ -85,7 +85,7 @@ class InterventionController extends Controller
             $userInfo['unionid'],
             $userInfo['openid'],
             __METHOD__,
-            0,
+            1,
             RemarkUtil::remark(__FUNCTION__),
             0
         );

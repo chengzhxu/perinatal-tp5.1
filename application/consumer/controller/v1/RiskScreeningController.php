@@ -249,6 +249,7 @@ class RiskScreeningController
         $baseInfo['husbandHeight'] = $userInfo['husband_height'];
         $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+        $baseInfo['realName'] = $userInfo['real_name'];
 
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
@@ -263,10 +264,16 @@ class RiskScreeningController
             unset($standard);
         }
 
+        // 查询报告结果信息
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
+        $res['illnessList'] = json_decode($res['illnessList'], TRUE);
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
             'standardList' => $standardList,
+            'result' => $res,
         ];
 
         self::returnMsg(200, $data);
@@ -286,15 +293,17 @@ class RiskScreeningController
         );
 
         $weiXin = new Weixin();
-        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
 
         $result = [
             'groupLabel' => '',
             'illnessList' => [],
+            'isSend' => 0
         ];
         if (!empty($risk)) {
             $result['groupLabel'] = $risk['groupLabel'];
             $result['illnessList'] = json_decode($risk['illnessList'], true);
+            $result['isSend'] = $risk['isSend'];
         }
 
         self::returnMsg(200, $result);

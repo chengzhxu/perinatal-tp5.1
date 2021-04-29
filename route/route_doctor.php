@@ -475,6 +475,9 @@ Route::group(['name' => ':version/doctor/riskScreening'], function () {
 
     // 查询高危因素筛查信息
     Route::rule('getRiskScreeningInfo', 'doctor/:version.riskScreening/getRiskScreeningInfoByDoctor', 'get|options');
+
+    // 发送高危筛查报告
+    Route::rule('sendRiskScreening', 'doctor/:version.riskScreening/sendRiskScreening', 'put|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/script'], function () {

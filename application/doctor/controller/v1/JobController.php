@@ -83,7 +83,7 @@ class JobController
                 $weiXin = new Weixin();
                 foreach ($ogttList as $i => $v) {
                     //subSendCustomMsg($v['openid'], $content, 1);
-                    BaseUtil::sendInterventionInfo([], $v['openid'], 1, 'detection_start_reminder', '');
+                    BaseUtil::sendInterventionInfo([], $v['openid'], 1, 'detection_start_reminder', $v['consumerId']);
 
                     $weiXin->updateCommon('t_wx_consumer_info', ['id' => $v['consumerId']], ['is_send_ogtt' => 1]);
                 }

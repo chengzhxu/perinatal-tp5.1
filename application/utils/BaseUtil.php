@@ -16,6 +16,7 @@ namespace app\utils;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\service\MessageService;
 use app\doctor\model\InterventionModel;
 
 class BaseUtil
@@ -57,21 +58,26 @@ class BaseUtil
      * @param    $appointmentDate 随访时间
      * @param    $consumerOpenid 用户openid
      */
-    public function pushVisitTemplate($consumerOpenid, $doctorRealName, $appointmentDate, $consumerRealName, $visitRemark, $visitType = Constant::VISIT_TEMPLATE) {
+    public function pushVisitTemplate($consumerId, $consumerOpenid, $doctorRealName, $appointmentDate, $consumerRealName, $visitRemark, $visitType = Constant::VISIT_TEMPLATE) {
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $visitType);
 
         $template = $res['item_value'];
         $templateArray = json_decode($template, true);
+
+        $message = Constant::TEMPLATE_MAPPER_TITLE[$visitType];
+
         if ($visitType == Constant::VISIT_TEMPLATE) {
             $templateArray['keyword2'] =
                 str_replace('{keyword2}', $doctorRealName, $templateArray['keyword2']);
             $templateArray['keyword3'] =
-                str_replace('{keyword3}', $appointmentDate . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($appointmentDate))], $templateArray['keyword3']);
+                str_replace('{keyword3}', $appointmentDate, $templateArray['keyword3']);
             $templateArray['keyword1'] =
                 str_replace('{keyword1}', $visitRemark, $templateArray['keyword1']);
             $templateArray['first'] =
                 str_replace('{first}', $consumerRealName, $templateArray['first']);
+
+            $message['content'] = sprintf($message['content'], $templateArray['keyword3']);
         } else {
 
             $templateArray['keyword2'] =
@@ -80,6 +86,8 @@ class BaseUtil
                 str_replace('{keyword1}', $consumerRealName, $templateArray['keyword1']);
             $templateArray['first'] =
                 str_replace('{first}', $consumerRealName, $templateArray['first']);
+
+            $message['content'] = sprintf($message['content'], $appointmentDate);
         }
 
         $postData = [];
@@ -96,6 +104,9 @@ class BaseUtil
         $wechat = new WechatUtilNew($config);
         $access_token = $wechat->getAccessToken();
         $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $access_token), 'POST', $param);
+
+        MessageService::insertMessageCenter($consumerId, $visitType, $message['title'], $message['content']);
+
         if ($return === false) {
             return false;
         } else {
@@ -112,8 +123,9 @@ class BaseUtil
      * @name time
      * @return bool
      */
-    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $url = '') {
+    public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $consumerId = '', $url = '') {
 
+        $weiXinTemplate = $template;
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
 
@@ -142,6 +154,7 @@ class BaseUtil
             $weChatCode = 'perinatal';
         } else {
             $weChatCode = 'perinatal_consumer';
+            BaseUtil::switchMessageSetting($consumerId, $weiXinTemplate, $templateArray, isset($data['url']) ? $data['url'] : null);
         }
         $config = model('Weixin')->queryCommon(
             't_wx_config',
@@ -187,5 +200,24 @@ class BaseUtil
         }
 
         return $content;
+    }
+
+    public static function switchMessageSetting($consumerId, $template, $templateArray, $url)
+    {
+
+        $message = Constant::TEMPLATE_MAPPER_TITLE[$template];
+        switch ($template) {
+            case Constant::AUDIT_TEMPLATE : $message['content'] = sprintf($message['content'], $templateArray['remark']);break;
+            case Constant::FFQ_REJECT_TEMPLATE : $message['content'] = sprintf($message['content'], $templateArray['remark']);break;
+        }
+
+        MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
+        if ($message['isSend'] == 1) {
+            $weiXin = new Weixin();
+            $sms = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'mobile');
+            if (!empty($sms) && $sms['mobile'] != null) {
+                (new SendSmsUtil())->sendSms($sms['mobile'], Constant::MESSAGE_TEMPLATE_ID);
+            }
+        }
     }
 }

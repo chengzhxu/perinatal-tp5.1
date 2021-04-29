@@ -18,9 +18,12 @@ use app\common\model\Weixin;
 use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\RiskScreeningModel;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -168,7 +171,7 @@ class RiskScreeningController extends UserInfoController
         }
 
         // 查询报告结果信息
-        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $data = [
@@ -179,5 +182,40 @@ class RiskScreeningController extends UserInfoController
         ];
 
         self::returnMsg(200, $data);
+    }
+
+    /**
+     * 方法描述 发送高危筛查报告
+     *
+     * @author   zhd
+     * @date 2021-04-28 13:49:30
+     * @param Request $request
+     * @name time
+     */
+    public function sendRiskScreening(Request $request)
+    {
+
+        $consumerId = $request->put("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
+
+        $intervention = new InterventionModel();
+        $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
+        BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+
+        self::returnMsg();
     }
 }

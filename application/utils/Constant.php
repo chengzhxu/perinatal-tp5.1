@@ -28,6 +28,9 @@ class Constant
     /** 短信模板id */
     const TEMPLATE_ID = 'SMS_172595324';
 
+    /** 短信消息模板id */
+    const MESSAGE_TEMPLATE_ID = 'SMS_215795231';
+
     /** 生成签名时所需的盐 */
     const SIGN_SALT = 'super101star';
 
@@ -351,4 +354,71 @@ class Constant
 
     /** N/A */
     const NA = 'N/A';
+
+    const TEMPLATE_MAPPER_TITLE = [
+        'visit_template' => [
+            'title' => '随访通知',
+            'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
+            'isSend' => 1,
+        ],
+        'consumer_visit_template' => [
+            'title' => '随访预约成功提醒',
+            'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
+            'isSend' => 0,
+        ],
+        'weight_template' => [
+            'title' => '体重记录提醒',
+            'content' => '亲爱的孕妈妈，有一个体重记录任务在等您哟~请按时记录体重变化有助于更好的掌控自身孕期健康，请及时记录哟！可点击本条消息前往记录哦！',
+            'isSend' => 0,
+        ],
+        'health_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新健康指导报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
+        'evaluation_template' => [
+            'title' => '围产健康在线管理测评结果通知',
+            'content' => '亲爱的用户，您好，您的测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
+            'isSend' => 1,
+        ],
+        'dietary_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
+        'accurate_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
+        'weight_report_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期体重增长干预报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
+        'detection_start_reminder' => [
+            'title' => '口服葡萄糖耐量试验（OGTT）检测提醒',
+            'content' => '亲爱的孕妈妈，您的宝宝已经24周了，如果您已经完成口服葡萄糖耐量试验（OGTT），点击本条消息快去填写检测结果吧，以便医生更清楚的了解您的情况哦！'
+        ],
+        'audit_template' => [
+            'title' => '围产营养筛查与评估审核结果通知',
+            'content' => '亲爱孕妈妈，您好，您的测评问卷已经审核。%s',
+            'isSend' => 1,
+        ],
+        'ffq_reject_template' => [
+            'title' => '围产营养筛查与评估报告测评结果通知',
+            'content' => '亲爱的用户，您好，您的围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
+            'isSend' => 1,
+        ],
+        'auto_visit_template' => [
+            'title' => '孕期体检消息提醒',
+            'content' => '亲爱孕妈妈，您好，您有一条检测提醒。%s',
+            'isSend' => 1,
+        ],
+        'risk_screening' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新营养高危因素筛查报告已生成，可点击本条消息前往查看哦',
+            'isSend' => 1,
+        ]
+    ];
 }
