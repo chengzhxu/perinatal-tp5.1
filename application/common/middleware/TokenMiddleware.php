@@ -39,9 +39,9 @@ class TokenMiddleware
                     self::returnMsg(4409);
                 }
                 $userInfo = $userInfo[0];
-                if ($userInfo['subscribe_status'] != 1) {
+                /*if ($userInfo['subscribe_status'] != 1) {
                     self::returnMsg(4410);
-                }
+                }*/
 
                 $request->userInfo = $userInfo;
 
