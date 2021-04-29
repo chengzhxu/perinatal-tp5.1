@@ -411,12 +411,13 @@ class VisitController extends UserInfoController
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if (!empty($wxUserInfo)) {
-
+                    $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
+                    $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
                     $base->pushVisitTemplate(
                         $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
-                        $input['appointmentDate'],
+                        $appointment,
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
@@ -548,12 +549,13 @@ class VisitController extends UserInfoController
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
                 if (!empty($wxUserInfo)) {
-
+                    $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
+                    $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
                     $base->pushVisitTemplate(
                         $input['consumerId'],
                         $wxUserInfo['openid'],
                         $this->userInfo['real_name'],
-                        $input['appointmentDate'],
+                        $appointment,
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
