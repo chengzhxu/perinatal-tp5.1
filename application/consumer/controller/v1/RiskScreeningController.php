@@ -178,14 +178,17 @@ class RiskScreeningController
         // 7 重置体重数据
         // 7.1.初始化孕期体重表
         // 7.2重置孕妇体重数据
-        if ($consumer->pregnancy_weight != $baseInfo['pregnancyWeight']
-            || intval($consumer->height * 100) !== intval($baseInfo['height'] * 100)) {
+        $localPregnancyWeight = $consumer->pregnancy_weight;
+        $localHeight = $consumer->height;
+        $localLastMenstrual = $consumer->last_menstrual;
+        if ($localPregnancyWeight != $baseInfo['pregnancyWeight']
+            || intval($localHeight * 100) !== intval($baseInfo['height'] * 100)) {
             $weightService->resetCurve($consumer, $bmi, true);
         }
 
         // 7.3.生理周期导致孕周变化
-        if ($consumer->last_menstrual !== $baseInfo['lastMenstrual']
-            || intval($consumer->pregnancy_weight * 100) !== intval($baseInfo['pregnancyWeight'] * 100)) {
+        if ($localLastMenstrual !== $baseInfo['lastMenstrual']
+            || intval($localPregnancyWeight * 100) !== intval($baseInfo['pregnancyWeight'] * 100)) {
             $weightService->resetWeight($consumer);
         }
 
@@ -225,7 +228,7 @@ class RiskScreeningController
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
 
-        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         $baseInfo['height'] = floatval($userInfo['height']);
         $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
@@ -260,10 +263,16 @@ class RiskScreeningController
             unset($standard);
         }
 
+        // 查询报告结果信息
+        $weiXin = new Weixin();
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
+        $res['illnessList'] = json_decode($res['illnessList'], TRUE);
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
             'standardList' => $standardList,
+            'result' => $res,
         ];
 
         self::returnMsg(200, $data);
@@ -283,15 +292,17 @@ class RiskScreeningController
         );
 
         $weiXin = new Weixin();
-        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList');
+        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
 
         $result = [
             'groupLabel' => '',
             'illnessList' => [],
+            'isSend' => 0
         ];
         if (!empty($risk)) {
             $result['groupLabel'] = $risk['groupLabel'];
             $result['illnessList'] = json_decode($risk['illnessList'], true);
+            $result['isSend'] = $risk['isSend'];
         }
 
         self::returnMsg(200, $result);

@@ -453,7 +453,7 @@ function gestationalWeek($lastMenstrual, $currTime = '')
     return $week.Constant::WEEK_DAY.$day.Constant::DAY;
 }
 
-function week($lastMenstrual, $currTime = '')
+function week($lastMenstrual, $currTime = '', $flag = 0)
 {
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
@@ -477,7 +477,7 @@ function week($lastMenstrual, $currTime = '')
         $week = 42;
         $day = 0;
     }
-    if ($day !== 0) {
+    if ($day !== 0 && $flag == 0) {
         $week++;
     }
 
@@ -643,11 +643,11 @@ if (!function_exists('get_client_ip'))
 
     function getGestationalWeek($lastMenstrual, $currentDate)
     {
-        $gestationalWeek = week($lastMenstrual, strtotime($currentDate));
-        if ($gestationalWeek < 13) {
+        $gestationalWeek = week($lastMenstrual, strtotime($currentDate), 1);
+        if ($gestationalWeek < 14) {
             return 'early';
         }
-        if ($gestationalWeek >= 13 && $gestationalWeek < 29) {
+        if ($gestationalWeek >= 14 && $gestationalWeek < 29) {
             return 'mid';
         }
         if ($gestationalWeek >= 29) {
@@ -692,11 +692,11 @@ if (!function_exists('get_client_ip'))
         switch ($bmi) {
             case $bmi < 18.5 :
                 return '12.5-18';break;
-            case 18.5 <= $bmi && $bmi < 25 :
+            case 18.5 <= $bmi && $bmi < 24 :
                 return '11.5-16';break;
-            case 25 <= $bmi && $bmi < 30 :
+            case 24 <= $bmi && $bmi < 28 :
                 return '7-11.5';break;
-            case $bmi >= 30 :
+            case $bmi >= 28 :
                 return '5-9';break;
         }
     }

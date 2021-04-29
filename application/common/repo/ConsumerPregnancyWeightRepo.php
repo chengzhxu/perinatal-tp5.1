@@ -97,7 +97,7 @@ class ConsumerPregnancyWeightRepo
             ->whereRaw("is_delete = 0")
             ->where("consumer_id", $consumerId)
             ->order("gestation_age", 'asc')
-            ->limit(40)
+            ->limit(41)
             ->select();
 
         return $res;
@@ -122,7 +122,7 @@ class ConsumerPregnancyWeightRepo
             ->join("t_consumer_pregnancy_weight w", "t.id = w.consumer_id ")
             ->where("w.weight_change IS NOT NULL AND w.is_delete = 0 ")
             ->where("w.consumer_id", $consumerId)
-            ->order("w.id", "desc")
+            ->order("w.gestation_age", "desc")
             ->limit(1)
             ->find();
 

@@ -34,7 +34,7 @@ class WeightModel
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
-            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND IF(TIMESTAMPDIFF(DAY, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) % 7 = 0,TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')),TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) + 1) = warningPush.gestational_week', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
@@ -88,7 +88,7 @@ class WeightModel
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
-            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND IF(TIMESTAMPDIFF(DAY, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) % 7 = 0,TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')),TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) + 1) = warningPush.gestational_week', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_log_center_permission permission', 'permission.consumer_id = consumerInfo.id and permission.`center_value` = "weight" and permission.is_delete = 0', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
@@ -131,9 +131,7 @@ class WeightModel
                 ]
             )
             ->whereIn('consumerInfo.id', $idList)
-            ->whereRaw("weight.gestation_age = IF(TIMESTAMPDIFF(DAY,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) % 7 = 0, 
-  TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')),
-  TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) + 1)")
+            ->whereRaw("weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'))")
             ->field('consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 

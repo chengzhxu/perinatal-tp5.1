@@ -67,6 +67,16 @@ Route::group(['name' => ':version/doctor/biochemical'], function () {
 
     // 查询
     Route::rule('getBiochemicalList', 'doctor/:version.biochemical/getBiochemicalList', 'get|options');
+
+    // 修改生化报告
+    Route::rule('updateIndicatorInfo', 'doctor/:version.biochemical/updateBiochemicalInfo', 'put|options');
+
+    // 新增生化报告
+    Route::rule('insertIndicatorInfo', 'doctor/:version.biochemical/insertBiochemicalInfo', 'post|options');
+
+    // 删除生化报告详情
+    Route::rule('deleteBiochemicalInfo', 'doctor/:version.biochemical/deleteBiochemicalInfo', 'put|options');
+
 })->middleware('log');
 
 // 登陆
@@ -465,4 +475,16 @@ Route::group(['name' => ':version/doctor/riskScreening'], function () {
 
     // 查询高危因素筛查信息
     Route::rule('getRiskScreeningInfo', 'doctor/:version.riskScreening/getRiskScreeningInfoByDoctor', 'get|options');
+
+    // 发送高危筛查报告
+    Route::rule('sendRiskScreening', 'doctor/:version.riskScreening/sendRiskScreening', 'put|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/script'], function () {
+
+    // 重置体重曲线上下中线
+    Route::rule('resetWeightCurve', 'doctor/:version.script/resetWeightCurve', 'get|options');
+
+    // 查询高危因素筛查信息
+    Route::rule('resetWeightWarning', 'doctor/:version.script/resetWeightWarning', 'get|options');
 })->middleware('log');

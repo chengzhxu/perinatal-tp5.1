@@ -5,6 +5,8 @@ namespace app\doctor\controller\v1;
 
 use app\common\logic\redis\RedisManager;
 use app\common\model\Weixin;
+use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
@@ -135,13 +137,7 @@ class TestController extends Controller
      */
     public function testseven()
     {
-
-        $as = [
-            'a' => 1,
-            'b' => 2,
-            'c' => 3
-        ];
-
-        self::returnMsg(200, array_chunk(array_keys($as), 2));
-     }
+        $gestationAge = week('2020-07-30', strtotime('2021-04-21'), 1);
+        var_dump($gestationAge);
+    }
 }

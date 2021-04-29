@@ -61,9 +61,9 @@ class CalculatUtil
      */
     public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '') {
         if ($currentDate != '') {
-            $week = week($lastMenstrual, strtotime($currentDate));
+            $week = week($lastMenstrual, strtotime($currentDate), 1);
         } else {
-            $week = week($lastMenstrual);
+            $week = week($lastMenstrual, '', 1);
         }
 
         $standardWeight = $height - 105;
@@ -88,7 +88,7 @@ class CalculatUtil
             $result = 1500;
         }
 
-        if ($week >= 13 && $week < 29) {
+        if ($week >= 15 && $week < 29) {
             $result += 200;
         }
         if ($week >= 29) {
@@ -146,39 +146,39 @@ class CalculatUtil
         $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT, Constant::BEFORE_MIDLINEWEIGHT);
         if($bmi < 18.5) {
             // 0 - 周13
-            for ($x = 13; $x <= 40; $x++) {
+            for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (6 * $x-65) / 14 , 2),
-                    'highestweight' => number_format( (4 * $x-34) / 7 ,2),
-                    'midlineWeight' => number_format( (51 * ($x-12) + 125) / 100 ,2)
+                    'lowestweight'  => number_format( (12 / 27) * $x - (95 / 18), 2),
+                    'highestweight' => number_format( (16 / 27) * $x - (154 / 27),2),
+                    'midlineWeight' => number_format( 0.51 * ($x - 13) + 1.25,2)
                 ];
             }
-        }else if(18.5<= $bmi && $bmi < 25){
-            for ($x = 13; $x <= 40; $x++) {
+        }else if(18.5<= $bmi && $bmi < 24){
+            for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (11 * $x-118)/28 , 2),
-                    'highestweight' => number_format( (1 / 2) * $x-4 ,2),
-                    'midlineWeight' => number_format( (42 * ($x-12) + 125) / 100 ,2)
+                    'lowestweight'  => number_format( (11 / 27) * $x - (259 / 54), 2),
+                    'highestweight' => number_format( (14 / 27) * $x - (128 / 27),2),
+                    'midlineWeight' => number_format( 0.42 * ($x - 13) + 1.25,2)
                 ];
             }
-        } else if(25<= $bmi && $bmi < 30) {
-            for ($x = 13; $x <= 40; $x++) {
+        } else if(24 <= $bmi && $bmi < 28) {
+            for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (13 * $x-128) / 56 ,2),
-                    'highestweight' => number_format( (19 * $x-116) / 56 ,2),
-                    'midlineWeight' => number_format( (28 * ($x-12) + 125) / 100 ,2)
+                    'lowestweight'  => number_format( (13 / 54) * $x - (71 / 27),2),
+                    'highestweight' => number_format( (19 / 54) * $x - (139 / 54),2),
+                    'midlineWeight' => number_format( 0.28 * ($x - 13) + 1.25,2)
                 ];
             }
-        } else if(30 <= $bmi){
-            for ($x = 13; $x <= 40; $x++) {
+        } else if(28 <= $bmi){
+            for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (9 * $x-80)/56, 2),
-                    'highestweight' => number_format( (1 / 4)*$x-1, 2),
-                    'midlineWeight' => number_format( (22 * ($x-12) + 125) / 100 ,2)
+                    'lowestweight' =>  number_format( (1 / 6) * $x - (5 / 3), 2),
+                    'highestweight' => number_format( (7 / 27) * $x - (37 / 27), 2),
+                    'midlineWeight' => number_format( 0.22 * ($x - 13) + 1.25,2)
                 ];
             }
         }
@@ -198,7 +198,7 @@ class CalculatUtil
      *
      */
     private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight, $formula_before_midlineweight) {
-        for ($x = 1; $x < 13; $x++) {
+        for ($x = 0; $x < 14; $x++) {
             $result[] = [
                 'week' => $x,
                 'lowestweight' => number_format( $formula_before_lowestweight * $x , 2),

@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BioChemicalService;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
@@ -232,38 +233,8 @@ class BiochemicalController
             0
         );
 
-        $biochemicalModel = new BiochemicalModel();
-        $where = [
-            'results.consumer_id' => $userInfo['id'],
-            'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $data['reportCode'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
-        ];
-
-        /** 查询今日是否已经添加郭相应的测评 */
-        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
-        if (!empty($indicatorInfo) || $indicatorInfo != null) {
-            self::returnMsg(6201);
-        }
-
-        $weiXin = new Weixin();
-        foreach ($data['indicatorList'] as $item => $value) {
-            $weiXin->insertCommon(
-                't_biochemical_results',
-                [
-                    'consumer_id'       => $userInfo['id'],
-                    'indicator_code'    => $value['indicatorCode'],
-                    'report_date'       => $data['reportDate'],
-                    'user_result_value' => $value['value'],
-                    'value_unit'        => $value['valueUnit'],
-                ]
-            );
-        }
+        /** 添加生化指标信息 */
+        BioChemicalService::insertBiochemical($data, $userInfo['id']);
 
         self::returnMsg();
     }
@@ -295,35 +266,8 @@ class BiochemicalController
             0
         );
 
-        $where = [
-            'results.consumer_id' => $userInfo['id'],
-            'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $data['reportCode'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
-        ];
-
-        $biochemicalModel = new BiochemicalModel();
-        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
-
-        $weiXin = new Weixin();
-        foreach ($indicatorInfo as $item => $value) {
-            $weiXin->updateCommon(
-                't_biochemical_results',
-                [
-                    'consumer_id'    => $userInfo['id'],
-                    'indicator_code' => $value['indicatorCode'],
-                    'report_date'    => $data['reportDate'],
-                    'is_delete'      => 0,
-                    'op_status'      => 0,
-                ],
-                ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
-            );
-        }
+        /** 删除生化指标 */
+        BioChemicalService::deleteBiochemical($data, $userInfo['id']);
 
         self::returnMsg();
     }

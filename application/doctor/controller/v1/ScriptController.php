@@ -1,0 +1,272 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/4/14 14:20
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\doctor\controller\v1;
+
+
+use app\common\model\ConsumerPregnancyWeightModel;
+use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\common\repo\ConsumerPregnancyWeightRepo;
+use app\common\repo\ConsumerWeightRepo;
+use app\common\service\EventService;
+use app\common\service\WeightService;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\Send;
+use think\Db;
+use think\facade\Cache;
+
+class ScriptController
+{
+
+    use Send;
+
+    /**
+     * 方法描述 重置体重曲线上下中线
+     *
+     * @author   zhd
+     * @date 2021-04-13 16:31:30
+     * @param
+     * @name time
+     */
+    public function resetWeightCurve()
+    {
+        $res = Db::query('SELECT 
+  c.id,
+  c.`height`,
+  c.pregnancy_weight,
+  c.last_menstrual,
+  warning.`weight_warning`,
+  warning.id warningId
+  
+FROM
+  t_consumer_pregnancy_weight a
+  JOIN t_wx_consumer_info c ON a.`consumer_id` = c.`id`
+  LEFT JOIN t_consumer_warning warning ON warning.`consumer_id` = c.`id` AND warning.`is_delete` = 0
+WHERE a.consumer_id NOT IN 
+  (SELECT 
+    consumer_id 
+  FROM
+    t_consumer_pregnancy_weight 
+  WHERE gestation_age = 0)
+  and a.consumer_id = 22545 
+GROUP BY a.consumer_id ');
+
+        $weiXin = new Weixin();
+        $model = new ConsumerPregnancyWeightModel;
+        $weightService = new WeightService();
+
+        foreach ($res as $item => $value) {
+            $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
+            $bmi = round($bmi, 2);
+
+            $redis = '';
+            switch ($bmi) {
+                case $bmi < 18.5 : $redis = 'redis:weight:curve:low';break;
+                case 18.5 <= $bmi && $bmi < 25 : $redis = 'redis:weight:curve:middle';break;
+                case 25 <= $bmi && $bmi < 30 : $redis = 'redis:weight:curve:high';break;
+                case 30 <= $bmi : $redis = 'redis:weight:curve:fat';break;
+            }
+
+            $list = Cache::store('redis')->get($redis);
+            if ($list == null) {
+                // 计算曲线数值
+                $list = CalculatUtil::curve($bmi);
+                Cache::store('redis')->set($redis, $list, 1800);
+            }
+            ConsumerPregnancyWeightRepo::delCurveWeight($value['id']);
+            $weights = [];
+            foreach ($list as &$weight) {
+                $weights[] = [
+                    'consumer_id'          => $value['id'],
+                    'pregnancy_weight'     => 0,
+                    'gestation_age'        => $weight['week'],
+                    'weight_low_limit'     => $weight['lowestweight'],
+                    'weight_upper_limit'   => $weight['highestweight'],
+                    'weight_midline_limit' => $weight['midlineWeight']
+                ];
+            }
+
+            $model->insertAll($weights);
+            unset($list);
+            unset($weights);
+            $flag = $this->resetWeight($value['id'], $value['last_menstrual'], $value['pregnancy_weight']);
+
+            if ($flag === true) {
+                $curveWeight = $weightService->lastCurveWeight($value['id']);
+                if (!empty($curveWeight)) {
+                    $this->weightWarning($value['id'], $curveWeight['gestationAge'], $curveWeight['weightChange'], $curveWeight['lowLimit'], $curveWeight['upperLimit'], $bmi, $value['warningId'], $value['weight_warning'], $weightService, $weiXin);
+                }
+            }
+
+        }
+
+        self::returnMsg(200, ['count' => count($res)]);
+    }
+
+    /**
+     * 方法描述 重新计算体重预警状态
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param
+     * @name time
+     */
+    public function resetWeightWarning()
+    {
+        $res = Db::table('z_reset_weight_list')
+            ->alias('weight')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = weight.id and warning.is_delete = 0', 'left')
+            ->field('weight.*, warning.id warningId, warning.weight_warning')
+            ->where(['flag' => 1, 'weight' => 0])
+            ->limit(1000)
+            ->select();
+
+        $weightService = new WeightService();
+        $weiXin = new Weixin();
+
+        foreach ($res as $item => $value) {
+            $bmi = CalculatUtil::bmi($value['height']  / 100, $value['pregnancy_weight']);
+            $bmi = round($bmi, 2);
+
+            $this->weightWarning($value['id'], $value['gestation_age'], $value['weight_change'], $value['weight_low_limit'], $value['weight_upper_limit'], $bmi, $value['warningId'], $value['weight_warning'], $weightService, $weiXin);
+
+            $weiXin->updateCommon('z_reset_weight_list', ['id' => $value['id']], ['weight' => 1]);
+        }
+
+        self::returnMsg();
+    }
+
+    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, $warningId, $weightWarning, WeightService $weightService, Weixin $weiXin)
+    {
+
+        $warningType = '';
+        $warningString = '';
+        $resultArray = [];
+
+        // 孕早期
+        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+
+            // bmi小于30 非肥胖
+            if ($bmi < Constant::MAX_BIM) {
+
+                if ($weightChange > Constant::WEIGHT_UPPER) {
+                    // 超重预警
+                    $warningType = '孕早期-bmi小于30-超重预警';
+                    $warningString = '增重过多';
+                    $resultArray[0] = config('corveweight.early.non_obese.overweight.key1');
+                    $resultArray[1] = config('corveweight.early.non_obese.overweight.key2');
+                    $resultArray[2] = config('corveweight.early.non_obese.overweight.key3');
+                } elseif ($weightChange < Constant::WEIGHT_MINIMUM) {
+                    // 减重预警
+                    $warningType = '孕早期-bmi小于30-减重预警';
+                    $warningString = '减重';
+                    $resultArray[0] = config('corveweight.early.non_obese.weight_loss.key1');
+                    $resultArray[1] = config('corveweight.early.non_obese.weight_loss.key2');
+                    $resultArray[2] = config('corveweight.early.non_obese.weight_loss.key3');
+                }
+            } else {
+                if ($weightChange > Constant::WEIGHT_UPPER) {
+                    // 增重预警
+                    $warningType = '孕早期-bmi大等30-增重预警';
+                    $warningString = '增重过多';
+                } elseif ($weightChange < Constant::WEIGHT_MINIMUM ) {
+                    // 减重预警
+                    $warningType = '孕早期-bmi大等30-减重预警';
+                    $warningString = '减重';
+                }
+            }
+
+        } else {
+
+            // 孕中晚期
+            if ($bmi < Constant::MAX_BIM && $weightChange < $lowLimit) {
+                // 减重预警
+                $warningType = '孕中晚期-bmi小于30-增重过少预警';
+                $warningString = '增重过少';
+            } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
+                // 减重预警
+                $warningType = '孕中晚期-bmi大等30-增重过少预警';
+                $warningString = '增重过少';
+            }elseif ($weightChange > $upperLimit) {
+                // 增重预警
+                $warningType = '孕中晚期-增重预警';
+                $warningString = '增重过多';
+            } else {
+
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
+                $warningType = $warningRes['warning'];
+                $warningString = $warningRes['warningString'];
+            }
+        }
+
+        if ($warningType != '') {
+            if ($warningId == null) {
+                $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'weight_warning' => 1, 'remark' => $warningString]);
+            } else {
+                if ($weightWarning != 1) {
+                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
+                }
+            }
+
+            $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumerId, 'remark' => $warningType, 'warning_type' => 'weight']);
+        } else {
+
+            if ($warningId != null && $weightWarning == 1) {
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
+            }
+        }
+    }
+
+    public function resetWeight($consumerId, $lastMenstrual, $pregnancyWeight)
+    {
+
+        // 1.先重新计算每次孕周的体重
+        // 1.1获得每天记录的体重
+        $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
+
+        if (empty($consumerWeights)) {
+            return false;
+        }
+        $weekWeights = [];
+        foreach ($consumerWeights as $consumerWeight) {
+
+            if ($consumerWeight['record_date'] < $lastMenstrual) continue;
+            if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
+
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
+
+            $weekWeights[$gestationAge] = $consumerWeight['weight'];
+        }
+
+        // 重置孕妇孕周体重数据
+        ConsumerPregnancyWeightRepo::updateData(
+            ['pregnancy_weight' => 0.00, 'weight_change' => null],
+            [['consumer_id', '=', $consumerId], ['gestation_age', '<>', 0]]
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_consumer_pregnancy_weight', [['consumer_id', '=', $consumerId], ['gestation_age', '=', 0]], ['weight_change' => 0]);
+
+        // 重新赋值新的数据
+        foreach ($weekWeights as $week => $value) {
+            $weightChange = $value - $pregnancyWeight;
+            ConsumerPregnancyWeightRepo::updateData(
+                ['pregnancy_weight' => $value, 'weight_change' => $weightChange],
+                ['consumer_id' => $consumerId, 'gestation_age' => $week]
+            );
+        }
+
+        return true;
+    }
+}
