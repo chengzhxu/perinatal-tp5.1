@@ -11,18 +11,16 @@
 
 namespace think\route\dispatch;
 
-use app\utils\Send;
 use ReflectionMethod;
-use think\Controller;
 use think\exception\ClassNotFoundException;
 use think\exception\HttpException;
+use think\controller;
 use think\Loader;
 use think\Request;
 use think\route\Dispatch;
 
 class Module extends Dispatch
 {
-    use Send;
     protected $controller;
     protected $actionName;
 
@@ -62,8 +60,7 @@ class Module extends Dispatch
                 $this->request->setModule($module);
                 $this->app->init($module);
             } else {
-                // throw new HttpException(404, 'module not exists:' . $module);
-                self::returnMsg(999, [], '访问不合法');
+                throw new HttpException(404, 'module not exists:' . $module);
             }
         }
 
@@ -97,8 +94,7 @@ class Module extends Dispatch
                 $this->rule->getConfig('controller_suffix'),
                 $this->rule->getConfig('empty_controller'));
         } catch (ClassNotFoundException $e) {
-            // throw new HttpException(404, 'controller not exists:' . $e->getClass());
-            self::returnMsg(999, [], '访问不合法');
+            throw new HttpException(404, 'controller not exists:' . $e->getClass());
         }
 
         $this->app['middleware']->controller(function (Request $request, $next) use ($instance) {
@@ -128,8 +124,7 @@ class Module extends Dispatch
                 $reflect = new ReflectionMethod($instance, '_empty');
             } else {
                 // 操作不存在
-                // throw new HttpException(404, 'method not exists:' . get_class($instance) . '->' . $action . '()');
-                self::returnMsg(999, [], '访问不合法');
+                throw new HttpException(404, 'method not exists:' . get_class($instance) . '->' . $action . '()');
             }
 
             $this->app['hook']->listen('action_begin', $call);
