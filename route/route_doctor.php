@@ -487,4 +487,6 @@ Route::group(['name' => ':version/doctor/script'], function () {
 
     // 查询高危因素筛查信息
     Route::rule('resetWeightWarning', 'doctor/:version.script/resetWeightWarning', 'get|options');
+
+    Route::rule('operationHospitalWarning', 'doctor/:version.script/operationHospitalWarning', 'get|options');
 })->middleware('log');
