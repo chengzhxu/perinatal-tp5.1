@@ -25,6 +25,7 @@ use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
 use think\facade\Cache;
+use think\Request;
 
 class ScriptController
 {
@@ -268,5 +269,73 @@ GROUP BY a.consumer_id ');
         }
 
         return true;
+    }
+
+    public function operationHospitalWarning(Request $request)
+    {
+        $outpatientId = $request->get('outpatientId', '');
+        $operationType = $request->get('operationType', '');
+        if ($outpatientId == '' || $operationType == '') {
+            self::returnMsg(4400);
+        }
+
+        $data = Db::query("SELECT 
+  consumerInfo.`last_menstrual` lastMenstrual,
+  consumerInfo.`id`,
+  warning.weight_warning weightWarning,
+  consumerInfo.height,
+  consumerInfo.pregnancy_weight pregnancyWeight 
+FROM
+  t_consumer_warning warning
+  JOIN `t_wx_consumer_info` consumerInfo ON warning.`consumer_id` = consumerInfo.id
+WHERE warning.consumer_id IN 
+  (SELECT DISTINCT attention_user FROM t_attention WHERE attention_source = {$outpatientId} AND source_type = 3 AND is_delete = 0 AND user_type = 2) 
+  AND warning.weight_warning = 1 
+  AND warning.is_delete = 0 
+  AND warning.op_status = 0 ");
+
+        if (empty($data)) {
+            self::returnMsg();
+        }
+
+        $weiXin = new Weixin();
+
+        foreach ($data as $item => $value) {
+            $week = week($value['lastMenstrual'], '', 1);
+
+            $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_delete' => 0], '*');
+
+            if ($operationType == 1) {
+
+                if ($value['weightWarning'] != 0) {
+                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['id'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
+
+                    if (empty($warningPush)) {
+                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$value['id'], 'gestational_week' => $week, 'is_push' => 1]);
+                    } else {
+                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                    }
+                }
+            } else {
+                // operationType == 2 已处理
+                if ($value['weightWarning'] == 0) {
+                    // 若从已处理回到未处理 则检查体重状态
+                    $bmi = $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
+                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi]);
+                    $remark = switchWeightException($exception['type']);
+
+                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['id'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType]);
+
+                    if (empty($warningPush)) {
+                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$value['id'], 'gestational_week' => $week]);
+                    } else {
+                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
+                    }
+
+                }
+            }
+        }
+
+        self::returnMsg();
     }
 }
