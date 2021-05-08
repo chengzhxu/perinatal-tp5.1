@@ -181,7 +181,7 @@ Route::rule(':version/consumer/menu/createWxMenu', 'consumer/:version.menu/creat
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {
     //获取授权userInfo
-    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo');
+    Route::rule('/getWeixinUserInfo/:code', 'consumer/:version.wechat/getWeixinUserInfo', 'get');
     //微信事件接入
     Route::rule('/index', 'consumer/:version.weixin/index');
 

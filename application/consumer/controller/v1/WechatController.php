@@ -4,10 +4,12 @@ namespace app\consumer\controller\v1;
 
 use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
+use think\Request;
 use think\Session;
 
 class WechatController extends Controller
@@ -41,8 +43,10 @@ class WechatController extends Controller
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo($code)
+    public function getWeixinUserInfo(Request $request, $code)
     {
+        $relOutpatientId = $request->get("relOutpatientId", '');
+
         $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
         if (isset($data['errcode'])) {
             self::returnMsg(400, [], $data['errmsg']);
@@ -51,9 +55,10 @@ class WechatController extends Controller
         if (empty($data2)) {
             self::returnMsg(4411);
         }
+        $weiXin = new Weixin();
         // 从数据库获取用户信息
         $userInfo =
-            model('Weixin')->queryCommon(
+            $weiXin->queryCommon(
                 't_wx_user_info',
                 ['openid' => $data2['openid'], 'user_type' => 1, 'is_delete' => 0],
                 'id'
@@ -72,20 +77,22 @@ class WechatController extends Controller
                 'head_img_url' => $data2['headimgurl'],
                 'user_type'    => 1,
             ];
-            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-            model('Weixin')->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
+            $userId = $weiXin->insertCommon('t_wx_user_info', $params);
+            $consumerId = $weiXin->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
         }
         if ($userInfo != null && $data != null) {
-            $conId = model('Weixin')->queryCommon(
+            $conId = $weiXin->queryCommon(
                 't_wx_consumer_info',
                 ['user_id' => $userInfo['id'], 'is_delete' => 0],
                 'id'
             );
             if (empty($conId) || $conId['id'] == null) {
-                model('Weixin')->insertCommon(
+                $consumerId = $weiXin->insertCommon(
                     't_wx_consumer_info',
                     ['user_id' => $userInfo['id'], 'sex' => $data2['sex']]
                 );
+            } else {
+                $consumerId = $conId['id'];
             }
         }
         $uuid = str_replace('-', '', uuid());
@@ -94,10 +101,20 @@ class WechatController extends Controller
             $data2['openid'],
             86395
         );
-        model('Weixin')->insertCommon(
+        $weiXin->insertCommon(
             't_log_token',
             ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 1]
         );
+
+        // 若存在门诊id 则进行授权记录患者与门诊的绑定关系
+        if ($relOutpatientId != '') {
+            $count = $weiXin->countCommon('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'is_delete' => 0, 'attention_source' => $relOutpatientId, 'source_type' => 3]);
+
+            if ($count == 0) {
+                $weiXin->insertCommon('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'attention_source' => $relOutpatientId, 'source_type' => 3]);
+            }
+        }
+
         self::returnMsg(
             200,
             [
