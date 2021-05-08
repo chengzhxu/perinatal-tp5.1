@@ -77,8 +77,8 @@ class WechatController extends Controller
                 'head_img_url' => $data2['headimgurl'],
                 'user_type'    => 1,
             ];
-            $consumerId = $userId = $weiXin->insertCommon('t_wx_user_info', $params);
-            $weiXin->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
+            $userId = $weiXin->insertCommon('t_wx_user_info', $params);
+            $consumerId = $weiXin->insertCommon('t_wx_consumer_info', ['user_id' => $userId]);
         }
         if ($userInfo != null && $data != null) {
             $conId = $weiXin->queryCommon(
