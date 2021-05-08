@@ -32,6 +32,7 @@ class SendModel
             'pushBatch.user_type'        => 1,
             'pushBatch.push_time'        => $pushTime,
             'pushBatch.op_status'        => 0,
+            'userInfo.subscribe_status'  => 1,
         ];
 
         return Db::name('t_wx_pushnoticebatch')
