@@ -251,6 +251,22 @@ class RiskScreeningController
         $baseInfo['attendingGroup'] = $userInfo['attending_group'];
         $baseInfo['realName'] = $userInfo['real_name'];
 
+        // 查询患者的科室
+        $weiXin = new Weixin();
+        $attentionSource = $weiXin->queryCommonOrder('t_attention',
+            [
+                'attention_user' => $userInfo['id'],
+                'user_type' => 2,
+                'source_type' => 3,
+                'is_delete' => 0
+            ], 'attention_source attentionSource', 'id desc');
+        if (!empty($attentionSource)) {
+            $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
+            if (!empty($outName)) {
+                $baseInfo['outpatientName'] = $outName['outpatientName'];
+            }
+        }
+
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
 
@@ -265,7 +281,6 @@ class RiskScreeningController
         }
 
         // 查询报告结果信息
-        $weiXin = new Weixin();
         $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
