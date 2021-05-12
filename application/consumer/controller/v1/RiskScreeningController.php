@@ -312,7 +312,7 @@ class RiskScreeningController
             ], 'attention_source attentionSource', 'id desc');
         if (!empty($attentionSource)) {
             $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
-            if (empty($outName)) {
+            if (!empty($outName)) {
                 $result['outpatientName'] = $outName['outpatientName'];
             }
         }
