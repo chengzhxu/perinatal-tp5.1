@@ -54,7 +54,6 @@ class ConsumerInfoValidate extends Validate
             'real_name',
             'registration_number',
             'validate_code',
-            'pregnancy_state'
         ],
 
         //  测评
