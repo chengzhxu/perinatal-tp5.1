@@ -263,4 +263,23 @@ WHERE consumerInfo.is_delete = 0
             ->field('hosOut.id hosOutId, hospital.name hospitalName, outpatient.outpatient_name outpatientName')
             ->find();
     }
+
+    public function selectOutpatientInfo($relOutpatientId)
+    {
+
+        return Db::name('t_hospital_outpatient')
+            ->alias('hospitalOutpatient')
+            ->join('t_outpatient outpatient', 'hospitalOutpatient.outpatient_id = outpatient.id')
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'outpatient.is_delete' => 0,
+                    'outpatient.op_status' => 0,
+                    'hospitalOutpatient.id' => $relOutpatientId,
+                ]
+            )
+            ->field('outpatient.outpatient_name outpatientName')
+            ->find();
+    }
 }

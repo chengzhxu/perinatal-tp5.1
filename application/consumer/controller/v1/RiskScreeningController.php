@@ -298,8 +298,25 @@ class RiskScreeningController
         $result = [
             'groupLabel' => '',
             'illnessList' => [],
-            'isSend' => 0
+            'isSend' => 0,
+            'outpatientName' => '',
         ];
+
+        // 查询患者的科室
+        $attentionSource = $weiXin->queryCommonOrder('t_attention',
+            [
+                'attention_user' => $userInfo['id'],
+                'user_type' => 2,
+                'source_type' => 3,
+                'is_delete' => 0
+            ], 'attention_source attentionSource', 'id desc');
+        if (!empty($attentionSource)) {
+            $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
+            if (empty($outName)) {
+                $result['outpatientName'] = $outName['outpatientName'];
+            }
+        }
+
         if (!empty($risk)) {
             $result['groupLabel'] = $risk['groupLabel'];
             $result['illnessList'] = json_decode($risk['illnessList'], true);
