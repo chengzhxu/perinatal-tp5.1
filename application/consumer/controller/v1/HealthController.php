@@ -207,7 +207,7 @@ class HealthController extends Controller
             'ffq' => $ffqStatus,
             'gdm' => $userInfo['is_evaluation'],
             'risk' => $risk,
-            'pregnancyState' => $userInfo['pregnancy_states'],
+            'pregnancyState' => $userInfo['pregnancy_state'],
             'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
             'pregnancyFfq' => $pregnancyFfqCount
         ];
