@@ -133,6 +133,7 @@ class InterventionModel
             'doctorInfo.is_delete'     => 0,
             'intervention.consumer_id' => $data['consumerId'],
             'intervention.is_delete'   => 0,
+            'intervention.pregnancy_state' => $data['pregnancyState']
         ];
         if (isset($data['hospitalId']) && $data['hospitalId'] != null) {
             $where['doctorInfo.hospital_id'] = $data['hospitalId'];

@@ -294,3 +294,14 @@ Route::group(['name' => ':version/consumer/message'], function () {
     // 消息审阅
     Route::rule('messageReview', 'consumer/:version.message/messageReview', 'put|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/pregnancy'], function () {
+
+    // 获取孕期选择
+    Route::rule('getPregnancyChooseList', 'consumer/:version.pregnancy/getPregnancyChooseList', 'get|options');
+
+    // 保存孕前测评信息
+    Route::rule('savePregnancyScreening', 'consumer/:version.pregnancy/savePregnancyScreening', 'post|options');
+
+
+})->middleware(['log', 'cors', 'token']);

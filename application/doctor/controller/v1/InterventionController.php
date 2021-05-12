@@ -584,40 +584,43 @@ class InterventionController extends UserInfoController
             array_push($illness, $value);
         }
 
-        $interventionId = $weiXin->insertCommon(
-            't_log_intervention',
-            [
-                'doctor_id'                => $this->userInfo['id'],
-                'consumer_id'              => $data['consumer_id'],
-                'physical_activity_level'  => $data['physical_activity_level'],
-                'fasting_plasma_glucose'   => $data['fasting_plasma_glucose'],
-                'one_hour_blood_glucose'   => $data['one_hour_blood_glucose'],
-                'two_hour_blood_glucose'   => $data['two_hour_blood_glucose'],
-                'total_heat'               => $data['total_heat'],
-                'gi_list'                  => $data['gi_list'],
-                'gi_type'                  => $data['gi_type'],
-                'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
-                'is_send'                  => $data['type'],
-                'is_print'                  => $data['isPrint'],
-                'current_group'            => $consumerInfo['groupLabel'],
-                'current_weight'           => $lastWeight['weight'],
-                'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
-                'distribution_list'        => json_encode($data['distributionList']),
-                'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
-                'doctor_advice'            => $data['doctorAdvice'],
-                'table_each_meal'          => $permissions['table_each_meal'],
-                'recipes_case'             => $permissions['recipes_case'],
-                'exchange_food_table'      => $permissions['exchange_food_table'],
-                'exercise_advice'          => $permissions['exercise_advice'],
-                'gi_food_table'            => $permissions['gi_food_table'],
-                'doctor_advice_value'      => $permissions['doctor_advice'],
-                'print_function'           => $permissions['print_function'],
-                'food_exchange_method'     => $permissions['food_exchange_method'],
-                'illness_label'            => json_encode($illness),
-                'current_births'           => $consumerInfo['births'],
-                'recipe'                   => json_encode($data['recipe']),
-            ]
-        );
+        $interventionData = [
+            'doctor_id'                => $this->userInfo['id'],
+            'consumer_id'              => $data['consumer_id'],
+            'physical_activity_level'  => $data['physical_activity_level'],
+            'fasting_plasma_glucose'   => $data['fasting_plasma_glucose'],
+            'one_hour_blood_glucose'   => $data['one_hour_blood_glucose'],
+            'two_hour_blood_glucose'   => $data['two_hour_blood_glucose'],
+            'total_heat'               => $data['total_heat'],
+            'gi_list'                  => $data['gi_list'],
+            'gi_type'                  => $data['gi_type'],
+            'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
+            'is_send'                  => $data['type'],
+            'is_print'                 => $data['isPrint'],
+            'current_weight'           => $lastWeight['weight'],
+            'distribution_list'        => json_encode($data['distributionList']),
+            'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
+            'doctor_advice'            => $data['doctorAdvice'],
+            'table_each_meal'          => $permissions['table_each_meal'],
+            'recipes_case'             => $permissions['recipes_case'],
+            'exchange_food_table'      => $permissions['exchange_food_table'],
+            'exercise_advice'          => $permissions['exercise_advice'],
+            'gi_food_table'            => $permissions['gi_food_table'],
+            'doctor_advice_value'      => $permissions['doctor_advice'],
+            'print_function'           => $permissions['print_function'],
+            'food_exchange_method'     => $permissions['food_exchange_method'],
+            'illness_label'            => json_encode($illness),
+            'current_births'           => $consumerInfo['births'],
+            'recipe'                   => json_encode($data['recipe']),
+            'pregnancy_state'          => $userInfo['pregnancyState']
+        ];
+
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $interventionData['current_group'] = $consumerInfo['groupLabel'];
+            $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        }
+
+        $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {
@@ -890,6 +893,7 @@ class InterventionController extends UserInfoController
 
         $data = [
             'consumerId' => input('consumerId'),
+            'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
             'page'       => input('page'),
             'pageSize'   => input('pageSize'),
         ];

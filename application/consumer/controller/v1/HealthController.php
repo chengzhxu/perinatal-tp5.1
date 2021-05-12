@@ -191,7 +191,11 @@ class HealthController extends Controller
         );
 
         $weiXin = new Weixin();
-        $ffqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        // 统计是否完成过孕期ffq文件
+        $ffqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0, 'pregnancy_state' => Constant::PREGNANCY_STATE[1]]);
+
+        // 统计是否完成过孕前ffq文件
+        $pregnancyFfqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0, 'pregnancy_state' => Constant::PREGNANCY_STATE[0]]);
 
         $ffqStatus = $ffqCount === 0 ? 0 : 1;
 
@@ -199,6 +203,14 @@ class HealthController extends Controller
 
         $risk = $riskCount == 0 ? 0 : 1;
 
-        self::returnMsg(200, ['ffq' => $ffqStatus, 'gdm' => $userInfo['is_evaluation'], 'risk' => $risk]);
+        $result = [
+            'ffq' => $ffqStatus,
+            'gdm' => $userInfo['is_evaluation'],
+            'risk' => $risk,
+            'pregnancyState' => $userInfo['pregnancy_states'],
+            'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
+            'pregnancyFfq' => $pregnancyFfqCount
+        ];
+        self::returnMsg(200, $result);
     }
 }

@@ -94,6 +94,7 @@ class QuestionnaireController
         $userInfo = $request->userInfo;
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         /** 校验签名 */
         self::checkSign(
@@ -106,7 +107,7 @@ class QuestionnaireController
         );
 
         $questionnaireModel = new QuestionnaireModel();
-        $result = $questionnaireModel->getScreeningReport($userInfo['id'], $page, $pageSize);
+        $result = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
@@ -125,6 +126,7 @@ class QuestionnaireController
         $userInfo = $request->userInfo;
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         /** 校验签名 */
         self::checkSign(
@@ -140,6 +142,7 @@ class QuestionnaireController
         $where = [
             'consumer_id' => $userInfo['id'],
             'is_delete'   => 0,
+            'pregnancy_state' => $pregnancyState,
         ];
         $prefix = '食物频数法（FFQ）记录';
         $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, state", $page, $pageSize, 'record_date desc, id desc');

@@ -45,6 +45,7 @@ class QuestionnaireController extends UserInfoController
     public function getScreeningReportListDoctor(Request $request)
     {
         $consumerId = $request->get('consumerId', '');
+        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         // 0:未处理报告 1:已处理报告
         $type = $request->get('type', '');
@@ -70,7 +71,8 @@ class QuestionnaireController extends UserInfoController
         $studioModel = new StudioModel();
 
         $where = [
-            'state' => 1
+            'result.state' => 1,
+            'result.pregnancy_state' => $pregnancyState
         ];
         if ($type != '') {
             $where['result.is_save'] = $type;

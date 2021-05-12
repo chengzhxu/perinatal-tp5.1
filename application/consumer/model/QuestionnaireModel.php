@@ -18,7 +18,7 @@ use think\Db;
 class QuestionnaireModel
 {
 
-    public function getScreeningReport($consumerId, $page, $pageSize)
+    public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize)
     {
 
         return Db::name('t_ffq_questionnaire_result')
@@ -28,7 +28,8 @@ class QuestionnaireModel
             ->where(
                 [
                     'result.consumer_id' => $consumerId,
-                    'result.is_delete'   => 0
+                    'result.is_delete'   => 0,
+                    'result.pregnancy_state' => $pregnancyState,
                 ]
             )
             ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state')

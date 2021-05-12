@@ -393,6 +393,7 @@ class QuestionnaireService
             'drinksSugarFree' => 0,
             'operationToken' => $chars,
             'editionRecord' => 1,
+            'pregnancyState' => $userInfo['pregnancy_state']
         ];
 
         $config = config('questionnaire.common');

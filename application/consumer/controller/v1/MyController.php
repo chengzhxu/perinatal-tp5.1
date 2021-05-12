@@ -19,6 +19,7 @@ use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\doctor\model\InterventionModel;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
@@ -154,6 +155,9 @@ class MyController extends Controller
             WxUserInfoModel::USER_TYPE_CONSUMER,
             RemarkUtil::remark($request->moduleControllerAction)
         );
+
+        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
+
         $intervention = new InterventionModel();
         $interventionList = $intervention->selectInterventionList(
             [
@@ -161,6 +165,7 @@ class MyController extends Controller
                 'page'       => $request->get('page', 1),
                 'is_send'    => 1,
                 'pageSize'   => $request->get('pageSize', 15),
+                'pregnancyState' => $pregnancyState
             ]
         );
 

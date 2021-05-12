@@ -158,14 +158,17 @@ class AuthController extends Controller
         );
 
         //  更新
-        $model = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        $model->mobile = $params['mobile'];
-        $model->real_name = $params['real_name'];
-        $model->registration_number = $params['registration_number'];
-        $model->reg_time = date("Y-m-d H:i:s");
-        $model->register_status = 1;
-
-        $model->save();
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
+            [
+                'mobile' => $params['mobile'],
+                'real_name' => $params['real_name'],
+                'registration_number' => $params['registration_number'],
+                'reg_time' => date("Y-m-d H:i:s"),
+                'register_status' => 1,
+                'pregnancy_state' => $params['pregnancy_state']
+            ]
+        );
 
         self::returnMsg(200, [], '注册成功');
     }

@@ -422,4 +422,12 @@ class Constant
             'isSend' => 1,
         ]
     ];
+
+    const PREGNANCY_STATE = [
+        // 孕前
+        'progestation',
+
+        // 孕期
+        'pregnant',
+    ];
 }
