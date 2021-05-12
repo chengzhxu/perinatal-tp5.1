@@ -166,7 +166,6 @@ class AuthController extends Controller
                 'registration_number' => $params['registration_number'],
                 'reg_time' => date("Y-m-d H:i:s"),
                 'register_status' => 1,
-                'pregnancy_state' => $params['pregnancy_state']
             ]
         );
 
@@ -205,20 +204,23 @@ class AuthController extends Controller
         );
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
-            [
-                'birth_date' => $param['birthDate'],
-                'last_menstrual' => $param['lastMenstrual'],
-                'profession' => $param['profession'],
-                'height' => $param['height'],
-                'pregnancy_weight' => $param['pregnancyWeight'],
-                'perfect_status' => 1,
-                'perfect_time' => date('Y-m-d H:i:s', time()),
-                'due_date' => dueDate($param['lastMenstrual']),
-                'births' => $param['births'],
-                'pregnancy_state' => $param['pregnancyState']
-            ]
-        );
+
+        $data = [
+            'birth_date' => $param['birthDate'],
+            'profession' => $param['profession'],
+            'height' => $param['height'],
+            'perfect_status' => 1,
+            'perfect_time' => date('Y-m-d H:i:s', time()),
+            'pregnancy_state' => $param['pregnancyState']
+        ];
+
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $data['pregnancy_weight'] = $param['pregnancyWeight'];
+            $data['last_menstrual'] = $param['lastMenstrual'];
+            $data['births'] = $param['births'];
+        }
+
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $consumer = new WxConsumerInfoModel();
