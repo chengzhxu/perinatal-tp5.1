@@ -79,7 +79,7 @@ class PregnancyController extends UserInfoController
             }
         }
 
-        self::returnMsg(200, ['page' => getPage($page, $pageSize, $total[0]['total']), 'data' => $result]);
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $total[0]['total']), 'data' => $data]);
     }
 
 
