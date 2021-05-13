@@ -13,6 +13,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\service\WeightService;
 use app\doctor\model\PregnancyModel;
 use app\utils\CalculatUtil;
@@ -62,6 +63,7 @@ class PregnancyController extends UserInfoController
             $where[] = ['consumerInfo.perfect_time', '<=', $endTime];
         }
 
+        $weiXin = new Weixin();
         $pregnancyModel = new PregnancyModel();
         $result = $pregnancyModel->pregnancyList($where, $str, $this->userInfo['relOutpatientId'], $page, $pageSize);
         $total = $pregnancyModel->countPregnancyList($where, $str, $this->userInfo['relOutpatientId']);
@@ -71,11 +73,11 @@ class PregnancyController extends UserInfoController
             $weightService = new WeightService();
             foreach ($data as $item => $value) {
 
-                $curveWeight = $weightService->lastCurveWeight($value['consumerId']);
-                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $curveWeight['weightChange']), 2);
+                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $value['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
+                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight['weight']), 2);
 
-                $value['bmi'] = $bmi;
-                $value['age'] = birthday($value['birthDate']);
+                $data[$item]['bmi'] = $bmi;
+                $data[$item]['age'] = birthday($value['birthDate']);
             }
         }
 
