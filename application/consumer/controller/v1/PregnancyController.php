@@ -81,7 +81,6 @@ class PregnancyController
 
         // 3.更新数据
         $consumerInfo = [
-            'due_date' => dueDate($baseInfo['lastMenstrual']),
             'birth_date' => $baseInfo['birthDate'],
             'height' => $baseInfo['height'],
             'now_weight' => $baseInfo['nowWeight'],

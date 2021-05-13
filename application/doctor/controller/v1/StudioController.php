@@ -553,6 +553,7 @@ class StudioController extends UserInfoController
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
+            $weiXin = new Weixin();
             $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
 
             $userInfo['signButton'] = empty($num) && $num['is_sign'] === null ? 0 : 1;
@@ -565,13 +566,20 @@ class StudioController extends UserInfoController
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
 
+            $bmi = '';
             // 计算bmi
-            $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $value['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
+                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight['weight']), 2);
+            }
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
+            }
             $userInfo['bmi'] = $bmi;
             $bmiRange = getBmiRangeValue($bmi);
             $userInfo['bmiRange'] = $bmiRange;
             // 加入是否参与过膳食筛查的记录
-            $weiXin = new Weixin();
+
             $count = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'id');
             if (!empty($count) && $count['id'] != null) {
                 $userInfo['isScreening'] = 1;
