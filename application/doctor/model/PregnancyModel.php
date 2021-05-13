@@ -36,7 +36,7 @@ class PregnancyModel
             ->field('distinct consumerInfo.id consumerId, consumerInfo.registration_number registrationNumber, consumerInfo.real_name realName, consumerInfo.birth_date birthDate, consumerInfo.perfect_time perfectTime')
             ->where($where)
             ->where($str)
-            ->where(['consumerInfo.pregnancy_state', '=', $pregnancyState])
+            ->where(['consumerInfo.pregnancy_state' => $pregnancyState])
             ->order('consumerInfo.perfect_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
@@ -58,7 +58,7 @@ class PregnancyModel
             ->field('distinct consumerInfo.id consumerId, consumerInfo.registration_number registrationNumber, consumerInfo.real_name realName, consumerInfo.birth_date birthDate, consumerInfo.perfect_time perfectTime')
             ->where($where)
             ->where($str)
-            ->where(['consumerInfo.pregnancy_state', '=', $pregnancyState])
+            ->where(['consumerInfo.pregnancy_state' => $pregnancyState])
             ->order('consumerInfo.perfect_time desc')
             ->field('count(DISTINCT consumerInfo.id) total')
             ->select();
