@@ -490,3 +490,8 @@ Route::group(['name' => ':version/doctor/script'], function () {
 
     Route::rule('operationHospitalWarning', 'doctor/:version.script/operationHospitalWarning', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/pregnancy'], function () {
+
+    Route::rule('pregnancyList', 'doctor/:version.pregnancy/pregnancyList', 'get|options');
+})->middleware('log');

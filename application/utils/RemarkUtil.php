@@ -126,6 +126,7 @@ class RemarkUtil
             'riskScreeningList'                   => '医护端-高危因素筛查列表',
             'getRiskScreeningInfoByDoctor'        => '医护端-查询高危因素筛查信息',
             'sendRiskScreening'                   => '医护端-发送高危筛查报告',
+            'pregnancyList'                       => '医护端-孕前孕妇列表',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
