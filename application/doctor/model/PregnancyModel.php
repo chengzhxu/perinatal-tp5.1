@@ -33,7 +33,7 @@ class PregnancyModel
                     'attention.is_delete' => 0,
                 ]
             )
-            ->field('distinct consumerInfo.id consumerId, consumerInfo.registration_number registrationNumber, consumerInfo.real_name realName, consumerInfo.birth_date birthDate, consumerInfo.perfect_time perfectTime')
+            ->field('distinct consumerInfo.id consumerId, consumerInfo.registration_number registrationNumber, consumerInfo.real_name realName, consumerInfo.birth_date birthDate, consumerInfo.perfect_time perfectTime, consumerInfo.height')
             ->where($where)
             ->where($str)
             ->where(['consumerInfo.pregnancy_state' => $pregnancyState])
