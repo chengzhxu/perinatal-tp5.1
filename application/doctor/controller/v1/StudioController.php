@@ -569,8 +569,8 @@ class StudioController extends UserInfoController
             $bmi = '';
             // 计算bmi
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $value['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
-                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight['weight']), 2);
+                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $consumerId, 'is_delete' => 0], 'weight', 'record_date desc');
+                $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $weight['weight']), 2);
             }
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);

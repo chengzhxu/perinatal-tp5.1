@@ -13,14 +13,19 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\EvaluationService;
+use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\PregnancyModel;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -161,5 +166,151 @@ class PregnancyController extends UserInfoController
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         self::returnMsg(200, [], '测评成功');
+    }
+
+    /**
+     * 方法描述 驳回孕前筛查
+     *
+     * @author   zhd
+     * @date     2020-1-13 16:15:30
+     * @param
+     * @name time
+     */
+    public function rejectedPregnancy(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $consumerId = $request->put("consumerId", '');
+        $reasonType = $request->put("reasonType", '');
+        $reason = $request->put("reason", '');
+
+        if ($reasonType == null || $consumerId == null) {
+            self::returnMsg(4400);
+        }
+
+        if ($reasonType == Constant::REJECTED_OTHER_REASONS && $reason == null) {
+            self::returnMsg(4400, [], '测评驳回原因必填');
+        }
+
+        $weiXin = new Weixin();
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        if (empty($consumerInfo)) {
+            self::returnMsg(5601);
+        }
+
+        if ($consumerInfo['registerStatus'] == 0) {
+            self::returnMsg(5001);
+        }
+
+        if ($consumerInfo['pregnancyEvaluation'] == 0) {
+            self::returnMsg(6132);
+        }
+
+        // 修改用户表是否测评字段为未测评
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['pregnancy_evaluation' => 0]);
+
+        // 推送驳回模板消息到用户端
+        $array = [
+            'keyword2' => date('Y-m-d H:i:s', time()),
+        ];
+        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::EVALUATION_TEMPLATE, $consumerId);
+
+        // 将驳回结果插入到 测评驳回表中
+        $reject = [
+            'consumer_id' => $consumerId,
+            'reason_type' => $reasonType,
+            'reason'      => $reason,
+            'doctor_id'   => $this->userInfo['id'],
+            'type'        => 3
+        ];
+
+        if ($reject['reason'] == '') {
+            unset($reject['reason']);
+        }
+        $weiXin->insertCommon('t_log_evaluation_reject', $reject);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date 2021-05-14 14:28:30
+     * @param Request $request
+     * @param WeightService $weightService
+     * @param RiskScreeningService $riskScreeningService
+     * @name time
+     */
+    public function getPregnancyScreeningInfoByDoctor(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
+    {
+
+        $consumerId = $request->get('consumerId', '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
+        $weiXin = new Weixin();
+        $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($consumerId);
+
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
+
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
+        $baseInfo['birthDate'] = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
+        $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
+
+        $baseInfo['age'] = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
+        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
+        $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight'] = $userInfo['husband_height'];
+        $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup'] = $userInfo['attending_group'];
+        $baseInfo['realName'] = $userInfo['real_name'];
+        $baseInfo['hospitalName'] = $hospital['name'];
+        $baseInfo['outpatientName'] = $this->userInfo['outpatientName'];
+
+        // 2.获取答案列表
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2);
+
+        $data = [
+            'baseInfo' => $baseInfo,
+            'questionList' => $answers,
+        ];
+
+        self::returnMsg(200, $data);
     }
 }

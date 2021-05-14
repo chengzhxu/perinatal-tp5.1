@@ -303,5 +303,5 @@ Route::group(['name' => ':version/consumer/pregnancy'], function () {
     // 保存孕前测评信息
     Route::rule('savePregnancyScreening', 'consumer/:version.pregnancy/savePregnancyScreening', 'post|options');
 
-
+    Route::rule('getRiskScreeningInfo', 'consumer/:version.pregnancy/getRiskScreeningInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
