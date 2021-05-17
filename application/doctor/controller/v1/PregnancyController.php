@@ -244,7 +244,7 @@ class PregnancyController extends UserInfoController
     }
 
     /**
-     * 方法描述
+     * 方法描述 获取孕前筛查信息
      *
      * @author   zhd
      * @date 2021-05-14 14:28:30

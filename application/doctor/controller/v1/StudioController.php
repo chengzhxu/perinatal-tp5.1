@@ -170,6 +170,7 @@ class StudioController extends UserInfoController
         $regTimeEnd = $request->get("regTimeEnd", '');
         $screeningType = $request->get("screeningType", '');
         $weightStatus = $request->get("weightStatus", '');
+        $pregnancyState = $request->get("pregnancyState", '');
 
         $base = [];
         /** 组标签 */
@@ -189,6 +190,10 @@ class StudioController extends UserInfoController
 
         if ($regTimeEnd != '') {
             $base[] = ['consumerInfo.reg_time', '<=', $regTimeEnd];
+        }
+
+        if ($pregnancyState != '') {
+            $base[] = ['consumerInfo.pregnancy_state', '=', $pregnancyState];
         }
 
         $raw = '1 = 1 ';
@@ -235,6 +240,7 @@ class StudioController extends UserInfoController
 
         $data['hospitalId'] = $this->userInfo['hospital_id'];
         $data['departmentId'] = $this->userInfo['department_id'];
+        $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);

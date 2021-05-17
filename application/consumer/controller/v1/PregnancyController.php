@@ -211,7 +211,7 @@ class PregnancyController
      * @param WeightService $weightService
      * @param WeightService $weightService
      */
-    public function getRiskScreeningInfo(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
+    public function getPregnancyScreeningInfo(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
 
         $userInfo = $request->userInfo;

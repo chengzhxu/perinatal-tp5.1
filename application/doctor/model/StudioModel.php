@@ -14,6 +14,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class StudioModel
@@ -591,6 +592,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function selectMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ')
     {
+        $pregnancyState = Constant::PREGNANCY_STATE;
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join(
@@ -621,9 +623,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->where(
-                "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
-                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
-                ." and is_delete = 0 and op_status = 0 ) ))"
+                "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
             ->where(
                 [
@@ -656,7 +656,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
-	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum'
+	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum,
+	                         case consumerInfo.pregnancy_state when "progestation" then "孕前" when "pregnant" then "孕期" else consumerInfo.pregnancy_state as pregnancyState'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
@@ -693,9 +694,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->where(
-                "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
-                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
-                ." and is_delete = 0 and op_status = 0 ) ))"
+                "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
             ->where(
                 [
