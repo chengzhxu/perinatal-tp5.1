@@ -93,7 +93,8 @@ class PregnancyController
             'husband_birthday' => $baseInfo['husbandBirthday'],
             'husband_height' => $baseInfo['husbandHeight'],
             'husband_weight' => $baseInfo['husbandWeight'],
-            'attending_group' => $baseInfo['attendingGroup']
+            'attending_group' => $baseInfo['attendingGroup'],
+            'pregnancy_evaluation' => 1
         ];
 
         $weiXin = new Weixin();
