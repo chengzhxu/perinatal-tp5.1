@@ -575,6 +575,12 @@ class QuestionnaireService
             $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => isset($value['count']) ? $value['count'] : 0, 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => isset($value['value']) ? $value['value'] : 0]);
         }
 
+        if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
+            // 添加当前体重信息
+            $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        }
+
         /** 加载最近记录的体重 */
         $lastWeight = (new WeightService)->lastWeight($userInfo['id']);
         $result['currentWeight'] = $lastWeight;
@@ -597,12 +603,6 @@ class QuestionnaireService
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
-
-        if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
-            // 添加当前体重信息
-            $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
-        }
 
         if (!empty($ffqNutritionRecord)) {
             foreach ($ffqNutritionRecord as $item => $value) {
