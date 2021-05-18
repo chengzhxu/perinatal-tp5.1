@@ -603,8 +603,11 @@ class StudioController extends UserInfoController
             $answer = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'question_code' => 41, 'is_delete' => 0], 'answer');
             $userInfo['births'] = empty($answer) ? '' : $answer['answer'];
 
-            $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id']);
+            $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
             $userInfo['interventionNum'] = $interventionNum;
+
+            $pregnantNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0]);
+            $userInfo['pregnantNum'] = $pregnantNum;
 
             self::returnMsg(200, $userInfo);
         }

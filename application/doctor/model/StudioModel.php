@@ -775,11 +775,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     public function selectBothManagement($hospitalId, $outpatientId, $where, $row, $page, $pageSize)
     {
 
+        $pregnant = Constant::PREGNANCY_STATE;
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
+            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId and intervention.pregnancy_state = {$pregnant['1']}) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
             ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
@@ -842,11 +843,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     public function countBothManagement($hospitalId, $outpatientId, $where, $row)
     {
 
+        $pregnant = Constant::PREGNANCY_STATE;
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
+            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId and intervention.pregnancy_state = {$pregnant['1']}) interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
             ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
@@ -940,6 +942,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'doctorInfo.hospital_id'   => $hospitalId,
                     'doctorInfo.department_id' => $departmentId,
                     'intervention.consumer_id' => $consumerId,
+                    'intervention.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                     'doctorInfo.is_delete'     => 0,
                     'intervention.is_delete'   => 0,
                     'intervention.op_status'   => 0,
@@ -991,7 +994,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
-    public function countInterventionNum($consumerId, $hospitalId, $outpatientId)
+    public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState)
     {
         return Db::table('t_log_intervention')
             ->alias('intervention')
@@ -1002,7 +1005,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'doctorInfo.hospital_id' => $hospitalId,
                     'doctorInfo.department_id' => $outpatientId,
                     'intervention.is_delete' => 0,
-                    'intervention.op_status' => 0
+                    'intervention.op_status' => 0,
+                    'intervention.pregnancy_state' => $pregnancyState
                 ]
             )
             ->count();

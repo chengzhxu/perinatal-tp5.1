@@ -8,6 +8,7 @@
 
 namespace app\consumer\model;
 
+use app\utils\Constant;
 use think\Db;
 
 class BloodSugarModel
@@ -376,7 +377,8 @@ class BloodSugarModel
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
-                    ['create_time', '<=', $date]
+                    ['create_time', '<=', $date],
+                    ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]]
                 ]
             )
             ->field('id, total_heat totalHeat, physical_activity_level')
@@ -391,7 +393,8 @@ class BloodSugarModel
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
-                    ['create_time', '>', $date]
+                    ['create_time', '>', $date],
+                    ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]]
                 ]
             )
             ->field('id, total_heat totalHeat, physical_activity_level')
