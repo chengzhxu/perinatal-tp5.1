@@ -427,6 +427,9 @@ function birthdayAccurate($birthday, $targetDate, $symbol = '-')
  */
 function gestationalWeek($lastMenstrual, $currTime = '')
 {
+    if ($lastMenstrual == '') {
+        return '0'.Constant::WEEK_DAY.'0'.Constant::DAY;
+    }
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
     if ($last == $curr) {
@@ -643,6 +646,9 @@ if (!function_exists('get_client_ip'))
 
     function getGestationalWeek($lastMenstrual, $currentDate)
     {
+        if ($lastMenstrual == '') {
+            return 'early';
+        }
         $gestationalWeek = week($lastMenstrual, strtotime($currentDate), 1);
         if ($gestationalWeek < 14) {
             return 'early';

@@ -433,8 +433,6 @@ class QuestionnaireController extends UserInfoController
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
-        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
-
         $result = [
             'userInfo' => [
                 'realName' => $consumerInfo['realName'],
