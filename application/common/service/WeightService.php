@@ -321,6 +321,7 @@ class WeightService
                 'lastCurveWight' => [],
                 'weightCurve' => $curves,
                 'births' => $consumer->births,
+                'messageArray' => []
             ];
         }
 
