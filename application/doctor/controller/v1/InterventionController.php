@@ -85,7 +85,10 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        if ($consumerInfo['isEvaluation'] == 0) {
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
+            self::returnMsg(6004);
+        }
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
             self::returnMsg(6004);
         }
         /** 校验签名 */
@@ -140,6 +143,10 @@ class InterventionController extends UserInfoController
 
         $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
         $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+
+        if (!isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+        }
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
@@ -207,6 +214,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['births'] = $data['currentBirths'];
                 $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
+                $consumerInfo['pregnancyState'] = $data['pregnancyState'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -618,6 +626,9 @@ class InterventionController extends UserInfoController
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $interventionData['current_group'] = $consumerInfo['groupLabel'];
             $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        }
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $interventionData['current_group'] = Constant::HIGH_RISK_GROUP;
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
