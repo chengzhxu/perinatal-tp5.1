@@ -304,4 +304,6 @@ Route::group(['name' => ':version/consumer/pregnancy'], function () {
     Route::rule('savePregnancyScreening', 'consumer/:version.pregnancy/savePregnancyScreening', 'post|options');
 
     Route::rule('getPregnancyScreeningInfo', 'consumer/:version.pregnancy/getPregnancyScreeningInfo', 'get|options');
+
+    Route::rule('updatePregnancy', 'consumer/:version.pregnancy/updatePregnancy', 'post|options');
 })->middleware(['log', 'cors', 'token']);

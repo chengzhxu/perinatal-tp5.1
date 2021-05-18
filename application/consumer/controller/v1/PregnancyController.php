@@ -178,6 +178,7 @@ class PregnancyController
                 'pregnancy_state' => $param['pregnancyState'],
                 'last_menstrual' => $param['lastMenstrual'],
                 'pregnancy_weight' => $param['pregnancyWeight'],
+                'births' => $param['births']
             ]);
 
         // 重置曲线
