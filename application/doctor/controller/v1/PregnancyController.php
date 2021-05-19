@@ -271,6 +271,9 @@ class PregnancyController extends UserInfoController
         );
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        if ($userInfo['pregnancy_evaluation'] != 1) {
+            self::returnMsg(6132);
+        }
 
         $weiXin = new Weixin();
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
