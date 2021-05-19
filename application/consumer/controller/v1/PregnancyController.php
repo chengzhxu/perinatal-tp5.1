@@ -62,12 +62,6 @@ class PregnancyController
             self::returnMsg(6130, [], '请输入测评信息');
         }
 
-        // 1.参数验证
-        $validate = new ConsumerInfoValidate();
-        if (!$validate->scene('evaluation')->check($baseInfo)) {
-            self::returnMsg(6131, [], $validate->getError());
-        }
-
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);

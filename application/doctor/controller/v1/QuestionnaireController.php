@@ -697,7 +697,8 @@ class QuestionnaireController extends UserInfoController
             'id' => $param['consumerId'],
             'last_menstrual' => $consumerInfo['lastMenstrual'],
             'births' => $consumerInfo['births'],
-            'group_label' => $consumerInfo['groupLabel']
+            'group_label' => $consumerInfo['groupLabel'],
+            'pregnancy_state' => $consumerInfo['pregnancyState'],
         ];
 
         list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);
