@@ -180,7 +180,7 @@ class AuthController extends Controller
      * @name time
      * @param Request $request
      */
-    public function perfect(Request $request)
+    public function perfect(Request $request, WeightService $weightService)
     {
 
         $userInfo = $request->userInfo;
@@ -221,6 +221,15 @@ class AuthController extends Controller
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
+
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $userInfo['id'];
+            $consumer->pregnancy_state = Constant::PREGNANCY_STATE[0];
+
+            // 若为孕前 则孕前体重则是当前体重
+            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight']);
+        }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $consumer = new WxConsumerInfoModel();
