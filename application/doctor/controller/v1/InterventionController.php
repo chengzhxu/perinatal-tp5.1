@@ -18,9 +18,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
-use app\common\service\QuestionnaireService;
 use app\common\service\WeightService;
-use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
@@ -28,9 +26,7 @@ use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
-use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
-use Monolog\Handler\IFTTTHandler;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
@@ -232,7 +228,12 @@ class InterventionController extends UserInfoController
             /** 查询相应体力活动水平的值 */
             $itemValue = $weiXin->queryCommon('t_sys_dict_item', ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
             /** 计算热卡 */
-            $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            } else {
+                $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
+            }
+
             $kcal = CalculatUtil::dailylTargetCal($daily);
 
             /** 查询食谱模板信息 */
@@ -267,8 +268,11 @@ class InterventionController extends UserInfoController
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
-            $distribution['consumerInfo']['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
+                $distribution['consumerInfo']['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            }
+
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {

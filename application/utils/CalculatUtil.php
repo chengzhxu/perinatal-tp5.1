@@ -59,7 +59,7 @@ class CalculatUtil
      * @datetime 2019/7/29 0:49
      *
      */
-    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '') {
+    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '', $pregnancyState = 0) {
         if ($currentDate != '') {
             $week = week($lastMenstrual, strtotime($currentDate), 1);
         } else {
@@ -83,17 +83,20 @@ class CalculatUtil
             $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
-        //最低值不能低于1500
-        if ($result < 1500) {
-            $result = 1500;
+        if ($pregnancyState == 0) {
+            //最低值不能低于1500
+            if ($result < 1500) {
+                $result = 1500;
+            }
+
+            if ($week >= 15 && $week < 29) {
+                $result += 200;
+            }
+            if ($week >= 29) {
+                $result += 200;
+            }
         }
 
-        if ($week >= 15 && $week < 29) {
-            $result += 200;
-        }
-        if ($week >= 29) {
-            $result += 200;
-        }
         return $result;
     }
 
