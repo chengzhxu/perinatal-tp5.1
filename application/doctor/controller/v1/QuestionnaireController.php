@@ -620,7 +620,7 @@ class QuestionnaireController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId');
+        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId, pregnancy_state pregnancyState');
 
         if (empty($ffq)) {
             self::returnMsg(4400, [], 'ffq问卷信息为空');
@@ -662,7 +662,12 @@ class QuestionnaireController extends UserInfoController
             'keyword2' => date('Y-m-d H:i:s', time()),
             'remark' => $reason
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        if ($ffq['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        }
+        if ($ffq['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::PREGNANCY_FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        }
 
         self::returnMsg();
     }

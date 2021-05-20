@@ -185,6 +185,9 @@ class Constant
     /** 测评推送模板 */
     const FFQ_REJECT_TEMPLATE = 'ffq_reject_template';
 
+    /** 孕前测评推送模板 */
+    const PREGNANCY_FFQ_REJECT_TEMPLATE = 'pregnancy_ffq_reject_template';
+
     /** 指标异常微信模板 */
     const INDICATORS_EXCEPTION = 'indicators_exception';
 
@@ -417,6 +420,11 @@ class Constant
         'ffq_reject_template' => [
             'title' => '围产营养筛查与评估报告测评结果通知',
             'content' => '亲爱的用户，您好，您的围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
+            'isSend' => 1,
+        ],
+        'pregnancy_ffq_reject_template' => [
+            'title' => '孕前围产营养筛查与评估报告测评结果通知',
+            'content' => '亲爱的用户，您好，您的孕前围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
             'isSend' => 1,
         ],
         'auto_visit_template' => [
