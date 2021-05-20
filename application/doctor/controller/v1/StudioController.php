@@ -608,6 +608,9 @@ class StudioController extends UserInfoController
 
             $pregnantNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0]);
             $userInfo['pregnantNum'] = $pregnantNum;
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                $userInfo['groupLabelString'] = Constant::HIGH_RISK_GROUP;
+            }
 
             self::returnMsg(200, $userInfo);
         }
