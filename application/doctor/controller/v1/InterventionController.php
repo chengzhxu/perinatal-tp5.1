@@ -120,8 +120,11 @@ class InterventionController extends UserInfoController
         $consumerInfo['pregnancyWeight'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
         /** 替换.00 */
-        $consumerInfo['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+        if ($consumerInfo['pregnancyWeight'] != '') {
+            $consumerInfo['weightDifference'] =
+                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+        }
+
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
@@ -133,7 +136,11 @@ class InterventionController extends UserInfoController
             $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
         }
 
-        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['nowWeight']), 2);
+        } else {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+        }
 
         // 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
@@ -171,8 +178,7 @@ class InterventionController extends UserInfoController
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = round($bmi, 2);
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $consumerInfo['weightReport'] = $weightDate;
