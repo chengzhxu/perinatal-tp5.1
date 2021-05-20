@@ -179,6 +179,9 @@ class Constant
     /** 测评推送模板 */
     const EVALUATION_TEMPLATE = 'evaluation_template';
 
+    /** 孕前测评推送模板 */
+    const PREGNANCY_EVALUATION_TEMPLATE = 'pregnancy_evaluation_template';
+
     /** 测评推送模板 */
     const FFQ_REJECT_TEMPLATE = 'ffq_reject_template';
 
@@ -379,6 +382,11 @@ class Constant
         'evaluation_template' => [
             'title' => '围产健康在线管理测评结果通知',
             'content' => '亲爱的用户，您好，您的测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
+            'isSend' => 1,
+        ],
+        'pregnancy_evaluation_template' => [
+            'title' => '围产健康在线管理孕前测评结果通知',
+            'content' => '亲爱的用户，您好，您的孕前测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
             'isSend' => 1,
         ],
         'dietary_template' => [
