@@ -579,12 +579,13 @@ class QuestionnaireService
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
             (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
-            $result['currentWeight'] = $param['nowWeight'];
         }
 
         /** 加载最近记录的体重 */
         $lastWeight = (new WeightService)->lastWeight($userInfo['id']);
-        $result['currentWeight'] = $lastWeight;
+        if (!is_null($lastWeight)) {
+            $result['currentWeight'] = $lastWeight->weight;
+        }
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
 
