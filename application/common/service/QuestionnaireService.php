@@ -579,6 +579,7 @@ class QuestionnaireService
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
             (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+            $result['currentWeight'] = $param['nowWeight'];
         }
 
         /** 加载最近记录的体重 */
