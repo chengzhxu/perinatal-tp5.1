@@ -282,14 +282,16 @@ class InterventionController extends Controller
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] =
                 str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
-            $distribution['consumerInfo']['weightDifference'] = str_replace(
-                Constant::REPLACE_NUMBER,
-                '',
-                sprintf(
-                    "%.2f",
-                    ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
-                )
-            );
+            if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
+                $distribution['consumerInfo']['weightDifference'] = str_replace(
+                    Constant::REPLACE_NUMBER,
+                    '',
+                    sprintf(
+                        "%.2f",
+                        ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
+                    )
+                );
+            }
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
@@ -317,16 +319,18 @@ class InterventionController extends Controller
         /** 设置生成报告时 用户当时的体重 */
         $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);;
 
-        /** 设置生成报告时 用户当时的体重差值 */
-        $distribution['consumerInfo']['weightDifference'] =
-            str_replace(
-                Constant::REPLACE_NUMBER,
-                '',
-                sprintf(
-                    "%.2f",
-                    ($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
-                )
-            );
+        if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
+            /** 设置生成报告时 用户当时的体重差值 */
+            $distribution['consumerInfo']['weightDifference'] =
+                str_replace(
+                    Constant::REPLACE_NUMBER,
+                    '',
+                    sprintf(
+                        "%.2f",
+                        ($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100
+                    )
+                );
+        }
 
         /** 设置建立报告时的分组 */
         $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
