@@ -1129,19 +1129,21 @@ class StudioController extends UserInfoController
         $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
         // 保存用户基本信息
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']],
-            [
-                'real_name' => $param['realName'],
-                'registration_number' => $param['registrationNumber'],
-                'birth_date' => $param['birthDate'],
-                'last_menstrual' => $param['lastMenstrual'],
-                'educational_level' => $param['educationalLevel'],
-                'profession' => $param['profession'],
-                'height' => $param['height'],
-                'pregnancy_weight' => $param['pregnancyWeight'],
-                'born_weight' => $param['bornWeight'],
-                'due_date' => dueDate($param['lastMenstrual']),
-            ]);
+        $data = [
+            'real_name' => $param['realName'],
+            'registration_number' => $param['registrationNumber'],
+            'birth_date' => $param['birthDate'],
+            'educational_level' => $param['educationalLevel'],
+            'profession' => $param['profession'],
+            'height' => $param['height'],
+            'due_date' => dueDate($param['lastMenstrual']),
+        ];
+        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+            $data['pregnancy_weight'] = $param['pregnancyWeight'];
+            $data['born_weight'] = $param['bornWeight'];
+            $data['last_menstrual'] = $param['lastMenstrual'];
+        }
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']], $data);
 
         // 如果完成GDM测评 则进行GDM数据厝里
         if ($consumer['is_evaluation'] == 1) {

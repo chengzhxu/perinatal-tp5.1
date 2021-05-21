@@ -77,12 +77,7 @@ class InterventionController extends Controller
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
-            self::returnMsg(6004);
-        }
-        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
-            self::returnMsg(6004);
-        }
+
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -110,13 +105,22 @@ class InterventionController extends Controller
         }
         $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime']);
 
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $data['currentWeight']), 2);
+        } else {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+        }
+
+        if (!isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+        }
+
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (isset($data['currentGroup']) && ($data['currentGroup'] == Constant::LOW_RISK_GROUP || $data['currentGroup'] == Constant::OTHER_DISEASE_GROUP)) {
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = round($bmi, 2);
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -162,6 +166,7 @@ class InterventionController extends Controller
                 $consumerInfo['births'] = $data['currentBirths'];
                 /** 计算报告创建日期时的年龄 */
                 $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
+                $consumerInfo['pregnancyState'] = $data['pregnancyState'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);

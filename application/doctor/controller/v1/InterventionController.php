@@ -81,12 +81,15 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
-            self::returnMsg(6004);
+        if (!isset($data['interventionId']) || $data['interventionId'] == null) {
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
+                self::returnMsg(6004);
+            }
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
+                self::returnMsg(6004);
+            }
         }
-        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
-            self::returnMsg(6004);
-        }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -110,16 +113,22 @@ class InterventionController extends UserInfoController
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
 
-        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
-        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+        if (isset($data['interventionId']) && $data['interventionId'] != null) {
+            $consumerInfo['nowWeight'] = $data['currentWeight'];
+        } else {
+            $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+            $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+            /** 替换.00 */
+            if ($consumerInfo['pregnancyWeight'] != '') {
+                $consumerInfo['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+            }
+        }
+
         /** 替换.00 */
         $consumerInfo['pregnancyWeight'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
-        /** 替换.00 */
-        if ($consumerInfo['pregnancyWeight'] != '') {
-            $consumerInfo['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
-        }
+
 
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
