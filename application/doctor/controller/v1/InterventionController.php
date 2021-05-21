@@ -195,8 +195,10 @@ class InterventionController extends UserInfoController
                 $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
                 /** 设置生成报告时 用户当时的体重差值 */
-                $consumerInfo['weightDifference'] =
-                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
+                if ($consumerInfo['pregnancyWeight'] != '') {
+                    $consumerInfo['weightDifference'] =
+                        str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
+                }
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -310,8 +312,10 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
 
             /** 设置生成报告时 用户当时的体重差值 */
-            $distribution['consumerInfo']['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            if ($consumerInfo['pregnancyWeight'] != '') {
+                $distribution['consumerInfo']['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            }
 
             if ($data['distributionList'] != null && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], true);
