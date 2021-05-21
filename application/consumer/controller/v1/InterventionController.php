@@ -77,7 +77,10 @@ class InterventionController extends Controller
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        if ($consumerInfo['isEvaluation'] == 0) {
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
+            self::returnMsg(6004);
+        }
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
             self::returnMsg(6004);
         }
         /** 校验签名 */
