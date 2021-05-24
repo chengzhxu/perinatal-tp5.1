@@ -131,14 +131,14 @@ class PregnancyController
         );
 
         $interventionModel = new InterventionModel();
-        $result = $interventionModel->queryDataDict('pregnant_state');
-        if (empty($result)) {
+        $results = $interventionModel->queryDataDict('pregnant_state');
+        if (empty($results)) {
             self::returnMsg();
         }
 
         $result = [];
         $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
-        foreach ($result as $item => $value) {
+        foreach ($results as $item => $value) {
             if ($permissions[$value['item_key']] == 1) {
                 array_push($result, $value);
             }
