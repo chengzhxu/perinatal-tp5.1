@@ -127,6 +127,9 @@ class RemarkUtil
             'getRiskScreeningInfoByDoctor'        => '医护端-查询高危因素筛查信息',
             'sendRiskScreening'                   => '医护端-发送高危筛查报告',
             'pregnancyList'                       => '医护端-孕前孕妇列表',
+            'savePregnancyScreeningByDoctor'      => '医护端-保存孕前测评信息',
+            'rejectedPregnancy'                   => '医护端-驳回孕前筛查',
+            'getPregnancyScreeningInfoByDoctor'   => '医护端-获取孕前筛查信息',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -187,6 +190,11 @@ class RemarkUtil
             'getRiskScreeningResult'              => '孕妇端-获取高危因素筛查结果',
             'messageList'                         => '孕妇端-获取消息中心列表',
             'messageReview'                       => '孕妇端-未读消息审阅',
+            'getPregnancyChooseList'              => '孕妇端-获取孕期选择',
+            'savePregnancyScreening'              => '孕妇端-保存孕前测评信息',
+            'updatePregnancy'                     => '孕妇端-更新孕期',
+            'getPregnancyScreeningInfo'           => '孕妇端-查询高危因素筛查信息',
+
         ];
 
 

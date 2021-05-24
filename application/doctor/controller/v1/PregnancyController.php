@@ -102,7 +102,7 @@ class PregnancyController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function savePregnancyScreening(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    public function savePregnancyScreeningByDoctor(Request $request, EvaluationService $evaluationService, WeightService $weightService)
     {
         $data = $request->param();
 
