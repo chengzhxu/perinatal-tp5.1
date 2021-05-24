@@ -1137,6 +1137,7 @@ class StudioController extends UserInfoController
             'profession' => $param['profession'],
             'height' => $param['height'],
             'due_date' => dueDate($param['lastMenstrual']),
+            'pregnancy_state' => $param['pregnancyState'],
         ];
 
         $pregnancyState = $param['pregnancyState'];
