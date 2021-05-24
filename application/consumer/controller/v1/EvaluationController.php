@@ -277,7 +277,7 @@ class EvaluationController extends Controller
         );
 
         $evaluationModel = new EvaluationModel();
-        $rejectedReason = $evaluationModel->queryRejectedReason($userInfo);
+        $rejectedReason = $evaluationModel->queryRejectedReason($userInfo, 1);
 
         self::returnMsg(200, $rejectedReason);
     }

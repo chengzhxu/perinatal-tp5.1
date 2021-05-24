@@ -18,9 +18,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
-use app\common\service\QuestionnaireService;
 use app\common\service\WeightService;
-use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
@@ -28,9 +26,7 @@ use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
-use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
-use Monolog\Handler\IFTTTHandler;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
@@ -85,9 +81,15 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        if ($consumerInfo['isEvaluation'] == 0) {
-            self::returnMsg(6004);
+        if (!isset($data['interventionId']) || $data['interventionId'] == null) {
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
+                self::returnMsg(6004);
+            }
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
+                self::returnMsg(6004);
+            }
         }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -111,14 +113,23 @@ class InterventionController extends UserInfoController
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
 
-        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
-        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+        if (isset($data['interventionId']) && $data['interventionId'] != null) {
+            $consumerInfo['nowWeight'] = $data['currentWeight'];
+        } else {
+            $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+            $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+            /** 替换.00 */
+            if ($consumerInfo['pregnancyWeight'] != '') {
+                $consumerInfo['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+            }
+        }
+
         /** 替换.00 */
         $consumerInfo['pregnancyWeight'] =
             str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['pregnancyWeight']);
-        /** 替换.00 */
-        $consumerInfo['weightDifference'] =
-            str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+
+
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
@@ -130,7 +141,11 @@ class InterventionController extends UserInfoController
             $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
         }
 
-        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['nowWeight']), 2);
+        } else {
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
+        }
 
         // 加入体重信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($data['consumerId']);
@@ -140,6 +155,10 @@ class InterventionController extends UserInfoController
 
         $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
         $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+
+        if (!isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+        }
 
         /** 若查询到的妈妈信息为低危组 ，则直接返回妈妈信息 */
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
@@ -164,8 +183,7 @@ class InterventionController extends UserInfoController
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
-            $consumerInfo['bmi'] = round($bmi, 2);
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -186,8 +204,10 @@ class InterventionController extends UserInfoController
                 $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
                 /** 设置生成报告时 用户当时的体重差值 */
-                $consumerInfo['weightDifference'] =
-                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
+                if ($consumerInfo['pregnancyWeight'] != '') {
+                    $consumerInfo['weightDifference'] =
+                        str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
+                }
 
                 $giTable = $this->getGiTable();
                 $consumerInfo['giLowTable'] = $giTable['giLowTable'];
@@ -207,6 +227,7 @@ class InterventionController extends UserInfoController
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
                 $consumerInfo['births'] = $data['currentBirths'];
                 $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
+                $consumerInfo['pregnancyState'] = $data['pregnancyState'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -218,7 +239,12 @@ class InterventionController extends UserInfoController
             /** 查询相应体力活动水平的值 */
             $itemValue = $weiXin->queryCommon('t_sys_dict_item', ['item_key' => $data['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
             /** 计算热卡 */
-            $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+            } else {
+                $daily = CalculatUtil::dailylcal($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
+            }
+
             $kcal = CalculatUtil::dailylTargetCal($daily);
 
             /** 查询食谱模板信息 */
@@ -253,8 +279,11 @@ class InterventionController extends UserInfoController
 
         if (!empty($lastWeight) && $lastWeight['weight'] != null) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
-            $distribution['consumerInfo']['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
+                $distribution['consumerInfo']['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            }
+
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
@@ -292,8 +321,10 @@ class InterventionController extends UserInfoController
             $distribution['consumerInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
 
             /** 设置生成报告时 用户当时的体重差值 */
-            $distribution['consumerInfo']['weightDifference'] =
-                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            if ($consumerInfo['pregnancyWeight'] != '') {
+                $distribution['consumerInfo']['weightDifference'] =
+                    str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f",($data['currentWeight'] * 100 - $distribution['consumerInfo']['pregnancyWeight'] * 100) / 100));
+            }
 
             if ($data['distributionList'] != null && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], true);
@@ -584,40 +615,46 @@ class InterventionController extends UserInfoController
             array_push($illness, $value);
         }
 
-        $interventionId = $weiXin->insertCommon(
-            't_log_intervention',
-            [
-                'doctor_id'                => $this->userInfo['id'],
-                'consumer_id'              => $data['consumer_id'],
-                'physical_activity_level'  => $data['physical_activity_level'],
-                'fasting_plasma_glucose'   => $data['fasting_plasma_glucose'],
-                'one_hour_blood_glucose'   => $data['one_hour_blood_glucose'],
-                'two_hour_blood_glucose'   => $data['two_hour_blood_glucose'],
-                'total_heat'               => $data['total_heat'],
-                'gi_list'                  => $data['gi_list'],
-                'gi_type'                  => $data['gi_type'],
-                'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
-                'is_send'                  => $data['type'],
-                'is_print'                  => $data['isPrint'],
-                'current_group'            => $consumerInfo['groupLabel'],
-                'current_weight'           => $lastWeight['weight'],
-                'current_gestational_week' => gestationalWeek($consumerInfo['lastMenstrual']),
-                'distribution_list'        => json_encode($data['distributionList']),
-                'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
-                'doctor_advice'            => $data['doctorAdvice'],
-                'table_each_meal'          => $permissions['table_each_meal'],
-                'recipes_case'             => $permissions['recipes_case'],
-                'exchange_food_table'      => $permissions['exchange_food_table'],
-                'exercise_advice'          => $permissions['exercise_advice'],
-                'gi_food_table'            => $permissions['gi_food_table'],
-                'doctor_advice_value'      => $permissions['doctor_advice'],
-                'print_function'           => $permissions['print_function'],
-                'food_exchange_method'     => $permissions['food_exchange_method'],
-                'illness_label'            => json_encode($illness),
-                'current_births'           => $consumerInfo['births'],
-                'recipe'                   => json_encode($data['recipe']),
-            ]
-        );
+        $interventionData = [
+            'doctor_id'                => $this->userInfo['id'],
+            'consumer_id'              => $data['consumer_id'],
+            'physical_activity_level'  => $data['physical_activity_level'],
+            'fasting_plasma_glucose'   => $data['fasting_plasma_glucose'],
+            'one_hour_blood_glucose'   => $data['one_hour_blood_glucose'],
+            'two_hour_blood_glucose'   => $data['two_hour_blood_glucose'],
+            'total_heat'               => $data['total_heat'],
+            'gi_list'                  => $data['gi_list'],
+            'gi_type'                  => $data['gi_type'],
+            'food_exchange'            => json_encode($foodList, JSON_UNESCAPED_UNICODE),
+            'is_send'                  => $data['type'],
+            'is_print'                 => $data['isPrint'],
+            'current_weight'           => $lastWeight['weight'],
+            'distribution_list'        => json_encode($data['distributionList']),
+            'weight_ratio'             => $data['distributionList'] == null ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
+            'doctor_advice'            => $data['doctorAdvice'],
+            'table_each_meal'          => $permissions['table_each_meal'],
+            'recipes_case'             => $permissions['recipes_case'],
+            'exchange_food_table'      => $permissions['exchange_food_table'],
+            'exercise_advice'          => $permissions['exercise_advice'],
+            'gi_food_table'            => $permissions['gi_food_table'],
+            'doctor_advice_value'      => $permissions['doctor_advice'],
+            'print_function'           => $permissions['print_function'],
+            'food_exchange_method'     => $permissions['food_exchange_method'],
+            'illness_label'            => json_encode($illness),
+            'current_births'           => $consumerInfo['births'],
+            'recipe'                   => json_encode($data['recipe']),
+            'pregnancy_state'          => $userInfo['pregnancyState']
+        ];
+
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $interventionData['current_group'] = $consumerInfo['groupLabel'];
+            $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        }
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $interventionData['current_group'] = Constant::HIGH_RISK_GROUP;
+        }
+
+        $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {
@@ -890,6 +927,7 @@ class InterventionController extends UserInfoController
 
         $data = [
             'consumerId' => input('consumerId'),
+            'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
             'page'       => input('page'),
             'pageSize'   => input('pageSize'),
         ];

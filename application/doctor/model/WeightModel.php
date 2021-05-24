@@ -13,6 +13,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class WeightModel
@@ -53,6 +54,7 @@ class WeightModel
             ->whereRaw($raw)
             ->whereRaw($bmiWhere)
             ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
+            ->where(['consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]])
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->group('consumerInfo.id')
             ->field(
@@ -107,6 +109,7 @@ class WeightModel
             ->whereRaw($raw)
             ->whereRaw($bmiWhere)
             ->whereRaw("(hospital.is_use_center = 0 or permission.id is not null)")
+            ->where(['consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]])
             ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId'

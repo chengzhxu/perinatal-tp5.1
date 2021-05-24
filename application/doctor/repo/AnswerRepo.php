@@ -14,6 +14,7 @@ namespace app\doctor\repo;
 
 
 use app\common\model\AnswerModel;
+use app\common\model\PregnancyScreeningResultModel;
 use app\common\model\RiskScreeningAnswerModel;
 
 class AnswerRepo
@@ -36,6 +37,8 @@ class AnswerRepo
     {
         if ($flag == 1) {
             $query = RiskScreeningAnswerModel::where('consumer_id', $consumerId);
+        } elseif ($flag == 2) {
+            $query = PregnancyScreeningResultModel::where('consumer_id', $consumerId);
         } else {
             $query = AnswerModel::where('consumer_id', $consumerId);
         }

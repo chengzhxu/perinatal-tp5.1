@@ -453,7 +453,8 @@ class BloodSugarController
         $res = $weiXin->queryCommonOrder('t_log_intervention',
             [
                 'consumer_id' => $userInfo['id'],
-                'is_delete' => 0, 'op_status' => 0
+                'is_delete' => 0, 'op_status' => 0,
+                'pregnancy_state' => Constant::PREGNANCY_STATE[1]
             ],
             'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
             'id desc'

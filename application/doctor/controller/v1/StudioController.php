@@ -170,6 +170,7 @@ class StudioController extends UserInfoController
         $regTimeEnd = $request->get("regTimeEnd", '');
         $screeningType = $request->get("screeningType", '');
         $weightStatus = $request->get("weightStatus", '');
+        $pregnancyState = $request->get("pregnancyState", '');
 
         $base = [];
         /** 组标签 */
@@ -189,6 +190,10 @@ class StudioController extends UserInfoController
 
         if ($regTimeEnd != '') {
             $base[] = ['consumerInfo.reg_time', '<=', $regTimeEnd];
+        }
+
+        if ($pregnancyState != '') {
+            $base[] = ['consumerInfo.pregnancy_state', '=', $pregnancyState];
         }
 
         $raw = '1 = 1 ';
@@ -235,6 +240,7 @@ class StudioController extends UserInfoController
 
         $data['hospitalId'] = $this->userInfo['hospital_id'];
         $data['departmentId'] = $this->userInfo['department_id'];
+        $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
@@ -553,6 +559,7 @@ class StudioController extends UserInfoController
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
+            $weiXin = new Weixin();
             $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
 
             $userInfo['signButton'] = empty($num) && $num['is_sign'] === null ? 0 : 1;
@@ -565,13 +572,20 @@ class StudioController extends UserInfoController
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
 
+            $bmi = '';
             // 计算bmi
-            $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $consumerId, 'is_delete' => 0], 'weight', 'record_date desc');
+                $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $weight['weight']), 2);
+            }
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
+            }
             $userInfo['bmi'] = $bmi;
             $bmiRange = getBmiRangeValue($bmi);
             $userInfo['bmiRange'] = $bmiRange;
             // 加入是否参与过膳食筛查的记录
-            $weiXin = new Weixin();
+
             $count = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'id');
             if (!empty($count) && $count['id'] != null) {
                 $userInfo['isScreening'] = 1;
@@ -589,8 +603,14 @@ class StudioController extends UserInfoController
             $answer = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'question_code' => 41, 'is_delete' => 0], 'answer');
             $userInfo['births'] = empty($answer) ? '' : $answer['answer'];
 
-            $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id']);
+            $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
             $userInfo['interventionNum'] = $interventionNum;
+
+            $pregnantNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0]);
+            $userInfo['pregnantNum'] = $pregnantNum;
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                $userInfo['groupLabelString'] = Constant::HIGH_RISK_GROUP;
+            }
 
             self::returnMsg(200, $userInfo);
         }
@@ -789,6 +809,7 @@ class StudioController extends UserInfoController
 
         $row = [];
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
+        $row[] = ['consumerInfo.pregnancy_state', '=', Constant::PREGNANCY_STATE[1]];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
@@ -1101,7 +1122,7 @@ class StudioController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService, RiskScreeningService $riskScreeningService)
+    public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService, RiskScreeningService $riskScreeningService, WeightService $weightService)
     {
 
         $param = $request->put();
@@ -1109,125 +1130,150 @@ class StudioController extends UserInfoController
         $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
         // 保存用户基本信息
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']],
-            [
-                'real_name' => $param['realName'],
-                'registration_number' => $param['registrationNumber'],
-                'birth_date' => $param['birthDate'],
-                'last_menstrual' => $param['lastMenstrual'],
-                'educational_level' => $param['educationalLevel'],
-                'profession' => $param['profession'],
-                'height' => $param['height'],
-                'pregnancy_weight' => $param['pregnancyWeight'],
-                'born_weight' => $param['bornWeight'],
-                'due_date' => dueDate($param['lastMenstrual']),
-            ]);
+        $data = [
+            'real_name' => $param['realName'],
+            'registration_number' => $param['registrationNumber'],
+            'birth_date' => $param['birthDate'],
+            'educational_level' => $param['educationalLevel'],
+            'profession' => $param['profession'],
+            'height' => $param['height'],
+            'due_date' => dueDate($param['lastMenstrual']),
+            'pregnancy_state' => $param['pregnancyState'],
+        ];
 
-        // 如果完成GDM测评 则进行GDM数据厝里
-        if ($consumer['is_evaluation'] == 1) {
+        $pregnancyState = $param['pregnancyState'];
+        if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
+            $data['pregnancy_weight'] = $param['pregnancyWeight'];
+            $data['born_weight'] = $param['bornWeight'];
+            $data['last_menstrual'] = $param['lastMenstrual'];
+        }
 
-            $weiXin = new Weixin();
-            $weightService = new WeightService();
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
+            $data['pregnancy_weight'] = null;
+            $data['born_weight'] = null;
+            $data['last_menstrual'] = null;
+        }
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']], $data);
 
-            $flag = 0;
-            $ff = 0;
-            // 判断年龄
-            $advanced = $weiXin->queryCommon('t_consumer_illness',
-                [
-                    'consumer_id' => $param['consumerInfoId'],
-                    'illness_label' => 'advanced_age',
-                    'is_delete' => 0,
-                    'op_status' => 0,
-                ], 'id');
-            $age = birthday($param['birthDate']);
-            if ($age >= 35) {
-                $flag = 1;
-                if (empty($advanced)) {
-                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age']);
-                    $ff = 1;
+        if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
+            // 如果完成GDM测评 则进行GDM数据厝里
+            if ($consumer['is_evaluation'] == 1) {
+
+                $weiXin = new Weixin();
+                $flag = 0;
+                $ff = 0;
+                // 判断年龄
+                $advanced = $weiXin->queryCommon('t_consumer_illness',
+                    [
+                        'consumer_id' => $param['consumerInfoId'],
+                        'illness_label' => 'advanced_age',
+                        'is_delete' => 0,
+                        'op_status' => 0,
+                    ], 'id');
+                $age = birthday($param['birthDate']);
+                if ($age >= 35) {
+                    $flag = 1;
+                    if (empty($advanced)) {
+                        $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age']);
+                        $ff = 1;
+                    }
+                } else {
+                    if (!empty($advanced)) {
+                        $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age'], ['op_status' => 1]);
+                        $ff = 1;
+                    }
                 }
+
+                // 计算BMI
+                $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
+                $bmiResult = $weiXin->queryCommon('t_consumer_illness',
+                    [
+                        'consumer_id' => $param['consumerInfoId'],
+                        'illness_label' => 'fat',
+                        'is_delete' => 0,
+                        'op_status' => 0,
+                    ], 'id');
+                if ($bmi >= 28) {
+                    $flag = 1;
+                    if (empty($bmiResult)) {
+                        $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat']);
+                        $ff = 1;
+                    }
+                } else {
+                    if (!empty($bmiResult)) {
+                        $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat'], ['op_status' => 1]);
+                        $ff = 1;
+                    }
+                }
+
+                if ($flag == 1 && ($consumer['group_label'] == Constant::LOW_RISK_GROUP || $consumer['group_label'] == Constant::OTHER_DISEASE_GROUP)) {
+                    // 转组为高危组
+                    $weiXin->updateCommon(
+                        't_wx_consumer_info',
+                        ['id' => $param['consumerInfoId'], 'is_delete' => 0],
+                        ['group_label' => Constant::HIGH_RISK_GROUP]
+                    );
+                    $consumer->group_label = Constant::HIGH_RISK_GROUP;
+
+                    $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label']);
+                }
+
+                // 如果ff == 1 更新测评结果结论
+                if ($ff == 1) {
+                    $answers = $riskScreeningService->getAnswerList($param['consumerInfoId']);
+                    list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
+                    $weiXin->updateCommon(
+                        't_wx_consumer_info',
+                        ['id' => $param['consumerInfoId'], 'is_delete' => 0],
+                        ['group_label' => $groupItem]
+                    );
+                    $evaluationService->doIllness($consumer, $illnesses);
+                    list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
+                    $evaluationService->addResult($consumer, $txt, $keyword);
+                }
+
+                $localPregnancyWeight = $consumer->pregnancy_weight;
+                $localHeight = $consumer->height;
+                $localLastMenstrual = $consumer->last_menstrual;
+                // 重置孕妇体重数据
+                if ($localPregnancyWeight != $param['pregnancyWeight'] || intval($localHeight * 100) !== intval($param['height'] * 100)) {
+
+                    $consumer->pregnancy_weight = $param['pregnancyWeight'];
+                    $consumer->height = $param['height'];
+                    $weightService->resetCurve($consumer, $bmi, true);
+                }
+
+                // 生理周期导致孕周变化
+                if ($localLastMenstrual !== $param['lastMenstrual'] || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
+                    $consumer->last_menstrual = $param['lastMenstrual'];
+                    $consumer->pregnancy_weight = $param['pregnancyWeight'];
+                    $weightService->resetWeight($consumer);
+
+                    // 判断是否发生ogtt模板消息
+                    (new EventService())->sendEvent('check_ogtt',
+                        ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
+                }
+
             } else {
-                if (!empty($advanced)) {
-                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'advanced_age'], ['op_status' => 1]);
-                    $ff = 1;
+                $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
+
+                $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+                if ($count == 0) {
+                    $weightService->resetCurve($consumer, $bmi);
+                } else {
+                    $weightService->resetCurve($consumer, $bmi, true);
                 }
-            }
 
-            // 计算BMI
-            $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
-            $bmiResult = $weiXin->queryCommon('t_consumer_illness',
-                [
-                    'consumer_id' => $param['consumerInfoId'],
-                    'illness_label' => 'fat',
-                    'is_delete' => 0,
-                    'op_status' => 0,
-                ], 'id');
-            if ($bmi >= 28) {
-                $flag = 1;
-                if (empty($bmiResult)) {
-                    $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat']);
-                    $ff = 1;
-                }
-            } else {
-                if (!empty($bmiResult)) {
-                    $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'fat'], ['op_status' => 1]);
-                    $ff = 1;
-                }
-            }
-
-            if ($flag == 1 && ($consumer['group_label'] == Constant::LOW_RISK_GROUP || $consumer['group_label'] == Constant::OTHER_DISEASE_GROUP)) {
-                // 转组为高危组
-                $weiXin->updateCommon(
-                    't_wx_consumer_info',
-                    ['id' => $param['consumerInfoId'], 'is_delete' => 0],
-                    ['group_label' => Constant::HIGH_RISK_GROUP]
-                );
-                $consumer->group_label = Constant::HIGH_RISK_GROUP;
-
-                $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label']);
-            }
-
-            // 如果ff == 1 更新测评结果结论
-            if ($ff == 1) {
-                $answers = $riskScreeningService->getAnswerList($param['consumerInfoId']);
-                list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
-                $weiXin->updateCommon(
-                    't_wx_consumer_info',
-                    ['id' => $param['consumerInfoId'], 'is_delete' => 0],
-                    ['group_label' => $groupItem]
-                );
-                $evaluationService->doIllness($consumer, $illnesses);
-                list($txt, $keyword)  = $evaluationService->getSuggestion($consumer, false);
-                $evaluationService->addResult($consumer, $txt, $keyword);
-            }
-
-            $localPregnancyWeight = $consumer->pregnancy_weight;
-            $localHeight = $consumer->height;
-            $localLastMenstrual = $consumer->last_menstrual;
-            // 重置孕妇体重数据
-            if ($localPregnancyWeight != $param['pregnancyWeight']
-                || intval($localHeight * 100) !== intval($param['height'] * 100)) {
-
-                $consumer->pregnancy_weight = $param['pregnancyWeight'];
-                $consumer->height = $param['height'];
-                $weightService->resetCurve($consumer, $bmi, true);
-            }
-
-            // 生理周期导致孕周变化
-            if ($localLastMenstrual !== $param['lastMenstrual']
-                || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
+                // 重置每周体重
                 $consumer->last_menstrual = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $param['pregnancyWeight'];
+
                 $weightService->resetWeight($consumer);
-
-                // 判断是否发生ogtt模板消息
-                (new EventService())->sendEvent('check_ogtt',
-                    ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
             }
-
-            // 进行当日体重处理
-            $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
         }
+
+        // 进行当日体重处理
+        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
         self::returnMsg();
     }

@@ -490,3 +490,14 @@ Route::group(['name' => ':version/doctor/script'], function () {
 
     Route::rule('operationHospitalWarning', 'doctor/:version.script/operationHospitalWarning', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/pregnancy'], function () {
+
+    Route::rule('pregnancyList', 'doctor/:version.pregnancy/pregnancyList', 'get|options');
+
+    Route::rule('rejectedPregnancy', 'doctor/:version.pregnancy/rejectedPregnancy', 'put|options');
+
+    Route::rule('savePregnancyScreening', 'doctor/:version.pregnancy/savePregnancyScreeningByDoctor', 'post|options');
+
+    Route::rule('getPregnancyScreeningInfo', 'doctor/:version.pregnancy/getPregnancyScreeningInfoByDoctor', 'get|options');
+})->middleware('log');

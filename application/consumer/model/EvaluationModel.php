@@ -27,7 +27,7 @@ class EvaluationModel extends Model
 
     protected $name = 't_consumer_evaluation';
 
-    public function queryRejectedReason($userInfo)
+    public function queryRejectedReason($userInfo, $type)
     {
         $reject = Db::name('t_log_evaluation_reject')
             ->alias('reject')
@@ -39,6 +39,7 @@ class EvaluationModel extends Model
                     'reject.is_delete'   => 0,
                     'item.is_delete'     => 0,
                     'item.op_status'     => 0,
+                    'reject.type'        => $type
                 ]
             )
             ->limit(1)

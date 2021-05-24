@@ -45,6 +45,7 @@ class QuestionnaireController extends UserInfoController
     public function getScreeningReportListDoctor(Request $request)
     {
         $consumerId = $request->get('consumerId', '');
+        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         // 0:未处理报告 1:已处理报告
         $type = $request->get('type', '');
@@ -70,7 +71,8 @@ class QuestionnaireController extends UserInfoController
         $studioModel = new StudioModel();
 
         $where = [
-            'state' => 1
+            'result.state' => 1,
+            'result.pregnancy_state' => $pregnancyState
         ];
         if ($type != '') {
             $where['result.is_save'] = $type;
@@ -363,6 +365,7 @@ class QuestionnaireController extends UserInfoController
             'attention.attention_source' => $this->userInfo['relOutpatientId'],
             'attention.source_type' => 3,
             'attention.is_delete' => 0,
+            'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]
         ];
 
         $str = '1 = 1';
@@ -430,8 +433,6 @@ class QuestionnaireController extends UserInfoController
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
-
-        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
 
         $result = [
             'userInfo' => [
@@ -620,7 +621,7 @@ class QuestionnaireController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId');
+        $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId, pregnancy_state pregnancyState');
 
         if (empty($ffq)) {
             self::returnMsg(4400, [], 'ffq问卷信息为空');
@@ -662,7 +663,12 @@ class QuestionnaireController extends UserInfoController
             'keyword2' => date('Y-m-d H:i:s', time()),
             'remark' => $reason
         ];
-        BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        if ($ffq['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        }
+        if ($ffq['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::PREGNANCY_FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
+        }
 
         self::returnMsg();
     }
@@ -697,7 +703,8 @@ class QuestionnaireController extends UserInfoController
             'id' => $param['consumerId'],
             'last_menstrual' => $consumerInfo['lastMenstrual'],
             'births' => $consumerInfo['births'],
-            'group_label' => $consumerInfo['groupLabel']
+            'group_label' => $consumerInfo['groupLabel'],
+            'pregnancy_state' => $consumerInfo['pregnancyState'],
         ];
 
         list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);

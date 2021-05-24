@@ -158,14 +158,16 @@ class AuthController extends Controller
         );
 
         //  更新
-        $model = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        $model->mobile = $params['mobile'];
-        $model->real_name = $params['real_name'];
-        $model->registration_number = $params['registration_number'];
-        $model->reg_time = date("Y-m-d H:i:s");
-        $model->register_status = 1;
-
-        $model->save();
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
+            [
+                'mobile' => $params['mobile'],
+                'real_name' => $params['real_name'],
+                'registration_number' => $params['registration_number'],
+                'reg_time' => date("Y-m-d H:i:s"),
+                'register_status' => 1,
+            ]
+        );
 
         self::returnMsg(200, [], '注册成功');
     }
@@ -178,7 +180,7 @@ class AuthController extends Controller
      * @name time
      * @param Request $request
      */
-    public function perfect(Request $request)
+    public function perfect(Request $request, WeightService $weightService)
     {
 
         $userInfo = $request->userInfo;
@@ -202,27 +204,42 @@ class AuthController extends Controller
         );
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
-            [
-                'birth_date' => $param['birthDate'],
-                'last_menstrual' => $param['lastMenstrual'],
-                'profession' => $param['profession'],
-                'height' => $param['height'],
-                'pregnancy_weight' => $param['pregnancyWeight'],
-                'perfect_status' => 1,
-                'perfect_time' => date('Y-m-d H:i:s', time()),
-                'due_date' => dueDate($param['lastMenstrual']),
-                'births' => $param['births'],
-            ]
-        );
 
-        $consumer = new WxConsumerInfoModel();
-        $consumer->id = $userInfo['id'];
+        $data = [
+            'birth_date' => $param['birthDate'],
+            'profession' => $param['profession'],
+            'height' => $param['height'],
+            'perfect_status' => 1,
+            'perfect_time' => date('Y-m-d H:i:s', time()),
+            'pregnancy_state' => $param['pregnancyState']
+        ];
 
-        $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $data['pregnancy_weight'] = $param['pregnancyWeight'];
+            $data['last_menstrual'] = $param['lastMenstrual'];
+            $data['births'] = $param['births'];
+        }
 
-        $weightService = new WeightService();
-        $weightService->resetCurve($consumer, $bmi);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
+
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $userInfo['id'];
+            $consumer->pregnancy_state = Constant::PREGNANCY_STATE[0];
+
+            // 若为孕前 则孕前体重则是当前体重
+            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight']);
+        }
+
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $userInfo['id'];
+
+            $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+
+            $weightService = new WeightService();
+            $weightService->resetCurve($consumer, $bmi);
+        }
         // 完善信息后给用户推送客服信息
         if ($pushTitle = (new PushService)->getEvaluationResultPushTitle(9)) {
             subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);

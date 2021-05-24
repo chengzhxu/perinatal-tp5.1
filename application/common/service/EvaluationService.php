@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\AnswerModel;
 use app\common\model\LogGroupModel;
+use app\common\model\PregnancyScreeningResultModel;
 use app\common\model\RiskScreeningAnswerModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -104,6 +105,8 @@ class EvaluationService
 
         if ($flag == 1) {
             $model = new RiskScreeningAnswerModel();
+        }elseif ($flag == 2) {
+            $model = new PregnancyScreeningResultModel();
         } else {
             $model = new AnswerModel;
         }
