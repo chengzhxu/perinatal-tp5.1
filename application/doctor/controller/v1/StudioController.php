@@ -1253,8 +1253,6 @@ class StudioController extends UserInfoController
                         ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
                 }
 
-                // 进行当日体重处理
-                $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
             } else {
                 $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
 
@@ -1272,6 +1270,9 @@ class StudioController extends UserInfoController
                 $weightService->resetWeight($consumer);
             }
         }
+
+        // 进行当日体重处理
+        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
         self::returnMsg();
     }
