@@ -64,7 +64,9 @@ class RiskScreeningController extends UserInfoController
             $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
         }
 
-        $where = [];
+        $where = [
+            'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]
+        ];
         if ($groupLabel != '') {
             $where[] = ['result.group_label', '=', $groupLabel];
         }

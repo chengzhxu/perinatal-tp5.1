@@ -365,6 +365,7 @@ class QuestionnaireController extends UserInfoController
             'attention.attention_source' => $this->userInfo['relOutpatientId'],
             'attention.source_type' => 3,
             'attention.is_delete' => 0,
+            'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]
         ];
 
         $str = '1 = 1';

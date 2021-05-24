@@ -809,6 +809,7 @@ class StudioController extends UserInfoController
 
         $row = [];
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
+        $row[] = ['consumerInfo.pregnancy_state', '=', Constant::PREGNANCY_STATE[1]];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
