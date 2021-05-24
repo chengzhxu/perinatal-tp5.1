@@ -657,7 +657,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0 and is_sign = 1) visitSignNum,
 	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0) screeningNum,
-	                         case consumerInfo.pregnancy_state when "progestation" then "孕前" when "pregnant" then "孕期" else consumerInfo.pregnancy_state END as pregnancyState'
+	                         consumerInfo.pregnancy_state pregnancyState'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
