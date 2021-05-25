@@ -999,6 +999,50 @@ class StudioController extends UserInfoController
     }
 
     /**
+     * 方法描述 取消驳回
+     *
+     * @author   zhd
+     * @date 2021-05-25 13:56:30
+     * @name time
+     * @param Request $request
+     */
+    public function cancelRejectEvaluation(Request $request)
+    {
+
+        $consumerId = $request->put("consumerId", "");
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if ($consumerInfo['isEvaluation'] == 1) {
+            self::returnMsg();
+        }
+
+        $studioModel = new StudioModel();
+        // 查询该用户是否为该医院门诊的初诊管理
+        $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
+        if ($countNum != 0) {
+            self::returnMsg(6133);
+        }
+
+        $weiXin = new Weixin();
+        // 修改用户表是否测评字段为未测评
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 1, 'is_audit' => 0, 'audit_time' => null]);
+
+        self::returnMsg();
+    }
+
+    /**
      * 方法描述 获取消息记录
      *
      * @author   zhd

@@ -130,6 +130,7 @@ class RemarkUtil
             'savePregnancyScreeningByDoctor'      => '医护端-保存孕前测评信息',
             'rejectedPregnancy'                   => '医护端-驳回孕前筛查',
             'getPregnancyScreeningInfoByDoctor'   => '医护端-获取孕前筛查信息',
+            'cancelRejectEvaluation'              => '医护端-取消驳回问卷',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

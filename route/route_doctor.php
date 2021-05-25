@@ -151,6 +151,9 @@ Route::group(
         // 驳回初诊管理的测评问卷
         Route::rule('/rejectedEvaluation', 'doctor/:version.studio/rejectedEvaluation', 'put|options');
 
+        // 取消驳回
+        Route::rule('/cancelRejectEvaluation', 'doctor/:version.studio/cancelRejectEvaluation', 'put|options');
+
         // 随访签到
         Route::rule('/confirmSign', 'doctor/:version.studio/confirmSign', 'put|options');
 
