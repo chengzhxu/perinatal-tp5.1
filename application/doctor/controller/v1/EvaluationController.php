@@ -78,10 +78,6 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        if (empty($consumer->is_evaluation)) {
-            self::returnMsg(5602);
-        }
-
         $userInfo = $this->userInfo;
 
         /** 校验签名 */
