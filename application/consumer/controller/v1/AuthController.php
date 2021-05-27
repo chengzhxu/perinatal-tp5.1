@@ -214,6 +214,10 @@ class AuthController extends Controller
             'pregnancy_state' => $param['pregnancyState']
         ];
 
+        if (isset($param['attendingGroup']) && $param['attendingGroup'] != '') {
+            $data['attending_group'] = $param['attendingGroup'];
+        }
+
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
