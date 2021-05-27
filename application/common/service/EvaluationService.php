@@ -233,14 +233,24 @@ class EvaluationService
 
         (isset($questions[29])) && $illnesses['previousBirthHistory'][] = '低出生体重儿分娩史';
 
-        if (isset($questions[41])) {
-            switch ($questions[41]) {
-                case 2 : $illnesses['pregnancy'][] = '双胎妊娠';break;
-                case 3 : $illnesses['pregnancy'][] = '三胎及以上';break;
-                case 4 : $illnesses['pregnancy'][] = 'IVF';break;
-                case 5 : $illnesses['pregnancy'][] = '孕早期保胎';break;
-                case 6 : $illnesses['pregnancy'][] = '贫血';break;
-            }
+        if (isset($questions[4102]) && $questions[4102] = 1) {
+            $illnesses['pregnancy'][] = '双胎妊娠';
+        }
+
+        if (isset($questions[4103]) && $questions[4103] = 1) {
+            $illnesses['pregnancy'][] = '三胎及以上';
+        }
+
+        if (isset($questions[4104]) && $questions[4104] = 1) {
+            $illnesses['pregnancy'][] = 'IVF';
+        }
+
+        if (isset($questions[4105]) && $questions[4105] = 1) {
+            $illnesses['pregnancy'][] = '孕早期保胎';
+        }
+
+        if (isset($questions[4106]) && $questions[4106] = 1) {
+            $illnesses['pregnancy'][] = '贫血';
         }
 
         if (!empty($illnesses)) {
