@@ -52,7 +52,6 @@ class ConsumerInfoValidate extends Validate
         'register' => [
             'mobile',
             'real_name',
-            'registration_number',
             'validate_code',
         ],
 
