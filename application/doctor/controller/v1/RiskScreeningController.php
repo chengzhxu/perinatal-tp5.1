@@ -139,7 +139,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['height'] = floatval($userInfo['height']);
         $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
         $baseInfo['nowWeight'] = $nowWeight;
-        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
+        $baseInfo['bornWeight'] = $userInfo['born_weight'];
         $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
         $baseInfo['birthDate'] = $userInfo['birth_date'];
         $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
