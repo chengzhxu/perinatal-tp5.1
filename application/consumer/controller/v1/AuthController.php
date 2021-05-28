@@ -163,7 +163,6 @@ class AuthController extends Controller
             [
                 'mobile' => $params['mobile'],
                 'real_name' => $params['real_name'],
-                'registration_number' => $params['registration_number'],
                 'reg_time' => date("Y-m-d H:i:s"),
                 'register_status' => 1,
             ]
@@ -211,7 +210,8 @@ class AuthController extends Controller
             'height' => $param['height'],
             'perfect_status' => 1,
             'perfect_time' => date('Y-m-d H:i:s', time()),
-            'pregnancy_state' => $param['pregnancyState']
+            'pregnancy_state' => $param['pregnancyState'],
+            'registration_number' => $param['registrationNumber'],
         ];
 
         if (isset($param['attendingGroup']) && $param['attendingGroup'] != '') {
