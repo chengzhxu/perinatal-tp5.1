@@ -195,7 +195,7 @@ class RemarkUtil
             'savePregnancyScreening'              => '孕妇端-保存孕前测评信息',
             'updatePregnancy'                     => '孕妇端-更新孕期',
             'getPregnancyScreeningInfo'           => '孕妇端-查询高危因素筛查信息',
-
+            'mySignStatus'                        => '孕妇端-我的标记状态'
         ];
 
 

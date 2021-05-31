@@ -446,4 +446,14 @@ class Constant
         // 孕期
         'pregnant',
     ];
+
+    const SIGH_LIST = [
+        1 => 'pregnancyEvaluation',
+        2 => 'pregnancyFfq',
+        3 => 'riskScreening',
+        4 => 'gdm',
+        5 => 'ffq',
+        6 => 'accurate',
+        7 => 'weight'
+    ];
 }

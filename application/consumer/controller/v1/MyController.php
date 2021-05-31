@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\doctor\model\InterventionModel;
@@ -170,5 +171,43 @@ class MyController extends Controller
         );
 
         self::returnMsg(200, $interventionList);
+    }
+
+    /**
+     * 方法描述 我的标记状态
+     *
+     * @author   zhd
+     * @date 2021-05-31 11:22:30
+     * @param $request
+     * @name time
+     */
+    public function mySignStatus(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
+        $myModel = new MyModel();
+        $list = $myModel->getSignStatus($consumerId);
+
+        $result = [];
+        foreach (Constant::SIGH_LIST as $item => $value) {
+            $result[$value] = 0;
+        }
+
+        if (!empty($list)) {
+            foreach ($list as $item => $value) {
+                $result[Constant::SIGH_LIST[$value['signType']]] = $value['isSign'];
+            }
+        }
+
+        return $result;
     }
 }
