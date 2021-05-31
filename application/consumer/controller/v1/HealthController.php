@@ -22,6 +22,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\StudioService;
 use app\consumer\model\EvaluationModel;
+use app\consumer\model\MyModel;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -203,7 +204,7 @@ class HealthController extends Controller
 
         $risk = $riskCount == 0 ? 0 : 1;
 
-        $result = [
+        $result['screening'] = [
             'ffq' => $ffqStatus,
             'gdm' => $userInfo['is_evaluation'],
             'risk' => $risk,
@@ -211,6 +212,25 @@ class HealthController extends Controller
             'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
             'pregnancyFfq' => $pregnancyFfqCount
         ];
+
+        $myModel = new MyModel();
+        $list = $myModel->getSignStatus($consumerId);
+        foreach (Constant::SIGH_LIST as $item => $value) {
+            $result['report'][$value] = 0;
+        }
+
+        if (!empty($list)) {
+            foreach ($list as $item => $value) {
+                $result['report'][Constant::SIGH_LIST[$value['signType']]] = $value['isSign'];
+            }
+        }
+
+        if ($result['report'][Constant::SIGH_LIST[1]] == 1 || $result['report'][Constant::SIGH_LIST[1]] == 2) {
+            $result['report']['pregnancy'] = 1;
+        } else {
+            $result['report']['pregnancy'] = 0;
+        }
+
         self::returnMsg(200, $result);
     }
 }

@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\SignService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
@@ -497,6 +498,8 @@ class InterventionController extends UserInfoController
             $data['isPrint'] = 0;
         }
 
+        $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] ? 1 : 4;
+
         $url = '';
         if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo)
             && $interventionInfo != null
@@ -727,6 +730,9 @@ class InterventionController extends UserInfoController
             }
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
+
+            $signService = new SignService();
+            $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0);
         }
 
         self::returnMsg(200, $result);

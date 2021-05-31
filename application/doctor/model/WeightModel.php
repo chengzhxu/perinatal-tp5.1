@@ -147,6 +147,7 @@ class WeightModel
             ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
+            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0", 'left')
             ->where(
                 [
                     'report.is_delete' => 0,
@@ -164,7 +165,8 @@ class WeightModel
   report.create_time createTime,
   report.is_save isSave,
   report.is_print isPrint,
-  report.is_send isSend')
+  report.is_send isSend,
+  sign.is_sign isSign')
             ->order('report.create_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

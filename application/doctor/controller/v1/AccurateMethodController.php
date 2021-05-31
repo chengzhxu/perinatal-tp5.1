@@ -19,6 +19,7 @@ use app\common\service\AccurateMethodService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
@@ -351,6 +352,8 @@ class AccurateMethodController extends UserInfoController
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::ACCURATE_TEMPLATE, $param['consumerId'], $reportId);
 
+                $signService = new SignService();
+                $signService->operationSign($param['consumerId'], $reportId, 6, 0);
                 break;
         }
 
