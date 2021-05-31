@@ -216,7 +216,7 @@ class HealthController extends Controller
         $myModel = new MyModel();
         $list = $myModel->getSignStatus($consumerId);
         foreach (Constant::SIGH_LIST as $item => $value) {
-            $result['report'][$value] = 0;
+            $result['report'][$value] = 1;
         }
 
         if (!empty($list)) {
@@ -225,10 +225,10 @@ class HealthController extends Controller
             }
         }
 
-        if ($result['report'][Constant::SIGH_LIST[1]] == 1 || $result['report'][Constant::SIGH_LIST[1]] == 2) {
-            $result['report']['pregnancy'] = 1;
-        } else {
+        if ($result['report'][Constant::SIGH_LIST[1]] == 0 || $result['report'][Constant::SIGH_LIST[1]] == 0) {
             $result['report']['pregnancy'] = 0;
+        } else {
+            $result['report']['pregnancy'] = 1;
         }
 
         self::returnMsg(200, $result);
