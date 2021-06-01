@@ -173,5 +173,23 @@ class MyController extends Controller
         self::returnMsg(200, $interventionList);
     }
 
+    public function myReportState(Request $request)
+    {
 
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
+        $my = new MyModel();
+        $result = $my->reportState($consumerId);
+
+        self::returnMsg(200, $result);
+    }
 }

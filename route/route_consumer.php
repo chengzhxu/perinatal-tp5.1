@@ -92,6 +92,8 @@ Route::group(':version/consumer', function () {
         Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
         // 健康报告列表
         Route::rule('selectInterventionList', 'consumer/:version.my/selectInterventionList', 'get|options');
+
+        Route::rule('myReportState', 'consumer/:version.my/myReportState', 'get|options');
     });
 
 
