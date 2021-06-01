@@ -307,3 +307,8 @@ Route::group(['name' => ':version/consumer/pregnancy'], function () {
 
     Route::rule('updatePregnancy', 'consumer/:version.pregnancy/updatePregnancy', 'post|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/sign'], function () {
+
+    Route::rule('cancelSign', 'consumer/:version.sign/cancelSign', 'put|options');
+})->middleware(['log', 'cors', 'token']);

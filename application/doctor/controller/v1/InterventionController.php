@@ -498,7 +498,7 @@ class InterventionController extends UserInfoController
             $data['isPrint'] = 0;
         }
 
-        $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] ? 1 : 4;
+        $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
 
         $url = '';
         if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo)

@@ -72,6 +72,15 @@ class SignController
         self::returnMsg(200, $result);
     }
 
+    /**
+     * 方法描述 取消红点标记
+     *
+     * @author   zhd
+     * @date 2021-06-01 11:19:30
+     * @param SignService $signService
+     * @name time
+     * @param Request $request
+     */
     public function cancelSign(Request $request, SignService $signService)
     {
 

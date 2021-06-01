@@ -21,7 +21,7 @@ class QuestionnaireModel
 
     public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize)
     {
-        $signType = $pregnancyState == Constant::PREGNANCY_STATE[1] ? 2 : 5;
+        $signType = $pregnancyState == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')

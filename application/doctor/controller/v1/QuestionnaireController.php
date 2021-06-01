@@ -270,7 +270,7 @@ class QuestionnaireController extends UserInfoController
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
 
-                $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] ? 2 : 5;
+                $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
                 $signService = new SignService();
                 $signService->operationSign($data['consumer_id'], $questionnaire['id'], $signType, 0);

@@ -137,7 +137,7 @@ class InterventionModel
             'intervention.pregnancy_state' => $data['pregnancyState']
         ];
 
-        $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[1] ? 1 : 4;
+        $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
 
         if (isset($data['hospitalId']) && $data['hospitalId'] != null) {
             $where['doctorInfo.hospital_id'] = $data['hospitalId'];
