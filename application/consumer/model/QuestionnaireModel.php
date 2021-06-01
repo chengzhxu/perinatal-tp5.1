@@ -40,4 +40,26 @@ class QuestionnaireModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
+    public function getGroupFfq($consumerId, $where = [])
+    {
+
+        $table = Db::table('t_risk_screening_result')
+            ->where(
+                [
+                    'consumer_id' => $consumerId,
+                    'is_delete' => 0
+                ]
+            )
+            ->where($where)
+            ->group('consumer_id, pregnancy_state')
+            ->field('pregnancy_state pregnancyState, COUNT(1) num')
+            ->select();
+
+        $result = [];
+        foreach ($table as $item => $value) {
+            $result[$value['pregnancyState']] = $value['num'];
+        }
+
+        return $result;
+    }
 }

@@ -23,6 +23,7 @@ use app\common\service\EvaluationService;
 use app\common\service\StudioService;
 use app\consumer\model\EvaluationModel;
 use app\consumer\model\MyModel;
+use app\consumer\model\QuestionnaireModel;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -192,13 +193,19 @@ class HealthController extends Controller
         );
 
         $weiXin = new Weixin();
+
+        $questionnaireModel = new QuestionnaireModel();
+        $pregnancy = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
         // 统计是否完成过孕期ffq文件
-        $ffqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0, 'pregnancy_state' => Constant::PREGNANCY_STATE[1]]);
+        $ffqStatus = isset($pregnancy[Constant::PREGNANCY_STATE[1]]) ? $pregnancy[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
 
         // 统计是否完成过孕前ffq文件
-        $pregnancyFfqCount = $weiXin->countCommon('t_ffq_questionnaire_result', ['consumer_id' => $consumerId, 'is_delete' => 0, 'pregnancy_state' => Constant::PREGNANCY_STATE[0]]);
+        $pregnancyFfqCount = isset($pregnancy[Constant::PREGNANCY_STATE[0]]) ? $pregnancy[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
-        $ffqStatus = $ffqCount === 0 ? 0 : 1;
+        // 查看驳回的ffq问卷
+        $rejectFfq = $questionnaireModel->getGroupFfq($consumerId, ['state' => 2]);
+        $rejectFfqStatus = isset($rejectFfq[Constant::PREGNANCY_STATE[1]]) ? $rejectFfq[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
+        $rejectPregnancyFfq = isset($rejectFfq[Constant::PREGNANCY_STATE[0]]) ? $rejectFfq[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
         $riskCount = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
 
@@ -210,7 +217,9 @@ class HealthController extends Controller
             'risk' => $risk,
             'pregnancyState' => $userInfo['pregnancy_state'],
             'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
-            'pregnancyFfq' => $pregnancyFfqCount
+            'pregnancyFfq' => $pregnancyFfqCount,
+            'rejectFfqStatus' => $rejectFfqStatus,
+            'rejectPregnancyFfq' => $rejectPregnancyFfq
         ];
 
         $myModel = new MyModel();
