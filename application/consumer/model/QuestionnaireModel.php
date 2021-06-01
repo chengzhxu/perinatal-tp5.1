@@ -43,7 +43,7 @@ class QuestionnaireModel
     public function getGroupFfq($consumerId, $where = [])
     {
 
-        $table = Db::table('t_risk_screening_result')
+        $table = Db::table('t_ffq_questionnaire_result')
             ->where(
                 [
                     'consumer_id' => $consumerId,
