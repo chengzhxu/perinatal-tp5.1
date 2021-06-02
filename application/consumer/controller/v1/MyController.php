@@ -190,6 +190,6 @@ class MyController extends Controller
         $my = new MyModel();
         $result = $my->reportState($consumerId);
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200, $result[0]);
     }
 }

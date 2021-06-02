@@ -23,6 +23,7 @@ use app\common\service\WeightService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\PregnancyModel;
+use app\doctor\model\WeightModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -79,6 +80,13 @@ class PregnancyController extends UserInfoController
         $resArray = $result->toArray();
         $data = $resArray['data'];
         if (!empty($data)) {
+            $ids = [];
+            foreach ($data as $item => $value) {
+                array_push($ids, $value['consumerId']);
+            }
+            $weightModel = new WeightModel();
+            $weight = $weightModel->selectLastWeightRecode($ids);
+
             foreach ($data as $item => $value) {
 
                 // TODO 性能优化 将多次查询改为一次查询

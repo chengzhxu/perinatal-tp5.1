@@ -232,4 +232,21 @@ class WeightModel
             ->field('count(DISTINCT consumerInfo.id) countNum')
             ->find();
     }
+
+    public function selectLastWeightRecode($ids)
+    {
+        $sql = Db::table('t_consumer_weight')
+            ->whereIn('consumer_id', $ids)
+            ->where(['is_delete' => 0])
+            ->field("MAX(record_date) record_date, consumer_id")
+            ->group('consumer_id')
+            ->buildSql();
+
+        return Db::table("t_consumer_weight")
+            ->alias('weight')
+            ->join($sql . ' mk', 'weight.record_date = mk.record_date AND weight.consumer_id = mk.consumer_id')
+            ->field('weight.id, weight.weight, weight.consumer_id ')
+            ->select();
+
+    }
 }

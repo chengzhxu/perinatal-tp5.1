@@ -38,18 +38,17 @@ class MyModel
     {
 
         $pregnancy = Constant::PREGNANCY_STATE;
-        return Db::field("
-        
+        return Db::query("
+        select 
         (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[1]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) gdm,
-  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[2]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) pregnancyGdm,
+  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[0]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) pregnancyGdm,
   (SELECT is_send FROM t_risk_screening_result WHERE consumer_id = {$consumerId} AND is_delete = 0 ) risk,
   (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[1]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) ffq,
-  (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[2]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) pregnancyFfq,
+  (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[0]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) pregnancyFfq,
   (SELECT COUNT(1) FROM t_food_accurate accurate WHERE accurate.consumer_id = {$consumerId} AND accurate.is_delete = 0 AND accurate.is_send = 1) accurate,
   (SELECT COUNT(1) FROM t_weight_report weight WHERE weight.consumer_id = {$consumerId} AND weight.is_delete = 0 AND weight.is_send = 1) weight
         
-        ")
-            ->find();
+        ");
 
     }
 }
