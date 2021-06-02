@@ -242,11 +242,19 @@ class WeightModel
             ->group('consumer_id')
             ->buildSql();
 
-        return Db::table("t_consumer_weight")
+        $data = Db::table("t_consumer_weight")
             ->alias('weight')
             ->join($sql . ' mk', 'weight.record_date = mk.record_date AND weight.consumer_id = mk.consumer_id')
-            ->field('weight.id, weight.weight, weight.consumer_id ')
+            ->field('weight.id, weight.weight, weight.consumer_id consumerId')
             ->select();
 
+        $result = [];
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                $result[$value['consumerId']] = $value['weight'];
+            }
+        }
+
+        return $result;
     }
 }

@@ -89,9 +89,11 @@ class PregnancyController extends UserInfoController
 
             foreach ($data as $item => $value) {
 
-                // TODO 性能优化 将多次查询改为一次查询
-                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $value['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
-                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight['weight']), 2);
+                if (isset($weight[$value['consumerId']])) {
+                    $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight[$value['consumerId']]), 2);
+                } else {
+                    $bmi = 0;
+                }
 
                 $data[$item]['bmi'] = $bmi;
                 $data[$item]['age'] = birthday($value['birthDate']);
