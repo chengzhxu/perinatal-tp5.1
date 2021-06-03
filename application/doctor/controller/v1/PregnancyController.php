@@ -73,7 +73,6 @@ class PregnancyController extends UserInfoController
             $where[] = ['consumerInfo.perfect_time', '<=', $endTime];
         }
 
-        $weiXin = new Weixin();
         $pregnancyModel = new PregnancyModel();
         $result = $pregnancyModel->pregnancyList($where, $str, $this->userInfo['relOutpatientId'], $page, $pageSize);
         $total = $pregnancyModel->countPregnancyList($where, $str, $this->userInfo['relOutpatientId']);
