@@ -41,7 +41,7 @@ class MyModel
         return Db::query("
         select 
         (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[1]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) gdm,
-  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[0]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) pregnancyGdm,
+  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE intervention.consumer_id = {$consumerId} AND intervention.pregnancy_state = '{$pregnancy[0]}' AND intervention.is_send = 1 AND intervention.is_delete = 0) pregnancyEvaluation,
   (SELECT is_send FROM t_risk_screening_result WHERE consumer_id = {$consumerId} AND is_delete = 0 ) risk,
   (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[1]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) ffq,
   (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[0]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) pregnancyFfq,
