@@ -19,10 +19,12 @@ use app\consumer\repo\WxConsumerInfoRepo;
 use app\doctor\model\QuestionnaireModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 
 class QuestionnaireService
 {
 
+    private $ffqConfig;
 
     public static function getScreeningRecordInfo($type, $operationToken, $consumerId)
     {
@@ -120,7 +122,12 @@ class QuestionnaireService
     {
 
         $result = [];
+        switch ($ffq['pregnancyState']) {
+            case Constant::PREGNANCY_STATE[0] : $this->ffqConfig = 'progestationffq.';break;
+            case Constant::PREGNANCY_STATE[1] : $this->ffqConfig = 'ffq.';break;
+            default :
 
+        }
         // 获取分析的具体数值
         $value = config('questionnaire.analysis')[$ffq['duringPregnancy']];
 
@@ -161,13 +168,13 @@ class QuestionnaireService
 
         // 判断动物血或肝脏
         $useAnimalBloodFlag = $ffq['useAnimalBlood'] >= 1 ? 1 : 2;
-        $useAnimalBloodArray = config("ffq." . 'useAnimalBlood')[$useAnimalBloodFlag];
+        $useAnimalBloodArray = config($this->ffqConfig . 'useAnimalBlood')[$useAnimalBloodFlag];
         array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
         array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
 
         if ($ffq['fatMeat'] !== null) {
             $fatMeatFlag = $ffq['fatMeat'] === 0 ? 2 : 1;
-            $fatMeatArray = config("ffq." . 'fatMeat')[$fatMeatFlag];
+            $fatMeatArray = config($this->ffqConfig . 'fatMeat')[$fatMeatFlag];
             array_push($result['meatEgg']['result'], $fatMeatArray[0]);
             array_push($result['meatEgg']['advice'], $fatMeatArray[1]);
         }
@@ -179,7 +186,7 @@ class QuestionnaireService
 
         // 判断加工肉类
         $processedMeatFlag = $ffq['processedMeat'] > 0 ? 1 : 2;
-        $processedMeat = config("ffq." . 'processedMeat')[$processedMeatFlag];
+        $processedMeat = config($this->ffqConfig . 'processedMeat')[$processedMeatFlag];
         array_push($result['meatEgg']['result'], $processedMeat[0]);
         array_push($result['meatEgg']['advice'], $processedMeat[1]);
 
@@ -205,7 +212,7 @@ class QuestionnaireService
 
         // 判断腌制蔬菜
         $pickledVegetablesFlag = $ffq['pickledVegetables'] > 0 ? 1 : 2;
-        $pickledVegetables = config("ffq." . 'pickledVegetables')[$pickledVegetablesFlag];
+        $pickledVegetables = config($this->ffqConfig . 'pickledVegetables')[$pickledVegetablesFlag];
         array_push($result['vegetables']['result'], $pickledVegetables[0]);
         array_push($result['vegetables']['advice'], $pickledVegetables[1]);
 
@@ -216,25 +223,25 @@ class QuestionnaireService
 
         // 判断坚果
         $nutsFlag = $ffq['nuts'] < 10 ? 1 : 2;
-        $nuts = config("ffq." . 'nuts')[$nutsFlag];
+        $nuts = config($this->ffqConfig . 'nuts')[$nutsFlag];
         $result['nuts']['result'] = [$nuts[0]];
         $result['nuts']['advice'] = [$nuts[1]];
 
         // 判断食用油
         $oilFlag = $ffq['oil'] > 30 ? 1 : 2;
-        $oil = config("ffq." . 'oil')[$oilFlag];
+        $oil = config($this->ffqConfig . 'oil')[$oilFlag];
         $result['oil']['result'] = [$oil[0]];
         $result['oil']['advice'] = [$oil[1]];
 
         // 判断饮料
         $drinks = $ffq['drinks'] == 0 ? 2 : 1;
-        $drinks = config("ffq." . 'drinks')[$drinks];
+        $drinks = config($this->ffqConfig . 'drinks')[$drinks];
         $result['drinks']['result'] = [$drinks[0]];
         $result['drinks']['advice'] = [$drinks[1]];
 
         // 判断零食
         $snacks = $ffq['snacks'] == 0 ? 2 : 1;
-        $snacks = config("ffq." . 'snacks')[$snacks];
+        $snacks = config($this->ffqConfig . 'snacks')[$snacks];
         $result['snacks']['result'] = [$snacks[0]];
         $result['snacks']['advice'] = [$snacks[1]];
 
@@ -252,7 +259,7 @@ class QuestionnaireService
             array_push($remark, $ffq['otherRemark']);
 
         $supplementFlag = empty($remark) ? 2 : 1;
-        $supplement = config("ffq." . 'supplement')[$supplementFlag];
+        $supplement = config($this->ffqConfig . 'supplement')[$supplementFlag];
         $result['supplement']['result'] = [sprintf($supplement[0], join('、', $remark))];
         $result['supplement']['advice'] = [$supplement[1]];
 
@@ -274,7 +281,7 @@ class QuestionnaireService
         }
 
         if ($flag != 0) {
-            return config("ffq." . $str)[$flag];
+            return config($this->ffqConfig . $str)[$flag];
         }
 
         return [];
@@ -292,7 +299,7 @@ class QuestionnaireService
         }
 
         if ($flag != 0) {
-            return config("ffq." . $str)[$flag];
+            return config($this->ffqConfig . $str)[$flag];
         }
 
         return [];
@@ -310,7 +317,7 @@ class QuestionnaireService
         }
 
         if ($flag != 0) {
-            return config("ffq." . $str)[$flag];
+            return config($this->ffqConfig . $str)[$flag];
         }
 
         return [];

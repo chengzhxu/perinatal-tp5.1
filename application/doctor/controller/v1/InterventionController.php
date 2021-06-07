@@ -81,9 +81,27 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
+        $disease = [];
+        $screening = false;
         if (!isset($data['interventionId']) || $data['interventionId'] == null) {
-            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
-                self::returnMsg(6004);
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                if ($consumerInfo['isEvaluation'] == 0) {
+                    // 查询高危筛查信息
+                    $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                    if (empty($screening)) {
+                        self::returnMsg(6004);
+                    } else {
+                        $screening = true;
+                        $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                        if ($screening['illnessList'] != '') {
+                            $screeningIllness = json_decode($screening['illnessList'], true);
+                            if (isset($screeningIllness['medical_history']) && $screeningIllness['medical_history'] != []) {
+                                $disease = $screeningIllness['medical_history'];
+                            }
+                        }
+                    }
+                }
+
             }
             if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
                 self::returnMsg(6004);
@@ -167,11 +185,15 @@ class InterventionController extends UserInfoController
             $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['ogtt'] = $ogttArray;
-            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+            if ($screening) {
+                $consumerInfo['illness'] = $disease;
+            } else {
+                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
 
-            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
-            foreach ($illnessArray as $item => $value) {
-                $consumerInfo['illness'][$item] = $value;
+                $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+                foreach ($illnessArray as $item => $value) {
+                    $consumerInfo['illness'][$item] = $value;
+                }
             }
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -293,11 +315,15 @@ class InterventionController extends UserInfoController
 
         $distribution['consumerInfo']['age'] = $consumerInfo['age'];
 
-        $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+        if ($screening) {
+            $distribution['illness'] = $disease;
+        } else {
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
 
-        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
-        foreach ($illnessArray as $item => $value) {
-            $distribution['illness'][$item] = $value;
+            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+            foreach ($illnessArray as $item => $value) {
+                $distribution['illness'][$item] = $value;
+            }
         }
 
         // 如果存在 $value ,则认为是从历史干预列表进来的
@@ -458,6 +484,7 @@ class InterventionController extends UserInfoController
             'doctorAdvice'            => input('doctorAdvice', ''),
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
+            'sourceType'              => input('sourceType', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -643,7 +670,8 @@ class InterventionController extends UserInfoController
             'illness_label'            => json_encode($illness),
             'current_births'           => $consumerInfo['births'],
             'recipe'                   => json_encode($data['recipe']),
-            'pregnancy_state'          => $userInfo['pregnancyState']
+            'pregnancy_state'          => $userInfo['pregnancyState'],
+            'source_type'              => $data['sourceType'],
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
