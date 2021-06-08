@@ -75,6 +75,7 @@ class InterventionService
         $consumerInfo['ogtt'] = $ogttArray;
         $consumerInfo['weightReport'] = $weightDate;
         $consumerInfo['groupLabel'] = $this->switchPregnancyGroup($consumerInfo['pregnancyState'], $consumerInfo['groupLabel']);
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time()));
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
         return $result;
     }
@@ -278,19 +279,7 @@ class InterventionService
                 unset($distribution['oldRecipe']);
 
                 /** 查询食物交换表模板 */
-                $result = $this->interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
-                $template = [];
-                foreach ($result as $item => $value) {
-                    if (isset($template[$value['item_value1']])) {
-                        $template[$value['item_value1']][] =
-                            ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
-                    } else {
-                        $template[$value['item_value1']][] =
-                            ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
-                    }
-                }
-
-                $distribution['foodTemplateList'] = $template;
+                $distribution['foodTemplateList'] = $this->queryDietTemplate();
 
                 // 加入体重数据
                 $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
@@ -359,7 +348,7 @@ class InterventionService
             }
         }
 
-        return $result;
+        return $template;
     }
 
     private function customFoodList($operationToken)

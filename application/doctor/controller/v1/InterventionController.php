@@ -45,7 +45,7 @@ class InterventionController extends UserInfoController
     {
 
         $data = $request->get();
-        if ($data['interventionId'] != null) {
+        if (isset($data['interventionId']) && $data['interventionId'] != null) {
             $result = $interventionService->getInterventionInfo($data);
         } else {
             $result = $interventionService->initInterventionInfo($data, $this->userInfo);
@@ -499,7 +499,6 @@ class InterventionController extends UserInfoController
             'doctorAdvice'            => input('doctorAdvice', ''),
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
-            'sourceType'              => input('sourceType', ''),
         ];
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -686,7 +685,7 @@ class InterventionController extends UserInfoController
             'current_births'           => $consumerInfo['births'],
             'recipe'                   => json_encode($data['recipe']),
             'pregnancy_state'          => $userInfo['pregnancyState'],
-            'source_type'              => $data['sourceType'],
+            'source_type'              => $consumerInfo['isEvaluation'] == 1 ? 'gdm' : 'risk',
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {

@@ -446,4 +446,10 @@ class Constant
         // 孕期
         'pregnant',
     ];
+
+    const INTERVENTION_TYPE = [
+        'gdm',
+
+        'risk'
+    ];
 }
