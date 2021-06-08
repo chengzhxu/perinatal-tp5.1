@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\InterventionService;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
@@ -39,6 +40,20 @@ use think\Validate;
  */
 class InterventionController extends UserInfoController
 {
+
+    public function queryInterventionInfo(Request $request, InterventionService $interventionService)
+    {
+
+        $data = $request->get();
+        if ($data['interventionId'] != null) {
+            $result = $interventionService->getInterventionInfo($data);
+        } else {
+            $result = $interventionService->initInterventionInfo($data, $this->userInfo);
+        }
+
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 方法描述 点击进入干预指导页面加载相应数据
      *
@@ -47,7 +62,7 @@ class InterventionController extends UserInfoController
      * @param consumerId             消费者id
      * @param $physicalActivityLevel 体力活动水平
      */
-    public function queryInterventionInfo()
+    public function queryInterventionInfoIOld()
     {
         $data = [
             'consumerId'            => input('consumerId'),

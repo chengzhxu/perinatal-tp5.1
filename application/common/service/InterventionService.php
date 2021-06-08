@@ -1,0 +1,382 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/6/4 14:35
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\common\service;
+
+
+use app\common\model\Weixin;
+use app\common\repo\WxConsumerInfoRepo;
+use app\doctor\model\InterventionModel;
+use app\doctor\model\StudioModel;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\Send;
+use think\facade\Cache;
+
+class InterventionService
+{
+
+    use Send;
+    private $interventionModel;
+    private $weiXin;
+
+    public function __construct()
+    {
+        $this->interventionModel = new InterventionModel();
+        $this->weiXin = new Weixin();
+    }
+
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date 2021-06-04 14:58:30
+     * @name time
+     * @param $param
+     */
+    public function initInterventionInfo($param, $doctorInfo)
+    {
+
+        /** 查询妈妈相关信息 */
+        $consumerInfo = $this->interventionModel->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        // 查询最近的OGTT数据
+        $ogttArray = $this->getLastOgtt($param['consumerId']);
+
+        // 获取最后一次体重信息
+        $lastWeight = $this->interventionModel->queryConsumerLastWeight($param['consumerId']);
+        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+        if (isset($consumerInfo['pregnancyWeight']) && $consumerInfo['pregnancyWeight'] != '') {
+            $distribution['consumerInfo']['weightDifference'] =
+                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
+        }
+
+        $bmi = $this->bmi($consumerInfo);
+
+        $createTime = date('Y-m-d', time());
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+
+        // 进行分组处理逻辑
+        $consumerInfo['bmi'] = $bmi;
+        $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
+        $consumerInfo['ogtt'] = $ogttArray;
+        $consumerInfo['weightReport'] = $weightDate;
+        $consumerInfo['groupLabel'] = $this->switchPregnancyGroup($consumerInfo['pregnancyState'], $consumerInfo['groupLabel']);
+        $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
+        return $result;
+    }
+
+    public function getInterventionInfo($param)
+    {
+        $data = $this->interventionModel->selectInterventionInfo($param['interventionId']);
+
+        if (empty($data)) {
+            self::returnMsg(4400);
+        }
+
+        /** 查询妈妈相关信息 */
+        $consumerInfo = $this->interventionModel->selectConsumerInfo($data['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        // 查询报告创建人的科室和门诊
+        $hospitalInfo = $this->weiXin->selectHosOut($data['doctorId']);
+        $consumerInfo['hospitalName'] = $hospitalInfo['hospitalName'];
+        $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
+
+        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
+
+        $bmi = $this->bmi($consumerInfo);
+        $consumerInfo['bmi'] = $bmi;
+
+        return $this->getGroupHandle($data, $consumerInfo);
+    }
+
+    public function initGroupHandle($consumerInfo, $param, $doctorInfo)
+    {
+
+        // 查询疾病信息
+        $illness = [];
+        $resIllness = (new StudioModel())->selectConsumerInfo($consumerInfo['consumerId']);
+        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+        foreach ($illnessArray as $item => $value) {
+            $illness[$item] = $value;
+        }
+
+        switch ($consumerInfo['groupLabel']) {
+            case Constant::LOW_RISK_GROUP :
+
+            case Constant::OTHER_DISEASE_GROUP :
+                $data['illness'] = $illness;
+
+                return ['consumerInfo' => $data];
+
+            case Constant::HIGH_RISK_GROUP :
+            case Constant::DISEASE_GROUP :
+
+                if (isset($param['hotCardValue']) && $param['hotCardValue'] != '') {
+                    $kcal = $param['hotCardValue'];
+                } else {
+                    /** 查询相应体力活动水平的值 */
+                    $itemValue = $this->weiXin->queryCommon('t_sys_dict_item', ['item_key' => $param['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
+                    /** 计算热卡 */
+                    if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+                    } else {
+                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
+                    }
+
+                    $kcal = CalculatUtil::dailylTargetCal($daily);
+                }
+
+                /** 查询食谱模板信息 */
+                $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $doctorInfo['relOutpatientId']);
+                $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+
+                /** 查询模板值对应的干预数据 */
+                $distribution['distributionList'] = $recipe['distributionList'];
+                $distribution['weightRatio'] = $recipe['weightRatio'];
+                $distribution['recipe'] = $recipe['recipe'];
+                $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
+
+                if (!isset($distribution['oldRecipe'])) {
+                    $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
+                    $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
+                }
+                $distribution['consumerInfo'] = $consumerInfo;
+                /** 热卡 */
+                $distribution['calorie'] = $kcal;
+                // 加入ogtt数据
+                $distribution['ogtt'] = $distribution['consumerInfo']['ogtt'];
+                unset($distribution['consumerInfo']['ogtt']);
+
+                // 加入ogtt的原始分组
+                $groupLog = $this->weiXin->queryCommonOrder('t_log_group', ['consumer_id' => $consumerInfo['consumerId'], 'is_delete' => 0, 'is_ogtt'   => 1,], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
+                $distribution['originalGroupLabel'] = empty($groupLog) ? '' : $groupLog['originalGroupLabel'];
+
+                /** 查询食物交换表模板 */
+                $distribution['foodTemplateList'] = $this->queryDietTemplate();
+                $distribution['foodList'] = $this->customFoodList($param['operationToken']);
+
+                if (isset($param['foodExchange']) && $param['foodExchange'] != null) {
+                    $arr = json_decode($param['foodExchange'], true);
+                    if (!empty($arr) && $arr != null)
+                        foreach ($arr as $item => $value)
+                            $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
+                }
+
+                // 加入体重数据
+                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
+                unset($distribution['consumerInfo']['weightReport']);
+
+                return $distribution;
+        }
+    }
+
+    public function getGroupHandle($interventionInfo, $consumerInfo)
+    {
+        /** 设置用户当时的生化指标 */
+        $biochemical = [
+            'physicalActivityLevel' => $interventionInfo['physicalActivityLevel'],
+            'fastingPlasmaGlucose' => $interventionInfo['fastingPlasmaGlucose'] == '0.00' ? " " : $interventionInfo['fastingPlasmaGlucose'],
+            'oneHourBloodGlucose' => $interventionInfo['oneHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['oneHourBloodGlucose'],
+            'twoHourBloodGlucose' => $interventionInfo['twoHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['twoHourBloodGlucose'],
+        ];
+
+        /** 设置用户当时的孕周体重 */
+        $consumerInfo['gestationalWeek'] = $interventionInfo['currentGestationalWeek'];
+
+        /** 设置生成报告时 用户当时的体重 */
+        $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $interventionInfo['currentWeight']);
+
+        /** 设置生成报告时 用户当时的体重差值 */
+        if ($consumerInfo['pregnancyWeight'] != '') {
+            $consumerInfo['weightDifference'] =
+                str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $interventionInfo['currentWeight'] - $consumerInfo['pregnancyWeight']));
+        }
+
+        $consumerInfo['births'] = $interventionInfo['currentBirths'];
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $interventionInfo['createTime']);
+        $consumerInfo['pregnancyState'] = $interventionInfo['pregnancyState'];
+
+        // 将权限信息加入结果中
+        $permissions = [
+            'tableEachMeal' => $interventionInfo['tableEachMeal'],
+            'recipesCase' => $interventionInfo['recipesCase'],
+            'exchangeFoodTable' => $interventionInfo['exchangeFoodTable'],
+            'exerciseAdvice' => $interventionInfo['exerciseAdvice'],
+            'giFoodTable' => $interventionInfo['giFoodTable'],
+            'doctorAdviceValue' => $interventionInfo['doctorAdviceValue'],
+            'printFunction' => $interventionInfo['printFunction'],
+            'foodExchangeMethod' => $interventionInfo['foodExchangeMethod'],
+        ];
+
+        // 设置疾病信息
+        $illness = json_decode($interventionInfo['illnessLabel'], true) == null ? [] : json_decode($interventionInfo['illnessLabel'], true);
+
+        switch ($consumerInfo['groupLabel']) {
+            case Constant::LOW_RISK_GROUP :
+            case Constant::OTHER_DISEASE_GROUP :
+
+                $consumerInfo['biochemical'] = $biochemical;
+                $consumerInfo['doctorAdvice'] = $interventionInfo['doctorAdvice'];
+                $consumerInfo['permissions'] = $permissions;
+                $consumerInfo['illness'] = $illness;
+
+                return ['consumerInfo' => $consumerInfo];
+                break;
+
+            case Constant::HIGH_RISK_GROUP :
+            case Constant::DISEASE_GROUP :
+
+                if (!isset($distribution['oldRecipe'])) {
+                    $cardTemplate = (new StudioService())->hotCardTemplate($interventionInfo['hotCardValue']);
+                    $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
+                }
+                $distribution['consumerInfo'] = $consumerInfo;
+                $distribution['biochemical'] = $biochemical;
+                $distribution['foodList'] = json_decode($interventionInfo['foodExchange'], true);
+
+                if ($interventionInfo['distributionList'] != null && $interventionInfo['distributionList'] != 'null') {
+                    $distribution['distributionList'] = json_decode($interventionInfo['distributionList'], true);
+                    if (!is_array($distribution['distributionList'])) {
+                        $distribution['distributionList'] = json_decode($distribution['distributionList'], true);
+                    }
+                }
+
+                if ($interventionInfo['weightRatio'] != null) {
+                    $weightRatio = json_decode($interventionInfo['weightRatio'], true);
+                    foreach ($weightRatio['food'] as $item => $value)
+                        $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                    $distribution['weightRatio'] = $weightRatio;
+                }
+
+                /** 设置建立报告时的分组 */
+                $distribution['consumerInfo']['groupLabel'] = $interventionInfo['currentGroup'];
+
+                $distribution['illness'] = $illness;
+
+                // 如果一日食谱举例值为空 则加载老食谱举例值
+                if (!is_array($distribution['oldRecipe'])) {
+                    $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], true);
+                }
+                $distribution['recipe'] = $interventionInfo['recipe'] == null ? $distribution['oldRecipe'] : json_decode($interventionInfo['recipe'], true);
+                unset($distribution['oldRecipe']);
+
+                /** 查询食物交换表模板 */
+                $result = $this->interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
+                $template = [];
+                foreach ($result as $item => $value) {
+                    if (isset($template[$value['item_value1']])) {
+                        $template[$value['item_value1']][] =
+                            ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
+                    } else {
+                        $template[$value['item_value1']][] =
+                            ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
+                    }
+                }
+
+                $distribution['foodTemplateList'] = $template;
+
+                // 加入体重数据
+                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
+                unset($distribution['consumerInfo']['weightReport']);
+
+                return $distribution;
+                break;
+            default :
+
+        }
+    }
+
+    public function getLastOgtt($consumerId)
+    {
+        $ogtt = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt');
+
+        $ogttArray = [];
+        if (!empty($ogtt)) {
+            foreach ($ogtt as $i => $v) {
+                $ogttArray[$v['indicatorCode']] = $v['userResultValue'];
+            }
+        }
+
+        return $ogttArray;
+    }
+
+    public function bmi($info)
+    {
+        switch ($info['pregnancyState']) {
+            case Constant::PREGNANCY_STATE[0] :
+                $bmi = round(CalculatUtil::bmi($info['height'] / 100, $info['nowWeight']), 2);
+                break;
+            case Constant::PREGNANCY_STATE[1] :
+                $bmi = round(CalculatUtil::bmi($info['height'] / 100, $info['pregnancyWeight']), 2);
+                break;
+            default :
+
+        }
+
+        return $bmi;
+    }
+
+    public function switchPregnancyGroup($pregnancy, $group = '')
+    {
+
+        switch ($pregnancy) {
+            case Constant::PREGNANCY_STATE[0] : return Constant::HIGH_RISK_GROUP;
+            case Constant::PREGNANCY_STATE[1] : return $group;
+            default :
+
+        }
+    }
+
+    private function queryDietTemplate()
+    {
+        /** 查询食物交换表模板 */
+        $result = $this->interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
+        $template = [];
+        foreach ($result as $item => $value) {
+            if (isset($template[$value['item_value1']])) {
+                $template[$value['item_value1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
+            } else {
+                $template[$value['item_value1']][] =
+                    ['fdName' => $value['item_value'], 'weight' => $value['item_value2']];
+            }
+        }
+
+        return $result;
+    }
+
+    private function customFoodList($operationToken)
+    {
+        $foodList = [];
+        if (isset($operationToken) && $operationToken != null) {
+            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+                $list =
+                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $operationToken, $value));
+                if ($list != null) {
+                    $arr = json_decode($list, true);
+                    $food = json_decode($arr['foodList'], true);
+                    $foodList[$value] = $food;
+                }
+            }
+        }
+
+        return $foodList;
+    }
+}
