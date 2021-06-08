@@ -76,6 +76,10 @@ class InterventionService
         $consumerInfo['weightReport'] = $weightDate;
         $consumerInfo['groupLabel'] = $this->switchPregnancyGroup($consumerInfo['pregnancyState'], $consumerInfo['groupLabel']);
         $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time()));
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
+
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
         return $result;
     }
@@ -104,6 +108,13 @@ class InterventionService
         $bmi = $this->bmi($consumerInfo);
         $consumerInfo['bmi'] = $bmi;
 
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime']);
+        $consumerInfo['weightReport'] = $weightDate;
+
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], $data['createTime']);
+        $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
+
         return $this->getGroupHandle($data, $consumerInfo);
     }
 
@@ -122,27 +133,24 @@ class InterventionService
             case Constant::LOW_RISK_GROUP :
 
             case Constant::OTHER_DISEASE_GROUP :
-                $data['illness'] = $illness;
+                $consumerInfo['illness'] = $illness;
 
-                return ['consumerInfo' => $data];
+                return ['consumerInfo' => $consumerInfo];
 
             case Constant::HIGH_RISK_GROUP :
             case Constant::DISEASE_GROUP :
 
-                if (isset($param['hotCardValue']) && $param['hotCardValue'] != '') {
-                    $kcal = $param['hotCardValue'];
+                /** 查询相应体力活动水平的值 */
+                $itemValue = $this->weiXin->queryCommon('t_sys_dict_item', ['item_key' => $param['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
+                /** 计算热卡 */
+                if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                    $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value']);
                 } else {
-                    /** 查询相应体力活动水平的值 */
-                    $itemValue = $this->weiXin->queryCommon('t_sys_dict_item', ['item_key' => $param['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
-                    /** 计算热卡 */
-                    if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
-                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value']);
-                    } else {
-                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
-                    }
-
-                    $kcal = CalculatUtil::dailylTargetCal($daily);
+                    $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
                 }
+
+                $kcal = CalculatUtil::dailylTargetCal($daily);
+
 
                 /** 查询食谱模板信息 */
                 $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $doctorInfo['relOutpatientId']);
@@ -250,6 +258,7 @@ class InterventionService
                 }
                 $distribution['consumerInfo'] = $consumerInfo;
                 $distribution['biochemical'] = $biochemical;
+                $distribution['calorie'] = $interventionInfo['hotCardValue'];
                 $distribution['foodList'] = json_decode($interventionInfo['foodExchange'], true);
 
                 if ($interventionInfo['distributionList'] != null && $interventionInfo['distributionList'] != 'null') {
@@ -284,6 +293,7 @@ class InterventionService
                 // 加入体重数据
                 $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
+                $distribution['permissions'] = $permissions;
 
                 return $distribution;
                 break;
