@@ -237,7 +237,7 @@ class HealthController extends Controller
             }
         }
 
-        if ($result['report'][Constant::SIGH_LIST[1]] == 0 || $result['report'][Constant::SIGH_LIST[1]] == 0) {
+        if ($result['report'][Constant::SIGH_LIST[1]] == 0 || $result['report'][Constant::SIGH_LIST[2]] == 0) {
             $result['report']['pregnancy'] = 0;
         } else {
             $result['report']['pregnancy'] = 1;
