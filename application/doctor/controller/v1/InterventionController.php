@@ -738,7 +738,7 @@ class InterventionController extends UserInfoController
             $interventionData['current_group'] = $consumerInfo['groupLabel'];
             $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
         }
-        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] || $interventionData['source_type'] == Constant::INTERVENTION_TYPE[1]) {
             $interventionData['current_group'] = Constant::HIGH_RISK_GROUP;
         }
 
