@@ -273,7 +273,7 @@ class QuestionnaireController extends UserInfoController
                 $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
                 $signService = new SignService();
-                $signService->operationSign($data['consumer_id'], $questionnaire['id'], $signType, 0);
+                $signService->operationSign($param['consumerId'], $questionnaire['id'], $signType, 0);
             }
 
             $weiXin->updateCommon('t_ffq_questionnaire_result',
