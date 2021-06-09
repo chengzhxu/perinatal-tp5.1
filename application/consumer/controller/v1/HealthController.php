@@ -73,7 +73,10 @@ class HealthController extends Controller
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         $realName = $consumer->real_name;
-        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+        $groupLabel = '';
+        if ($consumer->group_label != '') {
+            $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+        }
         $gestationalAge = gestationalWeek($consumer->last_menstrual);;
 
         /* @var LogGroupModel $logGroup */
