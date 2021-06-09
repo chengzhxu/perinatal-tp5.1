@@ -21,6 +21,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\RiskScreeningModel;
 use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
@@ -714,7 +715,7 @@ class InterventionController extends UserInfoController
             'print_function'           => $permissions['print_function'],
             'food_exchange_method'     => $permissions['food_exchange_method'],
             'illness_label'            => json_encode($illness),
-            'current_births'           => $consumerInfo['births'],
+            'current_births'           => $consumerInfo['isEvaluation'] == 1 ? $consumerInfo['births'] : (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']),
             'recipe'                   => json_encode($data['recipe']),
             'pregnancy_state'          => $userInfo['pregnancyState'],
             'source_type'              => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],

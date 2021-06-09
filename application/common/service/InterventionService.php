@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\RiskScreeningModel;
 use app\doctor\model\StudioModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -126,6 +127,8 @@ class InterventionService
                         $illness = $screeningIllness['medical_history'];
                     }
                 }
+                $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                $consumerInfo['births'] = (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']);
                 break;
             default :
 

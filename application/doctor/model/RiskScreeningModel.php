@@ -74,4 +74,31 @@ class RiskScreeningModel
             ->field('count(distinct consumerInfo.id) total')
             ->select();
     }
+
+    public function getRiskScreeningBirths($consumerId)
+    {
+
+        $data = Db::table('t_risk_screening_answer')
+            ->whereIn('question_code', [4101, 4102, 4103])
+            ->where(
+                [
+                    'is_delete' => 0,
+                    'consumer_id' => $consumerId
+                ]
+            )
+            ->field('question_code questionCode, answer')
+            ->order('question_code')
+            ->find();
+
+        if (empty($data)) {
+            return 1;
+        } else {
+            switch ($data['questionCode']) {
+                case 4101 : return 1;break;
+                case 4102 : return 2;break;
+                case 4103 : return 3;break;
+                default :
+            }
+        }
+    }
 }
