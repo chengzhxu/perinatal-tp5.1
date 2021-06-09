@@ -43,14 +43,8 @@ class InterventionService
      * @name time
      * @param $param
      */
-    public function initInterventionInfo($param, $doctorInfo)
+    public function initInterventionInfo($param, $consumerInfo, $doctorInfo)
     {
-
-        /** 查询妈妈相关信息 */
-        $consumerInfo = $this->interventionModel->selectConsumerInfo($param['consumerId']);
-        if (empty($consumerInfo)) {
-            self::returnMsg(4411);
-        }
 
         // 查询最近的OGTT数据
         $ogttArray = $this->getLastOgtt($param['consumerId']);
@@ -84,18 +78,11 @@ class InterventionService
         return $result;
     }
 
-    public function getInterventionInfo($param)
+    public function getInterventionInfo($param, $consumerInfo)
     {
-        $data = $this->interventionModel->selectInterventionInfo($param['interventionId']);
 
         if (empty($data)) {
             self::returnMsg(4400);
-        }
-
-        /** 查询妈妈相关信息 */
-        $consumerInfo = $this->interventionModel->selectConsumerInfo($data['consumerId']);
-        if (empty($consumerInfo)) {
-            self::returnMsg(4411);
         }
 
         // 查询报告创建人的科室和门诊
@@ -123,10 +110,24 @@ class InterventionService
 
         // 查询疾病信息
         $illness = [];
-        $resIllness = (new StudioModel())->selectConsumerInfo($consumerInfo['consumerId']);
-        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
-        foreach ($illnessArray as $item => $value) {
-            $illness[$item] = $value;
+        switch ($consumerInfo['sourceType']) {
+            case Constant::INTERVENTION_TYPE[0] :
+                $resIllness = (new StudioModel())->selectConsumerInfo($consumerInfo['consumerId']);
+                $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+                foreach ($illnessArray as $item => $value) {
+                    $illness[$item] = $value;
+                }
+                break;
+            case Constant::INTERVENTION_TYPE[1] :
+                if ($consumerInfo['riskIllness'] != '') {
+                    $screeningIllness = json_decode($consumerInfo['riskIllness'], true);
+                    if (isset($screeningIllness['medical_history']) && $screeningIllness['medical_history'] != []) {
+                        $illness = $screeningIllness['medical_history'];
+                    }
+                }
+                break;
+            default :
+
         }
 
         switch ($consumerInfo['groupLabel']) {

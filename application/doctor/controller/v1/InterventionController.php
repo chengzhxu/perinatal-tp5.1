@@ -45,10 +45,32 @@ class InterventionController extends UserInfoController
     {
 
         $data = $request->get();
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
-            $result = $interventionService->getInterventionInfo($data);
+
+            $result = $interventionService->getInterventionInfo($data, $consumerInfo);
         } else {
-            $result = $interventionService->initInterventionInfo($data, $this->userInfo);
+            if ($consumerInfo['isEvaluation'] == 0) {
+                // 查询高危筛查信息
+                $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                if (empty($screening))
+
+                    self::returnMsg(6004);
+                else
+                    $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
+                    $consumerInfo['riskIllness'] = $screening['illnessList'];
+            } else {
+                $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
+            }
+
+            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
         }
 
         self::returnMsg(200, $result);
@@ -685,7 +707,7 @@ class InterventionController extends UserInfoController
             'current_births'           => $consumerInfo['births'],
             'recipe'                   => json_encode($data['recipe']),
             'pregnancy_state'          => $userInfo['pregnancyState'],
-            'source_type'              => $consumerInfo['isEvaluation'] == 1 ? 'gdm' : 'risk',
+            'source_type'              => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
