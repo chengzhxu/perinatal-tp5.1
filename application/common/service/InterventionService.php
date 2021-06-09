@@ -80,6 +80,7 @@ class InterventionService
 
     public function getInterventionInfo($param, $consumerInfo)
     {
+        $data = $this->interventionModel->selectInterventionInfo($param['interventionId']);
 
         if (empty($data)) {
             self::returnMsg(4400);

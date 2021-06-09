@@ -15,12 +15,12 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\InterventionService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
-use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
@@ -46,7 +46,41 @@ class InterventionController extends Controller
      * @param consumerId             消费者id
      * @param $physicalActivityLevel 体力活动水平
      */
-    public function queryConsumerInterventionInfo(Request $request)
+    public function queryConsumerInterventionInfo(Request $request, InterventionService $interventionService)
+    {
+
+        $userInfo = $request->userInfo;
+        $interventionId = $request->get('interventionId', '');
+        if ($interventionId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
+
+        $result = $interventionService->getInterventionInfo(['interventionId' => $interventionId, 'consumerId' => $userInfo['id']], $consumerInfo);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 方法描述 点击进入干预指导页面加载相应数据
+     *
+     * @author   zhd
+     * @date     2019-08-10 13:42:30
+     * @param consumerId             消费者id
+     * @param $physicalActivityLevel 体力活动水平
+     */
+    public function queryConsumerInterventionInfoOld(Request $request)
     {
         $userInfo = $request->userInfo;
         $data = [

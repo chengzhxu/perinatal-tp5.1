@@ -53,6 +53,16 @@ class InterventionController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
