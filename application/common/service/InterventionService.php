@@ -239,6 +239,8 @@ class InterventionService
         // 设置疾病信息
         $illness = json_decode($interventionInfo['illnessLabel'], true) == null ? [] : json_decode($interventionInfo['illnessLabel'], true);
 
+        $giTable = $this->getGiTable();
+
         switch ($consumerInfo['groupLabel']) {
             case Constant::LOW_RISK_GROUP :
             case Constant::OTHER_DISEASE_GROUP :
@@ -247,6 +249,8 @@ class InterventionService
                 $consumerInfo['doctorAdvice'] = $interventionInfo['doctorAdvice'];
                 $consumerInfo['permissions'] = $permissions;
                 $consumerInfo['illness'] = $illness;
+                $consumerInfo['giLowTable'] = $giTable['giLowTable'];
+                $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
 
                 return ['consumerInfo' => $consumerInfo];
                 break;
@@ -296,6 +300,9 @@ class InterventionService
                 $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
                 $distribution['permissions'] = $permissions;
+
+                $distribution['giLowTable'] = $giTable['giLowTable'];
+                $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
                 return $distribution;
                 break;
@@ -379,5 +386,31 @@ class InterventionService
         }
 
         return $foodList;
+    }
+
+    private function getGiTable()
+    {
+        $array = [];
+        /** 查询低GI食物表 */
+        $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);
+        if ($giTableLow == null) {
+            $giLowTable = $this->interventionModel->queryDataDict('food_gi_table_low');
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_LOW_TEMPLATE, $giLowTable, 43200);
+            $array['giLowTable'] = $giLowTable;
+        } else {
+            $array['giLowTable'] = $giTableLow;
+        }
+
+        /** 查询中GI食物表 */
+        $giTableMedium = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE);
+        if ($giTableMedium == null) {
+            $giMediumTable = $this->interventionModel->queryDataDict('food_gi_table_medium');
+            Cache::store('redis')->set(Constant::REDIS_GI_TABLE_MEDIUM_TEMPLATE, $giTableMedium, 43200);
+            $array['giMediumTable'] = $giMediumTable;
+        } else {
+            $array['giMediumTable'] = $giTableMedium;
+        }
+
+        return $array;
     }
 }
