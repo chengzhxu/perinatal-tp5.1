@@ -103,6 +103,7 @@ class InterventionService
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], $data['createTime']);
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
+        $consumerInfo['groupLabel'] = $data['currentGroup'];
 
         return $this->getGroupHandle($data, $consumerInfo);
     }
