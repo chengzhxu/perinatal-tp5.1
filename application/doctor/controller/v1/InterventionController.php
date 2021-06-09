@@ -75,6 +75,7 @@ class InterventionController extends UserInfoController
                     }
 
                     $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                    $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
                     break;
 
                 case Constant::PREGNANCY_STATE[1] :
