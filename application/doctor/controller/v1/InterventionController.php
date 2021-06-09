@@ -68,17 +68,30 @@ class InterventionController extends UserInfoController
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
         } else {
-            if ($consumerInfo['isEvaluation'] == 0) {
-                // 查询高危筛查信息
-                $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
-                if (empty($screening))
+            switch ($consumerInfo['pregnancyState']) {
+                case Constant::PREGNANCY_STATE[0] :
+                    if ($consumerInfo['pregnancyEvaluation'] == 0) {
+                        self::returnMsg(6004);
+                    }
 
-                    self::returnMsg(6004);
-                else
-                    $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
-                    $consumerInfo['riskIllness'] = $screening['illnessList'];
-            } else {
-                $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
+                    $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                    break;
+
+                case Constant::PREGNANCY_STATE[1] :
+
+                    if ($consumerInfo['isEvaluation'] == 0) {
+                        // 查询高危筛查信息
+                        $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        if (empty($screening))
+
+                            self::returnMsg(6004);
+                        else
+                            $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
+                        $consumerInfo['riskIllness'] = $screening['illnessList'];
+                    } else {
+                        $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
+                    }
+                    break;
             }
 
             $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);

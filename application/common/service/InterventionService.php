@@ -126,6 +126,7 @@ class InterventionService
                     if (isset($screeningIllness['medical_history']) && $screeningIllness['medical_history'] != []) {
                         $illness = $screeningIllness['medical_history'];
                     }
+                    unset($consumerInfo['riskIllness']);
                 }
                 $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
                 $consumerInfo['births'] = (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']);
@@ -196,6 +197,8 @@ class InterventionService
                 // 加入体重数据
                 $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
+
+                $distribution['illness'] = $illness;
 
                 return $distribution;
         }
