@@ -122,7 +122,7 @@ class InterventionService
                 }
                 break;
             case Constant::INTERVENTION_TYPE[1] :
-                if ($consumerInfo['riskIllness'] != '') {
+                if (isset($consumerInfo['riskIllness']) && $consumerInfo['riskIllness'] != '') {
                     $screeningIllness = json_decode($consumerInfo['riskIllness'], true);
                     if (isset($screeningIllness['medical_history']) && $screeningIllness['medical_history'] != []) {
                         $illness = $screeningIllness['medical_history'];
