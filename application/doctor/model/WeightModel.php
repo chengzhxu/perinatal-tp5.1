@@ -166,7 +166,8 @@ class WeightModel
   report.is_save isSave,
   report.is_print isPrint,
   report.is_send isSend,
-  sign.is_sign isSign')
+  sign.is_sign isSign,
+  sign.id signId')
             ->order('report.create_time desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\SignService;
 use app\consumer\model\MyModel;
@@ -96,7 +97,8 @@ class SignController
         );
 
         $param = $request->put();
-        $signService->operationSign($consumerId, $param['targetId'], $param['type'], 0);
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_sign_center', ['id' => $param['signId'], 'consumer_id' => $consumerId], ['is_sign' => 1]);
 
         self::returnMsg();
     }

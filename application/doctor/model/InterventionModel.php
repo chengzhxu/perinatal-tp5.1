@@ -165,7 +165,8 @@ class InterventionModel
             end as isSendString,
             intervention.is_send isSend,
             intervention.is_print isPrint,
-            sign.is_sign isSign"
+            sign.is_sign isSign,
+            sign.id signId"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);

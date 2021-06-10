@@ -35,7 +35,7 @@ class QuestionnaireModel
                     'result.pregnancy_state' => $pregnancyState,
                 ]
             )
-            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state, result.id reportId, sign.is_sign isSign')
+            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state, result.id reportId, sign.is_sign isSign, sign.id signId')
             ->order('result.record_date desc, result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }

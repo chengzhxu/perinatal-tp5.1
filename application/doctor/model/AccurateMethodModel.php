@@ -28,7 +28,7 @@ class AccurateMethodModel
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
             ->join('t_sign_center sign', "sign.target_id = accurate.id and sign.sign_type = 6 and sign.is_delete = 0", 'left')
             ->field("consumerInfo.real_name realName, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorRealName, concat('{$prefix}', CASE WHEN accurate.`report_start_date` = accurate.`report_end_date` THEN DATE_FORMAT(accurate.report_start_date, '%Y/%m/%d') ELSE CONCAT(DATE_FORMAT(accurate.report_start_date, '%Y/%m/%d'), '~', DATE_FORMAT(accurate.report_end_date, '%Y/%m/%d')) END ) recordName, DATE_FORMAT(accurate.create_time, '%Y/%m/%d') createTime, accurate.id reportId,
-            accurate.is_send isSend, accurate.is_save isSave, accurate.is_print isPrint, edition_record editionRecord, sign.is_sign isSign")
+            accurate.is_send isSend, accurate.is_save isSave, accurate.is_print isPrint, edition_record editionRecord, sign.is_sign isSign, sign.id signId")
             ->where(
                 [
                     'consumerInfo.id' => $consumerId

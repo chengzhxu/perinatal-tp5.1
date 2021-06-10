@@ -62,4 +62,12 @@ class SignService
         return true;
     }
 
+    public function cancelSign($consumerId, $signId)
+    {
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_sign_center', $where, ['is_sign' => $sign]);
+
+        return true;
+    }
 }
