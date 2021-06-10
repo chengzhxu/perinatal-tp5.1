@@ -116,6 +116,12 @@ class RiskScreeningController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        if ($count == 0) {
+            self::returnMsg(5602, [], '该患者未完成高危筛查报告');
+        }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -128,7 +134,6 @@ class RiskScreeningController extends UserInfoController
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $weiXin = new Weixin();
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         /* @var ConsumerWeightModel $lastWeight */
