@@ -85,6 +85,11 @@ class MessageController
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_message_center', ['id' => $messageId], ['is_review' => 1]);
 
+        $sign = $weiXin->queryCommon('t_sign_center', ['message_id' => $messageId], 'id, is_sign isSign');
+        if (!empty($sign) && $sign['isSign'] === 0) {
+            $weiXin->updateCommon('t_sign_center', ['message_id' => $messageId], ['isSign' => 1]);
+        }
+
         self::returnMsg();
     }
 }

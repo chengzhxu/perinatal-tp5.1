@@ -98,7 +98,15 @@ class SignController
 
         $param = $request->put();
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_sign_center', ['id' => $param['signId'], 'consumer_id' => $consumerId], ['is_sign' => 1]);
+
+        $data = $weiXin->queryCommon('t_sign_center', ['id' => $param['signId']], 'id, message_id messageId');
+        if (!empty($data)) {
+            $weiXin->updateCommon('t_sign_center', ['id' => $param['signId'], 'consumer_id' => $consumerId], ['is_sign' => 1]);
+
+            if (isset($data['messageId']) && $data['messageId'] != '') {
+                $weiXin->updateCommon('t_message_center', ['id' => $data['messageId']], ['is_review' => 1]);
+            }
+        }
 
         self::returnMsg();
     }

@@ -28,9 +28,10 @@ class SignService
      * @param $type
      * @param $sign
      * @param int $isOnly
+     * @param int $messageId
      * @name time
      */
-    public function operationSign($consumerId, $targetId, $type, $sign, $isOnly = 0)
+    public function operationSign($consumerId, $targetId, $type, $sign, $messageId, $isOnly = 0)
     {
 
         $weiXin = new Weixin();
@@ -43,7 +44,8 @@ class SignService
         $insert = [
             'consumer_id' => $consumerId,
             'sign_type' => $type,
-            'is_sign' => $sign
+            'is_sign' => $sign,
+            'message_id' => $messageId
         ];
         if ($isOnly == 1) {
 
@@ -62,12 +64,4 @@ class SignService
         return true;
     }
 
-    public function cancelSign($consumerId, $signId)
-    {
-
-        $weiXin = new Weixin();
-        $weiXin->updateCommon('t_sign_center', $where, ['is_sign' => $sign]);
-
-        return true;
-    }
 }

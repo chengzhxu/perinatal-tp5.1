@@ -284,16 +284,16 @@ class RiskScreeningController
         $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
+        $redSign = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
+        $res['isSign'] = !empty($redSign) && $res['isSign'] === 0 ? 0 : 1;
+        $res['signId'] = !empty($redSign) ? $redSign['signId'] : null;
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
             'standardList' => $standardList,
             'result' => $res,
         ];
-
-        $redSign = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
-        $res['isSign'] = !empty($redSign) && $res['isSign'] === 0 ? 0 : 1;
-        $res['signId'] = !empty($redSign) ? $redSign['signId'] : null;
 
         self::returnMsg(200, $data);
     }

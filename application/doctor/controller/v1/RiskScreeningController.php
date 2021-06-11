@@ -215,11 +215,13 @@ class RiskScreeningController extends UserInfoController
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
-        $signService->operationSign($consumerId, null, 3, 0, 1);
-
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
-        BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+        $send = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+
+        if (!empty($send) && $send['messageId'] != '') {
+            $signService->operationSign($consumerId, null, 3, 0, $send['messageId'], 1);
+        }
 
         self::returnMsg();
     }

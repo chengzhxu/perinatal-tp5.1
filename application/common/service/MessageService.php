@@ -22,7 +22,7 @@ class MessageService
     {
 
         $weiXin = new Weixin();
-        $weiXin->insertCommon('t_message_center', [
+        return $weiXin->insertCommon('t_message_center', [
             'consumer_id' => $consumerId,
             'message_type' => $messageType,
             'message_title' => $messageTitle,

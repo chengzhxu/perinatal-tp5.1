@@ -729,10 +729,12 @@ class InterventionController extends UserInfoController
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
 
-            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
+            $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
 
-            $signService = new SignService();
-            $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0);
+            if (!empty($send) && $send['messageId'] != '') {
+                $signService = new SignService();
+                $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0, $send['messageId']);
+            }
         }
 
         self::returnMsg(200, $result);
