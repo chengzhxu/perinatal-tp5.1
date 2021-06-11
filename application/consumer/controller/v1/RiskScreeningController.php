@@ -291,6 +291,10 @@ class RiskScreeningController
             'result' => $res,
         ];
 
+        $redSign = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
+        $res['isSign'] = !empty($redSign) && $res['isSign'] === 0 ? 0 : 1;
+        $res['signId'] = !empty($redSign) ? $redSign['signId'] : null;
+
         self::returnMsg(200, $data);
     }
 
