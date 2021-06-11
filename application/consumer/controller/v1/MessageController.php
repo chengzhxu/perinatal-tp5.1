@@ -87,7 +87,7 @@ class MessageController
 
         $sign = $weiXin->queryCommon('t_sign_center', ['message_id' => $messageId], 'id, is_sign isSign');
         if (!empty($sign) && $sign['isSign'] === 0) {
-            $weiXin->updateCommon('t_sign_center', ['message_id' => $messageId], ['isSign' => 1]);
+            $weiXin->updateCommon('t_sign_center', ['message_id' => $messageId], ['is_sign' => 1]);
         }
 
         self::returnMsg();
