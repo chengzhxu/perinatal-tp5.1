@@ -217,11 +217,9 @@ class RiskScreeningController extends UserInfoController
 
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
-        $send = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+        $messageId = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
 
-        if (!empty($send) && $send['messageId'] != '') {
-            $signService->operationSign($consumerId, null, 3, 0, $send['messageId'], 1);
-        }
+        $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
 
         self::returnMsg();
     }
