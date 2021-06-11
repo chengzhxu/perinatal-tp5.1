@@ -222,7 +222,8 @@ class HealthController extends Controller
             'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
             'pregnancyFfq' => $pregnancyFfqCount,
             'rejectFfqStatus' => $rejectFfqStatus,
-            'rejectPregnancyFfq' => $rejectPregnancyFfq
+            'rejectPregnancyFfq' => $rejectPregnancyFfq,
+            'isAudit' => $userInfo['is_audit']
         ];
 
         $myModel = new MyModel();
