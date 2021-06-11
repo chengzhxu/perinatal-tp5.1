@@ -58,7 +58,7 @@ class SignService
         if ($c == 0) {
             $weiXin->insertCommon('t_sign_center', $insert);
         } else {
-            $weiXin->updateCommon('t_sign_center', $where, ['is_sign' => $sign]);
+            $weiXin->updateCommon('t_sign_center', $where, ['is_sign' => $sign, 'message_id' => $messageId]);
         }
 
         return true;

@@ -285,7 +285,7 @@ class RiskScreeningController
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $redSign = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
-        $res['isSign'] = !empty($redSign) && $res['isSign'] === 0 ? 0 : 1;
+        $res['isSign'] = !empty($redSign) && $redSign['isSign'] === 0 ? 0 : 1;
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : null;
 
         $data = [
