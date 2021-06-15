@@ -516,6 +516,7 @@ class EventService
     private function defaultMessagePush($openId, $event)
     {
         switch ($event) {
+            case 'ffq' :
             case 'gdm' :
                 if ($pushTitle = (new PushService())->getEvaluationResultPushTitle(7)) {
                     subSendCustomMsg($openId, $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
