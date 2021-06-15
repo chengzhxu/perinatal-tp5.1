@@ -689,6 +689,8 @@ if (!function_exists('get_client_ip'))
         switch ($type) {
             case 1 : return '上午';break;
             case 2 : return '下午';break;
+            default :
+                return '';
         }
     }
 

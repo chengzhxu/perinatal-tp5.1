@@ -357,6 +357,7 @@ class VisitController extends UserInfoController
                 //                }
             }
 
+            $input['visitType'] = 0;
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             /** 校验签名 */
@@ -511,6 +512,7 @@ class VisitController extends UserInfoController
                 );
             }
 
+            $input['visitType'] = 0;
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             //驼峰转下划线
