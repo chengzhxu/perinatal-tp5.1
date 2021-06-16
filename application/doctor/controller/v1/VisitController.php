@@ -891,7 +891,7 @@ class VisitController extends UserInfoController
         $param = $request->post();
         $outpatientId = $this->userInfo['relOutpatientId'];
 
-        if ($param['amNum'] == '' || $param['pmNum'] == '') {
+        if ($param['num'] == '') {
             self::returnMsg(4400);
         }
 
@@ -908,10 +908,10 @@ class VisitController extends UserInfoController
         $weiXin = new Weixin();
         $count = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
         if ($count == 0) {
-            $weiXin->insertCommon('t_visit_limit', ['am_num' => $param['amNum'], 'pm_num' => $param['pmNum'], 'hospital_outpatient_id' => $outpatientId]);
+            $weiXin->insertCommon('t_visit_limit', ['num' => $param['num'], 'hospital_outpatient_id' => $outpatientId]);
         } else {
             $weiXin->updateCommon('t_visit_limit',
-                ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], ['am_num' => $param['amNum'], 'pm_num' => $param['pmNum']]);
+                ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], ['num' => $param['num']]);
         }
 
         self::returnMsg();
