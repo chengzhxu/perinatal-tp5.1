@@ -13,6 +13,7 @@
 namespace app\common\middleware;
 
 
+use app\admin\model\SysResModel;
 use app\utils\Constant;
 use app\utils\Send;
 use Firebase\JWT\JWT;
@@ -38,12 +39,13 @@ class AdminMiddleware
      *
      * @param          $request
      * @param \Closure $next
+     * @param $model
      * @return mixed
      * @author   rule
      * @datetime 2019/8/12 15:20
      *
      */
-    public function handle($request, \Closure $next)
+    public function handle($request, \Closure $next, $model)
     {
         /* @var Request $request */
         if ($request->isAjax()) {
@@ -79,6 +81,22 @@ class AdminMiddleware
         }
 
         $request->adminUserInfo = (array)$decoded_array['data'];
+
+        if ($model != null) {
+            $resList = (new SysResModel())->getCurUserMenu($request->adminUserInfo['roleId']);
+            if (empty($resList)) {
+                self::returnMsg(5007);
+            } else {
+                $res = [];
+                foreach ($resList as $item => $value) {
+                    $res[$value['resCode']] = $value;
+                }
+
+                if (!isset($res[$model])) {
+                    self::returnMsg(5007);
+                }
+            }
+        }
 
         return $next($request);
     }

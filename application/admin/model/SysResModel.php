@@ -120,7 +120,7 @@ class SysResModel extends Model
     public function getCurUserMenu($roleId)
     {
         $res = Db::name($this->table)
-            ->field('sr.res_name title, "icon-text" icon, sr.res_url href, "false" spread')
+            ->field('sr.res_name title, "icon-text" icon, sr.res_url href, "false" spread, res_code resCode')
             ->alias('sr')
             ->join('t_sys_role_res srr', 'sr.res_id = srr.res_id', 'left')
             ->whereRaw('sr.is_delete = 0 and sr.op_status = 0 and sr.parent_id != -1')
