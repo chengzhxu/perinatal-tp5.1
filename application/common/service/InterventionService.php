@@ -416,9 +416,14 @@ class InterventionService
 
             switch ($pregnancy) {
                 case Constant::PREGNANCY_STATE[0] :
+                    $recipe = $recipeInfo['computer'];
+                    break;
+                case Constant::PREGNANCY_STATE[1] :
+                    $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+                    break;
+                default :
 
             }
-            $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
 
             /** 查询模板值对应的干预数据 */
             $distribution['distributionList'] = $recipe['distributionList'];
