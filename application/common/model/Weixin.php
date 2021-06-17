@@ -70,9 +70,9 @@ class Weixin
     }
 
     //通用id查询方法
-    public function selectInfoById($tableName, $where, $method)
+    public function selectInfoById($tableName, $where, $method, $order = 'sort asc')
     {
-        return Db::connect('config')->name($tableName)->where($where)->$method();
+        return Db::connect('config')->name($tableName)->where($where)->order($order)->$method();
     }
 
     public function selectByPage($tableName, $field, $where, $page, $pageSize, $bind)

@@ -68,7 +68,7 @@ class EvaluationModel extends Model
                     ['hospital.op_status', '=', 0]
                 ]
             )
-            ->group('visit.appointment_date ASC')
+            ->order('visit.appointment_date ASC')
             ->field('hospital.id hospitalId,
   hospital.name hospitalName,
   visit.appointment_date appointmentDate,

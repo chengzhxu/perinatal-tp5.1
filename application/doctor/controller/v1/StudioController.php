@@ -612,6 +612,14 @@ class StudioController extends UserInfoController
                 $userInfo['groupLabelString'] = Constant::HIGH_RISK_GROUP;
             }
 
+            $userInfo['lastGroupLabel'] = $userInfo['groupLabelString'];
+            if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                $risk = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+                if ($userInfo['isEvaluation'] == 0 && $risk != 0) {
+                    $userInfo['lastGroupLabel'] = Constant::HIGH_RISK_GROUP;
+                }
+            }
+
             self::returnMsg(200, $userInfo);
         }
     }

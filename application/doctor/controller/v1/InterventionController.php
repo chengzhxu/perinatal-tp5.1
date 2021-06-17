@@ -15,12 +15,14 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\InterventionService;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\SignService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
+use app\doctor\model\RiskScreeningModel;
 use app\doctor\model\StudioModel;
 use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
@@ -40,6 +42,66 @@ use think\Validate;
  */
 class InterventionController extends UserInfoController
 {
+
+    public function queryInterventionInfo(Request $request, InterventionService $interventionService)
+    {
+
+        $data = $request->get();
+
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            0
+        );
+
+        if (isset($data['interventionId']) && $data['interventionId'] != null) {
+
+            $result = $interventionService->getInterventionInfo($data, $consumerInfo);
+        } else {
+            switch ($consumerInfo['pregnancyState']) {
+                case Constant::PREGNANCY_STATE[0] :
+                    if ($consumerInfo['pregnancyEvaluation'] == 0) {
+                        self::returnMsg(6004);
+                    }
+
+                    $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                    $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
+                    break;
+
+                case Constant::PREGNANCY_STATE[1] :
+
+                    if ($consumerInfo['isEvaluation'] == 0) {
+                        // 查询高危筛查信息
+                        $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        if (empty($screening))
+
+                            self::returnMsg(6004);
+                        else
+                            $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
+                        $consumerInfo['riskIllness'] = $screening['illnessList'];
+                    } else {
+                        $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
+                    }
+                    break;
+            }
+
+            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
+        }
+
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 方法描述 点击进入干预指导页面加载相应数据
      *
@@ -48,7 +110,7 @@ class InterventionController extends UserInfoController
      * @param consumerId             消费者id
      * @param $physicalActivityLevel 体力活动水平
      */
-    public function queryInterventionInfo()
+    public function queryInterventionInfoIOld()
     {
         $data = [
             'consumerId'            => input('consumerId'),
@@ -82,9 +144,27 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
+        $disease = [];
+        $screening = false;
         if (!isset($data['interventionId']) || $data['interventionId'] == null) {
-            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1] && $consumerInfo['isEvaluation'] == 0) {
-                self::returnMsg(6004);
+            if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                if ($consumerInfo['isEvaluation'] == 0) {
+                    // 查询高危筛查信息
+                    $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                    if (empty($screening)) {
+                        self::returnMsg(6004);
+                    } else {
+                        $screening = true;
+                        $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                        if ($screening['illnessList'] != '') {
+                            $screeningIllness = json_decode($screening['illnessList'], true);
+                            if (isset($screeningIllness['medical_history']) && $screeningIllness['medical_history'] != []) {
+                                $disease = $screeningIllness['medical_history'];
+                            }
+                        }
+                    }
+                }
+
             }
             if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] && $consumerInfo['pregnancyEvaluation'] == 0) {
                 self::returnMsg(6004);
@@ -168,11 +248,15 @@ class InterventionController extends UserInfoController
             $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['ogtt'] = $ogttArray;
-            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+            if ($screening) {
+                $consumerInfo['illness'] = $disease;
+            } else {
+                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
 
-            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
-            foreach ($illnessArray as $item => $value) {
-                $consumerInfo['illness'][$item] = $value;
+                $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+                foreach ($illnessArray as $item => $value) {
+                    $consumerInfo['illness'][$item] = $value;
+                }
             }
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -294,11 +378,15 @@ class InterventionController extends UserInfoController
 
         $distribution['consumerInfo']['age'] = $consumerInfo['age'];
 
-        $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+        if ($screening) {
+            $distribution['illness'] = $disease;
+        } else {
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
 
-        $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
-        foreach ($illnessArray as $item => $value) {
-            $distribution['illness'][$item] = $value;
+            $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
+            foreach ($illnessArray as $item => $value) {
+                $distribution['illness'][$item] = $value;
+            }
         }
 
         // 如果存在 $value ,则认为是从历史干预列表进来的
@@ -644,16 +732,17 @@ class InterventionController extends UserInfoController
             'print_function'           => $permissions['print_function'],
             'food_exchange_method'     => $permissions['food_exchange_method'],
             'illness_label'            => json_encode($illness),
-            'current_births'           => $consumerInfo['births'],
+            'current_births'           => $consumerInfo['isEvaluation'] == 1 ? $consumerInfo['births'] : (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']),
             'recipe'                   => json_encode($data['recipe']),
-            'pregnancy_state'          => $userInfo['pregnancyState']
+            'pregnancy_state'          => $userInfo['pregnancyState'],
+            'source_type'              => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $interventionData['current_group'] = $consumerInfo['groupLabel'];
             $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
         }
-        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+        if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] || $interventionData['source_type'] == Constant::INTERVENTION_TYPE[1]) {
             $interventionData['current_group'] = Constant::HIGH_RISK_GROUP;
         }
 

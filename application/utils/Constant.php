@@ -456,4 +456,10 @@ class Constant
         6 => 'accurate',
         7 => 'weight'
     ];
+
+    const INTERVENTION_TYPE = [
+        'gdm',
+
+        'risk'
+    ];
 }
