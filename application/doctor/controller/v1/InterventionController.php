@@ -101,7 +101,7 @@ class InterventionController extends UserInfoController
 
             if (isset($result['calorie']) && $result['calorie'] != null) {
                 $diet = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
-                array_merge($result, $diet);
+                $result = array_merge($result, $diet);
             }
         }
 
