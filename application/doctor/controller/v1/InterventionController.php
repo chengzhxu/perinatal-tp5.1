@@ -84,12 +84,13 @@ class InterventionController extends UserInfoController
                     if ($consumerInfo['isEvaluation'] == 0) {
                         // 查询高危筛查信息
                         $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
-                        if (empty($screening))
-
+                        if (empty($screening)) {
                             self::returnMsg(6004);
-                        else
+                        } else {
                             $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
-                        $consumerInfo['riskIllness'] = $screening['illnessList'];
+                            $consumerInfo['riskIllness'] = $screening['illnessList'];
+                            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                        }
                     } else {
                         $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
                     }
@@ -97,6 +98,11 @@ class InterventionController extends UserInfoController
             }
 
             $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
+
+            if (isset($result['calorie']) && $result['calorie'] != null) {
+                $diet = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
+                array_merge($result, $diet);
+            }
         }
 
         self::returnMsg(200, $result);

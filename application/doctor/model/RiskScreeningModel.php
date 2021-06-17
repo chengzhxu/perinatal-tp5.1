@@ -98,6 +98,7 @@ class RiskScreeningModel
                 case 4102 : return 2;break;
                 case 4103 : return 3;break;
                 default :
+                    return 1;
             }
         }
     }
