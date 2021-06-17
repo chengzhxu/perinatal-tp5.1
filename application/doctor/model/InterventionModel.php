@@ -14,6 +14,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class InterventionModel
@@ -135,6 +136,9 @@ class InterventionModel
             'intervention.is_delete'   => 0,
             'intervention.pregnancy_state' => $data['pregnancyState']
         ];
+
+        $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
+
         if (isset($data['hospitalId']) && $data['hospitalId'] != null) {
             $where['doctorInfo.hospital_id'] = $data['hospitalId'];
         }
@@ -146,6 +150,7 @@ class InterventionModel
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = intervention.consumer_id')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id AND outpatient.is_delete = 0', 'left')
+            ->join('t_sign_center sign', "sign.target_id = intervention.id and sign.sign_type = {$signType} and sign.is_delete = 0", 'left')
             ->where($where)
             ->field(
                 "concat(outpatient.outpatient_name,'-',doctorInfo.real_name) createBy,
@@ -159,7 +164,9 @@ class InterventionModel
             when 1 then '已发送'
             end as isSendString,
             intervention.is_send isSend,
-            intervention.is_print isPrint"
+            intervention.is_print isPrint,
+            sign.is_sign isSign,
+            sign.id signId"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);

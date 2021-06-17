@@ -18,6 +18,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\InterventionService;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\SignService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
@@ -83,12 +84,13 @@ class InterventionController extends UserInfoController
                     if ($consumerInfo['isEvaluation'] == 0) {
                         // 查询高危筛查信息
                         $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
-                        if (empty($screening))
-
+                        if (empty($screening)) {
                             self::returnMsg(6004);
-                        else
+                        } else {
                             $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
-                        $consumerInfo['riskIllness'] = $screening['illnessList'];
+                            $consumerInfo['riskIllness'] = $screening['illnessList'];
+                            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
+                        }
                     } else {
                         $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
                     }
@@ -96,6 +98,11 @@ class InterventionController extends UserInfoController
             }
 
             $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
+
+            if (isset($result['calorie']) && $result['calorie'] != null) {
+                $diet = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
+                $result = array_merge($result, $diet);
+            }
         }
 
         self::returnMsg(200, $result);
@@ -585,6 +592,8 @@ class InterventionController extends UserInfoController
             $data['isPrint'] = 0;
         }
 
+        $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
+
         $url = '';
         if ($data['interventionId'] != null && $data['type'] == 1 && isset($interventionInfo)
             && $interventionInfo != null
@@ -815,7 +824,12 @@ class InterventionController extends UserInfoController
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
 
-            BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
+            $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
+
+            if (!empty($send) && $send['messageId'] != '') {
+                $signService = new SignService();
+                $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0, $send['messageId']);
+            }
         }
 
         self::returnMsg(200, $result);

@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\doctor\model\InterventionModel;
@@ -170,5 +171,25 @@ class MyController extends Controller
         );
 
         self::returnMsg(200, $interventionList);
+    }
+
+    public function myReportState(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark($request->moduleControllerAction)
+        );
+
+        $my = new MyModel();
+        $result = $my->reportState($consumerId);
+
+        self::returnMsg(200, $result[0]);
     }
 }

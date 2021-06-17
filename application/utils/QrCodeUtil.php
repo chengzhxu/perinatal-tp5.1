@@ -154,6 +154,9 @@ trait QrCodeUtil
             //输出图片
             $imgArr = explode('=', $filename);
             //$logoQRPath = '.'.config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
+            if (!is_dir(config('view_replace_str')['__STATIC__'].'/images/uploadqrcode')) {
+                mkdir(config('view_replace_str')['__STATIC__'].'/images/uploadqrcode');
+            }
             $logoQRPath = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/'.end($imgArr).'.jpg';
             imagejpeg($QR, $logoQRPath);
             imagedestroy($QR);

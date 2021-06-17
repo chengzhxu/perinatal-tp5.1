@@ -100,6 +100,7 @@ class VisitService
             case 2:
                 return '14:00:00';break;
             default:
+                return '';break;
         }
     }
 

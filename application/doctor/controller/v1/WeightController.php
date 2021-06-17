@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EventService;
+use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
@@ -301,8 +302,12 @@ class WeightController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);
+                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);
 
+                if (!empty($send) && $send['messageId'] != '') {
+                    $signService = new SignService();
+                    $signService->operationSign($param['consumerId'], $reportId, 7, 0, $send['messageId']);
+                }
                 break;
         }
 

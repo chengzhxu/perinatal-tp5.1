@@ -67,6 +67,7 @@ class VisitController
             self::returnMsg(999, [], '当前日期不能预约');
         }
 
+        $param['visitType'] = 0;
         (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['visitType']);
 
         /** 校验签名 */
@@ -191,6 +192,7 @@ class VisitController
             );
         }
 
+        $param['visitType'] = 0;
         (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['visitType']);
 
         $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);

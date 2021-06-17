@@ -129,7 +129,6 @@ class InterventionService
                     }
                     unset($consumerInfo['riskIllness']);
                 }
-                $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
                 $consumerInfo['births'] = (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']);
                 break;
             default :
@@ -159,20 +158,6 @@ class InterventionService
                 $kcal = CalculatUtil::dailylTargetCal($daily);
 
 
-                /** 查询食谱模板信息 */
-                $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $doctorInfo['relOutpatientId']);
-                $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
-
-                /** 查询模板值对应的干预数据 */
-                $distribution['distributionList'] = $recipe['distributionList'];
-                $distribution['weightRatio'] = $recipe['weightRatio'];
-                $distribution['recipe'] = $recipe['recipe'];
-                $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
-
-                if (!isset($distribution['oldRecipe'])) {
-                    $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
-                    $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
-                }
                 $distribution['consumerInfo'] = $consumerInfo;
                 /** 热卡 */
                 $distribution['calorie'] = $kcal;
@@ -419,5 +404,39 @@ class InterventionService
         }
 
         return $array;
+    }
+
+    public function dietInfo($groupLabel, $kcal, $relOutpatientId, $pregnancy)
+    {
+
+        $distribution = [];
+        if ($groupLabel == Constant::HIGH_RISK_GROUP || $groupLabel == Constant::DISEASE_GROUP) {
+            /** 查询食谱模板信息 */
+            $recipeInfo = (new StudioService())->targetRecipeTemplate($kcal, $relOutpatientId);
+
+            switch ($pregnancy) {
+                case Constant::PREGNANCY_STATE[0] :
+                    $recipe = $recipeInfo['computer'];
+                    break;
+                case Constant::PREGNANCY_STATE[1] :
+                    $recipe = empty($recipeInfo['defaultRecipe']) ? $recipeInfo['computer'] : $recipeInfo['defaultRecipe'];
+                    break;
+                default :
+
+            }
+
+            /** 查询模板值对应的干预数据 */
+            $distribution['distributionList'] = $recipe['distributionList'];
+            $distribution['weightRatio'] = $recipe['weightRatio'];
+            $distribution['recipe'] = $recipe['recipe'];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
+
+            if (!isset($distribution['oldRecipe'])) {
+                $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
+                $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
+            }
+        }
+
+        return $distribution;
     }
 }

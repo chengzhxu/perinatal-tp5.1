@@ -23,6 +23,7 @@ use app\common\service\WeightService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\PregnancyModel;
+use app\doctor\model\WeightModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -72,18 +73,26 @@ class PregnancyController extends UserInfoController
             $where[] = ['consumerInfo.perfect_time', '<=', $endTime];
         }
 
-        $weiXin = new Weixin();
         $pregnancyModel = new PregnancyModel();
         $result = $pregnancyModel->pregnancyList($where, $str, $this->userInfo['relOutpatientId'], $page, $pageSize);
         $total = $pregnancyModel->countPregnancyList($where, $str, $this->userInfo['relOutpatientId']);
         $resArray = $result->toArray();
         $data = $resArray['data'];
         if (!empty($data)) {
+            $ids = [];
+            foreach ($data as $item => $value) {
+                array_push($ids, $value['consumerId']);
+            }
+            $weightModel = new WeightModel();
+            $weight = $weightModel->selectLastWeightRecode($ids);
+
             foreach ($data as $item => $value) {
 
-                // TODO 性能优化 将多次查询改为一次查询
-                $weight = $weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $value['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
-                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight['weight']), 2);
+                if (isset($weight[$value['consumerId']])) {
+                    $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight[$value['consumerId']]), 2);
+                } else {
+                    $bmi = 0;
+                }
 
                 $data[$item]['bmi'] = $bmi;
                 $data[$item]['age'] = birthday($value['birthDate']);

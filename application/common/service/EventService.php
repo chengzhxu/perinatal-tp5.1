@@ -458,7 +458,7 @@ class EventService
                 'hospital_outpatient_id' => $outpatientId,
                 'is_open' => 0,
                 'is_delete' => 0
-            ], 'id, am_num amNum, pm_num pmNum');
+            ], 'id, am_num amNum, pm_num pmNum, num');
 
         if (empty($visitLimit)) {
             return true;
@@ -478,8 +478,7 @@ class EventService
                 ['op_status', '=', 0]
             ]);
 
-        $limitNum = $type == 1 ? $visitLimit['amNum'] : $visitLimit['pmNum'];
-        if ($num >= $limitNum) {
+        if ($num > $visitLimit['num']) {
             return false;
         }
 
@@ -516,6 +515,7 @@ class EventService
     private function defaultMessagePush($openId, $event)
     {
         switch ($event) {
+            case 'ffq' :
             case 'gdm' :
                 if ($pushTitle = (new PushService())->getEvaluationResultPushTitle(7)) {
                     subSendCustomMsg($openId, $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);

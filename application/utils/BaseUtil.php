@@ -121,10 +121,11 @@ class BaseUtil
      * @date     2019-10-08 14:01:30
      * @param
      * @name time
-     * @return bool
+     * @return array
      */
     public static function sendInterventionInfo($array, $targetOpenid, $flag, $template, $consumerId = '', $url = '') {
 
+        $result = [];
         $weiXinTemplate = $template;
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, $template);
@@ -154,7 +155,8 @@ class BaseUtil
             $weChatCode = 'perinatal';
         } else {
             $weChatCode = 'perinatal_consumer';
-            BaseUtil::switchMessageSetting($consumerId, $weiXinTemplate, $templateArray, isset($data['url']) ? $data['url'] : null);
+            $messageId = BaseUtil::switchMessageSetting($consumerId, $weiXinTemplate, $templateArray, isset($data['url']) ? $data['url'] : null);
+            $result['messageId'] = $messageId;
         }
         $config = model('Weixin')->queryCommon(
             't_wx_config',
@@ -165,9 +167,9 @@ class BaseUtil
         $access_token = $wechat->getAccessToken();
         $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $access_token), 'POST', $param);
         if ($return === false) {
-            return false;
+            return [];
         } else {
-            return true;
+            return $result;
         }
     }
 
@@ -211,7 +213,7 @@ class BaseUtil
             case Constant::FFQ_REJECT_TEMPLATE : $message['content'] = sprintf($message['content'], $templateArray['remark']);break;
         }
 
-        MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
+        $messageId = MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
         if ($message['isSend'] == 1) {
             $weiXin = new Weixin();
             $sms = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'mobile');
@@ -219,5 +221,7 @@ class BaseUtil
                 (new SendSmsUtil())->sendSms($sms['mobile'], Constant::MESSAGE_TEMPLATE_ID);
             }
         }
+
+        return $messageId;
     }
 }

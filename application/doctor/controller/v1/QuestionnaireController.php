@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
@@ -267,7 +268,14 @@ class QuestionnaireController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
+                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
+
+                $signType = $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 2 : 5;
+
+                if (!empty($send) && $send['messageId'] != '') {
+                    $signService = new SignService();
+                    $signService->operationSign($param['consumerId'], $questionnaire['id'], $signType, 0, $send['messageId']);
+                }
             }
 
             $weiXin->updateCommon('t_ffq_questionnaire_result',

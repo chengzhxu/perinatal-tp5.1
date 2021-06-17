@@ -92,6 +92,8 @@ Route::group(':version/consumer', function () {
         Route::rule('info', 'consumer/:version.my/info', 'get|post|options');
         // 健康报告列表
         Route::rule('selectInterventionList', 'consumer/:version.my/selectInterventionList', 'get|options');
+
+        Route::rule('myReportState', 'consumer/:version.my/myReportState', 'get|options');
     });
 
 
@@ -306,4 +308,9 @@ Route::group(['name' => ':version/consumer/pregnancy'], function () {
     Route::rule('getPregnancyScreeningInfo', 'consumer/:version.pregnancy/getPregnancyScreeningInfo', 'get|options');
 
     Route::rule('updatePregnancy', 'consumer/:version.pregnancy/updatePregnancy', 'post|options');
+})->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/sign'], function () {
+
+    Route::rule('cancelSign', 'consumer/:version.sign/cancelSign', 'put|options');
 })->middleware(['log', 'cors', 'token']);

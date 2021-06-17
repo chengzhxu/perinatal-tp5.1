@@ -447,6 +447,16 @@ class Constant
         'pregnant',
     ];
 
+    const SIGH_LIST = [
+        1 => 'pregnancyEvaluation',
+        2 => 'pregnancyFfq',
+        3 => 'risk',
+        4 => 'gdm',
+        5 => 'ffq',
+        6 => 'accurate',
+        7 => 'weight'
+    ];
+
     const INTERVENTION_TYPE = [
         'gdm',
 

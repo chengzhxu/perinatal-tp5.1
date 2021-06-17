@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
 use app\common\service\RiskScreeningService;
+use app\common\service\SignService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
@@ -199,7 +200,7 @@ class RiskScreeningController extends UserInfoController
      * @param Request $request
      * @name time
      */
-    public function sendRiskScreening(Request $request)
+    public function sendRiskScreening(Request $request, SignService $signService)
     {
 
         $consumerId = $request->put("consumerId", '');
@@ -221,7 +222,9 @@ class RiskScreeningController extends UserInfoController
 
         $intervention = new InterventionModel();
         $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
-        BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+        $messageId = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+
+        $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
 
         self::returnMsg();
     }

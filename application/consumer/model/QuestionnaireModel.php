@@ -13,6 +13,7 @@
 namespace app\consumer\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class QuestionnaireModel
@@ -20,11 +21,13 @@ class QuestionnaireModel
 
     public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize)
     {
+        $signType = $pregnancyState == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = result.sender and result.is_send = 1')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0')
+            ->join('t_sign_center sign', "sign.target_id = result.id and sign.sign_type = {$signType} and sign.is_delete = 0", 'left')
             ->where(
                 [
                     'result.consumer_id' => $consumerId,
@@ -32,9 +35,31 @@ class QuestionnaireModel
                     'result.pregnancy_state' => $pregnancyState,
                 ]
             )
-            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state')
+            ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state, result.id reportId, sign.is_sign isSign, sign.id signId')
             ->order('result.record_date desc, result.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
+    public function getGroupFfq($consumerId, $where = [])
+    {
+
+        $table = Db::table('t_ffq_questionnaire_result')
+            ->where(
+                [
+                    'consumer_id' => $consumerId,
+                    'is_delete' => 0
+                ]
+            )
+            ->where($where)
+            ->group('consumer_id, pregnancy_state')
+            ->field('pregnancy_state pregnancyState, COUNT(1) num')
+            ->select();
+
+        $result = [];
+        foreach ($table as $item => $value) {
+            $result[$value['pregnancyState']] = $value['num'];
+        }
+
+        return $result;
+    }
 }
