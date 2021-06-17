@@ -117,8 +117,7 @@ Route::group(
             Route::rule("/res/tree", "admin/:version.SysRes/resTree", "get|options");
             //获取导航菜单列表
             Route::rule("/res/menuList", "admin/:version.SysRes/getMenuList", "get|options");
-            //当前用户菜单信息
-            Route::rule("/res/getCurUserMenu", "admin/:version.SysRes/getCurUserMenu", "get|options");
+
             //单条资源信息
             Route::rule("/res/:resId", "admin/:version.SysRes/geTrees", "get|options")->pattern(['resId' => '\d+']);
             //资源更新
@@ -238,6 +237,9 @@ Route::group(
             // 为医院分配列权限
             Route::rule('/assignHospitalPermissions', 'admin/:version.hospital/assignHospitalPermissions', 'post|options');
         })->middleware(['admin']);
+
+        //当前用户菜单信息
+        Route::rule("/res/getCurUserMenu", "admin/:version.SysRes/getCurUserMenu", "get|options")->middleware(['admin']);
 
         // 查询数据
         Route::rule('/getDataShow', 'admin/:version.dataShow/getDataShow', 'get|options')->middleware(['admin']);
