@@ -73,7 +73,7 @@ class AdminLoginController extends Controller
         $userPwd = $sysUserModel['user_pwd'];
         if ($pwd != $userPwd) {
 
-            self::returnMsg(999, [], "用户名密码不正确");
+            self::returnMsg(999, [], "用户名或密码不正确");
         }
         //key
         $key = Config::get("adminapi.token_key");
