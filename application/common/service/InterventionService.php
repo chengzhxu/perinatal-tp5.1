@@ -54,7 +54,7 @@ class InterventionService
         $lastWeight = $this->interventionModel->queryConsumerLastWeight($param['consumerId']);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
         if (isset($consumerInfo['pregnancyWeight']) && $consumerInfo['pregnancyWeight'] != '') {
-            $distribution['consumerInfo']['weightDifference'] =
+            $consumerInfo['weightDifference'] =
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", ($lastWeight['weight'] * 100 - $consumerInfo['pregnancyWeight'] * 100) / 100));
         }
 
