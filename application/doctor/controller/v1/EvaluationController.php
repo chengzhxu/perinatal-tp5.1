@@ -344,7 +344,7 @@ class EvaluationController extends UserInfoController
         $consumerId = $request->put('consumerId', '');
         $consumerArray = $request->put('consumerArray', []);
         $operationType = $request->put('type', '');
-        if ($consumerId == '' || $consumerArray == '' || $operationType == '') {
+        if (($consumerId == '' && $consumerArray == '') || $operationType == '') {
             self::returnMsg(4400);
         }
 
