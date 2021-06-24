@@ -200,7 +200,7 @@ class Constant
     /** GDM审核通知 */
     const AUDIT_TEMPLATE = 'audit_template';
 
-    const INDICATORS_EXCEPTION_INFO = '今日新增，%s位孕妇体重出现异常';
+    const INDICATORS_EXCEPTION_INFO = '今日%s位孕妇体重出现异常';
 
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
