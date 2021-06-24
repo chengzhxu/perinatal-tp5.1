@@ -111,7 +111,7 @@ class RiskScreeningController
             'born_weight' => $baseInfo['bornWeight'],
             'profession' => $baseInfo['profession'],
             'educational_level' => $baseInfo['educationalLevel'],
-            'household_income' => $baseInfo['householdIncome'],
+            'household_income' => isset($baseInfo['householdIncome']) ? $baseInfo['householdIncome'] : 0,
             'registration_number' => $baseInfo['registrationNumber'],
             'husband_birthday' => $baseInfo['husbandBirthday'],
             'husband_height' => $baseInfo['husbandHeight'],
