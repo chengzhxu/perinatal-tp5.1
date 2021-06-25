@@ -113,6 +113,15 @@ group by result.`consumer_id`
         ");
     }
 
+    /**
+     * 方法描述 查询最后记录体重的时间与当前时间超过30天的预警状态患者
+     *
+     * @author   zhd
+     * @date 2021-06-25 16:28:30
+     * @param
+     * @name time
+     * @return array|\PDOStatement|string|\think\Collection
+     */
     public function warningDisposeList()
     {
         $day = 30;
