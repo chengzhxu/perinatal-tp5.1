@@ -127,7 +127,7 @@ class VisitService
 
         // 查询随访人数限制信息
         $weiXin = new Weixin();
-        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum');
+        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum, num');
 
         if (!empty($limit)) {
             $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
@@ -137,6 +137,11 @@ class VisitService
             $result[2]['limitNum'] = '∞';
         }
 
-        return $result;
+        $res = [
+            'num' => $result[1]['todayNum'] + $result[2]['todayNum'],
+            'limitNum' => $limit['num'] == null ? '∞' : $limit['num'],
+        ];
+
+        return $res;
     }
 }
