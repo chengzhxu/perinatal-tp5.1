@@ -178,13 +178,6 @@ class ConsumerVisitModel extends Model
      * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/10/20 10:46
-     * apparent 显而易见的
-     * brisk 敏捷的
-     * brittle 脆的
-     * appoint 任命
-     * appraise 评估
-     * appreciate 欣赏
-     * apprehend 逮捕
      */
     public function getConsumerVisitByDate($outpatientId, $date, $where, $page, $pageSize)
     {
