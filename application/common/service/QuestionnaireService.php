@@ -632,6 +632,7 @@ class QuestionnaireService
             StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
         }
 
+        (new ReportAnalyzeService())->handle($userInfo['id'], $userInfo['pregnancy_state'], 'ffq', $reportId);
         return [true, $result];
     }
 

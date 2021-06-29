@@ -22,6 +22,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
@@ -1003,6 +1004,8 @@ class StudioController extends UserInfoController
         }
         $weiXin->insertCommon('t_log_evaluation_reject', $reject);
 
+        (new ReportAnalyzeService())->cancel($consumerId, $consumerInfo['pregnancyState'], 'gdm');
+
         self::returnMsg();
     }
 
@@ -1046,6 +1049,8 @@ class StudioController extends UserInfoController
         $weiXin = new Weixin();
         // 修改用户表是否测评字段为未测评
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 1, 'is_audit' => 0, 'audit_time' => null]);
+
+        (new ReportAnalyzeService())->handle($consumerId, $consumerInfo['pregnancyState'], 'gdm');
 
         self::returnMsg();
     }
