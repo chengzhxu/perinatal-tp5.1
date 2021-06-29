@@ -71,7 +71,7 @@ class WeightController extends UserInfoController
                     break;
 
                 case 2 :
-                    $where .= ' and (warningPush.is_push = 1 or warningPush.is_push IS NOT NULL)';
+                    $where .= ' and (warningPush.is_push = 1)';
                     break;
 
                 case 3 :
