@@ -327,6 +327,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 脚本执行 - 修改其他疾病组的测评结果
     Route::rule('fixOtherGroupResult', 'doctor/:version.job/fixOtherGroupResult', 'get|options');
+
+    // 脚本执行 - 定时处理30天未记录体重的体重预警状态的患者
+    Route::rule('warningTimingDispose', 'doctor/:version.job/warningTimingDispose', 'get|options');
 })->middleware('log');
 
 // permissions

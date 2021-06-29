@@ -30,7 +30,12 @@ class JobModel
     public function selectWeightWarningList()
     {
 
-        return Db::query('
+        // 计算差值时间
+        $yesterday = date("Y-m-d",strtotime("-1 day"));
+        $start = $yesterday . ' 00:00:00';
+        $end = $yesterday . ' 23:59:59';
+
+        return Db::query("
 SELECT source.attention_source, COUNT(*) as countNum FROM ( 
 SELECT DISTINCT 
   attention.`attention_source`,
@@ -40,9 +45,9 @@ FROM
   JOIN t_attention attention ON attention.attention_user = warning.consumer_id AND attention.user_type = 2 AND attention.source_type = 3 
   JOIN t_hospital_outpatient hospitalOutpatient ON hospitalOutpatient.id = attention.attention_source AND hospitalOutpatient.is_delete = 0 AND hospitalOutpatient.op_status = 0
   
-WHERE warning.`weight_warning` = 1 and warning.`is_delete` = 0 and attention.`is_delete` = 0 
+WHERE warning.`weight_warning` = 1 and warning.`is_delete` = 0 and attention.`is_delete` = 0 and warning.update_time >= '{$start}' and warning.update_time <= '{$end}' 
 ) source
-GROUP BY source.attention_source ');
+GROUP BY source.attention_source ");
     }
 
 
@@ -106,5 +111,35 @@ group by result.`consumer_id`
 )
         
         ");
+    }
+
+    /**
+     * 方法描述 查询最后记录体重的时间与当前时间超过30天的预警状态患者
+     *
+     * @author   zhd
+     * @date 2021-06-25 16:28:30
+     * @param
+     * @name time
+     * @return array|\PDOStatement|string|\think\Collection
+     */
+    public function warningDisposeList()
+    {
+        $day = 30;
+        return Db::table('t_consumer_warning')
+            ->alias('warning')
+            ->join('t_wx_consumer_info consumerInfo', 'warning.consumer_id = consumerInfo.id')
+            ->join('t_consumer_weight weight', 'warning.consumer_id = weight.consumer_id')
+            ->where(
+                [
+                    'warning.is_delete' => 0,
+                    'warning.op_status' => 0,
+                    'warning.weight_warning' => 1,
+                    'weight.is_delete' => 0,
+                ]
+            )
+            ->group('weight.consumer_id, consumerInfo.last_menstrual')
+            ->having("TIMESTAMPDIFF(DAY, MAX(weight.update_time), NOW()) >= {$day}")
+            ->field('weight.consumer_id consumerId, consumerInfo.last_menstrual lastMenstrual')
+            ->select();
     }
 }

@@ -65,7 +65,7 @@ class JobController
 
         foreach ($doctor as $item => $value) {
             $array = [
-                'keyword2' => $outpatient[$value['id']] . Constant::INDICATORS_EXCEPTION_INFO,
+                'keyword2' => sprintf(Constant::INDICATORS_EXCEPTION_INFO, $outpatient[$value['id']]),
             ];
             BaseUtil::sendInterventionInfo($array, $value['openid'], 0, Constant::INDICATORS_EXCEPTION);
         }
@@ -185,5 +185,40 @@ class JobController
                 }
             }
         }
+    }
+
+    /**
+     * 方法描述 定时处理30天未记录体重的体重预警状态的患者
+     *
+     * 11点半执行
+     * @author   zhd
+     * @param
+     * @name time\
+     */
+    public function warningTimingDispose()
+    {
+
+        $jobModel = new JobModel();
+        $weiXin = new Weixin();
+        $data = $jobModel->warningDisposeList();
+        $operationType = 1;
+
+        if (!empty($data)) {
+            foreach ($data as $datum => $value) {
+                $week = week($value['lastMenstrual'], '', 1);
+
+                $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_delete' => 0], 'id');
+
+                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['consumerId'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
+
+                if (empty($warningPush)) {
+                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$value['consumerId'], 'gestational_week' => $week, 'is_push' => 1]);
+                } else {
+                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                }
+            }
+        }
+
+        self::returnMsg();
     }
 }

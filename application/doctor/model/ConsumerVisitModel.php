@@ -178,7 +178,6 @@ class ConsumerVisitModel extends Model
      * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/10/20 10:46
-     *
      */
     public function getConsumerVisitByDate($outpatientId, $date, $where, $page, $pageSize)
     {
@@ -260,7 +259,7 @@ class ConsumerVisitModel extends Model
             ->whereRaw($where)
             ->where($map)
             ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
-            ->order('t.appointment_date desc')
+            ->order('t.appointment_date desc, t.consumer_id desc')
             ->paginate($pageSize, false, ['page' => $page]);
 
         return $data;
