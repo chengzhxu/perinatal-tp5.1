@@ -771,60 +771,38 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $where
      * @return \think\Paginator
      */
-    public function selectBothManagement($hospitalId, $outpatientId, $where, $row, $page, $pageSize)
+    public function selectBothManagement($relOutpatientId, $where, $page, $pageSize)
     {
 
-        $pregnant = Constant::PREGNANCY_STATE;
-        return Db::name('t_wx_consumer_info')
-            ->alias('consumerInfo')
+        $now = date('Y-m-d', time());
+        return Db::name('t_consumer_report_analyze')
+            ->alias('reportAnalyze')
+            ->join('t_wx_consumer_info consumerInfo', 'reportAnalyze.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
-            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join("(select intervention.consumer_id from t_log_intervention intervention join t_wx_doctor_info doctorInfo on intervention.doctor_id = doctorInfo.id and doctorInfo.hospital_id = $hospitalId and doctorInfo.department_id = $outpatientId and intervention.pregnancy_state = '{$pregnant['1']}') interventions", 'consumerInfo.id = interventions.consumer_id', 'left')
-            ->join(
-                't_consumer_illness illness',
-                'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
-                'left'
-            )
-            ->join(
-                '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
-JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 and ill.is_delete = 0
-GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
-                'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1',
-                'left'
-            )
-            ->join('t_sys_dict_item item', 'item.is_delete = 0 AND item.item_key = consumerInfo.group_label', 'left')
-            ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
+            ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record')
             ->where(
                 [
                     'attention.source_type'        => 3,
+                    'attention.attention_source'   => $relOutpatientId,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,
+                    'reportAnalyze.report_date'    => $now,
                 ]
             )
-            ->whereRaw('((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))')
             ->where($where)
-            ->where($row)
-            ->where('interventions.consumer_id is null')
             ->field(
-                'DISTINCT consumerInfo.id consumerId,
-                            consumerInfo.registration_number registrationNumber,
-	                        userInfo.head_img_url headImgUrl,
-	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
-	                        consumerInfo.birth_date birthDate,
-	                        consumerInfo.real_name realName,
-	                        date_format(consumerInfo.reg_time, "%Y-%m-%d") regTime,
-	                        consumerIllness.illnessLabel,
-	                        consumerInfo.reg_time create_time,
-	                        consumerInfo.group_label groupLabel,
-	                        consumerInfo.last_menstrual lastMenstrual,
-	                        item.item_value groupLabelString,
-	                        consumerInfo.is_audit isAudit,
-	                        consumerInfo.audit_time auditTime'
+                'consumerInfo.registration_number registrationNumber,
+                       consumerInfo.real_name realName,
+                       consumerInfo.id consumerId,
+                       consumerInfo.birth_date birthDate,
+                       consumerInfo.pregnancy_state pregnancyState,
+                       consumerInfo.last_menstrual lastMenstrual,
+                       GROUP_CONCAT(reportAnalyze.report_type) reportTypeConcat'
             )
-            ->order('consumerInfo.reg_time desc')
+            ->group('consumerInfo.id')
+            ->order('record.first_record asc, reportAnalyze.id asc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
