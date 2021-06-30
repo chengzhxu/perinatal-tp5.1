@@ -87,9 +87,9 @@ class ReportAnalyzeService
         if (!empty($analyze) && $analyze['reportDate'] == date('Y-m-d', time())) {
             $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_delete' => 1]);
 
-            $count = $weiXin->countCommon('t_consumer_report_analyze', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState]);
+            $count = $weiXin->countCommon('t_consumer_report_analyze', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0]);
             if ($count == 0) {
-                $weiXin->updateCommon('t_consumer_report_record', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState], ['is_delete' => 1]);
+                $weiXin->updateCommon('t_consumer_report_record', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0], ['is_delete' => 1]);
             }
         }
     }
