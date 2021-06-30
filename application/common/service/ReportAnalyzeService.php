@@ -83,7 +83,7 @@ class ReportAnalyzeService
 
         ($targetId != null && $where['target_id'] = $targetId);
 
-        $analyze = $weiXin->queryCommon('t_consumer_report_analyze', $weiXin, 'report_date reportDate');
+        $analyze = $weiXin->queryCommon('t_consumer_report_analyze', $where, 'report_date reportDate');
         if (!empty($analyze) && $analyze['reportDate'] == date('Y-m-d', time())) {
             $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_delete' => 1]);
 
