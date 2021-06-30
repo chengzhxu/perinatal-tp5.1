@@ -84,7 +84,7 @@ class ReportAnalyzeService
         ($targetId != null && $where['target_id'] = $targetId);
 
         $analyze = $weiXin->queryCommon('t_consumer_report_analyze', $weiXin, 'report_date reportDate');
-        if (!empty($analyze) && $analyze['reportDate'] == $now = date('Y-m-d', time())) {
+        if (!empty($analyze) && $analyze['reportDate'] == date('Y-m-d', time())) {
             $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_delete' => 1]);
 
             $count = $weiXin->countCommon('t_consumer_report_analyze', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState]);
@@ -123,12 +123,12 @@ class ReportAnalyzeService
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
             $gdm = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!((!empty($gdm) && date('Y-m-d', $gdm['createTime']) == $now && $consumerInfo['isEvaluation'] == 1) || empty($gdm))) {
+            if (!((!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['isEvaluation'] == 1) || empty($gdm))) {
                 return $flag;
             }
 
             $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'update_time updateTime, is_send isSend');
-            if (!(empty($risk) || (!empty($risk) && date('Y-m-d', $risk['updateTime']) == $now && $risk['isSend'] == 0))) {
+            if (!(empty($risk) || (!empty($risk) && date('Y-m-d', strtotime($risk['updateTime'])) == $now && $risk['isSend'] == 0))) {
                 return $flag;
             }
 
@@ -142,7 +142,7 @@ class ReportAnalyzeService
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             $gdm = $weiXin->queryCommon('t_pregnancy_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!((!empty($gdm) && date('Y-m-d', $gdm['createTime']) == $now && $consumerInfo['pregnancyEvaluation'] == 1) || empty($gdm))) {
+            if (!((!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['pregnancyEvaluation'] == 1) || empty($gdm))) {
                 return $flag;
             }
 
