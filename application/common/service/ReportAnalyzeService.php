@@ -44,7 +44,7 @@ class ReportAnalyzeService
                 ]);
         }
 
-        if (empty($first) || $first['reportDate'] == $now) {
+        if (empty($first) || $first['firstRecord'] == $now) {
             $weiXin->insertCommon('t_consumer_report_analyze',
                 [
                     'consumer_id' => $consumerId,
