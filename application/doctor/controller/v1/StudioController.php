@@ -831,10 +831,8 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
-            $this->userInfo['hospital_id'],
-            $this->userInfo['department_id'],
-            $where,
             $row,
+            $where,
             $page,
             $pageSize
         );
@@ -848,12 +846,10 @@ class StudioController extends UserInfoController
             $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
         }
 
-        $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
-
+        // $countBothManagement = $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
         self::returnMsg(
             200,
-            ['page' => getPage($page, $pageSize, $countBothManagement['count']), 'data' => $array['data']]
+            ['page' => getPage($array['current_page'], $array['per_page'], $array['total']), 'data' => $array['data']]
         );
     }
 

@@ -771,7 +771,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @param $where
      * @return \think\Paginator
      */
-    public function selectBothManagement($relOutpatientId, $where, $page, $pageSize)
+    public function selectBothManagement($row, $where, $page, $pageSize)
     {
 
         $now = date('Y-m-d', time());
@@ -779,11 +779,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->alias('reportAnalyze')
             ->join('t_wx_consumer_info consumerInfo', 'reportAnalyze.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
-            ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record')
+            ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record and record.consumer_id = reportAnalyze.consumer_id')
             ->where(
                 [
                     'attention.source_type'        => 3,
-                    'attention.attention_source'   => $relOutpatientId,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.is_delete'       => 0,
@@ -791,6 +790,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'reportAnalyze.report_date'    => $now,
                 ]
             )
+            ->where($row)
             ->where($where)
             ->field(
                 'consumerInfo.registration_number registrationNumber,
@@ -799,7 +799,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                        consumerInfo.birth_date birthDate,
                        consumerInfo.pregnancy_state pregnancyState,
                        consumerInfo.last_menstrual lastMenstrual,
-                       GROUP_CONCAT(reportAnalyze.report_type) reportTypeConcat'
+                       GROUP_CONCAT(reportAnalyze.report_type) reportTypeConcat,
+                       record.create_time createTime'
             )
             ->group('consumerInfo.id')
             ->order('record.first_record asc, reportAnalyze.id asc')
