@@ -29,22 +29,25 @@ class ReportAnalyzeService
         $now = date('Y-m-d', time());
         $weiXin = new Weixin();
 
+        $flag = false;
         // $first 为null 则表示gdm为完成
         $first = $weiXin->queryCommon('t_consumer_report_record', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0], 'first_record firstRecord');
 
-        $flag = $this->isFirst($consumerId, $pregnancyState);
-
-        if (empty($first) && $flag) {
-            $weiXin->insertCommon('t_consumer_report_record',
-                [
-                    'consumer_id' => $consumerId,
-                    'pregnancy_state' => $pregnancyState,
-                    'report_type' => $reportType,
-                    'first_record' => $now
-                ]);
+        if (empty($first)) {
+            $flag = $this->isFirst($consumerId, $pregnancyState, $reportType);
+            if ($flag) {
+                $weiXin->insertCommon('t_consumer_report_record',
+                    [
+                        'consumer_id' => $consumerId,
+                        'pregnancy_state' => $pregnancyState,
+                        'report_type' => $reportType,
+                        'first_record' => $now
+                    ]);
+                $flag = true;
+            }
         }
 
-        if (empty($first) || $first['firstRecord'] == $now) {
+        if ((!empty($first) && $first['firstRecord'] == $now) || $flag) {
             $weiXin->insertCommon('t_consumer_report_analyze',
                 [
                     'consumer_id' => $consumerId,
@@ -109,10 +112,9 @@ class ReportAnalyzeService
         $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_have' => 1]);
     }
 
-    public function isFirst($consumerId, $pregnancyState)
+    public function isFirst($consumerId, $pregnancyState, $reportType)
     {
         $flag = false;
-        $now = date('Y-m-d', time());
 
         $questionnaireModel = new QuestionnaireModel();
         $weiXin = new Weixin();
@@ -121,38 +123,34 @@ class ReportAnalyzeService
         $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
 
         $pregnancy = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
-
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
-            $gdm = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!(!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['isEvaluation'] == 1)) {
-                return $flag;
-            }
 
-            $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'update_time updateTime, is_send isSend');
-            if (!(empty($risk) || (!empty($risk) && date('Y-m-d', strtotime($risk['updateTime'])) == $now && $risk['isSend'] == 0))) {
-                return $flag;
-            }
-
-            $ffqStatus = isset($pregnancy[Constant::PREGNANCY_STATE[1]]) ? $pregnancy[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
-            if ($ffqStatus == 0) {
+            $risk = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+            if ($reportType == 'ffq' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 1 && $consumerInfo['isEvaluation'] == 0 && $risk == 0) {
                 return true;
-            } else {
-                return $flag;
             }
+
+            if ($reportType == 'gdm' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0 && $risk == 0) {
+                return true;
+            }
+
+            if ($reportType == 'risk' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0 && $risk == 0) {
+                return true;
+            }
+
+            return $flag;
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
-            $gdm = $weiXin->queryCommon('t_pregnancy_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!(!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['pregnancyEvaluation'] == 1)) {
-                return $flag;
+            if ($reportType == 'ffq' && $pregnancy[Constant::PREGNANCY_STATE[0]] == 1 && $consumerInfo['pregnancy_evaluation' == 0]) {
+                return true;
             }
 
-            $ffqStatus = isset($pregnancy[Constant::PREGNANCY_STATE[0]]) ? $pregnancy[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
-            if ($ffqStatus == 0) {
+            if ($reportType == 'gdm' && $pregnancy[Constant::PREGNANCY_STATE[0]] == 0) {
                 return true;
-            } else {
-                return $flag;
             }
+
+            return $flag;
         }
 
     }
