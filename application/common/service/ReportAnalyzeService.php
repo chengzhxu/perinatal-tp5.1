@@ -130,11 +130,11 @@ class ReportAnalyzeService
                 return true;
             }
 
-            if ($reportType == 'gdm' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0 && $risk == 0) {
+            if ($reportType == 'gdm' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 0) {
                 return true;
             }
 
-            if ($reportType == 'risk' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0 && $risk == 0) {
+            if ($reportType == 'risk' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 0) {
                 return true;
             }
 
@@ -146,7 +146,7 @@ class ReportAnalyzeService
                 return true;
             }
 
-            if ($reportType == 'gdm' && $pregnancy[Constant::PREGNANCY_STATE[0]] == 0) {
+            if ($reportType == 'gdm' && (!isset($pregnancy[Constant::PREGNANCY_STATE[0]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[0]]) && $pregnancy[Constant::PREGNANCY_STATE[0]] == 0))) {
                 return true;
             }
 
