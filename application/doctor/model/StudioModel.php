@@ -788,6 +788,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.is_delete'       => 0,
                     'attention.is_delete'          => 0,
                     'reportAnalyze.report_date'    => $now,
+                    'reportAnalyze.is_delete'      => 0,
+                    'record.is_delete'             => 0,
                 ]
             )
             ->where($row)
