@@ -199,6 +199,7 @@ class RiskScreeningController
 
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
+        (new ReportAnalyzeService())->cancel($userInfo['id'], $consumer['pregnancy_state'], 'risk');
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'risk');
 
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
