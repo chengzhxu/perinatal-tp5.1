@@ -124,7 +124,7 @@ class ReportAnalyzeService
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
             $gdm = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!((!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['isEvaluation'] == 1) || empty($gdm))) {
+            if (!(!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['isEvaluation'] == 1)) {
                 return $flag;
             }
 
@@ -143,7 +143,7 @@ class ReportAnalyzeService
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             $gdm = $weiXin->queryCommon('t_pregnancy_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'create_time createTime');
-            if (!((!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['pregnancyEvaluation'] == 1) || empty($gdm))) {
+            if (!(!empty($gdm) && date('Y-m-d', strtotime($gdm['createTime'])) == $now && $consumerInfo['pregnancyEvaluation'] == 1)) {
                 return $flag;
             }
 
