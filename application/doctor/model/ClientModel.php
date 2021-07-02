@@ -96,7 +96,6 @@ class ClientModel
                     'attention.attention_source' => $relOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
-                    ''
                 ]
             )
             ->count();
