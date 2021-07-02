@@ -131,6 +131,9 @@ class RemarkUtil
             'rejectedPregnancy'                   => '医护端-驳回孕前筛查',
             'getPregnancyScreeningInfoByDoctor'   => '医护端-获取孕前筛查信息',
             'cancelRejectEvaluation'              => '医护端-取消驳回问卷',
+            'onOffReport'                         => '医护端-报告权限设置开关',
+            'saveReportSetting'                   => '医护端-保存报告权限设置',
+            'redSignBoth'                         => '医护端-初诊红点标记',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

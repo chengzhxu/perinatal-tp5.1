@@ -200,13 +200,6 @@ class RiskScreeningController extends UserInfoController
      * @date 2021-04-28 13:49:30
      * @param Request $request
      * @name time
-     * deceive 欺骗
-     * decent 不错的 像样的
-     * decline 下降
-     * appeal 申诉
-     * applaud 鼓掌
-     * apply 申请
-     * chronic 长期的
      */
     public function sendRiskScreening(Request $request, SignService $signService)
     {

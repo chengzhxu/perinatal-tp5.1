@@ -1561,7 +1561,7 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
-    private function saveReportSetting(Request $request)
+    public function saveReportSetting(Request $request)
     {
 
         $param = $request->post();
@@ -1617,5 +1617,36 @@ class StudioController extends UserInfoController
         $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_open' => $open]);
 
         self::returnMsg();
+    }
+
+    public function redSignBoth(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $now = date('Y-m-d', time());
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_consumer_report_analyze',
+            [
+                'consumer_id' => $consumerId,
+                'report_date' => $now,
+                'is_delete' => 0,
+                'is_have' => 0,
+            ], 'pregnancy_state pregnancyState, consumer_id consumerId, report_type reportType');
+
+        self::returnMsg(200, $result);
     }
 }
