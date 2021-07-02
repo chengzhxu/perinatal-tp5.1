@@ -462,4 +462,10 @@ class Constant
 
         'risk'
     ];
+
+    const REPORT_MAPPING = [
+        'gdm' => 'GDM筛查及管理/其他高危孕妇的干预指导',
+        'ffq' => '孕期营养及生活方式快速评估（FFQ等）',
+        'risk' => '营养门诊筛查及指导'
+    ];
 }

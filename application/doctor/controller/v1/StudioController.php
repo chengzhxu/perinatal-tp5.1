@@ -844,6 +844,15 @@ class StudioController extends UserInfoController
             // 根据末次生理期算出孕周，预产期
             $gestationalWeek = gestationalWeek($value['lastMenstrual']);
             $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
+            if ($value['reportTypeConcat'] != '') {
+                $type = explode(',', $value['reportTypeConcat']);
+                $typeArray = [];
+                foreach ($type as $i => $v) {
+                    array_push($typeArray, Constant::REPORT_MAPPING[$v]);
+                }
+
+                $value['reportTypeConcat'] = $typeArray;
+            }
         }
 
         // $countBothManagement = $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
@@ -960,12 +969,12 @@ class StudioController extends UserInfoController
             self::returnMsg(6132);
         }
 
-        $studioModel = new StudioModel();
+        /*$studioModel = new StudioModel();
         // 查询该用户是否为该医院门诊的初诊管理
         $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
         if ($countNum != 0) {
             self::returnMsg(6133);
-        }
+        }*/
 
         // 修改用户表是否测评字段为未测评
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 2, 'audit_time' => date('Y-m-d H:i:s', time())]);
@@ -1034,12 +1043,12 @@ class StudioController extends UserInfoController
             self::returnMsg();
         }
 
-        $studioModel = new StudioModel();
+        /*$studioModel = new StudioModel();
         // 查询该用户是否为该医院门诊的初诊管理
         $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
         if ($countNum != 0) {
             self::returnMsg(6133);
-        }
+        }*/
 
         $weiXin = new Weixin();
         // 修改用户表是否测评字段为未测评
