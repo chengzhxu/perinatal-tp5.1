@@ -851,7 +851,7 @@ class StudioController extends UserInfoController
                     array_push($typeArray, Constant::REPORT_MAPPING[$v]);
                 }
 
-                $value['reportTypeConcat'] = $typeArray;
+                $array['data'][$item]['reportTypeConcat'] = $typeArray;
             }
         }
 
