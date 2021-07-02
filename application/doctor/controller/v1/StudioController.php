@@ -1469,7 +1469,7 @@ class StudioController extends UserInfoController
         }
 
         $studioService = new StudioService();
-        $data = $studioService->getCenterList($consumerId);
+        $data = $studioService->getCenterList($consumerId, []);
 
         self::returnMsg(200, $data);
     }
@@ -1557,6 +1557,64 @@ class StudioController extends UserInfoController
 %s';
             subSendCustomMsg($consumerInfo['openid'], sprintf($string, join("\r\n", $insertString)), 1);
         }
+
+        self::returnMsg();
+    }
+
+    private function saveReportSetting(Request $request)
+    {
+
+        $param = $request->post();
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        // 如果权限数组不为空 则进行批量插入
+        if (!empty($param['centerList'])) {
+            $insertAll = [];
+            foreach ($param['centerList'] as $item => $value) {
+                $local = [
+                    'center_value'       => $value,
+                    'doctor_id'          => $this->userInfo['id'],
+                    'rel_outpatient_id'  => $this->userInfo['relOutpatientId'],
+                    'pregnancy_state'    => $param['pregnancyState'],
+                ];
+
+                $insertAll[] = $local;
+            }
+
+            $weiXin->insertAllCommon('t_report_permission', $insertAll);
+        }
+
+        self::returnMsg();
+    }
+
+    public function onOffReport(Request $request)
+    {
+
+        $open = $request->post('isOpen', '');
+        if ($open == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_open' => $open]);
 
         self::returnMsg();
     }

@@ -167,7 +167,7 @@ class HealthController extends Controller
         $consumerId = $userInfo['id'];
 
         $studioService = new StudioService();
-        $data = $studioService->getCenterList($consumerId);
+        $data = $studioService->getCenterList($consumerId, $userInfo);
 
         self::returnMsg(200, $data);
     }

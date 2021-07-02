@@ -104,7 +104,8 @@ class ReportAnalyzeService
         $where = [
             'consumer_id' => $consumerId,
             'pregnancy_state' => $pregnancyState,
-            'report_type' => $reportType
+            'report_type' => $reportType,
+            'is_delete' => 0
         ];
 
         ($targetId != null && $where['target_id'] = $targetId);

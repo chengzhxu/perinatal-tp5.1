@@ -790,6 +790,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'reportAnalyze.report_date'    => $now,
                     'reportAnalyze.is_delete'      => 0,
                     'record.is_delete'             => 0,
+                    'reportAnalyze.is_have'        => 0,
                 ]
             )
             ->where($row)
@@ -807,6 +808,36 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->group('consumerInfo.id')
             ->order('record.first_record asc, reportAnalyze.id asc')
             ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function countBoth($row, $where)
+    {
+
+        $now = date('Y-m-d', time());
+        return Db::name('t_consumer_report_analyze')
+            ->alias('reportAnalyze')
+            ->join('t_wx_consumer_info consumerInfo', 'reportAnalyze.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
+            ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record and record.consumer_id = reportAnalyze.consumer_id')
+            ->where(
+                [
+                    'attention.source_type'        => 3,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.perfect_status'  => 1,
+                    'consumerInfo.is_delete'       => 0,
+                    'attention.is_delete'          => 0,
+                    'reportAnalyze.report_date'    => $now,
+                    'reportAnalyze.is_delete'      => 0,
+                    'record.is_delete'             => 0,
+                    'reportAnalyze.is_have'        => 0,
+                ]
+            )
+            ->where($row)
+            ->where($where)
+            ->field(
+                'count(distinct consumerInfo.id) num'
+            )
+            ->select();
     }
 
     /**
@@ -971,7 +1002,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'attention.attention_user' => $consumerId,
                 ]
             )
-            ->count();
+            ->field('hospitalOutpatient.id relOutpatientId')
+            ->select();
     }
 
     public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState)
