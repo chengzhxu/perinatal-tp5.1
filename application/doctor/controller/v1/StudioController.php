@@ -1627,26 +1627,24 @@ class StudioController extends UserInfoController
         $bloodSugarModel = new BloodSugarModel();
         $res = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
 
-        if (!empty($res)) {
-            $target = [];
-            foreach ($res as $item => $value) {
-                $target[$value['centerValue']] = $value;
-            }
+        $target = [];
+        foreach ($res as $item => $value) {
+            $target[$value['centerValue']] = $value;
+        }
 
-            foreach ($pregnant as $i1 => $v1) {
-                if (isset($target[$v1['item_value']])) {
-                    $pregnant[$i1]['flag'] = 1;
-                } else {
-                    $pregnant[$i1]['flag'] = 0;
-                }
+        foreach ($pregnant as $i1 => $v1) {
+            if (isset($target[$v1['item_value']])) {
+                $pregnant[$i1]['flag'] = 1;
+            } else {
+                $pregnant[$i1]['flag'] = 0;
             }
+        }
 
-            foreach ($progestation as $i1 => $v1) {
-                if (isset($target[$v1['item_value']])) {
-                    $progestation[$i1]['flag'] = 1;
-                } else {
-                    $progestation[$i1]['flag'] = 0;
-                }
+        foreach ($progestation as $i1 => $v1) {
+            if (isset($target[$v1['item_value']])) {
+                $progestation[$i1]['flag'] = 1;
+            } else {
+                $progestation[$i1]['flag'] = 0;
             }
         }
 
