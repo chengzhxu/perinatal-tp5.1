@@ -180,6 +180,9 @@ Route::group(
 
         // 报告权限设置开关
         Route::rule('/onOffReport', 'doctor/:version.studio/onOffReport', 'post|options');
+
+        // 获取报告权限开关状态
+        Route::rule('/getReportPermissionStatus', 'doctor/:version.studio/getReportPermissionStatus', 'get|options');
     }
 )->middleware('log');
 

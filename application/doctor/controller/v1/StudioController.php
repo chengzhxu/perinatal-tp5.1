@@ -1660,6 +1660,24 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
+    public function getReportPermissionStatus(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'is_use_center isOpen');
+
+        self::returnMsg(200, $result);
+    }
+
     public function redSignBoth(Request $request)
     {
 
