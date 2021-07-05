@@ -1655,7 +1655,7 @@ class StudioController extends UserInfoController
         );
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_open' => $open]);
+        $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_use_center' => $open]);
 
         self::returnMsg();
     }
