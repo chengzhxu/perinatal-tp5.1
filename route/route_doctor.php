@@ -183,6 +183,8 @@ Route::group(
 
         // 获取报告权限开关状态
         Route::rule('/getReportPermissionStatus', 'doctor/:version.studio/getReportPermissionStatus', 'get|options');
+
+        Route::rule('/getReportSetting', 'doctor/:version.studio/getReportSetting', 'get|options');
     }
 )->middleware('log');
 
