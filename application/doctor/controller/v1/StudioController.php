@@ -1620,19 +1620,40 @@ class StudioController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
+        $interventionModel = new InterventionModel();
+        $pregnant = $interventionModel->queryDataDict('consumer_health_center');
+        $progestation = $interventionModel->queryDataDict('consumer_progestation_report');
+
         $bloodSugarModel = new BloodSugarModel();
         $res = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
 
-        $result = [
-            Constant::PREGNANCY_STATE[0] => [],
-            Constant::PREGNANCY_STATE[1] => [],
-        ];
-
         if (!empty($res)) {
+            $target = [];
             foreach ($res as $item => $value) {
-                $result[$value['pregnancyState']][] = $value;
+                $target[$value['centerValue']] = $value;
+            }
+
+            foreach ($pregnant as $i1 => $v1) {
+                if (isset($target[$v1['item_value']])) {
+                    $pregnant[$i1]['flag'] = 1;
+                } else {
+                    $pregnant[$i1]['flag'] = 0;
+                }
+            }
+
+            foreach ($progestation as $i1 => $v1) {
+                if (isset($target[$v1['item_value']])) {
+                    $progestation[$i1]['flag'] = 1;
+                } else {
+                    $progestation[$i1]['flag'] = 0;
+                }
             }
         }
+
+        $result = [
+            Constant::PREGNANCY_STATE[0] => $progestation,
+            Constant::PREGNANCY_STATE[1] => $pregnant,
+        ];
 
         self::returnMsg(200, $result);
     }
