@@ -1586,7 +1586,12 @@ class StudioController extends UserInfoController
 
         $weiXin = new Weixin();
 
-        $weiXin->updateCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], ['is_delete' => 1]);
+        $weiXin->updateCommon('t_report_permission',
+            [
+                'rel_outpatient_id'  => $this->userInfo['relOutpatientId'],
+                'is_delete' => 0,
+                'pregnancy_state' => $param['pregnancyState']
+            ], ['is_delete' => 1]);
 
         // 如果权限数组不为空 则进行批量插入
         if (!empty($param['centerList'])) {
