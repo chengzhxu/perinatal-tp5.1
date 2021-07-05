@@ -134,6 +134,7 @@ class RemarkUtil
             'onOffReport'                         => '医护端-报告权限设置开关',
             'saveReportSetting'                   => '医护端-保存报告权限设置',
             'redSignBoth'                         => '医护端-初诊红点标记',
+            'getReportSetting'                    => '医护端-查询报告权限设置',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

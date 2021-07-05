@@ -1585,6 +1585,9 @@ class StudioController extends UserInfoController
         );
 
         $weiXin = new Weixin();
+
+        $weiXin->updateCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], ['is_delete' => 1]);
+
         // 如果权限数组不为空 则进行批量插入
         if (!empty($param['centerList'])) {
             $insertAll = [];
@@ -1603,6 +1606,35 @@ class StudioController extends UserInfoController
         }
 
         self::returnMsg();
+    }
+
+    public function getReportSetting(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $bloodSugarModel = new BloodSugarModel();
+        $res = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
+
+        $result = [
+            Constant::PREGNANCY_STATE[0] => [],
+            Constant::PREGNANCY_STATE[1] => [],
+        ];
+
+        if (!empty($res)) {
+            foreach ($res as $item => $value) {
+                $result[$value['pregnancyState']][] = $value;
+            }
+        }
+
+        self::returnMsg(200, $result);
     }
 
     public function onOffReport(Request $request)
