@@ -59,7 +59,7 @@ class StudioService
         $bloodSugarModel = new BloodSugarModel();
         $centerPermission = $bloodSugarModel->selectCommon('t_report_permission',
             [
-                'rel_outpatient_id' => $hos['relOutpatientId'],
+                'rel_outpatient_id' => $hos[0]['relOutpatientId'],
                 'is_delete' => 0,
                 'pregnancy_state' => $userInfo['pregnancy_state'],
             ], 'center_value centerValue, 1 flag');
