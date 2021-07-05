@@ -77,7 +77,7 @@ class StudioService
             }
         }
 
-        return $centerPermission;
+        return $data;
     }
 
     public function hotCardTemplate($hotCardValue)
