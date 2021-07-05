@@ -64,6 +64,19 @@ class StudioService
                 'pregnancy_state' => $userInfo['pregnancy_state'],
             ], 'center_value centerValue, 1 flag');
 
+        $target = [];
+        foreach ($centerPermission as $item => $value) {
+            $target[$value['centerValue']] = $value;
+        }
+
+        foreach ($data as $item => $value) {
+            if (isset($target[$value['item_value']])) {
+                $data[$item]['flag'] = 1;
+            } else {
+                $data[$item]['flag'] = 0;
+            }
+        }
+
         return $centerPermission;
     }
 
