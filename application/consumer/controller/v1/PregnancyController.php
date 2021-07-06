@@ -20,6 +20,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\EvaluationService;
 use app\common\service\PermissionsService;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -106,6 +107,7 @@ class PregnancyController
         // 问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
+        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
         self::returnMsg(200, [], '测评成功');
     }
 

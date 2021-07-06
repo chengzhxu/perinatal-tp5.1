@@ -73,7 +73,7 @@ class LoginController
         if ($password != $source) {
             $count = Cache::store('redis')->get(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
             if ($count != false) {
-                if ($count == 5) {
+                if ($count == Constant::LOGIN_ERROR_COUNT) {
                     self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
                 } else {
                     Cache::store('redis')->set(

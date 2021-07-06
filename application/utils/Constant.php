@@ -138,6 +138,8 @@ class Constant
 
     const REDIS_ADMIN_LOGIN = 'redis:admin:login:%s';
 
+    const LOGIN_ERROR_COUNT = 5;
+
     /** 食物交换表 */
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 
