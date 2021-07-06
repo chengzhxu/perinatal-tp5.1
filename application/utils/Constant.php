@@ -134,6 +134,10 @@ class Constant
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN = 'token:doctor:%s';
 
+    const REDIS_CLIENT_LOGIN = 'redis:client:login:%s';
+
+    const REDIS_ADMIN_LOGIN = 'redis:admin:login:%s';
+
     /** 食物交换表 */
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 

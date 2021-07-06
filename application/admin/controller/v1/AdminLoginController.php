@@ -21,6 +21,7 @@ use app\utils\AdminSend;
 use app\utils\Constant;
 use Firebase\JWT\JWT;
 use think\Controller;
+use think\facade\Cache;
 use think\facade\Config;
 use think\Request;
 
@@ -73,8 +74,29 @@ class AdminLoginController extends Controller
         $userPwd = $sysUserModel['user_pwd'];
         if ($pwd != $userPwd) {
 
+            $count = Cache::store('redis')->get(sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])));
+            if ($count != false) {
+                if ($count == 5) {
+                    self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
+                } else {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])),
+                        $count + 1,
+                        1800
+                    );
+                }
+            } else {
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])),
+                    1,
+                    1800
+                );
+            }
+
             self::returnMsg(999, [], "用户名或密码不正确");
         }
+
+        Cache::store('redis')->rm(sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])));
         //key
         $key = Config::get("adminapi.token_key");
         $time = time(); //当前时间

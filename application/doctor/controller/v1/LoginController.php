@@ -71,8 +71,28 @@ class LoginController
 
         $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
         if ($password != $source) {
+            $count = Cache::store('redis')->get(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
+            if ($count != false) {
+                if ($count == 5) {
+                    self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
+                } else {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+                        $count + 1,
+                        1800
+                    );
+                }
+            } else {
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+                    1,
+                    1800
+                );
+            }
             self::returnMsg(4400, [], '您的账号或密码错误');
         }
+
+        Cache::store('redis')->rm(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
 
         $uuid = str_replace('-', '', uuid());
         Cache::store('redis')->set(
