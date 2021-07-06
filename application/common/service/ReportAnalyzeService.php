@@ -143,7 +143,7 @@ class ReportAnalyzeService
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
-            if ($reportType == 'ffq' && $consumerInfo['pregnancy_evaluation'] == 0) {
+            if ($reportType == 'ffq' && $consumerInfo['pregnancyEvaluation'] == 0) {
                 return true;
             }
 
