@@ -1665,7 +1665,7 @@ class StudioController extends UserInfoController
     {
 
         $open = $request->post('isOpen', '');
-        if ($open == '') {
+        if ($open === '') {
             self::returnMsg(4400);
         }
 
