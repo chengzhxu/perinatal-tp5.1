@@ -135,7 +135,7 @@ class ReportAnalyzeService
                 return true;
             }
 
-            if ($reportType == 'risk' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 0) {
+            if ($reportType == 'risk' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 1) {
                 return true;
             }
 
