@@ -844,14 +844,9 @@ class StudioController extends UserInfoController
             // 根据末次生理期算出孕周，预产期
             $gestationalWeek = gestationalWeek($value['lastMenstrual']);
             $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
-            if ($value['reportTypeConcat'] != '') {
-                $type = explode(',', $value['reportTypeConcat']);
-                $typeArray = [];
-                foreach ($type as $i => $v) {
-                    array_push($typeArray, Constant::REPORT_MAPPING[$v]);
-                }
+            if ($value['reportNameConcat'] != '') {
 
-                $array['data'][$item]['reportTypeConcat'] = $typeArray;
+                $array['data'][$item]['reportTypeConcat'] = explode(',', $value['reportNameConcat']);
             }
         }
 

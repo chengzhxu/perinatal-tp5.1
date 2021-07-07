@@ -54,7 +54,8 @@ class ReportAnalyzeService
                     'pregnancy_state' => $pregnancyState,
                     'report_type' => $reportType,
                     'report_date' => $now,
-                    'target_id' => $targetId
+                    'target_id' => $targetId,
+                    'report_name' => Constant::REPORT_MAPPING[$pregnancyState][$reportType]
                 ]);
         } /*else {
             if ($first['reportDate'] == $now) {

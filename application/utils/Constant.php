@@ -470,8 +470,15 @@ class Constant
     ];
 
     const REPORT_MAPPING = [
-        'gdm' => 'GDM筛查及管理/其他高危孕妇的干预指导',
-        'ffq' => '孕期营养及生活方式快速评估（FFQ等）',
-        'risk' => '营养门诊筛查及指导'
+        Constant::PREGNANCY_STATE[0] => [
+            'gdm' => '孕前高危营养因素筛查',
+            'ffq' => '孕前营养评估',
+        ],
+
+        Constant::PREGNANCY_STATE[1] => [
+            'gdm' => 'GDM筛查',
+            'ffq' => '孕期营养及生活方式快速评估（FFQ等）',
+            'risk' => '孕期高危因素筛查'
+        ]
     ];
 }
