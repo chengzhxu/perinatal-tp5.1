@@ -71,7 +71,7 @@ class ClientController extends UserInfoController
         // 计算体重异常的人数
         $clientModel = new ClientModel();
         $weightWarningNum = $clientModel->countWeightWarning($outpatientId);
-        $result['weightWarningNum'] = $weightWarningNum;
+        $result['weightWarningNum'] = isset($weightWarningNum[0]['total']) ? $weightWarningNum[0]['total'] : 0;
 
         self::returnMsg(200, $result);
     }

@@ -98,6 +98,7 @@ class ClientModel
                     'attention.is_delete' => 0,
                 ]
             )
-            ->count();
+            ->field('count(distinct consumerInfo.id) total')
+            ->select();
     }
 }
