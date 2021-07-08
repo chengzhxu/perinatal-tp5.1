@@ -178,7 +178,11 @@ class ConsumerVisitModel extends Model
      * @throws \think\exception\DbException
      * @author   rule
      * @datetime 2019/10/20 10:46
-     *
+     * ensure 保证 担保
+     * diminish 减少
+     * diplomat 外交官
+     * discard
+     * disclose
      */
     public function getConsumerVisitByDate($outpatientId, $date, $where, $page, $pageSize)
     {
@@ -198,7 +202,8 @@ class ConsumerVisitModel extends Model
                 wxConsumer.birth_date birthDate,
                 wxConsumer.registration_number registrationNumber,
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
-                visit_type visitType
+                visit_type visitType,
+                wxConsumer.pregnancy_state pregnancyState
                 "
             )
             ->where(
@@ -238,7 +243,7 @@ class ConsumerVisitModel extends Model
                 t.id id,
                 doctor.real_name doctorRealName,
                 t.visit_type visitType,
-                t.visit_type visitType
+                wxConsumer.pregnancy_state pregnancyState
                 "
             )
             ->where(
