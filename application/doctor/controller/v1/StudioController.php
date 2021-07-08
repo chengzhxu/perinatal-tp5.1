@@ -22,6 +22,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
@@ -817,7 +818,6 @@ class StudioController extends UserInfoController
 
         $row = [];
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
-        $row[] = ['consumerInfo.pregnancy_state', '=', Constant::PREGNANCY_STATE[1]];
         if ($auditStatus !== null) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
@@ -831,10 +831,8 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
-            $this->userInfo['hospital_id'],
-            $this->userInfo['department_id'],
-            $where,
             $row,
+            $where,
             $page,
             $pageSize
         );
@@ -846,14 +844,16 @@ class StudioController extends UserInfoController
             // 根据末次生理期算出孕周，预产期
             $gestationalWeek = gestationalWeek($value['lastMenstrual']);
             $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
+            if ($value['reportNameConcat'] != '') {
+
+                $array['data'][$item]['reportTypeConcat'] = explode(',', $value['reportNameConcat']);
+            }
         }
 
-        $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
-
+        // $countBothManagement = $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $where, $row);
         self::returnMsg(
             200,
-            ['page' => getPage($page, $pageSize, $countBothManagement['count']), 'data' => $array['data']]
+            ['page' => getPage($array['current_page'], $array['per_page'], $array['total']), 'data' => $array['data']]
         );
     }
 
@@ -964,12 +964,12 @@ class StudioController extends UserInfoController
             self::returnMsg(6132);
         }
 
-        $studioModel = new StudioModel();
+        /*$studioModel = new StudioModel();
         // 查询该用户是否为该医院门诊的初诊管理
         $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
         if ($countNum != 0) {
             self::returnMsg(6133);
-        }
+        }*/
 
         // 修改用户表是否测评字段为未测评
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 0, 'is_audit' => 2, 'audit_time' => date('Y-m-d H:i:s', time())]);
@@ -1002,6 +1002,8 @@ class StudioController extends UserInfoController
             unset($reject['reason']);
         }
         $weiXin->insertCommon('t_log_evaluation_reject', $reject);
+
+        (new ReportAnalyzeService())->cancel($consumerId, $consumerInfo['pregnancyState'], 'gdm');
 
         self::returnMsg();
     }
@@ -1036,16 +1038,18 @@ class StudioController extends UserInfoController
             self::returnMsg();
         }
 
-        $studioModel = new StudioModel();
+        /*$studioModel = new StudioModel();
         // 查询该用户是否为该医院门诊的初诊管理
         $countNum = $studioModel->countIsBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], $consumerId);
         if ($countNum != 0) {
             self::returnMsg(6133);
-        }
+        }*/
 
         $weiXin = new Weixin();
         // 修改用户表是否测评字段为未测评
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], ['is_evaluation' => 1, 'is_audit' => 0, 'audit_time' => null]);
+
+        (new ReportAnalyzeService())->handle($consumerId, $consumerInfo['pregnancyState'], 'gdm');
 
         self::returnMsg();
     }
@@ -1469,7 +1473,7 @@ class StudioController extends UserInfoController
         }
 
         $studioService = new StudioService();
-        $data = $studioService->getCenterList($consumerId);
+        $data = $studioService->getCenterList($consumerId, []);
 
         self::returnMsg(200, $data);
     }
@@ -1559,5 +1563,168 @@ class StudioController extends UserInfoController
         }
 
         self::returnMsg();
+    }
+
+    public function saveReportSetting(Request $request)
+    {
+
+        $param = $request->post();
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+
+        $weiXin->updateCommon('t_report_permission',
+            [
+                'rel_outpatient_id'  => $this->userInfo['relOutpatientId'],
+                'is_delete' => 0,
+                'pregnancy_state' => $param['pregnancyState']
+            ], ['is_delete' => 1]);
+
+        // 如果权限数组不为空 则进行批量插入
+        if (!empty($param['centerList'])) {
+            $insertAll = [];
+            foreach ($param['centerList'] as $item => $value) {
+                $local = [
+                    'center_value'       => $value,
+                    'doctor_id'          => $this->userInfo['id'],
+                    'rel_outpatient_id'  => $this->userInfo['relOutpatientId'],
+                    'pregnancy_state'    => $param['pregnancyState'],
+                ];
+
+                $insertAll[] = $local;
+            }
+
+            $weiXin->insertAllCommon('t_report_permission', $insertAll);
+        }
+
+        self::returnMsg();
+    }
+
+    public function getReportSetting(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $interventionModel = new InterventionModel();
+        $pregnant = $interventionModel->queryDataDict('consumer_health_center');
+        $progestation = $interventionModel->queryDataDict('consumer_progestation_report');
+
+        $bloodSugarModel = new BloodSugarModel();
+        $res = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id'  => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
+
+        $target = [];
+        foreach ($res as $item => $value) {
+            $target[$value['centerValue']] = $value;
+        }
+
+        foreach ($pregnant as $i1 => $v1) {
+            if (isset($target[$v1['item_value']])) {
+                $pregnant[$i1]['flag'] = 1;
+            } else {
+                $pregnant[$i1]['flag'] = 0;
+            }
+        }
+
+        foreach ($progestation as $i1 => $v1) {
+            if (isset($target[$v1['item_value']])) {
+                $progestation[$i1]['flag'] = 1;
+            } else {
+                $progestation[$i1]['flag'] = 0;
+            }
+        }
+
+        $result = [
+            Constant::PREGNANCY_STATE[0] => $progestation,
+            Constant::PREGNANCY_STATE[1] => $pregnant,
+        ];
+
+        self::returnMsg(200, $result);
+    }
+
+    public function onOffReport(Request $request)
+    {
+
+        $open = $request->post('isOpen', '');
+        if ($open === '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_use_center' => $open]);
+
+        self::returnMsg();
+    }
+
+    public function getReportPermissionStatus(Request $request)
+    {
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'is_use_center isOpen');
+
+        self::returnMsg(200, $result);
+    }
+
+    public function redSignBoth(Request $request)
+    {
+
+        $consumerId = $request->get("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $now = date('Y-m-d', time());
+
+        $bloodSugarModel = new BloodSugarModel();
+        $result = $bloodSugarModel->selectCommon('t_consumer_report_analyze',
+            [
+                'consumer_id' => $consumerId,
+                'report_date' => $now,
+                'is_delete' => 0,
+                'is_have' => 0,
+            ], 'pregnancy_state pregnancyState, consumer_id consumerId, report_type reportType');
+
+        self::returnMsg(200, $result);
     }
 }

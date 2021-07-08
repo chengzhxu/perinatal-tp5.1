@@ -80,4 +80,24 @@ class ClientModel
             ->group("consumerInfo.`id`")
             ->select();
     }
+
+    public function countWeightWarning($relOutpatientId)
+    {
+
+        return Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id')
+            ->where(
+                [
+                    'warning.is_delete' => 0,
+                    'warning.op_status' => 0,
+                    'warning.weight_warning' => 1,
+                    'attention.attention_source' => $relOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->count();
+    }
 }

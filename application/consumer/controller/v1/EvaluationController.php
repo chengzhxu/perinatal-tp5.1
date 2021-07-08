@@ -22,6 +22,7 @@ use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
@@ -162,6 +163,8 @@ class EvaluationController extends Controller
         $pushService->addWeightTemplate($consumer);
 
         (new EventService())->sendEvent('send_custom_message', ['consumerId' => $userInfo['id'], 'openId' => $userInfo['openid'], 'event' => 'gdm']);
+
+        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
 
         self::returnMsg(200, [], '测评成功');
     }

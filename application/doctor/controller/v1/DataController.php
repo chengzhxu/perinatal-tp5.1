@@ -486,8 +486,8 @@ class DataController extends UserInfoController
         }
 
         // 添加数据集
+        $sub = $startRow;
         if (!empty($data)) {
-            $sub = $startRow;
             $subStart = "A";
             foreach ($data as $item => $value) {
                 foreach ($value as $i => $v) {
@@ -540,9 +540,9 @@ class DataController extends UserInfoController
                 }
             }
 
-            unset($data);
-            return $sub;
         }
 
+        unset($data);
+        return $sub;
     }
 }

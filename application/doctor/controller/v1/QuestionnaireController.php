@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
@@ -286,6 +287,7 @@ class QuestionnaireController extends UserInfoController
                 ],
                 $data
             );
+            (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);
         }
 
         self::returnMsg();
@@ -677,6 +679,8 @@ class QuestionnaireController extends UserInfoController
         if ($ffq['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::PREGNANCY_FFQ_REJECT_TEMPLATE, $ffq['consumerId'], $operationToken);
         }
+
+        (new ReportAnalyzeService())->cancel($ffq['consumerId'], $ffq['pregnancyState'], 'ffq', $ffq['id']);
 
         self::returnMsg();
     }

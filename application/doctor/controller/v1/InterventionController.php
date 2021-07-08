@@ -18,6 +18,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\InterventionService;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\SignService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
@@ -831,6 +832,8 @@ class InterventionController extends UserInfoController
                 $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0, $send['messageId']);
             }
         }
+
+        (new ReportAnalyzeService())->have($data['consumer_id'], $consumerInfo['pregnancyState'], 'gdm', $interventionId);
 
         self::returnMsg(200, $result);
     }

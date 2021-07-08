@@ -21,6 +21,7 @@ use app\utils\AdminSend;
 use app\utils\Constant;
 use Firebase\JWT\JWT;
 use think\Controller;
+use think\facade\Cache;
 use think\facade\Config;
 use think\Request;
 
@@ -59,6 +60,11 @@ class AdminLoginController extends Controller
             self::returnMsg(999, $validate->getError(), '格式校验错误！');
         }
 
+        $count = Cache::store('redis')->get(sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])));
+        if ($count != false && $count == Constant::LOGIN_ERROR_COUNT) {
+            self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
+        }
+
         //查询账号信息
         $sysUserModel =
             SysUserModel::where(['is_delete' => 0, 'op_status' => 0, 'user_name' => $data["username"]])->find();
@@ -72,9 +78,24 @@ class AdminLoginController extends Controller
         $pwd = Md5($signKey.$data["password"]);
         $userPwd = $sysUserModel['user_pwd'];
         if ($pwd != $userPwd) {
+            if ($count != false) {
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])),
+                    $count + 1,
+                    1800
+                );
+            } else {
+                Cache::store('redis')->set(
+                    sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])),
+                    1,
+                    1800
+                );
+            }
 
             self::returnMsg(999, [], "用户名或密码不正确");
         }
+
+        Cache::store('redis')->rm(sprintf(Constant::REDIS_ADMIN_LOGIN, md5($data["username"])));
         //key
         $key = Config::get("adminapi.token_key");
         $time = time(); //当前时间

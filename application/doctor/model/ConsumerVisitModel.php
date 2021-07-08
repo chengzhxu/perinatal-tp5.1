@@ -184,8 +184,8 @@ class ConsumerVisitModel extends Model
         $data = Db::table("t_consumer_visit")
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
-            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group" ', 'left')
             ->field(
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
@@ -197,7 +197,8 @@ class ConsumerVisitModel extends Model
                 wxConsumer.birth_date birthDate,
                 wxConsumer.registration_number registrationNumber,
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
-                visit_type visitType
+                visit_type visitType,
+                wxConsumer.pregnancy_state pregnancyState
                 "
             )
             ->where(
@@ -205,11 +206,6 @@ class ConsumerVisitModel extends Model
                     't.rel_outpatient_id' => $outpatientId,
                     't.appointment_date' => $date,
                     'wxConsumer.is_delete' => 0,
-                    'item.is_delete' => 0,
-                    'item.op_status' => 0,
-                    'dict.op_status' => 0,
-                    'dict.is_delete' => 0,
-                    'dict.code' => 'user_group'
                 ]
             )
             ->whereRaw($where)
@@ -225,8 +221,8 @@ class ConsumerVisitModel extends Model
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
             ->join('t_wx_doctor_info doctor', 'doctor.id = t.create_by', 'left')
-            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group"', 'left')
             ->field(
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
@@ -242,18 +238,13 @@ class ConsumerVisitModel extends Model
                 t.id id,
                 doctor.real_name doctorRealName,
                 t.visit_type visitType,
-                t.visit_type visitType
+                wxConsumer.pregnancy_state pregnancyState
                 "
             )
             ->where(
                 [
                     't.rel_outpatient_id' => $outpatientId,
                     'wxConsumer.is_delete' => 0,
-                    'item.is_delete' => 0,
-                    'item.op_status' => 0,
-                    'dict.op_status' => 0,
-                    'dict.is_delete' => 0,
-                    'dict.code' => Constant::USER_GROUP,
                 ]
             )
             ->whereRaw($where)

@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
+use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\SignService;
 use app\common\service\WeightService;
@@ -65,8 +66,8 @@ class RiskScreeningController extends UserInfoController
             $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
         }
 
-        $where = [
-            'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]
+        $where[] = [
+            'consumerInfo.pregnancy_state', '=', Constant::PREGNANCY_STATE[1]
         ];
         if ($groupLabel != '') {
             $where[] = ['result.group_label', '=', $groupLabel];
@@ -208,6 +209,11 @@ class RiskScreeningController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $consumerInfo = (new InterventionModel())->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
         /** 校验签名 */
         self::checkSign(
             $this->userInfo['unionid'],
@@ -225,6 +231,7 @@ class RiskScreeningController extends UserInfoController
         $messageId = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
 
         $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
+        (new ReportAnalyzeService())->have($consumerId, $consumerInfo['pregnancyState'], 'risk');
 
         self::returnMsg();
     }

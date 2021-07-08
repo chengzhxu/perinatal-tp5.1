@@ -37,113 +37,41 @@ class ClientController extends UserInfoController
     public function getPanelData()
     {
 
+        $outpatientId = $this->userInfo['relOutpatientId'];
+
         $result = [
             'bothManagement' => 0,
             'visitManagement' => 0,
-            'diseaseGroup' => 0,
-            'highRiskGroup' => 0,
-            'lowRiskGroup' => 0,
-            'otherDiseaseGroup' => 0,
-            'nutritionalScreening' => 0,
-            'patientManagement' => 0,
-            'managementIng' => 0,
-            'managementEd'  => 0,
+            'noSignVisit' => 0,
+            'signVisit' => 0,
+            'weightWarningNum' => 0,
         ];
         // 获取初诊人数
-        // $raw = '((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+        $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         $studioModel = new StudioModel();
-        $countBothManagement =
-            $studioModel->countBothManagement($this->userInfo['hospital_id'], $this->userInfo['department_id'], ['attention.attention_source' => $this->userInfo['relOutpatientId']], []);
+        $countBothManagement = $studioModel->countBoth($row, []);
 
-        if (!empty($countBothManagement) && $countBothManagement['count'] != '') {
-            $result['bothManagement'] = $countBothManagement['count'];
+        if (!empty($countBothManagement) && isset($countBothManagement[0])) {
+            $result['bothManagement'] = $countBothManagement[0]['num'];
         }
 
         // 获取随访管理待就诊人数
-        $outpatientId = $this->userInfo['relOutpatientId'];
         $visitModel = new VisitModel();
         $date = date('Y-m-d', time());
-        // 计算今日预约量
-        // $dayTotal = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
-        // 计算今日就诊量
         $dayNoSignNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 0]);
-        $result['visitManagement'] = $dayNoSignNum;
+        $result['noSignVisit'] = $dayNoSignNum;
 
-        // 获取患者库总数量
-        $patient = [
-            'hospitalId' => $this->userInfo['hospital_id'],
-            'departmentId' => $this->userInfo['department_id'],
-            'page' => 1,
-            'pageSize' => 15,
-        ];
+        // 查询今日随访总人数
+        $signNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
+        $result['visitManagement'] = $signNum;
 
-        $patientObject = $studioModel->countMotherListAll($patient, '', []);
-        $result['patientManagement'] = $patientObject[0]['num'];
+        // 计算 已就诊人数
+        $result['signVisit'] = $signNum - $dayNoSignNum;
 
-        /** 查询用户分组信息 */
-        $groupManagement =
-            $studioModel->selectGroupManagement($this->userInfo['hospital_id'], $this->userInfo['department_id']);
-
-        if (!empty($groupManagement)) {
-            foreach ($groupManagement as $item => $value) {
-
-                $result[CommonUtil::toCamelCase($value['groupLabel'])] = $value['countNum'];
-            }
-        }
-
-        /** 查询结束管理的用户数 */
-        //$patientObjectEd = $studioModel->countMotherListAdmin($patient, '', '');
-        //$patientArrayEd = $patientObjectEd->toArray();
-
-        /*$result['managementIng'] = $patientObjectEd[0]['total'];
-        $result['managementEd'] = $result['patientManagement'] - $result['managementIng'];*/
-
-        /** 筛查次数 */
+        // 计算体重异常的人数
         $clientModel = new ClientModel();
-        $screeningList = $clientModel->getScreeningNum($this->userInfo['relOutpatientId']);
-        $screenArray = [];
-        if (empty($screeningList)) {
-            $screeningNum = 0;
-        } else {
-            foreach ($screeningList as $item => $value) {
-                array_push($screenArray, $value['consumerId']);
-            }
-
-            $screeningNum = count($screenArray);
-        }
-
-        $result['nutritionalScreening'] = $screeningNum;
-
-        /** 24/72小时膳食回顾法 使用人数 */
-        $accurateList = $clientModel->countAccurateNum($this->userInfo['hospital_id'], $this->userInfo['department_id']);
-        $accurateArray = [];
-        if (empty($accurateList)) {
-            $accurateNum = 0;
-        } else {
-            foreach ($accurateList as $item => $value) {
-                array_push($accurateArray, $value['consumerId']);
-            }
-
-            $accurateNum = count($accurateArray);
-        }
-        $result['accurateNum'] = $accurateNum;
-
-        // 计算ffq和24小时去重后的数量
-        $sum = array_merge($screenArray, $accurateArray);
-        if (empty($sum)) {
-            $sum = 0;
-        } else {
-            $sum = count(array_unique($sum));
-        }
-
-        $result['ffqAndAccurate'] = $sum;
-
-        // 查询体重信息
-        $weightModel = new WeightModel();
-        $weightData = $weightModel->countWeightList($this->userInfo['relOutpatientId'], '1=1', '1=1', '1=1');
-
-        $result['weightSum'] = $weightData;
-        $result['weightException'] = 0;
+        $weightWarningNum = $clientModel->countWeightWarning($outpatientId);
+        $result['weightWarningNum'] = $weightWarningNum;
 
         self::returnMsg(200, $result);
     }

@@ -134,6 +134,12 @@ class Constant
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN = 'token:doctor:%s';
 
+    const REDIS_CLIENT_LOGIN = 'redis:client:login:%s';
+
+    const REDIS_ADMIN_LOGIN = 'redis:admin:login:%s';
+
+    const LOGIN_ERROR_COUNT = 5;
+
     /** 食物交换表 */
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 
@@ -461,5 +467,18 @@ class Constant
         'gdm',
 
         'risk'
+    ];
+
+    const REPORT_MAPPING = [
+        Constant::PREGNANCY_STATE[0] => [
+            'gdm' => '孕前高危营养因素筛查',
+            'ffq' => '孕前营养评估',
+        ],
+
+        Constant::PREGNANCY_STATE[1] => [
+            'gdm' => 'GDM筛查',
+            'ffq' => '孕期营养及生活方式快速评估（FFQ等）',
+            'risk' => '孕期高危因素筛查'
+        ]
     ];
 }

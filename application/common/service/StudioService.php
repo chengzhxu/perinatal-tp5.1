@@ -31,21 +31,22 @@ class StudioService
      * @param
      * @name time
      */
-    public function getCenterList($consumerId)
+    public function getCenterList($consumerId, $userInfo)
     {
 
         // 查询健康中心列表
         $weiXin = new Weixin();
 
         $studioModel = new StudioModel();
-        $count = $studioModel->countUseHealthCenter($consumerId);
+        $hos = $studioModel->countUseHealthCenter($consumerId);
 
-        $res = $weiXin->queryDataDict('consumer_health_center', 1, 99);
+        $status = $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0] ? 'consumer_progestation_report' : 'consumer_health_center';
+
+        $res = $weiXin->queryDataDict($status, 1, 99);
         $resArray = $res->toArray();
         $data = $resArray['data'];
 
-        //
-        if ($count == 0) {
+        if (empty($hos)) {
 
             foreach ($data as $item => $value) {
                 $data[$item]['flag'] = 1;
@@ -56,26 +57,21 @@ class StudioService
 
         // 查询用户权限列表数据
         $bloodSugarModel = new BloodSugarModel();
-        $centerPermission = $bloodSugarModel->selectCommon('t_log_center_permission', ['consumer_id' => $consumerId, 'is_delete' => 0], 'center_value centerValue, start_date startDate, end_date endDate');
+        $centerPermission = $bloodSugarModel->selectCommon('t_report_permission',
+            [
+                'rel_outpatient_id' => $hos[0]['relOutpatientId'],
+                'is_delete' => 0,
+                'pregnancy_state' => $userInfo['pregnancy_state'],
+            ], 'center_value centerValue, 1 flag');
 
-        $center = [];
-
-        if (!empty($centerPermission)) {
-            foreach ($centerPermission as $item => $value) {
-                $center[$value['centerValue']] = $value;
-            }
+        $target = [];
+        foreach ($centerPermission as $item => $value) {
+            $target[$value['centerValue']] = $value;
         }
 
-        // 判断是否具有权限
         foreach ($data as $item => $value) {
-            if (isset($center[$value['item_value']])) {
-                $date = date('Y-m-d', time());
-                $local = $center[$value['item_value']];
-                if (($value['item_value2'] == 1 && $date >= $local['startDate'] && $date <= $local['endDate']) || $value['item_value2'] == 0) {
-                    $data[$item]['flag'] = 1;
-                } else {
-                    $data[$item]['flag'] = 0;
-                }
+            if (isset($target[$value['item_value']])) {
+                $data[$item]['flag'] = 1;
             } else {
                 $data[$item]['flag'] = 0;
             }

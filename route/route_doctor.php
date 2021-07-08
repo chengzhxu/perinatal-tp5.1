@@ -171,6 +171,20 @@ Route::group(
 
         // 获取消息记录
         Route::rule('/getMessageLog', 'doctor/:version.studio/getMessageLog', 'get|options');
+
+        // 初诊红点标记
+        Route::rule('/redSignBoth', 'doctor/:version.studio/redSignBoth', 'get|options');
+
+        // 保存报告权限设置
+        Route::rule('/saveReportSetting', 'doctor/:version.studio/saveReportSetting', 'post|options');
+
+        // 报告权限设置开关
+        Route::rule('/onOffReport', 'doctor/:version.studio/onOffReport', 'post|options');
+
+        // 获取报告权限开关状态
+        Route::rule('/getReportPermissionStatus', 'doctor/:version.studio/getReportPermissionStatus', 'get|options');
+
+        Route::rule('/getReportSetting', 'doctor/:version.studio/getReportSetting', 'get|options');
     }
 )->middleware('log');
 
