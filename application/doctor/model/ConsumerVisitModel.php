@@ -185,8 +185,8 @@ class ConsumerVisitModel extends Model
         $data = Db::table("t_consumer_visit")
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
-            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id', 'left')
             ->field(
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
@@ -226,8 +226,8 @@ class ConsumerVisitModel extends Model
             ->alias('t')
             ->join('t_wx_consumer_info wxConsumer', 't.consumer_id = wxConsumer.id', 'inner')
             ->join('t_wx_doctor_info doctor', 'doctor.id = t.create_by', 'left')
-            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
+            ->join('t_sys_dict_item item', 'item.item_key = wxConsumer.group_label', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id', 'left')
             ->field(
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
