@@ -43,7 +43,7 @@ class RiskScreeningService
 
         $week = getGestationalWeek($lastMenstrual, date('Y-m-d', time()));
 
-        if ($week == 'early' && $lastWeight - $nowWeight >= 2) {
+        if ($week == 'early' && $lastWeight - $nowWeight > 2) {
             return 1;
         }
 
