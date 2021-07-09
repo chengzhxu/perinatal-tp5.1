@@ -15,8 +15,10 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\SendService;
 use app\doctor\model\SendModel;
 use app\doctor\validate\SendValidate;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -37,7 +39,7 @@ class SendController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function saveCustomMessage(Request $request)
+    public function saveCustomMessage(Request $request, SendService $sendService)
     {
 
         $param = $request->post();
@@ -58,24 +60,12 @@ class SendController extends UserInfoController
             0
         );
 
-        $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'push_event' => $param['pushEvent']]);
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage']);
+        }
 
-        if ($count == 0) {
-            $weiXin->insertCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'push_event' => $param['pushEvent'],
-                    'push_message' => $param['pushMessage'],
-                    'create_by' => $this->userInfo['id']
-                ]);
-        } else {
-            $weiXin->updateCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'push_event' => $param['pushEvent'],
-                    'is_delete' => 0
-                ], ['push_message' => $param['pushMessage'], 'update_by' => $this->userInfo['id']]);
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
         }
 
         self::returnMsg();
