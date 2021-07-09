@@ -1202,6 +1202,7 @@ class StudioController extends UserInfoController
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['born_weight'] = $param['bornWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
+            $data['births'] = $param['births'];
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {

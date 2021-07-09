@@ -183,6 +183,9 @@ class RiskScreeningController extends UserInfoController
         $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
+        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
+        $res['isEarlyOverWeight'] = $isEarlyOverWeight;
+
         $data = [
             'baseInfo' => $baseInfo,
             'questionList' => $answers,
