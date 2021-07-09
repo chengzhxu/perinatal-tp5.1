@@ -600,10 +600,6 @@ class StudioController extends UserInfoController
             $isGroupChange = empty($logGroup) ? 0 : $logGroup->is_group_change ? 1 : 0;
             $userInfo['isGroupChange'] = $isGroupChange;
 
-            // 加入胎数
-            $answer = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'question_code' => 41, 'is_delete' => 0], 'answer');
-            $userInfo['births'] = empty($answer) ? '' : $answer['answer'];
-
             $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
             $userInfo['interventionNum'] = $interventionNum;
 

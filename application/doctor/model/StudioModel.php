@@ -427,6 +427,7 @@ SELECT
   consumerInfo.group_label groupLabelString, 
   consumerInfo.is_evaluation isEvaluation, 
   consumerInfo.birth_date birthDate, 
+  consumerInfo.births births, 
   consumerInfo.registration_number registrationNumber,
   consumerInfo.last_menstrual lastMenstrual, 
   consumerInfo.due_date dueDate, 
