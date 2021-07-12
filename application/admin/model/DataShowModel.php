@@ -32,4 +32,24 @@ class DataShowModel
             ->where($where)
             ->select();
     }
+
+    public function getHospitalInfo()
+    {
+        return Db::table('t_hospital_outpatient')
+            ->alias('hospitalOutpatient')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id')
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.is_delete' => 0,
+                    'outpatient.op_status' => 0,
+                    'outpatient.is_delete' => 0,
+                ]
+            )
+            ->field('hospitalOutpatient.id hospitalOutpatientId, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospitalType, hospital.name hospitalName, hospital.province province')
+            ->select();
+    }
 }
