@@ -14,6 +14,7 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\DataShowModel;
+use app\common\service\DataShowService;
 use app\utils\AdminSend;
 use think\Controller;
 use think\Request;
@@ -101,13 +102,32 @@ class DataShowController extends Controller
      * @param
      * @name time
      */
-    public function record()
+    public function record(Request $request, DataShowService $dataShowService)
     {
 
         $dataShowModel = new DataShowModel();
         $hospital = $dataShowModel->getHospitalInfo();
-        if (!empty($hospital)) {
 
+        $data = [];
+        if (!empty($hospital)) {
+            foreach ($hospital as $item => $value) {
+                $data[$value['hospitalOutpatientId']] = $value;
+            }
+            unset($hospital);
         }
+
+        // 加入 认证医生数 和 医生首次认证时间
+        $dataShowService->verifyDoctorNum($data);
+
+        // 加入 注册患者数
+        $dataShowService->regConsumerNum($data);
+
+        // 加入 随访数
+        $dataShowService->visitNum($data);
+
+        // 加入 ffq数
+        $dataShowService->ffqNum($data);
+
+
     }
 }

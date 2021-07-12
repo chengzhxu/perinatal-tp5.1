@@ -49,7 +49,109 @@ class DataShowModel
                     'outpatient.is_delete' => 0,
                 ]
             )
-            ->field('hospitalOutpatient.id hospitalOutpatientId, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospitalType, hospital.name hospitalName, hospital.province province')
+            ->field('hospitalOutpatient.id hospitalOutpatientId, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospitalType, hospital.name hospitalName, hospital.province province, outpatient.name outpatientName')
             ->select();
     }
+
+    public function doctorGroupNum()
+    {
+        return Db::table('t_wx_doctor_info')
+            ->alias('doctorInfo')
+            ->join('t_hospital_outpatient hospitalOutpatient',
+                'doctorInfo.hospital_id = hospitalOutpatient.hospital_id and doctorInfo.department_id = hospitalOutpatient.outpatient_id')
+            ->join('t_doctor_verify_record record', 'record.doctor_id = doctorInfo.id')
+            ->group('doctorInfo.department_id, doctorInfo.hospital_id')
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'doctorInfo.verify_status' => 3,
+                    'record.is_delete' => 0,
+                ]
+            )
+            ->field('hospitalOutpatient.id hospitalOutpatientId, record.verify_time verifyTime, count(1) num')
+            ->select();
+    }
+
+    public function regConsumerNum()
+    {
+        return Db::table('t_attention')
+            ->alias('attention')
+            ->join('t_wx_consumer_info consumerInfo', 'attention.attention_user = consumerInfo.id')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1
+                ]
+            )
+            ->group('consumerInfo.id')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
+            ->select();
+    }
+
+    public function visitNum()
+    {
+        return Db::table('t_consumer_visit')
+            ->alias('visit')
+            ->join('t_wx_consumer_info consumerInfo', 'visit.consumer_id = consumerInfo.id')
+            ->where(
+                [
+                    'visit.op_status' => 0,
+                    'visit.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                ]
+            )
+            ->group('visit.rel_outpatient_id')
+            ->field('visit.rel_outpatient_id hospitalOutpatientId, count(consumerInfo.id) num')
+            ->select();
+    }
+
+    public function ffqNum($pregnancyState)
+    {
+        return Db::table('t_ffq_questionnaire_result')
+            ->alias('result')
+            ->join('t_attention attention', 'result.consumer_id = attention.attention_user')
+            ->where(
+                [
+                    'result.is_save' => 1,
+                    'result.pregnancy_state' => $pregnancyState,
+                    'result.is_delete' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct result.consumer_id, result.id) num')
+            ->select();
+    }
+
+    public function gdmNum($pregnancyState)
+    {
+        return Db::table('t_log_intervention')
+            ->alias('intervention')
+            ->join('t_attention attention', 'intervention.consumer_id = attention.attention_user')
+            ->where(
+                [
+                    'intervention.pregnancy_state' => $pregnancyState,
+                    'intervention.is_delete' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct intervention.consumer_id, intervention.id) num')
+            ->select();
+    }
+
+
+
+
+
+
+
+
 }
