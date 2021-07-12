@@ -1307,6 +1307,7 @@ class StudioController extends UserInfoController
                         ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
                 }
 
+                $weiXin->updateCommon('t_answer', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'question_code' => 41], ['answer' => $param['births']]);
             } else {
                 $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
 
