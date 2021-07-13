@@ -13,6 +13,7 @@
 namespace app\admin\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class DataShowModel
@@ -49,7 +50,7 @@ class DataShowModel
                     'outpatient.is_delete' => 0,
                 ]
             )
-            ->field('hospitalOutpatient.id hospitalOutpatientId, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospitalType, hospital.name hospitalName, hospital.province province, outpatient.name outpatientName')
+            ->field('hospitalOutpatient.id hospital_outpatient_id, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospital_type, hospital.name hospital_name, hospital.province province, outpatient.outpatient_name')
             ->select();
     }
 
@@ -69,7 +70,7 @@ class DataShowModel
                     'record.is_delete' => 0,
                 ]
             )
-            ->field('hospitalOutpatient.id hospitalOutpatientId, record.verify_time verifyTime, count(1) num')
+            ->field('hospitalOutpatient.id hospitalOutpatientId, record.verify_time verifyTime, count(DISTINCT doctorInfo.id) num')
             ->select();
     }
 
@@ -86,7 +87,7 @@ class DataShowModel
                     'consumerInfo.perfect_status' => 1
                 ]
             )
-            ->group('consumerInfo.id')
+            ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
             ->select();
     }
@@ -113,6 +114,7 @@ class DataShowModel
         return Db::table('t_ffq_questionnaire_result')
             ->alias('result')
             ->join('t_attention attention', 'result.consumer_id = attention.attention_user')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->where(
                 [
                     'result.is_save' => 1,
@@ -133,6 +135,7 @@ class DataShowModel
         return Db::table('t_log_intervention')
             ->alias('intervention')
             ->join('t_attention attention', 'intervention.consumer_id = attention.attention_user')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = intervention.consumer_id')
             ->where(
                 [
                     'intervention.pregnancy_state' => $pregnancyState,
@@ -147,11 +150,88 @@ class DataShowModel
             ->select();
     }
 
+    public function evaluation($pregnancyState)
+    {
 
+        $where = [];
+        switch ($pregnancyState) {
+            case Constant::PREGNANCY_STATE[0] : $where['pregnancy_evaluation'] = 1;break;
+            case Constant::PREGNANCY_STATE[1] : $where['is_evaluation'] = 1;break;
+        }
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
+            ->select();
+    }
 
+    public function accurate()
+    {
+        return Db::table('t_food_accurate')
+            ->alias('accurate')
+            ->join('t_wx_consumer_info consumerInfo', 'accurate.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'accurate.is_save' => 1,
+                    'accurate.is_delete' => 0,
+                ]
+            )
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id, accurate.id) num')
+            ->select();
+    }
 
+    public function weight()
+    {
+        return Db::table('t_weight_report')
+            ->alias('report')
+            ->join('t_wx_consumer_info consumerInfo', 'report.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'report.is_save' => 1,
+                    'report.is_delete' => 0,
+                ]
+            )
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id, report.id) num')
+            ->select();
+    }
 
-
-
-
+    public function risk()
+    {
+        return Db::table('t_risk_screening_result')
+            ->alias('risk')
+            ->join('t_wx_consumer_info consumerInfo', 'risk.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
+                    'risk.is_delete' => 0,
+                    'risk.is_audio' => 1,
+                    'risk.is_send' => 1,
+                ]
+            )
+            ->group('attention.attention_source')
+            ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
+            ->select();
+    }
 }

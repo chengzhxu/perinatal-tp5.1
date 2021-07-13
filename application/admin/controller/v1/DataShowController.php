@@ -14,6 +14,7 @@ namespace app\admin\controller\v1;
 
 
 use app\admin\model\DataShowModel;
+use app\common\model\Weixin;
 use app\common\service\DataShowService;
 use app\utils\AdminSend;
 use think\Controller;
@@ -111,23 +112,43 @@ class DataShowController extends Controller
         $data = [];
         if (!empty($hospital)) {
             foreach ($hospital as $item => $value) {
-                $data[$value['hospitalOutpatientId']] = $value;
+                $data[$value['hospital_outpatient_id']] = $value;
             }
             unset($hospital);
         }
 
-        // 加入 认证医生数 和 医生首次认证时间
+        // add verify doctor num
         $dataShowService->verifyDoctorNum($data);
 
-        // 加入 注册患者数
+        // add register consumer num
         $dataShowService->regConsumerNum($data);
 
-        // 加入 随访数
+        // add visit num
         $dataShowService->visitNum($data);
 
-        // 加入 ffq数
+        // add ffq num
         $dataShowService->ffqNum($data);
 
+        // add gdm num
+        $dataShowService->gdmNum($data);
 
+        // add evaluation num
+        $dataShowService->evaluation($data);
+
+        // add accurate num
+        $dataShowService->accurate($data);
+
+        // add weight num
+        $dataShowService->weight($data);
+
+        // add risk num
+        $dataShowService->risk($data);
+
+        // count calculate
+        $dataShowService->diff($data);
+
+        (new Weixin())->insertAllCommon('t_log_data_record', $data);
+
+        self::returnMsg(200, $data);
     }
 }
