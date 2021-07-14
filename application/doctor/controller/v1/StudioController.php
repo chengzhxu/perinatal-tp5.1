@@ -172,6 +172,7 @@ class StudioController extends UserInfoController
         $screeningType = $request->get("screeningType", '');
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
+        $auditStatus = $request->get("auditStatus", '');
 
         $base = [];
         /** 组标签 */
@@ -195,6 +196,9 @@ class StudioController extends UserInfoController
 
         if ($pregnancyState != '') {
             $base[] = ['consumerInfo.pregnancy_state', '=', $pregnancyState];
+        }
+        if ($auditStatus !== '') {
+            $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
 
         $raw = '1 = 1 ';
