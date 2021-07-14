@@ -27,11 +27,37 @@ class DataShowModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function getDatePoor($where)
+    public function getDatePoor($where, $page, $pageSize, $order)
     {
         return Db::name('t_log_data_record')
             ->where($where)
-            ->select();
+            ->order($order)
+            ->field('
+            record_date recordDate, 
+            province, 
+            hospital_name hospitalName, 
+            hospital_type hospitalType,
+            outpatient_name outpatientName,
+            report_total reportTotal,
+            increase_report_num increaseReportNum,
+            verify_doctor_num verifyDoctorNum,
+            reg_consumer_num regConsumerNum,
+            increase_consumer_num increaseConsumerNum,
+            first_verify_time firstVerifyTime,
+            visit_num visitNum,
+            increase_visit_num increaseVisitNum,
+            intervention_num_pregnant interventionNumPregnant,
+            intervention_num_progestation interventionNumProgestation,
+            ffq_num_pregnant ffqNumPregnant,
+            ffq_num_progestation ffqNumProgestation,
+            gdm_num_pregnant gdmNumPregnant,
+            gdm_num_progestation gdmNumProgestation,
+            accurate_num accurateNum,
+            weight_num weightNum,
+            risk_num riskNum,
+            hospital_outpatient_id hospitalOutpatientId
+            ')
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 
     public function getHospitalInfo()

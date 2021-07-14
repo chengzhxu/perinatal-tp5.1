@@ -22,6 +22,12 @@
         <blockquote class="site-text layui-elem-quote">
             <div class="layui-form-item">
                 <div class="layui-inline layui-myline">
+                    <label class="layui-form-label">日期：</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="recordDate" id="recordDate" autocomplete="off" class="layui-input" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-inline layui-myline">
                     <label class="layui-form-label">省份：</label>
                     <div class="layui-input-block">
                         <input type="text" name="province" autocomplete="off" class="layui-input" placeholder="请输入省份名称">
@@ -34,13 +40,21 @@
                     </div>
                 </div>
                 <div class="layui-inline layui-myline">
-                    <label class="layui-form-label">注册患者数排序：</label>
+                    <label class="layui-form-label">医院类型：</label>
                     <div class="layui-input-block">
-                        <!--0:未注册,1:未认证,2.认证审核中,3.认证成功,4.认证失败-->
-                        <select name="numOrder" lay-verify="required">
-                            <option value="1" selected="selected">人数倒序</option>
-                            <option value="2">人数正序</option>
+                        <select name="hospitalType" lay-verify="required" id="hospitalType">
+                            <option value="" selected>全部</option>
+                            <option value="总基地">总基地</option>
+                            <option value="省级基地">省级基地</option>
+                            <option value="首批项目单位">首批项目单位</option>
+                            <option value="未知">未知</option>
                         </select>
+                    </div>
+                </div>
+                <div class="layui-inline layui-myline">
+                    <label class="layui-form-label">科室名称：</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="outpatientName" autocomplete="off" class="layui-input" placeholder="请输入科室名称">
                     </div>
                 </div>
                 <div class="layui-inline">

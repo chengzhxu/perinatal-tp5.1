@@ -30,67 +30,28 @@ class DataShowController extends Controller
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $date = $request->get('recordDate', date('Y-m-d', time()));
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
+        $outpatientName = $request->get('outpatientName', '');
+        $hospitalType = $request->get('hospitalType', '');
         $numOrder = $request->get('numOrder', '1');
 
         $map = [];
-        if ($hospitalName != '') {
-            $map['hospitalName'] = $hospitalName;
-        }
+        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
+        ($province != '' && $map['province'] = $province);
+        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
+        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
+        $map['record_date'] = $date;
 
-        if ($province != '') {
-            $map['province'] = $province;
-        }
-
-        $order = 'regConsumerNum desc';
+        $order = 'reg_consumer_num desc';
         if ($numOrder == 2) {
-            $order = 'regConsumerNum asc';
+            $order = 'reg_consumer_num asc';
         }
 
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow($map, $page, $pageSize, $order);
-
-        if (!empty($result)) {
-            $data = $result->toArray();
-
-            $ids = [];
-            foreach ($data['data'] as $item => $value) {
-                if ($value['hospitalOutpatientId'] != null) {
-                    array_push($ids, $value['hospitalOutpatientId']);
-                }
-            }
-
-            if (!empty($ids)) {
-                $where = [
-                    ['record_date', '<=', date('Y-m-d', strtotime("-1 day"))],
-                    ['record_date', '>=', date("Y-m-d", strtotime("-2 day"))],
-                    ['hospital_outpatient_id', 'in', $ids],
-                ];
-                $list = $dataShowModel->getDatePoor($where);
-                $map = [];
-                if (!empty($list)) {
-                    foreach ($list as $item => $value) {
-                        if (isset($map[$value['hospital_outpatient_id']])) {
-                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'] - $map[$value['hospital_outpatient_id']];
-                        } else {
-                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'];
-                        }
-                    }
-                }
-            }
-
-            foreach ($data['data'] as $item => $value) {
-                if ($value['hospitalOutpatientId'] != null && isset($map[$value['hospitalOutpatientId']])) {
-                    $data['data'][$item]['regConsumerNumPoor'] = $map[$value['hospitalOutpatientId']];
-                } else {
-                    $data['data'][$item]['regConsumerNumPoor'] = '';
-                }
-            }
-
-            self::returnMsg(200, ['page' => getPage($page, $pageSize, $data['total']), 'data' => $data['data']]);
-        }
+        $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
 
         self::returnMsg(200, $result);
     }

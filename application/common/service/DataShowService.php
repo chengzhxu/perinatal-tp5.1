@@ -102,12 +102,12 @@ class DataShowService
         $bloodSugarModel = new BloodSugarModel();
         $de = $bloodSugarModel->selectCommon('t_log_data_record',
             ['record_date' => $yesterday],
-            'report_total reportTotal, reg_consumer_num regConsumerNum, hospital_outpatient_id hospitalOutpatientId');
+            'report_total, reg_consumer_num, hospital_outpatient_id, visit_num');
 
         $d = [];
         if (!empty($de)) {
             foreach ($de as $item => $value) {
-                $d[$value['hospitalOutpatientId']] = $value;
+                $d[$value['hospital_outpatient_id']] = $value;
             }
         }
 
@@ -124,9 +124,11 @@ class DataShowService
             if (isset($d[$value['hospital_outpatient_id']])) {
                 $data[$item]['increase_report_num'] = $data[$item]['report_total'] - $d[$value['hospital_outpatient_id']]['report_total'];
                 $data[$item]['increase_consumer_num'] = $value['reg_consumer_num'] - $d[$value['hospital_outpatient_id']]['reg_consumer_num'];
+                $data[$item]['increase_visit_num'] = $value['visit_num'] - $d[$value['hospital_outpatient_id']]['visit_num'];
             } else {
                 $data[$item]['increase_report_num'] = 0;
                 $data[$item]['increase_consumer_num'] = 0;
+                $data[$item]['increase_visit_num'] = 0;
             }
         }
     }

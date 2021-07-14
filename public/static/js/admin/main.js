@@ -4,6 +4,11 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         $ = layui.jquery,
         table = layui.table;
 
+    var laydate = layui.laydate;
+
+    laydate.render({
+        elem: '#recordDate'
+    });
     //表单重新渲染
     form.render();
 
@@ -18,20 +23,27 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '数据报表',
         cols: [[
-            {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left'},
+            {type: 'numbers', title: '序号', width: 50, sort: true, fixed: 'left'},
+            {field: 'recordDate', title: '日期', width: 105, sort: true, align:'center'},
             {field: 'province', title: '省份', width: 80, sort: true, align:'center'},
             {field: 'hospitalName', title: '医院名称', width: 240, sort: true, align:'center'},
             {field: 'hospitalType', title: '医院类型', width: 120, sort: true, align:'center'},
             {field: 'outpatientName', title: '科室', width: 150, sort: true, align:'center'},
             {field: 'verifyDoctorNum', title: '认证医生数', width: 110, sort: true, align:'center'},
             {field: 'regConsumerNum', title: '注册患者数', width: 150, sort: true, align:'center'},
-            {field: 'regConsumerNumPoor', title: '昨日新增注册患者数', width: 180, sort: true, align:'center'},
+            {field: 'increaseConsumerNum', title: '昨日新增注册患者数', width: 180, sort: true, align:'center'},
             {field: 'firstVerifyTime', title: '医生首次认证时间', width: 200, sort: true, align:'center'},
+            {field: 'increaseVisitNum', title: '昨日预约随访人数', width: 150, sort: true, align:'center'},
             {field: 'visitNum', title: '预约随访总数', width: 150, sort: true, align:'center'},
-            {field: 'pushReportNum', title: '推送报告总数', width: 150, sort: true, align:'center'},
-            {field: 'useWeightReportNum', title: '孕妇体重记录人数', width: 150, sort: true, align:'center'},
-            {field: 'useBiochemicalNum', title: '孕妇生化指标人数', width: 150, sort: true, align:'center'}
-
+            {field: 'increaseReportNum', title: '昨日生成报告份数', width: 150, sort: true, align:'center'},
+            {field: 'reportTotal', title: '生成报告总份数', width: 150, sort: true, align:'center'},
+            {field: 'ffqNumProgestation', title: '孕前FFQ报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'interventionNumProgestation', title: '孕前高危筛查报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'ffqNumPregnant', title: '孕期FFQ报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'gdmNumPregnant', title: '孕期GDM报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'accurateNum', title: '孕期24小时膳食报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'riskNum', title: '孕期高危筛查报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'interventionNumPregnant', title: '孕期体重增长干预报告生成总份数', width: 150, sort: true, align:'center'}
         ]],
         request: {
             pageName: 'page',
@@ -67,6 +79,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     $("#reset").click(function () {
         $('input[name="hospitalName"]').val('');
         $('input[name="province"]').val('');
+        $('input[name="outpatientName"]').val('');
     });
 });
 
