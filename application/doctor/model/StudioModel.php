@@ -803,7 +803,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                        consumerInfo.birth_date birthDate,
                        consumerInfo.pregnancy_state pregnancyState,
                        consumerInfo.last_menstrual lastMenstrual,
-                       GROUP_CONCAT(reportAnalyze.report_name) reportNameConcat,
+                       GROUP_CONCAT(DISTINCT reportAnalyze.report_name) reportNameConcat,
                        record.create_time createTime'
             )
             ->group('consumerInfo.id')
