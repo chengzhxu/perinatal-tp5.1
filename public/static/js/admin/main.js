@@ -8,6 +8,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
     laydate.render({
         elem: '#recordDate'
+        , type: 'date'
+        , range: true
+        , format: 'y-m-d'
     });
     //表单重新渲染
     form.render();

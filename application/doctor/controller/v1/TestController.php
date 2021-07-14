@@ -10,6 +10,7 @@ use app\common\service\WeightService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
+use app\doctor\model\StudioModel;
 use app\doctor\model\WeightModel;
 use app\doctor\validate\CheckOutValidate;
 use app\utils\BaseUtil;

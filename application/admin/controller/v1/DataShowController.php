@@ -30,7 +30,7 @@ class DataShowController extends Controller
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
-        $date = $request->get('recordDate', date('Y-m-d', time()));
+        $recordDate = $request->get('recordDate', '');
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
@@ -38,12 +38,20 @@ class DataShowController extends Controller
         $hospitalType = $request->get('hospitalType', '');
         $numOrder = $request->get('numOrder', '1');
 
+        if ($recordDate === '') {
+            $recordStartDate = date('Y-m-d', time());
+            $recordEndDate = date('Y-m-d', time());
+        } else {
+            $d = explode(' - ', $recordDate);
+            $recordStartDate = $d[0];
+            $recordEndDate = $d[1];
+        }
+
         $map = [];
         ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
         ($province != '' && $map['province'] = $province);
         ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
         ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
-        $map['record_date'] = $date;
 
         $order = 'reg_consumer_num desc';
         if ($numOrder == 2) {
@@ -51,7 +59,16 @@ class DataShowController extends Controller
         }
 
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
+        if ($recordStartDate == $recordEndDate) {
+            $map['record_date'] = $recordStartDate;
+            $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
+        } else {
+            $where = [
+                ['record_date', '>=', $recordStartDate],
+                ['record_date', '<=', $recordEndDate],
+            ];
+            $result = $dataShowModel->getDatePoorBetween($map, $where, $page, $pageSize, $order);
+        }
 
         self::returnMsg(200, $result);
     }
