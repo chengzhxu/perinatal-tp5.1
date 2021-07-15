@@ -481,4 +481,7 @@ class Constant
             'risk' => '孕期高危因素筛查'
         ]
     ];
+
+    /** 项目负责人 */
+    const PRINCIPAL = 'principal';
 }

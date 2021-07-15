@@ -14,6 +14,7 @@ use app\consumer\model\BloodSugarModel;
 use app\doctor\model\DataModel;
 use app\doctor\validate\DataValidate;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use PHPExcel;
 use PHPExcel_CachedObjectStorageFactory;
@@ -80,6 +81,10 @@ class DataController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__),
             0
         );
+
+        if ($this->userInfo['positional_id'] !== Constant::PRINCIPAL) {
+            self::returnMsg(5701);
+        }
 
         // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
         $dataModel = new DataModel();
