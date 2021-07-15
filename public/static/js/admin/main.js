@@ -10,7 +10,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         elem: '#recordDate'
         , type: 'date'
         , range: true
-        , format: 'y-m-d'
+        , format: 'yyyy-MM-dd'
+        , value: localDate() + " - " + localDate()
     });
     //表单重新渲染
     form.render();
@@ -83,6 +84,18 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         $('input[name="hospitalName"]').val('');
         $('input[name="province"]').val('');
         $('input[name="outpatientName"]').val('');
+        $('input[name="recordDate"]').val(localDate() + " - " + localDate());
     });
+
+    function localDate() {
+        var nowDate = new Date();
+        var year = nowDate.getFullYear();
+        var month = nowDate.getMonth() + 1 < 10 ? "0" + (nowDate.getMonth() + 1)
+            : nowDate.getMonth() + 1;
+        var day = nowDate.getDate() < 10 ? "0" + nowDate.getDate() : nowDate
+            .getDate();
+
+        return year + "-" + month + "-" + day;
+    }
 });
 
