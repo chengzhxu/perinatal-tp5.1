@@ -287,7 +287,6 @@ class DataShowModel
                     'attention.user_type' => 2,
                     'attention.is_delete' => 0,
                     'risk.is_delete' => 0,
-                    'risk.is_audio' => 1,
                     'risk.is_send' => 1,
                 ]
             )
