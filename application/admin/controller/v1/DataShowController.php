@@ -125,8 +125,8 @@ class DataShowController extends Controller
         // count calculate
         $dataShowService->diff($data);
 
-        // (new Weixin())->insertAllCommon('t_log_data_record', $data);
+        (new Weixin())->insertAllCommon('t_log_data_record', $data);
 
-        self::returnMsg(200, $data);
+        self::returnMsg();
     }
 }
