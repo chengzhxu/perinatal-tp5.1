@@ -67,7 +67,7 @@ class DataShowModel
             ->where($map)
             ->order($order)
             ->field("
-            concat({$recordStartDate}, '~', {$recordEndDate}) recordDate, 
+            concat('{$recordStartDate}', '~', '{$recordEndDate}') recordDate, 
             province, 
             hospital_name hospitalName, 
             hospital_type hospitalType,
