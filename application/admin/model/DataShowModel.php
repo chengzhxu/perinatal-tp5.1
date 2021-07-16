@@ -294,4 +294,68 @@ class DataShowModel
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
             ->select();
     }
+
+    public function exportPoor($where, $order)
+    {
+        return Db::table('t_log_data_record')
+            ->where($where)
+            ->field('
+                record_date recordDate, 
+                province, 
+                hospital_name hospitalName, 
+                hospital_type hospitalType,
+                outpatient_name outpatientName,
+                verify_doctor_num verifyDoctorNum,
+                reg_consumer_num regConsumerNum,
+                increase_consumer_num increaseConsumerNum,
+                first_verify_time firstVerifyTime,
+                increase_visit_num increaseVisitNum,
+                visit_num visitNum,
+                increase_report_num increaseReportNum,
+                report_total reportTotal,
+                ffq_num_progestation ffqNumProgestation,
+                intervention_num_progestation interventionNumProgestation,
+                ffq_num_pregnant ffqNumPregnant,
+                intervention_num_pregnant interventionNumPregnant,
+                accurate_num accurateNum,
+                risk_num riskNum,
+                weight_num weightNum,
+                hospital_outpatient_id hospitalOutpatientId
+            ')
+            ->order($order)
+            ->select();
+    }
+
+    public function exportPoorBetween($map, $where, $order, $recordStartDate, $recordEndDate)
+    {
+        return Db::table('t_log_data_record')
+            ->where($where)
+            ->where($map)
+            ->field("
+                concat('{$recordStartDate}', '~', '{$recordEndDate}') recordDate, 
+                province, 
+                hospital_name hospitalName, 
+                hospital_type hospitalType,
+                outpatient_name outpatientName,
+                max(verify_doctor_num) - min(verify_doctor_num) verifyDoctorNum,
+                max(reg_consumer_num) regConsumerNum,
+                max(reg_consumer_num) - min(reg_consumer_num) increaseConsumerNum,
+                first_verify_time firstVerifyTime,
+                max(visit_num) - min(visit_num) increaseVisitNum,
+                max(visit_num) visitNum,
+                max(report_total) - min(report_total) increaseReportNum,
+                max(report_total) reportTotal,
+                max(ffq_num_progestation) - min(ffq_num_progestation) ffqNumProgestation,
+                max(intervention_num_progestation) - min(intervention_num_progestation) interventionNumProgestation,
+                max(ffq_num_pregnant) - min(ffq_num_pregnant) ffqNumPregnant,
+                max(intervention_num_pregnant) - min(intervention_num_pregnant) interventionNumPregnant,
+                max(accurate_num) - min(accurate_num) accurateNum,
+                max(risk_num) - min(risk_num) riskNum,
+                max(weight_num) - min(weight_num) weightNum,
+                hospital_outpatient_id hospitalOutpatientId
+            ")
+            ->group('hospital_outpatient_id')
+            ->order($order)
+            ->select();
+    }
 }

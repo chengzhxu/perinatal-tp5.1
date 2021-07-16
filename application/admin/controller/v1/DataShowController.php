@@ -150,39 +150,35 @@ class DataShowController extends Controller
         $province = $request->get('province', '');
         $outpatientName = $request->get('outpatientName', '');
         $hospitalType = $request->get('hospitalType', '');
+        $numOrder = $request->get('numOrder', '1');
+        $order = 'reg_consumer_num desc';
+        if ($numOrder == 2) {
+            $order = 'reg_consumer_num asc';
+        }
 
-        $map = [
-            'record_date' => $recordDate
-        ];
+
+        $map = [];
         ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
         ($province != '' && $map['province'] = $province);
         ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
         ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
 
-        $bloodSugarModel = new BloodSugarModel();
-        $data = $bloodSugarModel->selectCommon('t_log_data_record', $map, '
-            record_date recordDate, 
-            province, 
-            hospital_name hospitalName, 
-            hospital_type hospitalType,
-            outpatient_name outpatientName,
-            verify_doctor_num verifyDoctorNum,
-            reg_consumer_num regConsumerNum,
-            increase_consumer_num increaseConsumerNum,
-            first_verify_time firstVerifyTime,
-            increase_visit_num increaseVisitNum,
-            visit_num visitNum,
-            increase_report_num increaseReportNum,
-            report_total reportTotal,
-            ffq_num_progestation ffqNumProgestation,
-            intervention_num_progestation interventionNumProgestation,
-            ffq_num_pregnant ffqNumPregnant,
-            intervention_num_pregnant interventionNumPregnant,
-            accurate_num accurateNum,
-            risk_num riskNum,
-            weight_num weightNum,
-            hospital_outpatient_id hospitalOutpatientId
-        ');
+        $dataShowModel = new DataShowModel();
+        if ($recordDate === '') {
+            $map['record_date'] = date('Y-m-d', time());
+            $data = $dataShowModel->exportPoor($map, $order);
+        } else {
+            $d = explode(' - ', $recordDate);
+            $recordStartDate = $d[0];
+            $recordEndDate = $d[1];
+
+            $where = [
+                ['record_date', '>=', $recordStartDate],
+                ['record_date', '<=', $recordEndDate],
+            ];
+
+            $data = $dataShowModel->exportPoorBetween($map, $where, $order, $recordStartDate, $recordEndDate);
+        }
 
         $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
         $cacheSettings = ['memoryCacheSize' => '512MB'];

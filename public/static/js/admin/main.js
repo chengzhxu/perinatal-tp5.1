@@ -6,6 +6,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         table = layui.table;
 
     var laydate = layui.laydate;
+
     laydate.render({
         elem: '#recordDate'
         , type: 'date'
@@ -73,7 +74,9 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
      * 加载页面
      */
     $(function () {
-        reloadTable(tableObj);
+        setTimeout(function () {
+            reloadTable(tableObj);
+        }, 100);
     });
 
     $("#query").click(function () {
