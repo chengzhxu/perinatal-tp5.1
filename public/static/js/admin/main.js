@@ -84,7 +84,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         $('input[name="hospitalName"]').val('');
         $('input[name="province"]').val('');
         $('input[name="outpatientName"]').val('');
-        $('input[name="recordDate"]').val(localDate());
+        $('input[name="recordDate"]').val(localDate() + ' - ' + localDate());
     });
 
     $("#export").click(function () {
