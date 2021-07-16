@@ -60,37 +60,37 @@ class DataShowModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function getDatePoorBetween($where, $map, $page, $pageSize, $order)
+    public function getDatePoorBetween($where, $map, $page, $pageSize, $order, $recordStartDate, $recordEndDate)
     {
         return Db::name('t_log_data_record')
             ->where($where)
             ->where($map)
             ->order($order)
-            ->field('
-            concat(min(record_date), "~", max(record_date)) recordDate, 
+            ->field("
+            concat({$recordStartDate}, '~', {$recordEndDate}) recordDate, 
             province, 
             hospital_name hospitalName, 
             hospital_type hospitalType,
             outpatient_name outpatientName,
-            max(report_total) reportTotal,
+            max(report_total) - min(report_total) reportTotal,
             max(report_total) - min(report_total) increaseReportNum,
-            max(verify_doctor_num) verifyDoctorNum,
+            max(verify_doctor_num) - min(verify_doctor_num) verifyDoctorNum,
             max(reg_consumer_num) regConsumerNum,
             max(reg_consumer_num) - min(reg_consumer_num) increaseConsumerNum,
             first_verify_time firstVerifyTime,
             max(visit_num) visitNum,
             max(visit_num) - min(visit_num) increaseVisitNum,
-            max(intervention_num_pregnant)  interventionNumPregnant,
-            max(intervention_num_progestation)  interventionNumProgestation,
-            max(ffq_num_pregnant)  ffqNumPregnant,
-            max(ffq_num_progestation)  ffqNumProgestation,
-            max(gdm_num_pregnant)  gdmNumPregnant,
-            max(gdm_num_progestation) gdmNumProgestation,
+            max(intervention_num_pregnant) - min(intervention_num_pregnant) interventionNumPregnant,
+            max(intervention_num_progestation) - min(intervention_num_progestation) interventionNumProgestation,
+            max(ffq_num_pregnant) - min(ffq_num_pregnant) ffqNumPregnant,
+            max(ffq_num_progestation) - min(ffq_num_progestation)  ffqNumProgestation,
+            max(gdm_num_pregnant) - min(gdm_num_pregnant) gdmNumPregnant,
+            max(gdm_num_progestation) - min(gdm_num_progestation) gdmNumProgestation,
             max(accurate_num) - min(accurate_num) accurateNum,
-            max(weight_num)  weightNum,
-            max(risk_num)  riskNum,
+            max(weight_num) - min(weight_num) weightNum,
+            max(risk_num) - min(risk_num) riskNum,
             hospital_outpatient_id hospitalOutpatientId
-            ')
+            ")
             ->group('hospital_outpatient_id')
             ->paginate($pageSize, false, ['page' => $page]);
     }

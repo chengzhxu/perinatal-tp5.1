@@ -36,7 +36,7 @@ class DataShowController extends Controller
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
-        $recordDate = $request->get('recordDate', date('Y-m-d', time()));
+        $recordDate = $request->get('recordDate', '');
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
@@ -48,11 +48,11 @@ class DataShowController extends Controller
             $recordStartDate = date('Y-m-d', time());
             $recordEndDate = date('Y-m-d', time());
         } else {
-            /*$d = explode(' - ', $recordDate);
+            $d = explode(' - ', $recordDate);
             $recordStartDate = $d[0];
-            $recordEndDate = $d[1];*/
-            $recordStartDate = $recordDate;
-            $recordEndDate = $recordDate;
+            $recordEndDate = $d[1];
+            /*$recordStartDate = $recordDate;
+            $recordEndDate = $recordDate;*/
         }
 
         $map = [];
@@ -68,19 +68,19 @@ class DataShowController extends Controller
 
         $dataShowModel = new DataShowModel();
         // TODO
-        if (true) {
+        if ($recordStartDate === $recordEndDate) {
             // TODO dispose today data
             if ($recordDate == date('Y-m-d', time())) {
 
             }
-            $map['record_date'] = $recordDate;
+            $map['record_date'] = $recordStartDate;
             $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
         } else {
             $where = [
                 ['record_date', '>=', $recordStartDate],
                 ['record_date', '<=', $recordEndDate],
             ];
-            $result = $dataShowModel->getDatePoorBetween($map, $where, $page, $pageSize, $order);
+            $result = $dataShowModel->getDatePoorBetween($map, $where, $page, $pageSize, $order, $recordStartDate, $recordEndDate);
         }
 
         self::returnMsg(200, $result);

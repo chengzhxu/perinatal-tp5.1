@@ -1,3 +1,4 @@
+console.log(111)
 layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function () {
     var form = layui.form,
         layer = parent.layer === undefined ? layui.layer : top.layer,
@@ -5,16 +6,16 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         table = layui.table;
 
     var laydate = layui.laydate;
-
     laydate.render({
         elem: '#recordDate'
         , type: 'date'
+        , range: true
         , format: 'yyyy-MM-dd'
-        , value: localDate()
+        , value: localDate() + ' - ' + localDate()
     });
+
     //表单重新渲染
     form.render();
-
     var userInfo = JSON.parse(localStorage.getItem("userInfo"));
     console.log(userInfo)
 
