@@ -16,8 +16,14 @@ namespace app\admin\controller\v1;
 use app\admin\model\DataShowModel;
 use app\common\model\Weixin;
 use app\common\service\DataShowService;
+use app\consumer\model\BloodSugarModel;
 use app\utils\AdminSend;
+use app\utils\Constant;
+use PHPExcel;
+use PHPExcel_CachedObjectStorageFactory;
+use PHPExcel_Settings;
 use think\Controller;
+use think\facade\Env;
 use think\Request;
 
 class DataShowController extends Controller
@@ -30,7 +36,7 @@ class DataShowController extends Controller
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
-        $recordDate = $request->get('recordDate', '');
+        $recordDate = $request->get('recordDate', date('Y-m-d', time()));
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
@@ -42,9 +48,11 @@ class DataShowController extends Controller
             $recordStartDate = date('Y-m-d', time());
             $recordEndDate = date('Y-m-d', time());
         } else {
-            $d = explode(' - ', $recordDate);
+            /*$d = explode(' - ', $recordDate);
             $recordStartDate = $d[0];
-            $recordEndDate = $d[1];
+            $recordEndDate = $d[1];*/
+            $recordStartDate = $recordDate;
+            $recordEndDate = $recordDate;
         }
 
         $map = [];
@@ -59,8 +67,13 @@ class DataShowController extends Controller
         }
 
         $dataShowModel = new DataShowModel();
-        if ($recordStartDate == $recordEndDate) {
-            $map['record_date'] = $recordStartDate;
+        // TODO
+        if (true) {
+            // TODO dispose today data
+            if ($recordDate == date('Y-m-d', time())) {
+
+            }
+            $map['record_date'] = $recordDate;
             $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
         } else {
             $where = [
@@ -128,5 +141,88 @@ class DataShowController extends Controller
         (new Weixin())->insertAllCommon('t_log_data_record', $data);
 
         self::returnMsg();
+    }
+
+    public function export(Request $request)
+    {
+        $recordDate = $request->get('recordDate', '');
+        $hospitalName = $request->get('hospitalName', '');
+        $province = $request->get('province', '');
+        $outpatientName = $request->get('outpatientName', '');
+        $hospitalType = $request->get('hospitalType', '');
+
+        $map = [
+            'record_date' => $recordDate
+        ];
+        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
+        ($province != '' && $map['province'] = $province);
+        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
+        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
+
+        $bloodSugarModel = new BloodSugarModel();
+        $data = $bloodSugarModel->selectCommon('t_log_data_record', $map, '
+            record_date recordDate, 
+            province, 
+            hospital_name hospitalName, 
+            hospital_type hospitalType,
+            outpatient_name outpatientName,
+            verify_doctor_num verifyDoctorNum,
+            reg_consumer_num regConsumerNum,
+            increase_consumer_num increaseConsumerNum,
+            first_verify_time firstVerifyTime,
+            increase_visit_num increaseVisitNum,
+            visit_num visitNum,
+            increase_report_num increaseReportNum,
+            report_total reportTotal,
+            ffq_num_progestation ffqNumProgestation,
+            intervention_num_progestation interventionNumProgestation,
+            ffq_num_pregnant ffqNumPregnant,
+            intervention_num_pregnant interventionNumPregnant,
+            accurate_num accurateNum,
+            risk_num riskNum,
+            weight_num weightNum,
+            hospital_outpatient_id hospitalOutpatientId
+        ');
+
+        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheSettings = ['memoryCacheSize' => '512MB'];
+        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
+        $excel = new PHPExcel();
+
+        $excel->setActiveSheetIndex(0);
+        $excel->getActiveSheet()->setTitle($recordDate);
+
+        // 列标
+        $start = "A";
+        foreach (Constant::DATA_SHOW_MAPPING as $i => $v) {
+            $excel->getActiveSheet()->SetCellValue($start.'1', $v);
+            $start++;
+        }
+
+        if (!empty($data)) {
+            $sub = 2;
+            $subStart = "A";
+            foreach ($data as $i1 => $v1) {
+                foreach ($v1 as $i2 => $v2) {
+                    $excel->getActiveSheet()->SetCellValue($subStart . $sub, $v2);
+                    $subStart++;
+                }
+                $sub++;
+                $subStart = "A";
+            }
+        }
+
+        $objWriter = new \PHPExcel_Writer_Excel2007($excel);
+        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
+            mkdir(Env::get('root_path') . 'public/static/upload');
+        }
+
+        $fileName = time() . '-' .$recordDate .'.xlsx';
+        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $objWriter->save($save);
+        // 获取文件下载地址
+        $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
+
+        self::returnMsg(200, ["exportUrl" => $url]);
     }
 }

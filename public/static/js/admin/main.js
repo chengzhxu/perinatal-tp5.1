@@ -9,9 +9,8 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
     laydate.render({
         elem: '#recordDate'
         , type: 'date'
-        , range: true
         , format: 'yyyy-MM-dd'
-        , value: localDate() + " - " + localDate()
+        , value: localDate()
     });
     //表单重新渲染
     form.render();
@@ -27,7 +26,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '数据报表',
         cols: [[
-            {type: 'numbers', title: '序号', width: 50, sort: true, fixed: 'left'},
+            {type: 'numbers', title: '序号', width: 70, sort: true, fixed: 'left'},
             {field: 'recordDate', title: '日期', width: 105, sort: true, align:'center'},
             {field: 'province', title: '省份', width: 80, sort: true, align:'center'},
             {field: 'hospitalName', title: '医院名称', width: 240, sort: true, align:'center'},
@@ -44,10 +43,10 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'ffqNumProgestation', title: '孕前FFQ报告生成总份数', width: 150, sort: true, align:'center'},
             {field: 'interventionNumProgestation', title: '孕前高危筛查报告生成总份数', width: 150, sort: true, align:'center'},
             {field: 'ffqNumPregnant', title: '孕期FFQ报告生成总份数', width: 150, sort: true, align:'center'},
-            {field: 'gdmNumPregnant', title: '孕期GDM报告生成总份数', width: 150, sort: true, align:'center'},
+            {field: 'interventionNumPregnant', title: '孕期GDM报告生成总份数', width: 150, sort: true, align:'center'},
             {field: 'accurateNum', title: '孕期24小时膳食报告生成总份数', width: 150, sort: true, align:'center'},
             {field: 'riskNum', title: '孕期高危筛查报告生成总份数', width: 150, sort: true, align:'center'},
-            {field: 'interventionNumPregnant', title: '孕期体重增长干预报告生成总份数', width: 150, sort: true, align:'center'}
+            {field: 'weightNum', title: '孕期体重增长干预报告生成总份数', width: 150, sort: true, align:'center'}
         ]],
         request: {
             pageName: 'page',
@@ -84,11 +83,34 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         $('input[name="hospitalName"]').val('');
         $('input[name="province"]').val('');
         $('input[name="outpatientName"]').val('');
-        $('input[name="recordDate"]').val(localDate() + " - " + localDate());
+        $('input[name="recordDate"]').val(localDate());
+    });
+
+    $("#export").click(function () {
+        var recordDate = $('input[name="recordDate"]').val();
+        $.ajax({
+            type: "GET",
+            method: 'get',
+            headers: {token: localStorage.getItem("token")},
+            url: '/v1/admin/api/dataShow/export?recordDate=' + recordDate,
+            data: '',
+            success: function (result) {
+                if (result.code == 200) {
+                    window.location.href = result.content.exportUrl;
+                } else {
+                    layer.msg(result.msg);
+                }
+            },
+            error: function (data) {
+
+                layer.msg(data.responseJSON.msg);
+            }
+        })
     });
 
     function localDate() {
         var nowDate = new Date();
+        nowDate.setTime(nowDate.getTime() - 24 * 60 * 60 * 1000);
         var year = nowDate.getFullYear();
         var month = nowDate.getMonth() + 1 < 10 ? "0" + (nowDate.getMonth() + 1)
             : nowDate.getMonth() + 1;
