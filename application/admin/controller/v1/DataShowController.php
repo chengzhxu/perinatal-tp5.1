@@ -45,8 +45,8 @@ class DataShowController extends Controller
         $numOrder = $request->get('numOrder', '1');
 
         if ($recordDate === '') {
-            $recordStartDate = date('Y-m-d', time());
-            $recordEndDate = date('Y-m-d', time());
+            $recordStartDate = date("Y-m-d",strtotime("-1 day"));
+            $recordEndDate = date("Y-m-d",strtotime("-1 day"));
         } else {
             $d = explode(' - ', $recordDate);
             $recordStartDate = $d[0];

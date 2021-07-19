@@ -131,7 +131,7 @@ class DataShowModel
                     'record.is_delete' => 0,
                 ]
             )
-            ->field('hospitalOutpatient.id hospitalOutpatientId, record.verify_time verifyTime, count(DISTINCT doctorInfo.id) num')
+            ->field('hospitalOutpatient.id hospitalOutpatientId, min(record.verify_time) verifyTime, count(DISTINCT doctorInfo.id) num')
             ->select();
     }
 
