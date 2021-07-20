@@ -45,15 +45,15 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
                     k = '<button class="layui-btn layui-btn-sm" lay-event="columnAuthorization" >列表授权</button>';
 
-                    if (data.isUseCenter === 0) {
+                    /*if (data.isUseCenter === 0) {
                         l = '<button class="layui-btn  layui-btn-danger layui-btn-sm layui-btn-disabled" disabled lay-event="timeLimit" >限时设置</button>';
                         p = '<button class="layui-btn layui-btn-sm" lay-event="startPermission" >启动配置权限</button>';
                     } else {
                         l = '<button class="layui-btn layui-btn-sm" lay-event="timeLimit" >限时设置</button>';
                         p = '<button class="layui-btn layui-btn-sm" lay-event="stopPermission" >关闭配置权限</button>';
-                    }
+                    }*/
 
-                    return c + b + e + f + k + l + p + d;
+                    return c + b + e + f + k + d;
                 }, unresize: true, align: 'center'
             },
             {
