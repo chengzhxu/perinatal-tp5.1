@@ -158,6 +158,7 @@ class EvaluationService
         }
 
         $illnesses = [];
+        $feature = [];
         if (isset($questions[11]) && $questions[11] == 1) {
 
             $groupItem = WxConsumerInfoModel::DISEASE_GROUP;
@@ -179,12 +180,12 @@ class EvaluationService
 
         (isset($questions[11]) && $questions[11] == 1) && $illnesses[] = 'diabetes';
 
-        ($bmi >= 28) && $illnesses[] = 'fat';
-        ($age >= 35) && $illnesses[] = 'advanced_age';
-        (isset($questions[19]) && $questions[19] == 1) && $illnesses[] = 'polycystic_ovary_syndrome';
-        (isset($questions[31]) && $questions[31] == 1) && $illnesses[] = 'history_gdm';
-        (isset($questions[28]) && $questions[28] == 1) && $illnesses[] = 'giant_birth_history';
-        (isset($questions[41]) && $questions[41] >  1) && $illnesses[] = 'multiplets';
+        ($bmi >= 28) && $illnesses[] = 'fat' && array_push($feature, 'fat');
+        ($age >= 35) && $illnesses[] = 'advanced_age' && array_push($feature, 'advanced_age');
+        (isset($questions[19]) && $questions[19] == 1) && $illnesses[] = 'polycystic_ovary_syndrome' && array_push($feature, 'polycystic_ovary_syndrome');
+        (isset($questions[31]) && $questions[31] == 1) && $illnesses[] = 'history_gdm' && array_push($feature, 'history_gdm');
+        (isset($questions[28]) && $questions[28] == 1) && $illnesses[] = 'giant_birth_history' && array_push($feature, 'giant_birth_history');
+        (isset($questions[41]) && $questions[41] >  1) && $illnesses[] = 'multiplets' && array_push($feature, 'multiplets');
 
         (isset($questions[12]) && $questions[12] == 1) && $illnesses[] = 'high_blood_pressure';
         (isset($questions[13]) && $questions[13] == 1) && $illnesses[] = 'hyperlipidemia';
@@ -194,7 +195,7 @@ class EvaluationService
             (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
         }
 
-        return [$groupItem, $illnesses];
+        return [$groupItem, $illnesses, $feature];
     }
 
     public function getRiskScreeningIllness(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
@@ -208,7 +209,6 @@ class EvaluationService
         }
 
         $illnesses = [];
-
 
         ($bmi >= 24) && $illnesses['bmi'][] = '≥ 24';
         ($bmi < 18.5) && $illnesses['bmi'][] = '< 18.5';

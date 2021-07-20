@@ -24,6 +24,7 @@ use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
+use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -112,7 +113,7 @@ class EvaluationController extends Controller
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses, $feature) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
 
         // 3.更新数据
 
@@ -162,7 +163,9 @@ class EvaluationController extends Controller
         // 8.推送记体重数据
         $pushService->addWeightTemplate($consumer);
 
-        (new EventService())->sendEvent('send_custom_message', ['consumerId' => $userInfo['id'], 'openId' => $userInfo['openid'], 'event' => 'gdm']);
+        /** 发送自定义消息 */
+        // TODO
+        (new SendService())->message('', 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
 

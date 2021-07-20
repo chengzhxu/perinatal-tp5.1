@@ -481,4 +481,6 @@ class Constant
             'risk' => '孕期高危因素筛查'
         ]
     ];
+
+    const ALL = 'all';
 }

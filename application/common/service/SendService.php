@@ -14,6 +14,7 @@ namespace app\common\service;
 
 
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
 
 class SendService
@@ -28,13 +29,15 @@ class SendService
 
     public function savePregnant($relOutpatientId, $doctorId, $param)
     {
+        $pushRule = count($param['pushRule']) == 1 && $param['pushRule'][0] == Constant::ALL ? Constant::ALL : json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE);
         $data = [
             'rel_outpatient_id' => $relOutpatientId,
             'push_event' => $param['pushEvent'],
             'pregnancy_state' => Constant::PREGNANCY_STATE[1],
-            'push_rule' => json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE),
+            'push_rule' => $pushRule,
             'push_message' => $param['pushMessage'],
-            'group_label' => $param['groupLabel']
+            'group_label' => $param['groupLabel'],
+            'rule_num' => $pushRule == Constant::ALL ? 0 : count($param['pushRule']),
         ];
 
         if (isset($param['messageId']) && $param['messageId'] != '' ) {
@@ -68,5 +71,61 @@ class SendService
                     'is_delete' => 0
                 ], ['push_message' => $pushMessage, 'update_by' => $doctorId]);
         }
+    }
+
+    public function message($relOutpatientId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null)
+    {
+
+        $ruleNum = count($pushRule);
+
+        $where = [
+            ['rel_outpatient_id', '=', $relOutpatientId],
+            ['push_event', '=', $pushEvent],
+            ['pregnancy_state', '=', $pregnancyState],
+            ['is_delete', '=', 0],
+            ['rule_num', 'in', [0, $ruleNum]],
+        ];
+
+        $bloodSugarModel = new BloodSugarModel();
+        $data = $bloodSugarModel->selectCommon('t_push_custom_message', $where, 'push_message pushMessage, push_rule pushRule, group_label groupLabel');
+
+        $message = [];
+
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                if ($groupLabel !== null && $groupLabel == $value['groupLabel']) {
+                    if ($value['pushRule'] != '') {
+                        if (Constant::ALL == $value['pushRule']) {
+                            array_push($message, $value['pushMessage']);
+                        } else {
+                            $flag = $this->validate($pushRule, $value['pushRule']);
+                            if (!$flag) {
+                                continue;
+                            } else {
+                                array_push($message, $value['pushMessage']);
+                            }
+                        }
+                    }
+                }
+
+                if (Constant::ALL == $value['groupLabel']) {
+                    array_push($message, $value['pushMessage']);
+                }
+            }
+        }
+
+        return $message;
+    }
+
+    private function validate($local, $pushRule)
+    {
+        $i = json_decode($pushRule, true);
+        foreach ($i as $i1 => $v1) {
+            if (!in_array($v1, $local)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

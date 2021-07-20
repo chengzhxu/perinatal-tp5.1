@@ -56,8 +56,7 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
@@ -94,8 +93,7 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         $weiXin = new Weixin();
