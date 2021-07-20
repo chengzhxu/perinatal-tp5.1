@@ -808,8 +808,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->group('consumerInfo.id')
             ->order('record.first_record asc, reportAnalyze.id asc')
-            ->buildSql();
-            // ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 
     public function countBoth($row, $where)
