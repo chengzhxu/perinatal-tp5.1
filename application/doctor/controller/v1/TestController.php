@@ -7,14 +7,17 @@ use app\common\logic\redis\RedisManager;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\WeightService;
+use app\doctor\model\ClientModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\SendModel;
+use app\doctor\model\StudioModel;
 use app\doctor\model\WeightModel;
 use app\doctor\validate\CheckOutValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
 use app\utils\Send;
@@ -137,7 +140,12 @@ class TestController extends Controller
      */
     public function testseven()
     {
-        $gestationAge = week('2020-07-30', strtotime('2021-04-21'), 1);
-        var_dump($gestationAge);
+        $a = [
+            'a_b' => [
+                'c_d' => 'e_f'
+            ]
+        ];
+
+        var_dump(CommonUtil::camelCase($a));
     }
 }

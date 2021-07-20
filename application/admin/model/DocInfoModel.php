@@ -56,7 +56,7 @@ class DocInfoModel extends Model
                       twui.sex AS sex')
             ->join('t_hospital th', 'twdi.hospital_id = th.id', 'LEFT')
             ->join('t_wx_user_info twui', 'twdi.user_id = twui.id', 'inner')
-            ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.id', 'LEFT')
+            ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.item_key', 'LEFT')
             ->join('t_outpatient outpatient', 'outpatient.id = twdi.department_id AND outpatient.is_delete = 0', 'LEFT')
 //            -> buildSql();
             -> order("twdi.id", "desc")

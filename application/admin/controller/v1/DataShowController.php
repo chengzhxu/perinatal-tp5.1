@@ -15,9 +15,15 @@ namespace app\admin\controller\v1;
 
 use app\admin\model\DataShowModel;
 use app\common\model\Weixin;
+use app\common\service\DataShowService;
+use app\consumer\model\BloodSugarModel;
 use app\utils\AdminSend;
-use app\utils\CommonUtil;
+use app\utils\Constant;
+use PHPExcel;
+use PHPExcel_CachedObjectStorageFactory;
+use PHPExcel_Settings;
 use think\Controller;
+use think\facade\Env;
 use think\Request;
 
 class DataShowController extends Controller
@@ -30,66 +36,51 @@ class DataShowController extends Controller
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $recordDate = $request->get('recordDate', '');
 
         $hospitalName = $request->get('hospitalName', '');
         $province = $request->get('province', '');
+        $outpatientName = $request->get('outpatientName', '');
+        $hospitalType = $request->get('hospitalType', '');
         $numOrder = $request->get('numOrder', '1');
 
+        if ($recordDate === '') {
+            $recordStartDate = date("Y-m-d",strtotime("-1 day"));
+            $recordEndDate = date("Y-m-d",strtotime("-1 day"));
+        } else {
+            $d = explode(' - ', $recordDate);
+            $recordStartDate = $d[0];
+            $recordEndDate = $d[1];
+            /*$recordStartDate = $recordDate;
+            $recordEndDate = $recordDate;*/
+        }
+
         $map = [];
-        if ($hospitalName != '') {
-            $map['hospitalName'] = $hospitalName;
-        }
+        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
+        ($province != '' && $map['province'] = $province);
+        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
+        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
 
-        if ($province != '') {
-            $map['province'] = $province;
-        }
-
-        $order = 'regConsumerNum desc';
+        $order = 'reg_consumer_num desc';
         if ($numOrder == 2) {
-            $order = 'regConsumerNum asc';
+            $order = 'reg_consumer_num asc';
         }
 
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow($map, $page, $pageSize, $order);
+        // TODO
+        if ($recordStartDate === $recordEndDate) {
+            // TODO dispose today data
+            if ($recordDate == date('Y-m-d', time())) {
 
-        if (!empty($result)) {
-            $data = $result->toArray();
-
-            $ids = [];
-            foreach ($data['data'] as $item => $value) {
-                if ($value['hospitalOutpatientId'] != null) {
-                    array_push($ids, $value['hospitalOutpatientId']);
-                }
             }
-
-            if (!empty($ids)) {
-                $where = [
-                    ['record_date', '<=', date('Y-m-d', strtotime("-1 day"))],
-                    ['record_date', '>=', date("Y-m-d", strtotime("-2 day"))],
-                    ['hospital_outpatient_id', 'in', $ids],
-                ];
-                $list = $dataShowModel->getDatePoor($where);
-                $map = [];
-                if (!empty($list)) {
-                    foreach ($list as $item => $value) {
-                        if (isset($map[$value['hospital_outpatient_id']])) {
-                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'] - $map[$value['hospital_outpatient_id']];
-                        } else {
-                            $map[$value['hospital_outpatient_id']] = $value['reg_consumer_num'];
-                        }
-                    }
-                }
-            }
-
-            foreach ($data['data'] as $item => $value) {
-                if ($value['hospitalOutpatientId'] != null && isset($map[$value['hospitalOutpatientId']])) {
-                    $data['data'][$item]['regConsumerNumPoor'] = $map[$value['hospitalOutpatientId']];
-                } else {
-                    $data['data'][$item]['regConsumerNumPoor'] = '';
-                }
-            }
-
-            self::returnMsg(200, ['page' => getPage($page, $pageSize, $data['total']), 'data' => $data['data']]);
+            $map['record_date'] = $recordStartDate;
+            $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
+        } else {
+            $where = [
+                ['record_date', '>=', $recordStartDate],
+                ['record_date', '<=', $recordEndDate],
+            ];
+            $result = $dataShowModel->getDatePoorBetween($map, $where, $page, $pageSize, $order, $recordStartDate, $recordEndDate);
         }
 
         self::returnMsg(200, $result);
@@ -103,26 +94,131 @@ class DataShowController extends Controller
      * @param
      * @name time
      */
-    public function record()
+    public function record(Request $request, DataShowService $dataShowService)
     {
 
         $dataShowModel = new DataShowModel();
-        $result = $dataShowModel->getDataShow([], 1, 99999, '');
-        $arr = $result->toArray();
+        $hospital = $dataShowModel->getHospitalInfo();
 
-        $weiXin = new Weixin();
-
-        foreach ($arr['data'] as $item => $value) {
-            $local = [];
-
-            foreach ($value as $i => $v) {
-                $local[CommonUtil::humpToLine($i)] = $v;
+        $data = [];
+        if (!empty($hospital)) {
+            foreach ($hospital as $item => $value) {
+                $data[$value['hospital_outpatient_id']] = $value;
             }
-
-            $local['record_date'] = date('Y-m-d', time());
-            $weiXin->insertCommon('t_log_data_record', $local);
+            unset($hospital);
         }
 
+        // add verify doctor num
+        $dataShowService->verifyDoctorNum($data);
+
+        // add register consumer num
+        $dataShowService->regConsumerNum($data);
+
+        // add visit num
+        $dataShowService->visitNum($data);
+
+        // add ffq num
+        $dataShowService->ffqNum($data);
+
+        // add gdm num
+        $dataShowService->gdmNum($data);
+
+        // add evaluation num
+        $dataShowService->evaluation($data);
+
+        // add accurate num
+        $dataShowService->accurate($data);
+
+        // add weight num
+        $dataShowService->weight($data);
+
+        // add risk num
+        $dataShowService->risk($data);
+
+        // count calculate
+        $dataShowService->diff($data);
+
+        (new Weixin())->insertAllCommon('t_log_data_record', $data);
+
         self::returnMsg();
+    }
+
+    public function export(Request $request)
+    {
+        $recordDate = $request->get('recordDate', '');
+        $hospitalName = $request->get('hospitalName', '');
+        $province = $request->get('province', '');
+        $outpatientName = $request->get('outpatientName', '');
+        $hospitalType = $request->get('hospitalType', '');
+        $numOrder = $request->get('numOrder', '1');
+        $order = 'reg_consumer_num desc';
+        if ($numOrder == 2) {
+            $order = 'reg_consumer_num asc';
+        }
+
+
+        $map = [];
+        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
+        ($province != '' && $map['province'] = $province);
+        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
+        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
+
+        $dataShowModel = new DataShowModel();
+        if ($recordDate === '') {
+            $map['record_date'] = date('Y-m-d', time());
+            $data = $dataShowModel->exportPoor($map, $order);
+        } else {
+            $d = explode(' - ', $recordDate);
+            $recordStartDate = $d[0];
+            $recordEndDate = $d[1];
+
+            $where = [
+                ['record_date', '>=', $recordStartDate],
+                ['record_date', '<=', $recordEndDate],
+            ];
+
+            $data = $dataShowModel->exportPoorBetween($map, $where, $order, $recordStartDate, $recordEndDate);
+        }
+
+        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheSettings = ['memoryCacheSize' => '512MB'];
+        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
+        $excel = new PHPExcel();
+
+        $excel->setActiveSheetIndex(0);
+        $excel->getActiveSheet()->setTitle($recordDate);
+
+        // 列标
+        $start = "A";
+        foreach (Constant::DATA_SHOW_MAPPING as $i => $v) {
+            $excel->getActiveSheet()->SetCellValue($start.'1', $v);
+            $start++;
+        }
+
+        if (!empty($data)) {
+            $sub = 2;
+            $subStart = "A";
+            foreach ($data as $i1 => $v1) {
+                foreach ($v1 as $i2 => $v2) {
+                    $excel->getActiveSheet()->SetCellValue($subStart . $sub, $v2);
+                    $subStart++;
+                }
+                $sub++;
+                $subStart = "A";
+            }
+        }
+
+        $objWriter = new \PHPExcel_Writer_Excel2007($excel);
+        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
+            mkdir(Env::get('root_path') . 'public/static/upload');
+        }
+
+        $fileName = time() . '-' .$recordDate .'.xlsx';
+        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $objWriter->save($save);
+        // 获取文件下载地址
+        $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
+
+        self::returnMsg(200, ["exportUrl" => $url]);
     }
 }
