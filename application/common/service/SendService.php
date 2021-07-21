@@ -73,8 +73,23 @@ class SendService
         }
     }
 
-    public function message($relOutpatientId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null)
+    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null)
     {
+
+        $weiXin = new Weixin();
+        $relOutpatient = $weiXin->queryCommonOrder('t_attention',
+            [
+                'attention_user' => $consumerId,
+                'user_type' => 2,
+                'source_type' => 3,
+                'is_delete' => 0,
+            ], '*', 'id desc');
+
+        if (empty($relOutpatient)) {
+            return;
+        } else {
+            $relOutpatientId = $relOutpatient['attention_source'];
+        }
 
         $ruleNum = count($pushRule);
 
@@ -112,9 +127,11 @@ class SendService
                     array_push($message, $value['pushMessage']);
                 }
             }
+        } else {
+            $message = (new EventService())->defaultMessagePush($pushEvent, $pregnancyState);
         }
 
-        return $message;
+        MessageService::sendAndRecord($message, $pushEvent, $pushEvent, $consumerId, null);
     }
 
     private function validate($local, $pushRule)

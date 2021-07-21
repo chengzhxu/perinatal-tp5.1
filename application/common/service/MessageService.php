@@ -14,6 +14,8 @@ namespace app\common\service;
 
 
 use app\common\model\Weixin;
+use app\common\model\WxUserInfoModel;
+use app\doctor\model\InterventionModel;
 
 class MessageService
 {
@@ -31,4 +33,15 @@ class MessageService
         ]);
     }
 
+    public static function sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, $messageUrl = null)
+    {
+        $interventionModel = new InterventionModel();
+        $userInfo = $interventionModel->selectConsumerInfo($consumerId);
+
+        foreach ($message as $item => $value) {
+            subSendCustomMsg($userInfo['openid'], $value, WxUserInfoModel::USER_TYPE_CONSUMER);
+            MessageService::insertMessageCenter($consumerId, $pushEvent, $messageTitle, $value, $messageUrl);
+        }
+
+    }
 }
