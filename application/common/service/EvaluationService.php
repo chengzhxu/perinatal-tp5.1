@@ -266,7 +266,7 @@ class EvaluationService
             $groupItem = Constant::HIGH_RISK_GROUP;
         }
 
-        return [$groupItem, $illnesses];
+        return [$groupItem, $illnesses, $feature];
     }
 
     /**

@@ -165,7 +165,7 @@ class EvaluationController extends Controller
 
         /** 发送自定义消息 */
         // TODO
-        (new SendService())->message('', 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+        (new SendService())->message($userInfo['id'], 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
 
