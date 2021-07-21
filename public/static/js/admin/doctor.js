@@ -19,6 +19,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
             {field: 'name', title: '姓名', width: 120},
             {field: 'department', title: '部门', width: 150},
             {field: 'hospitalName', title: '医院名称', width: 150, sort: true},
+            {field: 'positional', title: '职称', width: 150, sort: true},
             {field: 'subscribeTime', title: '关注时间', width: 150, sort: true},
             {
                 field: 'status', title: '状态', width: 100, sort: true, totalRow: true, templet: function (d) {

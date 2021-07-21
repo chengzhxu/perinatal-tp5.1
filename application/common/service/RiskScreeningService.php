@@ -38,4 +38,19 @@ class RiskScreeningService
         return $answers;
     }
 
+    public function earlyOverWeight($lastMenstrual, $lastWeight, $nowWeight)
+    {
+
+        if ($lastWeight == '') {
+            return 0;
+        }
+
+        $week = getGestationalWeek($lastMenstrual, date('Y-m-d', time()));
+
+        if ($week == 'early' && $lastWeight - $nowWeight > 2) {
+            return 1;
+        }
+
+        return 0;
+    }
 }

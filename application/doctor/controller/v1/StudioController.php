@@ -172,6 +172,7 @@ class StudioController extends UserInfoController
         $screeningType = $request->get("screeningType", '');
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
+        $auditStatus = $request->get("auditStatus", '');
 
         $base = [];
         /** 组标签 */
@@ -195,6 +196,9 @@ class StudioController extends UserInfoController
 
         if ($pregnancyState != '') {
             $base[] = ['consumerInfo.pregnancy_state', '=', $pregnancyState];
+        }
+        if ($auditStatus !== '') {
+            $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
 
         $raw = '1 = 1 ';
@@ -599,10 +603,6 @@ class StudioController extends UserInfoController
 
             $isGroupChange = empty($logGroup) ? 0 : $logGroup->is_group_change ? 1 : 0;
             $userInfo['isGroupChange'] = $isGroupChange;
-
-            // 加入胎数
-            $answer = $weiXin->queryCommon('t_answer', ['consumer_id' => $consumerId, 'question_code' => 41, 'is_delete' => 0], 'answer');
-            $userInfo['births'] = empty($answer) ? '' : $answer['answer'];
 
             $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
             $userInfo['interventionNum'] = $interventionNum;
@@ -1202,6 +1202,7 @@ class StudioController extends UserInfoController
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['born_weight'] = $param['bornWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
+            $data['births'] = $param['births'];
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
@@ -1310,6 +1311,7 @@ class StudioController extends UserInfoController
                         ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
                 }
 
+                $weiXin->updateCommon('t_answer', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'question_code' => 41], ['answer' => $param['births']]);
             } else {
                 $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
 

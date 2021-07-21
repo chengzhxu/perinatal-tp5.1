@@ -833,7 +833,7 @@ class InterventionController extends UserInfoController
             }
         }
 
-        (new ReportAnalyzeService())->have($data['consumer_id'], $consumerInfo['pregnancyState'], 'gdm', $interventionId);
+        (new ReportAnalyzeService())->have($data['consumer_id'], $consumerInfo['pregnancyState'], 'gdm');
 
         self::returnMsg(200, $result);
     }

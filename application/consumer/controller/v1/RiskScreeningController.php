@@ -288,6 +288,9 @@ class RiskScreeningController
         $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
+        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
+        $res['isEarlyOverWeight'] = $isEarlyOverWeight;
+
         $redSign = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
         $res['isSign'] = !empty($redSign) && $redSign['isSign'] === 0 ? 0 : 1;
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : null;
@@ -302,7 +305,7 @@ class RiskScreeningController
         self::returnMsg(200, $data);
     }
 
-    public function getRiskScreeningResult(Request $request)
+    public function getRiskScreeningResult(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
         $userInfo = $request->userInfo;
 
@@ -345,6 +348,13 @@ class RiskScreeningController
             $result['illnessList'] = json_decode($risk['illnessList'], true);
             $result['isSend'] = $risk['isSend'];
         }
+
+        /* @var ConsumerWeightModel $lastWeight */
+        $lastWeight = $weightService->lastWeight($userInfo['id']);
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
+
+        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $nowWeight, $userInfo['pregnancy_weight']);
+        $result['isEarlyOverWeight'] = $isEarlyOverWeight;
 
         self::returnMsg(200, $result);
     }

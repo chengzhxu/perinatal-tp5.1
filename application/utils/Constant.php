@@ -482,5 +482,31 @@ class Constant
         ]
     ];
 
+    /** 项目负责人 */
+    const PRINCIPAL = 'principal';
+    const DATA_SHOW_MAPPING = [
+        'recordDate' => '日期',
+        'province' => '省份',
+        'hospitalName' => '医院名称',
+        'hospitalType' => '医院类型',
+        'outpatientName' => '科室',
+        'verifyDoctorNum' => '认证医生数',
+        'regConsumerNum' => '注册患者数',
+        'increaseConsumerNum' => '昨日新增注册患者数',
+        'firstVerifyTime' => '医生首次认证时间',
+        'increaseVisitNum' => '昨日预约随访人数',
+        'visitNum' => '预约随访总数',
+        'increaseReportNum' => '昨日生成报告份数',
+        'reportTotal' => '生成报告总份数',
+        'ffqNumProgestation' => '孕前FFQ报告生成总份数',
+        'interventionNumProgestation' => '孕前高危筛查报告生成总份数',
+        'ffqNumPregnant' => '孕期FFQ报告生成总份数',
+        'interventionNumPregnant' => '孕期GDM报告生成总份数',
+        'accurateNum' => '孕期24小时膳食报告生成总份数',
+        'riskNum' => '孕期高危筛查报告生成总份数',
+        'weightNum' => '孕期体重增长干预报告生成总份数',
+        'hospitalOutpatientId' => '门诊id',
+    ];
+
     const ALL = 'all';
 }

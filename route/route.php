@@ -243,5 +243,7 @@ Route::group(
 
         // 查询数据
         Route::rule('/getDataShow', 'admin/:version.dataShow/getDataShow', 'get|options')->middleware(['admin']);
+
+        Route::rule('/dataShow/export', 'admin/:version.dataShow/export', 'get|options')->middleware(['admin']);
     }
 )->middleware(['log']);
