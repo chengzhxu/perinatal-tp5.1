@@ -30,6 +30,8 @@ class SendService
     public function savePregnant($relOutpatientId, $doctorId, $param)
     {
         $pushRule = count($param['pushRule']) == 1 && $param['pushRule'][0] == Constant::ALL ? Constant::ALL : json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE);
+        $param['groupLabel'] = $param['groupLabel'] == '' ? Constant::ALL : $param['groupLabel'];
+
         $data = [
             'rel_outpatient_id' => $relOutpatientId,
             'push_event' => $param['pushEvent'],
@@ -39,6 +41,8 @@ class SendService
             'group_label' => $param['groupLabel'],
             'rule_num' => $pushRule == Constant::ALL ? 0 : count($param['pushRule']),
         ];
+
+        $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $param['pushEvent'], $param['groupLabel'], $param['pushRule']);
 
         if (isset($param['messageId']) && $param['messageId'] != '' ) {
             $data['update_by'] = $doctorId;
@@ -52,24 +56,38 @@ class SendService
     public function saveProgestation($relOutpatientId, $doctorId, $pushEvent, $pushMessage)
     {
 
-        $count = $this->weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $relOutpatientId, 'is_delete' => 0, 'push_event' => $pushEvent]);
+        $count = $this->weiXin->countCommon('t_push_custom_message',
+            [
+                'rel_outpatient_id' => $relOutpatientId,
+                'is_delete' => 0,
+                'push_event' => $pushEvent,
+                'pregnancy_state' => Constant::PREGNANCY_STATE[0]
+            ]);
 
         if ($count == 0) {
-            $this->weiXin->insertCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $relOutpatientId,
-                    'push_event' => $pushEvent,
-                    'push_message' => $pushMessage,
-                    'create_by' => $doctorId,
-                    'pregnancy_state' => Constant::PREGNANCY_STATE[0]
-                ]);
+            $data = [
+                'rel_outpatient_id' => $relOutpatientId,
+                'push_event' => $pushEvent,
+                'push_message' => $pushMessage,
+                'create_by' => $doctorId,
+                'pregnancy_state' => Constant::PREGNANCY_STATE[0],
+                // TODO 孕前消息发送部分组和规则
+                'group_label' => Constant::ALL,
+                'push_rule' => Constant::ALL,
+            ];
+            $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $pushEvent, $data['group_label'], $data['push_rule']);
+
+            $this->weiXin->insertCommon('t_push_custom_message', $data);
         } else {
+
+            $messageTitle = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
             $this->weiXin->updateCommon('t_push_custom_message',
                 [
                     'rel_outpatient_id' => $relOutpatientId,
                     'push_event' => $pushEvent,
-                    'is_delete' => 0
-                ], ['push_message' => $pushMessage, 'update_by' => $doctorId]);
+                    'is_delete' => 0,
+                    'pregnancy_state' => Constant::PREGNANCY_STATE[0]
+                ], ['push_message' => $pushMessage, 'update_by' => $doctorId, 'message_title' => $messageTitle]);
         }
     }
 
@@ -131,7 +149,9 @@ class SendService
             $message = (new EventService())->defaultMessagePush($pushEvent, $pregnancyState);
         }
 
-        MessageService::sendAndRecord($message, $pushEvent, $pushEvent, $consumerId, null);
+        $messageTitle = Constant::REPORT_MAPPING[$pregnancyState][$pushEvent];
+
+        MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
     }
 
     private function validate($local, $pushRule)
@@ -144,5 +164,33 @@ class SendService
         }
 
         return true;
+    }
+
+    private function messageTitle($pregnancy, $event, $group, $illness)
+    {
+
+        $var1 = Constant::REPORT_MAPPING[$pregnancy][$event];
+
+        if ($pregnancy == Constant::PREGNANCY_STATE[1]) {
+            $local = Constant::ILLNESS_GROUP[$event][$group];
+            $var2 = $local['name'];
+            $var3 = '';
+
+            if (!empty($local['illness']) && is_array($illness) && !empty($illness)) {
+                foreach ($illness as $item => $value) {
+                    $var3 .= $local['illness'][$value] . '/';
+                }
+
+                $var3 = rtrim($var3, '/');
+            }
+
+            if ($illness == Constant::ALL) {
+                $var3 = '全部';
+            }
+
+            return $var1 . Constant::ACROSS . $var2 . Constant::ACROSS . $var3;
+        }
+
+        return $var1;
     }
 }

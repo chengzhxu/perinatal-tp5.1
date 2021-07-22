@@ -22,12 +22,14 @@ use app\common\service\EvaluationService;
 use app\common\service\PermissionsService;
 use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
+use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\validate\PregnancyValidate;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
@@ -108,6 +110,10 @@ class PregnancyController
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
+
+        // 发送自定义的消息
+        (new SendService())->message($userInfo['id'], 'gdm', Constant::PREGNANCY_STATE[0], []);
+
         self::returnMsg(200, [], '测评成功');
     }
 
