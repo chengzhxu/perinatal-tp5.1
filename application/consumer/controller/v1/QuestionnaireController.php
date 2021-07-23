@@ -73,7 +73,7 @@ class QuestionnaireController
         }
 
         // 发送自定义的消息
-        (new SendService())->message($userInfo['id'], 'gdm', Constant::PREGNANCY_STATE[0], []);
+        (new SendService())->message($userInfo['id'], 'gdm', $userInfo['pregnancy_state'], []);
 
         self::returnMsg(200, $result);
     }
