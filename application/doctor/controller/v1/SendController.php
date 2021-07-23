@@ -67,9 +67,17 @@ class SendController extends UserInfoController
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             if (!empty($param['illnessGroup'])) {
                 $param['pushEvent'] = $param['illnessGroup'][0][0];
-                $param['groupLabel'] = $param['illnessGroup'][0][1];
+                if (isset($param['illnessGroup'][0][1])) {
+                    $param['groupLabel'] = $param['illnessGroup'][0][1];
+                } else {
+                    $param['groupLabel'] = '';
+                }
+
+                $param['pushRule'] = [];
                 foreach ($param['illnessGroup'] as $item => $value) {
-                    array_push($param['pushRule'], $value[2]);
+                    if (isset($value[2])) {
+                        array_push($param['pushRule'], $value[2]);
+                    }
                 }
             }
             $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
