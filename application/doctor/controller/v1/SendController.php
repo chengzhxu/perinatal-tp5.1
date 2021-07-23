@@ -60,10 +60,18 @@ class SendController extends UserInfoController
         );
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-            $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage']);
+            $param['pushEvent'] = $param['illnessGroup'];
+            $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            if (!empty($param['illnessGroup'])) {
+                $param['pushEvent'] = $param['illnessGroup'][0][0];
+                $param['groupLabel'] = $param['illnessGroup'][0][1];
+                foreach ($param['illnessGroup'] as $item => $value) {
+                    array_push($param['pushRule'], $value[2]);
+                }
+            }
             $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
         }
 
@@ -124,6 +132,12 @@ class SendController extends UserInfoController
 
         $sendModel = new SendModel();
         $data = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);
+
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                $data[$item]['illnessGroup'] = json_decode($value['illnessGroup']);
+            }
+        }
 
         self::returnMsg(200, $data);
     }

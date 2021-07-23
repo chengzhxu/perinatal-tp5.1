@@ -40,6 +40,7 @@ class SendService
             'push_message' => $param['pushMessage'],
             'group_label' => $param['groupLabel'],
             'rule_num' => $pushRule == Constant::ALL ? 0 : count($param['pushRule']),
+            'illness_group' => json_encode($param['illnessGroup'], JSON_UNESCAPED_UNICODE)
         ];
 
         $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $param['pushEvent'], $param['groupLabel'], $param['pushRule']);
@@ -53,7 +54,7 @@ class SendService
         }
     }
 
-    public function saveProgestation($relOutpatientId, $doctorId, $pushEvent, $pushMessage)
+    public function saveProgestation($relOutpatientId, $doctorId, $pushEvent, $pushMessage, $illnessGroup)
     {
 
         $count = $this->weiXin->countCommon('t_push_custom_message',
@@ -75,6 +76,7 @@ class SendService
                 'group_label' => Constant::ALL,
                 'push_rule' => Constant::ALL,
                 'rule_num' => 0,
+                'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
             ];
             $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $pushEvent, $data['group_label'], $data['push_rule']);
 
@@ -87,8 +89,15 @@ class SendService
                     'rel_outpatient_id' => $relOutpatientId,
                     'push_event' => $pushEvent,
                     'is_delete' => 0,
-                    'pregnancy_state' => Constant::PREGNANCY_STATE[0]
-                ], ['push_message' => $pushMessage, 'update_by' => $doctorId, 'message_title' => $messageTitle]);
+                    'pregnancy_state' => Constant::PREGNANCY_STATE[0],
+                ],
+                [
+                    'push_message' => $pushMessage,
+                    'update_by' => $doctorId,
+                    'message_title' => $messageTitle,
+                    'rule_num' => 0,
+                    'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
+                ]);
         }
     }
 
