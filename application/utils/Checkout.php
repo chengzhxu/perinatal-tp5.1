@@ -54,7 +54,6 @@ trait Checkout
      */
     public function checkSign($sign_salt, $openid, $method, $userType, $remark, $type = 0, $checkNum = 0)
     {
-        return;
         // 接收参数
         $input = [
             'noncestr'  => isset($_SERVER['HTTP_NONCESTR']) ? $_SERVER['HTTP_NONCESTR'] : null,

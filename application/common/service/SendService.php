@@ -188,6 +188,10 @@ class SendService
                 $var3 = '全部';
             }
 
+            if (empty($illness) || $illness == '') {
+                return $var1 . Constant::ACROSS . $var2;
+            }
+
             return $var1 . Constant::ACROSS . $var2 . Constant::ACROSS . $var3;
         }
 

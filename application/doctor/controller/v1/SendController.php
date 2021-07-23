@@ -119,8 +119,7 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         $sendModel = new SendModel();
