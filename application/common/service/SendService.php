@@ -74,6 +74,7 @@ class SendService
                 // TODO 孕前消息发送部分组和规则
                 'group_label' => Constant::ALL,
                 'push_rule' => Constant::ALL,
+                'rule_num' => 0,
             ];
             $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $pushEvent, $data['group_label'], $data['push_rule']);
 
