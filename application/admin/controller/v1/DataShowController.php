@@ -155,7 +155,9 @@ class DataShowController extends Controller
         if ($numOrder == 2) {
             $order = 'reg_consumer_num asc';
         }
-
+        if ($recordDate === '') {
+            self::returnMsg(4400);
+        }
 
         $map = [];
         ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
@@ -164,14 +166,15 @@ class DataShowController extends Controller
         ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
 
         $dataShowModel = new DataShowModel();
-        if ($recordDate === '') {
-            $map['record_date'] = date('Y-m-d', time());
+
+        $d = explode(' - ', $recordDate);
+        $recordStartDate = $d[0];
+        $recordEndDate = $d[1];
+
+        if ($recordStartDate === $recordEndDate) {
+            $map['record_date'] = $recordStartDate;
             $data = $dataShowModel->exportPoor($map, $order);
         } else {
-            $d = explode(' - ', $recordDate);
-            $recordStartDate = $d[0];
-            $recordEndDate = $d[1];
-
             $where = [
                 ['record_date', '>=', $recordStartDate],
                 ['record_date', '<=', $recordEndDate],
