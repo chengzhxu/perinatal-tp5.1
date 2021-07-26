@@ -181,7 +181,7 @@ class SendService
 
         $var1 = Constant::REPORT_MAPPING[$pregnancy][$event];
 
-        if ($pregnancy == Constant::PREGNANCY_STATE[1]) {
+        if ($pregnancy == Constant::PREGNANCY_STATE[1] && isset(Constant::ILLNESS_GROUP[$event][$group])) {
             $local = Constant::ILLNESS_GROUP[$event][$group];
             $var2 = $local['name'];
             $var3 = '';
