@@ -41,7 +41,6 @@ class SendValidate extends Validate
 
     protected $scene = [
         'saveCustomMessage' => [
-            'pushEvent',
             'pushMessage',
             'pregnancyState'
         ],
