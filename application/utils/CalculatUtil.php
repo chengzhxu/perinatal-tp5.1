@@ -77,9 +77,9 @@ class CalculatUtil
         } else if(24 <= $bmi && $bmi < 28) {
 
             $result = $standardWeight * ((30 + $itemValue) * $value - ($bmi - 24) * 1.25);
-        } else if(28 <= $bmi && $bmi < 32) {
-            $result = $standardWeight * ((25 + $itemValue) * $value - ($bmi - 25));
-        } else if($bmi >= 32){
+        } else if(28 <= $bmi && $bmi <= 32) {
+            $result = $standardWeight * ((25 + $itemValue) * $value - ($bmi - 28) * 1.25);
+        } else if($bmi > 32){
             $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
