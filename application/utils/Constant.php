@@ -507,4 +507,74 @@ class Constant
         'weightNum' => '孕期体重增长干预报告生成总份数',
         'hospitalOutpatientId' => '门诊id',
     ];
+
+    const ALL = 'all';
+
+    const ILLNESS_GROUP = [
+        'gdm' => [
+            Constant::ALL => ['name' => '全部组', 'illness' => []],
+            Constant::LOW_RISK_GROUP => ['name' => '低危组', 'illness' => []],
+            Constant::HIGH_RISK_GROUP => [
+                'name' => '高危组',
+                'illness' => [
+                    'fat' => '肥胖',
+                    'polycystic_ovary_syndrome' => '多囊卵巢综合症',
+                    'history_gdm' => '前次GDM史',
+                    'multiplets' => '多胎',
+                    'advanced_age' => '高龄',
+                    'giant_birth_history' => '巨大儿分娩史'
+                ]
+            ],
+            Constant::DISEASE_GROUP => [
+                'name' => '疾病组',
+                'illness' => [
+                    'diabetes' => '糖尿病',
+                    'ogtt_exception' => 'OGTT异常'
+                ]
+            ],
+            Constant::OTHER_DISEASE_GROUP => [
+                'name' => '其他疾病组',
+                'illness' => [
+                    'high_blood_pressure' => '高血压',
+                    'hyperlipidemia' => '高脂血症',
+                ]
+            ],
+        ],
+        'risk' => [
+            Constant::ALL => ['name' => '全部组', 'illness' => []],
+            Constant::LOW_RISK_GROUP => ['name' => '低危组', 'illness' => []],
+            Constant::HIGH_RISK_GROUP => [
+                'name' => '高危组',
+                'illness' => [
+                    'bmigt' => 'BMI：≥ 24',
+                    'ltbmi' => 'BMI：< 18.5',
+                    'advanced_age' => '年龄：≥35岁',
+                    'diabetes' => '孕妇既往史：糖尿病',
+                    'high_blood_pressure' => '孕妇既往史：高血压',
+                    'hyperlipidemia' => '孕妇既往史：高脂血症',
+                    'anemia' => '孕妇既往史：贫血',
+                    'hyperthyroidism' => '孕妇既往史：甲亢',
+                    'hypothyroidism' => '孕妇既往史：甲减',
+                    'polycystic_ovary_syndrome' => '孕妇既往史：多囊卵巢综合症',
+                    'familial_diabetes' => '家族病史：父母或兄弟姐妹患有糖尿病',
+                    'history_gdm' => '既往妊娠并发症：GDM',
+                    'premature_delivery' => '既往妊娠并发症：早产',
+                    'gestational_hypertension' => '既往妊娠并发症：妊娠高血压',
+                    'giant_birth_history' => '既往分娩史：巨大儿分娩',
+                    'low_weight_birth_history' => '既往分娩史：低出生体重儿分娩',
+                    'gemellary_pregnancy' => '本次双胎妊娠',
+                    'triplet_pregnancy' => '本次三胎及以上妊娠',
+                    'anemia_pregnancy' => '本次妊娠贫血',
+                    'ivf' => '本次妊娠IVF',
+                    'early_over_weight' => '本次妊娠孕早期体重＞2kg',
+                ]
+            ],
+        ],
+        'ffq' => [
+
+        ]
+
+    ];
+
+    const ACROSS = '-';
 }

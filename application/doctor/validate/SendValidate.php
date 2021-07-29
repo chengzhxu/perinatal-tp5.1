@@ -35,14 +35,14 @@ class SendValidate extends Validate
      * @var array 状态信息
      */
     protected $message = [
-        'pushEvent' => '推送事件状态不能为空',
         'pushMessage'   => '推送消息不能为空',
+        'pregnancyState' => '消息所属孕期不能为空'
     ];
 
     protected $scene = [
         'saveCustomMessage' => [
-            'pushEvent',
             'pushMessage',
+            'pregnancyState'
         ],
     ];
 

@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\EventService;
+use app\common\service\SendService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\common\model\WxUserInfoModel;
 use app\common\service\QuestionnaireService;
@@ -61,8 +62,7 @@ class QuestionnaireController
             $userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         $param = $request->post();
@@ -73,7 +73,7 @@ class QuestionnaireController
         }
 
         // 发送自定义的消息
-        (new EventService())->sendEvent('send_custom_message', ['consumerId' => $userInfo['id'], 'openId' => $userInfo['openid'], 'event' => 'ffq']);
+        (new SendService())->message($userInfo['id'], 'ffq', $userInfo['pregnancy_state'], []);
 
         self::returnMsg(200, $result);
     }

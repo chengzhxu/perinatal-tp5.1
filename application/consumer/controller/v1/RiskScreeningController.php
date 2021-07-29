@@ -21,6 +21,7 @@ use app\common\service\EvaluationService;
 use app\common\service\PushService;
 use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
+use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\ConsumerInfoValidate;
@@ -29,6 +30,7 @@ use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
@@ -55,7 +57,7 @@ class RiskScreeningController
      * @param WeightService $weightService
      * @param PushService $pushService
      */
-    public function saveRiskScreening(Request $request, EvaluationService $evaluationService, WeightService $weightService)
+    public function saveRiskScreening(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
 
         $userInfo = $request->userInfo;
@@ -99,7 +101,7 @@ class RiskScreeningController
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getRiskScreeningIllness($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness($consumer, $questions, $bmi, $age);
 
         // 3.更新数据
         $consumerInfo = [
@@ -201,6 +203,12 @@ class RiskScreeningController
 
         (new ReportAnalyzeService())->cancel($userInfo['id'], $consumer['pregnancy_state'], 'risk');
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'risk');
+
+        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $baseInfo['nowWeight'], $baseInfo['pregnancyWeight']);
+        if ($isEarlyOverWeight == 1) {
+            array_push($feature, 'early_over_weight');
+        }
+        (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
 
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }

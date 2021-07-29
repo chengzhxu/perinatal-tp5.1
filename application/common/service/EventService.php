@@ -512,17 +512,26 @@ class EventService
         return true;
     }
 
-    private function defaultMessagePush($openId, $event)
+    public function defaultMessagePush($event, $pregnancyState)
     {
-        switch ($event) {
-            case 'ffq' :
-            case 'gdm' :
-                if ($pushTitle = (new PushService())->getEvaluationResultPushTitle(7)) {
-                    subSendCustomMsg($openId, $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
-                }
-                break;
+        $message = [];
+        if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
+            switch ($event) {
+                case 'ffq' :
+                case 'gdm' :
+                    array_push($message, (new PushService())->getEvaluationResultPushTitle(7));
+                    return $message;
+                    /*if ($pushTitle = (new PushService())->getEvaluationResultPushTitle(7)) {
+                        subSendCustomMsg($openId, $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
+                    }*/
+                    break;
 
-            default:
+                default:
+                    return $message;
+            }
+        } else {
+            return $message;
         }
+
     }
 }

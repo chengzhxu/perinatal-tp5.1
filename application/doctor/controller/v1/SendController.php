@@ -15,8 +15,10 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\SendService;
 use app\doctor\model\SendModel;
 use app\doctor\validate\SendValidate;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -37,7 +39,7 @@ class SendController extends UserInfoController
      * @name time
      * @param Request $request
      */
-    public function saveCustomMessage(Request $request)
+    public function saveCustomMessage(Request $request, SendService $sendService)
     {
 
         $param = $request->post();
@@ -54,28 +56,31 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
-        $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_push_custom_message', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'push_event' => $param['pushEvent']]);
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            $param['pushEvent'] = $param['illnessGroup'];
+            $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
+        }
 
-        if ($count == 0) {
-            $weiXin->insertCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'push_event' => $param['pushEvent'],
-                    'push_message' => $param['pushMessage'],
-                    'create_by' => $this->userInfo['id']
-                ]);
-        } else {
-            $weiXin->updateCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'push_event' => $param['pushEvent'],
-                    'is_delete' => 0
-                ], ['push_message' => $param['pushMessage'], 'update_by' => $this->userInfo['id']]);
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            if (!empty($param['illnessGroup'])) {
+                $param['pushEvent'] = $param['illnessGroup'][0][0];
+                if (isset($param['illnessGroup'][0][1])) {
+                    $param['groupLabel'] = $param['illnessGroup'][0][1];
+                } else {
+                    $param['groupLabel'] = '';
+                }
+
+                $param['pushRule'] = [];
+                foreach ($param['illnessGroup'] as $item => $value) {
+                    if (isset($value[2])) {
+                        array_push($param['pushRule'], $value[2]);
+                    }
+                }
+            }
+            $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
         }
 
         self::returnMsg();
@@ -104,8 +109,7 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         $weiXin = new Weixin();
@@ -131,12 +135,17 @@ class SendController extends UserInfoController
             $this->userInfo['openid'],
             __METHOD__,
             WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
+            RemarkUtil::remark(__FUNCTION__)
         );
 
         $sendModel = new SendModel();
         $data = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);
+
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                $data[$item]['illnessGroup'] = json_decode($value['illnessGroup']);
+            }
+        }
 
         self::returnMsg(200, $data);
     }
