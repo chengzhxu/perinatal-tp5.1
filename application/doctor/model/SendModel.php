@@ -91,6 +91,7 @@ class SendModel
                 ]
             )
             ->field('id messageId, push_message pushMessage, pregnancy_state pregnancyState, message_title messageTitle, push_event pushEvent, group_label groupLabel, illness_group illnessGroup')
+            ->order('id desc')
             ->select();
     }
 }
