@@ -256,16 +256,16 @@ class EvaluationService
         $illnesses = [];
 
         $feature = [];
-        ($bmi >= 24) && $illnesses['bmi'][] = '≥ 24' && array_push($feature, 'bmigt');
-        ($bmi < 18.5) && $illnesses['bmi'][] = '< 18.5' && array_push($feature, 'ltbmi');
+        ($bmi >= 24) && ($illnesses['bmi'][] = '≥ 24') && (array_push($feature, 'bmigt'));
+        ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
         ($age >= 35) && $illnesses['age'][] = '≥ 35' && array_push($feature, 'advanced_age');
-        (isset($questions[11]) && $questions[11] == 1) && $illnesses['medical_history'][] = '糖尿病' && array_push($feature, 'diabetes');
-        (isset($questions[12]) && $questions[12] == 1) && $illnesses['medical_history'][] = '高血压' && array_push($feature, 'high_blood_pressure');
-        (isset($questions[13]) && $questions[13] == 1) && $illnesses['medical_history'][] = '高脂血症' && array_push($feature, 'hyperlipidemia');
-        (isset($questions[18]) && $questions[18] == 1) && $illnesses['medical_history'][] = '贫血' && array_push($feature, 'anemia');
-        (isset($questions[14]) && $questions[14] == 1) && $illnesses['medical_history'][] = '甲亢' && array_push($feature, 'hyperthyroidism');
-        (isset($questions[15]) && $questions[15] == 1) && $illnesses['medical_history'][] = '甲减' && array_push($feature, 'hypothyroidism');
-        (isset($questions[19]) && $questions[19] == 1) && $illnesses['medical_history'][] = 'PCOS' && array_push($feature, 'polycystic_ovary_syndrome');
+        (isset($questions[11]) && $questions[11] == 1) && ($illnesses['medical_history'][] = '糖尿病') && (array_push($feature, 'diabetes'));
+        (isset($questions[12]) && $questions[12] == 1) && ($illnesses['medical_history'][] = '高血压') && (array_push($feature, 'high_blood_pressure'));
+        (isset($questions[13]) && $questions[13] == 1) && ($illnesses['medical_history'][] = '高脂血症') && (array_push($feature, 'hyperlipidemia'));
+        (isset($questions[18]) && $questions[18] == 1) && ($illnesses['medical_history'][] = '贫血') && (array_push($feature, 'anemia'));
+        (isset($questions[14]) && $questions[14] == 1) && ($illnesses['medical_history'][] = '甲亢') && (array_push($feature, 'hyperthyroidism'));
+        (isset($questions[15]) && $questions[15] == 1) && ($illnesses['medical_history'][] = '甲减') && (array_push($feature, 'hypothyroidism'));
+        (isset($questions[19]) && $questions[19] == 1) && ($illnesses['medical_history'][] = 'PCOS') && (array_push($feature, 'polycystic_ovary_syndrome'));
 
         (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
         (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
@@ -275,13 +275,13 @@ class EvaluationService
             array_push($feature, 'familial_diabetes');
         }
 
-        (isset($questions[31]) && $questions[31] == 1) && $illnesses['previousBirthHistory'][] = 'GDM史' && array_push($feature, 'history_gdm');
-        (isset($questions[33]) && $questions[33] == 1) && $illnesses['previousBirthHistory'][] = '早产' && array_push($feature, 'premature_delivery');
-        (isset($questions[32]) && $questions[32] == 1) && $illnesses['previousBirthHistory'][] = '高血压史（妊娠期高血压或子痫前期史）' && array_push($feature, 'gestational_hypertension');
+        (isset($questions[31]) && $questions[31] == 1) && ($illnesses['previousBirthHistory'][] = 'GDM史') && (array_push($feature, 'history_gdm'));
+        (isset($questions[33]) && $questions[33] == 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
+        (isset($questions[32]) && $questions[32] == 1) && ($illnesses['previousBirthHistory'][] = '高血压史（妊娠期高血压或子痫前期史）') && (array_push($feature, 'gestational_hypertension'));
 
-        (isset($questions[28]) && $questions[28] == 1) && $illnesses['previousBirthHistory'][] = '巨大儿分娩史' && array_push($feature, 'giant_birth_history');
+        (isset($questions[28]) && $questions[28] == 1) && ($illnesses['previousBirthHistory'][] = '巨大儿分娩史') && (array_push($feature, 'giant_birth_history'));
 
-        (isset($questions[29])) && $illnesses['previousBirthHistory'][] = '低出生体重儿分娩史' && array_push($feature, 'low_weight_birth_history');
+        (isset($questions[29])) && ($illnesses['previousBirthHistory'][] = '低出生体重儿分娩史') && (array_push($feature, 'low_weight_birth_history'));
 
         if (isset($questions[4102]) && $questions[4102] = 1) {
             $illnesses['pregnancy'][] = '双胎妊娠';
