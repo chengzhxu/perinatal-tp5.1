@@ -39,7 +39,7 @@ class QuestionnaireService
                         'consumer_id' => $consumerId,
                         'is_delete' => 0
                     ],
-                    'question_id questionId, use_count useCount, use_type useType, per_use perUse, food_type foodType, exchange_use exchangeUse');
+                    'question_id questionId, use_count useCount, use_type useType, per_use perUse, food_type foodType, exchange_use exchangeUse, use_count count, use_type type, per_use value');
 
                 if (!empty($array)) {
 
