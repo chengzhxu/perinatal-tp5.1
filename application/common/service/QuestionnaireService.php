@@ -600,7 +600,7 @@ class QuestionnaireService
                 'use_count' => isset($value['count']) ? $value['count'] : 0,
                 'use_type' => isset($value['type']) ? $value['type'] : '',
                 'per_use' => isset($value['value']) ? $value['value'] : 0,
-                'food_type' => isset($value['food_type']) ? $value['food_type'] : null,
+                'food_type' => isset($value['foodType']) ? $value['foodType'] : null,
                 'exchange_use' => $exchangeValue,
             ];
 
