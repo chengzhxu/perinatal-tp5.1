@@ -40,7 +40,7 @@ class UserInfoController
                 }
                 $this->userInfo = $userInfo[0];
                 if ($this->userInfo['subscribe_status'] != 1) {
-                    self::returnMsg(4410);
+                    self::returnMsg(9999);
                 }
             } else {
                 self::returnMsg(9999);
