@@ -13,7 +13,9 @@ use app\doctor\model\LoginModel;
 use app\doctor\validate\LoginValidate;
 use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
+use app\utils\SendSmsUtil;
 use think\facade\Cache;
 use think\Request;
 
@@ -151,16 +153,26 @@ class LoginController
         }
 
         $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_wx_doctor_info', ['mobile' => $param['mobile'], 'is_delete' => 0]);
-        if ($count == 0) {
-            self::returnMsg(4412);
+        $loginModel = new LoginModel();
+        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
+        if (empty($data)) {
+            self::returnMsg(4411);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $data['unionid'],
+            $data['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
         $obj = $weiXin->queryDataDict('msg_code');
         $objArray = $obj->toArray();
         if ($objArray['data'][0]['item_value'] != $param['validateCode']) {
             $code = Cache::store('redis')->get(
-                sprintf(Constant::REDIS_MOBILE_PREFIX, $param['mobile'], $this->userInfo['openid'])
+                sprintf(Constant::REDIS_MOBILE_PREFIX, $param['mobile'], $data['openid'])
             );
             if ($code == null) {
                 self::returnMsg(4402);
@@ -169,5 +181,67 @@ class LoginController
                 self::returnMsg(4403);
             }
         }
+
+        // 生成密码的盐
+        $salt = randomkeys(8);
+        $update['password'] = md5($param['password'].$salt);
+        $update['salt'] = $salt;
+
+        $weiXin->updateCommon('t_wx_doctor_info', ['id' => $data['doctorId']], $update);
+
+        self::returnMsg();
+    }
+
+    public function sendLogSms(Request $request)
+    {
+        $mobile = $request->post('mobile', '');
+        if ($mobile == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验手机号 */
+        if (!$this->checkMobile($mobile)) {
+
+            self::returnMsg(4401);
+        }
+
+        $loginModel = new LoginModel();
+        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $mobile], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
+        if (empty($data)) {
+            self::returnMsg(4411);
+        }
+
+        /** 校验签名 */
+        self::checkLog(
+            $data['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            1,
+            5
+        );
+
+        $randNum = randomkeys(4, true);
+        $obj = new SendSmsUtil();
+        $content = $obj->sendSms($mobile, Constant::TEMPLATE_ID, ['code' => $randNum]);
+
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_MOBILE_PREFIX, $mobile, $data['openid']),
+            $randNum,
+            300
+        );
+        $weiXin = new  Weixin();
+        $weiXin->insertCommon(
+            't_log_sms',
+            [
+                'mobile'         => $data['mobile'],
+                'validate_code'  => $randNum,
+                'sms_type'       => 0,
+                'result_content' => json_encode($content),
+                'ip'             => request()->ip(),
+                'openid'         => $data['openid'],
+                'user_type'      => 0,
+            ]
+        );
     }
 }

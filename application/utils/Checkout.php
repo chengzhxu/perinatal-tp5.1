@@ -128,4 +128,51 @@ trait Checkout
             );
         }
     }
+
+    /**
+     * 方法描述 检查log
+     *
+     * @author   zhd
+     * @date     2019-07-31 11:18:30
+     * @param    * @param $noncestr 随机字符串
+     * @param     $remark     备注
+     * @param     $timestramp 时间戳
+     * @param     $sign_salt  盐
+     * @param     $sign       签名
+     * @param     $openid     openid
+     * @param     $method     方法名
+     * @param int $type       类型 1为限制每日请求次数，0为不限制
+     * @param     $checkNum   限制的次数
+     */
+    public function checkLog($openid, $method, $userType, $remark, $type = 0, $checkNum = 0)
+    {
+
+        $weiXin = new Weixin();
+
+        /** 请求次数校验 */
+        //type == 1 限制每天的发送次数为10次
+        if ($type == 1) {
+            $data = date('Y-m-d', time());
+            $count =
+                model("VerifyModel")->checkOpenid($openid, $remark, $data.' 00:00:00', $data.' 23:59:59');
+            $num = $checkNum == 0 ? Constant::LIMIT_NUM : $checkNum;
+            if ($count >= $num) {
+                self::returnMsg(4406);
+            }
+        }
+
+        $weiXin->insertCommon(
+            't_check_sign',
+            [
+                'user_type'  => $userType,
+                'type'       => $type,
+                'remark'     => $remark,
+                'ip'         => get_client_ip(),
+                'openid'     => $openid,
+                'method'     => $method,
+                'user_agent' => $_SERVER['HTTP_USER_AGENT'],
+                'is_admin'   => 1,
+            ]
+        );
+    }
 }
