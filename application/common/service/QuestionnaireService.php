@@ -419,14 +419,14 @@ class QuestionnaireService
 
                     if (isset($value['foodType'])) {
                         if ($value['foodType'] == 2) {
-                            $pre = round($valueLocal * ($local['value1'] / $local['value2']));
+                            $pre = round($valueLocal * ($local['value1'] / $local['value2']), 2);
                             $result['valleyPotato'] = $result['valleyPotato'] + $pre;
                             $exchangeValue = $pre;
                         } else {
                             $result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
                         }
                     } else {
-                        $pre = round($valueLocal * ($local['value1'] / $local['value2']));
+                        $pre = round($valueLocal * ($local['value1'] / $local['value2']) , 2);
                         $result['valleyPotato'] = $result['valleyPotato'] + $pre;
                         $exchangeValue = $pre;
                     }
@@ -463,7 +463,7 @@ class QuestionnaireService
                     // 计算蛋类
                     if ($value['questionId'] == 16) {
                         // 一个鸡蛋为55克
-                        $result['egg'] = round($result['egg'] + $valueLocal * 55);
+                        $result['egg'] = round($result['egg'] + $valueLocal * 55, 2);
                     }
 
                     // 计算加工肉类
@@ -478,9 +478,9 @@ class QuestionnaireService
 
                     // 计算鱼禽蛋肉类
                     if ($value['questionId'] == 16) {
-                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg']);
+                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg'], 2);
                     } else {
-                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal);
+                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal, 2);
                     }
                     break;
 
@@ -488,14 +488,14 @@ class QuestionnaireService
                     // 计算奶类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['milk'] = $result['milk'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    $result['milk'] = $result['milk'] + round($valueLocal * ($local['value1'] / $local['value2']), 2);
                     break;
 
                 case $value['questionId'] >= 21 && $value['questionId'] <= 24 :
                     // 计算大豆
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['bean'] = $result['bean'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    $result['bean'] = $result['bean'] + round($valueLocal * ($local['value1'] / $local['value2']), 2);
                     break;
 
                 case $value['questionId'] >= 25 && $value['questionId'] <= 27 :
@@ -581,15 +581,15 @@ class QuestionnaireService
                 case $value['questionId'] == 41 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3);
-                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3, 2);
                     break;
 
                 case $value['questionId'] == 42 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5);
-                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5, 2);
                     break;
             }
 
@@ -669,11 +669,11 @@ class QuestionnaireService
                 break;
 
             case 2:
-                return round($value * $count / 7);
+                return round($value * $count / 7, 2);
                 break;
 
             case 3:
-                return round($value * $count / 30);
+                return round($value * $count / 30, 2);
                 break;
 
             case 4:
