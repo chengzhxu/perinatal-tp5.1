@@ -30,6 +30,7 @@ class LoginValidate extends Validate
     protected $rule = [
         'mobile'         => 'require',
         'password'       => 'require',
+        'validateCode'   => 'require',
     ];
 
     /**
@@ -38,6 +39,7 @@ class LoginValidate extends Validate
     protected $message = [
         'mobile'      => '请填写手机号',
         'password'      => '请填写登陆密码',
+        'validateCode' => '请填写短信验证码'
     ];
 
     protected $scene = [
@@ -45,6 +47,12 @@ class LoginValidate extends Validate
             'mobile',
             'password',
         ],
+
+        'forgetPassword' => [
+            'mobile',
+            'password',
+            'validateCode',
+        ]
     ];
 
 }

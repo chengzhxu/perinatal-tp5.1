@@ -126,4 +126,48 @@ class LoginController
         );
     }
 
+    public function forgetPassword(Request $request)
+    {
+        $param = $request->post();
+        $loginValidate = new LoginValidate();
+
+        if (!$loginValidate->scene('forgetPassword')->check($param)) {
+            self::returnMsg(4400, [], $loginValidate->getError());
+        }
+
+        // 密码长度校验
+        if (strlen($param['password']) > 20 || strlen($param['password']) < 5) {
+            self::returnMsg(4400);
+        }
+
+        // 校验密码中是否存在汉字
+        if (preg_match(Constant::CHECK_CHINESE, $param['password']) != 0) {
+            self::returnMsg(4413);
+        }
+
+        /** 校验手机号 */
+        if (!$this->checkMobile($param['mobile'])) {
+            self::returnMsg(4401);
+        }
+
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_wx_doctor_info', ['mobile' => $param['mobile'], 'is_delete' => 0]);
+        if ($count == 0) {
+            self::returnMsg(4412);
+        }
+
+        $obj = $weiXin->queryDataDict('msg_code');
+        $objArray = $obj->toArray();
+        if ($objArray['data'][0]['item_value'] != $param['validateCode']) {
+            $code = Cache::store('redis')->get(
+                sprintf(Constant::REDIS_MOBILE_PREFIX, $param['mobile'], $this->userInfo['openid'])
+            );
+            if ($code == null) {
+                self::returnMsg(4402);
+            }
+            if ($code != $param['validate_code']) {
+                self::returnMsg(4403);
+            }
+        }
+    }
 }
