@@ -59,7 +59,7 @@ class SelectController
                 $search[] = ['province', '=', $data['province']];
             }
             if (isset($data['city']) && $data['city'] != null) {
-                $search[] = ['city', '=', $data['city'].'市'];
+                $search[] = ['city', '=', $data['city']];
             }
 
             $search[] = ['op_status', '=', '0'];
