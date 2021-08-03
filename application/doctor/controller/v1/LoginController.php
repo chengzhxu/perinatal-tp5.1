@@ -160,8 +160,7 @@ class LoginController
         }
 
         /** 校验签名 */
-        self::checkSign(
-            $data['unionid'],
+        self::checkLog(
             $data['openid'],
             __METHOD__,
             0,

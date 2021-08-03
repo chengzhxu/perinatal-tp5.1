@@ -84,6 +84,11 @@ Route::group(['name' => ':version/doctor/login'], function () {
     // 登陆
     Route::rule('/', 'doctor/:version.login/login', 'post|options');
 
+    // 忘记密码 通过短信修改密码
+    Route::rule('/forgetPassword', 'doctor/:version.login/forgetPassword', 'post|options');
+
+    // 发送短信(无须验证登录身份)
+    Route::rule('/sendLogSms', 'doctor/:version.login/sendLogSms', 'post|options');
 })->middleware(['log', 'cors']);
 
 //账号
