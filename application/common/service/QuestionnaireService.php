@@ -39,7 +39,7 @@ class QuestionnaireService
                         'consumer_id' => $consumerId,
                         'is_delete' => 0
                     ],
-                    'question_id questionId, use_count useCount, use_type useType, per_use perUse');
+                    'question_id questionId, use_count useCount, use_type useType, per_use perUse, food_type foodType, exchange_use exchangeUse, use_count count, use_type type, per_use value');
 
                 if (!empty($array)) {
 
@@ -409,13 +409,27 @@ class QuestionnaireService
 
         foreach ($param['answerList'] as $item => $value) {
 
+            $exchangeValue = null;
             switch ($value['questionId']) {
                 // 38 为后来需求加的谷薯类 粥类
                 case $value['questionId'] <= 10 || $value['questionId'] == 38:
                     // 计算谷薯类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * ($local['value1'] / $local['value2']));
+
+                    if (isset($value['foodType'])) {
+                        if ($value['foodType'] == 2) {
+                            $pre = round($valueLocal * ($local['value1'] / $local['value2']), 2);
+                            $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                            $exchangeValue = $pre;
+                        } else {
+                            $result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
+                        }
+                    } else {
+                        $pre = round($valueLocal * ($local['value1'] / $local['value2']) , 2);
+                        $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                        $exchangeValue = $pre;
+                    }
 
                     // 计算全谷物和杂豆
                     if ($value['questionId'] == 7 || $value['questionId'] == 8) {
@@ -449,7 +463,7 @@ class QuestionnaireService
                     // 计算蛋类
                     if ($value['questionId'] == 16) {
                         // 一个鸡蛋为55克
-                        $result['egg'] = round($result['egg'] + $valueLocal * 55);
+                        $result['egg'] = round($result['egg'] + $valueLocal * 55, 2);
                     }
 
                     // 计算加工肉类
@@ -464,9 +478,9 @@ class QuestionnaireService
 
                     // 计算鱼禽蛋肉类
                     if ($value['questionId'] == 16) {
-                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg']);
+                        $result['meatEgg'] = round($result['meatEgg'] + $result['egg'], 2);
                     } else {
-                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal);
+                        $result['meatEgg'] = round($result['meatEgg'] + $valueLocal, 2);
                     }
                     break;
 
@@ -474,14 +488,14 @@ class QuestionnaireService
                     // 计算奶类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['milk'] = $result['milk'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    $result['milk'] = $result['milk'] + round($valueLocal * ($local['value1'] / $local['value2']), 2);
                     break;
 
                 case $value['questionId'] >= 21 && $value['questionId'] <= 24 :
                     // 计算大豆
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
-                    $result['bean'] = $result['bean'] + round($valueLocal * ($local['value1'] / $local['value2']));
+                    $result['bean'] = $result['bean'] + round($valueLocal * ($local['value1'] / $local['value2']), 2);
                     break;
 
                 case $value['questionId'] >= 25 && $value['questionId'] <= 27 :
@@ -567,19 +581,30 @@ class QuestionnaireService
                 case $value['questionId'] == 41 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3);
-                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3, 2);
                     break;
 
                 case $value['questionId'] == 42 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5);
-                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5);
+                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+                    $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5, 2);
                     break;
             }
 
-            $weiXin->insertCommon('t_ffq_questionnaire_answer', ['consumer_id' => $userInfo['id'], 'operation_token' => $chars, 'question_id' => $value['questionId'], 'use_count' => isset($value['count']) ? $value['count'] : 0, 'use_type' => isset($value['type']) ? $value['type'] : '', 'per_use' => isset($value['value']) ? $value['value'] : 0]);
+            $insert = [
+                'consumer_id' => $userInfo['id'],
+                'operation_token' => $chars,
+                'question_id' => $value['questionId'],
+                'use_count' => isset($value['count']) ? $value['count'] : 0,
+                'use_type' => isset($value['type']) ? $value['type'] : '',
+                'per_use' => isset($value['value']) ? $value['value'] : 0,
+                'food_type' => isset($value['foodType']) ? $value['foodType'] : null,
+                'exchange_use' => $exchangeValue,
+            ];
+
+            $weiXin->insertCommon('t_ffq_questionnaire_answer', $insert);
         }
 
         if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
@@ -644,11 +669,11 @@ class QuestionnaireService
                 break;
 
             case 2:
-                return round($value * $count / 7);
+                return round($value * $count / 7, 2);
                 break;
 
             case 3:
-                return round($value * $count / 30);
+                return round($value * $count / 30, 2);
                 break;
 
             case 4:
