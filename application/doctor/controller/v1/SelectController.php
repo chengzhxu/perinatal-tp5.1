@@ -17,6 +17,7 @@ namespace app\doctor\controller\v1;
 use app\doctor\model\SelectModel;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Request;
 use think\Validate;
 
 class SelectController
@@ -139,6 +140,28 @@ class SelectController
 
         $selectModel = new SelectModel();
         $result = $selectModel->selectDepartment($data);
+
+        self::returnMsg(200, $result);
+    }
+
+    public function getProvinceCity(Request $request)
+    {
+
+        $type = $request->get('type', 1);
+        $search = $request->get('search', '');
+
+        $selectModel = new SelectModel();
+        $result = [];
+        switch ($type) {
+            case 1 : $result = $selectModel->selectProvince();break;
+            case 2 :
+                if ($search == '') {
+                    self::returnMsg(4400);
+                }
+                $result = $selectModel->selectCity($search);break;
+            default :
+
+        }
 
         self::returnMsg(200, $result);
     }

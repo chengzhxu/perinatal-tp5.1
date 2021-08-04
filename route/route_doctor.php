@@ -31,6 +31,8 @@ Route::group(
         Route::rule('/selectDictItem/:subType', 'doctor/:version.select/selectDictItem', 'get|options');
         //查询医院科室
         Route::rule('/selectDepartment', 'doctor/:version.select/selectDepartment', 'get|options');
+
+        Route::rule('/select/getProvinceCity', 'doctor/:version.select/getProvinceCity', 'get|options');
         //发送验证码
         Route::rule('/sendsms', 'doctor/:version.sendsms/sendSms', 'post|options');
         //创建微信自定义菜单
