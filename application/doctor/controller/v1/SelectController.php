@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\SelectModel;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -153,8 +154,13 @@ class SelectController
         $city = $request->get('city', '');
 
         if ($city != '') {
-            $weiXin = new Weixin();
-            $city = $weiXin->queryCommon('t_hospital', ['city' => $city, 'is_delete' => 0, 'op_status' => 0], 'city');
+            $bloodSugarModel = new BloodSugarModel();
+            $city = $bloodSugarModel->selectCommon('t_hospital',
+                [
+                    ['city', 'like', '%' . $city . '%'],
+                    ['is_delete', '=', 0],
+                    ['op_status', '=', 0],
+                ], 'city');
             self::returnMsg(200, $city);
         }
         $selectModel = new SelectModel();
