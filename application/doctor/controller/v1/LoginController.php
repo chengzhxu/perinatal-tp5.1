@@ -128,6 +128,14 @@ class LoginController
         );
     }
 
+    /**
+     * 方法描述 忘记密码 短信修改密码
+     *
+     * @author   zhd
+     * @date 2021-08-04 16:06:30
+     * @name time
+     * @param Request $request
+     */
     public function forgetPassword(Request $request)
     {
         $param = $request->post();
@@ -191,6 +199,14 @@ class LoginController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 发送不校验sign和token的短信验证码
+     *
+     * @author   zhd
+     * @date 2021-08-04 16:07:30
+     * @name time
+     * @param Request $request
+     */
     public function sendLogSms(Request $request)
     {
         $mobile = $request->post('mobile', '');

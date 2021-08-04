@@ -137,7 +137,7 @@ class RemarkUtil
             'getReportSetting'                    => '医护端-查询报告权限设置',
             'getReportPermissionStatus'           => '医护端-获取报告权限开关状态',
             'forgetPassword'                        => '医护端-忘记修改密码',
-            'sendLogSms'                            => '医护端-发送无Sign短信验证码',
+            'sendLogSms'                            => '医护端-发送未登陆状态短信验证码',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
