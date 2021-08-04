@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\doctor\model\SelectModel;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -149,7 +150,13 @@ class SelectController
 
         $type = $request->get('type', 1);
         $search = $request->get('search', '');
+        $city = $request->get('city', '');
 
+        if ($city != '') {
+            $weiXin = new Weixin();
+            $city = $weiXin->queryCommon('t_hospital', ['city' => $city, 'is_delete' => 0, 'op_status' => 0], 'city');
+            self::returnMsg(200, $city);
+        }
         $selectModel = new SelectModel();
         $result = [];
         switch ($type) {
