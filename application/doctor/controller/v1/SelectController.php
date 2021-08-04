@@ -153,17 +153,12 @@ class SelectController
         $province = $request->get('province', '');
         $city = $request->get('city', '');
 
-        if ($city != '') {
-            $bloodSugarModel = new BloodSugarModel();
-            $city = $bloodSugarModel->selectCommon('t_hospital',
-                [
-                    ['city', 'like', '%' . $city . '%'],
-                    ['is_delete', '=', 0],
-                    ['op_status', '=', 0],
-                ], 'city');
-            self::returnMsg(200, $city);
-        }
         $selectModel = new SelectModel();
+        if ($city != '') {
+            $result = $selectModel->getCity($city);
+            self::returnMsg(200, $result);
+        }
+
         $result = [];
         switch ($type) {
             case 1 : $result = $selectModel->selectProvince();break;

@@ -70,4 +70,19 @@ class SelectModel
             ->field('city')
             ->select();
     }
+
+    public function getCity($city)
+    {
+        return Db::table('t_hospital')
+            ->where(
+                [
+                    ['city', 'like', '%' . $city . '%'],
+                    ['is_delete', '=', 0],
+                    ['op_status', '=', 0],
+                ]
+            )
+            ->group('city')
+            ->field('city')
+            ->select();
+    }
 }
