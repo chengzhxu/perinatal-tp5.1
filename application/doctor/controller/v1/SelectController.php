@@ -149,7 +149,7 @@ class SelectController
     {
 
         $type = $request->get('type', 1);
-        $search = $request->get('search', '');
+        $province = $request->get('province', '');
         $city = $request->get('city', '');
 
         if ($city != '') {
@@ -162,10 +162,10 @@ class SelectController
         switch ($type) {
             case 1 : $result = $selectModel->selectProvince();break;
             case 2 :
-                if ($search == '') {
+                if ($province == '') {
                     self::returnMsg(4400);
                 }
-                $result = $selectModel->selectCity($search);break;
+                $result = $selectModel->selectCity($province);break;
             default :
 
         }
