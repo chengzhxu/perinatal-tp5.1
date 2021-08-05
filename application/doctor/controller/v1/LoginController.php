@@ -161,6 +161,11 @@ class LoginController
         }
 
         $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_operation_validate', ['validate' => $param['sign'], 'is_use' => 0, 'is_delete' => 0]);
+        if ($count == 0) {
+            self::returnMsg(4400, [], '校验失败');
+        }
+
         $loginModel = new LoginModel();
         $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
         if (empty($data)) {
@@ -195,6 +200,7 @@ class LoginController
         $update['salt'] = $salt;
 
         $weiXin->updateCommon('t_wx_doctor_info', ['id' => $data['doctorId']], $update);
+        $weiXin->updateCommon('t_operation_validate', ['validate' => $param['sign']], ['is_use' => 1]);
 
         self::returnMsg();
     }
@@ -260,6 +266,14 @@ class LoginController
         );
     }
 
+    /**
+     * 方法描述 获取操作sign
+     *
+     * @author   zhd
+     * @date 2021-08-05 19:10:30
+     * @name time
+     * @param Request $request
+     */
     public function operationValidate(Request $request)
     {
 
@@ -271,6 +285,42 @@ class LoginController
         }
 
         $weiXin = new Weixin();
+        $data = date('Y-m-d', time());
+        $last = $weiXin->queryCommonOrder('t_operation_validate',
+            [
+                ['source_value', '=', $param['sourceValue']],
+                ['source', '=', $param['validateSource']],
+                ['is_delete', '=', 0],
+                ['create_time', '>=', $data.' 00:00:00'],
+                ['create_time', '<=', $data.' 23:59:59']
+            ], 'create_time createTime', 'desc');
 
+        if (!empty($last) && time() - strtotime($last['createTime']) < 60) {
+            self::returnMsg(4400, [], '操作频繁');
+        }
+
+        if (!empty($last)) {
+            $count = $weiXin->countCommon('t_operation_validate',
+                [
+                    ['source_value', '=', $param['sourceValue']],
+                    ['source', '=', $param['validateSource']],
+                    ['is_delete', '=', 0],
+                    ['create_time', '>=', $data.' 00:00:00'],
+                    ['create_time', '<=', $data.' 23:59:59']
+                ]);
+            if ($count >= Constant::LIMIT_NUM) {
+                self::returnMsg(4400, [], '今日该类操作过于频繁');
+            }
+        }
+
+        $sign = str_replace('-', '', uuid());
+        $weiXin->insertCommon('t_operation_validate',
+            [
+                'source' => $param['validateSource'],
+                'validate' => $sign,
+                'source_value' => $param['sourceValue']
+            ]);
+
+        self::returnMsg(200, ['sign' => $sign]);
     }
 }

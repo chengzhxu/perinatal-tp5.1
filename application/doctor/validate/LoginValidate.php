@@ -32,7 +32,8 @@ class LoginValidate extends Validate
         'password'       => 'require',
         'validateCode'   => 'require',
         'validateSource' => 'require',
-        'sourceValue' => 'require'
+        'sourceValue' => 'require',
+        'sign' => 'require'
     ];
 
     /**
@@ -43,7 +44,8 @@ class LoginValidate extends Validate
         'password'      => '请填写登陆密码',
         'validateCode' => '请填写短信验证码',
         'validateSource' => '验证来源不能未空',
-        'sourceValue' => '来源值不能未空'
+        'sourceValue' => '来源值不能未空',
+        'sign' => '校验未通过'
     ];
 
     protected $scene = [
@@ -56,6 +58,7 @@ class LoginValidate extends Validate
             'mobile',
             'password',
             'validateCode',
+            'sign'
         ],
 
         'operationValidate' => [
