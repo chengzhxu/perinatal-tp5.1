@@ -43,7 +43,7 @@ class LoginController
         $param = $request->post();
         $loginValidate = new LoginValidate();
 
-        if (!$loginValidate->check($param)) {
+        if (!$loginValidate->scene('scene')->check($param)) {
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
