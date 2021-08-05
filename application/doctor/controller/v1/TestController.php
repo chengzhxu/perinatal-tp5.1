@@ -140,11 +140,12 @@ class TestController extends Controller
      */
     public function testseven()
     {
-        $a = 1;
-        if ($a == 2 && $a == 1) {
-            return 1;
-        } else {
-            return 2;
-        }
+        $a = [
+            'a_b' => [
+                'c_d' => 'e_f'
+            ]
+        ];
+
+        var_dump(CommonUtil::camelCase($a));
     }
 }

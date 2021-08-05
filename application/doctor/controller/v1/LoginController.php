@@ -249,7 +249,7 @@ class LoginController
         $weiXin->insertCommon(
             't_log_sms',
             [
-                'mobile'         => $data['mobile'],
+                'mobile'         => $mobile,
                 'validate_code'  => $randNum,
                 'sms_type'       => 0,
                 'result_content' => json_encode($content),
@@ -258,5 +258,19 @@ class LoginController
                 'user_type'      => 0,
             ]
         );
+    }
+
+    public function operationValidate(Request $request)
+    {
+
+        $param = $request->post();
+        $loginValidate = new LoginValidate();
+
+        if (!$loginValidate->scene('operationValidate')->check($param)) {
+            self::returnMsg(4400, [], $loginValidate->getError());
+        }
+
+        $weiXin = new Weixin();
+
     }
 }
