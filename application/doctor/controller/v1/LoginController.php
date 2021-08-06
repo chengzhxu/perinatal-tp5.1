@@ -167,7 +167,7 @@ class LoginController
         }
 
         $loginModel = new LoginModel();
-        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
+        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid, doctorInfo.password, doctorInfo.salt');
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -179,6 +179,10 @@ class LoginController
             0,
             RemarkUtil::remark(__FUNCTION__)
         );
+
+        if (md5($param['password'].$data['salt']) == $data['password']) {
+            self::returnMsg(4400, [], '修改前后密码不能一致');
+        }
 
         $obj = $weiXin->queryDataDict('msg_code');
         $objArray = $obj->toArray();
