@@ -284,6 +284,8 @@ class LoginController
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
+        $this->sourceSwitch($param['validateSource'], $param['sourceValue']);
+
         $weiXin = new Weixin();
         $data = date('Y-m-d', time());
         $last = $weiXin->queryCommonOrder('t_operation_validate',
@@ -293,9 +295,9 @@ class LoginController
                 ['is_delete', '=', 0],
                 ['create_time', '>=', $data.' 00:00:00'],
                 ['create_time', '<=', $data.' 23:59:59']
-            ], 'create_time createTime', 'desc');
+            ], 'create_time createTime', 'id desc');
 
-        if (!empty($last) && time() - strtotime($last['createTime']) < 60) {
+        if (!empty($last) && (time() - strtotime($last['createTime']) < 60)) {
             self::returnMsg(4400, [], '操作频繁');
         }
 
@@ -322,5 +324,21 @@ class LoginController
             ]);
 
         self::returnMsg(200, ['sign' => $sign]);
+    }
+
+    private function sourceSwitch($source, $sourceValue)
+    {
+
+        $weiXIn = new Weixin();
+        switch ($source) {
+            case 'forget_password' :
+                $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => 3]);
+                if ($count == 0) {
+                    self::returnMsg(4400, [], '手机号不存在或未完成认证');
+                }
+                break;
+            default :
+
+        }
     }
 }

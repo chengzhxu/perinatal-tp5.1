@@ -89,6 +89,9 @@ Route::group(['name' => ':version/doctor/login'], function () {
 
     // 发送短信(无须验证登录身份)
     Route::rule('/sendLogSms', 'doctor/:version.login/sendLogSms', 'post|options');
+
+    // 发送短信(无须验证登录身份)
+    Route::rule('/operationValidate', 'doctor/:version.login/operationValidate', 'post|options');
 })->middleware(['log', 'cors']);
 
 //账号
