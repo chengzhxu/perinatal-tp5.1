@@ -13,7 +13,9 @@ use app\doctor\model\LoginModel;
 use app\doctor\validate\LoginValidate;
 use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\RemarkUtil;
 use app\utils\Send;
+use app\utils\SendSmsUtil;
 use think\facade\Cache;
 use think\Request;
 
@@ -41,7 +43,7 @@ class LoginController
         $param = $request->post();
         $loginValidate = new LoginValidate();
 
-        if (!$loginValidate->check($param)) {
+        if (!$loginValidate->scene('scene')->check($param)) {
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
@@ -126,4 +128,225 @@ class LoginController
         );
     }
 
+    /**
+     * 方法描述 忘记密码 短信修改密码
+     *
+     * @author   zhd
+     * @date 2021-08-04 16:06:30
+     * @name time
+     * @param Request $request
+     */
+    public function forgetPassword(Request $request)
+    {
+        $param = $request->post();
+        $loginValidate = new LoginValidate();
+
+        if (!$loginValidate->scene('forgetPassword')->check($param)) {
+            self::returnMsg(4400, [], $loginValidate->getError());
+        }
+
+        // 密码长度校验
+        if (strlen($param['password']) > 20 || strlen($param['password']) < 5) {
+            self::returnMsg(4400);
+        }
+
+        // 校验密码中是否存在汉字
+        if (preg_match(Constant::CHECK_CHINESE, $param['password']) != 0) {
+            self::returnMsg(4413);
+        }
+
+        /** 校验手机号 */
+        if (!$this->checkMobile($param['mobile'])) {
+            self::returnMsg(4401);
+        }
+
+        $weiXin = new Weixin();
+        $count = $weiXin->countCommon('t_operation_validate', ['validate' => $param['sign'], 'is_use' => 0, 'is_delete' => 0]);
+        if ($count == 0) {
+            self::returnMsg(4400, [], '校验失败');
+        }
+
+        $loginModel = new LoginModel();
+        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid, doctorInfo.password, doctorInfo.salt');
+        if (empty($data)) {
+            self::returnMsg(4411);
+        }
+
+        /** 校验签名 */
+        self::checkLog(
+            $data['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        if (md5($param['password'].$data['salt']) == $data['password']) {
+            self::returnMsg(4400, [], '修改前后密码不能一致');
+        }
+
+        $obj = $weiXin->queryDataDict('msg_code');
+        $objArray = $obj->toArray();
+        if ($objArray['data'][0]['item_value'] != $param['validateCode']) {
+            $code = Cache::store('redis')->get(
+                sprintf(Constant::REDIS_MOBILE_PREFIX, $param['mobile'], $data['openid'])
+            );
+            if ($code == null) {
+                self::returnMsg(4402);
+            }
+            if ($code != $param['validate_code']) {
+                self::returnMsg(4403);
+            }
+        }
+
+        // 生成密码的盐
+        $salt = randomkeys(8);
+        $update['password'] = md5($param['password'].$salt);
+        $update['salt'] = $salt;
+
+        $weiXin->updateCommon('t_wx_doctor_info', ['id' => $data['doctorId']], $update);
+        $weiXin->updateCommon('t_operation_validate', ['validate' => $param['sign']], ['is_use' => 1]);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 发送不校验sign和token的短信验证码
+     *
+     * @author   zhd
+     * @date 2021-08-04 16:07:30
+     * @name time
+     * @param Request $request
+     */
+    public function sendLogSms(Request $request)
+    {
+        $mobile = $request->post('mobile', '');
+        if ($mobile == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验手机号 */
+        if (!$this->checkMobile($mobile)) {
+
+            self::returnMsg(4401);
+        }
+
+        $loginModel = new LoginModel();
+        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $mobile], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
+        if (empty($data)) {
+            self::returnMsg(4411);
+        }
+
+        /** 校验签名 */
+        self::checkLog(
+            $data['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__),
+            1,
+            5
+        );
+
+        $randNum = randomkeys(4, true);
+        $obj = new SendSmsUtil();
+        $content = $obj->sendSms($mobile, Constant::TEMPLATE_ID, ['code' => $randNum]);
+
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_MOBILE_PREFIX, $mobile, $data['openid']),
+            $randNum,
+            300
+        );
+        $weiXin = new  Weixin();
+        $weiXin->insertCommon(
+            't_log_sms',
+            [
+                'mobile'         => $mobile,
+                'validate_code'  => $randNum,
+                'sms_type'       => 0,
+                'result_content' => json_encode($content),
+                'ip'             => request()->ip(),
+                'openid'         => $data['openid'],
+                'user_type'      => 0,
+            ]
+        );
+    }
+
+    /**
+     * 方法描述 获取操作sign
+     *
+     * @author   zhd
+     * @date 2021-08-05 19:10:30
+     * @name time
+     * @param Request $request
+     */
+    public function operationValidate(Request $request)
+    {
+
+        $param = $request->post();
+        $loginValidate = new LoginValidate();
+
+        if (!$loginValidate->scene('operationValidate')->check($param)) {
+            self::returnMsg(4400, [], $loginValidate->getError());
+        }
+
+        $this->sourceSwitch($param['validateSource'], $param['sourceValue']);
+
+        $weiXin = new Weixin();
+        $data = date('Y-m-d', time());
+        $last = $weiXin->queryCommonOrder('t_operation_validate',
+            [
+                ['source_value', '=', $param['sourceValue']],
+                ['source', '=', $param['validateSource']],
+                ['is_delete', '=', 0],
+                ['create_time', '>=', $data.' 00:00:00'],
+                ['create_time', '<=', $data.' 23:59:59']
+            ], 'create_time createTime', 'id desc');
+
+        if (!empty($last) && (time() - strtotime($last['createTime']) < 60)) {
+            self::returnMsg(4400, [], '操作频繁');
+        }
+
+        if (!empty($last)) {
+            $count = $weiXin->countCommon('t_operation_validate',
+                [
+                    ['source_value', '=', $param['sourceValue']],
+                    ['source', '=', $param['validateSource']],
+                    ['is_delete', '=', 0],
+                    ['create_time', '>=', $data.' 00:00:00'],
+                    ['create_time', '<=', $data.' 23:59:59']
+                ]);
+            if ($count >= Constant::LIMIT_NUM) {
+                self::returnMsg(4400, [], '今日该类操作过于频繁');
+            }
+        }
+
+        $sign = str_replace('-', '', uuid());
+        $weiXin->insertCommon('t_operation_validate',
+            [
+                'source' => $param['validateSource'],
+                'validate' => $sign,
+                'source_value' => $param['sourceValue']
+            ]);
+
+        self::returnMsg(200, ['sign' => $sign]);
+    }
+
+    private function sourceSwitch($source, $sourceValue)
+    {
+
+        $weiXIn = new Weixin();
+        switch ($source) {
+            case 'forget_password' :
+                /** 校验手机号 */
+                if (!$this->checkMobile($sourceValue)) {
+                    self::returnMsg(4401);
+                }
+                $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => 3]);
+                if ($count == 0) {
+                    self::returnMsg(4400, [], '手机号不存在或未完成认证');
+                }
+                break;
+            default :
+
+        }
+    }
 }
