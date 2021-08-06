@@ -193,7 +193,7 @@ class LoginController
             if ($code == null) {
                 self::returnMsg(4402);
             }
-            if ($code != $param['validate_code']) {
+            if ($code != $param['validateCode']) {
                 self::returnMsg(4403);
             }
         }
