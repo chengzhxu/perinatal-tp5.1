@@ -14,9 +14,12 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\doctor\model\SelectModel;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Request;
 use think\Validate;
 
 class SelectController
@@ -139,6 +142,34 @@ class SelectController
 
         $selectModel = new SelectModel();
         $result = $selectModel->selectDepartment($data);
+
+        self::returnMsg(200, $result);
+    }
+
+    public function getProvinceCity(Request $request)
+    {
+
+        $type = $request->get('type', 1);
+        $province = $request->get('province', '');
+        $city = $request->get('city', '');
+
+        $selectModel = new SelectModel();
+        if ($city != '') {
+            $result = $selectModel->getCity($city);
+            self::returnMsg(200, $result);
+        }
+
+        $result = [];
+        switch ($type) {
+            case 1 : $result = $selectModel->selectProvince();break;
+            case 2 :
+                if ($province == '') {
+                    self::returnMsg(4400);
+                }
+                $result = $selectModel->selectCity($province);break;
+            default :
+
+        }
 
         self::returnMsg(200, $result);
     }

@@ -40,4 +40,49 @@ class SelectModel
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
 
+    public function selectProvince()
+    {
+
+        return Db::table('t_hospital')
+            ->where(
+                [
+                    'op_status' => 0,
+                    'is_delete' => 0
+                ]
+            )
+            ->group('province')
+            ->field('province')
+            ->select();
+    }
+
+    public function selectCity($province)
+    {
+
+        return Db::table('t_hospital')
+            ->where(
+                [
+                    'op_status' => 0,
+                    'is_delete' => 0,
+                    'province' => $province
+                ]
+            )
+            ->group('city')
+            ->field('city')
+            ->select();
+    }
+
+    public function getCity($city)
+    {
+        return Db::table('t_hospital')
+            ->where(
+                [
+                    ['city', 'like', '%' . $city . '%'],
+                    ['is_delete', '=', 0],
+                    ['op_status', '=', 0],
+                ]
+            )
+            ->group('city')
+            ->field('city')
+            ->select();
+    }
 }
