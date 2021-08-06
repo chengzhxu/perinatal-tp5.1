@@ -332,6 +332,10 @@ class LoginController
         $weiXIn = new Weixin();
         switch ($source) {
             case 'forget_password' :
+                /** 校验手机号 */
+                if (!$this->checkMobile($sourceValue)) {
+                    self::returnMsg(4401);
+                }
                 $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => 3]);
                 if ($count == 0) {
                     self::returnMsg(4400, [], '手机号不存在或未完成认证');
