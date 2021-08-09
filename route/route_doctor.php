@@ -519,6 +519,8 @@ Route::group(['name' => ':version/doctor/script'], function () {
     Route::rule('resetWeightWarning', 'doctor/:version.script/resetWeightWarning', 'get|options');
 
     Route::rule('operationHospitalWarning', 'doctor/:version.script/operationHospitalWarning', 'get|options');
+
+    Route::rule('initRiskFeature', 'doctor/:version.script/initRiskFeature', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/pregnancy'], function () {

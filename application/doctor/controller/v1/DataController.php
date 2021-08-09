@@ -26,6 +26,11 @@ use think\Request;
 class DataController extends UserInfoController
 {
 
+    public function dataShow()
+    {
+         
+    }
+
     /**
      * 方法描述 查询数据导出类型列表
      *
