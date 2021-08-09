@@ -258,7 +258,7 @@ class EvaluationService
         $feature = [];
         ($bmi >= 24) && ($illnesses['bmi'][] = '≥ 24') && (array_push($feature, 'bmigt'));
         ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
-        ($age >= 35) && $illnesses['age'][] = '≥ 35' && array_push($feature, 'advanced_age');
+        ($age >= 35) && ($illnesses['age'][] = '≥ 35') && (array_push($feature, 'advanced_age'));
         (isset($questions[11]) && $questions[11] == 1) && ($illnesses['medical_history'][] = '糖尿病') && (array_push($feature, 'diabetes'));
         (isset($questions[12]) && $questions[12] == 1) && ($illnesses['medical_history'][] = '高血压') && (array_push($feature, 'high_blood_pressure'));
         (isset($questions[13]) && $questions[13] == 1) && ($illnesses['medical_history'][] = '高脂血症') && (array_push($feature, 'hyperlipidemia'));
