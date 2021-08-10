@@ -333,6 +333,9 @@ Route::group(['name' => ':version/doctor/data'], function () {
 
     // 查询生化报告列表
     Route::rule('selectExportList', 'doctor/:version.data/selectExportList', 'get|options');
+
+    // 数据管理
+    Route::rule('dataShow', 'doctor/:version.data/dataShow', 'get|options');
 })->middleware('log');
 
 // job

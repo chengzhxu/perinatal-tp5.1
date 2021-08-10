@@ -759,4 +759,15 @@ if (!function_exists('get_client_ip'))
             return TRUE;
         }
     }
+
+    function convertGestational($num)
+    {
+
+        $end = ($num - 1) * 7;
+        $start = $num * 7 - 1;
+        $s = (date('Y-m-d', strtotime("- {$start} days", time())));
+        $e = date('Y-m-d', strtotime("- {$end} days", time()));
+
+        return [$s, $e];
+    }
 }

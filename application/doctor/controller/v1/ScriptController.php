@@ -351,7 +351,6 @@ WHERE warning.consumer_id IN
                 [
                     'risk.group_label' => Constant::HIGH_RISK_GROUP,
                     'risk.is_delete' => 0,
-                    'consumerInfo.id' => 259
                 ]
             )
             ->field('consumerInfo.id consumerId, consumerInfo.birth_date birthDate, consumerInfo.pregnancy_weight pregnancyWeight, consumerInfo.height, risk.illness_list illnessList')

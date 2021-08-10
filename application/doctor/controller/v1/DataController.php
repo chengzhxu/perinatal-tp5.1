@@ -9,6 +9,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\WxUserInfoModel;
+use app\common\service\DataService;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\DataModel;
@@ -26,9 +27,14 @@ use think\Request;
 class DataController extends UserInfoController
 {
 
-    public function dataShow()
+    public function dataShow(Request $request)
     {
-         
+
+        $param = $request->get();
+        $dataService = new DataService();
+        $list = $dataService->dataObtain($param, 'risk_base', $this->userInfo['relOutpatientId']);
+
+        self::returnMsg(200, $list);
     }
 
     /**

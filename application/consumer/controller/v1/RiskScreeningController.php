@@ -209,6 +209,7 @@ class RiskScreeningController
             array_push($feature, 'early_over_weight');
         }
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+        $riskScreeningService->insertRiskIllness($userInfo['id'], $feature);
 
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }

@@ -137,4 +137,34 @@ class DataModel extends Model
             ->order('id ASC')
             ->select();
     }
+
+    public function riskBaseData($where, $hospitalOutpatientId)
+    {
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('
+            consumerInfo.id consumerId, 
+            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height,
+            result.group_label groupLabel,
+            result.update_time updateTime,
+            consumerInfo.attending_group attendingGroup
+            ');
+    }
 }
