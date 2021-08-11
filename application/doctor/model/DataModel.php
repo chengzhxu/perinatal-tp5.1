@@ -14,6 +14,8 @@
 namespace app\doctor\model;
 
 
+use app\admin\model\HospitalModel;
+use app\utils\Constant;
 use think\Db;
 use think\Model;
 
@@ -166,5 +168,122 @@ class DataModel extends Model
             result.update_time updateTime,
             consumerInfo.attending_group attendingGroup
             ');
+    }
+
+    public function riskInfoDetail($where, $hospitalOutpatientId)
+    {
+
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(
+                [
+                    'is_delete' => 0
+                ]
+            )
+        ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        unset($where['illnessList']);
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', 'left')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('
+            consumerInfo.id consumerId, 
+            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height,
+            result.group_label groupLabel,
+            result.update_time updateTime,
+            consumerInfo.attending_group attendingGroup
+            ')
+            ->buildSql();
+    }
+
+    public function statistics($where, $hospitalOutpatientId)
+    {
+
+        $total = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('result.group_label groupLabel, count(distinct consumerInfo.id) num')
+            ->group('result.group_label')
+            ->select();
+        $result = [
+            'total' => 0,
+            Constant::HIGH_RISK_GROUP => 0,
+            Constant::LOW_RISK_GROUP => 0,
+        ];
+
+        if (!empty($total)) {
+            foreach ($total as $item => $value) {
+                if ($value['groupLabel'] == Constant::HIGH_RISK_GROUP) {
+                    $result[Constant::HIGH_RISK_GROUP] = $value['num'];
+                }
+                if ($value['groupLabel'] == Constant::LOW_RISK_GROUP) {
+                    $result[Constant::LOW_RISK_GROUP] = $value['num'];
+                }
+            }
+            $result['total'] = $result[Constant::LOW_RISK_GROUP] + $result[Constant::HIGH_RISK_GROUP];
+        }
+
+        $illness = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
+            ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('illness.illness, count(illness.id) num')
+            ->group('illness.illness')
+            ->select();
+        $riskScreening = (new HospitalModel())->queryDataDict('risk_screening_illness', []);
+        $merge = [];
+        foreach ($riskScreening as $item => $value) {
+            $merge[$value['item_key']] = 0;
+        }
+
+        if (!empty($illness)) {
+            foreach ($illness as $item => $value) {
+                $merge[$value['illness']] = $value['num'];
+            }
+        }
+
+        return array_merge($result, $merge);
     }
 }

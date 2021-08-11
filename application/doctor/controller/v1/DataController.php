@@ -30,9 +30,9 @@ class DataController extends UserInfoController
     public function dataShow(Request $request)
     {
 
-        $param = $request->get();
+        $param = $request->param();
         $dataService = new DataService();
-        $list = $dataService->dataObtain($param, 'risk_base', $this->userInfo['relOutpatientId']);
+        $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, $list);
     }
