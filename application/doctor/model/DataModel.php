@@ -174,12 +174,8 @@ class DataModel extends Model
     {
 
         $sub = Db::table('t_risk_screening_illness')
-            ->where(
-                [
-                    'is_delete' => 0
-                ]
-            )
-        ->field('distinct consumer_id');
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
@@ -189,9 +185,9 @@ class DataModel extends Model
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
-            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', 'left')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -212,9 +208,106 @@ class DataModel extends Model
             consumerInfo.height,
             result.group_label groupLabel,
             result.update_time updateTime,
-            consumerInfo.attending_group attendingGroup
+            consumerInfo.attending_group attendingGroup,
+            GROUP_CONCAT(illness.illness) illnessList
             ')
+            ->group('consumerInfo.id');
+    }
+
+    public function countRiskInfoDetail($where, $hospitalOutpatientId)
+    {
+
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        unset($where['illnessList']);
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('count(distinct consumerInfo.id) num')
+            ->select();
+    }
+
+    public function ffqAndGdm($where, $hospitalOutpatientId)
+    {
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
+            ->join('t_ffq_questionnaire_result result', 'result.consumer_id = consumerInfo.id', 'left')
+            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id', 'left')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'intervention.is_delete' => 0,
+                ]
+            )
+            ->field("
+            consumerInfo.id consumerId, 
+            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height,
+            CASE WHEN MAX(result.create_time) > MAX(intervention.`create_time`) THEN MAX(result.create_time) ELSE MAX(intervention.`create_time`) END AS screeningTime,
+            CASE WHEN result.id IS NOT NULL THEN result.id ELSE intervention.id END AS res,
+            CASE WHEN result.id IS NOT NULL THEN 'ffq' ELSE 'gdm' END AS resType
+            ")
+            ->group('consumerInfo.id')
+            ->having($where);
+    }
+
+    public function countFfqAndGdm($where, $hospitalOutpatientId)
+    {
+
+        $sub = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
+            ->join('t_ffq_questionnaire_result result', 'result.consumer_id = consumerInfo.id', 'left')
+            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id', 'left')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'intervention.is_delete' => 0,
+                ]
+            )
+            ->field("
+            consumerInfo.id consumerId, 
+            CASE WHEN result.id IS NOT NULL THEN result.id ELSE intervention.id END AS res
+            ")
+            ->group('consumerInfo.id')
+            ->having($where)
             ->buildSql();
+
+        return Db::table($sub)
+            ->alias('res')
+            ->field('count(distinct res.consumerId) countNum')
+            ->find();
     }
 
     public function statistics($where, $hospitalOutpatientId)

@@ -13,11 +13,18 @@
 namespace app\common\service;
 
 
+use app\admin\model\HospitalModel;
 use app\doctor\model\DataModel;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use app\utils\Send;
 
 class DataService
 {
 
+    private $param;
+
+    use Send;
     public function dataObtain($param, $hospitalOutpatientId, $operation = 1)
     {
 
@@ -25,6 +32,7 @@ class DataService
         $pageSize = isset($param['pageSize']) && $param['pageSize'] ? $param['pageSize'] : 10;
         $switch = $param['type'];
 
+        $this->param = $param;
         $where = $this->compose($param);
         if ($operation == 1) {
             return $this->dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize);
@@ -42,7 +50,29 @@ class DataService
                 return $obj->paginate($pageSize, false, ['page' => $page]);
                 break;
             case 'risk_info_detail' :
+                $obj = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $array = $result->toArray();
+                $data = $this->calculateConvert($this->assemble($array['data']));
+                $total = $dataModel->countRiskInfoDetail($where, $hospitalOutpatientId);
+                return ['page' => getPage($page, $pageSize, $total[0]['num']), 'data' => $data];
+                break;
+            case 'ffq_and_gdm' :
 
+                $having = 'res IS NOT NULL';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= ' and screeningTime >= ' . $this->param['startTime'];
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= ' and screeningTime <= ' . $this->param['endTime'];
+                }
+                $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
+                $obj->limit(($page - 1) * $pageSize, $pageSize);
+                $result = $obj->select();
+                $data = $this->calculateConvert($result);
+
+                $total = $dataModel->countFfqAndGdm($having, $hospitalOutpatientId);
+                return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
@@ -62,6 +92,20 @@ class DataService
                 return $obj->select();
                 break;
             case 'risk_info_detail' :
+                $obj = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
+                return $this->calculateConvert($this->assemble($obj->select()));
+                break;
+            case 'ffq_and_gdm' :
+
+                $having = 'res IS NOT NULL';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= ' and screeningTime >= ' . $this->param['startTime'];
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= ' and screeningTime <= ' . $this->param['endTime'];
+                }
+                $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
+                return $this->calculateConvert($obj->select());
                 break;
             default :
 
@@ -95,5 +139,43 @@ class DataService
         }
 
         return $where;
+    }
+
+    private function assemble($data)
+    {
+        $riskScreening = (new HospitalModel())->queryDataDict('risk_screening_illness', []);
+        $illness = [];
+        $sub = [];
+        foreach ($riskScreening as $item => $value) {
+            $illness[$value['item_key']] = $value;
+            $sub[$value['item_value1']] = $value['item_value1'];
+        }
+
+        foreach ($data as $item => $value) {
+            foreach ($sub as $i1 => $v1) {
+                $data[$item][$i1] = [];
+            }
+
+            $illnessList = explode(',', $value['illnessList']);
+            foreach ($illnessList as $i2 => $v2) {
+                if (isset($illness[$v2])) {
+                    array_push($data[$item][$illness[$v2]['item_value1']], $illness[$v2]['item_value']);
+                }
+            }
+        }
+
+        return $data;
+    }
+
+    private function calculateConvert($data)
+    {
+
+        foreach ($data as $item => $value) {
+            $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
+            $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
+            $data[$item]['age'] = birthday($value['birthDate']);
+        }
+
+        return $data;
     }
 }
