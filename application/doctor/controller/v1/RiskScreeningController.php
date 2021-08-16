@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
+use app\common\service\DoctorOperationService;
 use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\SignService;
@@ -235,6 +236,8 @@ class RiskScreeningController extends UserInfoController
 
         $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
         (new ReportAnalyzeService())->have($consumerId, $consumerInfo['pregnancyState'], 'risk');
+
+        DoctorOperationService::doctorOperation($consumerId, $this->userInfo['id'], $consumerInfo['pregnancyState'], 'risk', date('Y-m-d', time()), Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['risk']);
 
         self::returnMsg();
     }

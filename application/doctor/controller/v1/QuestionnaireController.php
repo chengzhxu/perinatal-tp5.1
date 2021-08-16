@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\DoctorOperationService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
@@ -288,6 +289,8 @@ class QuestionnaireController extends UserInfoController
                 $data
             );
             (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);
+
+            DoctorOperationService::doctorOperation($param['consumerId'], $this->userInfo['id'], $consumerInfo['pregnancyState'], 'ffq', date('Y-m-d', time()), Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['ffq']);
         }
 
         self::returnMsg();

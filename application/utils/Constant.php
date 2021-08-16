@@ -577,4 +577,19 @@ class Constant
     ];
 
     const ACROSS = '-';
+
+    const INSTRUCT_TYPE = [
+        Constant::PREGNANCY_STATE[0] => [
+            'gdm' => '孕前gdm',
+            'ffq' => '孕前ffq',
+        ],
+
+        Constant::PREGNANCY_STATE[1] => [
+            'gdm' => '孕期gdm',
+            'ffq' => '孕期ffq',
+            'risk' => '孕期risk',
+            'weight' => '孕期weight',
+            'accurate' => '孕期accurate'
+        ]
+    ];
 }

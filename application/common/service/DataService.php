@@ -16,15 +16,12 @@ namespace app\common\service;
 use app\admin\model\HospitalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
-use app\utils\Constant;
-use app\utils\Send;
 
 class DataService
 {
 
     private $param;
 
-    use Send;
     public function dataObtain($param, $hospitalOutpatientId, $operation = 1)
     {
 
@@ -74,6 +71,31 @@ class DataService
                 $total = $dataModel->countFfqAndGdm($having, $hospitalOutpatientId);
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
+            case 'doctor_operation_record' :
+
+
+                break;
+
+            case 'weight_record_data' :
+
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and result.update_time >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and result.update_time <= '{$this->param['endTime']}'";
+                }
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                    $having .= " and result.group_label = '{$this->param['groupLabel']}'";
+                }
+                $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
+                $obj->limit(($page - 1) * $pageSize, $pageSize);
+                $result = $obj->select();
+                $data = $this->calculateShouldNum($this->calculateConvert($this->assemble($result)));
+
+                $total = $dataModel->countWeightRecordData($where, $having, $hospitalOutpatientId);
+                return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
+                break;
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
                 return $result;
@@ -106,6 +128,22 @@ class DataService
                 }
                 $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
                 return $this->calculateConvert($obj->select());
+                break;
+
+            case 'weight_record_data' :
+
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= ' and result.update_date >= ' . $this->param['startTime'];
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= ' and result.update_date <= ' . $this->param['endTime'];
+                }
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                    $having .= ' and result.group_label = ' . $this->param['groupLabel'];
+                }
+                $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
+                return $this->calculateShouldNum($this->calculateConvert($this->assemble($obj->select())));
                 break;
             default :
 
@@ -174,6 +212,17 @@ class DataService
             $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
             $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
             $data[$item]['age'] = birthday($value['birthDate']);
+        }
+
+        return $data;
+    }
+
+    private function calculateShouldNum($data)
+    {
+
+        foreach ($data as $item => $value) {
+            $pregnancy = week($value['lastMenstrual'], strtotime(date('Y-m-d', strtotime($value['perfectTime']))), 1);
+            $data[$item]['shouldNum'] = 40 - $pregnancy + 1;
         }
 
         return $data;

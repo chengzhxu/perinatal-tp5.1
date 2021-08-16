@@ -310,6 +310,69 @@ class DataModel extends Model
             ->find();
     }
 
+    public function weightRecordData($where, $having, $hospitalOutpatientId)
+    {
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        unset($where['illnessList']);
+
+        $pregnancy = Db::table('t_consumer_pregnancy_weight')
+            ->where(['is_delete' => 0])
+            ->where('((weight_change != 0) || (weight_change = 0 AND gestation_age = 0))')
+            ->whereNotNull('weight_change')
+            ->group('consumer_id')
+            ->field('consumer_id, count(consumer_id) num')
+            ->buildSql();
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id and illness.is_delete = 0', 'left')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', 'left')
+            ->join($pregnancy . ' pregnancy', 'pregnancy.consumer_id = consumerInfo.id', 'left')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                ]
+            )
+            ->field('
+            consumerInfo.id consumerId, 
+            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height,
+            result.group_label groupLabel,
+            result.update_time updateTime,
+            consumerInfo.perfect_time perfectTime,
+            consumerInfo.attending_group attendingGroup,
+            GROUP_CONCAT(illness.illness) illnessList,
+            pregnancy.num fillNum
+            ')
+            ->group('consumerInfo.id')
+            ->having('result.update_time IS NOT NULL');
+    }
+
+    public function countWeightRecordData($where, $having, $hospitalOutpatientId)
+    {
+        $obj = $this->weightRecordData($where, $having, $hospitalOutpatientId);
+        $sub = $obj->buildSql();
+        return Db::table($sub)
+            ->alias('res')
+            ->field('count(distinct res.consumerId) countNum')
+            ->find();
+    }
+
     public function statistics($where, $hospitalOutpatientId)
     {
 
