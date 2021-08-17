@@ -167,7 +167,8 @@ class DataModel extends Model
             result.group_label groupLabel,
             result.update_time updateTime,
             consumerInfo.attending_group attendingGroup
-            ');
+            ')
+            ->order('result.update_time desc');
     }
 
     public function riskInfoDetail($where, $hospitalOutpatientId)
@@ -211,6 +212,7 @@ class DataModel extends Model
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList
             ')
+            ->order('result.update_time desc')
             ->group('consumerInfo.id');
     }
 
@@ -276,6 +278,7 @@ class DataModel extends Model
             CASE WHEN result.id IS NOT NULL THEN 'ffq' ELSE 'gdm' END AS resType
             ")
             ->group('consumerInfo.id')
+            ->order('screeningTime desc')
             ->having($where);
     }
 
@@ -360,6 +363,7 @@ class DataModel extends Model
             pregnancy.num fillNum
             ')
             ->group('consumerInfo.id')
+            ->order('result.update_time desc')
             ->having('result.update_time IS NOT NULL');
     }
 
@@ -371,6 +375,31 @@ class DataModel extends Model
             ->alias('res')
             ->field('count(distinct res.consumerId) countNum')
             ->find();
+    }
+
+    public function doctorOperationRecord($where, $hospitalOutpatientId)
+    {
+        return Db::table('t_doctor_operation_record')
+            ->alias('result')
+            ->join('t_wx_doctor_info doctorInfo', 'result.doctor_id = doctorInfo.id')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->where(
+                [
+                    'result.is_delete' => 0,
+                    'result.rel_outpatient_id' => $hospitalOutpatientId
+                ]
+            )
+            ->where($where)
+            ->order('result.instruct_date desc, result.id desc')
+            ->field('
+            doctorInfo.real_name doctorRealName,
+            result.instruct_date instructDate,
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.real_name realName,
+            result.consumer_state consumerState,
+            result.remark,
+            consumerInfo.id consumerId
+            ');
     }
 
     public function statistics($where, $hospitalOutpatientId)

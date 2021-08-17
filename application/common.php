@@ -770,4 +770,15 @@ if (!function_exists('get_client_ip'))
 
         return [$s, $e];
     }
+
+    function consumerState($pregnancyState, $lastMenstrual)
+    {
+
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
+            return '孕前';
+        }
+        if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
+            return gestationalWeek($lastMenstrual);
+        }
+    }
 }

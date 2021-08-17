@@ -18,7 +18,7 @@ use app\common\model\Weixin;
 class DoctorOperationService
 {
 
-    public static function doctorOperation($consumerId, $doctorId, $pregnancyState, $instructType, $instructDate, $remake)
+    public static function doctorOperation($consumerId, $doctorId, $pregnancyState, $instructType, $instructDate, $remake, $consumerState, $relOutpatientId)
     {
 
         $weiXin = new Weixin();
@@ -30,6 +30,8 @@ class DoctorOperationService
                 'instruct_type' => $instructType,
                 'instruct_date' => $instructDate,
                 'remark' => $remake,
+                'consumer_state' => $consumerState,
+                'rel_outpatient_id' => $relOutpatientId,
             ]
         );
     }

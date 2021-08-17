@@ -73,9 +73,9 @@ class DataService
                 break;
             case 'doctor_operation_record' :
 
-
+                $obj = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
+                return $obj->paginate($pageSize, false, ['page' => $page]);
                 break;
-
             case 'weight_record_data' :
 
                 $having = '';
@@ -129,7 +129,11 @@ class DataService
                 $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
                 return $this->calculateConvert($obj->select());
                 break;
+            case 'doctor_operation_record' :
 
+                $obj = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
+                return $obj->select();
+                break;
             case 'weight_record_data' :
 
                 $having = '';
@@ -170,6 +174,12 @@ class DataService
         }
         if (isset($param['attendingGroup']) && $param['attendingGroup'] != null) {
             array_push($where, ['consumerInfo.attending_group', '=', $param['attendingGroup']]);
+        }
+        if (isset($param['instructType']) && $param['instructType'] != null) {
+            array_push($where, ['result.instructType', '=', $param['instructType']]);
+        }
+        if (isset($param['doctorId']) && $param['doctorId'] != null) {
+            array_push($where, ['result.doctor_id', '=', $param['doctorId']]);
         }
         if (isset($param['illnessList']) && $param['illnessList'] != null && is_array($param['illnessList'])) {
             // array_push($where, ['illness.illness', 'in', $param['illnessList']]);

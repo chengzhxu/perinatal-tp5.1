@@ -237,7 +237,15 @@ class RiskScreeningController extends UserInfoController
         $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
         (new ReportAnalyzeService())->have($consumerId, $consumerInfo['pregnancyState'], 'risk');
 
-        DoctorOperationService::doctorOperation($consumerId, $this->userInfo['id'], $consumerInfo['pregnancyState'], 'risk', date('Y-m-d', time()), Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['risk']);
+        DoctorOperationService::doctorOperation(
+            $consumerId,
+            $this->userInfo['id'],
+            $consumerInfo['pregnancyState'],
+            'risk',
+            date('Y-m-d', time()),
+            Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['risk'],
+            consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
+            $this->userInfo['relOutpatientId']);
 
         self::returnMsg();
     }

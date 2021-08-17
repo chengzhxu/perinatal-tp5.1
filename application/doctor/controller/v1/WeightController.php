@@ -312,7 +312,15 @@ class WeightController extends UserInfoController
                 break;
         }
 
-        DoctorOperationService::doctorOperation($param['consumerId'], $this->userInfo['id'], $consumerInfo['pregnancyState'], 'weight', date('Y-m-d', time()), Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['weight']);
+        DoctorOperationService::doctorOperation(
+            $param['consumerId'],
+            $this->userInfo['id'],
+            $consumerInfo['pregnancyState'],
+            'weight',
+            date('Y-m-d', time()),
+            Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['weight'],
+            consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
+            $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, ['reportId' => $reportId]);
     }
