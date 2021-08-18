@@ -48,7 +48,9 @@ class DoctorOperationService
             'rel_outpatient_id' => $relOutpatientId,
             'type' => $type
         ];
-        ($targetId != null && $insert['target_id'] == $targetId);
+        if ($targetId != null) {
+            $insert['target_id'] = $targetId;
+        }
 
         $weiXin->insertCommon('t_doctor_operation_record', $insert);
     }
