@@ -82,7 +82,7 @@ class DataController extends UserInfoController
             0
         );
 
-        if ($this->userInfo['positional_id'] !== Constant::PRINCIPAL) {
+        if (!in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
             self::returnMsg(5701);
         }
 
