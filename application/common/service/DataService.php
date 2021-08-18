@@ -96,6 +96,21 @@ class DataService
                 $total = $dataModel->countWeightRecordData($where, $having, $hospitalOutpatientId);
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
+            case 'variety_illness' :
+
+                break;
+            case 'delivery_result' :
+
+                break;
+            case 'weight_exception_base' :
+
+                break;
+            case 'weight_exception_risk' :
+
+                break;
+            case 'laboratory_data' :
+
+                break;
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
                 return $result;
@@ -148,6 +163,21 @@ class DataService
                 }
                 $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
                 return $this->calculateShouldNum($this->calculateConvert($this->assemble($obj->select())));
+                break;
+            case 'variety_illness' :
+
+                break;
+            case 'delivery_result' :
+
+                break;
+            case 'weight_exception_base' :
+
+                break;
+            case 'weight_exception_risk' :
+
+                break;
+            case 'laboratory_data' :
+
                 break;
             default :
 
