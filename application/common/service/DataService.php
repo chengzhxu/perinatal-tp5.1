@@ -176,7 +176,7 @@ class DataService
             array_push($where, ['consumerInfo.attending_group', '=', $param['attendingGroup']]);
         }
         if (isset($param['instructType']) && $param['instructType'] != null) {
-            array_push($where, ['result.instructType', '=', $param['instructType']]);
+            array_push($where, ['result.type', '=', $param['type']]);
         }
         if (isset($param['doctorId']) && $param['doctorId'] != null) {
             array_push($where, ['result.doctor_id', '=', $param['doctorId']]);

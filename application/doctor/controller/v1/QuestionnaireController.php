@@ -291,13 +291,12 @@ class QuestionnaireController extends UserInfoController
             (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);
 
             DoctorOperationService::doctorOperation(
-                $param['consumerId'], $this->userInfo['id'],
-                $consumerInfo['pregnancyState'],
+                $consumerInfo,
+                $this->userInfo['id'],
                 'ffq',
-                date('Y-m-d', time()),
                 Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['ffq'],
-                consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
-                $this->userInfo['relOutpatientId']);
+                $this->userInfo['relOutpatientId'],
+                1);
         }
 
         self::returnMsg();

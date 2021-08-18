@@ -362,14 +362,12 @@ class AccurateMethodController extends UserInfoController
         }
 
         DoctorOperationService::doctorOperation(
-            $param['consumer_id'],
+            $consumerInfo,
             $this->userInfo['id'],
-            $consumerInfo['pregnancyState'],
             'accurate',
-            date('Y-m-d', time()),
             Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['accurate'],
-            consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
-            $this->userInfo['relOutpatientId']);
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, ['reportId' => $reportId]);
     }

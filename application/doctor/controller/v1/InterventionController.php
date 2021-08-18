@@ -836,14 +836,12 @@ class InterventionController extends UserInfoController
 
         (new ReportAnalyzeService())->have($data['consumer_id'], $consumerInfo['pregnancyState'], 'gdm');
         DoctorOperationService::doctorOperation(
-            $data['consumer_id'],
+            $consumerInfo,
             $this->userInfo['id'],
-            $consumerInfo['pregnancyState'],
             'gdm',
-            date('Y-m-d', time()),
             Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['gdm'],
-            consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
-            $this->userInfo['relOutpatientId']);
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, $result);
     }

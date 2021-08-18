@@ -313,14 +313,12 @@ class WeightController extends UserInfoController
         }
 
         DoctorOperationService::doctorOperation(
-            $param['consumerId'],
+            $consumerInfo,
             $this->userInfo['id'],
-            $consumerInfo['pregnancyState'],
             'weight',
-            date('Y-m-d', time()),
             Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['weight'],
-            consumerState($consumerInfo['pregnancyState'], $consumerInfo['lastMenstrual']),
-            $this->userInfo['relOutpatientId']);
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, ['reportId' => $reportId]);
     }

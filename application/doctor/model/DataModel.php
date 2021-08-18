@@ -398,7 +398,8 @@ class DataModel extends Model
             consumerInfo.real_name realName,
             result.consumer_state consumerState,
             result.remark,
-            consumerInfo.id consumerId
+            consumerInfo.id consumerId,
+            case result.type when 1 then "开具报告" when 2 then "随访指导" else "筛查及审核管理" end as type
             ');
     }
 

@@ -18,22 +18,45 @@ use app\common\model\Weixin;
 class DoctorOperationService
 {
 
-    public static function doctorOperation($consumerId, $doctorId, $pregnancyState, $instructType, $instructDate, $remake, $consumerState, $relOutpatientId)
+    /**
+     * 方法描述
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param $consumer
+     * @name time
+     * @param $consumer
+     * @param $doctorId
+     * @param $instructType
+     * @param $remake
+     * @param $relOutpatientId
+     * @param $type
+     */
+    public static function doctorOperation($consumer, $doctorId, $instructType, $remake, $relOutpatientId, $type, $targetId = null)
     {
 
         $weiXin = new Weixin();
-        $weiXin->insertCommon('t_doctor_operation_record',
-            [
-                'consumer_id' => $consumerId,
-                'pregnancy_state' => $pregnancyState,
-                'doctor_id' => $doctorId,
-                'instruct_type' => $instructType,
-                'instruct_date' => $instructDate,
-                'remark' => $remake,
-                'consumer_state' => $consumerState,
-                'rel_outpatient_id' => $relOutpatientId,
-            ]
-        );
+
+        $insert = [
+            'consumer_id' => $consumer['consumerId'],
+            'pregnancy_state' => $consumer['pregnancyState'],
+            'doctor_id' => $doctorId,
+            'instruct_type' => $instructType,
+            'instruct_date' => date('Y-m-d', time()),
+            'remark' => $remake,
+            'consumer_state' => consumerState($consumer['pregnancyState'], $consumer['lastMenstrual']),
+            'rel_outpatient_id' => $relOutpatientId,
+            'type' => $type
+        ];
+        ($targetId != null && $insert['target_id'] == $targetId);
+
+        $weiXin->insertCommon('t_doctor_operation_record', $insert);
     }
 
+    public static function deleteDoctorOperation($consumerId, $targetId, $instructType)
+    {
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_doctor_operation_record', ['consumer_id' => $consumerId, 'instruct_type' => $instructType, 'target_id' => $targetId, 'is_delete' => 0], ['is_delete' => 1]);
+    }
 }
