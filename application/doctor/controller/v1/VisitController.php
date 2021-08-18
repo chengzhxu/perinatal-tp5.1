@@ -545,7 +545,7 @@ class VisitController extends UserInfoController
 
             DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $param['id'], 'visit');
             // 插入医生操作记录
-            DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $result);
+            DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $param['id']);
             // 不同一天修改通知信息
             if ($param['appointment_date'] != $checkResult['appointment_date']) {
                 // 标识之前记录为业务删除状态
