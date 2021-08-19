@@ -314,3 +314,12 @@ Route::group(['name' => ':version/consumer/sign'], function () {
 
     Route::rule('cancelSign', 'consumer/:version.sign/cancelSign', 'put|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/delivery'], function () {
+
+    // 保存/修改分娩结局信息
+    Route::rule('operationDelivery', 'consumer/:version.delivery/operationDelivery', 'post|options');
+
+    // 分娩结局信息列表
+    Route::rule('deliveryList', 'consumer/:version.delivery/deliveryList', 'get|options');
+})->middleware(['log', 'cors', 'token']);

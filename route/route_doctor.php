@@ -539,8 +539,10 @@ Route::group(['name' => ':version/doctor/pregnancy'], function () {
 
 Route::group(['name' => ':version/doctor/delivery'], function () {
 
+    // 保存/修改分娩结局信息
     Route::rule('operationDelivery', 'doctor/:version.delivery/operationDeliveryByDoctor', 'post|options');
 
+    // 分娩结局信息列表
     Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
 
 })->middleware('log');
