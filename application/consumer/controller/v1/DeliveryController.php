@@ -25,6 +25,15 @@ class DeliveryController
     use Send;
     use Checkout;
 
+    /**
+     * 方法描述 保存/修改分娩结局信息
+     *
+     * @author   zhd
+     * @date 2021-08-19 18:52:30
+     * @name time
+     * @param Request $request
+     * @param DeliveryService $deliveryService
+     */
     public function operationDelivery(Request $request, DeliveryService $deliveryService)
     {
 
@@ -45,6 +54,15 @@ class DeliveryController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 分娩结局信息列表
+     *
+     * @author   zhd
+     * @date 2021-08-19 18:53:30
+     * @name time
+     * @param Request $request
+     * @param DeliveryService $deliveryService
+     */
     public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
         $userInfo = $request->userInfo;
