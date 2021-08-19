@@ -44,7 +44,11 @@ class DataService
         switch ($switch) {
             case 'risk_base' :
                 $obj = $dataModel->riskBaseData($where, $hospitalOutpatientId);
-                return $obj->paginate($pageSize, false, ['page' => $page]);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $array = $result->toArray();
+                $data = $this->calculateConvert($array['data']);
+
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'risk_info_detail' :
                 $obj = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
