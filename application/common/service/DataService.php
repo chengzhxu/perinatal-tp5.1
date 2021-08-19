@@ -98,6 +98,15 @@ class DataService
                 break;
             case 'variety_illness' :
 
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and create_time >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and create_time <= '{$this->param['endTime']}'";
+                }
+                $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
+                return $obj->paginate($pageSize, false, ['page' => $page]);
                 break;
             case 'delivery_result' :
 
@@ -166,6 +175,15 @@ class DataService
                 break;
             case 'variety_illness' :
 
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and create_time >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and create_time <= '{$this->param['endTime']}'";
+                }
+                $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
+                return $obj->select();
                 break;
             case 'delivery_result' :
 

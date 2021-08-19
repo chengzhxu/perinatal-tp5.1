@@ -403,6 +403,38 @@ class DataModel extends Model
             ');
     }
 
+    public function varietyIllness($where, $hospitalOutpatientId)
+    {
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('(select consumer_id, min(create_time) screeningDate from t_answer where is_delete = 0 ' . $where . ' group by consumer_id) answer', 'answer.consumer_id = consumerInfo.id')
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group" ', 'left')
+            ->where(
+                [
+                    'consumerInfo.is_evaluation' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                ]
+            )
+            ->field('
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.group_label groupLabel,
+            item.item_value groupLabelString,
+            answer.screeningDate,
+            consumerInfo.is_audit isAudit,
+            case consumerInfo.is_audit when 1 then "已审核" when 2 then "已驳回" else "未审核" end as audit
+            ')
+            ->order('answer.screeningDate desc');
+    }
+
     public function statistics($where, $hospitalOutpatientId)
     {
 
