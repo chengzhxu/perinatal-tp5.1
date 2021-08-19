@@ -14,76 +14,51 @@ namespace app\consumer\controller\v1;
 
 
 use app\common\model\Weixin;
+use app\common\service\DeliveryService;
+use app\utils\Checkout;
+use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
 
 class DeliveryController
 {
-
-    private $macrosomia;
-    private $premature;
-    private $infant;
-
-    public function __construct()
-    {
-        $this->macrosomia = 4000;
-        $this->premature = 37;
-        $this->infant = 2500;
-    }
-
     use Send;
+    use Checkout;
 
-    public function operationDelivery(Request $request)
+    public function operationDelivery(Request $request, DeliveryService $deliveryService)
     {
 
         $param = $request->post();
-
         $userInfo = $request->userInfo;
-        $weiXin = new Weixin();
 
-        $data = [
-            'consumer_id' => $userInfo['id'],
-            'delivery_method' => $param['deliveryMethod'],
-            'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
-            'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
-            'two_hour_blood_glucose' => $param['twoHourBloodGlucose'],
-            'delivery_time' => $param['deliveryTime'],
-        ];
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
-        $week = week($userInfo['last_menstrual'], strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
-
-        if (isset($param['deliveryId']) && $param['deliveryId'] != '') {
-
-            $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
-            $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
-            $babyInfo = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
-            $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
-        } else {
-            $deliveryId = $weiXin->insertCommon('t_delivery_result', $data);
-            $babyInfo = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
-            $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
-        }
+        $deliveryService->operationDelivery($param, $userInfo['id'], $userInfo['last_menstrual']);
 
         self::returnMsg();
     }
 
-    private function babyInfo($baby, $deliveryId, $week)
+    public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
-        $babyInfo = [];
-        if (!empty($baby)) {
-            foreach ($baby as $item => $value) {
-                $babyInfo[] = [
-                    'delivery_id' => $deliveryId,
-                    'gender' => $baby['gender'],
-                    'born_weight' => $baby['bornWeight'],
-                    'is_macrosomia' => $baby['bornWeight'] > $this->macrosomia ? 1 : 0,
-                    'is_premature' => $week < $this->premature ? 1 : 0,
-                    'is_infant' => $baby['bornWeight'] < $this->infant ? 1 : 0,
+        $userInfo = $request->userInfo;
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
-                ];
-            }
-        }
+        $result = $deliveryService->deliveryList($request->userInfo['id']);
 
-        return $babyInfo;
+        self::returnMsg(200, $result);
     }
 }

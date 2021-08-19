@@ -536,3 +536,11 @@ Route::group(['name' => ':version/doctor/pregnancy'], function () {
 
     Route::rule('getPregnancyScreeningInfo', 'doctor/:version.pregnancy/getPregnancyScreeningInfoByDoctor', 'get|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/delivery'], function () {
+
+    Route::rule('operationDelivery', 'doctor/:version.delivery/operationDeliveryByDoctor', 'post|options');
+
+    Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
+
+})->middleware('log');
