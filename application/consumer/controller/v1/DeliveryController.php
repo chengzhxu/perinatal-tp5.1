@@ -79,6 +79,7 @@ class DeliveryController
                     'is_macrosomia' => $baby['bornWeight'] > $this->macrosomia ? 1 : 0,
                     'is_premature' => $week < $this->premature ? 1 : 0,
                     'is_infant' => $baby['bornWeight'] < $this->infant ? 1 : 0,
+
                 ];
             }
         }
