@@ -114,6 +114,12 @@ class DataService
                 break;
             case 'delivery_result' :
 
+                $obj = $dataModel->delivery($where, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $array = $result->toArray();
+                $data = $this->calculateConvert($array['data']);
+
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'weight_exception_base' :
 
@@ -187,12 +193,14 @@ class DataService
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
-                return $obj->select();
+                return $this->calculateConvert($obj->select());
                 break;
             case 'delivery_result' :
-
+                $obj = $dataModel->delivery($where, $hospitalOutpatientId);
+                return $this->calculateConvert($obj->select());
                 break;
             case 'weight_exception_base' :
+
 
                 break;
             case 'weight_exception_risk' :

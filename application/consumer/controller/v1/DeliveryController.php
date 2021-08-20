@@ -16,6 +16,7 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\service\DeliveryService;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
@@ -40,6 +41,9 @@ class DeliveryController
         $param = $request->post();
         $userInfo = $request->userInfo;
 
+        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) {
+            self::returnMsg(4400, [], '孕前不可添加分娩结局');
+        }
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],

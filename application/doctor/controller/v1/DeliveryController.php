@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\WxUserInfoModel;
 use app\common\service\DeliveryService;
 use app\doctor\model\InterventionModel;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -35,6 +36,13 @@ class DeliveryController extends UserInfoController
     {
 
         $param = $request->post();
+        $consumerId = $param['consumerId'];
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+            self::returnMsg(4400, [], '孕前不可添加分娩结局');
+        }
 
         /** 校验签名 */
         self::checkSign(
@@ -45,10 +53,6 @@ class DeliveryController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        $consumerId = $param['consumerId'];
-
-        $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }

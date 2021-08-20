@@ -435,13 +435,77 @@ class DataModel extends Model
             ->order('answer.screeningDate desc');
     }
 
+    public function delivery($where, $hospitalOutpatientId)
+    {
+        return Db::table('t_delivery_result')
+            ->alias('result')
+            ->join('(select count(1) deliveryNum, sum(is_macrosomia) macrosomiaNum, sum(is_premature) prematureNum, sum(is_infant) infantNum, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 group by delivery_id) babyInfo', 'babyInfo.deliveryId = result.id')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                ]
+            )
+            ->where($where)
+            ->field('
+            result.consumer_id consumerId,
+            case result.delivery_method when 1 then "阴道分娩" when 2 then "剖宫产" end as deliveryMethod,
+            result.fasting_plasma_glucose fastingPlasmaGlucose,
+            result.one_hour_blood_glucose oneHourBloodGlucose,
+            result.two_hour_blood_glucose twoHourBloodGlucose,
+            result.delivery_time deliveryTime,
+            babyInfo.deliveryNum,
+            babyInfo.macrosomiaNum,
+            babyInfo.prematureNum,
+            babyInfo.infantNum,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height
+            ');
+    }
+
+    public function weightExceptionBase($where, $hospitalOutpatientId)
+    {
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id', 'left')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_consumer_warning warning', 'consumerInfo.id = warning.consumer_id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->join('')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                ]
+            )
+            ->where($where);
+    }
+
     public function statistics($where, $hospitalOutpatientId)
     {
+
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        unset($where['illnessList']);
 
         $total = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -477,6 +541,7 @@ class DataModel extends Model
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
