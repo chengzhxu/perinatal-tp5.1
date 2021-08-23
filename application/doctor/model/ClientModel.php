@@ -88,6 +88,7 @@ class ClientModel
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->where(
                 [
                     'warning.is_delete' => 0,
@@ -98,7 +99,12 @@ class ClientModel
                     'attention.is_delete' => 0,
                 ]
             )
-            ->field('count(distinct consumerInfo.id) total')
+            ->group('consumerInfo.id')
+            ->having('weightWarning = 2')
+            ->field('
+            COUNT(DISTINCT consumerInfo.id) total,
+  IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning
+            ')
             ->select();
     }
 }
