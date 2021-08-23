@@ -108,7 +108,8 @@ class ClientModel
             ->buildSql();
 
         return Db::table($sub)
-            ->field('COUNT(DISTINCT consumerInfo.id) total')
+            ->field('COUNT(DISTINCT data.consumerId) total')
+            ->alias('data')
             ->select();
     }
 }
