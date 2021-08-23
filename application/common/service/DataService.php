@@ -32,13 +32,14 @@ class DataService
         $this->param = $param;
         $where = $this->compose($param);
         if ($operation == 1) {
-            return $this->dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize);
+            return $this->dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize, 1);
         } else {
-            return $this->data($switch, $where, $hospitalOutpatientId);
+            //TODO 导出逻辑加入
+            return $this->dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize, 2);
         }
     }
 
-    private function dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize)
+    private function dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize, $opt)
     {
         $dataModel = new DataModel();
         switch ($switch) {
@@ -48,6 +49,7 @@ class DataService
                 $array = $result->toArray();
                 $data = $this->calculateConvert($array['data']);
 
+                if ($opt == 2) return $data;
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'risk_info_detail' :
@@ -55,6 +57,8 @@ class DataService
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
                 $array = $result->toArray();
                 $data = $this->calculateConvert($this->assemble($array['data']));
+
+                if ($opt == 2) return $data;
                 $total = $dataModel->countRiskInfoDetail($where, $hospitalOutpatientId);
                 return ['page' => getPage($page, $pageSize, $total[0]['num']), 'data' => $data];
                 break;
@@ -72,13 +76,18 @@ class DataService
                 $result = $obj->select();
                 $data = $this->calculateConvert($result);
 
+                if ($opt == 2) return $data;
+
                 $total = $dataModel->countFfqAndGdm($having, $hospitalOutpatientId);
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
             case 'doctor_operation_record' :
 
                 $obj = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
-                return $obj->paginate($pageSize, false, ['page' => $page]);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+
+                if ($opt == 2) return $result->toArray()['data'];
+                return $result;
                 break;
             case 'weight_record_data' :
 
@@ -97,6 +106,8 @@ class DataService
                 $result = $obj->select();
                 $data = $this->calculateShouldNum($this->calculateConvert($this->assemble($result)));
 
+                if ($opt == 2) return $data;
+
                 $total = $dataModel->countWeightRecordData($where, $having, $hospitalOutpatientId);
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
@@ -110,6 +121,9 @@ class DataService
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+
+                if ($opt == 2) return $result->toArray()['data'];
                 return $obj->paginate($pageSize, false, ['page' => $page]);
                 break;
             case 'delivery_result' :
@@ -119,13 +133,28 @@ class DataService
                 $array = $result->toArray();
                 $data = $this->calculateConvert($array['data']);
 
+                if ($opt == 2) return $data;
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
-                break;
-            case 'weight_exception_base' :
-
                 break;
             case 'weight_exception_risk' :
 
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and result.update_time >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and result.update_time <= '{$this->param['endTime']}'";
+                }
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                    $having .= " and result.group_label = '{$this->param['groupLabel']}'";
+                }
+                $obj = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $array = $result->toArray();
+                $data = $this->calculateConvert($this->assemble($array['data']));
+
+                if ($opt == 2) return $data;
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'laboratory_data' :
 
@@ -133,81 +162,6 @@ class DataService
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
                 return $result;
-                break;
-            default :
-
-        }
-    }
-
-    private function data($switch, $where, $hospitalOutpatientId)
-    {
-        $dataModel = new DataModel();
-        switch ($switch) {
-            case 'risk_base' :
-                $obj = $dataModel->riskBaseData($where, $hospitalOutpatientId);
-                return $obj->select();
-                break;
-            case 'risk_info_detail' :
-                $obj = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
-                return $this->calculateConvert($this->assemble($obj->select()));
-                break;
-            case 'ffq_and_gdm' :
-
-                $having = 'res IS NOT NULL';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= ' and screeningTime >= ' . $this->param['startTime'];
-                }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= ' and screeningTime <= ' . $this->param['endTime'];
-                }
-                $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
-                return $this->calculateConvert($obj->select());
-                break;
-            case 'doctor_operation_record' :
-
-                $obj = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
-                return $obj->select();
-                break;
-            case 'weight_record_data' :
-
-                $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= ' and result.update_date >= ' . $this->param['startTime'];
-                }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= ' and result.update_date <= ' . $this->param['endTime'];
-                }
-                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
-                    $having .= ' and result.group_label = ' . $this->param['groupLabel'];
-                }
-                $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
-                return $this->calculateShouldNum($this->calculateConvert($this->assemble($obj->select())));
-                break;
-            case 'variety_illness' :
-
-                $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= " and create_time >= '{$this->param['startTime']}'";
-                }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= " and create_time <= '{$this->param['endTime']}'";
-                }
-                $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
-                return $this->calculateConvert($obj->select());
-                break;
-            case 'delivery_result' :
-                $obj = $dataModel->delivery($where, $hospitalOutpatientId);
-                return $this->calculateConvert($obj->select());
-                break;
-            case 'weight_exception_base' :
-
-
-                break;
-            case 'weight_exception_risk' :
-
-                break;
-            case 'laboratory_data' :
-
                 break;
             default :
 

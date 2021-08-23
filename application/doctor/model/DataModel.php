@@ -489,6 +489,73 @@ class DataModel extends Model
             ->where($where);
     }
 
+    public function weightExceptionRisk($where, $having, $hospitalOutpatientId)
+    {
+
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        unset($where['illnessList']);
+
+        $subNowWeight = Db::table('t_consumer_weight')
+            ->where(['is_delete' => 0])
+            ->group('consumer_id')
+            ->field('consumer_id, max(record_date) record_date')
+            ->buildSql();
+
+        $nowWeight = Db::table('t_consumer_weight')
+            ->alias('weight')
+            ->join($subNowWeight . ' sub', 'weight.consumer_id = sub.consumer_id and weight.record_date = sub.record_date')
+            ->where(['weight.is_delete' => 0])
+            ->field('weight.consumer_id, weight.weight')
+            ->buildSql();
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
+            ->join($nowWeight . ' nowWeight', 'nowWeight.consumer_id = consumerInfo.id')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status', 'left')
+            ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
+            ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
+            ->join('t_risk_screening_answer three', 'three.consumer_id = consumerInfo.id and three.is_delete = 0 and three.question_code = 4103', 'left')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
+                ]
+            )
+            ->where($where)
+            ->field('
+            consumerInfo.id consumerId, 
+            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.birth_date birthDate,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.height,
+            result.group_label groupLabel,
+            result.update_time updateTime,
+            consumerInfo.attending_group attendingGroup,
+            GROUP_CONCAT(illness.illness) illnessList,
+            case when warning.weight_warning = 0 then "增重合理" when warning.weight_warning = 1 then "增重异常" else "增重合理" end as weightWarning,
+            case when warning.remark is null then "增重合理" else warning.remark end as remark,
+            case when one.id is not null then "单胎" when two.id is not null then "双胎" when three.id is not null then "三胎及以上" else "单胎" end as births,
+            nowWeight.weight nowWeight
+            ')
+            ->order('result.update_time desc')
+            ->group('consumerInfo.id');
+    }
+
     public function statistics($where, $hospitalOutpatientId)
     {
 
