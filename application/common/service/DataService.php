@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\admin\model\HospitalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 
 class DataService
 {
@@ -161,6 +162,48 @@ class DataService
                 break;
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
+                return $result;
+                break;
+            case 'weight_exception_statistics' :
+
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and result.update_time >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and result.update_time <= '{$this->param['endTime']}'";
+                }
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                    $having .= " and result.group_label = '{$this->param['groupLabel']}'";
+                }
+                $obj = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
+                $exception = $obj->field('warning.remark, count(1) total')->group('warning.remark')->select();
+                $result = [
+                    'overmuch' => [
+                        'total' => 0,
+                        'highRiskGroup' => 0,
+                        'lowRiskGroup' => 0,
+                    ],
+                    'toolittle' => [
+                        'total' => 0,
+                        'highRiskGroup' => 0,
+                        'lowRiskGroup' => 0,
+                    ],
+                ];
+                if (!empty($exception)) {
+                    foreach ($exception as $item => $value) {
+                        if ($value['remark'] == '增重过多') $result['overmuch']['total'] = $value['total'];
+                        if ($value['remark'] == '增重过少') $result['toolittle']['total'] = $value['total'];
+                    }
+                }
+                $group = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
+                $groupLabel = $group->field('result.group_label, warning.remark, COUNT(1) total')->group('result.group_label, warning.remark')->select();
+                if (!empty($groupLabel)) {
+                    foreach ($groupLabel as $item => $value) {
+                        if ($value['remark'] == '增重过多') $result['overmuch'][CommonUtil::convertUnderline1($value['group_label'])] = $value['total'];
+                        if ($value['remark'] == '增重过少') $result['toolittle'][CommonUtil::convertUnderline1($value['group_label'])] = $value['total'];
+                    }
+                }
                 return $result;
                 break;
             default :

@@ -181,14 +181,15 @@ class DataModel extends Model
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
         $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -226,14 +227,15 @@ class DataModel extends Model
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
         $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -322,6 +324,7 @@ class DataModel extends Model
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
         $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $pregnancy = Db::table('t_consumer_pregnancy_weight')
@@ -335,9 +338,9 @@ class DataModel extends Model
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id and illness.is_delete = 0', 'left')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', 'left')
             ->join($pregnancy . ' pregnancy', 'pregnancy.consumer_id = consumerInfo.id', 'left')
             ->where(
                 [
@@ -499,6 +502,7 @@ class DataModel extends Model
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
         $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $subNowWeight = Db::table('t_consumer_weight')
@@ -516,12 +520,12 @@ class DataModel extends Model
 
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
-            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
             ->join($nowWeight . ' nowWeight', 'nowWeight.consumer_id = consumerInfo.id')
-            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status', 'left')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
+            ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
             ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
             ->join('t_risk_screening_answer three', 'three.consumer_id = consumerInfo.id and three.is_delete = 0 and three.question_code = 4103', 'left')
@@ -556,6 +560,35 @@ class DataModel extends Model
             ->group('consumerInfo.id');
     }
 
+    public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)
+    {
+        $sub = Db::table('t_risk_screening_illness')
+            ->where(['is_delete' => 0])
+            ->field('distinct consumer_id');
+        if (isset($where['illnessList'])) {
+            $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+        }
+        $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
+        unset($where['illnessList']);
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
+            ->where(
+                [
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                ]
+            )
+            ->where($where);
+    }
+
     public function statistics($where, $hospitalOutpatientId)
     {
 
@@ -566,6 +599,7 @@ class DataModel extends Model
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
         }
         $subQuery = $sub->buildSql();
+        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $total = Db::table('t_wx_consumer_info')
@@ -605,10 +639,10 @@ class DataModel extends Model
 
         $illness = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
-            ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id', 'left')
+            ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
