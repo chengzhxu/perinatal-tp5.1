@@ -37,6 +37,22 @@ class DataController extends UserInfoController
         self::returnMsg(200, $list);
     }
 
+    public function varietyExport(Request $request)
+    {
+
+        $param = $request->param();
+        $dataService = new DataService();
+        $flag = true;
+        while ($flag) {
+            $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);
+            if (!empty($list)) {
+
+            }
+        }
+
+
+    }
+
     /**
      * 方法描述 查询数据导出类型列表
      *

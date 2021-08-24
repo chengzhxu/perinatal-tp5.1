@@ -165,7 +165,7 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
-            result.update_time updateTime,
+            result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup
             ')
             ->order('result.update_time desc');
@@ -209,7 +209,7 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
-            result.update_time updateTime,
+            result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList
             ')
@@ -277,7 +277,7 @@ class DataModel extends Model
             consumerInfo.height,
             CASE WHEN MAX(result.create_time) > MAX(intervention.`create_time`) THEN MAX(result.create_time) ELSE MAX(intervention.`create_time`) END AS screeningTime,
             CASE WHEN result.id IS NOT NULL THEN result.id ELSE intervention.id END AS res,
-            CASE WHEN result.id IS NOT NULL THEN 'ffq' ELSE 'gdm' END AS resType
+            CASE WHEN result.id IS NOT NULL THEN 'FFQ报告' ELSE 'GDM报告' END AS resType
             ")
             ->group('consumerInfo.id')
             ->order('screeningTime desc')
@@ -359,7 +359,7 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
-            result.update_time updateTime,
+            result.update_time screeningTime,
             consumerInfo.perfect_time perfectTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
@@ -548,7 +548,7 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
-            result.update_time updateTime,
+            result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
             case when warning.weight_warning = 0 then "增重合理" when warning.weight_warning = 1 then "增重异常" else "增重合理" end as weightWarning,
