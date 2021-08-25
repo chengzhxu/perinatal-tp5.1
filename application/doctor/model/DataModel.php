@@ -177,11 +177,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         return Db::table('t_wx_consumer_info')
@@ -223,11 +224,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         return Db::table('t_wx_consumer_info')
@@ -269,7 +271,7 @@ class DataModel extends Model
             )
             ->field("
             consumerInfo.id consumerId, 
-            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
@@ -320,11 +322,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $pregnancy = Db::table('t_consumer_pregnancy_weight')
@@ -402,7 +405,7 @@ class DataModel extends Model
             result.consumer_state consumerState,
             result.remark,
             consumerInfo.id consumerId,
-            case result.type when 1 then "开具报告" when 2 then "随访指导" else "筛查及审核管理" end as type
+            case result.type when 1 then "开具报告" when 2 then "随访指导" else "筛查及审核管理" end as instructType
             ');
     }
 
@@ -473,6 +476,30 @@ class DataModel extends Model
             ');
     }
 
+    public function deliveryStatistic($where, $hospitalOutpatientId)
+    {
+        return Db::table('t_delivery_result')
+            ->alias('result')
+            ->join('t_delivery_baby_info babyInfo', 'babyInfo.deliveryId = result.id and babyInfo.is_delete = 0')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                ]
+            )
+            ->where($where)
+            ->field('
+            sum(babyInfo.is_macrosomia) macrosomiaNum,
+            sum(babyInfo.is_premature) prematureNum,
+            sum(babyInfo.is_infant) infantNum,
+            sum(babyInfo.id) total
+            ');
+    }
+
     public function weightExceptionBase($where, $hospitalOutpatientId)
     {
         return Db::table('t_wx_consumer_info')
@@ -498,11 +525,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $subNowWeight = Db::table('t_consumer_weight')
@@ -565,11 +593,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         return Db::table('t_wx_consumer_info')
@@ -595,11 +624,12 @@ class DataModel extends Model
         $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
+        $illnessList = [];
         if (isset($where['illnessList'])) {
             $sub->whereIn('illness', isset($where['illnessList']) ? $where['illnessList'] : []);
+            $illnessList = $where['illnessList'];
         }
         $subQuery = $sub->buildSql();
-        $illnessList = $where['illnessList'];
         unset($where['illnessList']);
 
         $total = Db::table('t_wx_consumer_info')

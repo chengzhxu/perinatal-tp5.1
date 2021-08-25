@@ -336,6 +336,9 @@ Route::group(['name' => ':version/doctor/data'], function () {
 
     // 数据管理
     Route::rule('dataShow', 'doctor/:version.data/dataShow', 'get|post|options');
+
+    // 数据导出
+    Route::rule('varietyExport', 'doctor/:version.data/varietyExport', 'get|post|options');
 })->middleware('log');
 
 // job

@@ -8,6 +8,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\DataService;
 use app\common\service\PermissionsService;
@@ -16,6 +17,7 @@ use app\doctor\model\DataModel;
 use app\doctor\validate\DataValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\ExcelUtil;
 use app\utils\RemarkUtil;
 use PHPExcel;
 use PHPExcel_CachedObjectStorageFactory;
@@ -43,14 +45,69 @@ class DataController extends UserInfoController
         $param = $request->param();
         $dataService = new DataService();
         $flag = true;
+        $page = 1;
+        $param['pageSize'] = 200;
+
+        $weiXin = new Weixin();
+        $export = $weiXin->queryCommon('t_data_export', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
+            indicator_name indicatorName,
+            sheet_name sheetName
+        ');
+
+        if (empty($export)) {
+            self::returnMsg(4400, [], '未知的操作类型');
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $field = $bloodSugarModel->selectCommon('t_data_export_mapper', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
+            column_name columnName,
+            column_mapper columnMapper
+        ', 'sort asc');
+
+        $mapper = [];
+        foreach ($field as $item => $value) {
+            $mapper[$value['columnMapper']] = $value['columnName'];
+        }
+
+        $fileName = $export['indicatorName'];
+        $sheetName = $export['sheetName'];
+
+        set_time_limit(0);
+        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheSettings = ['memoryCacheSize' => '512MB'];
+        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
+        $excel = new PHPExcel();
+
+        $excel->setActiveSheetIndex(0);
+        // 设置工作表名
+        $excel->getActiveSheet()->setTitle($sheetName);
+
+        $startRow = 2;
         while ($flag) {
+            $param['page'] = $page;
             $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);
             if (!empty($list)) {
 
+                $startRow = ExcelUtil::write($mapper, $list, $excel, $startRow);
+                $page++;
+            } else {
+                $flag = false;
             }
         }
 
+        $objWriter = new \PHPExcel_Writer_CSV($excel);
+        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
+            mkdir(Env::get('root_path') . 'public/static/upload');
+        }
 
+        $fileName = $fileName . '_' . time() . '_' .$this->userInfo['id'] .'.csv';
+
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/octet-stream");
+        header("Content-Type: application/download");
+        header('Content-Disposition:inline;filename="' . $fileName . '"');
+        $objWriter->save('php://output');
+        exit;
     }
 
     /**

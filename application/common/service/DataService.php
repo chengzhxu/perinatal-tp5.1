@@ -137,6 +137,9 @@ class DataService
                 if ($opt == 2) return $data;
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
+            case 'delivery_statistic' :
+
+                break;
             case 'weight_exception_risk' :
 
                 $having = '';
