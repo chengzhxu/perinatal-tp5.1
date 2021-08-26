@@ -421,14 +421,16 @@ class QuestionnaireService
                         if ($value['foodType'] == 2) {
                             $pre = round($valueLocal * ($local['value1'] / $local['value2']), 2);
                             $result['valleyPotato'] = $result['valleyPotato'] + $pre;
-                            $exchangeValue = $pre;
+
+                            $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                         } else {
                             $result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
                         }
                     } else {
                         $pre = round($valueLocal * ($local['value1'] / $local['value2']) , 2);
                         $result['valleyPotato'] = $result['valleyPotato'] + $pre;
-                        $exchangeValue = $pre;
+
+                        $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                     }
 
                     // 计算全谷物和杂豆

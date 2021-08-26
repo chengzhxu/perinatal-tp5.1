@@ -483,7 +483,11 @@ class Constant
     ];
 
     /** 项目负责人 */
-    const PRINCIPAL = 'principal';
+    const EXPORT_DATA_PERMISSION = [
+        'principal',
+        'director'
+    ];
+
     const DATA_SHOW_MAPPING = [
         'recordDate' => '日期',
         'province' => '省份',

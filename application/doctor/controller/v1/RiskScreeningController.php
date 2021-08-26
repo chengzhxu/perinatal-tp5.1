@@ -181,11 +181,15 @@ class RiskScreeningController extends UserInfoController
         }
 
         // 查询报告结果信息
-        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
+        $res = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend, update_time updateTime');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
         $res['isEarlyOverWeight'] = $isEarlyOverWeight;
+
+        $week = getGestationalWeek($baseInfo['lastMenstrual'], $res['updateTime']);
+        $week = $week == 'mid' ? 'middle' : $week;
+        $baseInfo['pregnancy'] = $week;
 
         $data = [
             'baseInfo' => $baseInfo,
