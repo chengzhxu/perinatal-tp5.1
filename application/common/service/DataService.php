@@ -139,6 +139,32 @@ class DataService
                 break;
             case 'delivery_statistic' :
 
+                $obj = $dataModel->deliveryStatistic($where, $hospitalOutpatientId);
+                $babyInfo = $obj->select();
+                $result = [
+                    'macrosomia' => 0,
+                    'prematureOrInfant' => 0,
+                    'cesareanDelivery' => 0
+                ];
+                if (!empty($babyInfo)) {
+                    $result['macrosomia'] = round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 2) * 100;
+                    $result['prematureOrInfant'] = round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 2) * 100;
+                }
+
+                $resultObj = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
+                $result = $resultObj->select();
+                $total = 0;
+                if (!empty($result)) {
+                    $total = $result[0]['total'];
+                }
+
+                array_push($where, ['result.delivery_method', '=', 2]);
+                $cesarean = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
+                if (!empty($cesarean)) {
+                    $result['cesareanDelivery'] = round($total / $cesarean[0]['total'], 2) * 100;
+                }
+
+                return $result;
                 break;
             case 'weight_exception_risk' :
 

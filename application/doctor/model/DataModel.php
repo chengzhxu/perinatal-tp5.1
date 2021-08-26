@@ -446,6 +446,7 @@ class DataModel extends Model
         return Db::table('t_delivery_result')
             ->alias('result')
             ->join('(select count(1) deliveryNum, sum(is_macrosomia) macrosomiaNum, sum(is_premature) prematureNum, sum(is_infant) infantNum, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 group by delivery_id) babyInfo', 'babyInfo.deliveryId = result.id')
+            ->join('(select count(1) prematureOrInfant, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 and (is_premature = 1 or is_infant = 1) group by delivery_id) info', 'info.deliveryId = result.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
@@ -466,13 +467,13 @@ class DataModel extends Model
             result.delivery_time deliveryTime,
             babyInfo.deliveryNum,
             babyInfo.macrosomiaNum,
-            babyInfo.prematureNum,
-            babyInfo.infantNum,
+            info.prematureOrInfant,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.registration_number registrationNumber,
             consumerInfo.pregnancy_weight pregnancyWeight,
-            consumerInfo.height
+            consumerInfo.height,
+            consumerInfo.real_name realName
             ');
     }
 
@@ -480,7 +481,8 @@ class DataModel extends Model
     {
         return Db::table('t_delivery_result')
             ->alias('result')
-            ->join('t_delivery_baby_info babyInfo', 'babyInfo.deliveryId = result.id and babyInfo.is_delete = 0')
+            ->join('(select count(1) deliveryNum, sum(is_macrosomia) macrosomiaNum, sum(is_premature) prematureNum, sum(is_infant) infantNum, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 group by delivery_id) babyInfo', 'babyInfo.deliveryId = result.id')
+            ->join('(select count(1) prematureOrInfant, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 and (is_premature = 1 or is_infant = 1) group by delivery_id) info', 'info.deliveryId = result.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
@@ -493,11 +495,28 @@ class DataModel extends Model
             )
             ->where($where)
             ->field('
-            sum(babyInfo.is_macrosomia) macrosomiaNum,
-            sum(babyInfo.is_premature) prematureNum,
-            sum(babyInfo.is_infant) infantNum,
-            sum(babyInfo.id) total
+            sum(babyInfo.deliveryNum) deliveryNum,
+            sum(babyInfo.macrosomiaNum) macrosomiaNum,
+            sum(info.prematureOrInfant) prematureOrInfant
             ');
+    }
+
+    public function cesareanDelivery($where, $hospitalOutpatientId)
+    {
+        return Db::table('t_delivery_result')
+            ->alias('result')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->where(
+                [
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                ]
+            )
+            ->where($where)
+            ->field('count(1) total');
     }
 
     public function weightExceptionBase($where, $hospitalOutpatientId)
@@ -507,7 +526,6 @@ class DataModel extends Model
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id', 'left')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join('t_consumer_warning warning', 'consumerInfo.id = warning.consumer_id and warning.is_delete = 0 and warning.op_status = 0', 'left')
-            ->join('')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,

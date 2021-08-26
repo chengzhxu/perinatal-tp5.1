@@ -549,3 +549,10 @@ Route::group(['name' => ':version/doctor/delivery'], function () {
     Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
 
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/outpatient'], function () {
+
+    // 保存/修改分娩结局信息
+    Route::rule('attendingGroupList', 'doctor/:version.outpatient/attendingGroupList', 'get|options');
+
+})->middleware('log');

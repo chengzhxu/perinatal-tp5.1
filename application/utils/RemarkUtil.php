@@ -140,6 +140,8 @@ class RemarkUtil
             'sendLogSms'                            => '医护端-发送未登陆状态短信验证码',
             'operationDeliveryByDoctor'           => '医护端-保存/修改分娩结局信息',
             'deliveryListByDoctor'                   => '医护端-分娩结局信息列表',
+            'attendingGroupList'                    => '医护端-获取患者就诊组列表',
+            'doctorList'                                => '医护端-获取门诊医生列表',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
