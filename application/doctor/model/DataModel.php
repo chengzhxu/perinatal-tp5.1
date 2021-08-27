@@ -158,7 +158,7 @@ class DataModel extends Model
             ->where($where)
             ->field('
             consumerInfo.id consumerId, 
-            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
@@ -203,7 +203,7 @@ class DataModel extends Model
             ->where($where)
             ->field('
             consumerInfo.id consumerId, 
-            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
@@ -355,7 +355,7 @@ class DataModel extends Model
             )
             ->field('
             consumerInfo.id consumerId, 
-            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
@@ -588,7 +588,7 @@ class DataModel extends Model
             ->where($where)
             ->field('
             consumerInfo.id consumerId, 
-            consumerInfo.registration_number registrationBNumber,
+            consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
