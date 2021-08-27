@@ -35,7 +35,8 @@ class ExcelUtil
             $subStart = "A";
             foreach ($data as $item => $value) {
                 foreach ($mapper as $i => $v) {
-                    $excel->getActiveSheet()->setCellValue($subStart . $sub, $value[$i], \PHPExcel_Cell_DataType::TYPE_STRING);
+                    $vv = is_array($value[$i]) ? implode("， ", $value[$i]) : $value[$i];
+                    $excel->getActiveSheet()->setCellValue($subStart . $sub, $vv, \PHPExcel_Cell_DataType::TYPE_STRING);
                     $subStart++;
                 }
                 $sub++;
