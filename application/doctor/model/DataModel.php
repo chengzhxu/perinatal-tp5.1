@@ -441,12 +441,10 @@ class DataModel extends Model
             ->order('answer.screeningDate desc');
     }
 
-    public function delivery($where, $hospitalOutpatientId)
+    public function delivery($where, $having, $hospitalOutpatientId)
     {
         return Db::table('t_delivery_result')
             ->alias('result')
-            ->join('(select count(1) deliveryNum, sum(is_macrosomia) macrosomiaNum, sum(is_premature) prematureNum, sum(is_infant) infantNum, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 group by delivery_id) babyInfo', 'babyInfo.deliveryId = result.id')
-            ->join('(select count(1) prematureOrInfant, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 and (is_premature = 1 or is_infant = 1) group by delivery_id) info', 'info.deliveryId = result.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
@@ -458,32 +456,31 @@ class DataModel extends Model
                 ]
             )
             ->where($where)
+            ->where($having)
             ->order('result.delivery_time desc')
             ->field('
             result.consumer_id consumerId,
-            case result.delivery_method when 1 then "阴道分娩" when 2 then "剖宫产" end as deliveryMethod,
+            case result.delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethod,
             result.fasting_plasma_glucose fastingPlasmaGlucose,
             result.one_hour_blood_glucose oneHourBloodGlucose,
             result.two_hour_blood_glucose twoHourBloodGlucose,
             result.delivery_time deliveryTime,
-            babyInfo.deliveryNum,
-            babyInfo.macrosomiaNum,
-            info.prematureOrInfant,
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.registration_number registrationNumber,
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
-            consumerInfo.real_name realName
+            consumerInfo.real_name realName,
+            result.delivery_total deliveryNum,
+            result.macrosomia_num macrosomiaNum,
+            result.premature_or_infant prematureOrInfant
             ');
     }
 
-    public function deliveryStatistic($where, $hospitalOutpatientId)
+    public function deliveryStatistic($where, $having, $hospitalOutpatientId)
     {
         return Db::table('t_delivery_result')
             ->alias('result')
-            ->join('(select count(1) deliveryNum, sum(is_macrosomia) macrosomiaNum, sum(is_premature) prematureNum, sum(is_infant) infantNum, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 group by delivery_id) babyInfo', 'babyInfo.deliveryId = result.id')
-            ->join('(select count(1) prematureOrInfant, delivery_id deliveryId from t_delivery_baby_info where is_delete = 0 and (is_premature = 1 or is_infant = 1) group by delivery_id) info', 'info.deliveryId = result.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
@@ -495,29 +492,14 @@ class DataModel extends Model
                 ]
             )
             ->where($where)
+            ->where($having)
             ->field('
-            sum(babyInfo.deliveryNum) deliveryNum,
-            sum(babyInfo.macrosomiaNum) macrosomiaNum,
-            sum(info.prematureOrInfant) prematureOrInfant
+            sum(result.delivery_total) deliveryNum,
+            sum(macrosomia_num) macrosomiaNum,
+            sum(premature_or_infant) prematureOrInfant,
+            sum(delivery_method) deliveryMethod,
+            count(1) total
             ');
-    }
-
-    public function cesareanDelivery($where, $hospitalOutpatientId)
-    {
-        return Db::table('t_delivery_result')
-            ->alias('result')
-            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
-            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
-            ->where(
-                [
-                    'consumerInfo.is_delete' => 0,
-                    'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type' => 3,
-                ]
-            )
-            ->where($where)
-            ->field('count(1) total');
     }
 
     public function weightExceptionBase($where, $hospitalOutpatientId)

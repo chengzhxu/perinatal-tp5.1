@@ -129,7 +129,8 @@ class DataService
                 break;
             case 'delivery_result' :
 
-                $obj = $dataModel->delivery($where, $hospitalOutpatientId);
+                $having = $this->deliveryIllnessType();
+                $obj = $dataModel->delivery($where, $having, $hospitalOutpatientId);
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
                 $array = $result->toArray();
                 $data = $this->calculateConvert($array['data']);
@@ -138,8 +139,8 @@ class DataService
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'delivery_statistic' :
-
-                $obj = $dataModel->deliveryStatistic($where, $hospitalOutpatientId);
+                $having = $this->deliveryIllnessType();
+                $obj = $dataModel->deliveryStatistic($where, $having, $hospitalOutpatientId);
                 $babyInfo = $obj->select();
                 $result = [
                     'macrosomia' => 0,
@@ -147,22 +148,9 @@ class DataService
                     'cesareanDelivery' => 0
                 ];
                 if (!empty($babyInfo)) {
-                    $result['macrosomia'] = round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 2) * 100;
-                    $result['prematureOrInfant'] = round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 2) * 100;
-                }
-
-                $resultObj = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
-                $resultCesarean = $resultObj->select();
-                $total = 0;
-                if (!empty($resultCesarean)) {
-                    $total = $resultCesarean[0]['total'];
-                }
-
-                array_push($where, ['result.delivery_method', '=', 2]);
-                $cesareanObj = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
-                $cesarean = $cesareanObj->select();
-                if (!empty($cesarean)) {
-                    $result['cesareanDelivery'] = round($total / $cesarean[0]['total'], 2) * 100;
+                    $result['macrosomia'] = round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 4) * 100;
+                    $result['prematureOrInfant'] = round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 4) * 100;
+                    $result['cesareanDelivery'] = round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100;
                 }
 
                 return $result;
@@ -323,5 +311,19 @@ class DataService
         }
 
         return $data;
+    }
+
+    private function deliveryIllnessType()
+    {
+        $having = ' 1 = 1 ';
+        if (isset($this->param['deliveryIllnessType']) && $this->param['deliveryIllnessType'] != '') {
+            switch ($this->param['deliveryIllnessType']) {
+                case 1 : $having = 'result.macrosomia_num != 0';break;
+                case 2 : $having = 'result.premature_or_infant != 0';break;
+                case 3 : $having = 'result.delivery_method = 2';break;
+            }
+        }
+
+        return $having;
     }
 }
