@@ -58,6 +58,11 @@ class DataController extends UserInfoController
             self::returnMsg(4400, [], '未知的操作类型');
         }
 
+        // 校验导出权限
+        if (!in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+            self::returnMsg(5701);
+        }
+
         $bloodSugarModel = new BloodSugarModel();
         $field = $bloodSugarModel->selectCommon('t_data_export_mapper', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
             column_name columnName,
@@ -100,12 +105,12 @@ class DataController extends UserInfoController
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $fileName = $fileName . '_' . time() . '_' .$this->userInfo['id'] .'.csv';
+        $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] .'.csv';
 
         header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
         header("Content-Type: application/download");
-        header('Content-Disposition:inline;filename=' . $fileName .'.csv');
+        header('Content-Disposition:inline;filename=' . $fileName);
         $objWriter->save('php://output');
         exit;
     }
