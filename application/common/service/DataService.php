@@ -152,10 +152,10 @@ class DataService
                 }
 
                 $resultObj = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
-                $result = $resultObj->select();
+                $resultCesarean = $resultObj->select();
                 $total = 0;
-                if (!empty($result)) {
-                    $total = $result[0]['total'];
+                if (!empty($resultCesarean)) {
+                    $total = $resultCesarean[0]['total'];
                 }
 
                 array_push($where, ['result.delivery_method', '=', 2]);
