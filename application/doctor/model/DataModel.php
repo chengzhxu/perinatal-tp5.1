@@ -458,6 +458,7 @@ class DataModel extends Model
                 ]
             )
             ->where($where)
+            ->order('result.delivery_time desc')
             ->field('
             result.consumer_id consumerId,
             case result.delivery_method when 1 then "阴道分娩" when 2 then "剖宫产" end as deliveryMethod,
