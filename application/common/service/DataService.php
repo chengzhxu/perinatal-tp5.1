@@ -159,7 +159,8 @@ class DataService
                 }
 
                 array_push($where, ['result.delivery_method', '=', 2]);
-                $cesarean = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
+                $cesareanObj = $dataModel->cesareanDelivery($where, $hospitalOutpatientId);
+                $cesarean = $cesareanObj->select();
                 if (!empty($cesarean)) {
                     $result['cesareanDelivery'] = round($total / $cesarean[0]['total'], 2) * 100;
                 }
