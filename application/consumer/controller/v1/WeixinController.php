@@ -463,6 +463,7 @@ class WeixinController
                 if ($count == 0) {
                     $array['rel_doctor_id'] = $attention_source;
                     $weiXin->insertCommon('t_attention', $array);
+                    $weiXin->insertCommon('t_attention_all', $array);
                 }
             }
         }
