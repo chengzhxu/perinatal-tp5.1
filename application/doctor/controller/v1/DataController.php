@@ -88,6 +88,7 @@ class DataController extends UserInfoController
         $excel->getActiveSheet()->setTitle($sheetName);
 
         $startRow = 2;
+        ExcelUtil::writeHead($mapper, $excel);
         while ($flag) {
             $param['page'] = $page;
             $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);

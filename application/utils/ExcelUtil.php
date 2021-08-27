@@ -47,4 +47,18 @@ class ExcelUtil
         return $sub;
     }
 
+    public static function writeHead($mapper, $excel)
+    {
+
+        // 列标
+        $start = "A";
+        // 添加表头信息
+        if (!empty($mapper)) {
+            foreach ($mapper as $i => $v) {
+                $excel->getActiveSheet()->SetCellValue($start . '1', $v);
+                $start++;
+            }
+        }
+
+    }
 }
