@@ -60,21 +60,38 @@ class DeliveryService
 
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
             $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
-            $babyInfo = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
+            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
+            $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']],
+                [
+                    'delivery_total' => $deliveryTotal,
+                    'macrosomia_num' => $macrosomiaNum,
+                    'premature_or_infant' => $prematureOrInfant,
+                ]);
         } else {
             $deliveryId = $weiXin->insertCommon('t_delivery_result', $data);
-            $babyInfo = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
+            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
+            $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId],
+                [
+                    'delivery_total' => $deliveryTotal,
+                    'macrosomia_num' => $macrosomiaNum,
+                    'premature_or_infant' => $prematureOrInfant,
+                ]);
         }
     }
 
     private function babyInfo($baby, $deliveryId, $week)
     {
         $babyInfo = [];
+        $deliveryTotal = 0;
+        $macrosomiaNum = 0;
+        $prematureOrInfant = 0;
+
         if (!empty($baby)) {
+            $deliveryTotal = count($baby);
             foreach ($baby as $item => $value) {
-                $babyInfo[] = [
+                $local = [
                     'delivery_id' => $deliveryId,
                     'gender' => $baby['gender'],
                     'born_weight' => $baby['bornWeight'],
@@ -82,10 +99,17 @@ class DeliveryService
                     'is_premature' => $week < $this->premature ? 1 : 0,
                     'is_infant' => $baby['bornWeight'] < $this->infant ? 1 : 0,
                 ];
+                if ($local['is_macrosomia'] == 1) {
+                    $macrosomiaNum++;
+                }
+                if ($local['is_premature'] == 1 || $local['is_infant'] == 1) {
+                    $prematureOrInfant++;
+                }
+                $babyInfo[] = $local;
             }
         }
 
-        return $babyInfo;
+        return [$babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant];
     }
 
     public function deliveryList($consumerId)
