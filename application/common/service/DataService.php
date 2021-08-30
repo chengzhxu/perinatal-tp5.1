@@ -17,6 +17,7 @@ use app\admin\model\HospitalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 
 class DataService
 {
@@ -122,6 +123,7 @@ class DataService
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
+                $obj->whereIn('consumerInfo.group_label', [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP, Constant::OTHER_DISEASE_GROUP]);
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
 
                 if ($opt == 2) return $result->toArray()['data'];
