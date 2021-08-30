@@ -112,11 +112,11 @@ class DeliveryService
         return [$babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant];
     }
 
-    public function deliveryList($consumerId)
+    public function deliveryList($where)
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $result = $bloodSugarModel->selectCommon('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], '
+        $result = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
         case delivery_method when 1 then "阴道分娩" when 2 then "剖宫产" end as deliveryMethod,

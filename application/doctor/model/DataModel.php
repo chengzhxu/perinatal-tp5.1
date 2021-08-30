@@ -425,6 +425,7 @@ class DataModel extends Model
                     'consumerInfo.perfect_status' => 1,
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field('
@@ -453,12 +454,14 @@ class DataModel extends Model
                     'consumerInfo.perfect_status' => 1,
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where)
             ->where($having)
             ->order('result.delivery_time desc')
             ->field('
+            result.id deliveryId,
             result.consumer_id consumerId,
             case result.delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethod,
             result.fasting_plasma_glucose fastingPlasmaGlucose,
@@ -489,6 +492,7 @@ class DataModel extends Model
                     'consumerInfo.perfect_status' => 1,
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where)

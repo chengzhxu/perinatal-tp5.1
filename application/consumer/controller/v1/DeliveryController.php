@@ -70,6 +70,8 @@ class DeliveryController
     public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
         $userInfo = $request->userInfo;
+        $deliveryId = $request->get('deliveryId', '');
+
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -79,7 +81,16 @@ class DeliveryController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        $result = $deliveryService->deliveryList($request->userInfo['id']);
+        $where = [
+            'consumer_id' => $request->userInfo['id'],
+            'is_delete' => 0
+        ];
+
+        if ($deliveryId != '') {
+            $where['id'] = $deliveryId;
+        }
+
+        $result = $deliveryService->deliveryList($where);
 
         self::returnMsg(200, $result);
     }

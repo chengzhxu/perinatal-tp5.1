@@ -150,9 +150,12 @@ class DataService
                     'cesareanDelivery' => 0
                 ];
                 if (!empty($babyInfo)) {
-                    $result['macrosomia'] = round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 4) * 100;
-                    $result['prematureOrInfant'] = round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 4) * 100;
-                    $result['cesareanDelivery'] = round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100;
+                    $result['macrosomia'] = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
+                        round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 4) * 100;
+                    $result['prematureOrInfant'] = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
+                        round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 4) * 100;
+                    $result['cesareanDelivery'] = $babyInfo[0]['total'] == 0 ? 0 :
+                        round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100;
                 }
 
                 return $result;

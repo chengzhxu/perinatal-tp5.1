@@ -75,6 +75,7 @@ class DeliveryController extends UserInfoController
     {
 
         $consumerId = $request->get('consumerId', '');
+        $deliveryId = $request->get('deliveryId', '');
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
@@ -88,7 +89,16 @@ class DeliveryController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        $result = $deliveryService->deliveryList($consumerId);
+        $where = [
+            'consumer_id' => $consumerId,
+            'is_delete' => 0
+        ];
+
+        if ($deliveryId != '') {
+            $where['id'] = $deliveryId;
+        }
+
+        $result = $deliveryService->deliveryList($where);
 
         self::returnMsg(200, $result);
     }
