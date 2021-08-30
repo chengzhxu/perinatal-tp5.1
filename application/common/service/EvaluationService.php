@@ -300,6 +300,7 @@ class EvaluationService
 
         if (isset($questions[4105]) && $questions[4105] = 1) {
             $illnesses['pregnancy'][] = '孕早期保胎';
+            array_push($feature, 'early_pregnancy_preservation');
         }
 
         if (isset($questions[4106]) && $questions[4106] = 1) {

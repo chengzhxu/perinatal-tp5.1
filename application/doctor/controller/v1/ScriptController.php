@@ -383,17 +383,17 @@ WHERE warning.consumer_id IN
             $evaluationService = new EvaluationService();
             foreach ($consumer as $datum => $value) {
                 $illness = json_decode($value['illnessList'], true);
-                if (isset($illness['bmi']) && $illness['bmi'][0] == '≥ 24') {
+                if (isset($illness['bmi']) && $illness['bmi'][0] === '≥ 24') {
                     $bmi = 24;
-                } elseif (isset($illness['bmi']) && $illness['bmi'][0] == '< 18.5') {
+                } elseif (isset($illness['bmi']) && $illness['bmi'][0] === '< 18.5') {
                     $bmi = 18;
-                } elseif (isset($illness['bmi']) && $illness['bmi'][0] == true) {
+                } elseif (isset($illness['bmi']) && $illness['bmi'][0] === true) {
                     $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
                 } elseif (!isset($illness['bmi'])) {
                     $bmi = 20;
                 }
 
-                if (isset($illness['age']) && $illness['age'][0] == '≥ 35') {
+                if (isset($illness['age']) && ($illness['age'][0] === '≥ 35' || $illness['age'][0] === true)) {
                     $age = 35;
                 } else {
                     $age = 20;
