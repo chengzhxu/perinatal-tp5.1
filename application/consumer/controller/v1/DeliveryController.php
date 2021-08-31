@@ -41,8 +41,8 @@ class DeliveryController
         $param = $request->post();
         $userInfo = $request->userInfo;
 
-        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) {
-            self::returnMsg(4400, [], '孕前不可添加分娩结局');
+        if ($userInfo['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) {
+            self::returnMsg(4400, [], '非孕期不可添加分娩结局');
         }
         /** 校验签名 */
         self::checkSign(
