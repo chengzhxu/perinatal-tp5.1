@@ -119,7 +119,7 @@ class DeliveryService
         $result = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
-        case delivery_method when 1 then "阴道分娩" when 2 then "剖宫产" end as deliveryMethod,
+        case delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethod,
         fasting_plasma_glucose fastingPlasmaGlucose,
         one_hour_blood_glucose oneHourBloodGlucose,
         two_hour_blood_glucose twoHourBloodGlucose,
