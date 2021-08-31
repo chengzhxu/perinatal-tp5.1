@@ -93,11 +93,11 @@ class DeliveryService
             foreach ($baby as $item => $value) {
                 $local = [
                     'delivery_id' => $deliveryId,
-                    'gender' => $baby['gender'],
-                    'born_weight' => $baby['bornWeight'],
-                    'is_macrosomia' => $baby['bornWeight'] > $this->macrosomia ? 1 : 0,
+                    'gender' => $value['gender'],
+                    'born_weight' => $value['bornWeight'],
+                    'is_macrosomia' => $value['bornWeight'] > $this->macrosomia ? 1 : 0,
                     'is_premature' => $week < $this->premature ? 1 : 0,
-                    'is_infant' => $baby['bornWeight'] < $this->infant ? 1 : 0,
+                    'is_infant' => $value['bornWeight'] < $this->infant ? 1 : 0,
                 ];
                 if ($local['is_macrosomia'] == 1) {
                     $macrosomiaNum++;
