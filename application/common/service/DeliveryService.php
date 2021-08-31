@@ -150,6 +150,6 @@ class DeliveryService
             }
         }
 
-        return $data;
+        return array_values($data);
     }
 }
