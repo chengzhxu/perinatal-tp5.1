@@ -138,8 +138,8 @@ class DeliveryService
             }
 
             $babyInfo = $bloodSugarModel->selectCommon('t_delivery_baby_info', [['delivery_id', 'in', $ids], ['is_delete', '=', 0]], '
-            case gender when 1 then "男" when 2 then "女" else "未知" end as gender, 
-            gender genderString,
+            case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
+            gender,
             born_weight bornWeight, 
             is_macrosomia isMacrosomia, 
             is_premature isPremature, 
