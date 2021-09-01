@@ -555,10 +555,11 @@ class DataModel extends Model
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join($nowWeight . ' nowWeight', 'nowWeight.consumer_id = consumerInfo.id')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
-            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
             ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
             ->join('t_risk_screening_answer three', 'three.consumer_id = consumerInfo.id and three.is_delete = 0 and three.question_code = 4103', 'left')
@@ -584,14 +585,15 @@ class DataModel extends Model
             result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
-            case when warning.weight_warning = 0 then "增重合理" when warning.weight_warning = 1 then "增重异常" else "增重合理" end as weightWarning,
+            IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重合理", "增重已处理"), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常", "增重已处理")) weightWarning,
+            IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarningSign,
             case when warning.remark is null then "增重合理" else warning.remark end as remark,
             case when one.id is not null then "单胎" when two.id is not null then "双胎" when three.id is not null then "三胎及以上" else "单胎" end as births,
             nowWeight.weight nowWeight
             ')
             ->order('result.update_time desc')
             ->group('consumerInfo.id')
-            ->having('weightWarning = "增重异常"');
+            ->having('weightWarning = 2');
     }
 
     public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)
