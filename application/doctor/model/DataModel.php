@@ -590,7 +590,8 @@ class DataModel extends Model
             nowWeight.weight nowWeight
             ')
             ->order('result.update_time desc')
-            ->group('consumerInfo.id');
+            ->group('consumerInfo.id')
+            ->having('weightWarning = "增重异常"');
     }
 
     public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)
