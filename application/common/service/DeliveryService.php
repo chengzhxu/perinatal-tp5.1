@@ -119,7 +119,8 @@ class DeliveryService
         $result = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
-        case delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethod,
+        case delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethodString,
+        delivery_method deliveryMethod,
         fasting_plasma_glucose fastingPlasmaGlucose,
         one_hour_blood_glucose oneHourBloodGlucose,
         two_hour_blood_glucose twoHourBloodGlucose,
@@ -138,6 +139,7 @@ class DeliveryService
 
             $babyInfo = $bloodSugarModel->selectCommon('t_delivery_baby_info', [['delivery_id', 'in', $ids], ['is_delete', '=', 0]], '
             case gender when 1 then "男" when 2 then "女" else "未知" end as gender, 
+            gender genderString,
             born_weight bornWeight, 
             is_macrosomia isMacrosomia, 
             is_premature isPremature, 
