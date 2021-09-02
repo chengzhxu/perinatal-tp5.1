@@ -586,14 +586,19 @@ class DataModel extends Model
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
             IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重合理", "增重已处理"), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常", "增重已处理")) weightWarning,
-            IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarningSign,
             case when warning.remark is null then "增重合理" else warning.remark end as remark,
             case when one.id is not null then "单胎" when two.id is not null then "双胎" when three.id is not null then "三胎及以上" else "单胎" end as births,
             nowWeight.weight nowWeight
             ')
             ->order('result.update_time desc')
             ->group('consumerInfo.id')
-            ->having('weightWarning = 2');
+            ->having('warning.weight_warning = 1 and (warningPush.is_push = 0 OR warningPush.is_push IS NULL)');
+    }
+
+    public function countWeightExceptionRisk($where, $having, $hospitalOutpatientId)
+    {
+        $sql = $this->weightExceptionRisk($where, $having, $hospitalOutpatientId)->buildSql();
+        Db::table($sql);
     }
 
     public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)
