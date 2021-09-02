@@ -307,7 +307,7 @@ class Constant
         'valley_potato'   => '谷薯类',
         'milk_class'      => '奶类',
         'meat_egg_class'  => '肉蛋类',
-        'bean_class'      => '豆类',
+        'bean_class'      => '大豆类及制品',
         'vegetable_class' => '蔬菜类',
         'fruit_class'     => '水果类',
         'oil_class'       => '油脂类',
