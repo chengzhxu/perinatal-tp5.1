@@ -563,6 +563,8 @@ class DataModel extends Model
             ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
             ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
             ->join('t_risk_screening_answer three', 'three.consumer_id = consumerInfo.id and three.is_delete = 0 and three.question_code = 4103', 'left')
+            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
+            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group" ', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -573,6 +575,7 @@ class DataModel extends Model
                 ]
             )
             ->where($where)
+            ->where('warning.weight_warning = 1 and (warningPush.is_push = 0 OR warningPush.is_push IS NULL)')
             ->field('
             consumerInfo.id consumerId, 
             consumerInfo.registration_number registrationNumber,
@@ -582,6 +585,7 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
+            item.item_value groupLabelString,
             result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
@@ -591,14 +595,16 @@ class DataModel extends Model
             nowWeight.weight nowWeight
             ')
             ->order('result.update_time desc')
-            ->group('consumerInfo.id')
-            ->having('warning.weight_warning = 1 and (warningPush.is_push = 0 OR warningPush.is_push IS NULL)');
+            ->group('consumerInfo.id');
     }
 
     public function countWeightExceptionRisk($where, $having, $hospitalOutpatientId)
     {
         $sql = $this->weightExceptionRisk($where, $having, $hospitalOutpatientId)->buildSql();
-        Db::table($sql);
+        return Db::table($sql)
+            ->alias('res')
+            ->field('count(distinct res.consumerId) countNum')
+            ->select();
     }
 
     public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)

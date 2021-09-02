@@ -173,12 +173,13 @@ class DataService
                     $having .= " and result.group_label = '{$this->param['groupLabel']}'";
                 }
                 $obj = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
-                $array = $result->toArray();
-                $data = $this->calculateConvert($this->assemble($array['data']));
+                $obj->limit(($page - 1) * $pageSize, $pageSize);
+                $result = $obj->select();
+                $data = $this->calculateConvert($this->assemble($result));
 
                 if ($opt == 2) return $data;
-                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
+                $count = $dataModel->countWeightExceptionRisk($where, $having, $hospitalOutpatientId);
+                return ['page' => getPage($page, $pageSize, $count[0]['countNum']), 'data' => $data];
                 break;
             case 'laboratory_data' :
 
