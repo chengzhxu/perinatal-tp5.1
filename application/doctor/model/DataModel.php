@@ -442,6 +442,30 @@ class DataModel extends Model
             ->order('answer.screeningDate desc');
     }
 
+    public function countVarietyIllness($where, $hospitalOutpatientId)
+    {
+
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
+            ->join('(select consumer_id, min(create_time) screeningDate from t_answer where is_delete = 0 ' . $where . ' group by consumer_id) answer', 'answer.consumer_id = consumerInfo.id')
+            ->where(
+                [
+                    'consumerInfo.is_evaluation' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                ]
+            )
+            ->field('
+            consumerInfo.group_label groupLabel,
+            count(1) total
+            ')
+            ->group('consumerInfo.group_label');
+    }
+
     public function delivery($where, $having, $hospitalOutpatientId)
     {
         return Db::table('t_delivery_result')

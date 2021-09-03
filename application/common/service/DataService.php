@@ -129,6 +129,30 @@ class DataService
                 if ($opt == 2) return $result->toArray()['data'];
                 return $obj->paginate($pageSize, false, ['page' => $page]);
                 break;
+            case 'variety_statistic' :
+
+                $having = '';
+                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                    $having .= " and answer.screeningDate >= '{$this->param['startTime']}'";
+                }
+                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                    $having .= " and answer.screeningDate <= '{$this->param['endTime']}'";
+                }
+                $obj = $dataModel->countVarietyIllness($having, $hospitalOutpatientId);
+                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
+                $data = $obj->select();
+                $result = [
+                    Constant::LOW_RISK_GROUP => 0,
+                    Constant::HIGH_RISK_GROUP => 0,
+                    Constant::DISEASE_GROUP => 0,
+                    Constant::OTHER_DISEASE_GROUP => 0,
+                ];
+                foreach ($data as $i => $v) {
+                    $result[$v['groupLabel']] = $v['total'];
+                }
+
+                return $result;
+                break;
             case 'delivery_result' :
 
                 $having = $this->deliveryIllnessType();
