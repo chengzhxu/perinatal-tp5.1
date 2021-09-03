@@ -581,4 +581,11 @@ class Constant
     ];
 
     const ACROSS = '-';
+
+    const GROUP_LIST = [
+        Constant::LOW_RISK_GROUP => '低危组',
+        Constant::HIGH_RISK_GROUP => '高危组',
+        Constant::DISEASE_GROUP => '疾病组',
+        Constant::OTHER_DISEASE_GROUP => '其他疾病组'
+    ];
 }

@@ -608,15 +608,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
                 'left'
             )
-            ->join(
-                '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
-JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 and ill.is_delete = 0 
-GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
-                'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
-                'left'
-            )
-            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
@@ -645,13 +636,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
-	                        consumerIllness.illnessLabel,
 	                         consumerInfo.create_time,
 	                         consumerInfo.last_menstrual lastMenstrual,
-	                         item.item_value groupLabelString,
 	                         consumerInfo.reg_time regTime,
 	                         consumerInfo.is_audit isAudit,
 	                         consumerInfo.audit_time auditTime,
+	                         consumerInfo.group_label groupLabel,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
@@ -679,15 +669,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
                 'left'
             )
-            ->join(
-                '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
-JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 and ill.is_delete = 0
-GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
-                'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
-                'left'
-            )
-            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
@@ -1023,5 +1004,36 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 ]
             )
             ->count();
+    }
+
+    public function illnessList($idList)
+    {
+        $data =  Db::table('t_consumer_illness')
+            ->alias('illness')
+            ->join('t_sys_dict_item item', 'illness.illness_label = item.item_key')
+            ->join('t_sys_dict_new dn', 'item.dict_id = dn.id and dn.code = "illness_label" ')
+            ->where(
+                [
+                    'illness.op_status' => 0,
+                    'illness.is_delete' => 0,
+                    'item.is_delete' => 0,
+                    'item.op_status' => 0,
+                    'dn.is_delete' => 0,
+                    'dn.op_status' => 0,
+                ]
+            )
+            ->whereIn('illness.consumer_id', $idList)
+            ->group('illness.consumer_id, item.item_value1')
+            ->field('illness.consumer_id, item.item_value1, GROUP_CONCAT(item.item_value) AS illnessLabel ')
+            ->select();
+
+        $result = [];
+        if (!empty($data)) {
+            foreach ($data as $item => $value) {
+                $result[$value['consumer_id']][$value['item_value1']] = $value['illnessLabel'];
+            }
+        }
+
+        return $result;
     }
 }

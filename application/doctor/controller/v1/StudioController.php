@@ -291,6 +291,8 @@ class StudioController extends UserInfoController
                         $data[$item]['weightWarningString'] = Constant::NA;
                     }
                 }
+
+                $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
             }
 
         }
