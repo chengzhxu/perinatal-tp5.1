@@ -292,7 +292,9 @@ class StudioController extends UserInfoController
                     }
                 }
 
-                $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                if ($value['groupLabel'] != '') {
+                    $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                }
             }
 
         }
