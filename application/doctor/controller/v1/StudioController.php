@@ -270,11 +270,11 @@ class StudioController extends UserInfoController
             }
 
             foreach ($data as $item => $value) {
-                if ($value['illnessLabel'] != null) {
+                /*if ($value['illnessLabel'] != null) {
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
                 } else {
                     $data[$item]['illnessLabelArray'] = [];
-                }
+                }*/
                 if ($value['birthDate'] != null) {
                     $data[$item]['age'] = birthday($value['birthDate'], '-');
                 } else {
