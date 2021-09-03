@@ -117,10 +117,10 @@ class DataService
 
                 $having = '';
                 if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= " and answer.screeningDate >= '{$this->param['startTime']}'";
+                    $having .= " and create_time >= '{$this->param['startTime']}'";
                 }
                 if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= " and answer.screeningDate <= '{$this->param['endTime']}'";
+                    $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
                 (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
@@ -133,10 +133,10 @@ class DataService
 
                 $having = '';
                 if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= " and answer.screeningDate >= '{$this->param['startTime']}'";
+                    $having .= " and create_time >= '{$this->param['startTime']}'";
                 }
                 if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= " and answer.screeningDate <= '{$this->param['endTime']}'";
+                    $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->countVarietyIllness($having, $hospitalOutpatientId);
                 (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
