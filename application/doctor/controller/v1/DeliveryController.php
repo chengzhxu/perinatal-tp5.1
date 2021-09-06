@@ -57,7 +57,7 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $deliveryService->operationDelivery($param, $consumerId, $consumerInfo['last_menstrual']);
+        $deliveryService->operationDelivery($param, $consumerId, $consumerInfo['lastMenstrual']);
 
         self::returnMsg();
     }
