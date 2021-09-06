@@ -693,7 +693,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
     }
 
-    public function countMotherList($data)
+    public function countMotherList($relOutpatientId)
     {
 
         return Db::name('t_wx_consumer_info')
@@ -706,24 +706,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 't_wx_user_info userInfo',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
-            ->join(
-                't_consumer_illness illness',
-                'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
-                'left'
-            )
-            ->join(
-                '(SELECT ill.consumer_id,itemill.item_value1,GROUP_CONCAT(itemill.item_value) AS illnessLabel FROM t_consumer_illness ill  
-JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key  
-WHERE ill.op_status = 0 and ill.is_delete = 0
-GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
-                'consumerInfo.id =consumerIllness.consumer_id AND consumerInfo.`group_label` =consumerIllness.item_value1 ',
-                'left'
-            )
-            ->where(
-                "(attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
-                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
-                ." and is_delete = 0 and op_status = 0 ))"
-            )
             ->where(
                 [
                     'attention.is_delete'          => 0,
@@ -731,10 +713,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'consumerInfo.perfect_status'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
+                    'attention.source_type' => 3,
+                    'attention.attention_source' => $relOutpatientId,
                 ]
             )
             ->field(
-                'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_user,attention.user_type) as num'
+                'consumerInfo.group_label as item_key,count(DISTINCT attention.attention_user, attention.user_type) as num'
             )
             ->group('consumerInfo.group_label')
             ->select();

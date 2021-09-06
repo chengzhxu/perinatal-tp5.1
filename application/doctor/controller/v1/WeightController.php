@@ -133,6 +133,12 @@ class WeightController extends UserInfoController
                 // 检查是否体重异常
                 $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $bmi]);
                 $data[$item]['weightException'] = $exception['warningFlag'];
+
+                if ($value['groupLabel'] != '') {
+                    $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                } else {
+                    $data[$item]['groupLabelString'] = '';
+                }
             }
         }
 
