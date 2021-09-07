@@ -329,7 +329,7 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 // 生化指标
 Route::group(['name' => ':version/doctor/data'], function () {
     // 查询生化报告列表
-    Route::rule('export', 'doctor/:version.data/export', 'post|options');
+    Route::rule('export', 'doctor/:version.data/export', 'get|post|options');
 
     // 查询生化报告列表
     Route::rule('selectExportList', 'doctor/:version.data/selectExportList', 'get|options');
