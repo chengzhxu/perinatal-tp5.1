@@ -35,7 +35,6 @@ class WeightModel
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -44,7 +43,6 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
-                    'weight.is_delete' =>0,
                     'attention.source_type' => 3
                 ]
             )
@@ -63,7 +61,6 @@ class WeightModel
 	                         consumerInfo.group_label groupLabel,
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
-	                         max(weight.update_time) screeningDate,
 	                         consumerInfo.births,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
@@ -85,10 +82,8 @@ class WeightModel
             )
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
-            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label and item.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_weight weight', 'weight.consumer_id = consumerInfo.id')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -97,7 +92,6 @@ class WeightModel
                     'consumerInfo.is_delete' => 0,
                     'attention.attention_source' => $attentionSource,
                     'attention.user_type' => 2,
-                    'weight.is_delete' =>0,
                     'attention.source_type' => 3
                 ]
             )
