@@ -155,7 +155,7 @@ class DataController extends UserInfoController
     public function export(Request $request)
     {
 
-        $param        = $request->post();
+        $param        = $request->param();
         $dataValidate = new DataValidate();
         // 校验参数
         if ( !$dataValidate->scene('scene')->check($param)) {
