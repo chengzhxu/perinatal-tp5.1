@@ -266,19 +266,19 @@ class DataController extends UserInfoController
 
         $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.csv';
 
-        /*header("Content-Type: application/force-download");
+        header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
         header("Content-Type: application/download");
         header('Content-Disposition:inline;filename="'.$fileName.'"');
         $objWriter->save('php://output');
-        exit;*/
+        exit;
 
-        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
-        $objWriter->save($save);
+        /*$save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $objWriter->save($save);*/
         // 获取文件下载地址
-        $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
+        /*$url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
 
-        self::returnMsg(200, ["exportUrl" => $url]);
+        self::returnMsg(200, ["exportUrl" => $url]);*/
     }
 
 
