@@ -221,6 +221,7 @@ class DataController extends UserInfoController
 
         $index = 0;
         // 根据类型进行数据操作
+        $param['indicatorCode'] = [0 => $param['indicatorCode']];
         foreach ($param['indicatorCode'] as $item => $value) {
 
             if ($index > 0) {
