@@ -586,7 +586,6 @@ class QuestionnaireController extends UserInfoController
                 if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '' && ($ffqInfo['recipeCategory'] == 'system' || $ffqInfo['recipeCategory'] == 'gdm')) {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
 
-                    $recipe = is_array($recipe) ? $recipe[0] : $recipe;
                     $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
                         ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
 
@@ -600,7 +599,7 @@ class QuestionnaireController extends UserInfoController
             } else {
 
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
-                $result['quickAssessmentReport']['recipe'] = is_array($recipe) ? $recipe[0] : $recipe;
+                $result['quickAssessmentReport']['recipe'] = $recipe;
                 $result['quickAssessmentReport']['kcal'] = $kcal;
             }
         }
