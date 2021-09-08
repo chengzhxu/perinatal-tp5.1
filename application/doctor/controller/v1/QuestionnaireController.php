@@ -221,7 +221,11 @@ class QuestionnaireController extends UserInfoController
                     $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
                 }
                 if (isset($param['recipe'])) {
-                    $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                    if (is_array($param['recipe'])) {
+                        $data['recipe'] = json_encode($param['recipe'][0], JSON_UNESCAPED_UNICODE);
+                    } else {
+                        $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                    }
                 }
                 if (isset($param['kcal']) && $param['kcal'] != '') {
                     $data['recipe_kcal'] = $param['kcal'];
@@ -582,19 +586,21 @@ class QuestionnaireController extends UserInfoController
                 if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '' && ($ffqInfo['recipeCategory'] == 'system' || $ffqInfo['recipeCategory'] == 'gdm')) {
                     list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
 
+                    $recipe = is_array($recipe) ? $recipe[0] : $recipe;
                     $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
                         ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
 
                     $result['quickAssessmentReport']['recipe'] = $recipe;
                     $result['quickAssessmentReport']['kcal'] = $kcal;
                 } else {
-                    $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                    $localRecipe = json_decode($ffqInfo['recipe'], true);
+                    $result['quickAssessmentReport']['recipe'] = is_array($localRecipe) ? $localRecipe[0] : $localRecipe;
                     $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
                 }
             } else {
 
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
-                $result['quickAssessmentReport']['recipe'] = $recipe;
+                $result['quickAssessmentReport']['recipe'] = is_array($recipe) ? $recipe[0] : $recipe;
                 $result['quickAssessmentReport']['kcal'] = $kcal;
             }
         }

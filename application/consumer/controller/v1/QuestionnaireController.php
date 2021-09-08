@@ -334,13 +334,16 @@ class QuestionnaireController
         if ($consumerInfo['groupLabel'] != Constant::DISEASE_GROUP) {
             if ($ffqInfo['recipe'] != '' && $ffqInfo['recipeKcal'] == '' && ($ffqInfo['recipeCategory'] == 'system' || $ffqInfo['recipeCategory'] == 'gdm')) {
                 list($recipe, $kcal) = (new QuestionnaireService())->getKcalRecipe($consumerInfo['height'], $bmi, $consumerInfo['lastMenstrual'], $ffqInfo['recordDate']);
+
+                $recipe = is_array($recipe) ? $recipe[0] : $recipe;
                 (new Weixin())->updateCommon('t_ffq_questionnaire_result', ['id' => $ffqInfo['id']],
                     ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
 
                 $result['quickAssessmentReport']['recipe'] = $recipe;
                 $result['quickAssessmentReport']['kcal'] = $kcal;
             } else {
-                $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                $localRecipe = json_decode($ffqInfo['recipe'], true);
+                $result['quickAssessmentReport']['recipe'] = is_array($localRecipe) ? $localRecipe[0] : $localRecipe;
                 $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
             }
         }
