@@ -327,6 +327,9 @@ class DataService
             $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
             $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
             $data[$item]['age'] = birthday($value['birthDate']);
+            if (isset($value['groupLabel'])) {
+                $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
+            }
         }
 
         return $data;
