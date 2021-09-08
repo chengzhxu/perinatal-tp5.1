@@ -342,7 +342,7 @@ class QuestionnaireController
                 $result['quickAssessmentReport']['kcal'] = $kcal;
             } else {
                 $localRecipe = json_decode($ffqInfo['recipe'], true);
-                $result['quickAssessmentReport']['recipe'] = is_array($localRecipe) && isset($localRecipe[0]) ? $localRecipe[0] : $localRecipe;
+                $result['quickAssessmentReport']['recipe'] = !empty($localRecipe) && is_array($localRecipe) && isset($localRecipe[0]) ? $localRecipe[0] : $localRecipe;
                 $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
             }
         }
