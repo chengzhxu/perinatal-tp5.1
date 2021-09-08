@@ -295,6 +295,7 @@ class InterventionService
 
                 $distribution['giLowTable'] = $giTable['giLowTable'];
                 $distribution['giMediumTable'] = $giTable['giMediumTable'];
+                $distribution['doctorAdvice'] = $interventionInfo['doctorAdvice'];
 
                 return $distribution;
                 break;

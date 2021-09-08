@@ -307,7 +307,7 @@ class Constant
         'valley_potato'   => '谷薯类',
         'milk_class'      => '奶类',
         'meat_egg_class'  => '肉蛋类',
-        'bean_class'      => '豆类',
+        'bean_class'      => '大豆类及制品',
         'vegetable_class' => '蔬菜类',
         'fruit_class'     => '水果类',
         'oil_class'       => '油脂类',
@@ -595,5 +595,12 @@ class Constant
             'weight' => '孕期体重增长干预报告',
             'accurate' => '孕期营养快速评估报告'
         ]
+    ];
+
+    const GROUP_LIST = [
+        Constant::LOW_RISK_GROUP => '低危组',
+        Constant::HIGH_RISK_GROUP => '高危组',
+        Constant::DISEASE_GROUP => '疾病组',
+        Constant::OTHER_DISEASE_GROUP => '其他疾病组'
     ];
 }

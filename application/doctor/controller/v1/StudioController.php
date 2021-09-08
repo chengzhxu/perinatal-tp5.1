@@ -270,11 +270,11 @@ class StudioController extends UserInfoController
             }
 
             foreach ($data as $item => $value) {
-                if ($value['illnessLabel'] != null) {
+                /*if ($value['illnessLabel'] != null) {
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
                 } else {
                     $data[$item]['illnessLabelArray'] = [];
-                }
+                }*/
                 if ($value['birthDate'] != null) {
                     $data[$item]['age'] = birthday($value['birthDate'], '-');
                 } else {
@@ -290,6 +290,12 @@ class StudioController extends UserInfoController
                     if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
                         $data[$item]['weightWarningString'] = Constant::NA;
                     }
+                }
+
+                if ($value['groupLabel'] != '') {
+                    $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                } else {
+                    $data[$item]['groupLabelString'] = '';
                 }
             }
 
@@ -327,9 +333,7 @@ class StudioController extends UserInfoController
         $arrayGroup = $array['data'];
 
         $studioModel = new StudioModel();
-        $numArray = $studioModel->countMotherList(
-            ['hospitalId' => $this->userInfo['hospital_id'], 'departmentId' => $this->userInfo['department_id']]
-        );
+        $numArray = $studioModel->countMotherList($this->userInfo['relOutpatientId']);
         /** 处理医生的数量 */
         $doctorGroupNum = $this->foreachArray($numArray, $arrayGroup);
         /** 处理医院的数量 */

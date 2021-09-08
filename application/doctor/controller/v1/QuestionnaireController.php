@@ -222,7 +222,11 @@ class QuestionnaireController extends UserInfoController
                     $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
                 }
                 if (isset($param['recipe'])) {
-                    $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                    if (is_array($param['recipe']) && isset($param['recipe'][0])) {
+                        $data['recipe'] = json_encode($param['recipe'][0], JSON_UNESCAPED_UNICODE);
+                    } else {
+                        $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                    }
                 }
                 if (isset($param['kcal']) && $param['kcal'] != '') {
                     $data['recipe_kcal'] = $param['kcal'];
@@ -597,7 +601,8 @@ class QuestionnaireController extends UserInfoController
                     $result['quickAssessmentReport']['recipe'] = $recipe;
                     $result['quickAssessmentReport']['kcal'] = $kcal;
                 } else {
-                    $result['quickAssessmentReport']['recipe'] = json_decode($ffqInfo['recipe'], true);
+                    $localRecipe = json_decode($ffqInfo['recipe'], true);
+                    $result['quickAssessmentReport']['recipe'] = !empty($localRecipe) && is_array($localRecipe) && isset($localRecipe[0])? $localRecipe[0] : $localRecipe;
                     $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
                 }
             } else {
