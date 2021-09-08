@@ -579,7 +579,7 @@ class DataModel extends Model
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
-            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, (isset($illnessList) && !empty($illnessList)) or $having != '' ? 'inner' : 'left')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, ((isset($illnessList) && !empty($illnessList)) or $having != '') ? 'inner' : 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id', 'left')
             ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
             ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
