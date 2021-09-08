@@ -416,8 +416,6 @@ class DataModel extends Model
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join('(select consumer_id, min(create_time) screeningDate from t_answer where is_delete = 0 ' . $where . ' group by consumer_id) answer', 'answer.consumer_id = consumerInfo.id')
-            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group" ', 'left')
             ->where(
                 [
                     'consumerInfo.is_evaluation' => 1,
@@ -434,7 +432,6 @@ class DataModel extends Model
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.group_label groupLabel,
-            item.item_value groupLabelString,
             answer.screeningDate,
             consumerInfo.is_audit isAudit,
             case consumerInfo.is_audit when 1 then "已审核" when 2 then "已驳回" else "未审核" end as audit
@@ -587,8 +584,6 @@ class DataModel extends Model
             ->join('t_risk_screening_answer one', 'one.consumer_id = consumerInfo.id and one.is_delete = 0 and one.question_code = 4101', 'left')
             ->join('t_risk_screening_answer two', 'two.consumer_id = consumerInfo.id and two.is_delete = 0 and two.question_code = 4102', 'left')
             ->join('t_risk_screening_answer three', 'three.consumer_id = consumerInfo.id and three.is_delete = 0 and three.question_code = 4103', 'left')
-            ->join('t_sys_dict_item item', 'item.item_key = consumerInfo.group_label AND item.is_delete = 0 AND item.op_status = 0', 'left')
-            ->join('t_sys_dict_new dict', 'dict.id = item.dict_id AND dict.op_status = 0 AND dict.is_delete = 0 AND dict.code = "user_group" ', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -609,7 +604,6 @@ class DataModel extends Model
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             result.group_label groupLabel,
-            item.item_value groupLabelString,
             result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList,
