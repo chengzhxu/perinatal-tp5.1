@@ -221,7 +221,7 @@ class QuestionnaireController extends UserInfoController
                     $data['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
                 }
                 if (isset($param['recipe'])) {
-                    if (is_array($param['recipe'])) {
+                    if (is_array($param['recipe']) && isset($param['recipe'][0])) {
                         $data['recipe'] = json_encode($param['recipe'][0], JSON_UNESCAPED_UNICODE);
                     } else {
                         $data['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
