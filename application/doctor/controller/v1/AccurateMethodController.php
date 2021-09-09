@@ -307,7 +307,11 @@ class AccurateMethodController extends UserInfoController
                 $save['weight_advice'] = json_encode($param['weightAdvice'], JSON_UNESCAPED_UNICODE);
             }
             if (isset($param['recipe'])) {
-                $save['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                if (is_array($param['recipe']) && isset($param['recipe'][0])) {
+                    $save['recipe'] = json_encode($param['recipe'][0], JSON_UNESCAPED_UNICODE);
+                } else {
+                    $save['recipe'] = json_encode($param['recipe'], JSON_UNESCAPED_UNICODE);
+                }
             }
             if (isset($param['kcal']) && $param['kcal'] != '') {
                 $save['recipe_kcal'] = $param['kcal'];

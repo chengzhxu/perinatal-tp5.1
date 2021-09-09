@@ -434,7 +434,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
                 $result['healthGuide']['recipe'] = $recipe;
                 $result['healthGuide']['kcal'] = $kcal;
             } else {
-                $result['healthGuide']['recipe'] = json_decode($res['recipe'], true);
+                $localRecipe = json_decode($res['recipe'], true);
+                $result['healthGuide']['recipe'] = !empty($localRecipe) && is_array($localRecipe) && isset($localRecipe[0]) ? $localRecipe[0] : $localRecipe;
                 $result['healthGuide']['kcal'] = $res['recipe_kcal'];
             }
         }
