@@ -650,12 +650,12 @@ class QuestionnaireService
 
         $uuid = uuid();
         // 加入生活方式的记录
-        if (isset($param['lifeList']) && $param['lifeList'] != null) {
+        if (isset($param['lifeList']) && $param['lifeList'] != null && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
             StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid);
         }
 
         // 加入运动方式的记录
-        if (isset($param['sportList']) && $param['sportList'] != null) {
+        if (isset($param['sportList']) && $param['sportList'] != null && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
             StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
         }
 
