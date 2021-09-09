@@ -73,8 +73,13 @@ class StandardRecordController
         $userInfo = $request->userInfo;
 
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
-        $flag = empty($res) ? 0 : 1;
+        $res = $weiXin->queryCommonOrder('t_standard_record_info',
+            [
+                'consumer_id' => $userInfo['id'],
+                'is_delete' => 0,
+                'record_type' => 1,
+            ], 'id, advice', 'id desc');
+        $flag = empty($res) || $res['advice'] == '' ? 0 : 1;
 
         self::returnMsg(200, ['standardFlag' => $flag]);
     }
