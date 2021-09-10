@@ -351,9 +351,9 @@ class DataService
         $having = ' 1 = 1 ';
         if (isset($this->param['deliveryIllnessType']) && $this->param['deliveryIllnessType'] != '') {
             switch ($this->param['deliveryIllnessType']) {
-                case 1 : $having = 'result.macrosomia_num != 0';break;
-                case 2 : $having = 'result.premature_or_infant != 0';break;
-                case 3 : $having = 'result.delivery_method = 2';break;
+                case 'macrosomia' : $having = 'result.macrosomia_num != 0';break;
+                case 'prematureOrInfant' : $having = 'result.premature_or_infant != 0';break;
+                case 'cesareanDelivery' : $having = 'result.delivery_method = 2';break;
             }
         }
 
