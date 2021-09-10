@@ -141,7 +141,7 @@ class DataService
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->countVarietyIllness($having, $hospitalOutpatientId);
-                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
+                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
                 $data = $obj->select();
                 $result = [
                     Constant::LOW_RISK_GROUP => 0,
