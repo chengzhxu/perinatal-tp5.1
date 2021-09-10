@@ -68,10 +68,10 @@ class DataService
 
                 $having = 'res IS NOT NULL';
                 if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
-                    $having .= ' and screeningTime >= ' . $this->param['startTime'];
+                    $having .= " and screeningTime >=  {$this->param['startTime']}";
                 }
                 if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
-                    $having .= ' and screeningTime <= ' . $this->param['endTime'];
+                    $having .= " and screeningTime <= {$this->param['endTime']}";
                 }
                 $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
                 $obj->limit(($page - 1) * $pageSize, $pageSize);
