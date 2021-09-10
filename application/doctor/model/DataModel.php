@@ -432,6 +432,8 @@ class DataModel extends Model
             consumerInfo.birth_date birthDate,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.group_label groupLabel,
+            consumerInfo.height,
+            consumerInfo.pregnancy_weight pregnancyWeight, 
             answer.screeningDate,
             consumerInfo.is_audit isAudit,
             case consumerInfo.is_audit when 1 then "已审核" when 2 then "已驳回" else "未审核" end as audit
