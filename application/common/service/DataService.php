@@ -123,7 +123,7 @@ class DataService
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
-                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
+                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
                 $array = $result->toArray();
                 $data = $this->calculateConvert($array['data']);
