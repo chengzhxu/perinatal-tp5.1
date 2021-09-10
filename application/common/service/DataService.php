@@ -125,9 +125,11 @@ class DataService
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
                 (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.groupLabel' => $this->param['groupLabel']]));
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $array = $result->toArray();
+                $data = $this->calculateConvert($array['data']);
 
-                if ($opt == 2) return $result->toArray()['data'];
-                return $obj->paginate($pageSize, false, ['page' => $page]);
+                if ($opt == 2) return $data;
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'variety_statistic' :
 
