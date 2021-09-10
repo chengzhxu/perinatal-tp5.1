@@ -266,10 +266,10 @@ class DataService
 
         $where = [];
         if (isset($param['startTime']) && $param['startTime'] != null) {
-            array_push($where, ['result.update_time', '>=', $param['startTime']]);
+            array_push($where, ['result.update_time', '>=', "{$param['startTime']}"]);
         }
         if (isset($param['endTime']) && $param['endTime'] != null) {
-            array_push($where, ['result.update_time', '<=', $param['endTime']]);
+            array_push($where, ['result.update_time', '<=', "{$param['endTime']}"]);
         }
         if (isset($param['groupLabel']) && $param['groupLabel'] != null) {
             array_push($where, ['result.group_label', '=', $param['groupLabel']]);
