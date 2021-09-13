@@ -70,6 +70,9 @@ class StandardRecordService
     public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel)
     {
 
+        if (empty($answerList)) {
+            return [];
+        }
         $array = [];
         $result = [];
 
