@@ -168,7 +168,7 @@ class DataModel extends Model
             result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup
             ')
-            ->order('result.update_time desc');
+            ->order('result.id desc');
     }
 
     public function riskInfoDetail($where, $hospitalOutpatientId)
@@ -214,7 +214,7 @@ class DataModel extends Model
             consumerInfo.attending_group attendingGroup,
             GROUP_CONCAT(illness.illness) illnessList
             ')
-            ->order('result.update_time desc')
+            ->order('result.id desc')
             ->group('consumerInfo.id');
     }
 
@@ -369,7 +369,7 @@ class DataModel extends Model
             pregnancy.num fillNum
             ')
             ->group('consumerInfo.id')
-            ->order('result.update_time desc')
+            ->order('result.id desc')
             ->having('result.update_time IS NOT NULL');
     }
 
@@ -614,7 +614,7 @@ class DataModel extends Model
             case when one.id is not null then "单胎" when two.id is not null then "双胎" when three.id is not null then "三胎及以上" else "单胎" end as births,
             nowWeight.weight nowWeight
             ')
-            ->order('result.update_time desc')
+            ->order('result.id desc')
             ->group('consumerInfo.id');
     }
 
