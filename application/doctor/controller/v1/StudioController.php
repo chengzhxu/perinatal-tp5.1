@@ -1197,7 +1197,6 @@ class StudioController extends UserInfoController
             'educational_level' => $param['educationalLevel'],
             'profession' => $param['profession'],
             'height' => $param['height'],
-            'due_date' => dueDate($param['lastMenstrual']),
             'pregnancy_state' => $param['pregnancyState'],
         ];
 
@@ -1207,12 +1206,14 @@ class StudioController extends UserInfoController
             $data['born_weight'] = $param['bornWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
             $data['births'] = $param['births'];
+            $data['due_date'] = dueDate($param['lastMenstrual']);
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             $data['pregnancy_weight'] = null;
             $data['born_weight'] = null;
             $data['last_menstrual'] = null;
+            $data['due_date'] = null;
         }
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']], $data);
 

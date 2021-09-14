@@ -222,6 +222,7 @@ class AuthController extends Controller
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
             $data['births'] = $param['births'];
+            $data['due_date'] = dueDate($param['lastMenstrual']);
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
