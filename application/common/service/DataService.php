@@ -355,7 +355,7 @@ class DataService
             switch ($this->param['deliveryIllnessType']) {
                 case 'macrosomia' : $having = 'result.macrosomia_num != 0';break;
                 case 'prematureOrInfant' : $having = 'result.premature_or_infant != 0';break;
-                case 'cesareanDelivery' : $having = 'result.delivery_method = 2';break;
+                case 'cesareanDelivery' : $having = 'result.delivery_method = 1';break;
             }
         }
 
