@@ -258,15 +258,13 @@ class DataModel extends Model
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
-            ->join('t_ffq_questionnaire_result result', 'result.consumer_id = consumerInfo.id and result.is_save = 1', 'left')
-            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id', 'left')
+            ->join('t_ffq_questionnaire_result result', 'result.consumer_id = consumerInfo.id and result.is_save = 1 and result.is_delete = 0', 'left')
+            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id and intervention.is_delete = 0', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
-                    'result.is_delete' => 0,
-                    'intervention.is_delete' => 0,
                 ]
             )
             ->field("
