@@ -102,10 +102,6 @@ class DataController extends UserInfoController
         }
 
         $objWriter = new \PHPExcel_Writer_CSV($excel);
-        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
-            mkdir(Env::get('root_path') . 'public/static/upload');
-        }
-
         $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] .'.csv';
 
         header("Content-Type: application/force-download");
