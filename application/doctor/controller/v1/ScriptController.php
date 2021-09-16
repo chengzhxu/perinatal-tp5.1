@@ -355,7 +355,7 @@ WHERE warning.consumer_id IN
             )
             ->field('consumerInfo.id consumerId, consumerInfo.birth_date birthDate, consumerInfo.pregnancy_weight pregnancyWeight, consumerInfo.height, risk.illness_list illnessList')
             ->order('consumerInfo.id')
-            ->paginate(100, false, ['page' => $page]);
+            ->paginate(500, false, ['page' => $page]);
 
         if (!empty($result)) {
 

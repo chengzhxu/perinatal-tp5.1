@@ -18,17 +18,6 @@ class ExcelUtil
 
     public static function write($mapper, $data, $excel, $startRow)
     {
-
-        // 列标
-        $start = "A";
-        // 添加表头信息
-        if (!empty($mapper)) {
-            foreach ($mapper as $i => $v) {
-                $excel->getActiveSheet()->SetCellValue($start . '1', $v);
-                $start++;
-            }
-        }
-
         // 添加数据集
         $sub = $startRow;
         if (!empty($data)) {
