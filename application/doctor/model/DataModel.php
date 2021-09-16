@@ -703,15 +703,13 @@ class DataModel extends Model
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
-            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id', 'left')
-            ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id', 'left')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0', 'left')
+            ->join('t_risk_screening_illness illness', 'result.consumer_id = illness.consumer_id and illness.is_delete = 0', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
-                    'result.is_delete' => 0,
-                    'illness.is_delete' => 0,
                 ]
             )
             ->where($where)
