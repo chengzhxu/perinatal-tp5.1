@@ -259,16 +259,15 @@ class DataController extends UserInfoController
 
         // $objWriter = new \PHPExcel_Writer_Excel2007($excel);
         $objWriter = new \PHPExcel_Writer_CSV($excel);
-        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
-            mkdir(Env::get('root_path') . 'public/static/upload');
-        }
+        $objWriter->setUseBOM(true);
 
         $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.csv';
-
+        ob_end_clean();
         header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
         header("Content-Type: application/download");
         header('Content-Disposition:inline;filename="'.$fileName.'"');
+        header('Content-Type: application/vnd.ms-excel; charset=gb18030');
         $objWriter->save('php://output');
         exit;
 
