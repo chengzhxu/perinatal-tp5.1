@@ -173,6 +173,7 @@ class StudioController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus = $request->get("auditStatus", '');
+        $riskGroup = $request->get("riskGroup", '');
 
         $base = [];
         /** 组标签 */
@@ -199,6 +200,9 @@ class StudioController extends UserInfoController
         }
         if ($auditStatus !== '') {
             $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
+        }
+        if ($riskGroup != '') {
+            $base[] = ['riskScreening.group_label', '=', $riskGroup];
         }
 
         $raw = '1 = 1 ';
