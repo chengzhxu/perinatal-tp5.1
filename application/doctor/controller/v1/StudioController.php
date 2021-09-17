@@ -173,14 +173,9 @@ class StudioController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus = $request->get("auditStatus", '');
-        $riskGroup = $request->get("riskGroup", '');
 
         $base = [];
-        /** 组标签 */
-        if ($data['group'] != null) {
-            $base[] = ['consumerInfo.group_label', '=', $data['group']];
-            //$copy .= " and consumerInfo.group_label = '" . $data['group']."'";
-        }
+
         /** 疾病标签 */
         if ($data['illness'] != null) {
             $base[] = ['illness.illness_label', '=', $data['illness']];
@@ -201,23 +196,22 @@ class StudioController extends UserInfoController
         if ($auditStatus !== '') {
             $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
-        if ($riskGroup != '') {
-            $base[] = ['riskScreening.group_label', '=', $riskGroup];
-        }
 
         $raw = '1 = 1 ';
         if ($screeningType != '') {
             switch ($screeningType) {
                 case 1 :
-                    //$base[] = ['consumerInfo.is_evaluation', '=', 0];
                     $raw .= ' and res.id is not null ';
                     break;
                 case 2 :
                     // $base[] = ['consumerInfo.is_evaluation', '=', 1];
                     $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+                    /** 组标签 */
+                    if ($data['group'] != null) $base[] = ['consumerInfo.group_label', '=', $data['group']];
                     break;
                 case 3 :
                     $raw .= ' and riskScreening.id is not null';
+                    if ($data['group'] != null) $base[] = ['riskScreening.group_label', '=', $data['group']];
                     break;
             }
         }
