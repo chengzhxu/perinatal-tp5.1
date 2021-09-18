@@ -8,13 +8,16 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
+use app\common\service\DataService;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\DataModel;
 use app\doctor\validate\DataValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\ExcelUtil;
 use app\utils\RemarkUtil;
 use PHPExcel;
 use PHPExcel_CachedObjectStorageFactory;
@@ -25,6 +28,91 @@ use think\Request;
 
 class DataController extends UserInfoController
 {
+
+    public function dataShow(Request $request)
+    {
+
+        $param = $request->param();
+        $dataService = new DataService();
+        $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId']);
+
+        self::returnMsg(200, $list);
+    }
+
+    public function varietyExport(Request $request)
+    {
+
+        $param = $request->param();
+        $dataService = new DataService();
+        $flag = true;
+        $page = 1;
+        $param['pageSize'] = 200;
+
+        $weiXin = new Weixin();
+        $export = $weiXin->queryCommon('t_data_export', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
+            indicator_name indicatorName,
+            sheet_name sheetName
+        ');
+
+        if (empty($export)) {
+            self::returnMsg(4400, [], '未知的操作类型');
+        }
+
+        // 校验导出权限
+        if (!in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+            self::returnMsg(5701);
+        }
+
+        $bloodSugarModel = new BloodSugarModel();
+        $field = $bloodSugarModel->selectCommon('t_data_export_mapper', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
+            column_name columnName,
+            column_mapper columnMapper
+        ', 'sort asc');
+
+        $mapper = [];
+        foreach ($field as $item => $value) {
+            $mapper[$value['columnMapper']] = $value['columnName'];
+        }
+
+        $fileName = $export['indicatorName'];
+        $sheetName = $export['sheetName'];
+
+        set_time_limit(0);
+        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheSettings = ['memoryCacheSize' => '512MB'];
+        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
+        $excel = new PHPExcel();
+
+        $excel->setActiveSheetIndex(0);
+        // 设置工作表名
+        $excel->getActiveSheet()->setTitle($sheetName);
+
+        $startRow = 2;
+        ExcelUtil::writeHead($mapper, $excel);
+        while ($flag) {
+            $param['page'] = $page;
+            $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);
+            if (!empty($list)) {
+
+                $startRow = ExcelUtil::write($mapper, $list, $excel, $startRow);
+                $page++;
+            } else {
+                $flag = false;
+            }
+        }
+
+        $objWriter = new \PHPExcel_Writer_CSV($excel);
+        $objWriter->setUseBOM(true);
+        $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] .'.csv';
+        ob_end_clean();
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/octet-stream");
+        header("Content-Type: application/download");
+        header('Content-Type: application/vnd.ms-excel; charset=gb18030');
+        header('Content-Disposition:inline;filename=' . $fileName);
+        $objWriter->save('php://output');
+        exit;
+    }
 
     /**
      * 方法描述 查询数据导出类型列表
@@ -48,7 +136,7 @@ class DataController extends UserInfoController
         );
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_data_export', ['op_status' => 0, 'is_delete' => 0], 'indicator_name indicatorName, indicator_code indicatorCode', 'sort asc');
+        $res = $bloodSugarModel->selectCommon('t_data_export', ['op_status' => 0, 'is_delete' => 0, 'type' => 1], 'indicator_name indicatorName, indicator_code indicatorCode', 'sort asc');
 
         self::returnMsg(200, $res);
     }
@@ -65,7 +153,7 @@ class DataController extends UserInfoController
     public function export(Request $request)
     {
 
-        $param        = $request->post();
+        $param        = $request->param();
         $dataValidate = new DataValidate();
         // 校验参数
         if ( !$dataValidate->scene('scene')->check($param)) {
@@ -131,6 +219,7 @@ class DataController extends UserInfoController
 
         $index = 0;
         // 根据类型进行数据操作
+        $param['indicatorCode'] = [0 => $param['indicatorCode']];
         foreach ($param['indicatorCode'] as $item => $value) {
 
             if ($index > 0) {
@@ -168,19 +257,26 @@ class DataController extends UserInfoController
             $index++;
         }
 
-        $objWriter = new \PHPExcel_Writer_Excel2007($excel);
-        // $objWriter = new \PHPExcel_Writer_CSV($excel);
-        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
-            mkdir(Env::get('root_path') . 'public/static/upload');
-        }
+        // $objWriter = new \PHPExcel_Writer_Excel2007($excel);
+        $objWriter = new \PHPExcel_Writer_CSV($excel);
+        $objWriter->setUseBOM(true);
 
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.xlsx';
-        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
-        $objWriter->save($save);
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.csv';
+        ob_end_clean();
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/octet-stream");
+        header("Content-Type: application/download");
+        header('Content-Disposition:inline;filename="'.$fileName.'"');
+        header('Content-Type: application/vnd.ms-excel; charset=gb18030');
+        $objWriter->save('php://output');
+        exit;
+
+        /*$save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $objWriter->save($save);*/
         // 获取文件下载地址
-        $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
+        /*$url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
 
-        self::returnMsg(200, ["exportUrl" => $url]);
+        self::returnMsg(200, ["exportUrl" => $url]);*/
     }
 
 
@@ -236,6 +332,10 @@ class DataController extends UserInfoController
                 $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
                 break;
             case 'urine_ketone_body':
+
+                $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
+                break;
+            case 'vit_d':
 
                 $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
                 break;

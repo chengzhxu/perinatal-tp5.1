@@ -18,6 +18,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\repo\ConsumerWeightRepo;
+use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\utils\CalculatUtil;
@@ -333,6 +334,78 @@ WHERE warning.consumer_id IN
                     }
 
                 }
+            }
+        }
+
+        self::returnMsg();
+    }
+
+    public function initRiskFeature(Request $request)
+    {
+
+        $page = $request->get('page', 1);
+        $result = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_risk_screening_result risk', 'consumerInfo.id = risk.consumer_id')
+            ->where(
+                [
+                    'risk.group_label' => Constant::HIGH_RISK_GROUP,
+                    'risk.is_delete' => 0,
+                ]
+            )
+            ->field('consumerInfo.id consumerId, consumerInfo.birth_date birthDate, consumerInfo.pregnancy_weight pregnancyWeight, consumerInfo.height, risk.illness_list illnessList')
+            ->order('consumerInfo.id')
+            ->paginate(500, false, ['page' => $page]);
+
+        if (!empty($result)) {
+
+            $data = $result->toArray()['data'];
+            $ids = [];
+            $consumer = [];
+            foreach ($data as $datum => $value) {
+                array_push($ids, $value['consumerId']);
+                $consumer[$value['consumerId']] = $value;
+                $consumer[$value['consumerId']]['answerList'] = [];
+            }
+
+            unset($result);
+            $answer = Db::table('t_risk_screening_answer')
+                ->where(['is_delete' => 0])
+                ->whereIn('consumer_id', $ids)
+                ->field('question_code questionCode, answer, consumer_id consumerId')
+                ->select();
+
+            foreach ($answer as $i => $v) {
+                array_push($consumer[$v['consumerId']]['answerList'], $v);
+            }
+
+            $weiXin = new Weixin();
+            $evaluationService = new EvaluationService();
+            foreach ($consumer as $datum => $value) {
+                $illness = json_decode($value['illnessList'], true);
+                if (isset($illness['bmi']) && $illness['bmi'][0] === '≥ 24') {
+                    $bmi = 24;
+                } elseif (isset($illness['bmi']) && $illness['bmi'][0] === '< 18.5') {
+                    $bmi = 18;
+                } elseif (isset($illness['bmi']) && $illness['bmi'][0] === true) {
+                    $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+                } elseif (!isset($illness['bmi'])) {
+                    $bmi = 20;
+                }
+
+                if (isset($illness['age']) && ($illness['age'][0] === '≥ 35' || $illness['age'][0] === true)) {
+                    $age = 35;
+                } else {
+                    $age = 20;
+                }
+                list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness(new WxConsumerInfoModel(), $value['answerList'], $bmi, $age);
+
+                $insert = [];
+                foreach ($feature as $it => $iv) {
+                    array_push($insert, ['consumer_id' => $value['consumerId'], 'illness' => $iv]);
+                }
+
+                $weiXin->insertAllCommon('t_risk_screening_illness', $insert);
             }
         }
 

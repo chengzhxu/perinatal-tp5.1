@@ -15,12 +15,14 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\DoctorOperationService;
 use app\common\service\EventService;
 use app\common\service\MessageService;
 use app\common\service\PermissionsService;
 use app\common\service\VisitService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\ConsumerVisitModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\VisitModel;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
@@ -376,6 +378,11 @@ class VisitController extends UserInfoController
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
 
+            $intervention = new InterventionModel();
+            $consumerInfo = $intervention->selectConsumerInfo($param['consumer_id']);
+            if (empty($consumerInfo) || $consumerInfo == null) {
+                self::returnMsg(5601);
+            }
             $consumerVisitModel = new ConsumerVisitModel();
             self::checkConsumerVisitIsExist(
                 $param['consumer_id'],
@@ -387,6 +394,10 @@ class VisitController extends UserInfoController
 
             $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
             $result = $consumerVisitModel->insertGetId($param);
+
+            // 插入医生操作记录
+            DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $result);
+
             //妈妈端-随访推送 添加随访记录
             $now = date('Y-m-d', time());
             //时间大小
@@ -468,7 +479,8 @@ class VisitController extends UserInfoController
             unset($input['visitId']);
         }
 
-        $checkResult = db('t_consumer_visit')->where('id', $input['id'])->find();
+        $weiXin = new Weixin();
+        $checkResult = $weiXin->queryCommon('t_consumer_visit', ['id' => $input['id']], '*');
         if ($checkResult['create_by'] != $input['createBy']) {
             self::returnMsg(999, [], '该医生没有编辑权限！');
         }
@@ -490,6 +502,12 @@ class VisitController extends UserInfoController
             if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
 
                 self::returnMsg(4400, [], '随访记录已删除!');
+            }
+
+            $intervention = new InterventionModel();
+            $consumerInfo = $intervention->selectConsumerInfo($checkResult['consumer_id']);
+            if (empty($consumerInfo) || $consumerInfo == null) {
+                self::returnMsg(5601);
             }
 
             /** 校验签名 */
@@ -525,6 +543,9 @@ class VisitController extends UserInfoController
             $consumerVisitModel = new ConsumerVisitModel();
             $result = $consumerVisitModel->save($param, ['id' => $param['id']]);
 
+            DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $param['id'], 'visit');
+            // 插入医生操作记录
+            DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $param['id']);
             // 不同一天修改通知信息
             if ($param['appointment_date'] != $checkResult['appointment_date']) {
                 // 标识之前记录为业务删除状态
@@ -628,6 +649,7 @@ class VisitController extends UserInfoController
                 'visit_id' => $id,
             ]
         );
+        DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $id, 'visit');
         if ($result == 1) {
 
             self::returnMsg();

@@ -175,11 +175,7 @@ class StudioController extends UserInfoController
         $auditStatus = $request->get("auditStatus", '');
 
         $base = [];
-        /** 组标签 */
-        if ($data['group'] != null) {
-            $base[] = ['consumerInfo.group_label', '=', $data['group']];
-            //$copy .= " and consumerInfo.group_label = '" . $data['group']."'";
-        }
+
         /** 疾病标签 */
         if ($data['illness'] != null) {
             $base[] = ['illness.illness_label', '=', $data['illness']];
@@ -205,15 +201,17 @@ class StudioController extends UserInfoController
         if ($screeningType != '') {
             switch ($screeningType) {
                 case 1 :
-                    //$base[] = ['consumerInfo.is_evaluation', '=', 0];
                     $raw .= ' and res.id is not null ';
                     break;
                 case 2 :
                     // $base[] = ['consumerInfo.is_evaluation', '=', 1];
                     $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+                    /** 组标签 */
+                    if ($data['group'] != null) $base[] = ['consumerInfo.group_label', '=', $data['group']];
                     break;
                 case 3 :
                     $raw .= ' and riskScreening.id is not null';
+                    if ($data['group'] != null) $base[] = ['riskScreening.group_label', '=', $data['group']];
                     break;
             }
         }
@@ -1197,7 +1195,6 @@ class StudioController extends UserInfoController
             'educational_level' => $param['educationalLevel'],
             'profession' => $param['profession'],
             'height' => $param['height'],
-            'due_date' => dueDate($param['lastMenstrual']),
             'pregnancy_state' => $param['pregnancyState'],
         ];
 
@@ -1207,15 +1204,19 @@ class StudioController extends UserInfoController
             $data['born_weight'] = $param['bornWeight'];
             $data['last_menstrual'] = $param['lastMenstrual'];
             $data['births'] = $param['births'];
+            $data['due_date'] = dueDate($param['lastMenstrual']);
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             $data['pregnancy_weight'] = null;
             $data['born_weight'] = null;
             $data['last_menstrual'] = null;
+            $data['due_date'] = null;
         }
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']], $data);
 
+        // 计算年龄
+        $age = birthday($param['birthDate']);
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
             // 如果完成GDM测评 则进行GDM数据厝里
             if ($consumer['is_evaluation'] == 1) {
@@ -1231,7 +1232,6 @@ class StudioController extends UserInfoController
                         'is_delete' => 0,
                         'op_status' => 0,
                     ], 'id');
-                $age = birthday($param['birthDate']);
                 if ($age >= 35) {
                     $flag = 1;
                     if (empty($advanced)) {
@@ -1334,6 +1334,7 @@ class StudioController extends UserInfoController
             }
         }
 
+        $this->riskIllnessAge($age, $param['consumerInfoId']);
         // 进行当日体重处理
         $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
 
@@ -1732,5 +1733,53 @@ class StudioController extends UserInfoController
             ], 'pregnancy_state pregnancyState, consumer_id consumerId, report_type reportType');
 
         self::returnMsg(200, $result);
+    }
+
+    private function riskIllnessAge($age, $consumerId)
+    {
+
+        $weiXin = new Weixin();
+        // 进行高危疾病标签中 删除 高龄标签
+        $riskIllnessId = $weiXin->queryCommon('t_risk_screening_result',
+            [
+                'consumer_id' => $consumerId,
+                'is_delete' => 0
+            ], 'id, illness_list, group_label');
+        $advancedAge = false;
+        $isRisk = !empty($riskIllnessId) && $riskIllnessId['id'] != null ? true : false;
+        if (!$isRisk) {
+            return;
+        } else {
+            $cc = $weiXin->countCommon('t_risk_screening_illness',
+                [
+                    'consumer_id' => $consumerId,
+                    'is_delete' => 0,
+                    'illness' => 'advanced_age'
+                ]);
+            if ($cc > 0) $advancedAge = true;
+        }
+
+        if ($age >= 35 && $isRisk && !$advancedAge) {
+            $weiXin->insertCommon('t_risk_screening_illness', ['consumer_id' => $consumerId, 'illness' => 'advanced_age']);
+            $illnessList = json_decode($riskIllnessId['illness_list'], true);
+            $illnessList['age'] = ['≥ 35'];
+
+            $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], [
+                'group_label' => Constant::HIGH_RISK_GROUP,
+                'illness_list' => json_encode($illnessList)
+            ]);
+        }
+
+        if ($age < 35 && $isRisk && $advancedAge) {
+            $weiXin->updateCommon('t_risk_screening_illness',
+                ['consumer_id' => $consumerId, 'is_delete' => 0, 'illness' => 'advanced_age'],
+                ['is_delete' => 1]);
+            $illnessList = json_decode($riskIllnessId['illness_list'], true);
+            unset($illnessList['age']);
+            $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], [
+                'group_label' => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
+                'illness_list' => json_encode($illnessList)
+            ]);
+        }
     }
 }

@@ -582,6 +582,21 @@ class Constant
 
     const ACROSS = '-';
 
+    const INSTRUCT_TYPE = [
+        Constant::PREGNANCY_STATE[0] => [
+            'gdm' => '孕前膳食处方报告',
+            'ffq' => '孕前营养快速评估报告',
+        ],
+
+        Constant::PREGNANCY_STATE[1] => [
+            'gdm' => 'GDM/其他高危孕妇干预指导报告',
+            'ffq' => '孕期营养及生活方式评估报告',
+            'risk' => '孕期营养高危因素筛查报告',
+            'weight' => '孕期体重增长干预报告',
+            'accurate' => '孕期营养快速评估报告'
+        ]
+    ];
+
     const GROUP_LIST = [
         Constant::LOW_RISK_GROUP => '低危组',
         Constant::HIGH_RISK_GROUP => '高危组',

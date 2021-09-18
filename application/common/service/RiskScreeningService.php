@@ -8,6 +8,7 @@
 
 namespace app\common\service;
 
+use app\common\model\Weixin;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
 
@@ -52,5 +53,22 @@ class RiskScreeningService
         }
 
         return 0;
+    }
+
+    public function insertRiskIllness($consumerId, $feature)
+    {
+
+        if (!empty($feature)) {
+            $weiXin = new Weixin();
+            $weiXin->updateCommon('t_risk_screening_illness', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+
+            $insert = [];
+            foreach ($feature as $item => $value) {
+                array_push($insert, ['illness' => $value, 'consumer_id' => $consumerId]);
+            }
+
+            $weiXin->insertAllCommon('t_risk_screening_illness', $insert);
+        }
+
     }
 }

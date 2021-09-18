@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\DoctorOperationService;
 use app\common\service\EventService;
 use app\common\service\SignService;
 use app\common\service\StandardRecordService;
@@ -316,6 +317,14 @@ class WeightController extends UserInfoController
                 }
                 break;
         }
+
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $this->userInfo['id'],
+            'weight',
+            Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['weight'],
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, ['reportId' => $reportId]);
     }

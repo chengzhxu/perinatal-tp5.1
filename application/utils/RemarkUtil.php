@@ -138,6 +138,11 @@ class RemarkUtil
             'getReportPermissionStatus'           => '医护端-获取报告权限开关状态',
             'forgetPassword'                        => '医护端-忘记修改密码',
             'sendLogSms'                            => '医护端-发送未登陆状态短信验证码',
+            'operationDeliveryByDoctor'           => '医护端-保存/修改分娩结局信息',
+            'deliveryListByDoctor'                   => '医护端-分娩结局信息列表',
+            'attendingGroupList'                    => '医护端-获取患者就诊组列表',
+            'doctorList'                                => '医护端-获取门诊医生列表',
+            'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -202,7 +207,10 @@ class RemarkUtil
             'savePregnancyScreening'              => '孕妇端-保存孕前测评信息',
             'updatePregnancy'                     => '孕妇端-更新孕期',
             'getPregnancyScreeningInfo'           => '孕妇端-查询高危因素筛查信息',
-            'mySignStatus'                        => '孕妇端-我的标记状态'
+            'mySignStatus'                        => '孕妇端-我的标记状态',
+            'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
+            'deliveryList'                    => '孕妇端-分娩结局信息列表',
+            'deleteDeliver'                  => '孕妇端-删除分娩结局',
         ];
 
 

@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\AccurateMethodService;
+use app\common\service\DoctorOperationService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\QuestionnaireService;
@@ -363,6 +364,14 @@ class AccurateMethodController extends UserInfoController
 
                 break;
         }
+
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $this->userInfo['id'],
+            'accurate',
+            Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['accurate'],
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, ['reportId' => $reportId]);
     }

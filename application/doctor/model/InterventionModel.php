@@ -19,6 +19,18 @@ use think\Db;
 
 class InterventionModel
 {
+
+    private static $instance;
+
+    static function getInstance()
+    {
+        if (false == (self::$instance instanceof self)) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
+    }
+
     /**
      * 方法描述 查询妈妈相关信息
      *

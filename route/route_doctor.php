@@ -329,10 +329,16 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 // 生化指标
 Route::group(['name' => ':version/doctor/data'], function () {
     // 查询生化报告列表
-    Route::rule('export', 'doctor/:version.data/export', 'post|options');
+    Route::rule('export', 'doctor/:version.data/export', 'get|post|options');
 
     // 查询生化报告列表
     Route::rule('selectExportList', 'doctor/:version.data/selectExportList', 'get|options');
+
+    // 数据管理
+    Route::rule('dataShow', 'doctor/:version.data/dataShow', 'get|post|options');
+
+    // 数据导出
+    Route::rule('varietyExport', 'doctor/:version.data/varietyExport', 'get|post|options');
 })->middleware('log');
 
 // job
@@ -519,6 +525,8 @@ Route::group(['name' => ':version/doctor/script'], function () {
     Route::rule('resetWeightWarning', 'doctor/:version.script/resetWeightWarning', 'get|options');
 
     Route::rule('operationHospitalWarning', 'doctor/:version.script/operationHospitalWarning', 'get|options');
+
+    Route::rule('initRiskFeature', 'doctor/:version.script/initRiskFeature', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/pregnancy'], function () {
@@ -530,4 +538,24 @@ Route::group(['name' => ':version/doctor/pregnancy'], function () {
     Route::rule('savePregnancyScreening', 'doctor/:version.pregnancy/savePregnancyScreeningByDoctor', 'post|options');
 
     Route::rule('getPregnancyScreeningInfo', 'doctor/:version.pregnancy/getPregnancyScreeningInfoByDoctor', 'get|options');
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/delivery'], function () {
+
+    // 保存/修改分娩结局信息
+    Route::rule('operationDelivery', 'doctor/:version.delivery/operationDeliveryByDoctor', 'post|options');
+
+    // 分娩结局信息列表
+    Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
+
+    // 删除分娩结局
+    Route::rule('deleteDeliver', 'doctor/:version.delivery/deleteDeliverByDoctor', 'put|options');
+
+})->middleware('log');
+
+Route::group(['name' => ':version/doctor/outpatient'], function () {
+
+    Route::rule('attendingGroupList', 'doctor/:version.outpatient/attendingGroupList', 'get|options');
+
+    Route::rule('doctorList', 'doctor/:version.outpatient/doctorList', 'get|options');
 })->middleware('log');

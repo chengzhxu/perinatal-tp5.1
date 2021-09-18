@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\DoctorOperationService;
 use app\common\service\InterventionService;
 use app\common\service\PermissionsService;
 use app\common\model\WxConsumerInfoModel;
@@ -834,6 +835,13 @@ class InterventionController extends UserInfoController
         }
 
         (new ReportAnalyzeService())->have($data['consumer_id'], $consumerInfo['pregnancyState'], 'gdm');
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $this->userInfo['id'],
+            'gdm',
+            Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['gdm'],
+            $this->userInfo['relOutpatientId'],
+            1);
 
         self::returnMsg(200, $result);
     }

@@ -439,6 +439,7 @@ class WeixinController
      * */
     public function insertAttention($attention_source, $source_type, $attention_user, $user_type)
     {
+        $weiXin = new Weixin();
         $arr = [
             'attention_source' => $attention_source,
             'source_type'      => $source_type,
@@ -446,20 +447,31 @@ class WeixinController
             'user_type'        => $user_type,
         ];
         //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
-        model('Weixin')->insertCommon('t_attention', $arr); // 数据写入 t_attention 表
+        $weiXin->insertCommon('t_attention_all', $arr); // 数据写入 t_attention 表
 
         if ($source_type == 2) {
-            $weiXin = new Weixin();
             $hosOutId = $weiXin->selectHosOut($attention_source);
             if (!empty($hosOutId) && $hosOutId != null && $hosOutId['hosOutId'] != null) {
+
                 $array = [
                     'attention_source' => $hosOutId['hosOutId'],
                     'source_type'      => 3,
                     'attention_user'   => $attention_user,
                     'user_type'        => $user_type,
-                    'rel_doctor_id'    => $attention_source
                 ];
-                $weiXin->insertCommon('t_attention', $array); // 数据写入 t_attention 表
+                $count = $weiXin->countCommon('t_attention', $array);
+                if ($count == 0) {
+                    $array['rel_doctor_id'] = $attention_source;
+                    $weiXin->insertCommon('t_attention', $array);
+                    $weiXin->insertCommon('t_attention_all', $array);
+                }
+            }
+        }
+
+        if ($source_type == 3) {
+            $count = $weiXin->countCommon('t_attention', $arr);
+            if ($count == 0) {
+                $weiXin->insertCommon('t_attention', $arr);
             }
         }
     }

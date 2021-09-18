@@ -18,6 +18,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
+use app\common\service\DoctorOperationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
 use app\common\service\RiskScreeningService;
@@ -491,6 +492,14 @@ class EvaluationController extends UserInfoController
                 'message_type' => 1,
                 'reason' => $pushText
             ]);
+
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $this->userInfo['id'],
+            'audit',
+            'GDM筛查及管理/其他高危孕妇的干预指导',
+            $this->userInfo['relOutpatientId'],
+            3);
 
         self::returnMsg();
     }
