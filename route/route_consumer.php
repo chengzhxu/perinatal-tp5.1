@@ -322,4 +322,7 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
 
     // 分娩结局信息列表
     Route::rule('deliveryList', 'consumer/:version.delivery/deliveryList', 'get|options');
+
+    // 删除分娩结局
+    Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
 })->middleware(['log', 'cors', 'token']);

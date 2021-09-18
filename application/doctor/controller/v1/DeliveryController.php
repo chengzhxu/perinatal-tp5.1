@@ -102,4 +102,24 @@ class DeliveryController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    public function deleteDeliverByDoctor(Request $request, DeliveryService $deliveryService)
+    {
+
+        $deliveryId = $request->put('deliveryId', '');
+        $consumerId = $request->put('consumerId', '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $deliveryService->deleteDeliver($deliveryId, $consumerId);
+
+        self::returnMsg();
+    }
 }

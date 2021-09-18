@@ -142,6 +142,7 @@ class RemarkUtil
             'deliveryListByDoctor'                   => '医护端-分娩结局信息列表',
             'attendingGroupList'                    => '医护端-获取患者就诊组列表',
             'doctorList'                                => '医护端-获取门诊医生列表',
+            'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -209,6 +210,7 @@ class RemarkUtil
             'mySignStatus'                        => '孕妇端-我的标记状态',
             'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
             'deliveryList'                    => '孕妇端-分娩结局信息列表',
+            'deleteDeliver'                  => '孕妇端-删除分娩结局',
         ];
 
 

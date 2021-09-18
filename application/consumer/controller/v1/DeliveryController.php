@@ -94,4 +94,33 @@ class DeliveryController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 方法描述 删除分娩结局
+     *
+     * @author   zhd
+     * @date 2021-09-18 16:12:30
+     * @param Request $request
+     * @param DeliveryService $deliveryService
+     * @name time
+     */
+    public function deleteDeliver(Request $request, DeliveryService $deliveryService)
+    {
+
+        $userInfo = $request->userInfo;
+        $deliveryId = $request->put('deliveryId', '');
+
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            1,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $deliveryService->deleteDeliver($deliveryId, $userInfo['id']);
+
+        self::returnMsg();
+    }
 }

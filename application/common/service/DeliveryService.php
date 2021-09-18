@@ -154,4 +154,11 @@ class DeliveryService
 
         return array_values($data);
     }
+
+    public function deleteDeliver($deliveryId, $consumerId)
+    {
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId, 'consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+        $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $deliveryId, 'is_delete' => 0], ['is_delete' => 1]);
+    }
 }
