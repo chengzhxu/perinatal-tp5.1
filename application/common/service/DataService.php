@@ -356,9 +356,9 @@ class DataService
             $pregnancy = week($value['lastMenstrual'], strtotime(date('Y-m-d', strtotime($value['perfectTime']))), 1);
             $data[$item]['shouldNum'] = 40 - $pregnancy + 1;
             if (isset($consumerMapper[$value['consumerId']])) {
-                $data[$item]['shouldNum'] = $consumerMapper[$value['consumerId']];
+                $data[$item]['fillNum'] = $consumerMapper[$value['consumerId']];
             } else {
-                $data[$item]['shouldNum'] = 0;
+                $data[$item]['fillNum'] = 0;
             }
         }
 
