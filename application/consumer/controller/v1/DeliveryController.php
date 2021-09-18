@@ -108,7 +108,11 @@ class DeliveryController
     {
 
         $userInfo = $request->userInfo;
-        $deliveryId = $request->put('deliveryId', '');
+        $deliveryId = $request->put('deliverId', '');
+
+        if ($deliveryId == '') {
+            self::returnMsg(4400);
+        }
 
         /** 校验签名 */
         self::checkSign(

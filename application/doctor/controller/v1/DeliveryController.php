@@ -106,8 +106,12 @@ class DeliveryController extends UserInfoController
     public function deleteDeliverByDoctor(Request $request, DeliveryService $deliveryService)
     {
 
-        $deliveryId = $request->put('deliveryId', '');
+        $deliveryId = $request->put('deliverId', '');
         $consumerId = $request->put('consumerId', '');
+
+        if ($deliveryId == '' || $consumerId == '') {
+            self::returnMsg(4400);
+        }
 
         /** 校验签名 */
         self::checkSign(
