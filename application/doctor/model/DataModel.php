@@ -513,6 +513,7 @@ class DataModel extends Model
                     'attention.attention_source' => $hospitalOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
