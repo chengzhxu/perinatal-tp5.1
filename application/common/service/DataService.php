@@ -340,9 +340,26 @@ class DataService
     private function calculateShouldNum($data)
     {
 
+        $ids = [];
+        foreach ($data as $item => $value) {
+            array_push($ids, $value['consumerId']);
+        }
+
+        $dataModel = new DataModel();
+        $mapper = $dataModel->countWeightNumber($ids);
+        $consumerMapper = [];
+        foreach ($mapper as $item => $value) {
+            $consumerMapper[$value['consumer_id']] = $value['num'];
+        }
+
         foreach ($data as $item => $value) {
             $pregnancy = week($value['lastMenstrual'], strtotime(date('Y-m-d', strtotime($value['perfectTime']))), 1);
             $data[$item]['shouldNum'] = 40 - $pregnancy + 1;
+            if (isset($consumerMapper[$value['consumerId']])) {
+                $data[$item]['shouldNum'] = $consumerMapper[$value['consumerId']];
+            } else {
+                $data[$item]['shouldNum'] = 0;
+            }
         }
 
         return $data;
