@@ -326,21 +326,12 @@ class DataModel extends Model
         $subQuery = $sub->buildSql();
         unset($where['illnessList']);
 
-        $pregnancy = Db::table('t_consumer_pregnancy_weight')
-            ->where(['is_delete' => 0])
-            ->where('((weight_change != 0) || (weight_change = 0 AND gestation_age = 0))')
-            ->whereNotNull('weight_change')
-            ->group('consumer_id')
-            ->field('consumer_id, count(consumer_id) num')
-            ->buildSql();
-
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
-            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, 'left')
+            ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0 ' . $having, $having != '' ? 'inner' : 'left')
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id and illness.is_delete = 0', 'left')
-            ->join($pregnancy . ' pregnancy', 'pregnancy.consumer_id = consumerInfo.id', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
@@ -361,12 +352,22 @@ class DataModel extends Model
             result.update_time screeningTime,
             consumerInfo.perfect_time perfectTime,
             consumerInfo.attending_group attendingGroup,
-            GROUP_CONCAT(illness.illness) illnessList,
-            pregnancy.num fillNum
+            GROUP_CONCAT(illness.illness) illnessList
             ')
             ->group('consumerInfo.id')
-            ->order('result.id desc')
-            ->having('result.update_time IS NOT NULL');
+            ->order('result.id desc');
+    }
+
+    public function countWeightNumber($ids)
+    {
+        return Db::table('t_consumer_pregnancy_weight')
+            ->where(['is_delete' => 0])
+            ->where('((weight_change != 0) || (weight_change = 0 AND gestation_age = 0))')
+            ->whereNotNull('weight_change')
+            ->whereIn('consumer_id', $ids)
+            ->group('consumer_id')
+            ->field('consumer_id, count(consumer_id) num')
+            ->select();
     }
 
     public function countWeightRecordData($where, $having, $hospitalOutpatientId)
