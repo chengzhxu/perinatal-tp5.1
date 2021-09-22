@@ -113,6 +113,8 @@ class WechatController extends Controller
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', ['attention_user' => $consumerId, 'user_type' => 2, 'attention_source' => $relOutpatientId, 'source_type' => 3]);
             }
+
+            $weiXin->insertCommon('t_attention_all', ['attention_user' => $consumerId, 'user_type' => 2, 'attention_source' => $relOutpatientId, 'source_type' => 3]);
         }
 
         self::returnMsg(
