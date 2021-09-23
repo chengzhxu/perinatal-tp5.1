@@ -46,23 +46,36 @@ class WechatController extends Controller
     public function getWeixinUserInfo(Request $request, $code)
     {
         $relOutpatientId = $request->get("relOutpatientId", '');
-
-        $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+        $weiXin = new Weixin();
+        //获取网页授权access_token和用户openid
+        $data = $this->getOpenidFromMp($code);
         if (isset($data['errcode'])) {
             self::returnMsg(400, [], $data['errmsg']);
         }
-        $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);//获取微信用户信息
-        if (empty($data2)) {
-            self::returnMsg(4411);
-        }
-        $weiXin = new Weixin();
+
         // 从数据库获取用户信息
         $userInfo =
             $weiXin->queryCommon(
                 't_wx_user_info',
-                ['openid' => $data2['openid'], 'user_type' => 1, 'is_delete' => 0],
-                'id'
+                ['openid' => $data['openid'], 'user_type' => 1, 'is_delete' => 0],
+                'id, unionid, openid, nickname, head_img_url headimgurl, sex'
             );
+
+        if (empty($userInfo)) {
+            //获取微信用户信息
+            $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);
+            if (empty($data2)) {
+                self::returnMsg(4411);
+            }
+        } else {
+            $data2 = [
+                'unionid'    => $userInfo['unionid'],
+                'openid'     => $userInfo['openid'],
+                'nickname'   => $userInfo['nickname'],
+                'headImgUrl' => $userInfo['headimgurl'],
+                'sex' => $userInfo['sex']
+            ];
+        }
 
         //TODO 看后期是否允许只授权进入
         if ($userInfo == null && $data != null) {
