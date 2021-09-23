@@ -72,8 +72,8 @@ class WechatController extends Controller
                 'unionid'    => $userInfo['unionid'],
                 'openid'     => $userInfo['openid'],
                 'nickname'   => $userInfo['nickname'],
-                'headImgUrl' => $userInfo['headimgurl'],
-                'sex' => $userInfo['sex']
+                'headimgurl' => $userInfo['headimgurl'],
+                'sex' => $userInfo['sex'],
             ];
         }
 
