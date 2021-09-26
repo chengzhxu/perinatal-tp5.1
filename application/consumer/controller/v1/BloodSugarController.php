@@ -207,6 +207,10 @@ class BloodSugarController
             self::returnMsg(200, $custom);
         }
 
+        if ($type == 0) {
+
+            $field .= ',food.gi_type giType';
+        }
         $bloodSugarModel = new BloodSugarModel();
         $result = $bloodSugarModel->getFoodList($table, $userInfo['id'], $type, $field, $where, $page, $pageSize);
         //$result = $weiXin->selectCommon($table, $where, $field, $page, $pageSize);
