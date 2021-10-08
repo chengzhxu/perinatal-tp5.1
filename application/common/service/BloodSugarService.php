@@ -17,7 +17,6 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
-use app\utils\Constant;
 
 class BloodSugarService
 {
@@ -113,5 +112,68 @@ class BloodSugarService
 
         // 否则为正常
         return 1;
+    }
+
+    public function calculateMessage($type, $value)
+    {
+
+        $values = config('bloodsugar.value');
+        if (isset($values[$type])) {
+            $values = $values[$type];
+        } else {
+            return null;
+        }
+        foreach ($values as $i => $v) {
+            if ($i == 'low' && $value < $v) return $i;
+            if ($i == 'warning' && $value < $v && $value > $values['low']) return $i;
+            if ($i == 'high' && $value > $v) return $i;
+        }
+
+        return null;
+    }
+
+    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumerId)
+    {
+
+        $message = [];
+        $weiXin = new Weixin();
+
+        if ($recordCode == 'blood_sugar_record') {
+            foreach ($indicatorList as $item => $value) {
+                if ($value['value'] == '') {
+                    $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
+                } else {
+                    $mark = $this->calculateMessage($value['indicatorCode'], $value['value']);
+                    $weiXin->insertCommon('t_log_blood_sugar',
+                        [
+                            'consumer_id' => $consumerId,
+                            'record_date' => $recordDate,
+                            'record_type' => $value['indicatorCode'],
+                            'record_result' => $mark,
+                            'is_mark' => $this->bloodMark($mark),
+                            'record_value' => $value['value']
+                        ]
+                    );
+                    if ($mark != null) {
+                        $messages = config('bloodsugar.message')[$mark];
+                        if (isset($messages[$value['indicatorCode']])) {
+                            array_push($message, $messages[$value['indicatorCode']]);
+                        }
+                    }
+                }
+            }
+        }
+
+        return $message;
+    }
+
+    private function bloodMark($mark)
+    {
+        switch ($mark) {
+            case 'low' : return 1;
+            case 'warning' : return 2;
+            case 'high' : return 3;
+            default : return 0;
+        }
     }
 }
