@@ -301,7 +301,8 @@ class DataModel extends Model
             )
             ->field("
             consumerInfo.id consumerId, 
-            CASE WHEN result.id IS NOT NULL THEN result.id ELSE intervention.id END AS res
+            CASE WHEN result.id IS NOT NULL THEN result.id ELSE intervention.id END AS res,
+            CASE WHEN MAX(result.create_time) > MAX(intervention.`create_time`) THEN MAX(result.create_time) ELSE MAX(intervention.`create_time`) END AS screeningTime
             ")
             ->group('consumerInfo.id')
             ->having($where)
