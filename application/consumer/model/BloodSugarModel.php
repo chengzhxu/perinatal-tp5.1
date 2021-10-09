@@ -427,4 +427,25 @@ class BloodSugarModel
             ->paginate($pageSize, false, ['page' => $page]);
 
     }
+
+    public function firstBloodSugarInfo($consumerId)
+    {
+
+        return Db::table('t_user_indicator')
+            ->alias('indicator')
+            ->join('t_user_record_result result', 'indicator.indicator_code = result.record_type')
+            ->where(
+                [
+                    'indicator.report_code' => 'blood_sugar_record',
+                    'indicator.is_delete' => 0,
+                    'indicator.op_status' => 0,
+                    'result.op_status' => 0,
+                    'result.is_delete' => 0,
+                    'result.consumer_id' => $consumerId,
+                ]
+            )
+            ->order('result.record_date asc')
+            ->field('result.record_date recordDate')
+            ->find();
+    }
 }

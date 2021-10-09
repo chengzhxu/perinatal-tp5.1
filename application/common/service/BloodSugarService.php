@@ -162,6 +162,20 @@ class BloodSugarService
                     }
                 }
             }
+
+            //TODO 进行血糖记录统计操作
+            // 查询血糖记录的第一次时间
+            $bloodSugarModel = new BloodSugarModel();
+            $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar', [], '');
+
+            $statistic = $weiXin->queryCommon('t_blood_sugar_statistic', [], '');
+
+            if (!empty($statistic)) {
+
+            } else {
+                $firstDate = $bloodSugarModel->firstBloodSugarInfo($consumerId);
+            }
+
         }
 
         return $message;
