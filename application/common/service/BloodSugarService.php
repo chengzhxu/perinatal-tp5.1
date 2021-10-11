@@ -10,9 +10,7 @@
  * @since       Version 2.0.0
  * @filesource
  */
-/*
 
- */
 namespace app\common\service;
 
 
@@ -199,12 +197,15 @@ class BloodSugarService
                 ], 'consumer_id consumerId, is_mark isMark');
             if (!empty($bloodLog)) {
                 $number = [0 => 0, 1 => 0, 2 => 0, 3 => 0];
+                $recordNum = count($bloodLog);
                 foreach ($bloodLog as $i => $v) {
                     $number[$v['isMark']] = $number[$v['isMark']] + 1;
                 }
 
                 $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
                 $this->checkResultAndSend($statistic['warningNum'], $number[2], 'warning');
+
+                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], ['low_num' => $number[1], 'warning_num' => $number[2], 'high_num' => $number[3], 'record_num' => $recordNum]);
             }
         }
 
