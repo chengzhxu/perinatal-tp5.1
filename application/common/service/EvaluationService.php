@@ -238,6 +238,7 @@ class EvaluationService
         // 更改本次妊娠胎数
         if (isset($questions[41])) {
             (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
+            $consumer->births = $questions[41];
         }
 
         return [$groupItem, $illnesses, $feature];
