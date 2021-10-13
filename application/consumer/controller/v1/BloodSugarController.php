@@ -1057,7 +1057,7 @@ class BloodSugarController
         }
 
         // 进行血糖记录处理
-        $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo['id']);
+        // $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo['id']);
 
         self::returnMsg();
     }
