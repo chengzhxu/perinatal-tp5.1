@@ -222,6 +222,15 @@ class BloodSugarService
         }
     }
 
+    /**
+     * 方法描述 计算血糖周期
+     *
+     * @author   zhd
+     * @date 2021-10-14 14:28:30
+     * @name time
+     * @param $firstDay
+     * @return array
+     */
     private function addDay($firstDay)
     {
         $start = $firstDay;
