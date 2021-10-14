@@ -32,8 +32,6 @@ Route::rule(':version/admin/api/logout', 'admin/:version.adminLogin/logout', 'po
 // 记录查询数据
 Route::rule(':version/admin/api/record', 'admin/:version.dataShow/record', 'post|options');
 
-Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options')->middleware(['admin']);
-
 //后台登陆分组
 Route::group(
     ':version/admin/api',
@@ -59,6 +57,8 @@ Route::group(
             Route::rule("/user", "admin/:version.SysUser/editUser", "put|options");
             //删除员工信息
             Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
+
+            Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options')->middleware(['admin']);
         })->middleware('admin', 'sys');
 
         Route::group([], function () {
