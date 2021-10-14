@@ -58,7 +58,7 @@ Route::group(
             //删除员工信息
             Route::rule("/user/:id", "admin/:version.SysUser/delUser", "delete|options")->pattern(['id' => '\d+']);
 
-            Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options')->middleware(['admin']);
+            Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');
         })->middleware('admin', 'sys');
 
         Route::group([], function () {
