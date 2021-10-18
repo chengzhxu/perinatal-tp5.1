@@ -56,10 +56,10 @@ class DataShowController extends Controller
         }
 
         $map = [];
-        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
-        ($province != '' && $map['province'] = $province);
-        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
-        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
+        ($hospitalName != '' && $map[] = ['hospital_name', 'like', '%' . $hospitalName . '%']);
+        ($province != '' && $map[] = ['province', 'like', '%' . $province . '%']);
+        ($outpatientName != '' && $map[] = ['outpatient_name', 'like', '%' . $outpatientName . '%']);
+        ($hospitalType != '' && $map[] = ['hospital_type', 'like', '%' . $hospitalType . '%']);
 
         $order = 'reg_consumer_num desc';
         if ($numOrder == 2) {
@@ -73,7 +73,7 @@ class DataShowController extends Controller
             if ($recordDate == date('Y-m-d', time())) {
 
             }
-            $map['record_date'] = $recordStartDate;
+            $map[] = ['record_date', '=', $recordStartDate];
             $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
         } else {
             $where = [
@@ -160,10 +160,10 @@ class DataShowController extends Controller
         }
 
         $map = [];
-        ($hospitalName != '' && $map['hospital_name'] = $hospitalName);
-        ($province != '' && $map['province'] = $province);
-        ($outpatientName != '' && $map['outpatient_name'] = $outpatientName);
-        ($hospitalType != '' && $map['hospital_type'] = $hospitalType);
+        ($hospitalName != '' && $map[] = ['hospital_name', 'like', '%' . $hospitalName . '%']);
+        ($province != '' && $map[] = ['province', 'like', '%' . $province . '%']);
+        ($outpatientName != '' && $map[] = ['outpatient_name', 'like', '%' . $outpatientName . '%']);
+        ($hospitalType != '' && $map[] = ['hospital_type', 'like', '%' . $hospitalType . '%']);
 
         $dataShowModel = new DataShowModel();
 
@@ -172,7 +172,7 @@ class DataShowController extends Controller
         $recordEndDate = $d[1];
 
         if ($recordStartDate === $recordEndDate) {
-            $map['record_date'] = $recordStartDate;
+            $map[] = ['record_date', '=', $recordStartDate];
             $data = $dataShowModel->exportPoor($map, $order);
         } else {
             $where = [
