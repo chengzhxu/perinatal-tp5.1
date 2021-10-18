@@ -178,7 +178,7 @@ class BloodSugarService
 
             if (empty($statistic)) {
                 $firstDate = $bloodSugarModel->firstBloodSugarInfo($consumerId);
-                list($start, $end) = $this->addDay($firstDate);
+                list($start, $end) = $this->addDay($firstDate['recordDate']);
                 $statistic = [
                     'startDate' => $start,
                     'endDate' => $end,
