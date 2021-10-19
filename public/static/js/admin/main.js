@@ -92,11 +92,16 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
 
     $("#export").click(function () {
         var recordDate = $('input[name="recordDate"]').val();
+        var province = $('input[name="province"]').val();
+        var hospitalName = $('input[name="hospitalName"]').val();
+        var select = document.getElementById("hospitalType");
+        var hospitalType = select.options[select.selectedIndex].value;
+        var outpatientName = $('input[name="outpatientName"]').val();
         $.ajax({
             type: "GET",
             method: 'get',
             headers: {token: localStorage.getItem("token")},
-            url: '/v1/admin/api/dataShow/export?recordDate=' + recordDate,
+            url: '/v1/admin/api/dataShow/export?recordDate=' + recordDate + '&province=' + province + '&hospitalName=' + hospitalName + '&hospitalType=' + hospitalType + '&outpatientName=' + outpatientName,
             data: '',
             success: function (result) {
                 if (result.code == 200) {
