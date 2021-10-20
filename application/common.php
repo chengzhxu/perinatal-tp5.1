@@ -722,11 +722,11 @@ if (!function_exists('get_client_ip'))
                 return '肥胖';
                 break;
             // bmi大于18.5 小于 25
-            case $bmi >= Constant::LIMIT_BIM && $bmi < 25:
+            case $bmi >= Constant::LIMIT_BIM && $bmi < 24:
                 return '正常';
                 break;
             // bmi大于25 小于 30
-            case $bmi >=25  && $bmi < 28:
+            case $bmi >= 24  && $bmi < 28:
                 return '超重';
                 break;
         }
