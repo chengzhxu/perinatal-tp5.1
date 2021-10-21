@@ -142,4 +142,25 @@ group by result.`consumer_id`
             ->field('weight.consumer_id consumerId, consumerInfo.last_menstrual lastMenstrual')
             ->select();
     }
+
+    public function selectMonitorHospitalList()
+    {
+        return Db::table('t_hospital')
+            ->alias('hospital')
+            ->join('t_hospital_role hospitalRole', 'hospital.id = hospitalRole.hospital_id')
+            ->join('t_permissions_role permissionsRole', 'permissionsRole.role_id = hospitalRole.role_id')
+            ->join('t_permissions_list permissionsList', 'permissionsList.id = permissionsRole.permissions_id')
+            ->where(
+                [
+                    'hospital.is_delete' => 0,
+                    'hospitalRole.is_delete' => 0,
+                    'permissionsRole.is_delete' => 0,
+                    'permissionsList.is_delete' => 0,
+                    'permissionsList.model_code' => 'blood_monitor_remind'
+                ]
+            )
+            ->field('distinct hospital.id hospitalId')
+            ->select();
+
+    }
 }

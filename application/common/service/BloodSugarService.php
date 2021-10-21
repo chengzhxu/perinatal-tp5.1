@@ -196,7 +196,7 @@ class BloodSugarService
                     ['is_delete', '=', 0],
                 ], 'consumer_id consumerId, is_mark isMark');
             if (!empty($bloodLog)) {
-                $number = [0 => 0, 1 => 0, 2 => 0, 3 => 0];
+                $number = [];
                 $recordNum = count($bloodLog);
                 foreach ($bloodLog as $i => $v) {
                     $number[$v['isMark']] = $number[$v['isMark']] + 1;
@@ -205,7 +205,14 @@ class BloodSugarService
                 $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
                 $this->checkResultAndSend($statistic['warningNum'], $number[2], 'warning');
 
-                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], ['low_num' => $number[1], 'warning_num' => $number[2], 'high_num' => $number[3], 'record_num' => $recordNum]);
+                $data = [
+                    'low_num' => isset($number[1]) ? $number[1] : 0,
+                    'warning_num' => isset($number[2]) ? $number[2] : 0,
+                    'high_num' => isset($number[3]) ? $number[3] : 0,
+                    'record_num' => $recordNum
+                ];
+
+                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             }
         }
 

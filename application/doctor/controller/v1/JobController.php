@@ -221,4 +221,14 @@ class JobController
 
         self::returnMsg();
     }
+
+    public function bloodSugarMonitor()
+    {
+
+        $jobModel = new JobModel();
+        $list = $jobModel->selectMonitorHospitalList();
+        if (!empty($list)) {
+
+        }
+    }
 }
