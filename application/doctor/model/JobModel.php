@@ -166,6 +166,21 @@ group by result.`consumer_id`
 
     public function selectMonitorPeople($hospital)
     {
-
+        Db::table('t_consumer_record_latest')
+            ->alias('latest')
+            ->join('t_attention attention', 'latest.consumer_id = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->where(
+                [
+                    'latest.is_delete' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'hospitalOutpatient.hospital_id' => $hospital,
+                    'hospitalOutpatient.is_delete' => 0,
+                ]
+            )
+            ->field('')
+            ->having('')
+            ->select();
     }
 }
