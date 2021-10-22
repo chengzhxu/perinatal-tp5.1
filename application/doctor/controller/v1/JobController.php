@@ -228,7 +228,11 @@ class JobController
         $jobModel = new JobModel();
         $list = $jobModel->selectMonitorHospitalList();
         if (!empty($list)) {
+            foreach ($list as $item => $hospital) {
+                $hospital['hospitalId'];
 
+
+            }
         }
     }
 }

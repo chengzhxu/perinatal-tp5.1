@@ -163,4 +163,9 @@ group by result.`consumer_id`
             ->select();
 
     }
+
+    public function selectMonitorPeople($hospital)
+    {
+
+    }
 }
