@@ -229,10 +229,29 @@ class JobController
         $list = $jobModel->selectMonitorHospitalList();
         if (!empty($list)) {
             foreach ($list as $item => $hospital) {
-                $hospital['hospitalId'];
-
+                $hospitalId = $hospital['hospitalId'];
+                $this->composeAndSend($hospitalId, $jobModel);
 
             }
+        }
+
+        self::returnMsg();
+    }
+
+    private function composeAndSend($hospitalId, $jobModel)
+    {
+
+        $bloodLatest = $jobModel->selectMonitorPeople($hospitalId, 'blood_latest');
+        if (!empty($bloodLatest)) {
+
+        }
+        $sportLatest = $jobModel->selectMonitorPeople($hospitalId, 'sport_latest');
+        if (!empty($sportLatest)) {
+
+        }
+        $dietLatest = $jobModel->selectMonitorPeople($hospitalId, 'diet_latest');
+        if (!empty($dietLatest)) {
+
         }
     }
 }

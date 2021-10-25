@@ -164,7 +164,7 @@ group by result.`consumer_id`
 
     }
 
-    public function selectMonitorPeople($hospital)
+    public function selectMonitorPeople($hospital, $extra)
     {
         Db::table('t_consumer_record_latest')
             ->alias('latest')
@@ -179,8 +179,8 @@ group by result.`consumer_id`
                     'hospitalOutpatient.is_delete' => 0,
                 ]
             )
-            ->field('')
-            ->having('')
+            ->field('distinct latest.consumer_id consumerId')
+            ->having("DATEDIFF(NOW(), latest.{$extra}) % 3 = 0")
             ->select();
     }
 }
