@@ -360,6 +360,12 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 脚本执行 - 定时处理30天未记录体重的体重预警状态的患者
     Route::rule('warningTimingDispose', 'doctor/:version.job/warningTimingDispose', 'get|options');
+
+    // 每天凌晨3点 计算出孕妇端记体重的新孕周第1天、第3天、第6天的日期
+    Route::rule('sendWxTemplateMsg', 'doctor/:version.job/sendWxTemplateMsg', 'get|options');
+
+    // 推送检测信息
+    Route::rule('weightPushDataCommand', 'doctor/:version.job/weightPushDataCommand', 'get|options');
 })->middleware('log');
 
 // permissions

@@ -21,7 +21,9 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
+use app\consumer\command\WeightPushDataCommand;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\utils\BaseUtil;
@@ -219,6 +221,20 @@ class JobController
             }
         }
 
+        self::returnMsg();
+    }
+
+    public function sendWxTemplateMsg()
+    {
+
+        (new SendWxTemplateMsg())->send(1);
+        self::returnMsg();
+    }
+
+    public function weightPushDataCommand()
+    {
+
+        (new WeightPushDataCommand())->execute();
         self::returnMsg();
     }
 }

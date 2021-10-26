@@ -17,20 +17,13 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\repo\PermissionsRepo;
 use app\common\service\MessageService;
-use app\common\service\PermissionsService;
-use app\doctor\controller\v1\SendController;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
-use think\console\Command;
-use think\console\Input;
-use think\console\input\Argument;
-use think\console\input\Option;
-use think\console\Output;
 
 
-class SendWxTemplateMsg extends Command
+class SendWxTemplateMsg
 {
-    protected function configure()
+    /*protected function configure()
     {
         // 指令配置
         $this->setName('doctor:sendWxTemplateMsg')
@@ -38,24 +31,25 @@ class SendWxTemplateMsg extends Command
             ->setDescription('医生端 微信模板信息推送');
         // 设置参数
 
-    }
+    }*/
 
-    protected function execute(Input $input, Output $output)
+    protected function execute($userType)
     {
         trace('推送开始');
 
-        $userType = $input->getOption('userType');
+        // $userType = $input->getOption('userType');
 
 
         if (!in_array($userType, [0, 1])) {
-            $output->writeln('userType参数错误');
+            // $output->writeln('userType参数错误');
             return;
         }
 
         $this->send($userType);
 
 
-        $output->writeln('推送成功');
+        // $output->writeln('推送成功');
+        return;
     }
 
     public function send($userType)

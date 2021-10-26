@@ -9,14 +9,11 @@ use app\common\repo\ConsumerWeightRepo;
 use app\common\repo\WxPushnoticebatchRepo;
 use app\common\service\PushService;
 use app\consumer\repo\WxConsumerInfoRepo;
-use think\console\Command;
-use think\console\Input;
-use think\console\Output;
 use think\Db;
 
-class WeightPushDataCommand extends Command
+class WeightPushDataCommand
 {
-    protected function configure()
+    /*protected function configure()
     {
         // 指令配置
         $this->setName('consumer:weightPushData')
@@ -24,7 +21,7 @@ class WeightPushDataCommand extends Command
 
         // 设置参数
 
-    }
+    }*/
 
     /**
      * 执行脚本
@@ -40,7 +37,7 @@ class WeightPushDataCommand extends Command
      * @throws \think\exception\DbException
      * @throws \think\Exception
      */
-    protected function execute(Input $input, Output $output)
+    public function execute()
     {
         $currentDate = date('Y-m-d');
 
@@ -72,11 +69,11 @@ class WeightPushDataCommand extends Command
             Db::connect([], true);
         }
 
-        $output->writeln('push consumer success');
+        // $output->writeln('push consumer success');
 
+        /*echo PHP_EOL;
         echo PHP_EOL;
-        echo PHP_EOL;
-        echo PHP_EOL;
+        echo PHP_EOL;*/
 
         $startTemplateId = 0;
         // 如果今天已经记了体重，那就不要推送了
@@ -91,8 +88,8 @@ class WeightPushDataCommand extends Command
             /* @var WxPushnoticebatchModel $template  */
             foreach ($templates as $template) {
                 $targetId = $template->target_id;
-                $output->writeln('template id=' . $template->id );
-                $output->writeln('template consumerId=' . $targetId);
+                // $output->writeln('template id=' . $template->id );
+                // $output->writeln('template consumerId=' . $targetId);
                 /* @var WxConsumerInfoModel $consumer */
                 if (isset($consumers[$targetId])) {
                     $consumer = $consumers[$targetId];
@@ -103,7 +100,7 @@ class WeightPushDataCommand extends Command
                 $consumers[$targetId] = $consumer;
                 if (is_null($consumer)) continue;
 
-                $output->writeln('===template' . PHP_EOL . PHP_EOL . PHP_EOL);
+                // $output->writeln('===template' . PHP_EOL . PHP_EOL . PHP_EOL);
 
                 if (isset($betweenDates[$targetId])) {
                     list($startWeekDate, $endWeekDate) = $betweenDates[$targetId];
@@ -123,7 +120,7 @@ class WeightPushDataCommand extends Command
 
                 $template->op_status = 1;
                 $template->save();
-                $output->writeln('template id=' . $template->id . ', success');
+                // $output->writeln('template id=' . $template->id . ', success');
             }
 
             $startTemplateId = $template->id;
@@ -132,7 +129,7 @@ class WeightPushDataCommand extends Command
             Db::connect([], true);
         }
 
-        $output->writeln('push template success');
+        // $output->writeln('push template success');
 
         return;
     }
