@@ -146,16 +146,20 @@ class InterventionService
             case Constant::HIGH_RISK_GROUP :
             case Constant::DISEASE_GROUP :
 
-                /** 查询相应体力活动水平的值 */
-                $itemValue = $this->weiXin->queryCommon('t_sys_dict_item', ['item_key' => $param['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
                 /** 计算热卡 */
-                if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
-                    $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+                if (isset($param['hotCardValue']) && $param['hotCardValue'] != null) {
+                    $kcal = $param['hotCardValue'];
                 } else {
-                    $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
-                }
+                    /** 查询相应体力活动水平的值 */
+                    $itemValue = $this->weiXin->queryCommon('t_sys_dict_item', ['item_key' => $param['physicalActivityLevel'], 'is_delete' => 0], 'item_value');
+                    if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value']);
+                    } else {
+                        $daily = CalculatUtil::dailylcal($consumerInfo['height'], $consumerInfo['bmi'], $consumerInfo['lastMenstrual'], $itemValue['item_value'], '', 1);
+                    }
 
-                $kcal = CalculatUtil::dailylTargetCal($daily);
+                    $kcal = CalculatUtil::dailylTargetCal($daily);
+                }
 
 
                 $distribution['consumerInfo'] = $consumerInfo;
