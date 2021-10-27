@@ -36,17 +36,21 @@ class JobModel
         $end = $yesterday . ' 23:59:59';
 
         return Db::query("
-SELECT source.attention_source, COUNT(*) as countNum FROM ( 
+SELECT source.attention_source, COUNT(*) AS countNum FROM ( 
 SELECT DISTINCT 
   attention.`attention_source`,
-  warning.`consumer_id` 
+  warning.`consumer_id`,
+  IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning 
 FROM 
   t_consumer_warning warning  
+  JOIN t_wx_consumer_info consumerInfo ON consumerInfo.id = warning.consumer_id
   JOIN t_attention attention ON attention.attention_user = warning.consumer_id AND attention.user_type = 2 AND attention.source_type = 3 
   JOIN t_hospital_outpatient hospitalOutpatient ON hospitalOutpatient.id = attention.attention_source AND hospitalOutpatient.is_delete = 0 AND hospitalOutpatient.op_status = 0
+  LEFT JOIN t_log_warning_push warningPush ON warningPush.consumer_id = warning.consumer_id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) = warningPush.gestational_week 
   
-WHERE warning.`weight_warning` = 1 and warning.`is_delete` = 0 and attention.`is_delete` = 0 and warning.update_time >= '{$start}' and warning.update_time <= '{$end}' 
-) source
+WHERE warning.`weight_warning` = 1 AND warning.`is_delete` = 0 AND attention.`is_delete` = 0 AND warning.update_time >= '{$start}' AND warning.update_time <= '{$end}' 
+HAVING weightWarning = 2 
+) source 
 GROUP BY source.attention_source ");
     }
 
