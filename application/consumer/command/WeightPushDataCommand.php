@@ -39,6 +39,7 @@ class WeightPushDataCommand
      */
     public function execute()
     {
+        set_time_limit(0);
         $currentDate = date('Y-m-d');
 
         $orderBy = ['id' => 'ASC'];
@@ -59,7 +60,7 @@ class WeightPushDataCommand
 
             /* @var WxConsumerInfoModel $consumer */
             foreach($consumers as $consumer) {
-                echo $consumer->id . PHP_EOL;
+                // echo $consumer->id . PHP_EOL;
                 $pushService->addWeightTemplate($consumer);
             }
 
@@ -67,6 +68,8 @@ class WeightPushDataCommand
 
             // TODO  数据库断开重连
             Db::connect([], true);
+            ob_flush();
+            flush();
         }
 
         // $output->writeln('push consumer success');
