@@ -67,7 +67,7 @@ class WeightPushDataCommand
             $startConsumerId = $consumer->id;
 
             // TODO  数据库断开重连
-            Db::connect([], true);
+            // Db::connect([], true);
             ob_flush();
             flush();
         }
@@ -129,7 +129,7 @@ class WeightPushDataCommand
             $startTemplateId = $template->id;
 
             // TODO  数据库断开重连
-            Db::connect([], true);
+            // Db::connect([], true);
         }
 
         // $output->writeln('push template success');

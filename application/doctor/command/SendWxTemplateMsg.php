@@ -54,6 +54,7 @@ class SendWxTemplateMsg
 
     public function send($userType)
     {
+        set_time_limit(0);
         $date = [
             'userType' => $userType,
         ];
