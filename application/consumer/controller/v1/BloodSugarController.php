@@ -920,7 +920,7 @@ class BloodSugarController
                 $weiXin->updateCommon(
                     't_user_record_result',
                     $where,
-                    ['record_key' => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit'], 'record_target_date' => $recordTargetDate, 'extra_type' => $extraType]
+                    ['record_key' => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit'], 'record_target_date' => $recordTargetDate]
                 );
             } else {
                 // 查询数据是否存在
@@ -965,8 +965,7 @@ class BloodSugarController
                             'record_value' => $value['value'],
                             'consumer_id'  => $userInfo['id'],
                             'value_unit'   => $value['valueUnit'],
-                            'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
-                            'extra_type' => $extraType
+                            'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null
                         ]
                     );
                 } else {
@@ -1016,8 +1015,7 @@ class BloodSugarController
                                     'record_value' => $value['value'],
                                     'consumer_id'  => $userInfo['id'],
                                     'value_unit'   => $value['valueUnit'],
-                                    'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
-                                    'extra_type' => $extraType
+                                    'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null
                                 ]
                             );
                         }
@@ -1043,8 +1041,7 @@ class BloodSugarController
                                 'record_key'   => $recordKey,
                                 'record_value' => $value['value'],
                                 'value_unit'   => $value['valueUnit'],
-                                'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null,
-                                'extra_type' => $extraType
+                                'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : null
                             ]
                         );
                     }
