@@ -17,7 +17,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
-use app\utils\Constant;
+use app\utils\BaseUtil;
 
 class BloodSugarService
 {
@@ -113,5 +113,167 @@ class BloodSugarService
 
         // 否则为正常
         return 1;
+    }
+
+    public function calculateMessage($type, $value)
+    {
+
+        $values = config('bloodsugar.value');
+        if (isset($values[$type])) {
+            $values = $values[$type];
+        } else {
+            return null;
+        }
+        foreach ($values as $i => $v) {
+            if ($i == 'low' && $value < $v) return $i;
+            if ($i == 'warning' && $value < $v && $value > $values['low']) return $i;
+            if ($i == 'high' && $value > $v) return $i;
+        }
+
+        return null;
+    }
+
+    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumerId)
+    {
+
+        $message = [];
+        $weiXin = new Weixin();
+
+        if ($recordCode == 'blood_sugar_record') {
+            foreach ($indicatorList as $item => $value) {
+                if ($value['value'] == '') {
+                    $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
+                } else {
+                    $mark = $this->calculateMessage($value['indicatorCode'], $value['value']);
+                    $weiXin->insertCommon('t_log_blood_sugar',
+                        [
+                            'consumer_id' => $consumerId,
+                            'record_date' => $recordDate,
+                            'record_type' => $value['indicatorCode'],
+                            'record_result' => $mark,
+                            'is_mark' => $this->bloodMark($mark),
+                            'record_value' => $value['value']
+                        ]
+                    );
+                    if ($mark != null) {
+                        $messages = config('bloodsugar.message')[$mark];
+                        if (isset($messages[$value['indicatorCode']])) {
+                            array_push($message, $messages[$value['indicatorCode']]);
+                        }
+                    }
+                }
+            }
+
+            // 进行血糖记录统计操作
+            // 查询血糖记录的第一次时间
+            $bloodSugarModel = new BloodSugarModel();
+
+            $w = [
+                ['start_date', '>=', date('Y-m-d', time())],
+                ['end_date', '<=', date('Y-m-d', time())],
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0]
+            ];
+            $statistic = $weiXin->queryCommon('t_blood_sugar_statistic', $w, 'start_date startDate, end_date endDate, low_num lowNum, warning_num warningNum, high_num highNum, record_num recordNum');
+
+            if (empty($statistic)) {
+                $firstDate = $bloodSugarModel->firstBloodSugarInfo($consumerId);
+                list($start, $end) = $this->addDay($firstDate['recordDate']);
+                $statistic = [
+                    'startDate' => $start,
+                    'endDate' => $end,
+                    'lowNum' => 0,
+                    'warningNum' => 0,
+                    'highNum' => 0,
+                    'recordNum' => 0
+                ];
+            }
+
+            $bloodLog = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
+                [
+                    ['record_date', '>=', $statistic['startDate']],
+                    ['record_date', '<=', $statistic['endDate']],
+                    ['is_delete', '=', 0],
+                ], 'consumer_id consumerId, is_mark isMark');
+            if (!empty($bloodLog)) {
+                $number = [];
+                $recordNum = count($bloodLog);
+                foreach ($bloodLog as $i => $v) {
+                    $number[$v['isMark']] = $number[$v['isMark']] + 1;
+                }
+
+                $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
+                $this->checkResultAndSend($statistic['warningNum'], $number[2], 'warning');
+
+                $data = [
+                    'low_num' => isset($number[1]) ? $number[1] : 0,
+                    'warning_num' => isset($number[2]) ? $number[2] : 0,
+                    'high_num' => isset($number[3]) ? $number[3] : 0,
+                    'record_num' => $recordNum
+                ];
+
+                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
+            }
+        }
+
+        return $message;
+    }
+
+    private function bloodMark($mark)
+    {
+        switch ($mark) {
+            case 'low' : return 1;
+            case 'warning' : return 2;
+            case 'high' : return 3;
+            default : return 0;
+        }
+    }
+
+    /**
+     * 方法描述 计算血糖周期
+     *
+     * @author   zhd
+     * @date 2021-10-14 14:28:30
+     * @name time
+     * @param $firstDay
+     * @return array
+     */
+    private function addDay($firstDay)
+    {
+        $start = $firstDay;
+        $end = date('Y-m-d', strtotime('+6 day', strtotime($start)));
+        $day = date('Y-m-d', time());
+        while (!($day >= $start && $day <= $end)) {
+            $start = date('Y-m-d', strtotime('+1 day', strtotime($end)));
+            $end = date('Y-m-d', strtotime('+6 day', strtotime($start)));
+        }
+
+        return [$start, $end];
+    }
+
+    private function checkResultAndSend($origin, $value, $type)
+    {
+
+        $flag = false;
+        switch ($type) {
+            case 'low' :
+                // 第二次以后每次出现低血糖均发送
+                if ($origin < $value && $value > 2) {
+                    $flag = true;
+                }
+                break;
+
+            case 'warning' :
+                // 血糖记录后的每两次发送一次
+                if ($origin < $value && (($value % 2 == 0) || ($value % 2 == 1 && $value > $origin + 2))) {
+                    $flag = true;
+                }
+                break;
+        }
+
+        // TODO 发送预约随访建议消息模板
+        if ($flag) {
+
+        }
     }
 }

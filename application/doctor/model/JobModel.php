@@ -146,4 +146,45 @@ group by result.`consumer_id`
             ->field('weight.consumer_id consumerId, consumerInfo.last_menstrual lastMenstrual')
             ->select();
     }
+
+    public function selectMonitorHospitalList()
+    {
+        return Db::table('t_hospital')
+            ->alias('hospital')
+            ->join('t_hospital_role hospitalRole', 'hospital.id = hospitalRole.hospital_id')
+            ->join('t_permissions_role permissionsRole', 'permissionsRole.role_id = hospitalRole.role_id')
+            ->join('t_permissions_list permissionsList', 'permissionsList.id = permissionsRole.permissions_id')
+            ->where(
+                [
+                    'hospital.is_delete' => 0,
+                    'hospitalRole.is_delete' => 0,
+                    'permissionsRole.is_delete' => 0,
+                    'permissionsList.is_delete' => 0,
+                    'permissionsList.model_code' => 'blood_monitor_remind'
+                ]
+            )
+            ->field('distinct hospital.id hospitalId')
+            ->select();
+
+    }
+
+    public function selectMonitorPeople($hospital, $extra)
+    {
+        Db::table('t_consumer_record_latest')
+            ->alias('latest')
+            ->join('t_attention attention', 'latest.consumer_id = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->where(
+                [
+                    'latest.is_delete' => 0,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'hospitalOutpatient.hospital_id' => $hospital,
+                    'hospitalOutpatient.is_delete' => 0,
+                ]
+            )
+            ->field('distinct latest.consumer_id consumerId')
+            ->having("DATEDIFF(NOW(), latest.{$extra}) % 3 = 0")
+            ->select();
+    }
 }

@@ -207,6 +207,10 @@ class BloodSugarController
             self::returnMsg(200, $custom);
         }
 
+        if ($type == 0) {
+
+            $field .= ',food.gi_type giType';
+        }
         $bloodSugarModel = new BloodSugarModel();
         $result = $bloodSugarModel->getFoodList($table, $userInfo['id'], $type, $field, $where, $page, $pageSize);
         //$result = $weiXin->selectCommon($table, $where, $field, $page, $pageSize);
@@ -822,6 +826,8 @@ class BloodSugarController
             self::returnMsg(444);
         }
 
+        $bloodSugarService = new BloodSugarService();
+
         // 进行参数校验
         $flag = 0;
         foreach ($param['indicatorList'] as $item => $value) {
@@ -1049,6 +1055,9 @@ class BloodSugarController
 
             //}
         }
+
+        // 进行血糖记录处理
+        $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo['id']);
 
         self::returnMsg();
     }
