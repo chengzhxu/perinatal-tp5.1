@@ -672,7 +672,7 @@ class DataModel extends Model
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
-            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id')
+            ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', 'left')
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
