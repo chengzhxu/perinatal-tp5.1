@@ -173,6 +173,7 @@ class StudioController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus = $request->get("auditStatus", '');
+        $pregnancyPhase = $request->get("pregnancyPhase", '');
 
         $base = [];
 
@@ -230,6 +231,21 @@ class StudioController extends UserInfoController
 
                 case 3 :
                     $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
+                    break;
+            }
+        }
+
+        if ($pregnancyPhase != '') {
+            switch ($pregnancyPhase) {
+                case 1 :
+                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) < 14 ";
+                    break;
+                case 2 :
+                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) >= 14 ";
+                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) < 29";
+                    break;
+                case 3 :
+                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) >= 29" ;
                     break;
             }
         }
