@@ -1798,4 +1798,10 @@ class StudioController extends UserInfoController
             ]);
         }
     }
+
+    private function riskIllnessBmi($consumerId)
+    {
+
+
+    }
 }
