@@ -777,14 +777,14 @@ if (!function_exists('get_client_ip'))
         switch ($phase) {
             case 1 :
                 $start = 7 * 14 - 1;
-                $end = 1;
+                $end = 0;
                 break;
             case 2 :
                 $start = 7 * 29 - 1;
                 $end = 7 * 14 - 1;
                 break;
             case 3 :
-                $start = 7 * 42 - 1;
+                $start = 7 * 42;
                 $end = 7 * 29 - 1;
                 break;
         }
