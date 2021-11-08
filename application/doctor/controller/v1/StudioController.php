@@ -237,8 +237,8 @@ class StudioController extends UserInfoController
 
         if ($pregnancyPhase != '') {
             list($s, $e) = pregnancyPhase($pregnancyPhase);
-            $base[] = ['consumerInfo.last_menstrual', '>=', $s];
-            $base[] = ['consumerInfo.last_menstrual', '<', $e];
+            $base[] = ['consumerInfo.last_menstrual', '>', $s];
+            $base[] = ['consumerInfo.last_menstrual', '<=', $e];
         }
 
         /** 是否搜索框搜索 */

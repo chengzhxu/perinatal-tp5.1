@@ -777,7 +777,7 @@ if (!function_exists('get_client_ip'))
         switch ($phase) {
             case 1 :
                 $start = 7 * 14 - 1;
-                $end = 0;
+                $end = 1;
                 break;
             case 2 :
                 $start = 7 * 29 - 1;
