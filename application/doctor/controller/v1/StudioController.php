@@ -236,18 +236,9 @@ class StudioController extends UserInfoController
         }
 
         if ($pregnancyPhase != '') {
-            switch ($pregnancyPhase) {
-                case 1 :
-                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) < 14 ";
-                    break;
-                case 2 :
-                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) >= 14 ";
-                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) < 29";
-                    break;
-                case 3 :
-                    $raw .= " and TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')) >= 29" ;
-                    break;
-            }
+            list($s, $e) = pregnancyPhase($pregnancyPhase);
+            $base[] = ['consumerInfo.last_menstrual', '>=', $s];
+            $base[] = ['consumerInfo.last_menstrual', '<', $e];
         }
 
         /** 是否搜索框搜索 */
