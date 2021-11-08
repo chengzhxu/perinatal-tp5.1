@@ -173,6 +173,7 @@ class StudioController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus = $request->get("auditStatus", '');
+        $pregnancyPhase = $request->get("pregnancyPhase", '');
 
         $base = [];
 
@@ -232,6 +233,12 @@ class StudioController extends UserInfoController
                     $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
                     break;
             }
+        }
+
+        if ($pregnancyPhase != '') {
+            list($s, $e) = pregnancyPhase($pregnancyPhase);
+            $base[] = ['consumerInfo.last_menstrual', '>', $s];
+            $base[] = ['consumerInfo.last_menstrual', '<=', $e];
         }
 
         /** 是否搜索框搜索 */
@@ -1781,5 +1788,11 @@ class StudioController extends UserInfoController
                 'illness_list' => json_encode($illnessList)
             ]);
         }
+    }
+
+    private function riskIllnessBmi($consumerId)
+    {
+
+
     }
 }
