@@ -14,6 +14,7 @@ namespace app\common\service;
 
 
 use app\admin\model\HospitalModel;
+use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -50,6 +51,7 @@ class DataService
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
                 $array = $result->toArray();
                 $data = $this->calculateConvert($array['data']);
+                $data = $this->clinical($data);
 
                 if ($opt == 2) return $data;
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
@@ -106,7 +108,7 @@ class DataService
                 $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
                 $obj->limit(($page - 1) * $pageSize, $pageSize);
                 $result = $obj->select();
-                $data = $this->calculateShouldNum($this->calculateConvert($this->assemble($result)));
+                $data = $this->clinical($this->calculateShouldNum($this->calculateConvert($this->assemble($result))));
 
                 if ($opt == 2) return $data;
 
@@ -126,7 +128,7 @@ class DataService
                 (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
                 $result = $obj->paginate($pageSize, false, ['page' => $page]);
                 $array = $result->toArray();
-                $data = $this->calculateConvert($array['data']);
+                $data = $this->clinical($this->calculateConvert($array['data']));
 
                 if ($opt == 2) return $data;
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
@@ -377,5 +379,36 @@ class DataService
         }
 
         return $having;
+    }
+
+    private function clinical($data)
+    {
+
+        $idList = [];
+        foreach ($data as $item => $value) {
+            array_push($idList, $value['consumerId']);
+        }
+
+        $clinicalModel = new ClinicalModel();
+        $clinicalList = $clinicalModel->selectClinical($idList);
+        $clinical = [];
+        foreach ($clinicalList as $item => $value) {
+            if (isset($clinical[$value['consumerId']])) {
+                array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+            } else {
+                $clinical[$value['consumerId']] = [];
+                array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+            }
+        }
+
+        foreach ($data as $item => $value) {
+            $data[$item]['clinicalList'] = [];
+
+            if (isset($clinical[$value['consumerId']])) {
+                $data[$item]['clinicalList'] = $clinical[$value['consumerId']];
+            }
+        }
+
+        return $data;
     }
 }

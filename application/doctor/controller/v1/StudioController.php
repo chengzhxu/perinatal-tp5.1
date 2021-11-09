@@ -28,6 +28,7 @@ use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\BiochemicalModel;
+use app\doctor\model\ClinicalModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
@@ -274,7 +275,20 @@ class StudioController extends UserInfoController
                 $pregnancy[$value['consumerId']] = $value;
             }
 
+            $clinicalModel = new ClinicalModel();
+            $clinicalList = $clinicalModel->selectClinical($idList);
+            $clinical = [];
+            foreach ($clinicalList as $item => $value) {
+                if (isset($clinical[$value['consumerId']])) {
+                    array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+                } else {
+                    $clinical[$value['consumerId']] = [];
+                    array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+                }
+            }
+
             foreach ($data as $item => $value) {
+                $data[$item]['clinicalList'] = [];
                 /*if ($value['illnessLabel'] != null) {
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
                 } else {
@@ -295,6 +309,10 @@ class StudioController extends UserInfoController
                     if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
                         $data[$item]['weightWarningString'] = Constant::NA;
                     }
+                }
+
+                if (isset($clinical[$value['consumerId']])) {
+                    $data[$item]['clinicalList'] = $clinical[$value['consumerId']];
                 }
 
                 if ($value['groupLabel'] != '') {
