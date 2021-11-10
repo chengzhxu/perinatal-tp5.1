@@ -648,6 +648,10 @@ class StudioController extends UserInfoController
                 }
             }
 
+            $clinicalModel = new ClinicalModel();
+            $clinicalList = $clinicalModel->selectClinical([$consumerId]);
+            $userInfo['clinicalList'] = $clinicalList;
+
             self::returnMsg(200, $userInfo);
         }
     }
