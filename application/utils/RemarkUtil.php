@@ -143,6 +143,8 @@ class RemarkUtil
             'attendingGroupList'                    => '医护端-获取患者就诊组列表',
             'doctorList'                                => '医护端-获取门诊医生列表',
             'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
+            'addClinical'                               => '医护端-添加临床信息',
+            'removeClinical'                           => '医护端-删除临床信息',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

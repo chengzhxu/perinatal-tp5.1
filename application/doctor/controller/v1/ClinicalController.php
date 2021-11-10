@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
 use app\doctor\validate\ClinicalValidate;
+use app\utils\RemarkUtil;
 use think\Request;
 
 class ClinicalController extends UserInfoController
@@ -37,6 +38,15 @@ class ClinicalController extends UserInfoController
         if ( !$clinicalValidate->scene('scene')->check($param)) {
             self::returnMsg(4400, [], $clinicalValidate->getError());
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            0,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
         $weiXin = new Weixin();
         // $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumer_id'], 'is_delete' => 0], ['is_delete' => 1]);
