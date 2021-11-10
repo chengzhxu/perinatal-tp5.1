@@ -653,10 +653,10 @@ if (!function_exists('get_client_ip'))
         if ($gestationalWeek < 14) {
             return 'early';
         }
-        if ($gestationalWeek >= 14 && $gestationalWeek < 29) {
+        if ($gestationalWeek >= 14 && $gestationalWeek < 28) {
             return 'mid';
         }
-        if ($gestationalWeek >= 29) {
+        if ($gestationalWeek >= 28) {
             return 'late';
         }
     }
