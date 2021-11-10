@@ -51,11 +51,11 @@ class ClinicalController extends UserInfoController
         $weiXin = new Weixin();
         // $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumer_id'], 'is_delete' => 0], ['is_delete' => 1]);
         $insertAll = [];
-        foreach ($param['clinicalList'] as $item => $item) {
+        foreach ($param['clinicalList'] as $item => $value) {
             $insertAll[] = [
                 'consumer_id' => $param['consumerId'],
                 'doctor_id' => $this->userInfo['id'],
-                'clinical_tag' => $item,
+                'clinical_tag' => $value,
             ];
         }
 
