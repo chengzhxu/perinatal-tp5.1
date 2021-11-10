@@ -43,7 +43,7 @@ class ClinicalController extends UserInfoController
         $insertAll = [];
         foreach ($param['clinicalList'] as $item => $item) {
             $insertAll[] = [
-                'consumer_id' => $param['consumer_id'],
+                'consumer_id' => $param['consumerId'],
                 'doctor_id' => $this->userInfo['id'],
                 'clinical_tag' => $item,
             ];
