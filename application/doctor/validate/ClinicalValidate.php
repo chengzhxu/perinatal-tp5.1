@@ -21,13 +21,13 @@ class ClinicalValidate extends Validate
     protected $rule = [
         'clinicalList' => 'require',
         'consumerId' => 'require',
-        'clinicalId' => 'require',
+        'clinicalTag' => 'require',
     ];
 
     protected $message = [
         'clinicalList.require' => '临床标签不能为空',
         'consumerId.require' => '患者id不能为空',
-        'clinicalId.require' => '临床信息id不能为空',
+        'clinicalTag.require' => '临床信息标签名不能为空',
     ];
 
     protected $scene = [
@@ -36,7 +36,7 @@ class ClinicalValidate extends Validate
             'consumerId',
         ],
         'remove' => [
-            'clinicalId',
+            'clinicalTag',
             'consumerId',
         ],
     ];

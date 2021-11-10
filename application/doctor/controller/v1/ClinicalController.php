@@ -41,11 +41,11 @@ class ClinicalController extends UserInfoController
         $weiXin = new Weixin();
         // $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumer_id'], 'is_delete' => 0], ['is_delete' => 1]);
         $insertAll = [];
-        foreach ($param as $item => $item) {
+        foreach ($param['clinicalList'] as $item => $item) {
             $insertAll[] = [
                 'consumer_id' => $param['consumer_id'],
                 'doctor_id' => $this->userInfo['id'],
-                'clinical_tag' => $item['clinicalTag'],
+                'clinical_tag' => $item,
             ];
         }
 
@@ -74,7 +74,7 @@ class ClinicalController extends UserInfoController
         }
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumerId'], 'id' => $param['clinicalId'], 'is_delete' => 0], ['is_delete' => 1]);
+        $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumerId'], 'clinical_tag' => $param['clinicalTag'], 'is_delete' => 0], ['is_delete' => 1]);
 
         self::returnMsg();
     }
