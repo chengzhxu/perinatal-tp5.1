@@ -867,7 +867,7 @@ class WeightService
         $consumer->births = $res['currentBirths'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
-        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], splitWeek($res['currentGestationalWeek']));
+        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], 0, splitWeek($res['currentGestationalWeek']));
         $report['weightInfo'] = $weightDate;
 
         return ['userInfo' => $consumerInfo, 'weight' => $report];
