@@ -378,7 +378,7 @@ class WeightService
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
             // 判断是孕早中晚期
-            $status = getGestationalWeek($consumer->last_menstrual, $currentDate);
+            $status = getGestationalWeek($consumer->last_menstrual, $currentDate, $week);
             if ($status == 'early') {
                 $currentWeight['adviceWeight'] = $bmi < 28 ? '0.5-2' : '0-2';
             } else {
