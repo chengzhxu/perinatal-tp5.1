@@ -425,6 +425,7 @@ class DataModel extends Model
                 ]
             )
             ->field('
+            consumerInfo.id consumerId,
             consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.birth_date birthDate,

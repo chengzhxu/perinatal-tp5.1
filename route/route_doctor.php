@@ -535,6 +535,15 @@ Route::group(['name' => ':version/doctor/script'], function () {
     Route::rule('initRiskFeature', 'doctor/:version.script/initRiskFeature', 'get|options');
 })->middleware('log');
 
+Route::group(['name' => ':version/doctor/clinical'], function () {
+
+    // 添加临床信息
+    Route::rule('addClinical', 'doctor/:version.clinical/addClinical', 'post|options');
+
+    // 删除临床信息
+    Route::rule('removeClinical', 'doctor/:version.clinical/removeClinical', 'put|options');
+})->middleware('log');
+
 Route::group(['name' => ':version/doctor/pregnancy'], function () {
 
     Route::rule('pregnancyList', 'doctor/:version.pregnancy/pregnancyList', 'get|options');
@@ -565,3 +574,4 @@ Route::group(['name' => ':version/doctor/outpatient'], function () {
 
     Route::rule('doctorList', 'doctor/:version.outpatient/doctorList', 'get|options');
 })->middleware('log');
+

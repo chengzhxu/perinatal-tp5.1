@@ -136,7 +136,8 @@ class HealthController extends Controller
                 'gestational_age' => $gestationalAge,
                 'group_label_key' => $consumer->group_label,
                 'group_label' => $groupLabel,
-                'is_group_change' => $isGroupChange
+                'is_group_change' => $isGroupChange,
+                'pregnancyState' => $userInfo['pregnancy_state']
             ],
 
             'evaluation' => $evaluation,
