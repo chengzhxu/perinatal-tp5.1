@@ -280,7 +280,7 @@ class WeightService
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '')
+    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '', $week = '')
     {
         $consumerId = $consumer->id;
 
@@ -368,9 +368,12 @@ class WeightService
         if ($currentDate != '') {
 
             $currentWeight = [];
-            $week = week($consumer->last_menstrual, strtotime($currentDate), 1);
+            if ($week == '') {
+                $week = week($consumer->last_menstrual, strtotime($currentDate), 1);
 
-            $week = $week > 40 ? 40 : $week;
+                $week = $week > 40 ? 40 : $week;
+            }
+
             $currentWeek = $data['weightCurve'][$week];
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
@@ -864,7 +867,7 @@ class WeightService
         $consumer->births = $res['currentBirths'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
-        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate']);
+        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], splitWeek($res['currentGestationalWeek']));
         $report['weightInfo'] = $weightDate;
 
         return ['userInfo' => $consumerInfo, 'weight' => $report];

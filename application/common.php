@@ -644,12 +644,15 @@ if (!function_exists('get_client_ip'))
         return $ip[$type];
     }
 
-    function getGestationalWeek($lastMenstrual, $currentDate)
+    function getGestationalWeek($lastMenstrual, $currentDate, $gestationalWeek = '')
     {
-        if ($lastMenstrual == '') {
-            return 'early';
+        if ($gestationalWeek == '') {
+            if ($lastMenstrual == '') {
+                return 'early';
+            }
+            $gestationalWeek = week($lastMenstrual, strtotime($currentDate), 1);
         }
-        $gestationalWeek = week($lastMenstrual, strtotime($currentDate), 1);
+
         if ($gestationalWeek < 14) {
             return 'early';
         }
@@ -803,5 +806,10 @@ if (!function_exists('get_client_ip'))
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
             return gestationalWeek($lastMenstrual);
         }
+    }
+
+    function splitWeek($gestationalWeek)
+    {
+        return $gestationalWeek == '' ? '' : explode('周', $gestationalWeek)[0];
     }
 }

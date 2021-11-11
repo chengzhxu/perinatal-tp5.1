@@ -479,9 +479,9 @@ class QuestionnaireController extends UserInfoController
 
 
         // 计算报告的孕周
-        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()), splitWeek($ffqInfo['currentGestationalWeek']));
         $status = $week == 'mid' ? 'middle' : $week;
-        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
+        $gestationalWeek = $ffqInfo['currentGestationalWeek'] == '' ? gestationalWeek($consumerInfo['lastMenstrual']) : $ffqInfo['currentGestationalWeek'];
 
         // 加入孕周和孕期
         $result['userInfo']['gestationalWeek'] = $gestationalWeek;
@@ -513,7 +513,7 @@ class QuestionnaireController extends UserInfoController
 
         //3.1 加入体重模块信息
         $consumer->births = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
-        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1);
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1, splitWeek($ffqInfo['currentGestationalWeek']));
 
         //4.1 问卷结果
         $result['reportResult'] = [

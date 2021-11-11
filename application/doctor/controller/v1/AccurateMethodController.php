@@ -1050,7 +1050,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $consumer->births = $res['current_births'];
         }
 
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1);
+        $current = $reportId != '' ? $res['current_gestational_week'] : '';
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $reportDate, 1, splitWeek($current));
         $result['weightReport'] = $weightDate;
 
         //4.1 获取风险评估结果 或 高危因素筛查结果
