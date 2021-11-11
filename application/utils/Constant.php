@@ -598,9 +598,9 @@ class Constant
     ];
 
     const GROUP_LIST = [
-        Constant::LOW_RISK_GROUP => '低危组',
-        Constant::HIGH_RISK_GROUP => '高危组',
-        Constant::DISEASE_GROUP => '疾病组',
-        Constant::OTHER_DISEASE_GROUP => '其他疾病组'
+        Constant::LOW_RISK_GROUP => 'GDM低危组',
+        Constant::HIGH_RISK_GROUP => 'GDM高危组',
+        Constant::DISEASE_GROUP => 'GDM疾病组',
+        Constant::OTHER_DISEASE_GROUP => 'GDM其他疾病组'
     ];
 }
