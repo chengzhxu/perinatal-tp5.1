@@ -68,6 +68,7 @@ class InterventionController extends Controller
         $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
 
         $result = $interventionService->getInterventionInfo(['interventionId' => $interventionId, 'consumerId' => $userInfo['id']], $consumerInfo);
+        $this->nextWeightRatioAndList($interventionService, $interventionId, $result);
 
         self::returnMsg(200, $result);
     }
@@ -427,5 +428,22 @@ class InterventionController extends Controller
         }
 
         return $array;
+    }
+
+    private function nextWeightRatioAndList(InterventionService $interventionService, $interventionId, &$result)
+    {
+        if ((!isset($result['distributionList']) || !isset($result['weightRatio'])) && in_array($result['consumerInfo']['groupLabel'], [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP])) {
+            $weiXin = new Weixin();
+            $hosOut = $weiXin->selectHosOut($result['doctorId']);
+            $diet = $interventionService->dietInfo($result['consumerInfo']['groupLabel'], $result['calorie'], $hosOut['hosOutId'], $result['pregnancyState']);
+            if (!isset($result['distributionList'])) {
+                $result['distributionList'] = $diet['distributionList'];
+                $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['distribution_list' => json_encode($diet['distributionList'], JSON_UNESCAPED_UNICODE)]);
+            }
+            if (!isset($result['weightRatio'])) {
+                $result['weightRatio'] = $diet['weightRatio'];
+                $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['weight_ratio' => json_encode($diet['weightRatio'], JSON_UNESCAPED_UNICODE)]);
+            }
+        }
     }
 }
