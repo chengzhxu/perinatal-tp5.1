@@ -70,6 +70,7 @@ class InterventionController extends UserInfoController
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
+            $interventionService->nextWeightRatioAndList($data['interventionId'], $result);
         } else {
             switch ($consumerInfo['pregnancyState']) {
                 case Constant::PREGNANCY_STATE[0] :
