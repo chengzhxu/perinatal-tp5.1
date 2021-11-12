@@ -272,8 +272,10 @@ class InterventionService
 
                 if ($interventionInfo['weightRatio'] != null) {
                     $weightRatio = json_decode($interventionInfo['weightRatio'], true);
-                    foreach ($weightRatio['food'] as $item => $value)
-                        $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                    if (strpos($interventionInfo['weightRatio'], '千卡') === false) {
+                        foreach ($weightRatio['food'] as $item => $value)
+                            $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                    }
                     $distribution['weightRatio'] = $weightRatio;
                 }
 
