@@ -272,8 +272,10 @@ class InterventionService
 
                 if ($interventionInfo['weightRatio'] != null) {
                     $weightRatio = json_decode($interventionInfo['weightRatio'], true);
-                    foreach ($weightRatio['food'] as $item => $value)
-                        $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                    if (strpos($interventionInfo['weightRatio'], '千卡') === false) {
+                        foreach ($weightRatio['food'] as $item => $value)
+                            $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
+                    }
                     $distribution['weightRatio'] = $weightRatio;
                 }
 
@@ -300,7 +302,7 @@ class InterventionService
                 $distribution['giLowTable'] = $giTable['giLowTable'];
                 $distribution['giMediumTable'] = $giTable['giMediumTable'];
                 $distribution['doctorAdvice'] = $interventionInfo['doctorAdvice'];
-
+                $distribution['doctorId'] = $interventionInfo['doctorId'];
                 return $distribution;
                 break;
             default :
@@ -443,5 +445,22 @@ class InterventionService
         }
 
         return $distribution;
+    }
+
+    public function nextWeightRatioAndList($interventionId, &$result)
+    {
+        if ((!isset($result['distributionList']) || !isset($result['weightRatio'])) && in_array($result['consumerInfo']['groupLabel'], [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP])) {
+            $weiXin = new Weixin();
+            $hosOut = $weiXin->selectHosOut($result['doctorId']);
+            $diet = $this->dietInfo($result['consumerInfo']['groupLabel'], $result['calorie'], $hosOut['hosOutId'], $result['consumerInfo']['pregnancyState']);
+            if (!isset($result['distributionList'])) {
+                $result['distributionList'] = $diet['distributionList'];
+                $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['distribution_list' => json_encode($diet['distributionList'], JSON_UNESCAPED_UNICODE)]);
+            }
+            if (!isset($result['weightRatio'])) {
+                $result['weightRatio'] = $diet['weightRatio'];
+                $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['weight_ratio' => json_encode($diet['weightRatio'], JSON_UNESCAPED_UNICODE)]);
+            }
+        }
     }
 }

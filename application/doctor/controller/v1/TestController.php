@@ -146,6 +146,6 @@ class TestController extends Controller
             ]
         ];
 
-        var_dump(CommonUtil::camelCase($a));
+        var_dump($status = getGestationalWeek('2021-08-10', '2021-11-11', 14));
     }
 }

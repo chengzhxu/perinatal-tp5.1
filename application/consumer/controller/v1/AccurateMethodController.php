@@ -394,7 +394,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
 
         $consumer->births = $res['current_births'];
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $res['create_time'], 1);
+        $weightDate = $standardRecordService->weightReport($consumer, $bmi, $res['create_time'], 1, splitWeek($res['current_gestational_week']));
 
         $result['weightReport'] = $weightDate;
 

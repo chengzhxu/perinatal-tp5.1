@@ -68,6 +68,7 @@ class InterventionController extends Controller
         $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
 
         $result = $interventionService->getInterventionInfo(['interventionId' => $interventionId, 'consumerId' => $userInfo['id']], $consumerInfo);
+        $interventionService->nextWeightRatioAndList($interventionId, $result);
 
         self::returnMsg(200, $result);
     }
