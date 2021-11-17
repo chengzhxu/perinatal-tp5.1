@@ -274,6 +274,7 @@ class BloodSugarService
         // TODO 发送预约随访建议消息模板
         if ($flag) {
 
+            // 发送模板
         }
     }
 }
