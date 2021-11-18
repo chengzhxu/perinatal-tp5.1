@@ -140,6 +140,7 @@ class BloodSugarService
         $weiXin = new Weixin();
 
         if ($recordCode == 'blood_sugar_record') {
+            $bloodSugar = config('bloodsugar.message');
             foreach ($indicatorList as $item => $value) {
                 if ($value['value'] == '') {
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
@@ -156,7 +157,7 @@ class BloodSugarService
                         ]
                     );
                     if ($mark != null) {
-                        $messages = config('bloodsugar.message')[$mark];
+                        $messages = $bloodSugar[$mark];
                         if (isset($messages[$value['indicatorCode']])) {
                             array_push($message, $messages[$value['indicatorCode']]);
                         }
@@ -212,6 +213,9 @@ class BloodSugarService
                     'record_num' => $recordNum
                 ];
 
+                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
+            } else {
+                $data = ['low_num' => 0, 'warning_num' => 0, 'high_num' => 0, 'record_num' => 0];
                 $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             }
         }
