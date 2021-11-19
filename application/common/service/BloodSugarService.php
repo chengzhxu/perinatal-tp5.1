@@ -185,7 +185,11 @@ class BloodSugarService extends AbstractWarning
                 $number = [];
                 $recordNum = count($bloodLog);
                 foreach ($bloodLog as $i => $v) {
-                    $number[$v['isMark']] = $number[$v['isMark']] + 1;
+                    if (isset($number[$v['isMark']])) {
+                        $number[$v['isMark']] = $number[$v['isMark']] + 1;
+                    } else {
+                        $number[$v['isMark']] = 1;
+                    }
                 }
 
                 $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
