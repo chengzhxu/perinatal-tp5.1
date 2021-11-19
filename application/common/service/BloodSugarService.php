@@ -185,15 +185,8 @@ class BloodSugarService extends AbstractWarning
                 $number = [];
                 $recordNum = count($bloodLog);
                 foreach ($bloodLog as $i => $v) {
-                    if (isset($number[$v['isMark']])) {
-                        $number[$v['isMark']] = $number[$v['isMark']] + 1;
-                    } else {
-                        $number[$v['isMark']] = 1;
-                    }
+                    $number[$v['isMark']] = $number[$v['isMark']] + 1;
                 }
-
-                $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
-                $this->checkResultAndSend($statistic['warningNum'], $number[2], 'warning');
 
                 $data = [
                     'low_num' => isset($number[1]) ? $number[1] : 0,
@@ -201,6 +194,9 @@ class BloodSugarService extends AbstractWarning
                     'high_num' => isset($number[3]) ? $number[3] : 0,
                     'record_num' => $recordNum
                 ];
+
+                $this->checkResultAndSend($statistic['lowNum'], $data['low_num'], 'low');
+                $this->checkResultAndSend($statistic['warningNum'], $data['warning_num'], 'warning');
 
                 $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             } else {
