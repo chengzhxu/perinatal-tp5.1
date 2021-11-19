@@ -14,12 +14,13 @@
 namespace app\common\service;
 
 
+use app\common\abstracts\AbstractWarning;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\BaseUtil;
 
-class BloodSugarService
+class BloodSugarService extends AbstractWarning
 {
 
     public function getMonthStatus($date, $consumerId, $lastMenstrual)
@@ -115,24 +116,6 @@ class BloodSugarService
         return 1;
     }
 
-    public function calculateMessage($type, $value)
-    {
-
-        $values = config('bloodsugar.value');
-        if (isset($values[$type])) {
-            $values = $values[$type];
-        } else {
-            return null;
-        }
-        foreach ($values as $i => $v) {
-            if ($i == 'low' && $value < $v) return $i;
-            if ($i == 'warning' && $value < $v && $value > $values['low']) return $i;
-            if ($i == 'high' && $value > $v) return $i;
-        }
-
-        return null;
-    }
-
     public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumerId)
     {
 
@@ -145,15 +128,17 @@ class BloodSugarService
                 if ($value['value'] == '') {
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
                 } else {
-                    $mark = $this->calculateMessage($value['indicatorCode'], $value['value']);
+                    $mark = $this->bloodWarning($value['indicatorCode'], $value['value']);
+                    $isMark = $this->bloodMark($mark);
                     $weiXin->insertCommon('t_log_blood_sugar',
                         [
                             'consumer_id' => $consumerId,
                             'record_date' => $recordDate,
                             'record_type' => $value['indicatorCode'],
                             'record_result' => $mark,
-                            'is_mark' => $this->bloodMark($mark),
-                            'record_value' => $value['value']
+                            'is_mark' => $isMark,
+                            'record_value' => $value['value'],
+                            'is_sign' => $isMark == 0 ? 0 : 1
                         ]
                     );
                     if ($mark != null) {

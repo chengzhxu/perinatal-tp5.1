@@ -1402,6 +1402,29 @@ class BloodSugarController extends UserInfoController
         return $res;
     }
 
+    public function disposeBloodMark(Request $request)
+    {
+
+        $consumerId = $request->put("consumerId");
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'is_sign' => 1], ['is_sign' => 0]);
+
+        self::returnMsg();
+    }
+
     /**
      * 处理血糖记录表的开始、结束时间判定
      * @param $page

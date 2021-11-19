@@ -623,6 +623,9 @@ class StudioController extends UserInfoController
                 }
             }
 
+            $logBlood = $weiXin->countCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
+            $userInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
+
             self::returnMsg(200, $userInfo);
         }
     }

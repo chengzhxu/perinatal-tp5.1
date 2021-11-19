@@ -143,6 +143,7 @@ class RemarkUtil
             'attendingGroupList'                    => '医护端-获取患者就诊组列表',
             'doctorList'                                => '医护端-获取门诊医生列表',
             'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
+            'disposeBloodMark'                       => '医护端-清除血糖标记',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
