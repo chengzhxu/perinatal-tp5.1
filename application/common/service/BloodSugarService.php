@@ -173,6 +173,8 @@ class BloodSugarService extends AbstractWarning
                     'highNum' => 0,
                     'recordNum' => 0
                 ];
+
+                $weiXin->insertCommon('t_blood_sugar_statistic', $statistic);
             }
 
             $bloodLog = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
