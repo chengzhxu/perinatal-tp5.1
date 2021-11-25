@@ -624,7 +624,7 @@ class StudioController extends UserInfoController
                 }
             }
 
-            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $consumerId]);
             if ($permissions['blood_suger_warning'] == 1) {
                 $logBlood = $weiXin->countCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
                 $userInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
