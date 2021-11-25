@@ -160,8 +160,8 @@ class BloodSugarService extends AbstractWarning
             $bloodSugarModel = new BloodSugarModel();
 
             $w = [
-                ['start_date', '>=', date('Y-m-d', time())],
-                ['end_date', '<=', date('Y-m-d', time())],
+                ['start_date', '<=', date('Y-m-d', time())],
+                ['end_date', '>=', date('Y-m-d', time())],
                 ['consumer_id', '=', $consumerId],
                 ['is_delete', '=', 0]
             ];
