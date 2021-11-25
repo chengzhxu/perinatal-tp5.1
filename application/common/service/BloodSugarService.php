@@ -132,11 +132,11 @@ class BloodSugarService extends AbstractWarning
                     ['record_date', '=', $recordDate],
                     ['is_delete', '=', 0],
                     ['consumer_id', '=', $consumerId],
-                ], 'consumer_id consumerId, is_mark isMark, record_result recordResult, record_type recordType');
+                ], 'consumer_id consumerId, is_mark isMark, record_value recordValue, record_type recordType');
             $bloodList = [];
             if (!empty($blood)) {
                 foreach ($blood as $i => $v) {
-                    $bloodList[$v['recordType']] = $v['recordResult'];
+                    $bloodList[$v['recordType']] = $v['recordValue'];
                 }
             }
 
