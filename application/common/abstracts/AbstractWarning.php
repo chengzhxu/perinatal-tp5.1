@@ -32,7 +32,7 @@ abstract class AbstractWarning implements IWarningInterface
         }
         foreach ($values as $i => $v) {
             if ($i == 'low' && $value < $v) return $i;
-            if ($i == 'warning' && $value < $v && $value > $values['low']) return $i;
+            if ($i == 'warning' && $value < $v && $value >= $values['low']) return $i;
             if ($i == 'high' && $value > $v) return $i;
         }
 

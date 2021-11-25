@@ -131,9 +131,11 @@ class BloodSugarService extends AbstractWarning
                 } else {
                     $mark = $this->bloodWarning($value['indicatorCode'], $value['value']);
                     if ($mark != null) {
-                        $messages = $bloodSugar[$mark];
-                        if (isset($messages[$value['indicatorCode']])) {
-                            array_push($message, $messages[$value['indicatorCode']]);
+                        if (isset($bloodSugar[$mark])) {
+                            $messages = $bloodSugar[$mark];
+                            if (isset($messages[$value['indicatorCode']])) {
+                                array_push($message, $messages[$value['indicatorCode']]);
+                            }
                         }
 
                         $isMark = $this->bloodMark($mark);
