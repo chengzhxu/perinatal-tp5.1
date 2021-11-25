@@ -125,6 +125,21 @@ class BloodSugarService extends AbstractWarning
         $weiXin = new Weixin();
         $consumerId = $consumer['id'];
         if ($recordCode == 'blood_sugar_record') {
+
+            $bloodSugarModel = new BloodSugarModel();
+            $blood = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
+                [
+                    ['record_date', '=', $recordDate],
+                    ['is_delete', '=', 0],
+                    ['consumer_id', '=', $consumerId],
+                ], 'consumer_id consumerId, is_mark isMark, record_result recordResult, record_type recordType');
+            $bloodList = [];
+            if (!empty($blood)) {
+                foreach ($blood as $i => $v) {
+                    $bloodList[$v['recordType']] = $v['recordResult'];
+                }
+            }
+
             $bloodSugar = config('bloodsugar.message');
             foreach ($indicatorList as $item => $value) {
                 if ($value['value'] == '') {
@@ -135,33 +150,51 @@ class BloodSugarService extends AbstractWarning
                         if (isset($bloodSugar[$mark])) {
                             $messages = $bloodSugar[$mark];
                             if (isset($messages[$value['indicatorCode']])) {
-                                array_push($message, $messages[$value['indicatorCode']]);
+                                if (!isset($bloodList[$value['indicatorCode']]) || $value['value'] != $bloodList[$value['indicatorCode']]) {
+                                    array_push($message, $messages[$value['indicatorCode']]);
+                                }
                             }
                         }
 
                         $isMark = $this->bloodMark($mark);
-                        $weiXin->insertCommon('t_log_blood_sugar',
-                            [
-                                'consumer_id' => $consumerId,
-                                'record_date' => $recordDate,
-                                'record_type' => $value['indicatorCode'],
-                                'record_result' => $mark,
-                                'is_mark' => $isMark,
-                                'record_value' => $value['value'],
-                                'is_sign' => $isMark == 0 ? 0 : 1
-                            ]
-                        );
+                        if (isset($bloodList[$value['indicatorCode']]) && $value['value'] != $bloodList[$value['indicatorCode']]) {
+                            $weiXin->updateCommon('t_log_blood_sugar',
+                                [
+                                    'consumer_id' => $consumerId,
+                                    'record_date' => $recordDate,
+                                    'record_type' => $value['indicatorCode'],
+                                ],
+                                [
+                                    'record_result' => $mark,
+                                    'is_mark' => $isMark,
+                                    'record_value' => $value['value'],
+                                    'is_sign' => $isMark == 0 ? 0 : 1
+                                ]
+                            );
+                        }
+                        if (!isset($bloodList[$value['indicatorCode']])) {
+                            $weiXin->insertCommon('t_log_blood_sugar',
+                                [
+                                    'consumer_id' => $consumerId,
+                                    'record_date' => $recordDate,
+                                    'record_type' => $value['indicatorCode'],
+                                    'record_result' => $mark,
+                                    'is_mark' => $isMark,
+                                    'record_value' => $value['value'],
+                                    'is_sign' => $isMark == 0 ? 0 : 1
+                                ]
+                            );
+                        }
                     }
                 }
             }
 
             // 进行血糖记录统计操作
             // 查询血糖记录的第一次时间
-            $bloodSugarModel = new BloodSugarModel();
 
             $w = [
-                ['start_date', '<=', date('Y-m-d', time())],
-                ['end_date', '>=', date('Y-m-d', time())],
+                ['start_date', '<=', $recordDate],
+                ['end_date', '>=', $recordDate],
                 ['consumer_id', '=', $consumerId],
                 ['is_delete', '=', 0]
             ];
@@ -188,6 +221,7 @@ class BloodSugarService extends AbstractWarning
                     ['record_date', '>=', $statistic['startDate']],
                     ['record_date', '<=', $statistic['endDate']],
                     ['is_delete', '=', 0],
+                    ['consumer_id', '=', $consumerId],
                 ], 'consumer_id consumerId, is_mark isMark');
             if (!empty($bloodLog)) {
                 $number = [];
