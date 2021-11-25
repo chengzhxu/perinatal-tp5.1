@@ -275,8 +275,8 @@ class BloodSugarService extends AbstractWarning
             $template = $flag == 'low' ? Constant::BLOOD_SUGAR_LOW : Constant::BLOOD_SUGAR_WARNING;
             if ($template != '') {
                 $array = [
-                    'first' => $consumer['realName'],
-                    'keyword1' => $consumer['realName'],
+                    'first' => $consumer['real_name'],
+                    'keyword1' => $consumer['real_name'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
