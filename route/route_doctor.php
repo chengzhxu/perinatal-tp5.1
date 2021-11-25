@@ -363,6 +363,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 脚本执行 - 定时处理30天未记录体重的体重预警状态的患者
     Route::rule('warningTimingDispose', 'doctor/:version.job/warningTimingDispose', 'get|options');
+
+    Route::rule('highBloodVisitTemp', 'doctor/:version.job/highBloodVisitTemp', 'get|options');
 })->middleware('log');
 
 // permissions

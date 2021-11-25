@@ -198,7 +198,7 @@ group by result.`consumer_id`
                     'userInfo.is_delete' => 0
                 ]
             )
-            ->field('userInfo.openid, consumerInfo.consumer_id consumerId')
+            ->field('userInfo.openid, consumerInfo.id consumerId, consumerInfo.real_name realName')
             ->whereRaw('statistic.high_num * 3 > statistic.record_num')
             ->select();
     }

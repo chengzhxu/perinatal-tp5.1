@@ -254,7 +254,12 @@ class JobController
 
         if (!empty($list)) {
             foreach ($list as $item => $value) {
-                BaseUtil::sendInterventionInfo([], $value['openid'], 1, 'detection_start_reminder', $value['consumerId']);
+                $array = [
+                    'first' => $value['realName'],
+                    'keyword1' => $value['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
         }
     }
