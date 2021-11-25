@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\BaseUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 
 class BloodSugarService extends AbstractWarning
@@ -178,7 +179,7 @@ class BloodSugarService extends AbstractWarning
                     'recordNum' => 0
                 ];
 
-                $weiXin->insertCommon('t_blood_sugar_statistic', $statistic);
+                $weiXin->insertCommon('t_blood_sugar_statistic', CommonUtil::camelCaseToLine($statistic));
             }
 
             $bloodLog = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
