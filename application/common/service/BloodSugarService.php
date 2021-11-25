@@ -155,36 +155,36 @@ class BloodSugarService extends AbstractWarning
                                 }
                             }
                         }
+                    }
 
-                        $isMark = $this->bloodMark($mark);
-                        if (isset($bloodList[$value['indicatorCode']]) && $value['value'] != $bloodList[$value['indicatorCode']]) {
-                            $weiXin->updateCommon('t_log_blood_sugar',
-                                [
-                                    'consumer_id' => $consumerId,
-                                    'record_date' => $recordDate,
-                                    'record_type' => $value['indicatorCode'],
-                                ],
-                                [
-                                    'record_result' => $mark,
-                                    'is_mark' => $isMark,
-                                    'record_value' => $value['value'],
-                                    'is_sign' => $isMark == 0 ? 0 : 1
-                                ]
-                            );
-                        }
-                        if (!isset($bloodList[$value['indicatorCode']])) {
-                            $weiXin->insertCommon('t_log_blood_sugar',
-                                [
-                                    'consumer_id' => $consumerId,
-                                    'record_date' => $recordDate,
-                                    'record_type' => $value['indicatorCode'],
-                                    'record_result' => $mark,
-                                    'is_mark' => $isMark,
-                                    'record_value' => $value['value'],
-                                    'is_sign' => $isMark == 0 ? 0 : 1
-                                ]
-                            );
-                        }
+                    $isMark = $this->bloodMark($mark);
+                    if (isset($bloodList[$value['indicatorCode']]) && $value['value'] != $bloodList[$value['indicatorCode']]) {
+                        $weiXin->updateCommon('t_log_blood_sugar',
+                            [
+                                'consumer_id' => $consumerId,
+                                'record_date' => $recordDate,
+                                'record_type' => $value['indicatorCode'],
+                            ],
+                            [
+                                'record_result' => $mark,
+                                'is_mark' => $isMark,
+                                'record_value' => $value['value'],
+                                'is_sign' => $isMark == 0 ? 0 : 1
+                            ]
+                        );
+                    }
+                    if (!isset($bloodList[$value['indicatorCode']])) {
+                        $weiXin->insertCommon('t_log_blood_sugar',
+                            [
+                                'consumer_id' => $consumerId,
+                                'record_date' => $recordDate,
+                                'record_type' => $value['indicatorCode'],
+                                'record_result' => $mark,
+                                'is_mark' => $isMark,
+                                'record_value' => $value['value'],
+                                'is_sign' => $isMark == 0 ? 0 : 1
+                            ]
+                        );
                     }
                 }
             }
