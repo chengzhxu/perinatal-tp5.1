@@ -22,6 +22,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\PermissionsService;
 use app\common\service\ReportAnalyzeService;
 use app\common\service\RiskScreeningService;
 use app\common\service\StudioService;
@@ -623,8 +624,14 @@ class StudioController extends UserInfoController
                 }
             }
 
-            $logBlood = $weiXin->countCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
-            $userInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
+            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+            if ($permissions['blood_suger_warning'] == 1) {
+                $logBlood = $weiXin->countCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
+                $userInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
+            } else {
+                $userInfo['bloodSign'] = 0;
+            }
+
 
             self::returnMsg(200, $userInfo);
         }

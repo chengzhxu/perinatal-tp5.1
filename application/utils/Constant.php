@@ -206,6 +206,15 @@ class Constant
     /** GDM审核通知 */
     const AUDIT_TEMPLATE = 'audit_template';
 
+    /** 血糖预警随访低微信模板 */
+    const BLOOD_SUGAR_LOW = 'blood_sugar_low';
+
+    /** 血糖预警随访偏低微信模板 */
+    const BLOOD_SUGAR_WARNING = 'blood_sugar_warning';
+
+    /** 血糖预警随访高微信模板 */
+    const BLOOD_SUGAR_HIGH = 'blood_sugar_high';
+
     const INDICATORS_EXCEPTION_INFO = '今日%s位孕妇体重出现异常';
 
     /** 食物交换类别 */
@@ -442,7 +451,22 @@ class Constant
             'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新营养高危因素筛查报告已生成，可点击本条消息前往查看哦',
             'isSend' => 1,
-        ]
+        ],
+        'blood_sugar_low' => [
+            'title' => '随访预约提醒',
+            'content' => '亲爱的孕妈妈，由于您多次发生低血糖情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
+            'isSend' => 0,
+        ],
+        'blood_sugar_warning' => [
+            'title' => '随访预约提醒',
+            'content' => '亲爱的孕妈妈，由于您多次发生血糖偏低情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
+            'isSend' => 0,
+        ],
+        'blood_sugar_high' => [
+            'title' => '随访预约提醒',
+            'content' => '亲爱的孕妈妈，由于您多次出现高血糖，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
+            'isSend' => 0,
+        ],
     ];
 
     const PREGNANCY_STATE = [

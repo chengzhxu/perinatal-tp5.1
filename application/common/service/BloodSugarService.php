@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\BaseUtil;
+use app\utils\Constant;
 
 class BloodSugarService extends AbstractWarning
 {
@@ -116,12 +117,12 @@ class BloodSugarService extends AbstractWarning
         return 1;
     }
 
-    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumerId)
+    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumer)
     {
 
         $message = [];
         $weiXin = new Weixin();
-
+        $consumerId = $consumer['id'];
         if ($recordCode == 'blood_sugar_record') {
             $bloodSugar = config('bloodsugar.message');
             foreach ($indicatorList as $item => $value) {
@@ -129,23 +130,24 @@ class BloodSugarService extends AbstractWarning
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
                 } else {
                     $mark = $this->bloodWarning($value['indicatorCode'], $value['value']);
-                    $isMark = $this->bloodMark($mark);
-                    $weiXin->insertCommon('t_log_blood_sugar',
-                        [
-                            'consumer_id' => $consumerId,
-                            'record_date' => $recordDate,
-                            'record_type' => $value['indicatorCode'],
-                            'record_result' => $mark,
-                            'is_mark' => $isMark,
-                            'record_value' => $value['value'],
-                            'is_sign' => $isMark == 0 ? 0 : 1
-                        ]
-                    );
                     if ($mark != null) {
                         $messages = $bloodSugar[$mark];
                         if (isset($messages[$value['indicatorCode']])) {
                             array_push($message, $messages[$value['indicatorCode']]);
                         }
+
+                        $isMark = $this->bloodMark($mark);
+                        $weiXin->insertCommon('t_log_blood_sugar',
+                            [
+                                'consumer_id' => $consumerId,
+                                'record_date' => $recordDate,
+                                'record_type' => $value['indicatorCode'],
+                                'record_result' => $mark,
+                                'is_mark' => $isMark,
+                                'record_value' => $value['value'],
+                                'is_sign' => $isMark == 0 ? 0 : 1
+                            ]
+                        );
                     }
                 }
             }
@@ -201,8 +203,8 @@ class BloodSugarService extends AbstractWarning
                     'record_num' => $recordNum
                 ];
 
-                $this->checkResultAndSend($statistic['lowNum'], $data['low_num'], 'low');
-                $this->checkResultAndSend($statistic['warningNum'], $data['warning_num'], 'warning');
+                $this->checkResultAndSend($consumer, $statistic['lowNum'], $data['low_num'], 'low');
+                $this->checkResultAndSend($consumer, $statistic['warningNum'], $data['warning_num'], 'warning');
 
                 $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             } else {
@@ -246,7 +248,7 @@ class BloodSugarService extends AbstractWarning
         return [$start, $end];
     }
 
-    private function checkResultAndSend($origin, $value, $type)
+    private function checkResultAndSend($consumer, $origin, $value, $type)
     {
 
         $flag = false;
@@ -254,22 +256,29 @@ class BloodSugarService extends AbstractWarning
             case 'low' :
                 // 第二次以后每次出现低血糖均发送
                 if ($origin < $value && $value > 2) {
-                    $flag = true;
+                    $flag = 'low';
                 }
                 break;
 
             case 'warning' :
                 // 血糖记录后的每两次发送一次
                 if ($origin < $value && (($value % 2 == 0) || ($value % 2 == 1 && $value > $origin + 2))) {
-                    $flag = true;
+                    $flag = 'warning';
                 }
                 break;
         }
 
-        // TODO 发送预约随访建议消息模板
-        if ($flag) {
-
-            // 发送模板
+        if ($flag !== false) {
+            $template = $flag == 'low' ? Constant::BLOOD_SUGAR_LOW : Constant::BLOOD_SUGAR_WARNING;
+            if ($template != '') {
+                $array = [
+                    'first' => $consumer['realName'],
+                    'keyword1' => $consumer['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
+            }
         }
+
     }
 }
