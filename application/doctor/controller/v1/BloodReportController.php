@@ -62,7 +62,8 @@ class BloodReportController extends UserInfoController
                 'increaseWeight' => 1,
                 'births' => 1,
                 'hospitalName' => 'xxx',
-                'outpatientName' => 'xxx'
+                'outpatientName' => 'xxx',
+                'bmi' => '12.1'
             ],
             'currentDistributionList' => [
                 "valley_potato" => [
