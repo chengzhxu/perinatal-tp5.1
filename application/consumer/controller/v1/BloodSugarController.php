@@ -107,8 +107,17 @@ class BloodSugarController
                 // 查询营养补充剂信息
                 $where['dict.code'] = 'nutrition_agent_unit';
                 $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where);
+                $end = $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus");
 
-                self::returnMsg(200, $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus"));
+                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', ['record_date' => $date, 'consumer_id' => $userInfo, 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], 'record_type recordType, id resultId');
+                if (!empty($noRecord)) {
+                    foreach ($noRecord as $i => $v) {
+                        $enter = ['recordKey' => '未记录', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1];
+                        array_push($end[$v['recordType']], $enter);
+                    }
+                }
+
+                self::returnMsg(200, $end);
             }
         } else {
 
