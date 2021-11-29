@@ -14,6 +14,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class JobModel
@@ -143,7 +144,7 @@ group by result.`consumer_id`
             ->select();
     }
 
-    public function selectMonitorHospitalList()
+    public function selectMonitorHospitalList($permission)
     {
         return Db::table('t_hospital')
             ->alias('hospital')
@@ -156,7 +157,7 @@ group by result.`consumer_id`
                     'hospitalRole.is_delete' => 0,
                     'permissionsRole.is_delete' => 0,
                     'permissionsList.is_delete' => 0,
-                    'permissionsList.model_code' => 'blood_monitor_remind'
+                    'permissionsList.model_code' => $permission
                 ]
             )
             ->field('distinct hospital.id hospitalId')
@@ -201,5 +202,38 @@ group by result.`consumer_id`
             ->field('userInfo.openid, consumerInfo.id consumerId, consumerInfo.real_name realName')
             ->whereRaw('statistic.high_num * 3 > statistic.record_num')
             ->select();
+    }
+
+    public function selectConsumerBloodList($hospitalId, $page, $pageSize)
+    {
+        return Db::table('t_hospital')
+            ->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospital.id = hospitalOutpatient.hospital_id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'hospital.is_delete' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.id' => $hospitalId,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
+                    'consumerInfo.is_evaluation' => 1,
+                ]
+            )
+            ->field('
+            consumerInfo.consumer_id consumerId,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_state pregnancyState,
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.height,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.births
+            ')
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 }

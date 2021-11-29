@@ -185,7 +185,7 @@ class BloodSugarModel
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
-            ->join('t_standard_food food', 'food.id = result.record_key')
+            ->join('t_standard_food food', 'food.id = result.record_key', 'left')
             ->join('t_sys_dict_item item', 'item.id = result.value_unit')
             ->join('t_sys_dict_new dict', 'dict.id = item.dict_id')
             ->where($where)

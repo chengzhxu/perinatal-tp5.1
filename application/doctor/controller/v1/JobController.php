@@ -29,6 +29,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
+use think\Request;
 
 class JobController
 {
@@ -226,7 +227,7 @@ class JobController
     {
 
         $jobModel = new JobModel();
-        $list = $jobModel->selectMonitorHospitalList();
+        $list = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
         if (!empty($list)) {
             foreach ($list as $item => $hospital) {
                 $hospitalId = $hospital['hospitalId'];
@@ -262,6 +263,29 @@ class JobController
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
         }
+    }
+
+    public function createBloodSugarReport(Request $request)
+    {
+        $jobModel = new JobModel();
+        // 1、 检查具有权限的用户群体
+        $hospitalList = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
+        if (!empty($hospitalList)) {
+            foreach ($hospitalList as $item => $value) {
+                $page = 1;
+                $pageSize = 500;
+                $flag = true;
+                while ($flag) {
+                    $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $page, $pageSize);
+                    if (!empty($list)) {
+
+                    }
+                }
+            }
+        }
+        // 2、 分析完整性
+
+        // 3、
     }
 
     private function composeAndSend($hospitalId, $jobModel)
