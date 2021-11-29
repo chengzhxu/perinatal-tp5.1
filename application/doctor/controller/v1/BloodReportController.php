@@ -46,21 +46,23 @@ class BloodReportController extends UserInfoController
 
         $return = [
             'userInfo' => [
-                'consumer_id' => 272,
-                'record_date' => '2021-11-26',
-                'last_menstrual' => '2021-09-07',
-                'during_pregnancy' => 'early',
-                'pregnancy_state' => 'pregnant',
-                'registration_number' => '124141',
-                'real_name' => '张国荣',
+                'consumerId' => 272,
+                'recordDate' => '2021-11-26',
+                'lastMenstrual' => '2021-09-07',
+                'duringPregnancy' => 'early',
+                'pregnancyState' => 'pregnant',
+                'registrationNumber' => '124141',
+                'realName' => '张国荣',
                 'age' => 28,
-                'current_gestational_week' => '11周4天',
+                'currentGestationalWeek' => '11周4天',
                 'height' => 165,
-                'pregnancy_weight' => 50,
-                'current_bmi' => 18.37,
-                'current_weight' => 51,
-                'increase_weight' => 1,
-                'births' => 1
+                'pregnancyWeight' => 50,
+                'currentBmi' => 18.37,
+                'currentWeight' => 51,
+                'increaseWeight' => 1,
+                'births' => 1,
+                'hospitalName' => 'xxx',
+                'outpatientName' => 'xxx'
             ],
             'currentDistributionList' => [
                 "valley_potato" => [
