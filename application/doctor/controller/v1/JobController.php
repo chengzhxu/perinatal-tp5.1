@@ -271,6 +271,8 @@ class JobController
         // 1、 检查具有权限的用户群体
         $hospitalList = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
         if (!empty($hospitalList)) {
+            $bloodSugarModel = new BloodSugarModel();
+            $interventionModel = new InterventionModel();
             foreach ($hospitalList as $item => $value) {
                 $page = 1;
                 $pageSize = 500;

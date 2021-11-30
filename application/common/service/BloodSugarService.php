@@ -319,4 +319,76 @@ class BloodSugarService extends AbstractWarning
         }
 
     }
+
+    public function checkBloodAndMeal($consumerId, $date, $distributionList, BloodSugarModel $bloodSugarModel)
+    {
+
+        $logBlood = $bloodSugarModel->selectCommon('t_log_blood_sugar', [
+            ['consumer_id', '=', $consumerId],
+            ['record_date', '=', $date],
+            ['is_delete', '=', 0],
+            ['is_mark', 'in', [1, 3]]
+        ], 'record_result recordResult, record_type recordType');
+        if (!empty($logBlood)) {
+            $meal = $bloodSugarModel->getMealType($consumerId, $date);
+            if (!empty($meal)) {
+                $mealList = [];
+                foreach ($meal as $item => $value) {
+                    $mealList[$value['recordType']] = $value['recordType'];
+                }
+
+                $reportList = [];
+                foreach ($logBlood as $item => $value) {
+                    if (isset(Constant::BLOOD_MEAL_MAPPER[$value['recordType']])) {
+                        $flag = true;
+                        foreach (Constant::BLOOD_MEAL_MAPPER[$value['recordType']] as $i => $v) {
+                            if (!isset($mealList[$v])) {
+                                $flag = false;
+                            }
+                        }
+
+                        if ($flag) {
+                            $reportList[$value['recordResult']][$value['recordType']] = [];
+                            foreach (Constant::BLOOD_MEAL_MAPPER[$value['recordType']] as $i => $v) {
+                                array_push($reportList[$value['recordResult']][$value['recordType']], $v);
+                            }
+                        }
+                    }
+                }
+
+                $this->composeContext($reportList);
+            }
+        }
+
+
+
+    }
+
+    private function composeContext($reportList)
+    {
+
+        if (!empty($reportList)) {
+            $context = [];
+            foreach ($reportList as $item => $value) {
+
+            }
+        }
+    }
+
+    private function reportDescribe($item, $value, &$context)
+    {
+        if (!empty($value)) {
+            $reportDescribe = config('bloodsugar.report_describe');
+            ksort($value);
+            $context[$item]['reportDescribe'] = [];
+            foreach ($value as $i => $v) {
+                array_push($context[$item]['reportDescribe'], $reportDescribe[$item][$i]);
+            }
+        }
+    }
+
+    private function commonReason($item, $value, &$context)
+    {
+
+    }
 }

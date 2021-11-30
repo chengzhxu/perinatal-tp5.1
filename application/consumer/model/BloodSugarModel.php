@@ -448,4 +448,23 @@ class BloodSugarModel
             ->field('result.record_date recordDate')
             ->find();
     }
+
+    public function getMealType($consumerId, $date)
+    {
+
+        return Db::table('t_user_record_result')
+            ->alias('result')
+            ->join('t_user_indicator indicator', 'result.record_type = indicator.indicator_code')
+            ->where(
+                [
+                    'result.consumer_id' => $consumerId,
+                    'result.record_date' => $date,
+                    'result.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'indicator.report_code' => 'meals_record_plus',
+                ]
+            )
+            ->field('result.record_type recordType')
+            ->select();
+    }
 }

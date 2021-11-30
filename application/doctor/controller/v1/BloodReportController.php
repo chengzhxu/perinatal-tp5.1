@@ -139,32 +139,6 @@ class BloodReportController extends UserInfoController
                     "total" => "1"
                 ]
             ],
-            'intakeSituation' => [
-                "breakfast" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-                "early_plus" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-                "lunch" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-                "middle_plus" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-                "dinner" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-                "evening_plus" => [
-                    'intakeKcal' => 10,
-                    'recommendKcal' => 10,
-                ],
-            ],
             'reportList' => [
                 'low' => [
                     'reportDescribe' => '您的空腹血糖低，这可能与您昨日晚餐及晚加餐热量摄入不足有关。',
@@ -177,7 +151,61 @@ class BloodReportController extends UserInfoController
                         '若您在一周内出现2次及以上血糖低，强烈建议您及时就诊。'
                     ],
                     'warningMeals' => ['breakfast'],
-                    'intake_describe' => '请您查看您昨日晚餐及晚加餐实际的热量摄入与推荐热量摄入，并参考个体化各餐分配表的推荐摄入热量进行管理，以预防空腹低血糖情况的发生。'
+                    'intake_describe' => '请您查看您昨日晚餐及晚加餐实际的热量摄入与推荐热量摄入，并参考个体化各餐分配表的推荐摄入热量进行管理，以预防空腹低血糖情况的发生。',
+                    'intakeSituation' => [
+                        'yesterday' => [
+                            "breakfast" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "early_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "lunch" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "middle_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "dinner" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "evening_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                        ],
+                        'today' => [
+                            "breakfast" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "early_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "lunch" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "middle_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "dinner" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                            "evening_plus" => [
+                                'intakeKcal' => 10,
+                                'recommendKcal' => 10,
+                            ],
+                        ]
+                    ]
                 ],
                 'high' => [
                     'reportDescribe' => '您的空腹血糖低，这可能与您昨日晚餐及晚加餐热量摄入不足有关。',
@@ -192,6 +220,34 @@ class BloodReportController extends UserInfoController
                     'warningMeals' => ['breakfast'],
                     'intake_describe' => '请您查看您昨日晚餐及晚加餐实际的热量摄入与推荐热量摄入，并参考个体化各餐分配表的推荐摄入热量进行管理，以预防空腹低血糖情况的发生。'
                 ],
+                'intakeSituation' => [
+                    'today' => [
+                        "breakfast" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                        "early_plus" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                        "lunch" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                        "middle_plus" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                        "dinner" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                        "evening_plus" => [
+                            'intakeKcal' => 10,
+                            'recommendKcal' => 10,
+                        ],
+                    ]
+                ]
             ]
         ];
 
