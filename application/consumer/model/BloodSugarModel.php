@@ -467,4 +467,21 @@ class BloodSugarModel
             ->field('result.record_type recordType')
             ->select();
     }
+
+    public function bloodSugarList($consumerId, $type, $page, $pageSize)
+    {
+
+        return Db::table('t_blood_report')
+            ->alias('report')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.sender', 'left')
+            ->where(
+                [
+                    'report.consumer_id' => $consumerId,
+                    'report.is_send' => $type,
+                    'report.is_delete' => 0
+                ]
+            )
+            ->field('report.id reportId, report.real_name realName, report.create_time createTime, doctorInfo.real_name doctorRealName, report.hospital_name hospitalName, report.outpatient_name outpatientName')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
 }

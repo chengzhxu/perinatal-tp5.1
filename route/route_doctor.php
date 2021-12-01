@@ -365,6 +365,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('warningTimingDispose', 'doctor/:version.job/warningTimingDispose', 'get|options');
 
     Route::rule('highBloodVisitTemp', 'doctor/:version.job/highBloodVisitTemp', 'get|options');
+
+    Route::rule('createBloodSugarReport', 'doctor/:version.job/createBloodSugarReport', 'get|options');
 })->middleware('log');
 
 // permissions
@@ -568,4 +570,6 @@ Route::group(['name' => ':version/doctor/outpatient'], function () {
 Route::group(['name' => ':version/doctor/bloodReport'], function () {
 
     Route::rule('bloodReportDetail', 'doctor/:version.bloodReport/bloodReportDetail', 'get|options');
+
+    Route::rule('bloodReportList', 'doctor/:version.bloodReport/bloodReportListByDoctor', 'get|options');
 })->middleware('log');

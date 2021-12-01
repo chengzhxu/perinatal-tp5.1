@@ -204,13 +204,20 @@ group by result.`consumer_id`
             ->select();
     }
 
-    public function selectConsumerBloodList($hospitalId, $page, $pageSize)
+    public function selectConsumerBloodList($hospitalId, $date, $page, $pageSize)
     {
+        $sub = Db::table('t_log_blood_sugar')
+            ->where(['is_delete' => 0, 'record_date' => $date])
+            ->whereIn('is_mark', [1, 3])
+            ->field('consumer_id consumerId')
+            ->group('consumer_id')
+            ->buildSql();
         return Db::table('t_hospital')
             ->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospital.id = hospitalOutpatient.hospital_id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->join($sub . ' blood', 'blood.consumerId = consumerInfo.id')
             ->where(
                 [
                     'hospitalOutpatient.is_delete' => 0,
@@ -225,12 +232,13 @@ group by result.`consumer_id`
                 ]
             )
             ->field('
-            consumerInfo.consumer_id consumerId,
+            consumerInfo.id consumerId,
             consumerInfo.last_menstrual lastMenstrual,
             consumerInfo.pregnancy_state pregnancyState,
             consumerInfo.registration_number registrationNumber,
             consumerInfo.real_name realName,
             consumerInfo.height,
+            consumerInfo.height,birth_date birthDate,
             consumerInfo.pregnancy_weight pregnancyWeight,
             consumerInfo.births
             ')

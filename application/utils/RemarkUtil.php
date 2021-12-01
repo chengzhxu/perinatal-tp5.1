@@ -144,6 +144,8 @@ class RemarkUtil
             'doctorList'                                => '医护端-获取门诊医生列表',
             'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
             'disposeBloodMark'                       => '医护端-清除血糖标记',
+            'bloodReportListByDoctor'              => '医护端-血糖报告列表',
+            'bloodReportDetailByDoctor'           => '医护端-血糖报告详情',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

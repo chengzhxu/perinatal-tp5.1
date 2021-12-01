@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\BaseUtil;
+use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\Constant;
 
@@ -320,7 +321,36 @@ class BloodSugarService extends AbstractWarning
 
     }
 
-    public function checkBloodAndMeal($consumerId, $date, $distributionList, BloodSugarModel $bloodSugarModel)
+    public function reportDetail($reportId)
+    {
+
+        $reportInfo = $this->weiXin->queryCommon('t_blood_report', ['id' => $reportId, 'is_delete' => 0], '*');
+        $reportInfo = CommonUtil::camelCase($reportInfo);
+        $distributionList = $reportInfo['distributionList'];
+        unset($reportInfo['distributionList']);
+
+        $blood = new BloodSugarModel();
+        $detail = $blood->selectCommon('t_blood_report_detail', ['report_id' => $reportId, 'is_delete' => 0], '*');
+
+        $result = [
+            'userInfo' => $reportInfo,
+            'currentDistributionList' => json_decode($distributionList, true),
+            'reportList' => []
+        ];
+        foreach ($detail as $item => $value) {
+            $local = CommonUtil::camelCase($value);
+            $local['reportDescribe'] = json_decode($local['reportDescribe'], true);
+            $local['commonReason'] = json_decode($local['commonReason'], true);
+            $local['strategy'] = json_decode($local['strategy'], true);
+            $local['intakeSituation'] = json_decode($local['intakeSituation'], true);
+            $local['warningMeals'] = json_decode($local['warningMeals'], true);
+            $result['reportList'][$local['warningType']] = $local;
+        }
+
+        return $result;
+    }
+
+    public function checkBloodAndMeal($consumerId, $date, $kcal, BloodSugarModel $bloodSugarModel)
     {
 
         $logBlood = $bloodSugarModel->selectCommon('t_log_blood_sugar', [
@@ -336,7 +366,6 @@ class BloodSugarService extends AbstractWarning
                 foreach ($meal as $item => $value) {
                     $mealList[$value['recordType']] = $value['recordType'];
                 }
-
                 $reportList = [];
                 foreach ($logBlood as $item => $value) {
                     if (isset(Constant::BLOOD_MEAL_MAPPER[$value['recordType']])) {
@@ -354,24 +383,72 @@ class BloodSugarService extends AbstractWarning
                             }
                         }
                     }
+                    if ($value['recordType'] == 1001 || $value['recordType'] == 1002) {
+                        $reportList[$value['recordResult']][$value['recordType']] = [];
+                    }
                 }
 
-                $this->composeContext($reportList);
+                $context = $this->composeContext($reportList, $consumerId, $date, $kcal);
+                return $context;
             }
         }
 
-
-
+        return null;
     }
 
-    private function composeContext($reportList)
+    public function createBloodReport($userInfo, $context, $distributionList, $date)
+    {
+        $week = getGestationalWeek($userInfo['lastMenstrual'], $date);
+        $nowWeight = $this->weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $userInfo['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
+        $report = [
+            'consumer_id' => $userInfo['consumerId'],
+            'record_date' => $date,
+            'last_menstrual' => $userInfo['lastMenstrual'],
+            'during_pregnancy' => getGestationalWeek($userInfo['lastMenstrual'], $date) == 'mid' ? 'middle' : $week,
+            'pregnancy_state' => $userInfo['pregnancyState'],
+            'registration_number' => $userInfo['registrationNumber'],
+            'real_name' => $userInfo['realName'],
+            'age' => birthday($userInfo['birthDate']),
+            'current_gestational_week' => gestationalWeek($userInfo['lastMenstrual']),
+            'height' => $userInfo['height'],
+            'pregnancy_weight' => $userInfo['pregnancyWeight'],
+            'current_bmi' => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2),
+            'current_weight' => $nowWeight['weight'],
+            'increase_weight' => $nowWeight['weight'] - $userInfo['pregnancyWeight'],
+            'births' => $userInfo['births'],
+            'distribution_list' => $distributionList
+        ];
+
+        $reportId = $this->weiXin->insertCommon('t_blood_report', $report);
+
+        foreach ($context['reportList'] as $item => $value) {
+            $detail = [
+                'report_id' => $reportId,
+                'consumer_id' => $userInfo['consumerId'],
+                'warning_type' => $item,
+                'report_describe' => json_encode($value['reportDescribe'], JSON_UNESCAPED_UNICODE),
+                'common_reason' => json_encode($value['commonReason'], JSON_UNESCAPED_UNICODE),
+                'strategy' => json_encode($value['strategy'], JSON_UNESCAPED_UNICODE),
+                'intake_situation' => json_encode($value['intakeSituation'], JSON_UNESCAPED_UNICODE),
+                'warning_meals' => json_encode($value['warningMeals'], JSON_UNESCAPED_UNICODE),
+            ];
+            $this->weiXin->insertCommon('t_blood_report_detail', $detail);
+        }
+    }
+    private function composeContext($reportList, $consumerId, $date, $kcal)
     {
 
         if (!empty($reportList)) {
             $context = [];
             foreach ($reportList as $item => $value) {
-
+                $this->reportDescribe($item, $value, $context);
+                $this->commonReason($item, $value, $context);
+                $this->strategy($item, $value, $context);
+                $this->reportDescribe($item, $value, $context);
+                $this->intakeSituation($item, $value, $consumerId, $date, $kcal, $context);
             }
+
+            return $context;
         }
     }
 
@@ -380,15 +457,134 @@ class BloodSugarService extends AbstractWarning
         if (!empty($value)) {
             $reportDescribe = config('bloodsugar.report_describe');
             ksort($value);
-            $context[$item]['reportDescribe'] = [];
+            $context['reportList'][$item]['reportDescribe'] = [];
+            array_push($context['reportList'][$item]['reportDescribe'], $reportDescribe['common_begin']);
             foreach ($value as $i => $v) {
-                array_push($context[$item]['reportDescribe'], $reportDescribe[$item][$i]);
+                array_push($context['reportList'][$item]['reportDescribe'], $reportDescribe[$item][$i]);
             }
+            array_push($context['reportList'][$item]['reportDescribe'], $reportDescribe['common_end_' . $item]);
+
+            $context['reportList'][$item]['reportDescribe'] = array_unique($context['reportList'][$item]['reportDescribe']);
         }
     }
 
     private function commonReason($item, $value, &$context)
     {
 
+        if (!empty($value)) {
+            $commonReason = config('bloodsugar.reason');
+            ksort($value);
+            $context['reportList'][$item]['commonReason'] = [];
+            array_push($context['reportList'][$item]['commonReason'], $commonReason['common_start']);
+            foreach ($value as $i => $v) {
+                array_push($context['reportList'][$item]['commonReason'], $commonReason[$item][$i]);
+            }
+
+            $context['reportList'][$item]['commonReason'] = array_unique($context['reportList'][$item]['commonReason']);
+        }
+    }
+
+    private function strategy($item, $value, &$context)
+    {
+        if (!empty($value)) {
+            $strategy = config('bloodsugar.strategy');
+            ksort($value);
+            $context['reportList'][$item]['strategy'] = [];
+            $preStrategy = $strategy[$item];
+
+            $special = $strategy[$item . '_special'];
+            $local = [];
+
+            foreach ($value as $i => $v) {
+                if (isset($special['situation'][$i])) {
+                    array_push($local, $special['situation'][$i]);
+                }
+            }
+
+            if (!empty($local)) {
+                $start = $special['common'];
+                $specialOption = join("\r\n", $local);
+                $so = $start . "\r\n" . $specialOption;
+                if ($item == 'low') $preStrategy[2] = $so;
+                if ($item == 'high') {
+                    $preStrategy[4] = $so;
+                    if (isset($value[1001]) || isset($value[1002])) {
+                        $preStrategy[1] = $special['dawn'];
+                    }
+                }
+
+                ksort($preStrategy);
+            }
+
+            $context['reportList'][$item]['strategy'] = array_unique($preStrategy);
+        }
+    }
+
+    private function intakeSituation($item, $value, $consumerId, $date, $kcal, &$context)
+    {
+        if (!empty($value)) {
+
+            $context['reportList'][$item]['warningMeals'] = [];
+            $summer = [];
+
+            $isYesterday = false;
+            foreach ($value as $i => $v) {
+                $summer = array_merge($summer, $v);
+                if ($i == 1001 || $i == 1002) {
+                    $isYesterday = true;
+                }
+            }
+            $summer = array_unique($summer);
+            foreach ($summer as $i => $v) {
+                array_push($context['reportList'][$item]['warningMeals'], $this->swap($v));
+            }
+
+            $today = $this->intake($consumerId, $date, $kcal);
+            $context['reportList'][$item]['intakeSituation']['today'] = $today;
+            if ($isYesterday) {
+                $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($date)));
+                $yesIntake = $this->intake($consumerId, $yesterday, $kcal);
+                $context['reportList'][$item]['intakeSituation']['yesterday'] = $yesIntake;
+            }
+
+            return $context;
+        }
+    }
+
+    private function swap($code)
+    {
+        switch ($code) {
+            case 3001 : return 'breakfast';
+            case 3002 : return 'early_plus';
+            case 3003 : return 'lunch';
+            case 3004 : return 'middle_plus';
+            case 3005 : return 'dinner';
+            case 3006 : return 'evening_plus';
+        }
+    }
+
+    private function intake($consumerId, $date, $kcal)
+    {
+        $proportion = config('bloodsugar.recommend_proportion');
+        $template = [
+            "breakfast" => [],
+            "early_plus" => [],
+            "lunch" => [],
+            "middle_plus" => [],
+            "dinner" => [],
+            "evening_plus" => [],
+        ];
+        $data = $this->weiXin->queryCommon('t_user_kcal_summary', ['consumer_id' => $consumerId, 'record_date' => $date, 'is_delete' => 0], 'breakfast_kcal breakfast, breakfast_plus_kcal early_plus, lunch_kcal lunch, lunch_plus_kcal middle_plus, dinner_kcal dinner, dinner_plus_kcal evening_plus');
+
+        foreach ($template as $item => $value) {
+            if (!empty($data) && $data[$item] != null) {
+                $template[$item]['intakeKcal'] = $data[$item];
+            } else {
+                $template[$item]['intakeKcal'] = 0;
+            }
+            $template[$item]['recommendKcal'] = $kcal * $proportion[$item]['value'][0] . '-' . $kcal * $proportion[$item]['value'][1];
+        }
+
+        return $template;
     }
 }

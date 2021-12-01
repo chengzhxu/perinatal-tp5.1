@@ -326,3 +326,10 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
     // 删除分娩结局
     Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
 })->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/bloodReport'], function () {
+
+    Route::rule('bloodReportDetail', 'consumer/:version.bloodReport/bloodReportDetail', 'get|options');
+
+    Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportListByDoctor', 'get|options');
+})->middleware(['log', 'cors', 'token']);

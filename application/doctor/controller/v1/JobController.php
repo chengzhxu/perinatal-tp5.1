@@ -18,6 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\BloodSugarService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
@@ -273,21 +274,38 @@ class JobController
         if (!empty($hospitalList)) {
             $bloodSugarModel = new BloodSugarModel();
             $interventionModel = new InterventionModel();
+            $bloodSugarService = new BloodSugarService();
+
+            $date = date('Y-m-d', time());
+
             foreach ($hospitalList as $item => $value) {
                 $page = 1;
                 $pageSize = 500;
                 $flag = true;
                 while ($flag) {
-                    $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $page, $pageSize);
-                    if (!empty($list)) {
+                    $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
+                    if (count($list) != 0) {
+                        foreach ($list as $i => $v) {
+                            $intervention = $interventionModel->getDistributionList($v['consumerId']);
+                            if (!empty($intervention)) {
+                               if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
+                                   $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel);
 
+                                   if (!empty($context)) {
+                                       $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date);
+                                   }
+                               }
+                            }
+                        }
+                    } else {
+                        $flag = false;
                     }
+                    $page++;
                 }
             }
         }
-        // 2、 分析完整性
 
-        // 3、
+        self::returnMsg();
     }
 
     private function composeAndSend($hospitalId, $jobModel)
