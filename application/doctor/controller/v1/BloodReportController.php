@@ -90,5 +90,15 @@ class BloodReportController extends UserInfoController
         self::returnMsg(200, $report);
     }
 
+    public function operationReport(Request $request)
+    {
 
+        $reportId = $request->put("reportId", '');
+        if ($reportId == '') {
+            self::returnMsg(4400);
+        }
+
+        $update = [];
+        $request->put('operationType', '');
+    }
 }
