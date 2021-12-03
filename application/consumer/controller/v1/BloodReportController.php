@@ -68,7 +68,7 @@ class BloodReportController
      * @name time
      * @param Request $request
      */
-    public function bloodReportDetailByDoctor(Request $request, BloodSugarService $bloodSugarService)
+    public function bloodReportDetail(Request $request, BloodSugarService $bloodSugarService)
     {
 
         $userInfo = $request->userInfo;
