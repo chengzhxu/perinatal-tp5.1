@@ -146,6 +146,8 @@ class RemarkUtil
             'disposeBloodMark'                       => '医护端-清除血糖标记',
             'bloodReportListByDoctor'              => '医护端-血糖报告列表',
             'bloodReportDetailByDoctor'           => '医护端-血糖报告详情',
+            'operationReport'                        => '医护端-保存或发送血糖报告',
+
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',

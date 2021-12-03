@@ -94,9 +94,8 @@ class BloodReportController extends UserInfoController
         self::returnMsg(200, $report);
     }
 
-    public function operationReport(Request $request)
+    public function operationReportByDoctor(Request $request)
     {
-
         $param = $request->put();
         $bloodReportValidate = new BloodReportValidate();
         // 校验 不合法添加信息
@@ -110,6 +109,15 @@ class BloodReportController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == null) {
             self::returnMsg(5601);
         }
+
+        /** 校验签名 */
+        self::checkSign(
+            $this->userInfo['unionid'],
+            $this->userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_DOCTOR,
+            RemarkUtil::remark(__FUNCTION__)
+        );
 
         $update = [
             'hospitalName' => $param['hospitalName'],
