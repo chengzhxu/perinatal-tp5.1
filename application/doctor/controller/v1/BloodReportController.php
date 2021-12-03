@@ -131,7 +131,7 @@ class BloodReportController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                $url = '';
+                $url = $param['reportId'];
                 BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
                 break;
             default :
