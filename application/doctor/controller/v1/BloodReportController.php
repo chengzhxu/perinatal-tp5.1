@@ -120,8 +120,8 @@ class BloodReportController extends UserInfoController
         );
 
         $update = [
-            'hospitalName' => $param['hospitalName'],
-            'outpatientName' => $param['outpatientName'],
+            'hospital_name' => $param['hospitalName'],
+            'outpatient_name' => $param['outpatientName'],
         ];
         switch ($param['operationType']) {
             case 1 : $update['is_print'] = 1;break;
