@@ -467,6 +467,11 @@ class Constant
             'content' => '亲爱的孕妈妈，由于您多次出现高血糖，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
             'isSend' => 0,
         ],
+        'blood_report_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新血糖指导报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
     ];
 
     const PREGNANCY_STATE = [

@@ -28,22 +28,31 @@ class BloodReportValidate extends Validate
      * @var array 规则，信息
      */
     protected $rule = [
-        'mobile'         => 'require',
-        'password'       => 'require',
+        'reportId'         => 'require',
+        'consumerId'     => 'require',
+        'operationType'       => 'require',
+        'hospitalName' => 'require',
+        'outpatientName' => 'require',
     ];
 
     /**
      * @var array 状态信息
      */
     protected $message = [
-        'mobile'      => '请填写手机号',
-        'password'      => '请填写登陆密码',
+        'reportId'      => '报告iD不能为空',
+        'operationType'      => '操作类型不能为空',
+        'hospitalName' => '医院名称不能为空',
+        'outpatientName' => '门诊名称不能为空',
+        'consumerId' => '患者id',
     ];
 
     protected $scene = [
         'operationReport' => [
-            'mobile',
-            'password',
+            'reportId',
+            'operationType',
+            'hospitalName',
+            'outpatientName',
+            'consumerId'
         ],
     ];
 

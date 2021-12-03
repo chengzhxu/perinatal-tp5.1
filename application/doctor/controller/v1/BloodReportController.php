@@ -13,9 +13,13 @@
 namespace app\doctor\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
 use app\consumer\model\BloodSugarModel;
+use app\doctor\model\InterventionModel;
+use app\doctor\validate\BloodReportValidate;
+use app\utils\BaseUtil;
 use app\utils\RemarkUtil;
 use think\Request;
 
@@ -93,12 +97,42 @@ class BloodReportController extends UserInfoController
     public function operationReport(Request $request)
     {
 
-        $reportId = $request->put("reportId", '');
-        if ($reportId == '') {
-            self::returnMsg(4400);
+        $param = $request->put();
+        $bloodReportValidate = new BloodReportValidate();
+        // 校验 不合法添加信息
+        if (!$bloodReportValidate->scene('operationReport')->check($param)) {
+
+            self::returnMsg(4400, [], $bloodReportValidate->getError());
         }
 
-        $update = [];
-        $request->put('operationType', '');
+        $intervention = new InterventionModel();
+        $consumerInfo = $intervention->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo) || $consumerInfo == null) {
+            self::returnMsg(5601);
+        }
+
+        $update = [
+            'hospitalName' => $param['hospitalName'],
+            'outpatientName' => $param['outpatientName'],
+        ];
+        switch ($param['operationType']) {
+            case 1 : $update['is_print'] = 1;break;
+            case 2 :
+                $update['is_send'] = 1;
+                $array = [
+                    'keyword1' => $consumerInfo['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                $url = '';
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
+                break;
+            default :
+                self::returnMsg(4400);
+        }
+
+        $weiXin = new Weixin();
+        $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
+
+        self::returnMsg();
     }
 }
