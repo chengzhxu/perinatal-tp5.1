@@ -572,4 +572,6 @@ Route::group(['name' => ':version/doctor/bloodReport'], function () {
     Route::rule('bloodReportDetail', 'doctor/:version.bloodReport/bloodReportDetailByDoctor', 'get|options');
 
     Route::rule('bloodReportList', 'doctor/:version.bloodReport/bloodReportListByDoctor', 'get|options');
+
+    Route::rule('operationReport', 'doctor/:version.bloodReport/operationReport', 'put|options');
 })->middleware('log');
