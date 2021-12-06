@@ -216,6 +216,7 @@ class RemarkUtil
             'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
             'deliveryList'                    => '孕妇端-分娩结局信息列表',
             'deleteDeliver'                  => '孕妇端-删除分娩结局',
+            'noMealsRecord'               => '孕妇端-未食用记录'
         ];
 
 

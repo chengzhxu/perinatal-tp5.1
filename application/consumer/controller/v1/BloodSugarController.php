@@ -1075,6 +1075,36 @@ class BloodSugarController
         self::returnMsg();
     }
 
+    public function noMealsRecord(Request $request)
+    {
+
+        $param = $request->post();
+        $userInfo = $request->userInfo;
+
+        if ($param['consumerId'] == null || $param['recordDate'] == null || $param['recordType']) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $insert = [
+            'consumer_id' => $param['consumerId'],
+            'record_date' => $param['recordDate'],
+            'record_type' => $param['recordType'],
+            'extra_type' => 1,
+        ];
+        $weiXin->insertCommon('t_user_record_result', $insert);
+
+        self::returnMsg();
+    }
+
     /**
      * 方法描述 操作饮食plus版本
      *
