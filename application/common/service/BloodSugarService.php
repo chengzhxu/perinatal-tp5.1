@@ -444,7 +444,6 @@ class BloodSugarService extends AbstractWarning
                 $this->reportDescribe($item, $value, $context);
                 $this->commonReason($item, $value, $context);
                 $this->strategy($item, $value, $context);
-                $this->reportDescribe($item, $value, $context);
                 $this->intakeSituation($item, $value, $consumerId, $date, $kcal, $context);
             }
 
