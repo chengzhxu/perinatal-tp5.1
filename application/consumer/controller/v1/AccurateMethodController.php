@@ -48,7 +48,7 @@ class AccurateMethodController
     {
 
         $userInfo = $request->userInfo;
-
+        $channelType = $request->get('channelType', '');
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -62,9 +62,14 @@ class AccurateMethodController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        $where = ['accurate.is_send' => 1];
+        if ($channelType != '') {
+            $where['accurate.channel_type'] = $channelType;
+        }
+
         $accurateMethodModel = new AccurateMethodModel();
         $prefix = '24/72h膳食回顾报告';
-        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, ['accurate.is_send' => 1], $page, $pageSize);
+        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, $where, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }

@@ -203,5 +203,14 @@ return [
         'middle_plus' => ['value' => [0.05, 0.1], 'context' => '5%-10%'],
         'dinner' => ['value' => [0.2, 0.3], 'context' => '20%-30%'],
         'evening_plus' => ['value' => [0.05, 0.1], 'context' => '5%-10%'],
+    ],
+
+    'recommend_mapper' => [
+        'breakfastKcal' => 'breakfast',
+        'breakfastPlusKcal' => 'early_plus',
+        'lunchKcal' => 'lunch',
+        'lunchPlusKcal' => 'middle_plus',
+        'dinnerKcal' => 'dinner',
+        'dinnerPlusKcal' => 'evening_plus',
     ]
 ];

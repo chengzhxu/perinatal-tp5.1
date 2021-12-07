@@ -290,6 +290,7 @@ class AccurateMethodController extends UserInfoController
                 'current_group' => $consumerInfo['groupLabel'],
                 'during_pregnancy' => $week,
                 'edition_record' => 1,
+                'channel_type' => isset($param['channelType']) && $param['channelType'] != null ? $param['channelType'] : 0
             ];
 
             if (isset($param['resultAndAdvice'])) {
@@ -322,6 +323,9 @@ class AccurateMethodController extends UserInfoController
             }
             if (isset($param['recipeCategory'])) {
                 $save['recipe_category'] = $param['recipeCategory'];
+            }
+            if (isset($param['everyMeals'])) {
+                $save['every_meals'] = json_encode($param['everyMeals'], JSON_UNESCAPED_UNICODE);
             }
 
             $consumer = new WxConsumerInfoModel();
@@ -564,6 +568,7 @@ class AccurateMethodController extends UserInfoController
     {
 
         $consumerId = $request->get('consumerId', '');
+        $channelType = $request->get('channelType', '');
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -582,9 +587,14 @@ class AccurateMethodController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        $where = [];
+        if ($channelType != '') {
+            $where['accurate.channel_type'] = $channelType;
+        }
+
         $accurateMethodModel = new AccurateMethodModel();
         $prefix = '24/72h膳食回顾报告';
-        $result = $accurateMethodModel->getAccurateReportList($consumerId, $prefix, [], $page, $pageSize);
+        $result = $accurateMethodModel->getAccurateReportList($consumerId, $prefix, $where, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
@@ -793,6 +803,7 @@ class AccurateMethodController extends UserInfoController
         $endDate = $request->get("endDate", '');
         $consumerId = $request->get("consumerId", '');
         $reportId = $request->get("reportId", '');
+        $channelType = $request->get("channelType", '');
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -979,7 +990,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
         } else {
             $weekLocal = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
-            $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal);
+            $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal, $channelType);
             $result['accurateInfo']['resultAndAdvice'] = $resultAndAdvice;
         }
 
@@ -1107,6 +1118,12 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        // 三餐热量分布添加和标准的对比值
+        if ($reportId == '' && $channelType == 1) {
+            $everyMeals = $this->mealIntake($result['reportResult']);
+            $result['accurateInfo']['everyMeals'] = $everyMeals;
+        }
+
 
         self::returnMsg(200, $result);
     }
@@ -1172,5 +1189,52 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         self::returnMsg(200, ['page' => getPage($page, $pageSize, $count[0]['count']), 'data' => $listDate]);
+    }
+
+    private function mealIntake($foods)
+    {
+        $food = $foods['food'];
+        $count = count($food);
+        $return = [
+            'breakfastKcal' => 0,
+            'breakfastPlusKcal' => 0,
+            'lunchKcal' => 0,
+            'lunchPlusKcal' => 0,
+            'dinnerKcal' => 0,
+            'dinnerPlusKcal' => 0,
+            'totalKcal' => 0,
+            'targetKcal' => 0,
+        ];
+        foreach ($food as $item => $value) {
+            $kcalInfo = $value['kcalInfo'];
+            foreach ($kcalInfo as $i => $v) {
+                if (isset($return[$i])) {
+                    $return[$i] = $return[$i] + $v;
+                }
+            }
+        }
+
+        $proportion = config('bloodsugar.recommend_proportion');
+        $mapper = config('bloodsugar.recommend_mapper');
+        $totalKcal = $return['totalKcal'];
+        $targetKcal = $return['targetKcal'];
+        unset($return['totalKcal']);
+        unset($return['targetKcal']);
+
+        $result = [];
+        foreach ($return as $item => $value) {
+            $result[$item]['intake'] = round($value / $count, 2);
+            if ($totalKcal == 0) {
+                $result[$item]['intakeProportion'] = '0%';
+            } else {
+                $result[$item]['intakeProportion'] = round($value / $totalKcal, 2) * 100 . '%';
+            }
+
+            $i = $mapper[$item];
+            $result[$item]['recommendKcal'] = $targetKcal * $proportion[$i]['value'][0] . '-' . $targetKcal * $proportion[$i]['value'][1];
+            $result[$item]['recommendProportion'] = $proportion[$i]['context'];
+        }
+
+        return $result;
     }
 }
