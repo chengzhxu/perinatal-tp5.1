@@ -165,12 +165,14 @@ group by result.`consumer_id`
 
     }
 
-    public function selectMonitorPeople($hospital, $extra)
+    public function selectMonitorPeople($hospital, $extra, $lapse)
     {
-        Db::table('t_consumer_record_latest')
+        return Db::table('t_consumer_record_latest')
             ->alias('latest')
             ->join('t_attention attention', 'latest.consumer_id = attention.attention_user')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = latest.consumer_id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
                     'latest.is_delete' => 0,
@@ -178,10 +180,40 @@ group by result.`consumer_id`
                     'attention.user_type' => 2,
                     'hospitalOutpatient.hospital_id' => $hospital,
                     'hospitalOutpatient.is_delete' => 0,
+                    'userInfo.user_type' => 1,
                 ]
             )
-            ->field('distinct latest.consumer_id consumerId')
-            ->having("DATEDIFF(NOW(), latest.{$extra}) % 3 = 0")
+            ->field('distinct latest.consumer_id consumerId, userInfo.openid, consumerInfo.real_name realName')
+            ->having("DATEDIFF(NOW(), latest.{$extra}) % {$lapse} = 0")
+            ->select();
+    }
+
+    public function selectIncompletePeople($hospital, $date)
+    {
+
+        $sub = Db::table('t_log_blood_sugar')
+            ->where([['is_mark', '!=', 0], ['record_date', '=', $date], ['is_delete', '=', 0]])
+            ->field('consumer_id consumerId, group_concat(record_type) recordType')
+            ->group('consumer_id')
+            ->select();
+
+        return Db::table($sub)
+            ->alias('bloodSugar')
+            ->join('t_wx_consumer_info consumerInfo', 'bloodSugar.consumerId = consumerInfo.id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_attention attention', 'bloodSugar.consumer_id = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'hospitalOutpatient.hospital_id' => $hospital,
+                    'hospitalOutpatient.is_delete' => 0,
+                    'userInfo.user_type' => 1,
+                ]
+            )
+            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType')
+            ->group('consumerInfo.id')
             ->select();
     }
 

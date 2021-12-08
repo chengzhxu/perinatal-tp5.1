@@ -308,20 +308,112 @@ class JobController
         self::returnMsg();
     }
 
-    private function composeAndSend($hospitalId, $jobModel)
+    /**
+     * 方法描述 运动、膳食、血糖
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function variousMonitor(Request $request)
     {
 
-        $bloodLatest = $jobModel->selectMonitorPeople($hospitalId, 'blood_latest');
-        if (!empty($bloodLatest)) {
+        $lapse = $request->get('lapse', '');
+        $extra = $request->get('extra', '');
+        if ($lapse == '' || $extra == '') {
+            self::returnMsg(4400);
+        }
+
+        $jobModel = new JobModel();
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
+            $bloodSugarModel = new BloodSugarModel();
+            $date = date('Y-m-d H:i', time());
+            foreach ($list as $item => $value) {
+                switch ($extra) {
+                    case 'blood_incomplete_recode' :
+
+                        $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
+                        if (!empty($dataLatest)) {
+                            foreach ($dataLatest as $i => $v) {
+                                $meal = $bloodSugarModel->getMealType($v['consumerId'], $date);
+                                $flag = empty($meal) ? true : $this->trailInComplete($meal, $v['recordType']);
+
+                                if ($flag) {
+                                    $array = [
+                                        'first' => $v['realName'],
+                                        'keyword1' => $v['realName'],
+                                        'keyword2' => date('Y-m-d H:i', time()),
+                                    ];
+                                    BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
+                                }
+                            }
+                        }
+
+                        break;
+                    default :
+                        $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
+                        if (!empty($dataLatest)) {
+                            foreach ($dataLatest as $i => $v) {
+                                $array = [
+                                    'first' => $v['realName'],
+                                    'keyword1' => $v['realName'],
+                                    'keyword2' => date('Y-m-d H:i', time()),
+                                ];
+                                BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
+                            }
+                        }
+                        break;
+                }
+            }
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 记录不完整
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function recodeIncomplete(Request $request)
+    {
+        $extra = $request->get('extra', '');
+        if ($extra == '') {
+            self::returnMsg(4400);
+        }
+
+        $jobModel = new JobModel();
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
 
         }
-        $sportLatest = $jobModel->selectMonitorPeople($hospitalId, 'sport_latest');
-        if (!empty($sportLatest)) {
+    }
 
+    private function trailInComplete($meal, $recordType)
+    {
+        $mealList = [];
+        foreach ($meal as $item => $value) {
+            $mealList[$value] = $value;
         }
-        $dietLatest = $jobModel->selectMonitorPeople($hospitalId, 'diet_latest');
-        if (!empty($dietLatest)) {
+        $recode = explode(',', $recordType);
+        $flag = false;
+        foreach ($recode as $item => $value) {
+            $local = Constant::BLOOD_MEAL_MAPPER[$value];
+            foreach ($local as $i => $v) {
+                if (!isset($mealList[$v])) {
 
+                    return true;
+                }
+            }
         }
+
+        return $flag;
     }
 }
