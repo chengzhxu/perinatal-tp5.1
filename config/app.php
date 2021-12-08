@@ -193,5 +193,12 @@ return [
             // 跳转用户测评问卷页面
             'measurement' => 'https://testperinatalpeople.doctopia.com.cn/consumer.html#/measurement'
         ],
-    ]
+
+        'web_host'=>  Env::get('CONSUMER_WEB_HOST', 'https://t-perinatal-people.doctopia.com.cn')
+    ],
+
+    'yly_partner' => [
+        'encryptKey' => Env::get('PARTNER_ENCRYPTKEY', '1564BB30561FCCDB7A6A193B5FE49BB8'),
+        'signKey'    => Env::get('PARTNER_SIGNKEY', '74794556921C9B89A642BFE8DEDF9219'),
+    ],
 ];

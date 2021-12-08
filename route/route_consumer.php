@@ -17,6 +17,13 @@ use think\facade\Route;
  * 孕妇端（消费者）
  */
 
+Route::group(['name' => ':version/consumer/register'], function () {
+    //北京妇产公众号导流用户
+    Route::rule('frompartner', 'consumer/:version.auth/partnerRegister', 'get');
+    Route::rule('gettestdata', 'consumer/:version.auth/getTestData', 'get');
+
+})->middleware(['log']);
+
 //
 Route::group(':version/consumer', function () {
 
@@ -94,6 +101,8 @@ Route::group(':version/consumer', function () {
         Route::rule('selectInterventionList', 'consumer/:version.my/selectInterventionList', 'get|options');
 
         Route::rule('myReportState', 'consumer/:version.my/myReportState', 'get|options');
+
+        Route::rule('reportIsReady', 'consumer/:version.my/reportIsReady', 'get');
     });
 
 

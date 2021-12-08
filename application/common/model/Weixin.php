@@ -217,7 +217,7 @@ WHERE doctorInfo.is_delete = 0
     public function selectConInfo($openid)
     {
         return Db::name('config')->query(
-            '
+            "
 SELECT 
   consumerInfo.*, 
   userInfo.nickname, 
@@ -237,8 +237,7 @@ FROM
 WHERE consumerInfo.is_delete = 0 
   AND userInfo.is_delete = 0 
   AND userInfo.user_type = 1 
-  AND userInfo.openid = ? ',
-            [$openid]
+  AND (userInfo.openid = '{$openid}' OR consumerInfo.id = '{$openid}')"
         );
     }
 

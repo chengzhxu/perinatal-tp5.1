@@ -14,6 +14,7 @@ namespace app\common\model;
 
 
 use think\Model;
+use think\Db;
 
 class AttentionModel extends Model
 {
@@ -29,5 +30,12 @@ class AttentionModel extends Model
 
     const USER_TYPE_DOCTOR   = 1; // 关注者类型-医生
     const USER_TYPE_CONSUMER = 2; // 关注者类型-消费者
+
+
+    public function item($filter, $field = '*')
+    {
+        return Db::table($this->table)->where($filter)->field($field)->find();
+    }
+
 
 }

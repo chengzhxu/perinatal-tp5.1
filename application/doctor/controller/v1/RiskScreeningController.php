@@ -154,9 +154,14 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['profession'] = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
 
-        $baseInfo['age'] = birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
-        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['age']             = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
+
+        $bmi = '';
+        if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
+            $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        }
+
         $baseInfo['bmi'] = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
@@ -187,9 +192,12 @@ class RiskScreeningController extends UserInfoController
         $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
         $res['isEarlyOverWeight'] = $isEarlyOverWeight;
 
-        $week = getGestationalWeek($baseInfo['lastMenstrual'], $res['updateTime']);
-        $week = $week == 'mid' ? 'middle' : $week;
-        $baseInfo['pregnancy'] = $week;
+        $baseInfo['pregnancy'] = '';
+        if ( !empty($baseInfo['lastMenstrual'])) {
+            $week                  = getGestationalWeek($baseInfo['lastMenstrual'], $res['updateTime']);
+            $week                  = $week == 'mid' ? 'middle' : $week;
+            $baseInfo['pregnancy'] = $week;
+        }
 
         $data = [
             'baseInfo' => $baseInfo,

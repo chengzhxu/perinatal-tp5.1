@@ -12,8 +12,8 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\common\exception\FailureException;
+use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -32,6 +32,8 @@ use think\Controller;
 use think\facade\Cache;
 use think\Request;
 use think\Validate;
+use app\utils\YlySignService;
+use app\consumer\service\PartnerService;
 
 class AuthController extends Controller
 {
@@ -46,7 +48,7 @@ class AuthController extends Controller
      * @author   Dylan
      * @datetime 2019-07-31 14:19
      *
-     * @param  Request  $request
+     * @param  Request $request
      */
     public function sendsms(Request $request)
     {
@@ -62,7 +64,7 @@ class AuthController extends Controller
             ]
         );
 
-        if (!$validate->check($data)) {
+        if ( !$validate->check($data)) {
             self::returnMsg(6110, [], $validate->getError());
         }
 
@@ -76,9 +78,9 @@ class AuthController extends Controller
         );
 
         // 2.发送验证码
-        $randNum = randomkeys(4, true);
+        $randNum = randomkeys(4, TRUE);
         $content = (new SendSmsUtil)->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randNum]);
-        $redis = Cache::store('redis');
+        $redis   = Cache::store('redis');
         $redis->set(
             sprintf(Constant::REDIS_MOBILE_PREFIX, $data['mobile'], $userInfo['openid']),
             $randNum,
@@ -106,7 +108,7 @@ class AuthController extends Controller
      * @author   Dylan
      * @datetime 2019-07-31 10:53
      *
-     * @param  Request  $request
+     * @param  Request $request
      * @throws FailureException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -114,7 +116,7 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $params = $request->param();
@@ -129,18 +131,18 @@ class AuthController extends Controller
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate;
-        if (!$validate->scene('register')->check($params)) {
+        if ( !$validate->scene('register')->check($params)) {
             self::returnMsg(6120, [], $validate->getError());
         }
 
         // 2.验证码校验
         /** 检验验证码是否正确 */
-        $obj = model('Weixin')->queryDataDict('msg_code');
+        $obj      = model('Weixin')->queryDataDict('msg_code');
         $objArray = $obj->toArray();
-        $redis = Cache::store('redis');
+        $redis    = Cache::store('redis');
         if ($objArray['data'][0]['item_value'] != $params['validate_code']) {
             $code = $redis->get(sprintf(Constant::REDIS_MOBILE_PREFIX, $params['mobile'], $userInfo['openid']));
-            if ($code == null) {
+            if ($code == NULL) {
                 self::returnMsg(4402);
             }
             if ($code != $params['validate_code']) {
@@ -157,13 +159,33 @@ class AuthController extends Controller
             RemarkUtil::remark($request->moduleControllerAction)
         );
 
+        $userModel = new WxConsumerInfoModel();
+        $userItem  = $userModel->item(['mobile' => $params['mobile']], 'id,user_id,perfect_status');
+
+        //对接北京妇产的临时解决方案,没得办法了。。。。
+        if ( !empty($userItem) && $userItem['id'] != $userInfo['id']) {
+
+            $attModel    = new AttentionModel();
+            $wxUserModel = new WxUserInfoModel();
+
+            $userModel->save(['is_delete' => 1], ['id' => $userInfo['id']]);
+            $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
+            $wxUserModel->save(['openid' => $userInfo['openid'], 'unionid' => $userInfo['unionid']],
+                ['id' => $userItem['user_id']]
+            );
+
+            $attModel->save(['is_delete' => 1], ['attention_user' => $userInfo['id']]);
+
+            self::returnMsg(200, ['perfect_status' => intval($userItem['perfect_status'])], '注册成功');
+        }
+
         //  更新
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
             [
-                'mobile' => $params['mobile'],
-                'real_name' => $params['real_name'],
-                'reg_time' => date("Y-m-d H:i:s"),
+                'mobile'          => $params['mobile'],
+                'real_name'       => $params['real_name'],
+                'reg_time'        => date("Y-m-d H:i:s"),
                 'register_status' => 1,
             ]
         );
@@ -183,7 +205,7 @@ class AuthController extends Controller
     {
 
         $userInfo = $request->userInfo;
-        $param = $request->put();
+        $param    = $request->put();
 
         if ($userInfo['register_status'] == 0) {
             self::returnMsg(5001);
@@ -203,14 +225,13 @@ class AuthController extends Controller
         );
 
         $weiXin = new Weixin();
-
         $data = [
-            'birth_date' => $param['birthDate'],
-            'profession' => $param['profession'],
-            'height' => $param['height'],
-            'perfect_status' => 1,
-            'perfect_time' => date('Y-m-d H:i:s', time()),
-            'pregnancy_state' => $param['pregnancyState'],
+            'birth_date'          => $param['birthDate'],
+            'profession'          => $param['profession'],
+            'height'              => $param['height'],
+            'perfect_status'      => 1,
+            'perfect_time'        => date('Y-m-d H:i:s', time()),
+            'pregnancy_state'     => $param['pregnancyState'],
             'registration_number' => $param['registrationNumber'],
         ];
 
@@ -220,16 +241,16 @@ class AuthController extends Controller
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
-            $data['last_menstrual'] = $param['lastMenstrual'];
-            $data['births'] = $param['births'];
-            $data['due_date'] = dueDate($param['lastMenstrual']);
+            $data['last_menstrual']   = $param['lastMenstrual'];
+            $data['births']           = $param['births'];
+            $data['due_date']         = dueDate($param['lastMenstrual']);
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-            $consumer = new WxConsumerInfoModel();
-            $consumer->id = $userInfo['id'];
+            $consumer                  = new WxConsumerInfoModel();
+            $consumer->id              = $userInfo['id'];
             $consumer->pregnancy_state = Constant::PREGNANCY_STATE[0];
 
             // 若为孕前 则孕前体重则是当前体重
@@ -237,10 +258,10 @@ class AuthController extends Controller
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
-            $consumer = new WxConsumerInfoModel();
+            $consumer     = new WxConsumerInfoModel();
             $consumer->id = $userInfo['id'];
 
-            $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+            $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
 
             $weightService = new WeightService();
             $weightService->resetCurve($consumer, $bmi);
@@ -259,7 +280,7 @@ class AuthController extends Controller
      * @author   Dylan
      * @datetime 2019-08-10 14:30
      *
-     * @param  Request  $request
+     * @param  Request $request
      */
     public function status(Request $request)
     {
@@ -274,7 +295,7 @@ class AuthController extends Controller
             RemarkUtil::remark($request->moduleControllerAction)
         );
 
-        $weiXin = new Weixin();
+        $weiXin    = new Weixin();
         $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
 
         $data = [
@@ -286,6 +307,56 @@ class AuthController extends Controller
         ];
 
         self::returnMsg(200, $data, '');
+    }
+
+    /**
+     * 布谷引流注册方法
+     * @param Request $request
+     */
+    public function partnerRegister(Request $request)
+    {
+        $params   = $request->get();
+        $rule     = ['registerData' => 'require'];
+        $validate = $this->validate($params, $rule);
+
+        if ($validate !== TRUE) {
+            self::returnMsg(71001, [], $validate);
+        }
+
+        $signService = new YlySignService(config('app.yly_partner'));
+        $data        = $signService->decrypt($params['registerData']);
+
+        if ($data == FALSE) {
+            self::returnMsg(71002, [], '数据解密失败');
+        }
+
+        $data = json_decode($data, TRUE);
+        if ($signService->checkSign($data) !== TRUE) {
+            self::returnMsg(71003, [], '签名错误');
+        }
+
+        $result = (new PartnerService())->channelUserRegister($data);
+
+        if ($result['code'] !== 200) {
+            self::returnMsg(71004, [], '注册失败请刷新重试');
+        }
+
+        $url = config('app.location.web_host');
+        $url .= "/consumer.html#/gdm?token={$result['data']['token']}";
+
+        return $this->redirect($url);
+    }
+
+    public function getTestData(Request $request)
+    {
+        $params = $request->get();
+
+        $signService    = new YlySignService(config('app.yly_partner'));
+        $params['sign'] = $signService->getSign($params);
+        $str            = $signService->encrypt(json_encode($params, 256));
+        $registerData   = urlencode($str);
+
+        self::returnMsg(200, [$registerData], 'success');
     }
 }
 

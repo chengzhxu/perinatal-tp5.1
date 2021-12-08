@@ -211,6 +211,31 @@ class RiskScreeningController
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
         $riskScreeningService->insertRiskIllness($userInfo['id'], $feature);
 
+        $weiXin->updateCommon('t_wx_consumer_info',
+            [
+                'id' => $userInfo['id'],
+                'is_delete'   => 0
+            ],
+            [
+                'perfect_time'    => date("Y-m-d H:i:s"),
+                'perfect_status'  => 1,
+            ]
+        );
+
+        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+            $iscompletion = $weiXin->queryCommon('t_consumer_pregnancy_weight',
+                ['consumer_id' => $userInfo['id']],'id');
+
+            $isUpdate     = !empty($iscompletion) ? TRUE : FALSE;
+            $consumer     = new WxConsumerInfoModel();
+            $consumer->id = $userInfo['id'];
+
+            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
+
+            $weightService = new WeightService();
+            $weightService->resetCurve($consumer, $bmi,$isUpdate);
+        }
+
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }
 
@@ -253,9 +278,14 @@ class RiskScreeningController
         $baseInfo['profession'] = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
 
-        $baseInfo['age'] = birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
-        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['age'] = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
+
+        $bmi = '';
+        if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
+            $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        }
+
         $baseInfo['bmi'] = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];

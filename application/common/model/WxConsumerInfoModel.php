@@ -5,7 +5,6 @@ namespace app\common\model;
 use think\Db;
 use think\Model;
 
-
 /**
  * Class TWxConsumerInfoModel
  *
@@ -79,8 +78,9 @@ class WxConsumerInfoModel extends Model
      * @datetime 2019/8/15 18:47
      *
      */
-    public function getOpenId($consumerId) {
-        $res = Db::name($this -> table)
+    public function getOpenId($consumerId)
+    {
+        $res = Db::name($this->table)
             ->alias("t")
             ->field("t1.openid openId, t1.nickname nickname")
             ->join("t_wx_user_info t1", "t.user_id = t1.id", "inner")
@@ -89,7 +89,12 @@ class WxConsumerInfoModel extends Model
             ])
             ->find();
 
-        return$res;
+        return $res;
+    }
+
+    public function item($filter, $field = '*')
+    {
+        return Db::table($this->table)->where($filter)->field($field)->find();
     }
 
 }

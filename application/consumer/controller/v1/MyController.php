@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\consumer\model\MyModel;
@@ -23,6 +24,7 @@ use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use PHPUnit\Util\Filesystem;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -191,5 +193,23 @@ class MyController extends Controller
         $result = $my->reportState($consumerId);
 
         self::returnMsg(200, $result[0]);
+    }
+
+    /**
+     * 查询报告是否生成
+     * @param Request $request
+     */
+    public function reportIsReady(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'is_send' => 1, 'is_delete' => 0], '*');
+
+        $isReady = !empty($item) ? TRUE : FALSE;
+
+        self::returnMsg(200, ['isReady' => $isReady]);
     }
 }
