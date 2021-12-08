@@ -42,6 +42,7 @@ class PartnerService
             $wxuserModel = (new WxUserInfoModel());
             $wxUserId    = $wxuserModel->insertGetId([
                 'openid'         => $params['openid'],
+                'unionid'        => $params['openid'],
                 'user_type'      => 1,
                 'operate_remark' => '合作渠道注册用户'
             ]);
