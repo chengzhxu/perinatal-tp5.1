@@ -35,6 +35,10 @@ class CalculatUtil
      */
     public static function bmi($height, $weight){
 
+        if(empty($height) || empty($weight)){
+            return 0;
+        }
+
         return $weight / ( $height * $height);
     }
 
