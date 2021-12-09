@@ -291,6 +291,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $report['recommendedIntake'] = ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']];
         $report['recommended'] = ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']];
         $report['isSave'] = $res['is_save'];
+        $report['channelType'] = $res['channel_type'];
         $report['isHiddenRecipe'] = $res['is_hidden_recipe'];
         $report['recipeCategory'] = $res['recipe_category'];
 

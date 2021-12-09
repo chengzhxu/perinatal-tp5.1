@@ -586,4 +586,23 @@ class BloodSugarService extends AbstractWarning
 
         return $template;
     }
+
+    public function operationLatestTime($consumerId, $recordCode)
+    {
+
+        $bloodSugarModel = new BloodSugarModel();
+        $weiXin = new Weixin();
+        if (isset(Constant::VARIOUS_MONITOR_LIST[$recordCode])) {
+            $flied = Constant::VARIOUS_MONITOR_LIST[$recordCode];
+            $max = $bloodSugarModel->getMaxRecodeTime($consumerId, $recordCode);
+            if (!empty($max)) {
+                $count = $weiXin->countCommon('t_consumer_record_latest', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+                if ($count != 0) {
+                    $weiXin->updateCommon('t_consumer_record_latest', ['consumer_id' => $consumerId, 'is_delete' => 0], [$flied => $max['recordDate']]);
+                } else {
+                    $weiXin->insertCommon('t_consumer_record_latest', ['consumer_id' => $consumerId, $flied => $max['recordDate']]);
+                }
+            }
+        }
+    }
 }

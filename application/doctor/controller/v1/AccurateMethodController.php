@@ -939,6 +939,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $report['isSend'] = $reportId != '' ? $res['is_send'] : 0;
         $report['isHiddenRecipe'] = $reportId != '' ? $res['is_hidden_recipe'] : 0;
         $report['recipeCategory'] = $reportId != '' ? $res['recipe_category'] : '';
+        $report['channelType'] = $reportId != '' ? $res['channel_type'] : 0;
 
         // 将饮食加入其中
         $standard = [

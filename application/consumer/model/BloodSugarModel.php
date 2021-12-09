@@ -484,4 +484,21 @@ class BloodSugarModel
             ->field('report.id reportId, report.real_name realName, report.create_time createTime, doctorInfo.real_name doctorRealName, report.hospital_name hospitalName, report.outpatient_name outpatientName')
             ->paginate($pageSize, false, ['page' => $page]);
     }
+
+    public function getMaxRecodeTime($consumerId, $recordCode)
+    {
+        return Db::table('t_user_indicator')
+            ->join('indicator')
+            ->join('t_user_record_result result', 'indicator.indicator_code = result.record_type')
+            ->where(
+                [
+                    'indicator.report_code' => $recordCode,
+                    'indicator.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'result.consumer_id' => $consumerId
+                ]
+            )
+            ->field('max(record_date) recordDate')
+            ->find();
+    }
 }

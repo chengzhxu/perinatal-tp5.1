@@ -1065,6 +1065,8 @@ class BloodSugarController
             //}
         }
 
+        $bloodSugarService->operationLatestTime($userInfo['id'], $param['recordCode']);
+
         // 进行血糖记录处理
         $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
         if ($permissions['blood_suger_warning'] == 1) {

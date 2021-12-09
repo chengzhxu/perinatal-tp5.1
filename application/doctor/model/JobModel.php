@@ -183,7 +183,7 @@ group by result.`consumer_id`
                     'userInfo.user_type' => 1,
                 ]
             )
-            ->field('distinct latest.consumer_id consumerId, userInfo.openid, consumerInfo.real_name realName')
+            ->field("latest.consumer_id consumerId, userInfo.openid, consumerInfo.real_name realName, latest.{$extra}")
             ->having("DATEDIFF(NOW(), latest.{$extra}) % {$lapse} = 0")
             ->select();
     }

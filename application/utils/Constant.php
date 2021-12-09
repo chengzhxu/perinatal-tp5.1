@@ -645,4 +645,10 @@ class Constant
         1009 => [3004, 3005],
         1010 => [3004, 3005],
     ];
+
+    const VARIOUS_MONITOR_LIST = [
+        'blood_sugar_record' => 'blood_monitor',
+        'meals_record_plus' => 'dict_monitor',
+        'motion_record' => 'sport_monitor',
+    ];
 }

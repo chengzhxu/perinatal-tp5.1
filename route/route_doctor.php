@@ -367,6 +367,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('highBloodVisitTemp', 'doctor/:version.job/highBloodVisitTemp', 'get|options');
 
     Route::rule('createBloodSugarReport', 'doctor/:version.job/createBloodSugarReport', 'get|options');
+
+    Route::rule('variousMonitor', 'doctor/:version.job/variousMonitor', 'get|options');
 })->middleware('log');
 
 // permissions
