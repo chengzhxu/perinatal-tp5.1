@@ -201,7 +201,8 @@ class BloodSugarModel
                           food.food_name recordKey,
                           round(result.record_value * item.item_value1 * food.energy_kcal / 100) as kcal,
                           food.image_url imageUrl,
-                           food.id foodId')
+                           food.id foodId,
+                           food.gi_type giType')
             ->select();
     }
 
