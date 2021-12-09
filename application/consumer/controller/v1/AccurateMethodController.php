@@ -446,6 +446,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $res['create_time'], $result['accurateInfo']['report']['totalKcal']);
+
         self::returnMsg(200, $result);
     }
 

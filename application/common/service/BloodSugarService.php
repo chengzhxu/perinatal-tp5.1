@@ -101,22 +101,7 @@ class BloodSugarService extends AbstractWarning
             }
         }
 
-        // 根据日期判断孕周
-        $week = week($lastMenstrual, strtotime($value['recordDate']), 1);
-
-        $baseKcal = $week < 14 ? 1500 : 1800;
-        // 判断是否是警示
-        if ($value['totalKcal'] < $baseKcal) {
-            return 3;
-        }
-
-        // 判断是否是提醒
-        if (($baseKcal <= $value['totalKcal'] && $value['totalKcal'] < $value['targetKcal'] - 90) || ($value['totalKcal'] > $value['targetKcal'] + 90)) {
-            return 2;
-        }
-
-        // 否则为正常
-        return 1;
+        return CalculatUtil::kcalRange($lastMenstrual, $value['recordDate'], $value['totalKcal']);
     }
 
     public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumer)

@@ -472,6 +472,21 @@ class Constant
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新血糖指导报告已生成，可点击本条消息前往查看哦！',
             'isSend' => 1,
         ],
+        'blood_sugar_record' => [
+            'title' => '血糖记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录血糖，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
+        'motion_record' => [
+            'title' => '运动记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录运动，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
+        'meals_record_plus' => [
+            'title' => '膳食记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
     ];
 
     const PREGNANCY_STATE = [

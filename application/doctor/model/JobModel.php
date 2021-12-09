@@ -167,24 +167,43 @@ group by result.`consumer_id`
 
     public function selectMonitorPeople($hospital, $extra, $lapse)
     {
-        return Db::table('t_consumer_record_latest')
-            ->alias('latest')
-            ->join('t_attention attention', 'latest.consumer_id = attention.attention_user')
+        $sub = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
-            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = latest.consumer_id')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
+            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id', 'left')
+            ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
             ->where(
                 [
-                    'latest.is_delete' => 0,
                     'attention.source_type' => 3,
                     'attention.user_type' => 2,
                     'hospitalOutpatient.hospital_id' => $hospital,
                     'hospitalOutpatient.is_delete' => 0,
                     'userInfo.user_type' => 1,
+                    'intervention.is_delete' => 0,
+                    'indicator.report_code' => $extra,
+                    'indicator.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
-            ->field("latest.consumer_id consumerId, userInfo.openid, consumerInfo.real_name realName, latest.{$extra}")
-            ->having("DATEDIFF(NOW(), latest.{$extra}) % {$lapse} = 0")
+            ->field("
+            distinct 
+            consumerInfo.id consumerId, 
+            userInfo.openid, 
+            consumerInfo.real_name realName, 
+            ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
+            ")
+            ->group('consumerInfo.id')
+            ->having("DATEDIFF(NOW(), lapseDate) % {$lapse} = 0")
+            ->buildSql();
+
+        return Db::table($sub)
+            ->alias('sub')
+            ->field('*')
+            ->whereRaw("DATE_FORMAT(sub.lapseDate, '%Y-%m-%d') != DATE_FORMAT(NOW(), '%Y-%m-%d')")
+            ->having("DATEDIFF(NOW(), sub.lapseDate) % 3 = 0")
             ->select();
     }
 

@@ -425,4 +425,24 @@ class CalculatUtil
 
         return $mapper;
     }
+
+    public static function kcalRange($lastMenstrual, $recordDate, $totalKcal)
+    {
+        // 根据日期判断孕周
+        $week = week($lastMenstrual, strtotime($recordDate), 1);
+
+        $baseKcal = $week < 14 ? 1500 : 1800;
+        // 判断是否是警示
+        if ($totalKcal < $baseKcal) {
+            return 3;
+        }
+
+        // 判断是否是提醒
+        if (($baseKcal <= $totalKcal && $totalKcal < $totalKcal - 90) || ($totalKcal > $totalKcal + 90)) {
+            return 2;
+        }
+
+        // 否则为正常
+        return 1;
+    }
 }
