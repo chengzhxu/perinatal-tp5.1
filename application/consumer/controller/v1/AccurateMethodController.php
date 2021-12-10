@@ -48,7 +48,7 @@ class AccurateMethodController
     {
 
         $userInfo = $request->userInfo;
-        $channelType = $request->get('channelType', '');
+        $channelType = $request->get('channelType', 0);
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -446,6 +446,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
         }
 
+        $result['accurateInfo']['everyMeals'] = json_decode($res['every_meals'], true);
         $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $res['create_time'], $result['accurateInfo']['report']['totalKcal']);
 
         self::returnMsg(200, $result);

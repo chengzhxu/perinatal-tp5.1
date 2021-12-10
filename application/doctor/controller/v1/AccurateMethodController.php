@@ -568,7 +568,7 @@ class AccurateMethodController extends UserInfoController
     {
 
         $consumerId = $request->get('consumerId', '');
-        $channelType = $request->get('channelType', '');
+        $channelType = $request->get('channelType', 0);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -1123,6 +1123,9 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         if ($reportId == '' && $channelType == 1) {
             $everyMeals = $this->mealIntake($result['reportResult']);
             $result['accurateInfo']['everyMeals'] = $everyMeals;
+        }
+        if ($reportId != '') {
+            $result['accurateInfo']['everyMeals'] = json_decode($res['every_meals'], true);
         }
 
         $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $reportDate, $result['accurateInfo']['report']['totalKcal']);
