@@ -212,7 +212,7 @@ group by result.`consumer_id`
 
         $sub = Db::table('t_log_blood_sugar')
             ->where([['is_mark', '!=', 0], ['record_date', '=', $date], ['is_delete', '=', 0]])
-            ->field('consumer_id consumerId, group_concat(record_type) recordType')
+            ->field('consumer_id consumerId, group_concat(distinct record_type) recordType')
             ->group('consumer_id')
             ->select();
 

@@ -339,7 +339,14 @@ class JobController
                         if (!empty($dataLatest)) {
                             foreach ($dataLatest as $i => $v) {
                                 $meal = $bloodSugarModel->getMealType($v['consumerId'], $date);
-                                $flag = empty($meal) ? true : $this->trailInComplete($meal, $v['recordType']);
+                                $recode = explode(',', $v['recordType']);
+                                $flag = empty($meal) ? true : $this->trailInComplete($meal, $recode, Constant::BLOOD_MEAL_MAPPER);
+                                if (!$flag && (array_search(1001, $recode) !== false || array_search(1002, $recode) !== false)) {
+                                    $yesterday = date("Y-m-d", strtotime("-1 day"));
+                                    $mealYesterday = $bloodSugarModel->getMealType($v['consumerId'], $yesterday);
+                                    $flag = empty($mealYesterday) ? true : $this->trailInComplete($mealYesterday, $recode, Constant::SPECIAL_BLOOD_MEAL_MAPPER);
+                                }
+
 
                                 if ($flag) {
                                     $array = [
@@ -396,16 +403,17 @@ class JobController
         }
     }
 
-    private function trailInComplete($meal, $recordType)
+    private function trailInComplete($meal, $recode, $proportion)
     {
         $mealList = [];
         foreach ($meal as $item => $value) {
             $mealList[$value] = $value;
         }
-        $recode = explode(',', $recordType);
+
         $flag = false;
+
         foreach ($recode as $item => $value) {
-            $local = Constant::BLOOD_MEAL_MAPPER[$value];
+            $local = $proportion[$value];
             foreach ($local as $i => $v) {
                 if (!isset($mealList[$v])) {
 

@@ -219,6 +219,8 @@ class Constant
 
     const INDICATORS_EXCEPTION_INFO = '今日%s位孕妇体重出现异常';
 
+    const MEALS_RECORD_INCOMPLETE_PLUS = 'meals_record_incomplete_plus';
+
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',
@@ -663,6 +665,11 @@ class Constant
         1008 => [3003, 3004],
         1009 => [3004, 3005],
         1010 => [3004, 3005],
+    ];
+
+    const SPECIAL_BLOOD_MEAL_MAPPER = [
+        1001 => [3005, 3006],
+        1002 => [3005, 3006],
     ];
 
     const VARIOUS_MONITOR_LIST = [
