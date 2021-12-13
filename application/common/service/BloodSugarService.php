@@ -22,6 +22,7 @@ use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use think\facade\Cache;
 
 class BloodSugarService extends AbstractWarning
 {
@@ -126,7 +127,7 @@ class BloodSugarService extends AbstractWarning
                 }
             }
 
-            $bloodSugar = config('bloodsugar.message');
+            $bloodSugar = $this->bloodContext($bloodSugarModel);
             foreach ($indicatorList as $item => $value) {
                 if ($value['value'] == '') {
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
@@ -589,5 +590,27 @@ class BloodSugarService extends AbstractWarning
                 }
             }
         }
+    }
+
+    private function bloodContext(BloodSugarModel $bloodSugarModel)
+    {
+
+        $bloodContext = Cache::store('redis')->get(Constant::REDIS_BLOOD_CONTEXT);
+        if ($bloodContext != false) {
+            return json_decode($bloodContext, true);
+        }
+
+        $data = $bloodSugarModel->selectCommon('t_blood_properties', ['is_delete' => 0], 'context_type contextType, indicator_type indicatorType, context');
+        if (!empty($data)) {
+            $local = [];
+            foreach ($data as $item => $value) {
+                $local[$value['contextType']][$value['indicatorType']] = $value['context'];
+            }
+
+            Cache::store('redis')->set(Constant::REDIS_BLOOD_CONTEXT, json_encode($local, JSON_UNESCAPED_UNICODE), 86395);
+            return $local;
+        }
+
+        return [];
     }
 }
