@@ -704,7 +704,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight";
+            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight, gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
