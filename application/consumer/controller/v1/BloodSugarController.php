@@ -109,7 +109,8 @@ class BloodSugarController
                 $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where);
                 $end = $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus");
 
-                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', ['record_date' => $date, 'consumer_id' => $userInfo, 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], 'record_type recordType, id resultId');
+                $image = Constant::NO_MEALS_RECORD_IMAGE;
+                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', ['record_date' => $date, 'consumer_id' => $userInfo, 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], "record_type recordType, id resultId, '$image' imageUrl");
                 if (!empty($noRecord)) {
                     foreach ($noRecord as $i => $v) {
                         $enter = ['recordKey' => '未记录', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1];
