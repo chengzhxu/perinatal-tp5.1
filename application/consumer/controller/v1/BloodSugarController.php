@@ -260,7 +260,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit";
+            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit, food.gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
