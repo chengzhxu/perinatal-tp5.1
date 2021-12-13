@@ -174,6 +174,8 @@ Route::group(':version/consumer/bloodsugar', function () {
     Route::rule('deleteCustomNutrition', 'consumer/:version.bloodSugar/deleteCustomNutrition', 'put|options');
 
     Route::rule('getEstimateWeight', 'consumer/:version.bloodSugar/getEstimateWeight', 'get|options');
+
+    Route::rule('noMealsRecord', 'consumer/:version.bloodSugar/noMealsRecord', 'post|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮

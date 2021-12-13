@@ -1083,7 +1083,7 @@ class BloodSugarController
         $param = $request->post();
         $userInfo = $request->userInfo;
 
-        if ($param['consumerId'] == null || $param['recordDate'] == null || $param['recordType']) {
+        if ($param['recordDate'] == null || $param['recordType'] == null) {
             self::returnMsg(4400);
         }
         /** 校验签名 */
@@ -1097,7 +1097,7 @@ class BloodSugarController
 
         $weiXin = new Weixin();
         $insert = [
-            'consumer_id' => $param['consumerId'],
+            'consumer_id' => $userInfo['id'],
             'record_date' => $param['recordDate'],
             'record_type' => $param['recordType'],
             'extra_type' => 1,
