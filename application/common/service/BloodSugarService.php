@@ -346,32 +346,75 @@ class BloodSugarService extends AbstractWarning
             ['is_mark', 'in', [1, 3]]
         ], 'record_result recordResult, record_type recordType');
         if (!empty($logBlood)) {
-            $meal = $bloodSugarModel->getMealType($consumerId, $date);
-            if (!empty($meal)) {
-                $mealList = [];
-                foreach ($meal as $item => $value) {
-                    $mealList[$value['recordType']] = $value['recordType'];
-                }
-                $reportList = [];
-                foreach ($logBlood as $item => $value) {
-                    if (isset(Constant::BLOOD_MEAL_MAPPER[$value['recordType']])) {
-                        $flag = true;
-                        foreach (Constant::BLOOD_MEAL_MAPPER[$value['recordType']] as $i => $v) {
-                            if (!isset($mealList[$v])) {
-                                $flag = false;
-                            }
-                        }
 
-                        if ($flag) {
-                            $reportList[$value['recordResult']][$value['recordType']] = [];
-                            foreach (Constant::BLOOD_MEAL_MAPPER[$value['recordType']] as $i => $v) {
-                                array_push($reportList[$value['recordResult']][$value['recordType']], $v);
+            $isCheckYesterday = [];
+            $logBloodList = [];
+            foreach ($logBlood as $item => $value) {
+                $logBloodList[$value['recordResult']][$value['recordType']] = [];
+                if ($value['recordType'] == 1001 || $value['recordType'] == 1001) {
+                    $isCheckYesterday[$value['recordResult']][$value['recordType']] = $value['recordType'];
+                }
+            }
+
+            if (isset($logBloodList['low'][1004])) unset($logBloodList['low'][1004]);
+            if (isset($logBloodList['low'][1007])) unset($logBloodList['low'][1007]);
+            if (isset($logBloodList['low'][1010])) unset($logBloodList['low'][1010]);
+
+            if (!empty($logBloodList)) {
+                $meal = $bloodSugarModel->getMealType($consumerId, $date);
+                $reportList = [];
+                $flag = true;
+
+                if (!empty($meal)) {
+                    $mealList = [];
+                    foreach ($meal as $item => $value) {
+                        $mealList[$value['recordType']] = $value['recordType'];
+                    }
+
+                    foreach ($logBloodList as $item => $value) {
+                        foreach ($value as $ii => $vv) {
+                            if (isset(Constant::BLOOD_MEAL_MAPPER[$ii])) {
+                                foreach (Constant::BLOOD_MEAL_MAPPER[$ii] as $i => $v) {
+                                    $localFlag = true;
+                                    if (!isset($mealList[$v])) {
+                                        $flag = false;
+                                        $localFlag = false;
+                                    }
+
+                                    if ($localFlag) {
+                                        $reportList[$item][$ii] = [];
+                                        foreach (Constant::BLOOD_MEAL_MAPPER[$ii] as $iii => $vvv) {
+                                            array_push($reportList[$item][$ii], $v);
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                    if ($value['recordType'] == 1001 || $value['recordType'] == 1002) {
-                        $reportList[$value['recordResult']][$value['recordType']] = [];
+                } else {
+                    $flag = false;
+                }
+
+                if ($flag) {
+                    if (!empty($isCheckYesterday)) {
+                        $yesterday = date('Y-m-d', strtotime('-1 day', strtotime($date)));
+                        $mealYesterday = $bloodSugarModel->getMealType($consumerId, $yesterday);
+                        if (!empty($mealYesterday)) {
+                            $mealListYes = [];
+                            foreach ($mealYesterday as $item => $value) {
+                                $mealListYes[$value['recordType']] = $value['recordType'];
+                            }
+                            if (isset($mealListYes[3005]) && isset($mealListYes[3006])) {
+                                foreach ($isCheckYesterday as $i => $v) {
+                                    foreach ($v as $ii => $vv) {
+                                        $reportList[$i][$ii] = [];
+                                    }
+                                }
+                            }
+                        }
                     }
+                } else {
+                    $reportList = [];
                 }
 
                 $context = $this->composeContext($reportList, $consumerId, $date, $kcal);
@@ -435,6 +478,8 @@ class BloodSugarService extends AbstractWarning
 
             return $context;
         }
+
+        return null;
     }
 
     private function reportDescribe($item, $value, &$context)
