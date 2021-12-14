@@ -257,7 +257,7 @@ class Constant
     /** 围产在线营养管理工具医护端头像 */
     const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
 
-    const NO_MEALS_RECORD_IMAGE = 'https://perinatalpic.doctopia.com.cn/788F429E-142D-4873-A1F3-256DB181C0D4.jpg';
+    const NO_MEALS_RECORD_IMAGE = 'https://101file.doctopia.com.cn/b6455427ab0042558cdb5cc8308ee6e4';
 
     /** 测评驳回原因 其他原因 */
     const REJECTED_OTHER_REASONS = 'other_reasons';
