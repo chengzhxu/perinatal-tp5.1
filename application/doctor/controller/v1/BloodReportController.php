@@ -112,7 +112,7 @@ class BloodReportController extends UserInfoController
         }
         $weiXin = new Weixin();
         $report = $weiXin->queryCommon('t_blood_report', ['id' => $param['reportId'], 'is_delete' => 0], '*');
-        if (!empty($report)) {
+        if (empty($report)) {
             self::returnMsg(4400);
         }
 
@@ -127,11 +127,10 @@ class BloodReportController extends UserInfoController
 
         $update = [];
         if ($report['hospital_name'] == null) {
-            $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
-            $update['hospital_name'] = $hospital['name'];
+            $update['hospital_name'] = $param['hospitalName'];
         }
         if ($report['outpatient_name'] == null) {
-            $update['outpatient_name'] = $this->userInfo['outpatientName'];
+            $update['outpatient_name'] = $param['outpatientName'];
         }
         switch ($param['operationType']) {
             case 1 : $update['is_print'] = 1;break;
