@@ -484,7 +484,7 @@ class BloodSugarModel
                     'report.is_delete' => 0
                 ]
             )
-            ->field('report.id reportId, report.real_name realName, report.create_time createTime, doctorInfo.real_name doctorRealName, report.hospital_name hospitalName, report.outpatient_name outpatientName, report.is_send isSend, report.is_print isPrint, sign.id signId')
+            ->field('report.id reportId, report.real_name realName, report.create_time createTime, doctorInfo.real_name doctorRealName, report.hospital_name hospitalName, report.outpatient_name outpatientName, report.is_send isSend, report.is_print isPrint, sign.id signId, sign.is_sign isSign')
             ->order('report.id desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
