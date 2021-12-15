@@ -333,5 +333,5 @@ Route::group(['name' => ':version/consumer/bloodReport'], function () {
 
     Route::rule('bloodReportDetail', 'consumer/:version.bloodReport/bloodReportDetail', 'get|options');
 
-    Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportListByDoctor', 'get|options');
+    Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportList', 'get|options');
 })->middleware(['log', 'cors', 'token']);

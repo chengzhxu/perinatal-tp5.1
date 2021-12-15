@@ -42,8 +42,6 @@ class BloodReportController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
 
-        $type = $request->get('type', 0);
-        /** 校验签名 */
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -54,7 +52,7 @@ class BloodReportController
         );
 
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], $type, $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], 1, $page, $pageSize);
 
         self::returnMsg(200, $list);
     }
