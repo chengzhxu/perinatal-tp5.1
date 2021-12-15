@@ -515,7 +515,8 @@ class Constant
         4 => 'gdm',
         5 => 'ffq',
         6 => 'accurate',
-        7 => 'weight'
+        7 => 'weight',
+        8 => 'bloodReport',
     ];
 
     const INTERVENTION_TYPE = [
