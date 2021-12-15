@@ -47,8 +47,8 @@ class MyModel
   (SELECT COUNT(1) FROM t_ffq_questionnaire_result ffq WHERE ffq.consumer_id = {$consumerId} AND ffq.pregnancy_state = '{$pregnancy[0]}' AND ffq.is_send = 1 AND ffq.is_delete = 0) pregnancyFfq,
   (SELECT COUNT(1) FROM t_food_accurate accurate WHERE accurate.consumer_id = {$consumerId} AND accurate.is_delete = 0 AND accurate.is_send = 1 AND accurate.channel_type = 0) accurate,
   (SELECT COUNT(1) FROM t_food_accurate accurate WHERE accurate.consumer_id = {$consumerId} AND accurate.is_delete = 0 AND accurate.is_send = 1 AND accurate.channel_type = 1) gdmAccurate,
-  (SELECT COUNT(1) FROM t_weight_report weight WHERE weight.consumer_id = {$consumerId} AND weight.is_delete = 0 AND weight.is_send = 1) weight
-        
+  (SELECT COUNT(1) FROM t_weight_report weight WHERE weight.consumer_id = {$consumerId} AND weight.is_delete = 0 AND weight.is_send = 1) weight,
+  (SELECT COUNT(1) FROM t_blood_report blood WHERE blood.consumer_id = {$consumerId} AND blood.is_delete = 0 AND blood.is_send = 1) bloodReport
         ");
 
     }

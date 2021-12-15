@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
+use app\common\service\SignService;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\validate\BloodReportValidate;
@@ -109,6 +110,11 @@ class BloodReportController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == null) {
             self::returnMsg(5601);
         }
+        $weiXin = new Weixin();
+        $report = $weiXin->queryCommon('t_blood_report', ['id' => $param['reportId'], 'is_delete' => 0], '*');
+        if (!empty($report)) {
+            self::returnMsg(4400);
+        }
 
         /** 校验签名 */
         self::checkSign(
@@ -119,10 +125,14 @@ class BloodReportController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        $update = [
-            'hospital_name' => $param['hospitalName'],
-            'outpatient_name' => $param['outpatientName'],
-        ];
+        $update = [];
+        if ($report['hospital_name'] == null) {
+            $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
+            $update['hospital_name'] = $hospital['name'];
+        }
+        if ($report['outpatient_name'] == null) {
+            $update['outpatient_name'] = $this->userInfo['outpatientName'];
+        }
         switch ($param['operationType']) {
             case 1 : $update['is_print'] = 1;break;
             case 2 :
@@ -132,13 +142,16 @@ class BloodReportController extends UserInfoController
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
                 $url = $param['reportId'];
-                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
+                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
+                if (!empty($send) && $send['messageId'] != '') {
+                    $signService = new SignService();
+                    $signService->operationSign($param['consumerId'], $param['reportId'], 8, 0, $send['messageId']);
+                }
                 break;
             default :
                 self::returnMsg(4400);
         }
 
-        $weiXin = new Weixin();
         $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
 
         self::returnMsg();
