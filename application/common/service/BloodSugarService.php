@@ -384,7 +384,7 @@ class BloodSugarService extends AbstractWarning
                                     if ($localFlag) {
                                         $reportList[$item][$ii] = [];
                                         foreach (Constant::BLOOD_MEAL_MAPPER[$ii] as $iii => $vvv) {
-                                            array_push($reportList[$item][$ii], $v);
+                                            array_push($reportList[$item][$ii], $vvv);
                                         }
                                     }
                                 }

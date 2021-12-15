@@ -472,7 +472,7 @@ class BloodSugarModel
     public function bloodSugarList($consumerId, $type, $page, $pageSize)
     {
 
-        $signType = 7;
+        $signType = 8;
         return Db::table('t_blood_report')
             ->alias('report')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.sender', 'left')
