@@ -476,7 +476,7 @@ class BloodSugarModel
         return Db::table('t_blood_report')
             ->alias('report')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.sender', 'left')
-            ->join('t_sign_center sign', "sign.target_id = intervention.id and sign.sign_type = {$signType} and sign.is_delete = 0", 'left')
+            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = {$signType} and sign.is_delete = 0", 'left')
             ->where(
                 [
                     'report.consumer_id' => $consumerId,
