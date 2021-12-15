@@ -126,15 +126,13 @@ class BloodReportController extends UserInfoController
         );
 
         $update = [];
-        if ($report['hospital_name'] == null) {
-            $update['hospital_name'] = $param['hospitalName'];
-        }
-        if ($report['outpatient_name'] == null) {
-            $update['outpatient_name'] = $param['outpatientName'];
-        }
+        if ($report['hospital_name'] == null) $update['hospital_name'] = $param['hospitalName'];
+        if ($report['outpatient_name'] == null) $update['outpatient_name'] = $param['outpatientName'];
+
         switch ($param['operationType']) {
             case 1 : $update['is_print'] = 1;break;
             case 2 :
+                if ($report['sender'] == null) $update['sender'] = $this->userInfo['id'];
                 $update['is_send'] = 1;
                 $array = [
                     'keyword1' => $consumerInfo['realName'],
