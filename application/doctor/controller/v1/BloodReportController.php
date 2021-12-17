@@ -135,8 +135,9 @@ class BloodReportController extends UserInfoController
                 if ($report['sender'] == null) $update['sender'] = $this->userInfo['id'];
                 $update['is_send'] = 1;
                 $array = [
-                    'keyword1' => $consumerInfo['realName'],
+                    'first' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
+                    'keyword3' => $consumerInfo['realName'],
                 ];
                 $url = $param['reportId'];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
