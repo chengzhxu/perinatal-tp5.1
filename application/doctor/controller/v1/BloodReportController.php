@@ -58,8 +58,13 @@ class BloodReportController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
+        if ($type == 0) {
+            $where = 'report.is_send + report.is_send = 0';
+        } else {
+            $where = 'report.is_send + report.is_send != 0';
+        }
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($consumerId, $type, $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($consumerId, $where, $page, $pageSize);
 
         self::returnMsg(200, $list);
     }
