@@ -264,6 +264,8 @@ class JobController
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
         }
+
+        self::returnMsg();
     }
 
     public function createBloodSugarReport(Request $request)

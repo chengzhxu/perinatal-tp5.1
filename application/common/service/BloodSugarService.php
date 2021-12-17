@@ -298,8 +298,8 @@ class BloodSugarService extends AbstractWarning
             if ($template != '') {
                 $array = [
                     'first' => $consumer['real_name'],
-                    'keyword1' => $consumer['real_name'],
                     'keyword2' => date('Y-m-d H:i', time()),
+                    'keyword3' => $consumer['real_name'],
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
             }
@@ -470,10 +470,13 @@ class BloodSugarService extends AbstractWarning
         if (!empty($reportList)) {
             $context = [];
             foreach ($reportList as $item => $value) {
-                $this->reportDescribe($item, $value, $context);
-                $this->commonReason($item, $value, $context);
-                $this->strategy($item, $value, $context);
-                $this->intakeSituation($item, $value, $consumerId, $date, $kcal, $context);
+                if ($item == 'high') {
+                    $this->reportDescribe($item, $value, $context);
+                    $this->commonReason($item, $value, $context);
+                    $this->strategy($item, $value, $context);
+                    $this->intakeSituation($item, $value, $consumerId, $date, $kcal, $context);
+                }
+
             }
 
             return $context;
@@ -533,6 +536,7 @@ class BloodSugarService extends AbstractWarning
 
             if (!empty($local)) {
                 $start = $special['common'];
+                $local = array_unique($local);
                 $specialOption = join("\r\n", $local);
                 $so = $start . "\r\n" . $specialOption;
                 if ($item == 'low') $preStrategy[2] = $so;
