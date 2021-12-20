@@ -258,8 +258,8 @@ class JobController
             foreach ($list as $item => $value) {
                 $array = [
                     'first' => $value['realName'],
-                    'keyword1' => $value['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
+                    'keyword3' => $value['realName'],
                 ];
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }

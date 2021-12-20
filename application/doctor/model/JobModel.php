@@ -251,7 +251,7 @@ group by result.`consumer_id`
                 ]
             )
             ->field('userInfo.openid, consumerInfo.id consumerId, consumerInfo.real_name realName')
-            ->whereRaw('statistic.high_num * 3 > statistic.record_num')
+            ->whereRaw('statistic.high_num * 3 >= statistic.record_num')
             ->select();
     }
 
