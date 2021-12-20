@@ -559,8 +559,7 @@ class InterventionController extends UserInfoController
             'recipe'                  => input('recipe', ''),
         ];
 
-        $extraType = $request->get('extraType', '') == 1 ? 1 : 0;
-
+        $extraType = $request->post('extraType', '') == 1 ? 1 : 0;
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
         if ($data['consumer_id'] != null) {
