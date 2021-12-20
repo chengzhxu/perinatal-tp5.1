@@ -635,6 +635,10 @@ class InterventionController extends UserInfoController
                 );
             }
 
+            if ($extraType == 1) {
+                $url .= '&isBeijinMaternity=1';
+            }
+
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $interventionInfo['consumerId'], $url);
             self::returnMsg();
         }
