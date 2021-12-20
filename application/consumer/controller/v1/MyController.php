@@ -168,7 +168,8 @@ class MyController extends Controller
                 'page'       => $request->get('page', 1),
                 'is_send'    => 1,
                 'pageSize'   => $request->get('pageSize', 15),
-                'pregnancyState' => $pregnancyState
+                'pregnancyState' => $pregnancyState,
+                'extraType' => $request->get('extraType', '')
             ]
         );
 

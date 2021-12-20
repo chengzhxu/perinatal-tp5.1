@@ -233,7 +233,8 @@ class InterventionModel
                        intervention.current_births currentBirths,
                        intervention.recipe,
                        intervention.create_time createTime,
-                       intervention.pregnancy_state pregnancyState
+                       intervention.pregnancy_state pregnancyState,
+                       intervention.extra_type extraType
                        '
                 )
             ->find();

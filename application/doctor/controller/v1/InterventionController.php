@@ -538,7 +538,7 @@ class InterventionController extends UserInfoController
      * @date     2019-08-11 12:27:30
      * @param
      */
-    public function insertInterventionInfo()
+    public function insertInterventionInfo(Request $request)
     {
         $data = [
             'consumer_id'             => input('consumerId'),
@@ -558,6 +558,10 @@ class InterventionController extends UserInfoController
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
         ];
+
+        $extraType = $request->get('extra_type', '');
+        $data['extra_type'] = $extraType == 1 ? 1 : 0;
+
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
         if ($data['consumer_id'] != null) {
