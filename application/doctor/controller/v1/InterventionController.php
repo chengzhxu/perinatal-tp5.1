@@ -67,6 +67,7 @@ class InterventionController extends UserInfoController
             0
         );
 
+        $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
@@ -84,9 +85,9 @@ class InterventionController extends UserInfoController
 
                 case Constant::PREGNANCY_STATE[1] :
 
-                    if ($consumerInfo['isEvaluation'] == 0) {
+                    if ($consumerInfo['isEvaluation'] == 0 || (isset($data['extraType']) && $data['extraType'] == 1)) {
                         // 查询高危筛查信息
-                        $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
                         if (empty($screening)) {
                             self::returnMsg(6004);
                         } else {
@@ -1037,7 +1038,7 @@ class InterventionController extends UserInfoController
      * @param
      * @name time
      */
-    public function selectInterventionList()
+    public function selectInterventionList(Request $request)
     {
 
         $data = [
@@ -1045,6 +1046,7 @@ class InterventionController extends UserInfoController
             'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
             'page'       => input('page'),
             'pageSize'   => input('pageSize'),
+            'extraType' => input('extraType')
         ];
 
         if ($data['consumerId'] == null) {

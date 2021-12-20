@@ -146,7 +146,8 @@ class InterventionModel
             'doctorInfo.is_delete'     => 0,
             'intervention.consumer_id' => $data['consumerId'],
             'intervention.is_delete'   => 0,
-            'intervention.pregnancy_state' => $data['pregnancyState']
+            'intervention.pregnancy_state' => $data['pregnancyState'],
+            'intervention.extra_type' => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
         ];
 
         $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
