@@ -480,7 +480,6 @@ class BloodSugarModel
             ->where(
                 [
                     'report.consumer_id' => $consumerId,
-                    'report.is_send' => $type,
                     'report.is_delete' => 0
                 ]
             )
