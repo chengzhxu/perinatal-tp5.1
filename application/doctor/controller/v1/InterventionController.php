@@ -559,8 +559,7 @@ class InterventionController extends UserInfoController
             'recipe'                  => input('recipe', ''),
         ];
 
-        $extraType = $request->get('extra_type', '');
-        $data['extra_type'] = $extraType == 1 ? 1 : 0;
+        $extraType = $request->get('extra_type', '') == 1 ? 1 : 0;
 
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
@@ -750,6 +749,7 @@ class InterventionController extends UserInfoController
             'recipe'                   => json_encode($data['recipe']),
             'pregnancy_state'          => $userInfo['pregnancyState'],
             'source_type'              => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
+            'extra_type' => $extraType
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
