@@ -426,7 +426,7 @@ class CalculatUtil
         return $mapper;
     }
 
-    public static function kcalRange($lastMenstrual, $recordDate, $totalKcal)
+    public static function kcalRange($lastMenstrual, $recordDate, $totalKcal, $targetKcal)
     {
         // 根据日期判断孕周
         $week = week($lastMenstrual, strtotime($recordDate), 1);
@@ -438,7 +438,7 @@ class CalculatUtil
         }
 
         // 判断是否是提醒
-        if (($baseKcal <= $totalKcal && $totalKcal < $totalKcal - 90) || ($totalKcal > $totalKcal + 90)) {
+        if (($baseKcal <= $totalKcal && $totalKcal < $targetKcal - 90) || ($totalKcal > $targetKcal + 90)) {
             return 2;
         }
 

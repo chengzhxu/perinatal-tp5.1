@@ -102,7 +102,7 @@ class BloodSugarService extends AbstractWarning
             }
         }
 
-        return CalculatUtil::kcalRange($lastMenstrual, $value['recordDate'], $value['totalKcal']);
+        return CalculatUtil::kcalRange($lastMenstrual, $value['recordDate'], $value['totalKcal'], $value['targetKcal']);
     }
 
     public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumer)

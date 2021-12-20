@@ -1128,7 +1128,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $result['accurateInfo']['everyMeals'] = json_decode($res['every_meals'], true);
         }
 
-        $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $reportDate, $result['accurateInfo']['report']['totalKcal']);
+        $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $reportDate, $result['accurateInfo']['report']['totalKcal'], $result['accurateInfo']['report']['targetKcal']);
 
         self::returnMsg(200, $result);
     }
