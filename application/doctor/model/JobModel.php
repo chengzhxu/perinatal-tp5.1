@@ -208,16 +208,17 @@ group by result.`consumer_id`
     {
 
         $sub = Db::table('t_log_blood_sugar')
-            ->where([['is_mark', '!=', 0], ['record_date', '=', $date], ['is_delete', '=', 0]])
+            ->where([['record_date', '=', $date], ['is_delete', '=', 0]])
+            ->whereRaw('is_mark != 0')
             ->field('consumer_id consumerId, group_concat(distinct record_type) recordType')
             ->group('consumer_id')
-            ->select();
+            ->buildSql();
 
         return Db::table($sub)
             ->alias('bloodSugar')
             ->join('t_wx_consumer_info consumerInfo', 'bloodSugar.consumerId = consumerInfo.id')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join('t_attention attention', 'bloodSugar.consumer_id = attention.attention_user')
+            ->join('t_attention attention', 'bloodSugar.consumerId = attention.attention_user')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
             ->where(
                 [

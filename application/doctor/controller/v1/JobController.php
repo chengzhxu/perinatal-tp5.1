@@ -332,7 +332,7 @@ class JobController
         $list = $jobModel->selectMonitorHospitalList($extra);
         if (!empty($list)) {
             $bloodSugarModel = new BloodSugarModel();
-            $date = date('Y-m-d H:i', time());
+            $date = date('Y-m-d', time());
             foreach ($list as $item => $value) {
                 switch ($extra) {
                     case 'blood_incomplete_recode' :
