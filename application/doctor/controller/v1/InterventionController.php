@@ -834,7 +834,9 @@ class InterventionController extends UserInfoController
             } else {
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
-
+            if ($extraType == 1) {
+                $url .= '&isBeijinMaternity=1';
+            }
             $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
 
             if (!empty($send) && $send['messageId'] != '') {
