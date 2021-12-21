@@ -353,8 +353,8 @@ class JobController
                                 if ($flag) {
                                     $array = [
                                         'first' => $v['realName'],
-                                        'keyword1' => $v['realName'],
                                         'keyword2' => date('Y-m-d H:i', time()),
+                                        'keyword3' => $v['realName'],
                                     ];
                                     BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
                                 }
@@ -368,8 +368,8 @@ class JobController
                             foreach ($dataLatest as $i => $v) {
                                 $array = [
                                     'first' => $v['realName'],
-                                    'keyword1' => $v['realName'],
                                     'keyword2' => date('Y-m-d H:i', time()),
+                                    'keyword3' => $v['realName'],
                                 ];
                                 BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
                             }
