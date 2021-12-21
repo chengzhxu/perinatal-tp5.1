@@ -1017,7 +1017,11 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
             if ($res['standard_record'] == '') {
                 $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($consumerId);
-                $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
+                if (!empty($sportAdvice) && isset($sportAdvice['reach'])) {
+                    $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
+                } else {
+                    $result['lifeAndSport']['sport']['reach'] = '';
+                }
 
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['standard_record' => json_encode($result['lifeAndSport'], JSON_UNESCAPED_UNICODE)]);
             } else {
