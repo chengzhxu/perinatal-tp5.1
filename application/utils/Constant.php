@@ -493,7 +493,7 @@ class Constant
             'content' => '亲爱的孕妈妈，建议您按时记录膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend' => 0,
         ],
-        'meals_record_incomplete_plus' => [
+        'blood_incomplete_recode' => [
             'title' => '膳食记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录近两天的膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend' => 0,

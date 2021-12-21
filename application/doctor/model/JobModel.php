@@ -229,7 +229,7 @@ group by result.`consumer_id`
                     'userInfo.user_type' => 1,
                 ]
             )
-            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType')
+            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType, consumerInfo.real_name realName')
             ->group('consumerInfo.id')
             ->select();
     }
