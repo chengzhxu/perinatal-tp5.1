@@ -196,7 +196,7 @@ group by result.`consumer_id`
             ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
             ")
             ->group('consumerInfo.id')
-            ->having("DATEDIFF(NOW(), lapseDate) % {$lapse} = 0")
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), lapseDate) % {$lapse} = 0")
             ->buildSql();
 
         return Db::table($sub)
