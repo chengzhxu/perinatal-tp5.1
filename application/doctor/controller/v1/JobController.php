@@ -362,6 +362,9 @@ class JobController
                         }
 
                         break;
+                    case 'motion_record_monitor' :
+                        $extra = 'motion_record';
+
                     default :
                         $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
                         if (!empty($dataLatest)) {

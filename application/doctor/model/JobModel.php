@@ -173,8 +173,8 @@ group by result.`consumer_id`
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
-            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id', 'left')
-            ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
+            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0', 'left')
+            ->join('t_user_indicator indicator', "indicator.indicator_code = result.record_type and indicator.report_code = '{$extra}' and indicator.is_delete = 0", 'left')
             ->where(
                 [
                     'attention.source_type' => 3,
@@ -183,9 +183,6 @@ group by result.`consumer_id`
                     'hospitalOutpatient.is_delete' => 0,
                     'userInfo.user_type' => 1,
                     'intervention.is_delete' => 0,
-                    'indicator.report_code' => $extra,
-                    'indicator.is_delete' => 0,
-                    'result.is_delete' => 0,
                 ]
             )
             ->field("
