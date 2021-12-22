@@ -37,6 +37,10 @@ Route::group(':version/consumer', function () {
         Route::rule('register', 'consumer/:version.auth/register', 'get|post|options');
         // 完善信息
         Route::rule('perfect', 'consumer/:version.auth/perfect', 'put|options');
+
+        Route::rule('protocolCoincide', 'consumer/:version.auth/protocolCoincide', 'get|options');
+
+        Route::rule('recodeProtocolCoincide', 'consumer/:version.auth/recodeProtocolCoincide', 'post|options');
     });
 
     // evaluation

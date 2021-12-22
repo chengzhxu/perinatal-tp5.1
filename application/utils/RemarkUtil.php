@@ -213,6 +213,8 @@ class RemarkUtil
             'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
             'deliveryList'                    => '孕妇端-分娩结局信息列表',
             'deleteDeliver'                  => '孕妇端-删除分娩结局',
+            'consumer-auth-protocolCoincide-get'           => '孕妇端-获取用户协议版本',
+            'consumer-auth-recodeProtocolCoincide-post'           => '孕妇端-修改用户协议版本',
         ];
 
 
