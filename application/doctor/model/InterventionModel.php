@@ -179,7 +179,8 @@ class InterventionModel
             intervention.is_send isSend,
             intervention.is_print isPrint,
             sign.is_sign isSign,
-            sign.id signId"
+            sign.id signId,
+            consumerInfo.real_name realName"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
