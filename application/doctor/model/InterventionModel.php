@@ -146,7 +146,8 @@ class InterventionModel
             'doctorInfo.is_delete'     => 0,
             'intervention.consumer_id' => $data['consumerId'],
             'intervention.is_delete'   => 0,
-            'intervention.pregnancy_state' => $data['pregnancyState']
+            'intervention.pregnancy_state' => $data['pregnancyState'],
+            'intervention.extra_type' => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
         ];
 
         $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
@@ -178,7 +179,8 @@ class InterventionModel
             intervention.is_send isSend,
             intervention.is_print isPrint,
             sign.is_sign isSign,
-            sign.id signId"
+            sign.id signId,
+            consumerInfo.real_name realName"
             )
             ->order('intervention.id desc')
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
@@ -232,7 +234,8 @@ class InterventionModel
                        intervention.current_births currentBirths,
                        intervention.recipe,
                        intervention.create_time createTime,
-                       intervention.pregnancy_state pregnancyState
+                       intervention.pregnancy_state pregnancyState,
+                       intervention.extra_type extraType
                        '
                 )
             ->find();

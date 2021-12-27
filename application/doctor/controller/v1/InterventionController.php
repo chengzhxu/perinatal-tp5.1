@@ -67,6 +67,7 @@ class InterventionController extends UserInfoController
             0
         );
 
+        $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
@@ -84,9 +85,9 @@ class InterventionController extends UserInfoController
 
                 case Constant::PREGNANCY_STATE[1] :
 
-                    if ($consumerInfo['isEvaluation'] == 0) {
+                    if ($consumerInfo['isEvaluation'] == 0 || (isset($data['extraType']) && $data['extraType'] == 1)) {
                         // 查询高危筛查信息
-                        $screening = (new Weixin())->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
                         if (empty($screening)) {
                             self::returnMsg(6004);
                         } else {
@@ -537,7 +538,7 @@ class InterventionController extends UserInfoController
      * @date     2019-08-11 12:27:30
      * @param
      */
-    public function insertInterventionInfo()
+    public function insertInterventionInfo(Request $request)
     {
         $data = [
             'consumer_id'             => input('consumerId'),
@@ -557,6 +558,8 @@ class InterventionController extends UserInfoController
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
         ];
+
+        $extraType = $request->post('extraType', '') == 1 ? 1 : 0;
         $weiXin = new Weixin();
         $intervention = new InterventionModel();
         if ($data['consumer_id'] != null) {
@@ -630,6 +633,10 @@ class InterventionController extends UserInfoController
                     $interventionInfo['consumerId'],
                     $data['interventionId']
                 );
+            }
+
+            if ($extraType == 1) {
+                $url .= '&isBeijinMaternity=1';
             }
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $interventionInfo['consumerId'], $url);
@@ -745,6 +752,7 @@ class InterventionController extends UserInfoController
             'recipe'                   => json_encode($data['recipe']),
             'pregnancy_state'          => $userInfo['pregnancyState'],
             'source_type'              => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
+            'extra_type' => $extraType
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
@@ -826,7 +834,9 @@ class InterventionController extends UserInfoController
             } else {
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
-
+            if ($extraType == 1) {
+                $url .= '&isBeijinMaternity=1';
+            }
             $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
 
             if (!empty($send) && $send['messageId'] != '') {
@@ -1037,7 +1047,7 @@ class InterventionController extends UserInfoController
      * @param
      * @name time
      */
-    public function selectInterventionList()
+    public function selectInterventionList(Request $request)
     {
 
         $data = [
@@ -1045,6 +1055,7 @@ class InterventionController extends UserInfoController
             'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
             'page'       => input('page'),
             'pageSize'   => input('pageSize'),
+            'extraType' => input('extraType')
         ];
 
         if ($data['consumerId'] == null) {
