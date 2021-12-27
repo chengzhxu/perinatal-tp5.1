@@ -280,7 +280,7 @@ class BloodSugarService extends AbstractWarning
         switch ($type) {
             case 'low' :
                 // 第二次以后每次出现低血糖均发送
-                if ($origin < $value && $value > 2) {
+                if ($origin < $value && $value >= 2) {
                     $flag = 'low';
                 }
                 break;
