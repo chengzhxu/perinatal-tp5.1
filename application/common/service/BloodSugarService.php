@@ -343,7 +343,8 @@ class BloodSugarService extends AbstractWarning
             ['consumer_id', '=', $consumerId],
             ['record_date', '=', $date],
             ['is_delete', '=', 0],
-            ['is_mark', 'in', [1, 2, 3]]
+            ['is_mark', 'in', [1, 2, 3]],
+            ['record_type', '<>', 1011]
         ], 'record_result recordResult, record_type recordType');
         if (!empty($logBlood)) {
 
@@ -360,6 +361,7 @@ class BloodSugarService extends AbstractWarning
             if (isset($logBloodList['low'][1004])) unset($logBloodList['low'][1004]);
             if (isset($logBloodList['low'][1007])) unset($logBloodList['low'][1007]);
             if (isset($logBloodList['low'][1010])) unset($logBloodList['low'][1010]);
+            if (isset($logBloodList['low']) && empty($logBloodList['low'])) unset($logBloodList['low']);
 
             if (!empty($logBloodList)) {
                 $meal = $bloodSugarModel->getMealType($consumerId, $date);
