@@ -353,7 +353,7 @@ class BloodSugarService extends AbstractWarning
             foreach ($logBlood as $item => $value) {
                 // 偏低暂时按低血糖算
                 $logBloodList[$value['recordResult'] == 'warning' ? 'low' : $value['recordResult']][$value['recordType']] = [];
-                if ($value['recordType'] == 1001 || $value['recordType'] == 1001) {
+                if ($value['recordType'] == 1001 || $value['recordType'] == 1002) {
                     $isCheckYesterday[$value['recordResult'] == 'warning' ? 'low' : $value['recordResult']][$value['recordType']] = $value['recordType'];
                 }
             }
