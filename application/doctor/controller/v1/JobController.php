@@ -412,17 +412,19 @@ class JobController
     {
         $mealList = [];
         foreach ($meal as $item => $value) {
-            $mealList[$value] = $value;
+            $mealList[$value['recordType']] = $value;
         }
 
         $flag = false;
 
         foreach ($recode as $item => $value) {
-            $local = $proportion[$value];
-            foreach ($local as $i => $v) {
-                if (!isset($mealList[$v])) {
+            if (isset($proportion[$value])) {
+                $local = $proportion[$value];
+                foreach ($local as $i => $v) {
+                    if (!isset($mealList[$v])) {
 
-                    return true;
+                        return true;
+                    }
                 }
             }
         }
