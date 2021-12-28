@@ -343,14 +343,19 @@ class BloodSugarService extends AbstractWarning
             ['consumer_id', '=', $consumerId],
             ['record_date', '=', $date],
             ['is_delete', '=', 0],
-            ['is_mark', 'in', [1, 3]]
+            ['is_mark', 'in', [1, 2, 3]]
         ], 'record_result recordResult, record_type recordType');
         if (!empty($logBlood)) {
 
             $isCheckYesterday = [];
             $logBloodList = [];
             foreach ($logBlood as $item => $value) {
-                $logBloodList[$value['recordResult']][$value['recordType']] = [];
+                // 偏低暂时按低血糖算
+                if ($value['recordResult'] == 'warning') {
+                    $logBloodList['low'][$value['recordType']] = [];
+                } else {
+                    $logBloodList[$value['recordResult']][$value['recordType']] = [];
+                }
                 if ($value['recordType'] == 1001 || $value['recordType'] == 1001) {
                     $isCheckYesterday[$value['recordResult']][$value['recordType']] = $value['recordType'];
                 }

@@ -257,7 +257,7 @@ group by result.`consumer_id`
     {
         $sub = Db::table('t_log_blood_sugar')
             ->where(['is_delete' => 0, 'record_date' => $date])
-            ->whereIn('is_mark', [1, 3])
+            ->whereIn('is_mark', [1, 2, 3])
             ->field('consumer_id consumerId')
             ->group('consumer_id')
             ->buildSql();
