@@ -415,7 +415,11 @@ class BloodSugarService extends AbstractWarning
                                         $reportList[$i][$ii] = [];
                                     }
                                 }
+                            } else {
+                                $reportList = [];
                             }
+                        } else {
+                            $reportList = [];
                         }
                     }
                 } else {
