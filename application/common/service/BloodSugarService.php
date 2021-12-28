@@ -366,12 +366,15 @@ class BloodSugarService extends AbstractWarning
                 $reportList = [];
                 $flag = true;
 
+                $indicator = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => 'meals_record_plus', 'is_special' => 0, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
+
                 if (!empty($meal)) {
                     $mealList = [];
                     foreach ($meal as $item => $value) {
                         $mealList[$value['recordType']] = $value['recordType'];
                     }
 
+                    /*
                     foreach ($logBloodList as $item => $value) {
                         foreach ($value as $ii => $vv) {
                             if (isset(Constant::BLOOD_MEAL_MAPPER[$ii])) {
@@ -392,6 +395,21 @@ class BloodSugarService extends AbstractWarning
                             }
                         }
                     }
+                    */
+                    if (!empty($indicator)) {
+                        $localFlag = $this->trialIncomplete($mealList, $indicator);
+                        if ($localFlag) {
+                            foreach ($logBloodList as $i => $v) {
+                                foreach ($v as $ii => $vv) {
+                                    if (isset(Constant::BLOOD_MEAL_MAPPER[$ii])) {
+                                        $logBloodList[$i][$ii] = Constant::BLOOD_MEAL_MAPPER[$ii];
+                                    }
+                                }
+                            }
+
+                            $reportList = $logBloodList;
+                        }
+                    }
                 } else {
                     $flag = false;
                 }
@@ -405,7 +423,8 @@ class BloodSugarService extends AbstractWarning
                             foreach ($mealYesterday as $item => $value) {
                                 $mealListYes[$value['recordType']] = $value['recordType'];
                             }
-                            if (isset($mealListYes[3005]) && isset($mealListYes[3006])) {
+                            $localFlag = $this->trialIncomplete($mealListYes, $indicator);
+                            if ($localFlag) {
                                 foreach ($isCheckYesterday as $i => $v) {
                                     foreach ($v as $ii => $vv) {
                                         $reportList[$i][$ii] = [];
@@ -664,4 +683,17 @@ class BloodSugarService extends AbstractWarning
 
         return [];
     }
+
+    private function trialIncomplete($mealList, $indicator)
+    {
+        $localFlag = true;
+        foreach ($indicator as $item => $value) {
+            if (!isset($mealList[$value['indicatorCode']])) {
+                $localFlag = false;
+            }
+        }
+
+        return $localFlag;
+    }
+
 }
