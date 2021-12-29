@@ -411,6 +411,8 @@ class BloodSugarService extends AbstractWarning
                             }
 
                             $reportList = $logBloodList;
+                        } else {
+                            $flag = false;
                         }
                     }
                 } else {
