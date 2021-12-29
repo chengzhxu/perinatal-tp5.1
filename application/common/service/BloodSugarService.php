@@ -317,6 +317,7 @@ class BloodSugarService extends AbstractWarning
 
         $blood = new BloodSugarModel();
         $detail = $blood->selectCommon('t_blood_report_detail', ['report_id' => $reportId, 'is_delete' => 0], '*');
+        $reportInfo['bmi'] = $reportInfo['currentBmi'];
 
         $result = [
             'userInfo' => $reportInfo,
