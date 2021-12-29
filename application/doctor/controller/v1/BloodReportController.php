@@ -59,9 +59,9 @@ class BloodReportController extends UserInfoController
         );
 
         if ($type == 0) {
-            $where = 'report.is_send + report.is_send = 0';
+            $where = 'report.is_print + report.is_send = 0';
         } else {
-            $where = 'report.is_send + report.is_send != 0';
+            $where = 'report.is_print + report.is_send != 0';
         }
         $bloodSugarModel = new BloodSugarModel();
         $list = $bloodSugarModel->bloodSugarList($consumerId, $where, $page, $pageSize);
