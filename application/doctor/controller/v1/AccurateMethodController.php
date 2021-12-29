@@ -1240,7 +1240,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
 
             $i = $mapper[$item];
-            $result[$item]['recommendKcal'] = $targetKcal * $proportion[$i]['value'][0] . '-' . $targetKcal * $proportion[$i]['value'][1];
+            $result[$item]['recommendKcal'] =  sprintf("%.2f", $targetKcal * $proportion[$i]['value'][0]) . '-' .  sprintf("%.2f",$targetKcal * $proportion[$i]['value'][1]);
             $result[$item]['recommendProportion'] = $proportion[$i]['context'];
         }
 
