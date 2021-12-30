@@ -23,7 +23,8 @@ class AccurateMethodService
 
         // 分析三大营养素摄入情况
         $result = [];
-        $this->nutritionContext($currentIntake, $dayNutrientIntake, $channelType, $result);
+        $this->nutritionContext($currentIntake, $result);
+        $this->nutritionIntakeContext($dayNutrientIntake, $channelType, $result);
 
         // 分析三大营养素摄入比例情况
         if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
@@ -100,7 +101,22 @@ class AccurateMethodService
         return $result;
     }
 
-    private function nutritionContext($currentIntake, $dayNutrientIntake, $channelType, &$result)
+    private function nutritionContext($currentIntake, &$result)
+    {
+            if ($currentIntake['cho'] < 130) {
+                $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
+                $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
+            }
+            if ($currentIntake['protein'] < 70) {
+                $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
+                $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
+            }
+            if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
+                $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
+            }
+    }
+
+    private function nutritionIntakeContext($dayNutrientIntake, $channelType, &$result)
     {
         switch ($channelType) {
             case 1 :
@@ -128,16 +144,14 @@ class AccurateMethodService
                 break;
 
             default :
-                if ($currentIntake['cho'] < 130) {
-                    $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
-                    $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
-                }
-                if ($currentIntake['protein'] < 70) {
-                    $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
-                    $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
-                }
-                if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
-                    $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
+                if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
+                    $no = config('nutrition.analysis.nutrients')['proportion']['no'];
+                    $result['nutrients']['proportion']['result'] = $no[0];
+                    $result['nutrients']['proportion']['advice'] = $no[1];
+                } else {
+                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $result['nutrients']['proportion']['result'] = $yes[0];
+                    $result['nutrients']['proportion']['advice'] = $yes[1];
                 }
                 break;
         }
