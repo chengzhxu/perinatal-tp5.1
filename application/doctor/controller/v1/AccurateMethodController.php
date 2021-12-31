@@ -968,7 +968,25 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['dict.code', '=', 'nutrition_agent_unit'],
         ];
         $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
-        $foodRecord = array_merge($standardFood, $nutritionAgent);
+
+        $no = [
+            ['record_date', '>=', $startDate],
+            ['record_date', '<=', $endDate],
+            ['consumer_id', '=', $consumerId],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+            ['extra_type', '=', 1]
+        ];
+        $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', $no, "record_type recordType, id resultId, record_date recordDate");
+        $noRecordList = [];
+        if (!empty($noRecord)) {
+            foreach ($noRecord as $i => $v) {
+                $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $v['recordDate'], 'kcal' => 0, 'indicatorCode' => $v['recordType']];
+                array_push($noRecordList, $enter);
+            }
+        }
+
+        $foodRecord = array_merge($standardFood, $nutritionAgent, $noRecordList);
 
         if (!empty($foodRecord)) {
             foreach ($foodRecord as $item => $value) {
