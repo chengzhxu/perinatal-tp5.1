@@ -388,7 +388,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 结果及建议
         $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
         $proportion = $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'];
-        if (!is_array($proportion)) {
+        if (!is_array($proportion) || isset($proportion['result'])) {
             unset($result['accurateInfo']['resultAndAdvice']['nutrients']['proportion']);
             $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'][] = $proportion;
         }
