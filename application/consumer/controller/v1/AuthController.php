@@ -22,6 +22,7 @@ use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\validate\ConsumerInfoValidate;
+use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -357,6 +358,42 @@ class AuthController extends Controller
         $registerData   = urlencode($str);
 
         self::returnMsg(200, [$registerData], 'success');
+    }
+
+    public function protocolCoincide(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $interventionModel = new InterventionModel();
+        $list = $interventionModel->queryDataDict('protocol_coincide', 'desc');
+        if (!empty($list)) {
+            $data = $list[0];
+            if ($userInfo['protocol_version'] == null || $userInfo['protocol_version'] != $data['item_key']) {
+                $result = [
+                    'registerStatus' => $userInfo['register_status'],
+                    'protocolContext' => $data['item_value'],
+                    'protocolVersion' => $data['item_key']
+                ];
+
+                self::returnMsg(200, $result);
+            }
+        }
+
+        self::returnMsg();
+    }
+
+    public function recodeProtocolCoincide(Request $request)
+    {
+
+        $userInfo = $request->userInfo;
+        $interventionModel = new InterventionModel();
+        $list = $interventionModel->queryDataDict('protocol_coincide', 'desc');
+        if (!empty($list)) {
+            $data = $list[0];
+            $weiXin = new Weixin();
+            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], ['protocol_version' => $data['item_key']]);
+        }
+
+        self::returnMsg();
     }
 }
 
