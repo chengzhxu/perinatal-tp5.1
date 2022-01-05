@@ -303,6 +303,7 @@ class InterventionService
                 $distribution['giMediumTable'] = $giTable['giMediumTable'];
                 $distribution['doctorAdvice'] = $interventionInfo['doctorAdvice'];
                 $distribution['doctorId'] = $interventionInfo['doctorId'];
+                $distribution['extraType'] = $interventionInfo['extraType'];
                 return $distribution;
                 break;
             default :

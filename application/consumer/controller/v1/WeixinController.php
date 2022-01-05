@@ -16,6 +16,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\utils\Constant;
 use think\Log;
 
 class WeixinController
@@ -328,11 +329,11 @@ class WeixinController
                 case 0: // 关注
                     $params = [
                         'sex'                 => $infoArr['sex'],
-                        'nickname'            => $infoArr['nickname'],
+                        'nickname'            => !empty($infoArr['nickname']) ? $infoArr['nickname'] : "",
                         'province'            => $infoArr['province'],
                         'city'                => $infoArr['city'],
                         'country'             => $infoArr['country'],
-                        'head_img_url'        => $infoArr['headimgurl'],
+                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::DOCTOR_CHAT_HEAD_IMAGE,
                         'subscribe_status'    => $infoArr['subscribe'],
                         'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
                         'subscribe_scene'     => $infoArr['subscribe_scene'],
@@ -370,11 +371,11 @@ class WeixinController
                         'openid'              => $infoArr['openid'],
                         'unionid'             => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
                         'sex'                 => $infoArr['sex'],
-                        'nickname'            => $infoArr['nickname'],
+                        'nickname'            => !empty($infoArr['nickname']) ? $infoArr['nickname'] : "",
                         'province'            => $infoArr['province'],
                         'city'                => $infoArr['city'],
                         'country'             => $infoArr['country'],
-                        'head_img_url'        => $infoArr['headimgurl'],
+                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::DOCTOR_CHAT_HEAD_IMAGE,
                         'subscribe_status'    => $infoArr['subscribe'],
                         'subscribe_time'      => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
                         'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
