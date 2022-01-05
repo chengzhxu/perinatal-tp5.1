@@ -1007,6 +1007,9 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         // 1.2 将结果小结加入到结果中
         if ($reportId != '') {
             $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
+            $proportion = $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'];
+            unset($result['accurateInfo']['resultAndAdvice']['nutrients']['proportion']);
+            $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'][] = $proportion;
         } else {
             $weekLocal = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
             $resultAndAdvice = (new AccurateMethodService())->accurateAnalysis($report['otherNutrients'], $report['currentIntake'], $report['dayNutrientIntake'], $weekLocal, $channelType);

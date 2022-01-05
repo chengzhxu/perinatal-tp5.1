@@ -136,12 +136,10 @@ class AccurateMethodService
             default :
                 if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
                     $no = config('nutrition.analysis.nutrients')['proportion']['no'];
-                    $result['nutrients']['proportion']['result'] = $no[0];
-                    $result['nutrients']['proportion']['advice'] = $no[1];
+                    $result['nutrients']['proportion'][] = ['result' => $no[0], 'advice' => $no[1]];
                 } else {
                     $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
-                    $result['nutrients']['proportion']['result'] = $yes[0];
-                    $result['nutrients']['proportion']['advice'] = $yes[1];
+                    $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
                 }
                 break;
         }

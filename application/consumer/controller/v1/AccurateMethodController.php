@@ -387,6 +387,9 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         // 结果及建议
         $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
+        $proportion = $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'];
+        unset($result['accurateInfo']['resultAndAdvice']['nutrients']['proportion']);
+        $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'][] = $proportion;
 
         // 处理其他营养素摄入为N/A时不显示文案
         if (!empty($result['accurateInfo']['report']['otherNutrients'])) {
