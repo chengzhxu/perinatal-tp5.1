@@ -112,24 +112,24 @@ class AccurateMethodService
             case 1 :
                 $array1 = config('nutrition.analysis.nutrients')['redValue'];
                 if ($dayNutrientIntake['cho'] < 50) {
-                    $result['nutrients']['value'][] = ['result' => $array1['cho']['no'][0], 'advice' => $array1['cho']['no'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['cho']['no'][0], 'advice' => $array1['cho']['no'][1]];
                 }
                 if ($dayNutrientIntake['cho'] > 60) {
-                    $result['nutrients']['value'][] = ['result' => $array1['cho']['yes'][0], 'advice' => $array1['cho']['yes'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['cho']['yes'][0], 'advice' => $array1['cho']['yes'][1]];
                 }
 
                 if ($dayNutrientIntake['protein'] < 15) {
-                    $result['nutrients']['value'][] = ['result' => $array1['protein']['no'][0], 'advice' => $array1['protein']['no'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['protein']['no'][0], 'advice' => $array1['protein']['no'][1]];
                 }
                 if ($dayNutrientIntake['protein'] > 20) {
-                    $result['nutrients']['value'][] = ['result' => $array1['protein']['yes'][0], 'advice' => $array1['protein']['yes'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['protein']['yes'][0], 'advice' => $array1['protein']['yes'][1]];
                 }
 
                 if ($dayNutrientIntake['fat'] < 25) {
-                    $result['nutrients']['value'][] = ['result' => $array1['fat']['no'][0], 'advice' => $array1['fat']['no'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['fat']['no'][0], 'advice' => $array1['fat']['no'][1]];
                 }
                 if ($dayNutrientIntake['fat'] > 30) {
-                    $result['nutrients']['value'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
+                    $result['nutrients']['proportion'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
                 }
                 break;
 
