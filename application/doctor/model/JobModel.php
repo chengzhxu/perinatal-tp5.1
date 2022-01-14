@@ -190,7 +190,7 @@ group by result.`consumer_id`
             consumerInfo.id consumerId, 
             userInfo.openid, 
             consumerInfo.real_name realName, 
-            max(result.record_date) lapseDate
+            ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
             ")
             ->group('consumerInfo.id')
             ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0")
