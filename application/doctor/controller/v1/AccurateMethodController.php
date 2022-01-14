@@ -1255,7 +1255,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         $result = [];
         foreach ($return as $item => $value) {
-            $result[$item]['intake'] = round($value / $count, 2);
+            $result[$item]['intake'] = round($value / $count);
             if ($totalKcal == 0) {
                 $result[$item]['intakeProportion'] = '0%';
             } else {
