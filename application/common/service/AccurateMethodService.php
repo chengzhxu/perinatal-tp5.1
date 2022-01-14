@@ -121,15 +121,16 @@ class AccurateMethodService
                 if ($dayNutrientIntake['protein'] < 15) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['protein']['no'][0], 'advice' => $array1['protein']['no'][1]];
                 }
-                if ($dayNutrientIntake['protein'] > 20) {
-                    $result['nutrients']['proportion'][] = ['result' => $array1['protein']['yes'][0], 'advice' => $array1['protein']['yes'][1]];
-                }
 
                 if ($dayNutrientIntake['fat'] < 25) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['fat']['no'][0], 'advice' => $array1['fat']['no'][1]];
                 }
                 if ($dayNutrientIntake['fat'] > 30) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
+                }
+                if (empty($result['nutrients']['proportion'])) {
+                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
                 }
                 break;
 

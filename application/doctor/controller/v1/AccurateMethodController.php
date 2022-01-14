@@ -1263,10 +1263,25 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             }
 
             $i = $mapper[$item];
-            $result[$item]['recommendKcal'] =  round($targetKcal * $proportion[$i]['value'][0]) . '-' .  round($targetKcal * $proportion[$i]['value'][1]);
+            $start = round($targetKcal * $proportion[$i]['value'][0]);
+            $end = round($targetKcal * $proportion[$i]['value'][1]);
+            $result[$item]['recommendKcal'] =  $start . '-' .  $end;
             $result[$item]['recommendProportion'] = $proportion[$i]['context'];
+            $result[$item]['flag'] = $this->intakeFlag($result[$item]['intake'], $start, $end);
         }
 
         return $result;
+    }
+
+    private function intakeFlag($intake, $start, $end)
+    {
+
+        switch ($intake) {
+            case $intake >= $start && $intake <= $end : return 0;
+            case $intake < $start : return 1;
+            case $intake > $end : return 2;
+        }
+
+        return 0;
     }
 }
