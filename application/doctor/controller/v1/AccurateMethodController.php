@@ -1276,6 +1276,9 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
     private function intakeFlag($intake, $start, $end)
     {
 
+        if ($intake == 0) {
+            return 1;
+        }
         switch ($intake) {
             case $intake >= $start && $intake <= $end : return 0;
             case $intake < $start : return 1;
