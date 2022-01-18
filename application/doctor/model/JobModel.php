@@ -199,7 +199,7 @@ group by result.`consumer_id`
         return Db::table($sub)
             ->alias('sub')
             ->field('*')
-            ->whereRaw("DATE_FORMAT(sub.lapseDate, '%Y-%m-%d') != DATE_FORMAT(NOW(), '%Y-%m-%d')")
+            ->whereRaw("DATE_FORMAT(sub.lapseDate, '%Y-%m-%d') != DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')")
             ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d'), sub.lapseDate) % {$lapse} = 0")
             ->select();
     }
