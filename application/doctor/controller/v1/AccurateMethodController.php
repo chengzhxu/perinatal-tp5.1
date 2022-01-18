@@ -1267,24 +1267,10 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             $end = round($targetKcal * $proportion[$i]['value'][1]);
             $result[$item]['recommendKcal'] =  $start . '-' .  $end;
             $result[$item]['recommendProportion'] = $proportion[$i]['context'];
-            $result[$item]['flag'] = $this->intakeFlag($result[$item]['intake'], $start, $end);
+            $result[$item]['flag'] = (new AccurateMethodService())->intakeFlag($result[$item]['intake'], $start, $end);
         }
 
         return $result;
     }
 
-    private function intakeFlag($intake, $start, $end)
-    {
-
-        if ($intake == 0) {
-            return 1;
-        }
-        switch ($intake) {
-            case $intake >= $start && $intake <= $end : return 0;
-            case $intake < $start : return 1;
-            case $intake > $end : return 2;
-        }
-
-        return 0;
-    }
 }

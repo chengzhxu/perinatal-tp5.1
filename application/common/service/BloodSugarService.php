@@ -638,11 +638,14 @@ class BloodSugarService extends AbstractWarning
 
         foreach ($template as $item => $value) {
             if (!empty($data) && $data[$item] != null) {
-                $template[$item]['intakeKcal'] = $data[$item];
+                $template[$item]['intakeKcal'] = round($data[$item]);
             } else {
                 $template[$item]['intakeKcal'] = 0;
             }
-            $template[$item]['recommendKcal'] = $kcal * $proportion[$item]['value'][0] . '-' . $kcal * $proportion[$item]['value'][1];
+            $start = round($kcal * $proportion[$item]['value'][0]);
+            $end = round($kcal * $proportion[$item]['value'][1]);
+            $template[$item]['recommendKcal'] = $start . '-' . $end;
+            $template[$item]['flag'] = (new AccurateMethodService())->intakeFlag($template[$item]['intakeKcal'], $start, $end);
         }
 
         return $template;

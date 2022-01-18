@@ -58,13 +58,8 @@ class BloodReportController extends UserInfoController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        if ($type == 0) {
-            $where = 'report.is_print + report.is_send = 0';
-        } else {
-            $where = 'report.is_print + report.is_send != 0';
-        }
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($consumerId, $where, $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_send' => $type == 0 ? $type : 1], $page, $pageSize);
 
         self::returnMsg(200, $list);
     }
@@ -152,6 +147,10 @@ class BloodReportController extends UserInfoController
                 break;
             default :
                 self::returnMsg(4400);
+        }
+        if ($report['is_save'] == 0) {
+            $update['is_save'] = 1;
+            $update['doctor_advice'] = $param['doctorAdvice'];
         }
 
         $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
