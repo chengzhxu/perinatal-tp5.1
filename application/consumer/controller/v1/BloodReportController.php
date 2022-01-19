@@ -52,7 +52,7 @@ class BloodReportController
         );
 
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], ['report.is_send' => 1], $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], ['report.is_save' => 1], $page, $pageSize);
 
         self::returnMsg(200, $list);
     }

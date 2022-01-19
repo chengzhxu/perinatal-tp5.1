@@ -59,7 +59,7 @@ class BloodReportController extends UserInfoController
         );
 
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_send' => $type == 0 ? $type : 1], $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize);
 
         self::returnMsg(200, $list);
     }
@@ -130,8 +130,8 @@ class BloodReportController extends UserInfoController
         if ($report['outpatient_name'] == null) $update['outpatient_name'] = $param['outpatientName'];
 
         switch ($param['operationType']) {
-            case 1 : $update['is_print'] = 1;break;
-            case 2 :
+            case 2 : $update['is_print'] = 1;break;
+            case 3 :
                 if ($report['sender'] == null) $update['sender'] = $this->userInfo['id'];
                 $update['is_send'] = 1;
                 $array = [
@@ -145,7 +145,7 @@ class BloodReportController extends UserInfoController
                     $signService->operationSign($param['consumerId'], $param['reportId'], 8, 0, $send['messageId']);
                 }
                 break;
-            case 0 :
+            case 1 :
                 break;
             default :
                 self::returnMsg(4400);
