@@ -145,6 +145,8 @@ class BloodReportController extends UserInfoController
                     $signService->operationSign($param['consumerId'], $param['reportId'], 8, 0, $send['messageId']);
                 }
                 break;
+            case 0 :
+                break;
             default :
                 self::returnMsg(4400);
         }
