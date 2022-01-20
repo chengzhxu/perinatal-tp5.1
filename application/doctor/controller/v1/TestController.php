@@ -140,6 +140,12 @@ class TestController extends Controller
      */
     public function testseven()
     {
+        $array = [
+            'first' => '张国荣',
+            'keyword1' => '张国荣',
+            'keyword2' => date('Y-m-d H:i', time()),
+        ];
+        BaseUtil::sendInterventionInfo($array, 'od60355LZUcqBbjNhbHvW7bn0a9I', 1, 'blood_sugar_record', 272);
         $a = [
             'a_b' => [
                 'c_d' => 'e_f'

@@ -107,8 +107,18 @@ class BloodSugarController
                 // 查询营养补充剂信息
                 $where['dict.code'] = 'nutrition_agent_unit';
                 $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where);
+                $end = $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus");
 
-                self::returnMsg(200, $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus"));
+                $image = Constant::NO_MEALS_RECORD_IMAGE;
+                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', ['record_date' => $date, 'consumer_id' => $userInfo, 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], "record_type recordType, id resultId");
+                if (!empty($noRecord)) {
+                    foreach ($noRecord as $i => $v) {
+                        $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
+                        array_push($end[$v['recordType']], $enter);
+                    }
+                }
+
+                self::returnMsg(200, $end);
             }
         } else {
 
@@ -251,7 +261,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit";
+            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit, food.gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
@@ -694,7 +704,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight";
+            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight, gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
@@ -1060,12 +1070,44 @@ class BloodSugarController
             //}
         }
 
+        // $bloodSugarService->operationLatestTime($userInfo['id'], $param['recordCode']);
+
         // 进行血糖记录处理
         $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
         if ($permissions['blood_suger_warning'] == 1) {
             $message = $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo);
             self::returnMsg(200, $message);
         }
+
+        self::returnMsg();
+    }
+
+    public function noMealsRecord(Request $request)
+    {
+
+        $param = $request->post();
+        $userInfo = $request->userInfo;
+
+        if ($param['recordDate'] == null || $param['recordType'] == null) {
+            self::returnMsg(4400);
+        }
+        /** 校验签名 */
+        self::checkSign(
+            $userInfo['unionid'],
+            $userInfo['openid'],
+            __METHOD__,
+            WxUserInfoModel::USER_TYPE_CONSUMER,
+            RemarkUtil::remark(__FUNCTION__)
+        );
+
+        $weiXin = new Weixin();
+        $insert = [
+            'consumer_id' => $userInfo['id'],
+            'record_date' => $param['recordDate'],
+            'record_type' => $param['recordType'],
+            'extra_type' => 1,
+        ];
+        $weiXin->insertCommon('t_user_record_result', $insert);
 
         self::returnMsg();
     }

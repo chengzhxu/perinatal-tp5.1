@@ -18,6 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\BloodSugarService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
@@ -31,6 +32,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
+use think\Request;
 
 class JobController
 {
@@ -242,7 +244,7 @@ class JobController
     {
 
         $jobModel = new JobModel();
-        $list = $jobModel->selectMonitorHospitalList();
+        $list = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
         if (!empty($list)) {
             foreach ($list as $item => $hospital) {
                 $hospitalId = $hospital['hospitalId'];
@@ -272,28 +274,177 @@ class JobController
             foreach ($list as $item => $value) {
                 $array = [
                     'first' => $value['realName'],
-                    'keyword1' => $value['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
+                    'keyword3' => $value['realName'],
                 ];
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
         }
+
+        self::returnMsg();
     }
 
-    private function composeAndSend($hospitalId, $jobModel)
+    public function createBloodSugarReport(Request $request)
+    {
+        $jobModel = new JobModel();
+        // 1、 检查具有权限的用户群体
+        $hospitalList = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
+        if (!empty($hospitalList)) {
+            $bloodSugarModel = new BloodSugarModel();
+            $interventionModel = new InterventionModel();
+            $bloodSugarService = new BloodSugarService();
+
+            $date = date('Y-m-d', time());
+
+            foreach ($hospitalList as $item => $value) {
+                $page = 1;
+                $pageSize = 500;
+                $flag = true;
+                while ($flag) {
+                    $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
+                    if (count($list) != 0) {
+                        foreach ($list as $i => $v) {
+                            $intervention = $interventionModel->getDistributionList($v['consumerId']);
+                            if (!empty($intervention)) {
+                               if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
+                                   $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel);
+
+                                   if (!empty($context)) {
+                                       $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date);
+                                   }
+                               }
+                            }
+                        }
+                    } else {
+                        $flag = false;
+                    }
+                    $page++;
+                }
+            }
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 运动、膳食、血糖
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function variousMonitor(Request $request)
     {
 
-        $bloodLatest = $jobModel->selectMonitorPeople($hospitalId, 'blood_latest');
-        if (!empty($bloodLatest)) {
+        $lapse = $request->get('lapse', '');
+        $extra = $request->get('extra', '');
+        if ($lapse == '' || $extra == '') {
+            self::returnMsg(4400);
+        }
+
+        $jobModel = new JobModel();
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
+            $bloodSugarModel = new BloodSugarModel();
+            $date = date('Y-m-d', time());
+            foreach ($list as $item => $value) {
+                switch ($extra) {
+                    case 'blood_incomplete_recode' :
+
+                        $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
+                        if (!empty($dataLatest)) {
+                            foreach ($dataLatest as $i => $v) {
+                                $meal = $bloodSugarModel->getMealType($v['consumerId'], $date);
+                                $recode = explode(',', $v['recordType']);
+                                $flag = empty($meal) ? true : $this->trailInComplete($meal, $recode, Constant::BLOOD_MEAL_MAPPER);
+                                if (!$flag && (array_search(1001, $recode) !== false || array_search(1002, $recode) !== false)) {
+                                    $yesterday = date("Y-m-d", strtotime("-1 day"));
+                                    $mealYesterday = $bloodSugarModel->getMealType($v['consumerId'], $yesterday);
+                                    $flag = empty($mealYesterday) ? true : $this->trailInComplete($mealYesterday, $recode, Constant::SPECIAL_BLOOD_MEAL_MAPPER);
+                                }
+
+
+                                if ($flag) {
+                                    $array = [
+                                        'first' => $v['realName'],
+                                        'keyword2' => date('Y-m-d H:i', time()),
+                                        'keyword3' => $v['realName'],
+                                    ];
+                                    BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
+                                }
+                            }
+                        }
+
+                        break;
+                    case 'motion_record_monitor' :
+                        $extra = 'motion_record';
+
+                    default :
+                        $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
+                        if (!empty($dataLatest)) {
+                            foreach ($dataLatest as $i => $v) {
+                                $array = [
+                                    'first' => $v['realName'],
+                                    'keyword2' => date('Y-m-d H:i', time()),
+                                    'keyword3' => $v['realName'],
+                                ];
+                                BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
+                            }
+                        }
+                        break;
+                }
+            }
+        }
+
+        self::returnMsg();
+    }
+
+    /**
+     * 方法描述 记录不完整
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param * @param Request $request
+     * @name time
+     * @param Request $request
+     */
+    public function recodeIncomplete(Request $request)
+    {
+        $extra = $request->get('extra', '');
+        if ($extra == '') {
+            self::returnMsg(4400);
+        }
+
+        $jobModel = new JobModel();
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
 
         }
-        $sportLatest = $jobModel->selectMonitorPeople($hospitalId, 'sport_latest');
-        if (!empty($sportLatest)) {
+    }
 
+    private function trailInComplete($meal, $recode, $proportion)
+    {
+        $mealList = [];
+        foreach ($meal as $item => $value) {
+            $mealList[$value['recordType']] = $value;
         }
-        $dietLatest = $jobModel->selectMonitorPeople($hospitalId, 'diet_latest');
-        if (!empty($dietLatest)) {
 
+        $flag = false;
+
+        foreach ($recode as $item => $value) {
+            if (isset($proportion[$value])) {
+                $local = $proportion[$value];
+                foreach ($local as $i => $v) {
+                    if (!isset($mealList[$v])) {
+
+                        return true;
+                    }
+                }
+            }
         }
+
+        return $flag;
     }
 }

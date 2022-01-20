@@ -48,7 +48,7 @@ class AccurateMethodController
     {
 
         $userInfo = $request->userInfo;
-
+        $channelType = $request->get('channelType', 0);
         /** 校验签名 */
         self::checkSign(
             $userInfo['unionid'],
@@ -62,9 +62,14 @@ class AccurateMethodController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
+        $where = ['accurate.is_send' => 1];
+        if ($channelType != '') {
+            $where['accurate.channel_type'] = $channelType;
+        }
+
         $accurateMethodModel = new AccurateMethodModel();
         $prefix = '24/72h膳食回顾报告';
-        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, ['accurate.is_send' => 1], $page, $pageSize);
+        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, $where, $page, $pageSize);
 
         self::returnMsg(200, $result);
     }
@@ -286,6 +291,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $report['recommendedIntake'] = ['cho' => $res['recommended_intake_cho'], 'protein' => $res['recommended_intake_protein'], 'fat' => $res['recommended_intake_fat']];
         $report['recommended'] = ['cho' => $res['r_cho'], 'protein' => $res['r_protein'], 'fat' => $res['r_fat']];
         $report['isSave'] = $res['is_save'];
+        $report['channelType'] = $res['channel_type'];
         $report['isHiddenRecipe'] = $res['is_hidden_recipe'];
         $report['recipeCategory'] = $res['recipe_category'];
 
@@ -325,7 +331,25 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['dict.code', '=', 'nutrition_agent_unit'],
         ];
         $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($nutritionAgent);
-        $foodRecord = array_merge($standardFood, $nutritionAgent);
+
+        $no = [
+            ['record_date', '>=', $startDate],
+            ['record_date', '<=', $endDate],
+            ['consumer_id', '=', $userInfo['id']],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+            ['extra_type', '=', 1]
+        ];
+        $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', $no, "record_type recordType, id resultId, record_date recordDate");
+        $noRecordList = [];
+        if (!empty($noRecord)) {
+            foreach ($noRecord as $i => $v) {
+                $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $v['recordDate'], 'kcal' => 0, 'indicatorCode' => $v['recordType']];
+                array_push($noRecordList, $enter);
+            }
+        }
+
+        $foodRecord = array_merge($standardFood, $nutritionAgent, $noRecordList);
 
         if (!empty($foodRecord)) {
             foreach ($foodRecord as $item => $value) {
@@ -363,6 +387,11 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         // 结果及建议
         $result['accurateInfo']['resultAndAdvice'] = json_decode($res['result_advice'], true);
+        $proportion = $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'];
+        if (!is_array($proportion) || isset($proportion['result'])) {
+            unset($result['accurateInfo']['resultAndAdvice']['nutrients']['proportion']);
+            $result['accurateInfo']['resultAndAdvice']['nutrients']['proportion'][] = $proportion;
+        }
 
         // 处理其他营养素摄入为N/A时不显示文案
         if (!empty($result['accurateInfo']['report']['otherNutrients'])) {
@@ -439,6 +468,9 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
                 $result['healthGuide']['kcal'] = $res['recipe_kcal'];
             }
         }
+
+        $result['accurateInfo']['everyMeals'] = json_decode($res['every_meals'], true);
+        $result['accurateInfo']['report']['kcalRange'] = CalculatUtil::kcalRange($consumerInfo['lastMenstrual'], $res['create_time'], $result['accurateInfo']['report']['totalKcal'], $result['accurateInfo']['report']['targetKcal']);
 
         self::returnMsg(200, $result);
     }

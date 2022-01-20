@@ -14,6 +14,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class JobModel
@@ -147,7 +148,7 @@ group by result.`consumer_id`
             ->select();
     }
 
-    public function selectMonitorHospitalList()
+    public function selectMonitorHospitalList($permission)
     {
         return Db::table('t_hospital')
             ->alias('hospital')
@@ -160,7 +161,7 @@ group by result.`consumer_id`
                     'hospitalRole.is_delete' => 0,
                     'permissionsRole.is_delete' => 0,
                     'permissionsList.is_delete' => 0,
-                    'permissionsList.model_code' => 'blood_monitor_remind'
+                    'permissionsList.model_code' => $permission
                 ]
             )
             ->field('distinct hospital.id hospitalId')
@@ -168,23 +169,72 @@ group by result.`consumer_id`
 
     }
 
-    public function selectMonitorPeople($hospital, $extra)
+    public function selectMonitorPeople($hospital, $extra, $lapse)
     {
-        Db::table('t_consumer_record_latest')
-            ->alias('latest')
-            ->join('t_attention attention', 'latest.consumer_id = attention.attention_user')
+        $sub = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
+            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0', 'left')
+            ->join('t_user_indicator indicator', "indicator.indicator_code = result.record_type and indicator.report_code = '{$extra}' and indicator.is_delete = 0", 'left')
             ->where(
                 [
-                    'latest.is_delete' => 0,
                     'attention.source_type' => 3,
                     'attention.user_type' => 2,
                     'hospitalOutpatient.hospital_id' => $hospital,
                     'hospitalOutpatient.is_delete' => 0,
+                    'userInfo.user_type' => 1,
+                    'intervention.is_delete' => 0,
                 ]
             )
-            ->field('distinct latest.consumer_id consumerId')
-            ->having("DATEDIFF(NOW(), latest.{$extra}) % 3 = 0")
+            ->field("
+            distinct 
+            consumerInfo.id consumerId, 
+            userInfo.openid, 
+            consumerInfo.real_name realName, 
+            ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
+            ")
+            ->group('consumerInfo.id')
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0")
+            ->buildSql();
+
+        return Db::table($sub)
+            ->alias('sub')
+            ->field('*')
+            ->whereRaw("DATE_FORMAT(sub.lapseDate, '%Y-%m-%d') != DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')")
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d'), sub.lapseDate) % {$lapse} = 0")
+            ->select();
+    }
+
+    public function selectIncompletePeople($hospital, $date)
+    {
+
+        $sub = Db::table('t_log_blood_sugar')
+            ->where([['record_date', '=', $date], ['is_delete', '=', 0]])
+            ->whereRaw('is_mark != 0')
+            ->field('consumer_id consumerId, group_concat(distinct record_type) recordType')
+            ->group('consumer_id')
+            ->buildSql();
+
+        return Db::table($sub)
+            ->alias('bloodSugar')
+            ->join('t_wx_consumer_info consumerInfo', 'bloodSugar.consumerId = consumerInfo.id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_attention attention', 'bloodSugar.consumerId = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->where(
+                [
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'hospitalOutpatient.hospital_id' => $hospital,
+                    'hospitalOutpatient.is_delete' => 0,
+                    'userInfo.user_type' => 1,
+                ]
+            )
+            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType, consumerInfo.real_name realName')
+            ->group('consumerInfo.id')
             ->select();
     }
 
@@ -196,14 +246,55 @@ group by result.`consumer_id`
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
-                    'statistic.end_date' => date('Y-m-d', time()),
+                    'statistic.end_date' => date("Y-m-d",strtotime("-1 day")),
                     'statistic.is_delete' => 0,
                     'consumerInfo.is_delete' => 0,
                     'userInfo.is_delete' => 0
                 ]
             )
             ->field('userInfo.openid, consumerInfo.id consumerId, consumerInfo.real_name realName')
-            ->whereRaw('statistic.high_num * 3 > statistic.record_num')
+            ->whereRaw('statistic.high_num * 3 >= statistic.record_num')
             ->select();
+    }
+
+    public function selectConsumerBloodList($hospitalId, $date, $page, $pageSize)
+    {
+        $sub = Db::table('t_log_blood_sugar')
+            ->where(['is_delete' => 0, 'record_date' => $date])
+            ->whereIn('is_mark', [1, 2, 3])
+            ->field('consumer_id consumerId')
+            ->group('consumer_id')
+            ->buildSql();
+        return Db::table('t_hospital')
+            ->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospital.id = hospitalOutpatient.hospital_id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id')
+            ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->join($sub . ' blood', 'blood.consumerId = consumerInfo.id')
+            ->where(
+                [
+                    'hospitalOutpatient.is_delete' => 0,
+                    'hospitalOutpatient.op_status' => 0,
+                    'hospital.is_delete' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.id' => $hospitalId,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
+                    'consumerInfo.is_evaluation' => 1,
+                ]
+            )
+            ->field('
+            consumerInfo.id consumerId,
+            consumerInfo.last_menstrual lastMenstrual,
+            consumerInfo.pregnancy_state pregnancyState,
+            consumerInfo.registration_number registrationNumber,
+            consumerInfo.real_name realName,
+            consumerInfo.height,
+            consumerInfo.height,birth_date birthDate,
+            consumerInfo.pregnancy_weight pregnancyWeight,
+            consumerInfo.births
+            ')
+            ->paginate($pageSize, false, ['page' => $page]);
     }
 }

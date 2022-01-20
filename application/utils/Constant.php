@@ -138,6 +138,8 @@ class Constant
 
     const REDIS_ADMIN_LOGIN = 'redis:admin:login:%s';
 
+    const REDIS_BLOOD_CONTEXT = 'blood:context';
+
     const LOGIN_ERROR_COUNT = 5;
 
     /** 食物交换表 */
@@ -217,6 +219,8 @@ class Constant
 
     const INDICATORS_EXCEPTION_INFO = '今日%s位孕妇体重出现异常';
 
+    const MEALS_RECORD_INCOMPLETE_PLUS = 'meals_record_incomplete_plus';
+
     /** 食物交换类别 */
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',
@@ -252,6 +256,8 @@ class Constant
 
     /** 围产在线营养管理工具医护端头像 */
     const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
+
+    const NO_MEALS_RECORD_IMAGE = 'https://101file.doctopia.com.cn/b6455427ab0042558cdb5cc8308ee6e4';
 
     /** 测评驳回原因 其他原因 */
     const REJECTED_OTHER_REASONS = 'other_reasons';
@@ -467,6 +473,31 @@ class Constant
             'content' => '亲爱的孕妈妈，由于您多次出现高血糖，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
             'isSend' => 0,
         ],
+        'blood_report_template' => [
+            'title' => '健康报告通知',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新血糖指导报告已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ],
+        'blood_sugar_record' => [
+            'title' => '血糖记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录血糖，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
+        'motion_record' => [
+            'title' => '运动记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录运动，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
+        'meals_record_plus' => [
+            'title' => '膳食记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
+        'blood_incomplete_recode' => [
+            'title' => '膳食记录任务',
+            'content' => '亲爱的孕妈妈，建议您按时记录近两天的膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
+            'isSend' => 0,
+        ],
     ];
 
     const PREGNANCY_STATE = [
@@ -484,7 +515,8 @@ class Constant
         4 => 'gdm',
         5 => 'ffq',
         6 => 'accurate',
-        7 => 'weight'
+        7 => 'weight',
+        8 => 'bloodReport',
     ];
 
     const INTERVENTION_TYPE = [
@@ -626,5 +658,29 @@ class Constant
         Constant::HIGH_RISK_GROUP => 'GDM高危组',
         Constant::DISEASE_GROUP => 'GDM疾病组',
         Constant::OTHER_DISEASE_GROUP => 'GDM其他疾病组'
+    ];
+
+    const BLOOD_MEAL_MAPPER = [
+        // 1001 => [3005, 3006],
+        // 1002 => [3005, 3006],
+        1003 => [3001],
+        1004 => [3001],
+        1005 => [3001, 3002],
+        1006 => [3002, 3003],
+        1007 => [3002, 3003],
+        1008 => [3003, 3004],
+        1009 => [3004, 3005],
+        1010 => [3004, 3005],
+    ];
+
+    const SPECIAL_BLOOD_MEAL_MAPPER = [
+        1001 => [3005, 3006],
+        1002 => [3005, 3006],
+    ];
+
+    const VARIOUS_MONITOR_LIST = [
+        'blood_sugar_record' => 'blood_monitor',
+        'meals_record_plus' => 'dict_monitor',
+        'motion_record' => 'sport_monitor',
     ];
 }

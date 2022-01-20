@@ -14,9 +14,16 @@ namespace app\common\abstracts;
 
 
 use app\common\interfaces\IWarningInterface;
+use app\common\model\Weixin;
 
 abstract class AbstractWarning implements IWarningInterface
 {
+
+    public $weiXin;
+    public function __construct()
+    {
+        $this->weiXin = new Weixin();
+    }
 
     public function warning(){}
 

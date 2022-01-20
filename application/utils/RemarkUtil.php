@@ -146,6 +146,10 @@ class RemarkUtil
             'addClinical'                               => '医护端-添加临床信息',
             'removeClinical'                           => '医护端-删除临床信息',
             'disposeBloodMark'                       => '医护端-清除血糖标记',
+            'bloodReportListByDoctor'              => '医护端-血糖报告列表',
+            'bloodReportDetailByDoctor'           => '医护端-血糖报告详情',
+            'operationReport'                        => '医护端-保存或发送血糖报告',
+
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -214,6 +218,7 @@ class RemarkUtil
             'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
             'deliveryList'                    => '孕妇端-分娩结局信息列表',
             'deleteDeliver'                  => '孕妇端-删除分娩结局',
+            'noMealsRecord'               => '孕妇端-未食用记录'
         ];
 
 

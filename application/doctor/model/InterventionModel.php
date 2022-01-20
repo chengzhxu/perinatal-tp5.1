@@ -297,4 +297,23 @@ class InterventionModel
             ->field('category, food_name foodName, base_value baseValue, food_unit foodUnit')
             ->paginate($pageSize, false, ['page' => $page]);
     }
+
+    public function getDistributionList($consumerId)
+    {
+
+        return Db::table('t_log_intervention')
+            ->where(
+                [
+                    ['consumer_id', '=', $consumerId],
+                    ['is_delete', '=', 0],
+                    ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]],
+                ]
+            )
+            ->whereIn('current_group', [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP])
+            ->whereNotNull('distribution_list')
+            ->whereRaw('distribution_list != "null" and distribution_list != ""')
+            ->field('distribution_list distributionList, total_heat totalHeat')
+            ->order('id desc')
+            ->find();
+    }
 }

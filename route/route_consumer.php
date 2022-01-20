@@ -187,6 +187,8 @@ Route::group(':version/consumer/bloodsugar', function () {
     Route::rule('deleteCustomNutrition', 'consumer/:version.bloodSugar/deleteCustomNutrition', 'put|options');
 
     Route::rule('getEstimateWeight', 'consumer/:version.bloodSugar/getEstimateWeight', 'get|options');
+
+    Route::rule('noMealsRecord', 'consumer/:version.bloodSugar/noMealsRecord', 'post|options');
 })->middleware(['log', 'cors', 'token']);
 
 //创建按钮
@@ -338,4 +340,11 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
+})->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/bloodReport'], function () {
+
+    Route::rule('bloodReportDetail', 'consumer/:version.bloodReport/bloodReportDetail', 'get|options');
+
+    Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportList', 'get|options');
 })->middleware(['log', 'cors', 'token']);

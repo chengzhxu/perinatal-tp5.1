@@ -18,34 +18,14 @@ use app\consumer\model\BloodSugarModel;
 class AccurateMethodService
 {
 
-    public function accurateAnalysis($otherNutrients, $currentIntake, $dayNutrientIntake, $week)
+    public function accurateAnalysis($otherNutrients, $currentIntake, $dayNutrientIntake, $week, $channelType = 0)
     {
 
         // 分析三大营养素摄入情况
         $result = [];
-        if ($currentIntake['cho'] < 130) {
-            $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
-            $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
-        }
-        if ($currentIntake['protein'] < 70) {
-            $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
-            $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
-        }
-
-        if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
-            $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
-        }
-
+        $this->nutritionContext($currentIntake, $result);
         // 分析三大营养素摄入比例情况
-        if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
-            $no = config('nutrition.analysis.nutrients')['proportion']['no'];
-            $result['nutrients']['proportion']['result'] = $no[0];
-            $result['nutrients']['proportion']['advice'] = $no[1];
-        } else {
-            $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
-            $result['nutrients']['proportion']['result'] = $yes[0];
-            $result['nutrients']['proportion']['advice'] = $yes[1];
-        }
+        $this->nutritionIntakeContext($dayNutrientIntake, $channelType, $result);
 
         // 分析其他营养素
         $other = [];
@@ -109,6 +89,62 @@ class AccurateMethodService
 
         // 2.
         return $result;
+    }
+
+    private function nutritionContext($currentIntake, &$result)
+    {
+            if ($currentIntake['cho'] < 130) {
+                $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
+                $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
+            }
+            if ($currentIntake['protein'] < 70) {
+                $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
+                $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
+            }
+            if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
+                $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
+            }
+    }
+
+    private function nutritionIntakeContext($dayNutrientIntake, $channelType, &$result)
+    {
+        switch ($channelType) {
+            case 1 :
+                $array1 = config('nutrition.analysis.nutrients')['redValue'];
+                if ($dayNutrientIntake['cho'] < 50) {
+                    $result['nutrients']['proportion'][] = ['result' => $array1['cho']['no'][0], 'advice' => $array1['cho']['no'][1]];
+                }
+                if ($dayNutrientIntake['cho'] > 60) {
+                    $result['nutrients']['proportion'][] = ['result' => $array1['cho']['yes'][0], 'advice' => $array1['cho']['yes'][1]];
+                }
+
+                if ($dayNutrientIntake['protein'] < 15) {
+                    $result['nutrients']['proportion'][] = ['result' => $array1['protein']['no'][0], 'advice' => $array1['protein']['no'][1]];
+                }
+
+                if ($dayNutrientIntake['fat'] < 25) {
+                    $result['nutrients']['proportion'][] = ['result' => $array1['fat']['no'][0], 'advice' => $array1['fat']['no'][1]];
+                }
+                if ($dayNutrientIntake['fat'] > 30) {
+                    $result['nutrients']['proportion'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
+                }
+                if (empty($result['nutrients']['proportion'])) {
+                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
+                }
+                break;
+
+            default :
+                if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
+                    $no = config('nutrition.analysis.nutrients')['proportion']['no'];
+                    $result['nutrients']['proportion'][] = ['result' => $no[0], 'advice' => $no[1]];
+                } else {
+                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
+                }
+                break;
+        }
+
     }
 
     private function switchThree($value, $array, $str)
@@ -301,4 +337,20 @@ class AccurateMethodService
 
         return $otherArray;
     }
+
+    public function intakeFlag($intake, $start, $end)
+    {
+
+        if ($intake == 0) {
+            return 1;
+        }
+        switch ($intake) {
+            case $intake >= $start && $intake <= $end : return 0;
+            case $intake < $start : return 1;
+            case $intake > $end : return 2;
+        }
+
+        return 0;
+    }
+
 }

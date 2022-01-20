@@ -371,6 +371,10 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('weightPushDataCommand', 'doctor/:version.job/weightPushDataCommand', 'get|options');
 
     Route::rule('highBloodVisitTemp', 'doctor/:version.job/highBloodVisitTemp', 'get|options');
+
+    Route::rule('createBloodSugarReport', 'doctor/:version.job/createBloodSugarReport', 'get|options');
+
+    Route::rule('variousMonitor', 'doctor/:version.job/variousMonitor', 'get|options');
 })->middleware('log');
 
 // permissions
@@ -580,3 +584,13 @@ Route::group(['name' => ':version/doctor/outpatient'], function () {
     Route::rule('doctorList', 'doctor/:version.outpatient/doctorList', 'get|options');
 })->middleware('log');
 
+
+
+Route::group(['name' => ':version/doctor/bloodReport'], function () {
+
+    Route::rule('bloodReportDetail', 'doctor/:version.bloodReport/bloodReportDetailByDoctor', 'get|options');
+
+    Route::rule('bloodReportList', 'doctor/:version.bloodReport/bloodReportListByDoctor', 'get|options');
+
+    Route::rule('operationReport', 'doctor/:version.bloodReport/operationReportByDoctor', 'put|options');
+})->middleware('log');
