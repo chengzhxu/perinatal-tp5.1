@@ -276,6 +276,7 @@ group by result.`consumer_id`
                     'hospital.id' => $hospitalId,
                     'attention.source_type' => 3,
                     'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
                     'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                     'consumerInfo.is_evaluation' => 1,
                 ]
