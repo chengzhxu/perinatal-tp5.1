@@ -242,7 +242,7 @@ group by result.`consumer_id`
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
-                    'statistic.end_date' => date('Y-m-d', time()),
+                    'statistic.end_date' => date("Y-m-d",strtotime("-1 day")),
                     'statistic.is_delete' => 0,
                     'consumerInfo.is_delete' => 0,
                     'userInfo.is_delete' => 0
