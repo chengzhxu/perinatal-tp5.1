@@ -324,6 +324,9 @@ Route::group(['name' => ':version/doctor/bloodsugar'], function () {
 
     // 查询自定义营养剂信息
     Route::rule('getCustomNutrition', 'doctor/:version.bloodSugar/getCustomNutrition', 'get|options');
+
+    // 清除标记
+    Route::rule('disposeBloodMark', 'doctor/:version.bloodSugar/disposeBloodMark', 'put|options');
 })->middleware('log');
 
 // 生化指标
@@ -366,6 +369,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     // 推送检测信息
     Route::rule('weightPushDataCommand', 'doctor/:version.job/weightPushDataCommand', 'get|options');
+
+    Route::rule('highBloodVisitTemp', 'doctor/:version.job/highBloodVisitTemp', 'get|options');
 })->middleware('log');
 
 // permissions

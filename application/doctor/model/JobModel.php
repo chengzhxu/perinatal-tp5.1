@@ -187,4 +187,23 @@ group by result.`consumer_id`
             ->having("DATEDIFF(NOW(), latest.{$extra}) % 3 = 0")
             ->select();
     }
+
+    public function highBloodVisitTemp()
+    {
+        return Db::table('t_blood_sugar_statistic')
+            ->alias('statistic')
+            ->join('t_wx_consumer_info consumerInfo', 'statistic.consumer_id = consumerInfo.id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->where(
+                [
+                    'statistic.end_date' => date('Y-m-d', time()),
+                    'statistic.is_delete' => 0,
+                    'consumerInfo.is_delete' => 0,
+                    'userInfo.is_delete' => 0
+                ]
+            )
+            ->field('userInfo.openid, consumerInfo.id consumerId, consumerInfo.real_name realName')
+            ->whereRaw('statistic.high_num * 3 > statistic.record_num')
+            ->select();
+    }
 }

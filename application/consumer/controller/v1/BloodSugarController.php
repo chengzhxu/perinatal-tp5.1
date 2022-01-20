@@ -1061,7 +1061,11 @@ class BloodSugarController
         }
 
         // 进行血糖记录处理
-        // $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo['id']);
+        $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        if ($permissions['blood_suger_warning'] == 1) {
+            $message = $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo);
+            self::returnMsg(200, $message);
+        }
 
         self::returnMsg();
     }

@@ -1,0 +1,41 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @author      zhd <Kirito.zhang@doctopia.com.cn>
+ * Created by   PhpStorm
+ * @date        2021/11/19 11:02
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @license     http://www.doctopia.com.cn/
+ * @since       Version 2.0.0
+ * @filesource
+ */
+
+namespace app\common\abstracts;
+
+
+use app\common\interfaces\IWarningInterface;
+
+abstract class AbstractWarning implements IWarningInterface
+{
+
+    public function warning(){}
+
+    public function dispose(){}
+
+    public function bloodWarning($type, $value)
+    {
+        $values = config('bloodsugar.value');
+        if (isset($values[$type])) {
+            $values = $values[$type];
+        } else {
+            return null;
+        }
+        foreach ($values as $i => $v) {
+            if ($i == 'low' && $value < $v) return $i;
+            if ($i == 'warning' && $value < $v && $value >= $values['low']) return $i;
+            if ($i == 'high' && $value > $v) return $i;
+        }
+
+        return null;
+    }
+}

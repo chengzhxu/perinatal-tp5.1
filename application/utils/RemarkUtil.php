@@ -145,6 +145,7 @@ class RemarkUtil
             'deleteDeliverByDoctor'                  => '医护端-删除分娩结局',
             'addClinical'                               => '医护端-添加临床信息',
             'removeClinical'                           => '医护端-删除临床信息',
+            'disposeBloodMark'                       => '医护端-清除血糖标记',
 
             // 孕妇端
             'consumer-auth-status-post'           => '孕妇端-获取用户状态',
@@ -213,8 +214,6 @@ class RemarkUtil
             'operationDelivery'                    => '孕妇端-保存/修改分娩结局信息',
             'deliveryList'                    => '孕妇端-分娩结局信息列表',
             'deleteDeliver'                  => '孕妇端-删除分娩结局',
-            'consumer-auth-protocolCoincide-get'           => '孕妇端-获取用户协议版本',
-            'consumer-auth-recodeProtocolCoincide-post'           => '孕妇端-修改用户协议版本',
         ];
 
 

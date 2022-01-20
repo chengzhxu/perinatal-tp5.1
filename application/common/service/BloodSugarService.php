@@ -14,12 +14,15 @@
 namespace app\common\service;
 
 
+use app\common\abstracts\AbstractWarning;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\utils\BaseUtil;
+use app\utils\CommonUtil;
+use app\utils\Constant;
 
-class BloodSugarService
+class BloodSugarService extends AbstractWarning
 {
 
     public function getMonthStatus($date, $consumerId, $lastMenstrual)
@@ -115,62 +118,83 @@ class BloodSugarService
         return 1;
     }
 
-    public function calculateMessage($type, $value)
-    {
-
-        $values = config('bloodsugar.value');
-        if (isset($values[$type])) {
-            $values = $values[$type];
-        } else {
-            return null;
-        }
-        foreach ($values as $i => $v) {
-            if ($i == 'low' && $value < $v) return $i;
-            if ($i == 'warning' && $value < $v && $value > $values['low']) return $i;
-            if ($i == 'high' && $value > $v) return $i;
-        }
-
-        return null;
-    }
-
-    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumerId)
+    public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumer)
     {
 
         $message = [];
         $weiXin = new Weixin();
-
+        $consumerId = $consumer['id'];
         if ($recordCode == 'blood_sugar_record') {
+
+            $bloodSugarModel = new BloodSugarModel();
+            $blood = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
+                [
+                    ['record_date', '=', $recordDate],
+                    ['is_delete', '=', 0],
+                    ['consumer_id', '=', $consumerId],
+                ], 'consumer_id consumerId, is_mark isMark, record_value recordValue, record_type recordType');
+            $bloodList = [];
+            if (!empty($blood)) {
+                foreach ($blood as $i => $v) {
+                    $bloodList[$v['recordType']] = $v['recordValue'];
+                }
+            }
+
+            $bloodSugar = config('bloodsugar.message');
             foreach ($indicatorList as $item => $value) {
                 if ($value['value'] == '') {
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
                 } else {
-                    $mark = $this->calculateMessage($value['indicatorCode'], $value['value']);
-                    $weiXin->insertCommon('t_log_blood_sugar',
-                        [
-                            'consumer_id' => $consumerId,
-                            'record_date' => $recordDate,
-                            'record_type' => $value['indicatorCode'],
-                            'record_result' => $mark,
-                            'is_mark' => $this->bloodMark($mark),
-                            'record_value' => $value['value']
-                        ]
-                    );
+                    $mark = $this->bloodWarning($value['indicatorCode'], $value['value']);
                     if ($mark != null) {
-                        $messages = config('bloodsugar.message')[$mark];
-                        if (isset($messages[$value['indicatorCode']])) {
-                            array_push($message, $messages[$value['indicatorCode']]);
+                        if (isset($bloodSugar[$mark])) {
+                            $messages = $bloodSugar[$mark];
+                            if (isset($messages[$value['indicatorCode']])) {
+                                if (!isset($bloodList[$value['indicatorCode']]) || $value['value'] != $bloodList[$value['indicatorCode']]) {
+                                    array_push($message, $messages[$value['indicatorCode']]);
+                                }
+                            }
                         }
+                    }
+
+                    $isMark = $this->bloodMark($mark);
+                    if (isset($bloodList[$value['indicatorCode']]) && $value['value'] != $bloodList[$value['indicatorCode']]) {
+                        $weiXin->updateCommon('t_log_blood_sugar',
+                            [
+                                'consumer_id' => $consumerId,
+                                'record_date' => $recordDate,
+                                'record_type' => $value['indicatorCode'],
+                            ],
+                            [
+                                'record_result' => $mark,
+                                'is_mark' => $isMark,
+                                'record_value' => $value['value'],
+                                'is_sign' => $isMark == 0 ? 0 : 1
+                            ]
+                        );
+                    }
+                    if (!isset($bloodList[$value['indicatorCode']])) {
+                        $weiXin->insertCommon('t_log_blood_sugar',
+                            [
+                                'consumer_id' => $consumerId,
+                                'record_date' => $recordDate,
+                                'record_type' => $value['indicatorCode'],
+                                'record_result' => $mark,
+                                'is_mark' => $isMark,
+                                'record_value' => $value['value'],
+                                'is_sign' => $isMark == 0 ? 0 : 1
+                            ]
+                        );
                     }
                 }
             }
 
             // 进行血糖记录统计操作
             // 查询血糖记录的第一次时间
-            $bloodSugarModel = new BloodSugarModel();
 
             $w = [
-                ['start_date', '>=', date('Y-m-d', time())],
-                ['end_date', '<=', date('Y-m-d', time())],
+                ['start_date', '<=', $recordDate],
+                ['end_date', '>=', $recordDate],
                 ['consumer_id', '=', $consumerId],
                 ['is_delete', '=', 0]
             ];
@@ -185,8 +209,11 @@ class BloodSugarService
                     'lowNum' => 0,
                     'warningNum' => 0,
                     'highNum' => 0,
-                    'recordNum' => 0
+                    'recordNum' => 0,
+                    'consumerId' => $consumerId,
                 ];
+
+                $weiXin->insertCommon('t_blood_sugar_statistic', CommonUtil::camelCaseToLine($statistic));
             }
 
             $bloodLog = $bloodSugars = $bloodSugarModel->selectCommon('t_log_blood_sugar',
@@ -194,16 +221,18 @@ class BloodSugarService
                     ['record_date', '>=', $statistic['startDate']],
                     ['record_date', '<=', $statistic['endDate']],
                     ['is_delete', '=', 0],
+                    ['consumer_id', '=', $consumerId],
                 ], 'consumer_id consumerId, is_mark isMark');
             if (!empty($bloodLog)) {
                 $number = [];
                 $recordNum = count($bloodLog);
                 foreach ($bloodLog as $i => $v) {
-                    $number[$v['isMark']] = $number[$v['isMark']] + 1;
+                    if (isset($number[$v['isMark']])) {
+                        $number[$v['isMark']] = $number[$v['isMark']] + 1;
+                    } else {
+                        $number[$v['isMark']] = 1;
+                    }
                 }
-
-                $this->checkResultAndSend($statistic['lowNum'], $number[1], 'low');
-                $this->checkResultAndSend($statistic['warningNum'], $number[2], 'warning');
 
                 $data = [
                     'low_num' => isset($number[1]) ? $number[1] : 0,
@@ -212,6 +241,12 @@ class BloodSugarService
                     'record_num' => $recordNum
                 ];
 
+                $this->checkResultAndSend($consumer, $statistic['lowNum'], $data['low_num'], 'low');
+                $this->checkResultAndSend($consumer, $statistic['warningNum'], $data['warning_num'], 'warning');
+
+                $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
+            } else {
+                $data = ['low_num' => 0, 'warning_num' => 0, 'high_num' => 0, 'record_num' => 0];
                 $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             }
         }
@@ -251,7 +286,7 @@ class BloodSugarService
         return [$start, $end];
     }
 
-    private function checkResultAndSend($origin, $value, $type)
+    private function checkResultAndSend($consumer, $origin, $value, $type)
     {
 
         $flag = false;
@@ -259,21 +294,29 @@ class BloodSugarService
             case 'low' :
                 // 第二次以后每次出现低血糖均发送
                 if ($origin < $value && $value > 2) {
-                    $flag = true;
+                    $flag = 'low';
                 }
                 break;
 
             case 'warning' :
                 // 血糖记录后的每两次发送一次
                 if ($origin < $value && (($value % 2 == 0) || ($value % 2 == 1 && $value > $origin + 2))) {
-                    $flag = true;
+                    $flag = 'warning';
                 }
                 break;
         }
 
-        // TODO 发送预约随访建议消息模板
-        if ($flag) {
-
+        if ($flag !== false) {
+            $template = $flag == 'low' ? Constant::BLOOD_SUGAR_LOW : Constant::BLOOD_SUGAR_WARNING;
+            if ($template != '') {
+                $array = [
+                    'first' => $consumer['real_name'],
+                    'keyword1' => $consumer['real_name'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
+            }
         }
+
     }
 }

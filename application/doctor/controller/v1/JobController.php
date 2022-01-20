@@ -254,6 +254,32 @@ class JobController
         self::returnMsg();
     }
 
+    /**
+     * 方法描述 高血糖检测随访模板
+     *
+     * @author   zhd
+     * @date ${DATE} ${TIME}
+     * @param
+     * @name time
+     */
+    public function highBloodVisitTemp()
+    {
+
+        $jobModel = new JobModel();
+        $list = $jobModel->highBloodVisitTemp();
+
+        if (!empty($list)) {
+            foreach ($list as $item => $value) {
+                $array = [
+                    'first' => $value['realName'],
+                    'keyword1' => $value['realName'],
+                    'keyword2' => date('Y-m-d H:i', time()),
+                ];
+                BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
+            }
+        }
+    }
+
     private function composeAndSend($hospitalId, $jobModel)
     {
 
