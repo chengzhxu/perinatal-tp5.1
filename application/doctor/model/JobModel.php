@@ -270,6 +270,7 @@ group by result.`consumer_id`
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospital.id = hospitalOutpatient.hospital_id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = attention.attention_user')
+            ->join('t_wx_user_info userInfo', 'consumerInfo.user_id = userInfo.id')
             ->join($sub . ' blood', 'blood.consumerId = consumerInfo.id')
             ->where(
                 [
@@ -283,6 +284,7 @@ group by result.`consumer_id`
                     'attention.is_delete' => 0,
                     'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                     'consumerInfo.is_evaluation' => 1,
+                    'userInfo.is_delete' => 0,
                 ]
             )
             ->field('
@@ -294,7 +296,8 @@ group by result.`consumer_id`
             consumerInfo.height,
             consumerInfo.height,birth_date birthDate,
             consumerInfo.pregnancy_weight pregnancyWeight,
-            consumerInfo.births
+            consumerInfo.births,
+            userInfo.openid
             ')
             ->paginate($pageSize, false, ['page' => $page]);
     }
