@@ -541,9 +541,10 @@ class WeixinController
      * */
     public function sendRecord($openid, $params)
     {
-        $xmlData = json_decode(json_encode($params), TRUE);
+        $xmlData    = json_decode(json_encode($params), TRUE);
+        $createTime = $xmlData['CreateTime'];
         unset($xmlData['CreateTime']); // 去掉微信消息创建时间
 
-        return model('Weixin')->insertPushLogs($openid, 9, json_encode($xmlData), $xmlData['CreateTime']);
+        return model('Weixin')->insertPushLogs($openid, 9, json_encode($xmlData), $createTime);
     }
 }
