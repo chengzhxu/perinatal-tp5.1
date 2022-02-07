@@ -97,7 +97,7 @@ class WeixinController
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
             trace($postObj);
-            $logRes = $this->sendRecord((string)$postObj->FromUserName, $postStr);
+            $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo "";
 
@@ -152,36 +152,41 @@ class WeixinController
         $openid = (string)$object->FromUserName;
         // 事件消息创建时间
         $createTime = (int)$object->CreateTime;
-        // 事件类型
+        $sceneValue = '';
+        $sceneArray = [];
+
+        if (isset($object->EventKey)) {
+            $sceneValue = (string)$object->EventKey;
+
+            if (strpos($object->EventKey, 'qrscene_') !== FALSE) {
+                $param['eventKey'] = str_replace('qrscene_', '', $object->EventKey);
+            }
+
+            $sceneArray = explode('_', $sceneValue);
+        }
+
         switch ($object->Event) {
             // 关注事件
             case "subscribe":
-                // 场景值
-                if ($object->EventKey) {
-                    $sceneValue = (string)$object->EventKey;
-                    $sceneArray = explode('_', $sceneValue);
-                } else {
-                    $sceneValue = '';
-                }
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
-                if (isset($sceneArray) && count($sceneArray) > 1) {
+
+                if (count($sceneArray) > 1) {
                     trace($sceneArray);
-                    $relDoctorId               = $sceneArray[1] == 'doctor' ? $sceneArray[2] : NULL;
+                    $relDoctorId               = $sceneArray[0] == 'doctor' ? $sceneArray[1] : NULL;
                     $userInfo['rel_doctor_id'] = $relDoctorId;
                 }
+
                 // 用户信息入库
                 $this->operateUserInfo($userInfo);
 
-                // TODO 场景值待处理
                 $conInfo = model('Weixin')->selectConInfo($openid);
-                if (isset($sceneArray) && count($sceneArray) > 1) {
-                    //qrscane_doctor_id  qrscane_hospital_id
-                    //$source_type = $sceneArray[1] == 'hospital' ? 1 : 2;
-                    switch ($sceneArray[1]) {
+                if (count($sceneArray) > 1) {
+
+                    switch ($sceneArray[0]) {
                         case 'hospital' :
                             $source_type = 1;
                             break;
@@ -192,8 +197,12 @@ class WeixinController
                             $source_type = 3;
                             break;
                         default:
+                            $source_type = 0;
+                            break;
                     }
-                    $this->insertAttention($sceneArray[2], $source_type, $conInfo[0]['id'], 2);
+
+                    $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
+
                     if ($userInfo['rel_doctor_id'] != NULL) {
                         model('Weixin')->updateCommon(
                             't_wx_consumer_info',
@@ -221,19 +230,10 @@ class WeixinController
                 break;
             // 带参二维码扫描事件
             case "SCAN":
-                // 场景值
-                if ($object->EventKey) {
-                    $sceneValue = (string)$object->EventKey;
-                } else {
-                    $sceneValue = '';
-                }
-                // TODO 场景值待处理
                 $conInfo = model('Weixin')->selectConInfo($openid);
                 trace($conInfo);
-                if ($sceneValue != '') {
-                    $sceneArray = explode('_', $sceneValue);
-                    //doctor_id  hospital_id
-                    //$source_type = $sceneArray[0] == 'hospital' ? 1 : 2;
+                if (count($sceneArray) > 1) {
+
                     switch ($sceneArray[0]) {
                         case 'hospital' :
                             $source_type = 1;
@@ -245,7 +245,10 @@ class WeixinController
                             $source_type = 3;
                             break;
                         default:
+                            $source_type = 0;
+                            break;
                     }
+
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
                     if ($source_type == 2) {
                         model('Weixin')->updateCommon(
@@ -258,6 +261,7 @@ class WeixinController
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
                 }
+
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 3, $sceneValue);
                 // 组装查询参数
@@ -270,13 +274,13 @@ class WeixinController
                 if ($contentStr == NULL) {
                     $contentStr = '感谢扫描~~~';
                 }
+
                 break;
             case "unsubscribe": // 取关事件
                 $this->insertAttentionLog($openid, 2, 2, ''); // 记录attentionlog
                 $this->operateUserInfo(['openid' => $openid, 'unsubscribe_time' => $createTime], 1);
                 break;
             default:
-                //$contentStr = (string)$object->Event;
                 break;
         }
         echo sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
@@ -290,8 +294,6 @@ class WeixinController
 
         $obj      = new WechatUtilNew($this->wechat_config);
         $userInfo = $obj->getFanInfo($openid);
-
-        //http_log($userInfo, __METHOD__, __LINE__);
 
         return $userInfo;
     }
@@ -312,7 +314,7 @@ class WeixinController
     /*
      * 公众号用户的基本信息入库
      * */
-    public function operateUserInfo($infoArr, $operateType = 0)
+    public function operateUserInfo(array $infoArr, $operateType = 0)
     {
         $queryRes = (new WxUserInfoModel())->item(['openid' => $infoArr['openid']], 'id');
 
@@ -355,7 +357,10 @@ class WeixinController
                 ['openid' => $infoArr['openid'], 'is_delete' => 0],
                 $params
             );
-        } else { // 不存在记录，新增
+
+        } else {
+
+            // 不存在记录，新增
             switch ($operateType) {
                 case 0:
                     $params = [
@@ -455,7 +460,7 @@ class WeixinController
             'attention_user'   => $attention_user,
             'user_type'        => $user_type,
         ];
-        //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
+
         $weiXin->insertCommon('t_attention_all', $arr); // 数据写入 t_attention 表
 
         if ($source_type == 2) {
@@ -502,6 +507,7 @@ class WeixinController
                 return NULL;
             }
         }
+
         // 继续组装查询参数
         $paramsArr['is_delete']       = 0;
         $paramsArr['is_close']        = 0;
@@ -516,7 +522,8 @@ class WeixinController
             ['push_start_time', '<=', date('Y-m-d H:i:s', time())],
             ['push_end_time', '>=', date('Y-m-d H:i:s', time())],
         ];
-        $contentRes                   = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content');
+
+        $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content');
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
             $content = $contentRes['push_content'];
         } else {
@@ -534,23 +541,9 @@ class WeixinController
      * */
     public function sendRecord($openid, $params)
     {
-        // XML转数组
-        $xmlData      = xml2Array($params);
-        $wxCreatetime = $xmlData['CreateTime']; // 微信消息创建时间
+        $xmlData = json_decode(json_encode($params), TRUE);
         unset($xmlData['CreateTime']); // 去掉微信消息创建时间
-        $finalParams = json_encode($xmlData);
-        $postdata    = [
-            'openid'           => $openid,
-            'type'             => 9,
-            'params'           => $finalParams,
-            'wxmsg_createtime' => $wxCreatetime,
-        ];
 
-        return model('Weixin')->insertPushLogs(
-            $postdata['openid'],
-            $postdata['type'],
-            $postdata['params'],
-            $postdata['wxmsg_createtime']
-        );
+        return model('Weixin')->insertPushLogs($openid, 9, json_encode($xmlData), $xmlData['CreateTime']);
     }
 }

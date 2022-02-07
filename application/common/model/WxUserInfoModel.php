@@ -12,10 +12,8 @@
 
 namespace app\common\model;
 
-
 use think\Model;
 use think\Db;
-
 
 /**
  * Class TWxUserInfoModel
@@ -32,8 +30,6 @@ class WxUserInfoModel extends Model
 
     const USER_TYPE_DOCTOR = 0;
     const USER_TYPE_CONSUMER = 1;
-
-
 
     public function wxConsumerInfo()
     {
