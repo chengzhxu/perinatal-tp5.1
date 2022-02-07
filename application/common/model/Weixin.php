@@ -21,7 +21,7 @@ class Weixin
 
     static function getInstance()
     {
-        if (false == (self::$instance instanceof self)) {
+        if (FALSE == (self::$instance instanceof self)) {
             self::$instance = new self();
         }
 
@@ -78,8 +78,8 @@ class Weixin
     public function selectByPage($tableName, $field, $where, $page, $pageSize, $bind)
     {
 
-        $spage = ($page - 1) * $pageSize;
-        $data = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize", $bind);
+        $spage    = ($page - 1) * $pageSize;
+        $data     = Db::name('config')->query("select $field from $tableName where $where limit $spage,$pageSize", $bind);
         $pagesize = Db::name('config')->query(
             "select count(1) as pagesize from $tableName where $where limit $spage,$pageSize",
             $bind
@@ -100,7 +100,7 @@ class Weixin
             ->where($where)
             ->field($field)
             ->order($order)
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $res;
     }
@@ -147,7 +147,8 @@ class Weixin
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
             ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
+
         return $subSql;
     }
 
@@ -156,28 +157,31 @@ class Weixin
      * */
     public function insertPushLogs($openid, $type, $params, $wxcreatetime = 0)
     {
-        if ($type == 9) { //微信事件推送，这时候要判断是否存在log
-            if (empty($params)) {  //微信回调的时候必须有参数值
-                return '0'; // 系统错误
-            }
+        if (empty($params)) {  //微信回调的时候必须有参数值
+            return '0'; // 系统错误
+        }
+
+        if ($type == 9) {
+            //微信事件推送，这时候要判断是否存在log
+
             $sql = "SELECT id FROM t_log_push WHERE type = $type AND params = '" . $params
                 . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
-            //http_log($sql, __METHOD__, __LINE__); // 记录查询日志
+
             $res = Db::name('config')->query($sql);
-            //http_log($res, __METHOD__, __LINE__); // 记录查询日志
-            if (!empty($res)) { //如果存在记录，直接return
+
+            if ( !empty($res)) {
                 return '9';
             }
         }
 
-        $data = [
-            'openid' => $openid, //'被推送者的OPNEID'
-            'type' => $type,  //'1：txt；2：image；9：微信事件推送',
-            'params' => $params,  //'推送参数'
+        $data      = [
+            'openid'           => $openid, //'被推送者的OPNEID'
+            'type'             => $type,  //'1：txt；2：image；9：微信事件推送',
+            'params'           => $params,  //'推送参数'
             'wxmsg_createtime' => $wxcreatetime,
         ];
         $resinsert = Db::name('config')->name('t_log_push')->insert($data);
-        if (!empty($resinsert)) {
+        if ( !empty($resinsert)) {
             return '1'; // insert ok
         } else {
             return '9999'; // 系统错误
@@ -241,7 +245,8 @@ WHERE consumerInfo.is_delete = 0
         );
     }
 
-    public function selectHosOut($doctorId) {
+    public function selectHosOut($doctorId)
+    {
         return Db::name('t_wx_doctor_info')
             ->alias('doctorInfo')
             ->join('t_hospital_outpatient hosOut', 'hosOut.hospital_id = doctorInfo.hospital_id AND doctorInfo.department_id = hosOut.outpatient_id')
@@ -249,12 +254,12 @@ WHERE consumerInfo.is_delete = 0
             ->join('t_outpatient outpatient', 'outpatient.id = hosOut.outpatient_id')
             ->where(
                 [
-                    'doctorInfo.id' => $doctorId,
-                    'hosOut.is_delete' => 0,
-                    'hosOut.op_status' => 0,
+                    'doctorInfo.id'        => $doctorId,
+                    'hosOut.is_delete'     => 0,
+                    'hosOut.op_status'     => 0,
                     'doctorInfo.is_delete' => 0,
-                    'hospital.op_status' => 0,
-                    'hospital.is_delete' => 0,
+                    'hospital.op_status'   => 0,
+                    'hospital.is_delete'   => 0,
                     'outpatient.op_status' => 0,
                     'outpatient.is_delete' => 0,
                 ]
@@ -273,9 +278,9 @@ WHERE consumerInfo.is_delete = 0
                 [
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'outpatient.is_delete' => 0,
-                    'outpatient.op_status' => 0,
-                    'hospitalOutpatient.id' => $relOutpatientId,
+                    'outpatient.is_delete'         => 0,
+                    'outpatient.op_status'         => 0,
+                    'hospitalOutpatient.id'        => $relOutpatientId,
                 ]
             )
             ->field('outpatient.outpatient_name outpatientName')
