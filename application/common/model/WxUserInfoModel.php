@@ -14,6 +14,7 @@ namespace app\common\model;
 
 
 use think\Model;
+use think\Db;
 
 
 /**
@@ -37,6 +38,11 @@ class WxUserInfoModel extends Model
     public function wxConsumerInfo()
     {
         return $this->hasOne(WxConsumerInfoModel::class);
+    }
+
+    public function item($filter, $field = '*')
+    {
+        return Db::table($this->table)->where($filter)->field($field)->find();
     }
 
 }

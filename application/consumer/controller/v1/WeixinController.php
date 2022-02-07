@@ -18,6 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\utils\Constant;
 use think\Log;
+use app\common\model\WxUserInfoModel;
 
 class WeixinController
 {
@@ -105,20 +106,10 @@ class WeixinController
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
-                /*case "text":
-                case "image":
-                case "voice":
-                case "video":
-                case "shortvideo":
-                case "location":
-                case "link":
-                    $resultStr = $this->handleText($postObj);
-                    break;*/
                 case "event":
                     $resultStr = $this->handleEvent($postObj);
                     break;
                 default:
-                    //$resultStr = "Unknow msg type: ".$RX_TYPE;
                     $resultStr = '';
                     break;
             }
@@ -172,6 +163,7 @@ class WeixinController
                 } else {
                     $sceneValue = '';
                 }
+
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
                 // 记录attentionlog
@@ -322,8 +314,8 @@ class WeixinController
      * */
     public function operateUserInfo($infoArr, $operateType = 0)
     {
-        // TODO 先查询，存在则更新，不存在则新增
-        $queryRes = model('Weixin')->selectConInfo($infoArr['openid']);
+        $queryRes = (new WxUserInfoModel())->item(['openid' => $infoArr['openid']], 'id');
+
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
             switch ($operateType) {
                 case 0: // 关注
@@ -357,7 +349,6 @@ class WeixinController
                     break;
             }
 
-            //model('Weixin')->updateCommon('t_wx_doctor_info', ['openid' => $infoArr['openid']], $params);
             trace($params);
             model('Weixin')->updateCommon(
                 't_wx_user_info',
@@ -395,6 +386,7 @@ class WeixinController
                         ['openid' => $infoArr['openid'], 'is_delete' => 0, 'user_type' => 1],
                         'id,subscribe_status'
                     );
+
                     if ( !empty($userIdQuery) && $userIdQuery['subscribe_status'] != 1) {
                         model('Weixin')->updateCommon(
                             't_wx_user_info',
@@ -402,6 +394,7 @@ class WeixinController
                             ['subscribe_status' => 1]
                         );
                     }
+
                     if (empty($userIdQuery) || $userIdQuery['id'] == NULL) {
                         $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
                         model('Weixin')->insertCommon(
@@ -414,8 +407,10 @@ class WeixinController
                             ['user_id' => $userIdQuery['id'], 'sex' => $infoArr['sex']]
                         );
                     }
+
                     break;
                 case 1:
+
                     $params = [
                         'subscribe_status' => 2,
                         'unsubscribe_time' => date('Y-m-d H:i:s', $infoArr['unsubscribe_time']),
@@ -444,8 +439,8 @@ class WeixinController
             'scene_value'      => $scene_value,
             'remark'           => $remark,
         ];
-        //http_log($arr, __METHOD__, __LINE__); // 记录入参数据
-        model('Weixin')->insertCommon('t_log_attention', $arr); // 数据写入 t_wx_attention_log 表
+
+        model('Weixin')->insertCommon('t_log_attention', $arr);
     }
 
     /*
