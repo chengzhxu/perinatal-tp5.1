@@ -110,35 +110,18 @@ class WeixinController
                     $resultStr = $this->handleEvent($postObj);
                     break;
                 default:
-                    $resultStr = '';
+                    $resultStr = 'success';
                     break;
             }
+
             echo $resultStr; // 回复给微信推送
             exit;
         } else {
-            echo "";
+            echo 'success';
             exit;
         }
     }
 
-    /*
-     * 微信文本消息处理函数
-     * */
-    public function handleText($postObj)
-    {
-        $fromUsername = $postObj->FromUserName;
-        $toUsername   = $postObj->ToUserName;
-        $keyword      = trim($postObj->Content);
-        $time         = time();
-        if ( !empty($keyword)) {
-            $msgType    = "text";
-            $contentStr = "谢谢你长这么好看还关注我(∩_∩)";
-            $resultStr  = sprintf($this->textTpl, $fromUsername, $toUsername, $time, $msgType, $contentStr);
-            echo $resultStr;
-        } else {
-            echo "请输入...";
-        }
-    }
 
     /*
      * 微信事件消息处理函数
@@ -223,9 +206,8 @@ class WeixinController
                 ];
                 // 查询待回复的文本信息
                 $contentStr = $this->querySendMsg($openid, $txtParams);
-                trace($contentStr);
-                if ($contentStr == NULL) {
-                    $contentStr = '欢迎关注!!';
+                if (empty($contentStr)) {
+                    $contentStr = '欢迎关注!';
                 }
                 break;
             // 带参二维码扫描事件
@@ -269,8 +251,8 @@ class WeixinController
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 3, //1:关注 2:扫码
                 ];
+
                 $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
-                trace($contentStr);
                 if ($contentStr == NULL) {
                     $contentStr = '感谢扫描~~~';
                 }
@@ -283,7 +265,8 @@ class WeixinController
             default:
                 break;
         }
-        echo sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
+
+        return sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
     }
 
     /*
@@ -527,7 +510,7 @@ class WeixinController
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
             $content = $contentRes['push_content'];
         } else {
-            $content = ' ';
+            $content = '';
         }
 
         // 待回复文本记录log，也可写在该方法外记录log
