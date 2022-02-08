@@ -14,6 +14,7 @@ namespace app\common\model;
 
 
 use think\Model;
+use think\Db;
 
 class HospitalOutpatientModel extends Model
 {
@@ -30,4 +31,10 @@ class HospitalOutpatientModel extends Model
     {
         return $this->hasMany(OutpatientModel::class,'outpatient_id');
     }
+
+    public function item($filter, $field = '*')
+    {
+        return Db::table($this->table)->where($filter)->field($field)->find();
+    }
+
 }

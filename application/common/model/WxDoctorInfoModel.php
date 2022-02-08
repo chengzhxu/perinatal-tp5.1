@@ -14,6 +14,7 @@ namespace app\common\model;
 
 
 use think\Model;
+use think\Db;
 
 
 /**
@@ -35,4 +36,10 @@ class WxDoctorInfoModel extends Model
     {
         return $this->belongsTo(HospitalModel::class, 'hospital_id');
     }
+
+    public function item($filter, $field = '*')
+    {
+        return Db::table($this->table)->where($filter)->field($field)->find();
+    }
+
 }

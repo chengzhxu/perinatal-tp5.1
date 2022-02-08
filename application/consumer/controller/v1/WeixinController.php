@@ -15,7 +15,9 @@
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
+use app\common\model\WxDoctorInfoModel;
 use app\utils\Constant;
 use think\Log;
 use app\common\model\WxUserInfoModel;
@@ -98,11 +100,10 @@ class WeixinController
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
             trace($postObj);
             $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
-            if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
-                echo "";
-
-                return '';
-            }
+//            if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
+//                echo 'success';
+//                exit;
+//            }
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
@@ -128,21 +129,19 @@ class WeixinController
      * */
     public function handleEvent($object)
     {
-        // 待回复信息
-        $contentStr = "";
-        $toUsername = $object->ToUserName;
-        // 事件发送者openid
-        $openid = (string)$object->FromUserName;
-        // 事件消息创建时间
-        $createTime = (int)$object->CreateTime;
-        $sceneValue = '';
-        $sceneArray = [];
+        $contentStr  = "";
+        $toUsername  = $object->ToUserName;//公众号原始ID
+        $openid      = (string)$object->FromUserName;
+        $createTime  = (int)$object->CreateTime;
+        $sceneValue  = '';
+        $sceneArray  = [];
+        $hospital_id = 0;
 
         if (isset($object->EventKey)) {
             $sceneValue = (string)$object->EventKey;
 
             if (strpos($object->EventKey, 'qrscene_') !== FALSE) {
-                $param['eventKey'] = str_replace('qrscene_', '', $object->EventKey);
+                $sceneValue = str_replace('qrscene_', '', $object->EventKey);
             }
 
             $sceneArray = explode('_', $sceneValue);
@@ -158,7 +157,6 @@ class WeixinController
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
                 if (count($sceneArray) > 1) {
-                    trace($sceneArray);
                     $relDoctorId               = $sceneArray[0] == 'doctor' ? $sceneArray[1] : NULL;
                     $userInfo['rel_doctor_id'] = $relDoctorId;
                 }
@@ -172,12 +170,17 @@ class WeixinController
                     switch ($sceneArray[0]) {
                         case 'hospital' :
                             $source_type = 1;
+                            $hospital_id = $sceneArray[1];
                             break;
                         case 'doctor' :
                             $source_type = 2;
+                            $doc_info    = (new WxDoctorInfoModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id = $doc_info['hospital_id'];
                             break;
                         case 'outpatient' :
                             $source_type = 3;
+                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id = $out_info['hospital_id'];
                             break;
                         default:
                             $source_type = 0;
@@ -203,6 +206,7 @@ class WeixinController
                 $txtParams = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
+                    'hospital_id'  => $hospital_id,
                 ];
                 // 查询待回复的文本信息
                 $contentStr = $this->querySendMsg($openid, $txtParams);
@@ -213,18 +217,22 @@ class WeixinController
             // 带参二维码扫描事件
             case "SCAN":
                 $conInfo = model('Weixin')->selectConInfo($openid);
-                trace($conInfo);
-                if (count($sceneArray) > 1) {
 
+                if (count($sceneArray) > 1) {
                     switch ($sceneArray[0]) {
                         case 'hospital' :
                             $source_type = 1;
+                            $hospital_id = $sceneArray[1];
                             break;
                         case 'doctor' :
                             $source_type = 2;
+                            $doc_info    = (new WxDoctorInfoModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id = $doc_info['hospital_id'];
                             break;
                         case 'outpatient' :
                             $source_type = 3;
+                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id = $out_info['hospital_id'];
                             break;
                         default:
                             $source_type = 0;
@@ -247,14 +255,15 @@ class WeixinController
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 3, $sceneValue);
                 // 组装查询参数
-                $txtParams  = [
+                $txtParams = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 3, //1:关注 2:扫码
+                    'hospital_id'  => $hospital_id,
                 ];
 
                 $contentStr = $this->querySendMsg($openid, $txtParams); // 查询待回复的文本信息
                 if ($contentStr == NULL) {
-                    $contentStr = '感谢扫描~~~';
+                    $contentStr = '您已完成测评，请通过公众号菜单体验更多服务';
                 }
 
                 break;
@@ -480,41 +489,49 @@ class WeixinController
     {
         // 从DB获取用户信息
         $userInfoDB = $this->getUserInfoFromDB($openid);
-        trace($userInfoDB);
-        if ($userInfoDB['register_status'] == 0) {
-            $paramsArr['push_type'] = 1;
-        } else if ($userInfoDB['register_status'] == 1) {
-            if ($userInfoDB['is_evaluation'] == 0) {
-                $paramsArr['push_type'] = 6;
-            } else {
-                return NULL;
-            }
+        $content    = '';
+
+        if ($userInfoDB['is_evaluation'] == 1) {
+            return $content;
         }
 
-        // 继续组装查询参数
-        $paramsArr['is_delete']       = 0;
-        $paramsArr['is_close']        = 0;
-        $paramsArr['push_start_time'] = ['<=', date('Y-m-d H:i:s', time())];
-        $paramsArr['push_end_time']   = ['>=', date('Y-m-d H:i:s', time())];
-        $array                        = [
+        if ($userInfoDB['register_status'] == 0) {
+            $pushType = 1;
+        } else if ($userInfoDB['register_status'] == 1) {
+            $pushType = 6;
+        }
+
+        $model = new Weixin();
+
+        $array = [
             ['wechat_code', '=', $paramsArr['wechat_code']],
             ['wechat_event', '=', $paramsArr['wechat_event']],
-            ['push_type', '=', $paramsArr['push_type']],
-            ['is_delete', '=', $paramsArr['is_delete']],
-            ['is_close', '=', $paramsArr['is_close']],
+            ['push_type', '=', $pushType],
+            ['is_delete', '=', 0],
+            ['is_close', '=', 0],
             ['push_start_time', '<=', date('Y-m-d H:i:s', time())],
             ['push_end_time', '>=', date('Y-m-d H:i:s', time())],
         ];
 
-        $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content');
-        if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
-            $content = $contentRes['push_content'];
-        } else {
-            $content = '';
+        if ($paramsArr['hospital_id'] > 0) {
+            $newArr     = array_merge($array, [['hospital_id', '=', $paramsArr['hospital_id']]]);
+            $diyContent = $model->queryCommon('t_wx_push_rule', $newArr, 'id,push_content');
+
+            if ( !empty($diyContent) && $diyContent['push_content'] != NULL) { // 查得到
+                $content = $diyContent['push_content'];
+
+                $model->insertPushLogs($openid, 1, $content, 0);
+                return $content;
+            }
         }
 
-        // 待回复文本记录log，也可写在该方法外记录log
-        model('Weixin')->insertPushLogs($openid, 1, $content, 0);
+        $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content');
+
+        if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
+            $content = $contentRes['push_content'];
+        }
+
+        $model->insertPushLogs($openid, 1, $content, 0);
 
         return $content;
     }

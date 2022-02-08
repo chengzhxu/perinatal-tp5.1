@@ -163,9 +163,11 @@ class Weixin
 
         if ($type == 9) {
             //微信事件推送，这时候要判断是否存在log
+            $startTime = $wxcreatetime - 6;
+            $endTime = $wxcreatetime + 6;
 
             $sql = "SELECT id FROM t_log_push WHERE type = $type AND params = '" . $params
-                . "' AND (wxmsg_createtime BETWEEN $wxcreatetime-6 AND $wxcreatetime+6)";
+                . "' AND (wxmsg_createtime BETWEEN $startTime AND $endTime)";
 
             $res = Db::name('config')->query($sql);
 
@@ -174,12 +176,13 @@ class Weixin
             }
         }
 
-        $data      = [
+        $data = [
             'openid'           => $openid, //'被推送者的OPNEID'
             'type'             => $type,  //'1：txt；2：image；9：微信事件推送',
             'params'           => $params,  //'推送参数'
             'wxmsg_createtime' => $wxcreatetime,
         ];
+
         $resinsert = Db::name('config')->name('t_log_push')->insert($data);
         if ( !empty($resinsert)) {
             return '1'; // insert ok
