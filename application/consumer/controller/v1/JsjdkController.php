@@ -48,17 +48,9 @@ class JsjdkController extends Controller
         if (!$checkOut->scene('checkSign')->check($data)) {
             self::returnMsg(4400, [], $checkOut->getError());
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark('jsSdk')
-        );
+
         // 查询用户端微信配置
-        $config =
-            model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+        $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], $config, 1);
 
         self::returnMsg(200, $signPackage);

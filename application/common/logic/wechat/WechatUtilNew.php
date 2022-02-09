@@ -1130,14 +1130,9 @@ class WechatUtilNew extends WxCommon
             $ticket = $this->getTicketConsumer();
         }
 
-
         if ($ticket === false) {
             return false;
         }
-        // 注意 URL 一定要动态获取，不能 hardcode.
-        //        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-        //        $url = $url ?: $protocol.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
-        //
 
         $timestamp = time();
         $nonceStr = $this->createNonceStr();
@@ -1148,8 +1143,6 @@ class WechatUtilNew extends WxCommon
 
         // 这里参数的顺序要按照 key 值 ASCII 码升序排序
         $string = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
-        //http_log($string, __METHOD__, __LINE__);
-        trace($string);
         $signature = sha1($string);
         if ($list != null) {
             $jsApiList = $list;
@@ -1165,8 +1158,8 @@ class WechatUtilNew extends WxCommon
                 "hideMenuItems",
             ];
         }
-        //$res = Db::name('config')->name('t_wx_config')->where('wechat_code', $this->config['wechat_code'])->field('appid')->find();
-        $signPackage = array(
+
+        $signPackage = [
             "debug"     => false,
             "appId"     => $this->config['appid'],
             "timestamp" => $timestamp,
@@ -1174,9 +1167,7 @@ class WechatUtilNew extends WxCommon
             "signature" => $signature,
             "jsApiList" => $jsApiList,
 
-        );
-
-        trace($signPackage);
+        ];
 
         return $signPackage;
     }
