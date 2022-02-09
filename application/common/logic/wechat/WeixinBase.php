@@ -136,7 +136,6 @@ class WeixinBase extends Controller
         $url         = Config::get('yly_wxoauth.url_prefix') . Config::get('yly_wxoauth.url_userinfo');
         // 请求统一授权中心
         $res = curlPost($url, $queryParams, '', 'json');
-        http_log($res, __METHOD__, __LINE__);
         if (isset($res['error'])) { // curl错误
             return FALSE;
         }
