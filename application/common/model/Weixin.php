@@ -163,8 +163,8 @@ class Weixin
 
         if ($type == 9) {
             //微信事件推送，这时候要判断是否存在log
-            $startTime = $wxcreatetime - 6;
-            $endTime = $wxcreatetime + 6;
+            $startTime = $wxcreatetime - 3;
+            $endTime = $wxcreatetime + 3;
 
             $sql = "SELECT id FROM t_log_push WHERE type = $type AND params = '" . $params
                 . "' AND (wxmsg_createtime BETWEEN $startTime AND $endTime)";

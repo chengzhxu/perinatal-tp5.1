@@ -100,10 +100,10 @@ class WeixinController
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
             trace($postObj);
             $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
-//            if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
-//                echo 'success';
-//                exit;
-//            }
+            if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
+                echo 'success';
+                exit;
+            }
 
             $RX_TYPE = trim($postObj->MsgType);
             switch ($RX_TYPE) {
@@ -520,7 +520,7 @@ class WeixinController
             if ( !empty($diyContent) && $diyContent['push_content'] != NULL) { // 查得到
                 $content = $diyContent['push_content'];
 
-                $model->insertPushLogs($openid, 1, $content, 0);
+                $model->insertPushLogs($openid, 1, $content, time());
                 return $content;
             }
         }
@@ -531,7 +531,7 @@ class WeixinController
             $content = $contentRes['push_content'];
         }
 
-        $model->insertPushLogs($openid, 1, $content, 0);
+        $model->insertPushLogs($openid, 1, $content, time());
 
         return $content;
     }
