@@ -25,16 +25,15 @@ use PHPExcel_Settings;
 use think\facade\Env;
 use think\Request;
 
-
 class DataController extends UserInfoController
 {
 
     public function dataShow(Request $request)
     {
 
-        $param = $request->param();
+        $param       = $request->param();
         $dataService = new DataService();
-        $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId']);
+        $list        = $dataService->dataObtain($param, $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, $list);
     }
@@ -42,10 +41,10 @@ class DataController extends UserInfoController
     public function varietyExport(Request $request)
     {
 
-        $param = $request->param();
-        $dataService = new DataService();
-        $flag = true;
-        $page = 1;
+        $param             = $request->param();
+        $dataService       = new DataService();
+        $flag              = TRUE;
+        $page              = 1;
         $param['pageSize'] = 200;
 
         $weiXin = new Weixin();
@@ -59,12 +58,12 @@ class DataController extends UserInfoController
         }
 
         // 校验导出权限
-        if (!in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+        if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
             self::returnMsg(5701);
         }
 
         $bloodSugarModel = new BloodSugarModel();
-        $field = $bloodSugarModel->selectCommon('t_data_export_mapper', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
+        $field           = $bloodSugarModel->selectCommon('t_data_export_mapper', ['indicator_code' => $param['type'], 'is_delete' => 0, 'op_status' => 0], '
             column_name columnName,
             column_mapper columnMapper
         ', 'sort asc');
@@ -74,11 +73,11 @@ class DataController extends UserInfoController
             $mapper[$value['columnMapper']] = $value['columnName'];
         }
 
-        $fileName = $export['indicatorName'];
+        $fileName  = $export['indicatorName'];
         $sheetName = $export['sheetName'];
 
         set_time_limit(0);
-        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheMethod   = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
         $cacheSettings = ['memoryCacheSize' => '512MB'];
         PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
         $excel = new PHPExcel();
@@ -91,19 +90,19 @@ class DataController extends UserInfoController
         ExcelUtil::writeHead($mapper, $excel);
         while ($flag) {
             $param['page'] = $page;
-            $list = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);
-            if (!empty($list)) {
+            $list          = $dataService->dataObtain($param, $this->userInfo['relOutpatientId'], 2);
+            if ( !empty($list)) {
 
                 $startRow = ExcelUtil::write($mapper, $list, $excel, $startRow);
                 $page++;
             } else {
-                $flag = false;
+                $flag = FALSE;
             }
         }
 
         $objWriter = new \PHPExcel_Writer_CSV($excel);
-        $objWriter->setUseBOM(true);
-        $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] .'.csv';
+        $objWriter->setUseBOM(TRUE);
+        $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] . '.csv';
         ob_end_clean();
         header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
@@ -136,7 +135,7 @@ class DataController extends UserInfoController
         );
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_data_export', ['op_status' => 0, 'is_delete' => 0, 'type' => 1], 'indicator_name indicatorName, indicator_code indicatorCode', 'sort asc');
+        $res             = $bloodSugarModel->selectCommon('t_data_export', ['op_status' => 0, 'is_delete' => 0, 'type' => 1], 'indicator_name indicatorName, indicator_code indicatorCode', 'sort asc');
 
         self::returnMsg(200, $res);
     }
@@ -160,17 +159,7 @@ class DataController extends UserInfoController
             self::returnMsg(4400, [], $dataValidate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
-        if (!in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+        if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
             self::returnMsg(5701);
         }
 
@@ -205,14 +194,14 @@ class DataController extends UserInfoController
 
         // 5 查询导出信息详情 及 对应关系
         $bloodSugarModel = new BloodSugarModel();
-        $exportInfo = $bloodSugarModel->selectCommon('t_data_export', ['is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, sheet_name sheetName', 'sort asc');
+        $exportInfo      = $bloodSugarModel->selectCommon('t_data_export', ['is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, sheet_name sheetName', 'sort asc');
 
         $export = [];
         foreach ($exportInfo as $i => $v) {
             $export[$v['indicatorCode']] = $v['sheetName'];
         }
 
-        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheMethod   = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
         $cacheSettings = ['memoryCacheSize' => '512MB'];
         PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
         $excel = new PHPExcel();
@@ -228,14 +217,14 @@ class DataController extends UserInfoController
             $excel->setActiveSheetIndex($index);
             // 设置工作表名
             $excel->getActiveSheet()->setTitle($export[$value]);
-            $userId = array_keys($userArray);
+            $userId   = array_keys($userArray);
             $startRow = 2;
             if (count($userId) > 200) {
                 $idArray = array_chunk($userId, 100);
                 foreach ($idArray as $a => $b) {
                     $date = $this->templatesAndHeaders($value, $b);
 
-                    $endRow = $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
+                    $endRow   = $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
                     $startRow = $endRow;
 
                     unset($date);
@@ -257,26 +246,23 @@ class DataController extends UserInfoController
             $index++;
         }
 
-        // $objWriter = new \PHPExcel_Writer_Excel2007($excel);
         $objWriter = new \PHPExcel_Writer_CSV($excel);
-        $objWriter->setUseBOM(true);
+        $objWriter->setUseBOM(TRUE);
 
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] .'.csv';
-        ob_end_clean();
+        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] . '.csv';
+
+        if(ob_get_length() > 0) {
+            ob_clean();
+        }
+
         header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
         header("Content-Type: application/download");
-        header('Content-Disposition:inline;filename="'.$fileName.'"');
+        header('Content-Disposition:inline;filename="' . $fileName . '"');
         header('Content-Type: application/vnd.ms-excel; charset=gb18030');
         $objWriter->save('php://output');
         exit;
 
-        /*$save = Env::get('root_path') . 'public/static/upload/'. $fileName;
-        $objWriter->save($save);*/
-        // 获取文件下载地址
-        /*$url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
-
-        self::returnMsg(200, ["exportUrl" => $url]);*/
     }
 
 
@@ -286,9 +272,9 @@ class DataController extends UserInfoController
     private function templatesAndHeaders($type, $userList)
     {
 
-        $dataModel = new DataModel();
+        $dataModel       = new DataModel();
         $bloodSugarModel = new BloodSugarModel();
-        $data = [];
+        $data            = [];
         switch ($type) {
 
             case 'evaluation_information':
@@ -296,11 +282,11 @@ class DataController extends UserInfoController
                 $res = $bloodSugarModel->selectCommon('t_answer', [['is_delete', '=', 0], ['consumer_id', 'in', $userList]], 'question_code questionCode, answer, consumer_id consumerId, DATE_FORMAT(create_time, "%Y-%m-%d") createTime');
                 // 查询目标用户的第一次注册时间
                 $firstWeight = $dataModel->selectFirstWeight($userList);
-                $data = $this->buildAnswerSequence($res, $firstWeight);
+                $data        = $this->buildAnswerSequence($res, $firstWeight);
                 break;
             case 'weight_record':
 
-                $res = $bloodSugarModel->selectCommon('t_consumer_pregnancy_weight', [['is_delete', '=', 0], ['op_status', '=', 0], ['consumer_id', 'in', $userList]], 'pregnancy_weight pregnancyWeight, gestation_age gestationAge, consumer_id consumerId');
+                $res  = $bloodSugarModel->selectCommon('t_consumer_pregnancy_weight', [['is_delete', '=', 0], ['op_status', '=', 0], ['consumer_id', 'in', $userList]], 'pregnancy_weight pregnancyWeight, gestation_age gestationAge, consumer_id consumerId');
                 $data = $this->buildWeightSequence($res);
                 break;
             case 'blood_sugar_record':
@@ -359,7 +345,7 @@ class DataController extends UserInfoController
         $array = [];
         foreach ($data as $item => $value) {
 
-            $array[$value['recordDate']][$value['consumerId']][$value['recordType']] = $value['recordValue'];
+            $array[$value['recordDate']][$value['consumerId']][$value['recordType']]               = $value['recordValue'];
             $array[$value['recordDate']][$value['consumerId']]['valueUnit' . $value['recordType']] = $value['valueUnit'];
 
         }
@@ -388,9 +374,9 @@ class DataController extends UserInfoController
         $dateKey = [];
         foreach ($data as $i => $v) {
             $array[$v['consumerId']][$v['questionCode']] = $v['answer'];
-            $array[$v['consumerId']]['firstWeight'] = $weight[$v['consumerId']];
+            $array[$v['consumerId']]['firstWeight']      = $weight[$v['consumerId']];
 
-            if (!isset($dateKey['consumerId']) || $dateKey['consumerId'] == NULL) {
+            if ( !isset($dateKey['consumerId']) || $dateKey['consumerId'] == NULL) {
                 $dateKey[$v['consumerId']] = $v['createTime'];
             }
         }
@@ -514,7 +500,7 @@ class DataController extends UserInfoController
 
         $res = [];
         foreach ($dateKey as $i3 => $v3) {
-            $base = $array[$i3];
+            $base          = $array[$i3];
             $res[$v3][$i3] = $base;
         }
 
@@ -538,6 +524,7 @@ class DataController extends UserInfoController
 
         return $array;
     }
+
     /**
      *
      * @param $userList
@@ -577,29 +564,29 @@ class DataController extends UserInfoController
 
         // 取出excel字段对应关系
         $baseColumnMapper = array_column($baseMapper, 'columnMapper');
-        $columnMapper = array_column($mapper, 'columnMapper');
+        $columnMapper     = array_column($mapper, 'columnMapper');
 
         // 列标
         $start = "A";
 
         // 添加表头信息
-        if (!empty($header)) {
+        if ( !empty($header)) {
             foreach ($header as $i => $v) {
-                $excel->getActiveSheet()->SetCellValue($start.'1', $v);
+                $excel->getActiveSheet()->SetCellValue($start . '1', $v);
                 $start++;
             }
         }
 
         // 添加数据集
         $sub = $startRow;
-        if (!empty($data)) {
+        if ( !empty($data)) {
             $subStart = "A";
             foreach ($data as $item => $value) {
                 foreach ($value as $i => $v) {
 
                     $user = $userInfo[$i];
                     foreach ($baseColumnMapper as $i1 => $v1) {
-                        $excel->getActiveSheet()->setCellValue($subStart.$sub, $user[$v1], \PHPExcel_Cell_DataType::TYPE_STRING);
+                        $excel->getActiveSheet()->setCellValue($subStart . $sub, $user[$v1], \PHPExcel_Cell_DataType::TYPE_STRING);
                         $subStart++;
                     }
 
@@ -636,7 +623,7 @@ class DataController extends UserInfoController
                                     $target = $v[$v2];
                                 }
                         }
-                        $excel->getActiveSheet()->setCellValue($subStart.$sub, $target, \PHPExcel_Cell_DataType::TYPE_STRING);
+                        $excel->getActiveSheet()->setCellValue($subStart . $sub, $target, \PHPExcel_Cell_DataType::TYPE_STRING);
                         $subStart++;
                     }
 
@@ -648,6 +635,7 @@ class DataController extends UserInfoController
         }
 
         unset($data);
+
         return $sub;
     }
 }
