@@ -80,8 +80,6 @@ class WeixinController
         sort($tmpArr, SORT_STRING);
         $tmpStr = implode($tmpArr);
         $tmpStr = sha1($tmpStr);
-        trace(13213213);
-        trace($tmpStr);
         if ($tmpStr == $signature) {
             return TRUE;
         } else {
