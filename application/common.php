@@ -526,7 +526,7 @@ function randomkeys($length = 20, $number = false)
     $pattern = $number ? '1234567890' : '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
     $key = '';
     for ($i = 0; $i < $length; $i++) {
-        $key .= $pattern{mt_rand(0, strlen($pattern) - 1)};
+        $key .= $pattern[mt_rand(0, strlen($pattern) - 1)];
     }
 
     return $key;
