@@ -98,7 +98,6 @@ class WeixinController
         if ( !empty($postStr)) {
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
-            trace($postObj);
             $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo 'success';
