@@ -59,16 +59,6 @@ class BloodSugarController
             'indicator.op_status' => 0,
         ];
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         // 若日期不为空
         // 若date为空 则查询最后的记录时间
         if ($date == '') {
@@ -110,7 +100,8 @@ class BloodSugarController
                 $end                = $this->resentFiled(array_merge($standardFood, $nutritionAgent), "meals_record_plus");
 
                 $image    = Constant::NO_MEALS_RECORD_IMAGE;
-                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result', ['record_date' => $date, 'consumer_id' => $userInfo, 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], "record_type recordType, id resultId");
+                $noRecord = $bloodSugarModel->selectCommon('t_user_record_result',
+                    ['record_date' => $date, 'consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], "record_type recordType, id resultId");
                 if ( !empty($noRecord)) {
                     foreach ($noRecord as $i => $v) {
                         $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
