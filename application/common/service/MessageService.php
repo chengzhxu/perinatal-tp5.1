@@ -45,8 +45,6 @@ class MessageService
                 subSendCustomMsg($userInfo['openid'], $value, WxUserInfoModel::USER_TYPE_CONSUMER);
                 MessageService::insertMessageCenter($consumerId, $pushEvent, $messageTitle, $value, $messageUrl);
             }
-
-            (new SendSmsUtil())->sendSms($userInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
         }
     }
 }
