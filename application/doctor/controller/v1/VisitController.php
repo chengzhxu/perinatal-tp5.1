@@ -434,7 +434,6 @@ class VisitController extends UserInfoController
                         $input['remark']
                     );
 
-                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
@@ -582,8 +581,6 @@ class VisitController extends UserInfoController
                         $wxUserInfo['real_name'],
                         $input['remark']
                     );
-
-                    (new SendSmsUtil())->sendSms($wxUserInfo['mobile'], Constant::MESSAGE_TEMPLATE_ID);
                 }
             }
 
