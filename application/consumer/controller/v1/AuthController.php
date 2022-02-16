@@ -31,6 +31,7 @@ use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\facade\Cache;
+use think\facade\Cookie;
 use think\Request;
 use think\Validate;
 use app\utils\YlySignService;
@@ -344,6 +345,7 @@ class AuthController extends Controller
 
         $url = config('app.location.web_host');
         $url .= "/consumer.html#/gdm?token={$result['data']['token']}";
+        Cookie::set('token', $result['data']['token'], 86000);
 
         return $this->redirect($url);
     }
