@@ -12,7 +12,7 @@ use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
 use think\Request;
-use think\Cookie;
+use think\facade\Cookie;
 
 class WechatController extends Controller
 {
