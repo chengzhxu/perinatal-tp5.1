@@ -35,7 +35,7 @@ class WechatService
     {
         $param                  = [];
         $param['appid']         = $this->appId;
-        $param['redirect_uri']  = $callbackUrl;
+        $param['redirect_uri']  = urlencode($callbackUrl);
         $param['scope']         = $scope;
         $param['response_type'] = 'code';
 

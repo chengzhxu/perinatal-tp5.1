@@ -21,7 +21,7 @@ class WechatController extends Controller
     public function wechatAuth(Request $request)
     {
         $defaultUrl       = config('app.location.web_host') . "/consumer.html#/home";
-        $targeturl = $request->get("targeturl", $defaultUrl);
+        $targeturl = $request->get("targeturl", urlencode($defaultUrl));
         trace($targeturl);
         $callbackUrl = config('app.location.api_host')."/v1/consumer/wechat/callback";
         $callbackUrl.= "?targeturl=$targeturl";
