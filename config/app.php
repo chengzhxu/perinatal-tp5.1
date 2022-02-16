@@ -194,7 +194,8 @@ return [
             'measurement' => 'https://testperinatalpeople.doctopia.com.cn/consumer.html#/measurement'
         ],
 
-        'web_host'=>  Env::get('CONSUMER_WEB_HOST', 'https://t-perinatal-people.doctopia.com.cn')
+        'web_host'=>  Env::get('CONSUMER_WEB_HOST', 'https://t-perinatal-people.doctopia.com.cn'),
+        'api_host'=>  Env::get('API_HOST', 'https://t-perinatal-api.doctopia.com.cn')
     ],
 
     'yly_partner' => [

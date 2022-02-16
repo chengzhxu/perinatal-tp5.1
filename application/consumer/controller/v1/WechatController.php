@@ -5,6 +5,7 @@ namespace app\consumer\controller\v1;
 use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\service\WechatService;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
@@ -14,32 +15,32 @@ use think\Session;
 
 class WechatController extends Controller
 {
-
     use Send;
-    public $weixin_config;
     public $userInfo = [];
 
-    /*
-     * 初始化操作
-     */
-    public function __construct()
+    public function wechatAuth(Request $request)
     {
-        $this->weixin_config =
-            model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => "perinatal_consumer", 'is_delete' => 0], '*');
+        $defaultUrl       = config('app.location.web_host') . "/consumer.html#/home";
+        $targeturl = $request->get("targeturl", $defaultUrl);
+        trace($targeturl);
+        $callbackUrl = config('app.location.api_host')."/v1/consumer/wechat/callback";
+        $callbackUrl.= "?targeturl=$targeturl";
+
+        $url = (new WechatService())->getAuthUrl($callbackUrl);
+        trace($url);
+        return $this->redirect($url);
     }
 
-    /** 获取微信code */
-    public function getWeixinCode()
+    public function wechatAuthCallback(Request $request)
     {
-        if ( !isset($_GET['code'])) {
-            $baseUrl = urlencode($this->get_url());
-            $url     = $this->__CreateOauthUrlForCode($baseUrl); // 获取 code地址
-            Header("Location: $url"); // 跳转到微信授权页面 需要用户确认登录的页面
-            exit();
-        } else {
-            $code = $_GET['code'];
-            self::returnMsg(200, ['code' => $code]);
-        }
+        $params = $request->param();
+        trace($params);
+
+        $user = (new WechatService())->getAuthUserInfo($params['code']);
+
+        trace($user);
+
+        return $this->redirect($params['targeturl']);
     }
 
     /** 获取微信userInfo 信息 */
