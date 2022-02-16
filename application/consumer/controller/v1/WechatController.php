@@ -40,6 +40,7 @@ class WechatController extends Controller
 
         trace($user);
 
+        var_dump($params);exit;
         return $this->redirect($params['targeturl']);
     }
 
