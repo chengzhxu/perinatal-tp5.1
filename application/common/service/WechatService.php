@@ -38,8 +38,7 @@ class WechatService
         $param['redirect_uri']  = $callbackUrl;
         $param['scope']         = $scope;
         $param['response_type'] = 'code';
-
-        $state ? $param['state'] = $state : time();
+        $param['state']         = $state ? $state : time();
 
         $url = 'https://open.weixin.qq.com/connect/oauth2/authorize?' . http_build_query($param);
         $url .= '#wechat_redirect';
@@ -74,9 +73,13 @@ class WechatService
             'openid'       => $token->openid,
             'lang'         => 'zh_CN'
         ];
-        
+
         $url  = 'https://api.weixin.qq.com/sns/userinfo?' . http_build_query($userParam);
         $user = json_decode(curlGet($url), TRUE);
+
+        if (isset($user['errcode']) && boolval($user['errcode'])) {
+            return ['code' => $user['errcode'], 'data' => [], 'msg' => '用户信息获取失败请重试'];
+        }
 
         return ['code' => 200, 'data' => $user, 'msg' => 'success'];
     }

@@ -2,16 +2,17 @@
 
 namespace app\consumer\controller\v1;
 
-use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\service\WechatService;
+use app\consumer\service\PartnerService;
+use app\consumer\service\UserService;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
 use think\Request;
-use think\Session;
+use think\Cookie;
 
 class WechatController extends Controller
 {
@@ -20,27 +21,29 @@ class WechatController extends Controller
 
     public function wechatAuth(Request $request)
     {
-        $defaultUrl       = config('app.location.web_host') . "/consumer.html#/home";
-        $targeturl = $request->get("targeturl", urlencode($defaultUrl));
-        trace($targeturl);
-        $callbackUrl = config('app.location.api_host')."/v1/consumer/wechat/callback";
-        $callbackUrl.= "?targeturl=$targeturl";
+        $defaultUrl = config('app.location.web_host') . "/consumer.html#/home";
+        $targeturl  = $request->get("targeturl", urlencode($defaultUrl));
+
+        $callbackUrl = config('app.location.api_host') . "/v1/consumer/wechat/callback";
+        $callbackUrl .= "?targeturl=$targeturl";
 
         $url = (new WechatService())->getAuthUrl($callbackUrl);
-        trace($url);
+
         return $this->redirect($url);
     }
 
     public function wechatAuthCallback(Request $request)
     {
         $params = $request->param();
-        trace($params);
+        $user   = (new WechatService())->getAuthUserInfo($params['code']);
 
-        $user = (new WechatService())->getAuthUserInfo($params['code']);
+        if ($user['code'] == 200) {
+            $wxUser = $user['data'];
+            (new UserService())->createUser($wxUser);
 
-        trace($user);
+            Cookie::set('token', (new PartnerService())->createUserToken($wxUser['openid']), 86000);
+        }
 
-        var_dump($params);exit;
         return $this->redirect($params['targeturl']);
     }
 
