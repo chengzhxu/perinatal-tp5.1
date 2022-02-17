@@ -43,7 +43,7 @@ class WechatController extends Controller
             $consumerId = (new UserService())->createUser($wxUser);
 
             $pathQuery = parse_url($params['targeturl'], PHP_URL_QUERY);
-
+            trace($params['targeturl']);
             if ( !empty($pathQuery)) {
                 parse_str($pathQuery, $pathArr);
                 !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $pathArr['relOutpatientId']);
