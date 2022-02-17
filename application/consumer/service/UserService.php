@@ -11,8 +11,10 @@
 
 namespace app\consumer\service;
 
+use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\model\AttentionModel;
 
 class UserService
 {
@@ -52,5 +54,29 @@ class UserService
 
         return $conModel->insertGetId(['user_id' => $userId]);
     }
+
+
+    /**
+     * 创建患者与门诊的绑定关系
+     */
+    public function saveAttention($consumerId, $relOutpatientId)
+    {
+        $attModel = new AttentionModel();
+
+        $filter = [
+            'attention_user'   => $consumerId,
+            'user_type'        => 2,
+            'is_delete'        => 0,
+            'attention_source' => $relOutpatientId,
+            'source_type'      => 3
+        ];
+
+        (new Weixin())->insertCommon('t_attention_all', $filter);
+
+        if (empty($attModel->item($filter))) {
+           $attModel::create($filter);
+        }
+    }
+
 
 }

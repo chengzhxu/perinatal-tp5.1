@@ -42,22 +42,22 @@ class WechatController extends Controller
         trace("targeturl: " . $params['targeturl']);
 
         if ($user['code'] == 200) {
-            $wxUser     = $user['data'];
-            $parService = new PartnerService();
-            $consumerId = (new UserService())->createUser($wxUser);
+            $wxUser      = $user['data'];
+            $parService  = new PartnerService();
+            $userService = new UserService();
+            $consumerId  = $userService->createUser($wxUser);
 
             $pathQuery = parse_url($params['targeturl']);
             trace($pathQuery);
             if ( !empty($pathQuery['query'])) {
                 parse_str($pathQuery, $pathArr);
-                !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $pathArr['relOutpatientId']);
+                !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
             if ( !empty($pathQuery['fragment'])) {
-                $query = explode('?',$pathQuery['fragment'])[1];
+                $query = explode('?', $pathQuery['fragment'])[1];
                 parse_str($query, $pathArr);
-
-                !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $pathArr['relOutpatientId']);
+                !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
             Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
