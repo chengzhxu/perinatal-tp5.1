@@ -38,10 +38,11 @@ class WechatController extends Controller
         $user   = (new WechatService())->getAuthUserInfo($params['code']);
 
         if ($user['code'] == 200) {
-            $wxUser = $user['data'];
-            (new UserService())->createUser($wxUser);
-
-            Cookie::set('token', (new PartnerService())->createUserToken($wxUser['openid']), 86000);
+            $wxUser     = $user['data'];
+            $parService = new PartnerService();
+            $consumerId = (new UserService())->createUser($wxUser);
+            !empty($params['relOutpatientId']) && $parService->saveAttention($consumerId, $params['relOutpatientId']);
+            Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
         }
 
         return $this->redirect($params['targeturl']);

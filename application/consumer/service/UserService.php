@@ -16,36 +16,41 @@ use app\common\model\WxUserInfoModel;
 
 class UserService
 {
+    /**
+     * 创建用户
+     * @param array $user
+     * @return int|string
+     */
     public function createUser(array $user)
     {
         $wxuserModel = new WxUserInfoModel();
         $conModel    = new WxConsumerInfoModel();
-        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']]);
+        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id');
 
         if ( !empty($wxuserInfo)) {
-            $con = $conModel->item(['user_id' => $wxuserInfo['id']]);
+            $con = $conModel->item(['user_id' => $wxuserInfo['id']], 'id');
 
-            if (empty($con)) {
-                $conModel->save(['user_id' => $wxuserInfo['id']]);
+            if ( !empty($con)) {
+                return $con['id'];
             }
 
-        } else {
-
-            $data = [
-                'openid'       => $user['openid'],
-                'unionid'      => $user['unionid'],
-                'sex'          => $user['sex'],
-                'nickname'     => $user['nickname'],
-                'province'     => $user['province'],
-                'city'         => $user['city'],
-                'country'      => $user['country'],
-                'head_img_url' => $user['headimgurl'],
-                'user_type'    => 1,
-            ];
-            $wxuserModel::create($data);
-
-            $conModel->save(['user_id' => $wxuserModel->id]);
+            return $conModel->insertGetId(['user_id' => $wxuserInfo['id']]);
         }
+
+        $data   = [
+            'openid'       => $user['openid'],
+            'unionid'      => $user['unionid'],
+            'sex'          => $user['sex'],
+            'nickname'     => $user['nickname'],
+            'province'     => $user['province'],
+            'city'         => $user['city'],
+            'country'      => $user['country'],
+            'head_img_url' => $user['headimgurl'],
+            'user_type'    => 1,
+        ];
+        $userId = $wxuserModel->insertGetId($data);
+
+        return $conModel->insertGetId(['user_id' => $userId]);
     }
 
 }
