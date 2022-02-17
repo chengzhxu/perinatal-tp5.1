@@ -13,6 +13,7 @@ use think\Controller;
 use think\facade\Cache;
 use think\Request;
 use think\facade\Cookie;
+use app\utils\YlySignService;
 
 class WechatController extends Controller
 {
@@ -25,17 +26,20 @@ class WechatController extends Controller
         $targeturl  = $request->get("targeturl", urlencode($defaultUrl));
 
         $callbackUrl = config('app.location.api_host') . "/v1/consumer/wechat/callback";
-        $callbackUrl .= "?targeturl=$targeturl";
+        $callbackUrl .= "?targeturl=" . base64_encode($targeturl);
 
         $url = (new WechatService())->getAuthUrl($callbackUrl);
-        trace("wechatAuth: ".$url);
+        trace("wechatAuth: " . $url);
+
         return $this->redirect($url);
     }
 
     public function wechatAuthCallback(Request $request)
     {
-        $params = $request->param();
-        $user   = (new WechatService())->getAuthUserInfo($params['code']);
+        $params              = $request->param();
+        $user                = (new WechatService())->getAuthUserInfo($params['code']);
+        $params['targeturl'] = base64_decode($params['targeturl']);
+        trace("targeturl: " . $params['targeturl']);
 
         if ($user['code'] == 200) {
             $wxUser     = $user['data'];
