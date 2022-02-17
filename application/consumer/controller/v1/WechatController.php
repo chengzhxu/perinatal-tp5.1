@@ -28,7 +28,7 @@ class WechatController extends Controller
         $callbackUrl .= "?targeturl=$targeturl";
 
         $url = (new WechatService())->getAuthUrl($callbackUrl);
-
+        trace("wechatAuth: ".$url);
         return $this->redirect($url);
     }
 

@@ -33,15 +33,9 @@ class WechatService
      */
     public function getAuthUrl($callbackUrl, $state = '', $scope = 'snsapi_userinfo')
     {
-        $param                  = [];
-        $param['appid']         = $this->appId;
-        $param['redirect_uri']  = $callbackUrl;
-        $param['scope']         = $scope;
-        $param['response_type'] = 'code';
-        $param['state']         = $state ? $state : time();
-
-        $url = 'https://open.weixin.qq.com/connect/oauth2/authorize?' . http_build_query($param);
-        $url .= '#wechat_redirect';
+        $state = $state ? $state : time();
+        $url   = "https://open.weixin.qq.com/connect/oauth2/authorize?appid={$this->appId}&redirect_uri=";
+        $url   .= urlencode($callbackUrl) . "&response_type=code&scope={$scope}&state={$state}#wechat_redirect";
 
         return $url;
     }
