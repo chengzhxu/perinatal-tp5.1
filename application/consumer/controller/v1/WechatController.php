@@ -41,7 +41,14 @@ class WechatController extends Controller
             $wxUser     = $user['data'];
             $parService = new PartnerService();
             $consumerId = (new UserService())->createUser($wxUser);
-            !empty($params['relOutpatientId']) && $parService->saveAttention($consumerId, $params['relOutpatientId']);
+
+            $pathQuery = parse_url($params['targeturl'], PHP_URL_QUERY);
+
+            if ( !empty($pathQuery)) {
+                parse_str($pathQuery, $pathArr);
+                !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $params['relOutpatientId']);
+            }
+
             Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
         }
 
