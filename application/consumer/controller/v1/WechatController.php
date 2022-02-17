@@ -46,7 +46,7 @@ class WechatController extends Controller
 
             if ( !empty($pathQuery)) {
                 parse_str($pathQuery, $pathArr);
-                !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $params['relOutpatientId']);
+                !empty($pathArr['relOutpatientId']) && $parService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
             Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
