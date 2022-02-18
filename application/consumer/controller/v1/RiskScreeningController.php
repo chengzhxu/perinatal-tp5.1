@@ -83,15 +83,6 @@ class RiskScreeningController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         // 删除相关表信息
         // $this->deleteEvaluationInfo($consumerId);
 
@@ -254,15 +245,6 @@ class RiskScreeningController
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
 
@@ -347,15 +329,6 @@ class RiskScreeningController
     public function getRiskScreeningResult(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');

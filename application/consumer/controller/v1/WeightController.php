@@ -51,15 +51,6 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $params = $request->param();
         // TODO 校验参数
         isset($params['date']) || $params['date'] = null;
@@ -108,15 +99,6 @@ class WeightController extends Controller
             self::returnMsg(6100, [], $validate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
 
@@ -155,15 +137,6 @@ class WeightController extends Controller
 
         $date = $request->get('date', date('Y-m-d', time()));
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -185,15 +158,6 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $WeightModel = new WeightModel();
         $data = $WeightModel->getWeightReportList(['report.consumer_id' => $userInfo['id'], 'report.is_send' => 1], $page, $pageSize);
@@ -218,15 +182,6 @@ class WeightController extends Controller
         if ($reportId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weightService = new WeightService();
         $result = $weightService->getWeightReportInfo($userInfo['id'], $reportId);

@@ -95,15 +95,6 @@ class EvaluationController extends Controller
 
         $oldConsumer = clone $consumer;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         // 删除相关表信息
         $this->deleteEvaluationInfo($consumerId);
 
@@ -235,15 +226,6 @@ class EvaluationController extends Controller
             self::returnMsg(5601);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $txt = '';
         $keyword = [];
         $evaluationResult  = $evaluationService->getResult($consumer);
@@ -272,15 +254,6 @@ class EvaluationController extends Controller
     {
 
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $evaluationModel = new EvaluationModel();
         $rejectedReason = $evaluationModel->queryRejectedReason($userInfo, 1);
