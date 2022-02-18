@@ -42,15 +42,6 @@ class BloodReportController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $bloodSugarModel = new BloodSugarModel();
         $list = $bloodSugarModel->bloodSugarList($userInfo['id'], ['report.is_save' => 1], $page, $pageSize);
 
@@ -74,15 +65,6 @@ class BloodReportController
         if ($reportId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $report = $bloodSugarService->reportDetail($reportId);
 

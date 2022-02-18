@@ -70,15 +70,6 @@ class AuthController extends Controller
             self::returnMsg(6110, [], $validate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         // 2.发送验证码
         $randNum = randomkeys(4, TRUE);
         $content = (new SendSmsUtil)->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randNum]);
@@ -152,15 +143,6 @@ class AuthController extends Controller
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $userModel = new WxConsumerInfoModel();
         $userItem  = $userModel->item(['mobile' => $params['mobile']], 'id,user_id,perfect_status');
 
@@ -216,15 +198,6 @@ class AuthController extends Controller
         if ($userInfo['perfect_status'] == 1) {
             self::returnMsg(5001, [], '用户信息已完善');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $data = [
@@ -287,15 +260,6 @@ class AuthController extends Controller
     public function status(Request $request)
     {
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
 
         $weiXin    = new Weixin();
         $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
