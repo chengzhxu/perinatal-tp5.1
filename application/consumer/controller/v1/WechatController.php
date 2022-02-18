@@ -54,7 +54,7 @@ class WechatController extends Controller
                 !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
-            if ( !empty($pathQuery['fragment'])) {
+            if ( !empty($pathQuery['fragment']) && strpos($pathQuery['fragment'], '?')) {
                 $query = explode('?', $pathQuery['fragment'])[1];
                 parse_str($query, $pathArr);
                 !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
