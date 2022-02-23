@@ -18,14 +18,14 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '医院数据',
         cols: [[
-            {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left', align: 'center'},
+            // {type: 'numbers', title: '序号', width: 80, sort: true, fixed: 'left', align: 'center'},
+            {field: 'id', title: '医院ID', width: 100, sort: true, align: 'center'},
             {field: 'name', title: '医院名称', width: 200, sort: true, align: 'center'},
             {field: 'province', title: '省份', width: 150, sort: true, align: 'center'},
             {field: 'city', title: '城市', width: 150, sort: true, align: 'center'},
             {field: 'area', title: '区域', width: 150, sort: true, align: 'center'},
             {field: 'subName', title: '上级医院', width: 150, sort: true, align: 'center'},
             {field: 'roleName', title: '角色', width: 150, sort: true, align: 'center'},
-            // {field: 'supHospitalId', title: '上级医院id', width: 150, sort: true},
             {
                 field: 'lock', title: '操作', width: 600, templet: function (data) {
                     var b, c, d, e;
