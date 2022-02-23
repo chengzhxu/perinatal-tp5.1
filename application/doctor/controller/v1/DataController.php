@@ -103,7 +103,7 @@ class DataController extends UserInfoController
         $objWriter = new \PHPExcel_Writer_CSV($excel);
         $objWriter->setUseBOM(TRUE);
         $fileName = $fileName . '_' . time() . '_' . $this->userInfo['id'] . '.csv';
-        ob_end_clean();
+        ob_get_contents() && ob_end_clean();
         header("Content-Type: application/force-download");
         header("Content-Type: application/octet-stream");
         header("Content-Type: application/download");
