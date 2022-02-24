@@ -19,6 +19,16 @@ class WechatController extends Controller
 {
     use Send;
     public $userInfo = [];
+    public $weixin_config;
+
+    /*
+     * 初始化操作
+     */
+    public function __construct()
+    {
+        $this->weixin_config = model('Weixin')->queryCommon('t_wx_config',
+            ['wechat_code' => "perinatal_consumer", 'is_delete' => 0], '*');
+    }
 
     public function wechatAuth(Request $request)
     {
