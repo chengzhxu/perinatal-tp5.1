@@ -28,7 +28,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
         toolbar: true,
         title: '数据报表',
         cols: [[
-            {type: 'numbers', title: '序号', width: 70, sort: true, fixed: 'left'},
+            {field: 'hospitalId', title: '医院ID', width: 80, sort: true, align:'center'},
             {field: 'recordDate', title: '日期', width: 105, sort: true, align:'center'},
             {field: 'province', title: '省份', width: 80, sort: true, align:'center'},
             {field: 'hospitalName', title: '医院名称', width: 240, sort: true, align:'center'},

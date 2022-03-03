@@ -69,6 +69,7 @@ class DataShowModel
             ->field("
             concat('{$recordStartDate}', '~', '{$recordEndDate}') recordDate, 
             province, 
+            hospital_id hospitalId,
             hospital_name hospitalName, 
             hospital_type hospitalType,
             outpatient_name outpatientName,
@@ -111,7 +112,7 @@ class DataShowModel
                     'outpatient.is_delete' => 0,
                 ]
             )
-            ->field('hospitalOutpatient.id hospital_outpatient_id, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospital_type, hospital.name hospital_name, hospital.province province, outpatient.outpatient_name')
+            ->field('hospitalOutpatient.id hospital_outpatient_id, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospital_type, hospital.name hospital_name, hospital.province province, outpatient.outpatient_name,hospital.id hospital_id')
             ->select();
     }
 

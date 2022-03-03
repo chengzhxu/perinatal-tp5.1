@@ -12,7 +12,6 @@
 
 namespace app\admin\controller\v1;
 
-
 use app\admin\model\DataShowModel;
 use app\common\model\Weixin;
 use app\common\service\DataShowService;
@@ -34,25 +33,23 @@ class DataShowController extends Controller
     public function getDataShow(Request $request)
     {
 
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 15);
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 15);
         $recordDate = $request->get('recordDate', '');
 
-        $hospitalName = $request->get('hospitalName', '');
-        $province = $request->get('province', '');
+        $hospitalName   = $request->get('hospitalName', '');
+        $province       = $request->get('province', '');
         $outpatientName = $request->get('outpatientName', '');
-        $hospitalType = $request->get('hospitalType', '');
-        $numOrder = $request->get('numOrder', '1');
+        $hospitalType   = $request->get('hospitalType', '');
+        $numOrder       = $request->get('numOrder', '1');
 
         if ($recordDate === '') {
-            $recordStartDate = date("Y-m-d",strtotime("-1 day"));
-            $recordEndDate = date("Y-m-d",strtotime("-1 day"));
+            $recordStartDate = date("Y-m-d", strtotime("-1 day"));
+            $recordEndDate   = date("Y-m-d", strtotime("-1 day"));
         } else {
-            $d = explode(' - ', $recordDate);
+            $d               = explode(' - ', $recordDate);
             $recordStartDate = $d[0];
-            $recordEndDate = $d[1];
-            /*$recordStartDate = $recordDate;
-            $recordEndDate = $recordDate;*/
+            $recordEndDate   = $d[1];
         }
 
         $map = [];
@@ -73,10 +70,10 @@ class DataShowController extends Controller
             if ($recordDate == date('Y-m-d', time())) {
 
             }
-            $map[] = ['record_date', '=', $recordStartDate];
+            $map[]  = ['record_date', '=', $recordStartDate];
             $result = $dataShowModel->getDatePoor($map, $page, $pageSize, $order);
         } else {
-            $where = [
+            $where  = [
                 ['record_date', '>=', $recordStartDate],
                 ['record_date', '<=', $recordEndDate],
             ];
@@ -98,10 +95,10 @@ class DataShowController extends Controller
     {
 
         $dataShowModel = new DataShowModel();
-        $hospital = $dataShowModel->getHospitalInfo();
+        $hospital      = $dataShowModel->getHospitalInfo();
 
         $data = [];
-        if (!empty($hospital)) {
+        if ( !empty($hospital)) {
             foreach ($hospital as $item => $value) {
                 $data[$value['hospital_outpatient_id']] = $value;
             }
@@ -145,13 +142,13 @@ class DataShowController extends Controller
 
     public function export(Request $request)
     {
-        $recordDate = $request->get('recordDate', '');
-        $hospitalName = $request->get('hospitalName', '');
-        $province = $request->get('province', '');
+        $recordDate     = $request->get('recordDate', '');
+        $hospitalName   = $request->get('hospitalName', '');
+        $province       = $request->get('province', '');
         $outpatientName = $request->get('outpatientName', '');
-        $hospitalType = $request->get('hospitalType', '');
-        $numOrder = $request->get('numOrder', '1');
-        $order = 'reg_consumer_num desc';
+        $hospitalType   = $request->get('hospitalType', '');
+        $numOrder       = $request->get('numOrder', '1');
+        $order          = 'reg_consumer_num desc';
         if ($numOrder == 2) {
             $order = 'reg_consumer_num asc';
         }
@@ -167,13 +164,13 @@ class DataShowController extends Controller
 
         $dataShowModel = new DataShowModel();
 
-        $d = explode(' - ', $recordDate);
+        $d               = explode(' - ', $recordDate);
         $recordStartDate = $d[0];
-        $recordEndDate = $d[1];
+        $recordEndDate   = $d[1];
 
         if ($recordStartDate === $recordEndDate) {
             $map[] = ['record_date', '=', $recordStartDate];
-            $data = $dataShowModel->exportPoor($map, $order);
+            $data  = $dataShowModel->exportPoor($map, $order);
         } else {
             $where = [
                 ['record_date', '>=', $recordStartDate],
@@ -183,7 +180,7 @@ class DataShowController extends Controller
             $data = $dataShowModel->exportPoorBetween($map, $where, $order, $recordStartDate, $recordEndDate);
         }
 
-        $cacheMethod = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+        $cacheMethod   = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
         $cacheSettings = ['memoryCacheSize' => '512MB'];
         PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
         $excel = new PHPExcel();
@@ -194,12 +191,12 @@ class DataShowController extends Controller
         // 列标
         $start = "A";
         foreach (Constant::DATA_SHOW_MAPPING as $i => $v) {
-            $excel->getActiveSheet()->SetCellValue($start.'1', $v);
+            $excel->getActiveSheet()->SetCellValue($start . '1', $v);
             $start++;
         }
 
-        if (!empty($data)) {
-            $sub = 2;
+        if ( !empty($data)) {
+            $sub      = 2;
             $subStart = "A";
             foreach ($data as $i1 => $v1) {
                 foreach ($v1 as $i2 => $v2) {
@@ -212,12 +209,12 @@ class DataShowController extends Controller
         }
 
         $objWriter = new \PHPExcel_Writer_Excel2007($excel);
-        if (!is_dir(Env::get('root_path') . 'public/static/upload')) {
+        if ( !is_dir(Env::get('root_path') . 'public/static/upload')) {
             mkdir(Env::get('root_path') . 'public/static/upload');
         }
 
-        $fileName = time() . '-' .$recordDate .'.xlsx';
-        $save = Env::get('root_path') . 'public/static/upload/'. $fileName;
+        $fileName = time() . '-' . $recordDate . '.xlsx';
+        $save     = Env::get('root_path') . 'public/static/upload/' . $fileName;
         $objWriter->save($save);
         // 获取文件下载地址
         $url = Env::get('APP_ADMIN_URL') . '/static/upload/' . $fileName;
