@@ -35,6 +35,7 @@ class DataShowModel
             ->field('
             record_date recordDate, 
             province, 
+            hospital_id hospitalId,
             hospital_name hospitalName, 
             hospital_type hospitalType,
             outpatient_name outpatientName,
