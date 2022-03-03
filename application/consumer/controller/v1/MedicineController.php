@@ -132,16 +132,6 @@ class MedicineController
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         // 获取查询数据的日期
         $date = $request->get('date', date('Y-m-d', time()));
 
@@ -209,16 +199,6 @@ class MedicineController
         $pageSize = $request->get("pageSize", 10);
         $search = $request->get("search", '');
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $map = [];
         if ($search != '') {
             $map[] = ['medicineList.medicine_name', 'like', "%" . $search. "%"];
@@ -249,16 +229,6 @@ class MedicineController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $weiXin->insertCommon('t_medicine_list', ['consumer_id' => $userInfo['id'], 'medicine_name' => $medicineName]);
 
@@ -283,16 +253,6 @@ class MedicineController
         if (!isset($param['medicineId']) || $param['medicineId'] == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_medicine_list', ['id' => $param['medicineId'], 'is_delete' => 0], ['is_delete' => 1]);
@@ -319,16 +279,6 @@ class MedicineController
         $recordCode = $request->get('recordCode', '');
 
         $resultId = $request->get('resultId', '');
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $where = [
             'result.is_delete'      => 0,

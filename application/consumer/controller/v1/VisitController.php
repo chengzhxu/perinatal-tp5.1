@@ -70,16 +70,6 @@ class VisitController
         $param['visitType'] = 0;
         (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['visitType']);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['createBy']);
 
         $param['is_sign'] = 0;
@@ -173,16 +163,6 @@ class VisitController
             self::returnMsg(4400, [], '随访记录已删除!');
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         if (strtotime($checkResult['appointment_date']) != $appointmentDate) {
 
             self::checkConsumerVisitIsExist(
@@ -262,16 +242,6 @@ class VisitController
 
         $userInfo = $request->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitList(
             $userInfo['id'],
@@ -302,16 +272,6 @@ class VisitController
         $pageSize = $request->param('pageSize', 10);
 
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitList(
@@ -358,15 +318,6 @@ class VisitController
             self::returnMsg(5010);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin->updateCommon('t_consumer_visit', ['id' => $visitId], ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]);
 
         $pushModel = new WxPushnoticebatchModel();
@@ -387,15 +338,6 @@ class VisitController
     {
 
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $visitModel = new VisitModel();
         $hospitalList = $visitModel->getScanHospitalList($userInfo['id']);
@@ -438,15 +380,6 @@ class VisitController
             self::returnMsg(4400);
         }
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         // 查询随访预约信息
         $result = (new VisitService())->getVisitNum($relOutpatient, $date);
@@ -517,15 +450,6 @@ class VisitController
     {
 
         $userInfo = $request->userInfo;
-        /** 校验签名 */
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $bloodSugarModel =  new BloodSugarModel();
         $where = [

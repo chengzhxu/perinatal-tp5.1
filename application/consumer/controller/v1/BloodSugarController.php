@@ -132,17 +132,6 @@ class BloodSugarController
         $userInfo = $request->userInfo;
 
         $date = $request->get("date", '');
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $date = $date == '' ? date('Y-m', time()) : date('Y-m', strtotime($date));
         self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $userInfo['id'], $userInfo['last_menstrual']));
     }
@@ -168,16 +157,6 @@ class BloodSugarController
 
         // type = 0为查询食物 1 = 为查询营养素列表 2 = 查自定义营养元素列表
         $type = $request->get("type", 0);
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $field  = "food.id foodId, round(food.energy_kcal) energyKcal, food.food_name foodName, food.image_url imageUrl, '100克' as weight, $type as type";
@@ -239,16 +218,6 @@ class BloodSugarController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         if ($type == 0) {
             $table = 't_standard_food';
             $code  = 'standard_food_unit';
@@ -299,16 +268,6 @@ class BloodSugarController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $params = $request->post();
         $data   = [
@@ -443,16 +402,6 @@ class BloodSugarController
 
         $date = $request->get("date", date('Y-m-d', time()));
         $type = $request->get("type", '');
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $res    = $weiXin->queryCommonOrder('t_log_intervention',
@@ -624,16 +573,6 @@ class BloodSugarController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $where = [
             'result.is_delete'      => 0,
             'result.op_status'      => 0,
@@ -679,16 +618,6 @@ class BloodSugarController
         if ($foodId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         if ($type == 0) {
@@ -757,15 +686,6 @@ class BloodSugarController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         $result          = $bloodSugarModel->selectCommon('t_food_estimate_weight', ['food_id' => $foodId, 'is_delete' => 0], 'estimate_img estimateImg, estimate_name estimateName, food_id foodId');
@@ -801,16 +721,6 @@ class BloodSugarController
         if (strtotime($param['recordDate']) > time()) {
             self::returnMsg(4400, [], '记录时间不能大于当前时间');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         // 参数校验
         $bloodSugarModel = new BloodSugarModel();
@@ -1081,14 +991,6 @@ class BloodSugarController
         if ($param['recordDate'] == NULL || $param['recordType'] == NULL) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $insert = [
@@ -1136,16 +1038,6 @@ class BloodSugarController
         if ($resultIdArray == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         $indicator       = $bloodSugarModel->selectCommon('t_user_indicator',
@@ -1205,16 +1097,6 @@ class BloodSugarController
 
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $endDate         = date("Y-m-d", time());
         $bloodSugarModel = new BloodSugarModel();
@@ -1291,16 +1173,6 @@ class BloodSugarController
 
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
 

@@ -49,15 +49,6 @@ class AccurateMethodController
 
         $userInfo = $request->userInfo;
         $channelType = $request->get('channelType', 0);
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
@@ -100,16 +91,6 @@ class AccurateMethodController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $result = [];
 

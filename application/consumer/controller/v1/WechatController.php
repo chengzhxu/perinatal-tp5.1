@@ -2,44 +2,78 @@
 
 namespace app\consumer\controller\v1;
 
-use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
+use app\common\service\WechatService;
+use app\consumer\service\PartnerService;
+use app\consumer\service\UserService;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
 use think\Request;
-use think\Session;
+use think\facade\Cookie;
+use app\utils\YlySignService;
 
 class WechatController extends Controller
 {
-
     use Send;
-    public $weixin_config;
     public $userInfo = [];
+    public $weixin_config;
 
     /*
      * 初始化操作
      */
     public function __construct()
     {
-        $this->weixin_config =
-            model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => "perinatal_consumer", 'is_delete' => 0], '*');
+        $this->weixin_config = model('Weixin')->queryCommon('t_wx_config',
+            ['wechat_code' => "perinatal_consumer", 'is_delete' => 0], '*');
     }
 
-    /** 获取微信code */
-    public function getWeixinCode()
+    public function wechatAuth(Request $request)
     {
-        if ( !isset($_GET['code'])) {
-            $baseUrl = urlencode($this->get_url());
-            $url     = $this->__CreateOauthUrlForCode($baseUrl); // 获取 code地址
-            Header("Location: $url"); // 跳转到微信授权页面 需要用户确认登录的页面
-            exit();
-        } else {
-            $code = $_GET['code'];
-            self::returnMsg(200, ['code' => $code]);
+        $defaultUrl = config('app.location.web_host') . "/consumer.html#/home";
+        $targeturl  = $request->get("targeturl", urlencode($defaultUrl));
+
+        $callbackUrl = config('app.location.api_host') . "/v1/consumer/wechat/callback";
+        $callbackUrl .= "?targeturl=" . base64_encode($targeturl);
+
+        $url = (new WechatService())->getAuthUrl($callbackUrl);
+        trace("wechatAuth: " . $url);
+
+        return $this->redirect($url);
+    }
+
+    public function wechatAuthCallback(Request $request)
+    {
+        $params              = $request->param();
+        $user                = (new WechatService())->getAuthUserInfo($params['code']);
+        $params['targeturl'] = base64_decode($params['targeturl']);
+        trace("targeturl: " . $params['targeturl']);
+
+        if ($user['code'] == 200) {
+            $wxUser      = $user['data'];
+            $parService  = new PartnerService();
+            $userService = new UserService();
+            $consumerId  = $userService->createUser($wxUser);
+
+            $pathQuery = parse_url($params['targeturl']);
+            trace($pathQuery);
+            if ( !empty($pathQuery['query'])) {
+                parse_str($pathQuery, $pathArr);
+                !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
+            }
+
+            if ( !empty($pathQuery['fragment']) && strpos($pathQuery['fragment'], '?')) {
+                $query = explode('?', $pathQuery['fragment'])[1];
+                parse_str($query, $pathArr);
+                !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
+            }
+
+            Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
         }
+
+        return $this->redirect($params['targeturl']);
     }
 
     /** 获取微信userInfo 信息 */
