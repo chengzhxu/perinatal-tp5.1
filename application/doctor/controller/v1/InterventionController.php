@@ -57,16 +57,6 @@ class InterventionController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
@@ -180,16 +170,6 @@ class InterventionController extends UserInfoController
                 self::returnMsg(6004);
             }
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         // 查询最近的OGTT数据
         $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt');
@@ -581,15 +561,6 @@ class InterventionController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         if ($data['type'] == null || $data['type'] == '') {
             $data['type'] = 0;
         }

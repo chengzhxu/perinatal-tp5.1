@@ -45,16 +45,6 @@ class AutoPushController extends UserInfoController
             self::returnMsg(4400, [], $autoPushValidate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $data = [
             'week_num' => $param['weekNum'],
             'day_num' => $param['dayNum'],
@@ -106,16 +96,6 @@ class AutoPushController extends UserInfoController
     public function getAutoPushList(Request $request)
     {
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $bloodSugarModel = new BloodSugarModel();
         $result = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id autoId, week_num weekNum, day_num dayNum, push_text pushText');
 
@@ -138,16 +118,6 @@ class AutoPushController extends UserInfoController
         if ($open === '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $count = $weiXin->countCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0]);
@@ -185,17 +155,6 @@ class AutoPushController extends UserInfoController
      */
     public function getAutoOpenStatus(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $res = $weiXin->queryCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen');
 
@@ -221,16 +180,6 @@ class AutoPushController extends UserInfoController
 
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_auto_push', ['id' => $autoId], ['is_delete' => 1]);

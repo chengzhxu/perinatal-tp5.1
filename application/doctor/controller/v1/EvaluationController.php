@@ -85,15 +85,6 @@ class EvaluationController extends UserInfoController
 
         $userInfo = $this->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         /* @var ConsumerWeightModel $lastWeight */
@@ -191,15 +182,6 @@ class EvaluationController extends UserInfoController
         }
 
         $userInfo = $this->userInfo;
-
-//        /** 校验签名 */
-//        self::checkSign(
-//            $userInfo['unionid'],
-//            $userInfo['openid'],
-//            __METHOD__,
-//            WxUserInfoModel::USER_TYPE_DOCTOR,
-//            RemarkUtil::remark($request->moduleControllerAction)
-//        );
 
         $oldConsumer = clone $consumer;
 
@@ -302,15 +284,6 @@ class EvaluationController extends UserInfoController
 
         $date = $request->get("date", date('Y-m-d', time()));
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -348,15 +321,6 @@ class EvaluationController extends UserInfoController
         if (($consumerId == '' && $consumerArray == '') || $operationType == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
@@ -462,15 +426,6 @@ class EvaluationController extends UserInfoController
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         // 修改审核状态
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['is_audit' => 1, 'audit_time' => date('Y-m-d H:i:s', time())]);
 
@@ -546,15 +501,6 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         if ($param['groupLabel'] == Constant::LOW_RISK_GROUP) {
             $count = $weiXin->countCommon('t_evaluation_push_template', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'group_label' => Constant::LOW_RISK_GROUP]);
@@ -596,15 +542,6 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_evaluation_push_template', ['id' => $param['templateId'], 'is_delete' => 0], ['is_delete' => 1]);
 
@@ -624,14 +561,6 @@ class EvaluationController extends UserInfoController
     {
 
         $groupLabel = $request->get('groupLabel', '');
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $where = [
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],

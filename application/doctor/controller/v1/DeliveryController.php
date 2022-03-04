@@ -44,15 +44,6 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4400, [], '孕前不可添加分娩结局');
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
@@ -80,15 +71,6 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $where = [
             'consumer_id' => $consumerId,
             'is_delete' => 0
@@ -112,15 +94,6 @@ class DeliveryController extends UserInfoController
         if ($deliveryId == '' || $consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $deliveryService->deleteDeliver($deliveryId, $consumerId);
 

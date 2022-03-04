@@ -49,15 +49,6 @@ class WeightController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $bmiStatus = $request->get("bmiStatus", '');
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $raw = ' 1 = 1';
         if ($search != '') {
