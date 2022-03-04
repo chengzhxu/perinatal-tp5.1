@@ -44,15 +44,6 @@ class PregnancyController extends UserInfoController
     public function pregnancyList(Request $request)
     {
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $startTime = $request->get("startTime", "");
         $endTime = $request->get("endTime", "");
         $page = $request->get("page", 1);
@@ -130,15 +121,6 @@ class PregnancyController extends UserInfoController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         // 3.更新数据
         $consumerInfo = [
             'birth_date' => $baseInfo['birthDate'],
@@ -182,15 +164,6 @@ class PregnancyController extends UserInfoController
      */
     public function rejectedPregnancy(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $consumerId = $request->put("consumerId", '');
         $reasonType = $request->put("reasonType", '');
@@ -264,15 +237,6 @@ class PregnancyController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
         if ($userInfo['pregnancy_evaluation'] != 1) {

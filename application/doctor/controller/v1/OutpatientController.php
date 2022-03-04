@@ -31,15 +31,6 @@ class OutpatientController extends UserInfoController
     public function attendingGroupList(Request $request)
     {
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $outpatientModel = new OutpatientModel();
         $attendingGroup = $outpatientModel->attendingGroup($this->userInfo['relOutpatientId']);
 
@@ -57,15 +48,6 @@ class OutpatientController extends UserInfoController
      */
     public function doctorList(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $outpatientModel = new OutpatientModel();
         $doctorList = $outpatientModel->doctorList($this->userInfo['hospital_id'], $this->userInfo['department_id']);

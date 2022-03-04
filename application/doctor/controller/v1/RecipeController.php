@@ -54,16 +54,6 @@ class RecipeController extends UserInfoController
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
-
         $weightRatio = isset($param['weightRatio']) ? json_encode($param['weightRatio'], JSON_UNESCAPED_UNICODE) : null;
 
         $data = [
@@ -112,15 +102,6 @@ class RecipeController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $param['templateId'], 'is_delete' => 0], 'id, calorie');
         if (empty($recipeInfo)) {
@@ -165,15 +146,6 @@ class RecipeController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
 
         $count = $weiXin->countCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0, 'rel_outpatient_id' => $this->userInfo['relOutpatientId']]);
@@ -197,15 +169,6 @@ class RecipeController extends UserInfoController
      */
     public function recipeList(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
@@ -238,16 +201,6 @@ class RecipeController extends UserInfoController
      */
     public function customRecipeTemplate($hotCardValue)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $result = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
 
         self::returnMsg(200, $result);
@@ -269,15 +222,6 @@ class RecipeController extends UserInfoController
         if ($templateId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $recipeInfo = $weiXin->queryCommon('t_recipe_template', ['id' => $templateId, 'is_delete' => 0], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio, remark, category');
@@ -309,15 +253,6 @@ class RecipeController extends UserInfoController
         if ($category == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         switch ($category) {

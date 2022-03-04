@@ -39,15 +39,6 @@ class PermissionsController extends UserInfoController
     public function getDoctorPermissionsList(Request $request)
     {
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         $permissionsList = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
         self::returnMsg(200, $permissionsList);

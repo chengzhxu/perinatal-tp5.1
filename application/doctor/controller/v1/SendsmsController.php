@@ -61,9 +61,6 @@ class SendsmsController extends UserInfoController
                 self::returnMsg(4401);
             }
 
-            /** 检查sign , 并将sign insert 到数据库*/
-            self::checkSign($this->userInfo['unionid'], $this->userInfo['openid'], __METHOD__, 0, $data['mobile'], 1);
-
             $randNum = randomkeys(4, true);
             $obj = new SendSmsUtil();
             $content = $obj->sendSms($data['mobile'], Constant::TEMPLATE_ID, ['code' => $randNum]);

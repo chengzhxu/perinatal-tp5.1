@@ -52,16 +52,6 @@ class RiskScreeningController extends UserInfoController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $raw = ' 1 = 1';
         if ($search != '') {
             $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
@@ -124,16 +114,6 @@ class RiskScreeningController extends UserInfoController
         if ($count == 0) {
             self::returnMsg(5602, [], '该患者未完成高危筛查报告');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -229,15 +209,6 @@ class RiskScreeningController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == null) {
             self::returnMsg(5601);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);

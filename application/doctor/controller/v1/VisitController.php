@@ -89,16 +89,6 @@ class VisitController extends UserInfoController
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $date = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitCalendar($createBy, $date, $this->userInfo['relOutpatientId']);
@@ -151,15 +141,6 @@ class VisitController extends UserInfoController
             $map[] = ['appointment_date', '<=', $endTime];
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory(
             $consumerId,
@@ -196,16 +177,6 @@ class VisitController extends UserInfoController
             self::returnMsg(999, [], "患者信息不存在");
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getVisitHistory(
             $consumerId,
@@ -228,16 +199,6 @@ class VisitController extends UserInfoController
 
             self::returnMsg(999, [], "患者信息不存在");
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $consumerVisitModel = new ConsumerVisitModel();
         $result = $consumerVisitModel->getConsumerVisitList(
@@ -361,16 +322,6 @@ class VisitController extends UserInfoController
 
             $input['visitType'] = 0;
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
-
-            /** 校验签名 */
-            self::checkSign(
-                $this->userInfo['unionid'],
-                $this->userInfo['openid'],
-                __METHOD__,
-                0,
-                RemarkUtil::remark(__FUNCTION__),
-                0
-            );
 
             //驼峰转下划线
             $param = CommonUtil::camelCaseToLine($input);
@@ -509,16 +460,6 @@ class VisitController extends UserInfoController
                 self::returnMsg(5601);
             }
 
-            /** 校验签名 */
-            self::checkSign(
-                $this->userInfo['unionid'],
-                $this->userInfo['openid'],
-                __METHOD__,
-                0,
-                RemarkUtil::remark(__FUNCTION__),
-                0
-            );
-
             if (strtotime($checkResult['appointment_date']) != $appointmentDate) {
 
                 self::checkConsumerVisitIsExist(
@@ -621,16 +562,6 @@ class VisitController extends UserInfoController
         if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
             self::returnMsg(4400, [], '随访记录已删除!');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $result = db('t_consumer_visit')->where('id', $id)->update(
             ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
@@ -864,16 +795,6 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $visitModel = new VisitModel();
         if ($data['type'] == 'month') {
             // 计算本月预约量
@@ -914,16 +835,6 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $count = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
         if ($count == 0) {
@@ -951,16 +862,6 @@ class VisitController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $data = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id');
         if (empty($data)) {
@@ -982,17 +883,6 @@ class VisitController extends UserInfoController
      */
     public function getVisitLimitInfo(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen, am_num amNum, pm_num pmNum');
 
@@ -1009,17 +899,7 @@ class VisitController extends UserInfoController
      */
     public function getVisitNumByDoctor(Request $request)
     {
-
         $date = $request->get('appointmentDate', date('Y-m-d', time()));
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $result = (new VisitService())->getVisitNum($this->userInfo['relOutpatientId'], $date);
 
