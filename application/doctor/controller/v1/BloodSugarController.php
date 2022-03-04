@@ -47,16 +47,6 @@ class BloodSugarController extends UserInfoController
 
         $date = $request->get("date", '');
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $bloodSugarModel = new BloodSugarModel();
 
         $where = [
@@ -200,16 +190,6 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400, [], '记录报告类型不能为空');
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $where = [
             'result.is_delete' => 0,
             'result.op_status' => 0,
@@ -271,16 +251,6 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '记录报告类型不能为空');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $target = [];
         if ($startDateParam != '' && $endDateParam != '') {
@@ -402,16 +372,6 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -548,16 +508,6 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(5601, [], '该用户不存在');
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $result = [];
 
         $summary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -667,16 +617,6 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $dateList = [
             date('Y-m', strtotime('-1 month', strtotime($date))),
             $date,
@@ -728,16 +668,6 @@ class BloodSugarController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(5601, [], '该用户不存在');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
@@ -800,16 +730,6 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'register_status' => 1], 'last_menstrual');
 
@@ -842,16 +762,6 @@ class BloodSugarController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(6601);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         // 获取记录的最大时间
         $maxRecodeDate = date('Y-m-d', strtotime('-1 day', time()));
@@ -921,16 +831,6 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -1409,15 +1309,6 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'is_sign' => 1], ['is_sign' => 0]);

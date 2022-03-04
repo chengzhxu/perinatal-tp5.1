@@ -39,15 +39,6 @@ class ClinicalController extends UserInfoController
             self::returnMsg(4400, [], $clinicalValidate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         // $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumer_id'], 'is_delete' => 0], ['is_delete' => 1]);
         $insertAll = [];

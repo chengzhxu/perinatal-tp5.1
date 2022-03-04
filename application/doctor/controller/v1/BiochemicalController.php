@@ -60,15 +60,7 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -148,15 +140,7 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $biochemicalModel = new BiochemicalModel();
         $where = [
             'results.consumer_id' => $consumerId,
@@ -195,15 +179,6 @@ class BiochemicalController extends UserInfoController
     {
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 99);
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $reportList = $weiXin->selectCommon(
@@ -286,14 +261,6 @@ class BiochemicalController extends UserInfoController
         if (!isset($data['indicatorList']) || $data['indicatorList'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         /** 添加生化指标信息 */
         BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id']);
@@ -316,14 +283,6 @@ class BiochemicalController extends UserInfoController
         if ($data['reportDate'] == null || $data['reportCode'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         /** 删除生化指标 */
         BioChemicalService::deleteBiochemical($data, $data['consumerId']);
@@ -347,14 +306,6 @@ class BiochemicalController extends UserInfoController
         if ($data['reportDate'] == null || !isset($data['indicatorList'])) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         foreach ($data['indicatorList'] as $item => $value) {

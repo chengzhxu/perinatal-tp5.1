@@ -87,16 +87,6 @@ class AccurateMethodController extends UserInfoController
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $result = [];
 
         // 取医生的医院信息，科室信息返回数据
@@ -232,16 +222,6 @@ class AccurateMethodController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
 
@@ -405,16 +385,6 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $result = [];
 
         // 取医生的医院信息，科室信息返回数据
@@ -573,16 +543,6 @@ class AccurateMethodController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
@@ -743,16 +703,6 @@ class AccurateMethodController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $date = date('Y-m', strtotime($date));
 
@@ -1177,16 +1127,6 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $search = $request->get("search", "");
         $startTime = $request->get("startTime", "");
         $endTime = $request->get("endTime", "");
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $where = [];
         if ($search != '') {

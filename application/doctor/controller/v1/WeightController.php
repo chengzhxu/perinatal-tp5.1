@@ -49,15 +49,6 @@ class WeightController extends UserInfoController
         $weightStatus = $request->get("weightStatus", '');
         $bmiStatus = $request->get("bmiStatus", '');
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $raw = ' 1 = 1';
         if ($search != '') {
@@ -162,16 +153,6 @@ class WeightController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
@@ -242,16 +223,6 @@ class WeightController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
@@ -348,16 +319,6 @@ class WeightController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $WeightModel = new WeightModel();
         $data = $WeightModel->getWeightReportList(['report.consumer_id' => $consumerId], $page, $pageSize);
 
@@ -381,16 +342,6 @@ class WeightController extends UserInfoController
         if ($reportId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weightService = new WeightService();
         $result = $weightService->getWeightReportInfo($consumerId, $reportId);
@@ -423,17 +374,6 @@ class WeightController extends UserInfoController
      */
     public function weightCalendar(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $date = $request->get("date", '');
         $consumerId = $request->get("consumerId", '');
 

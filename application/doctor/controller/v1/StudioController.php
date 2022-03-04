@@ -66,15 +66,7 @@ class StudioController extends UserInfoController
             'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
             'group'    => input('dictKey') == 'all' ? '' : input('group'),
         ];
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
         $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
@@ -155,15 +147,8 @@ class StudioController extends UserInfoController
             'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
             'group'    => input('dictKey') == 'all' ? '' : input('group'),
         ];
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
+
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
         $data['type'] = $data['type'] == null ? 'myConsumer' : $data['type'];
@@ -342,15 +327,7 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         /** 查询所有群类型 */
         $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
         $array = $group->toArray();
@@ -464,15 +441,7 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $res = model('StudioModel')->selectConsumerInfo($consumerId);
         if (empty($res)) {
             self::returnMsg(4411);
@@ -709,15 +678,7 @@ class StudioController extends UserInfoController
         if ($consumerInfo['is_evaluation'] == 0) {
             self::returnMsg(6004);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $res = model('Weixin')->queryCommon(
             't_attention',
             [
@@ -779,15 +740,6 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 查询该组是否存在 */
         $itemValue =
@@ -839,16 +791,6 @@ class StudioController extends UserInfoController
         $auditStatus = $request->get('auditStatus');
         $startTime = $request->get('startTime', '');
         $endTime = $request->get('endTime', '');
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 是否搜索框搜索 */
         $where = '';
@@ -908,16 +850,6 @@ class StudioController extends UserInfoController
      */
     public function selectGroupManagement()
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         $studioModel = new StudioModel();
 
         /** 查询用户分组信息 */
@@ -965,16 +897,6 @@ class StudioController extends UserInfoController
      */
     public function rejectedEvaluation(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $consumerId = $request->put("consumerId");
         $reasonType = $request->put("reasonType");
@@ -1064,14 +986,6 @@ class StudioController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
@@ -1111,16 +1025,6 @@ class StudioController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         $result = $bloodSugarModel->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime');
@@ -1162,16 +1066,6 @@ class StudioController extends UserInfoController
         if (empty($param) || $param['consumerId'] == null || $param['type'] == null) {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $visitModel = new VisitModel();
         $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $param['consumerId']]);
@@ -1616,15 +1510,6 @@ class StudioController extends UserInfoController
 
         $param = $request->post();
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
 
         $weiXin->updateCommon('t_report_permission',
@@ -1656,16 +1541,6 @@ class StudioController extends UserInfoController
 
     public function getReportSetting(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $interventionModel = new InterventionModel();
         $pregnant = $interventionModel->queryDataDict('consumer_health_center');
         $progestation = $interventionModel->queryDataDict('consumer_progestation_report');
@@ -1710,15 +1585,6 @@ class StudioController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], ['is_use_center' => $open]);
 
@@ -1727,15 +1593,6 @@ class StudioController extends UserInfoController
 
     public function getReportPermissionStatus(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $result = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'is_use_center isOpen');
@@ -1750,15 +1607,6 @@ class StudioController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $now = date('Y-m-d', time());
 

@@ -57,15 +57,6 @@ class ApprovesController extends UserInfoController
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $data['verify_status'] = 2;
         /** 更改用户信息 */

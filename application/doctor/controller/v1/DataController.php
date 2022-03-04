@@ -124,16 +124,6 @@ class DataController extends UserInfoController
     public function selectExportList()
     {
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $bloodSugarModel = new BloodSugarModel();
         $res             = $bloodSugarModel->selectCommon('t_data_export', ['op_status' => 0, 'is_delete' => 0, 'type' => 1], 'indicator_name indicatorName, indicator_code indicatorCode', 'sort asc');
 
