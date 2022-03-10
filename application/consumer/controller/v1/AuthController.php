@@ -308,7 +308,7 @@ class AuthController extends Controller
         }
 
         $url = config('app.location.web_host');
-        $url .= "/consumer.html#/gdm?token={$result['data']['token']}";
+        $url .= "/consumer.html#/gdm?partnerRegister=1";
         Cookie::set('token', $result['data']['token'], 86000);
 
         return $this->redirect($url);
