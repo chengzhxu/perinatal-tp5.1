@@ -38,7 +38,8 @@ class ScreeningStatistics
     {
         $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
         $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $item   = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'is_delete' => 0],'*');
 
         if ( !empty($item)) {
             $result['isSave'] = 1;

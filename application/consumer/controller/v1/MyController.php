@@ -183,7 +183,7 @@ class MyController extends Controller
             self::returnMsg(71001, [], $validate);
         }
 
-        $result = ScreeningStatistics::$params['type']($consumerId);
+        $result = ScreeningStatistics::{$params['type']}($consumerId);
 
         self::returnMsg(200, $result);
     }
