@@ -1,0 +1,58 @@
+<?php
+/**
+ * This is not a free software, can not be copied and/or distributed.
+ * @copyright   翎医信息科技（上海）有限公司 ( http://www.doctopia.com.cn/)
+ * @filename：  ScreeningStatistics.php
+ * @author：    Clien <clien.chen@doctopia.com.cn>
+ * @datetime：  2022/3/10 16:59
+ * @license    http://www.doctopia.com.cn/
+ * @since      Version 1.0.0
+ */
+
+namespace app\consumer\service;
+
+use app\common\model\Weixin;
+
+class ScreeningStatistics
+{
+    public static function gdm($consumerId)
+    {
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'is_send' => 1, 'is_delete' => 0], '*');
+
+        $isReady = !empty($item) ? TRUE : FALSE;
+        $result  = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+
+        return $result;
+    }
+
+    public static function ffq($consumerId)
+    {
+        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+
+        return $result;
+    }
+
+    public static function risk($consumerId)
+    {
+        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+
+        if ( !empty($item)) {
+            $result['isSave'] = 1;
+            $item['is_send'] == 1 && $result['isReady'] = 1;
+        }
+
+        return $result;
+    }
+
+    public static function accurate($consumerId)
+    {
+        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+
+        return $result;
+    }
+
+}
