@@ -44,14 +44,6 @@ class DeliveryController
         if ($userInfo['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) {
             self::returnMsg(4400, [], '非孕期不可添加分娩结局');
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $deliveryService->operationDelivery($param, $userInfo['id'], $userInfo['last_menstrual']);
 
@@ -71,15 +63,6 @@ class DeliveryController
     {
         $userInfo = $request->userInfo;
         $deliveryId = $request->get('deliveryId', '');
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $where = [
             'consumer_id' => $request->userInfo['id'],
@@ -113,15 +96,6 @@ class DeliveryController
         if ($deliveryId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $deliveryService->deleteDeliver($deliveryId, $userInfo['id']);
 

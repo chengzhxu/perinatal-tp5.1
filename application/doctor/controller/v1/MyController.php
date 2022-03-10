@@ -38,15 +38,7 @@ class MyController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         if ($this->userInfo['invite_consumer_qr_image'] == null) {
             $this->myQrCode();
         }
@@ -124,14 +116,7 @@ class MyController extends UserInfoController
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
+
         unset($data['oldPassword']);
         $salt = randomkeys(8);
         $data['password'] = md5($data['password'].$salt);

@@ -48,15 +48,6 @@ class BloodReportController extends UserInfoController
         }
 
         $type = $request->get('type', 0);
-        /** 校验签名 */
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $bloodSugarModel = new BloodSugarModel();
         $list = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize);
@@ -80,15 +71,6 @@ class BloodReportController extends UserInfoController
         if ($reportId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $report = $bloodSugarService->reportDetail($reportId);
 
@@ -115,15 +97,6 @@ class BloodReportController extends UserInfoController
         if (empty($report)) {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $update = [];
         if ($report['hospital_name'] == null) $update['hospital_name'] = $param['hospitalName'];

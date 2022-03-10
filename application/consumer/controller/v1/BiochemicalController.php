@@ -49,15 +49,6 @@ class BiochemicalController
         $userInfo = $request->userInfo;
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -108,15 +99,7 @@ class BiochemicalController
                 self::returnMsg(4400, [], $biochemicalValidate->getError());
             }
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $biochemicalModel = new BiochemicalModel();
         // type == 0 新增类查询题目返回
         if ($data['type'] == 0) {
@@ -175,15 +158,7 @@ class BiochemicalController
         if ($data['reportDate'] == null || !isset($data['indicatorList'])) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $weiXin = new Weixin();
         foreach ($data['indicatorList'] as $item => $value) {
             $weiXin->updateCommon(
@@ -223,15 +198,6 @@ class BiochemicalController
         if (!isset($data['indicatorList']) || $data['indicatorList'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 添加生化指标信息 */
         BioChemicalService::insertBiochemical($data, $userInfo['id']);
@@ -256,15 +222,6 @@ class BiochemicalController
         if ($data['reportDate'] == null || $data['reportCode'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 删除生化指标 */
         BioChemicalService::deleteBiochemical($data, $userInfo['id']);
@@ -287,15 +244,6 @@ class BiochemicalController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $reportList = $weiXin->selectCommon(

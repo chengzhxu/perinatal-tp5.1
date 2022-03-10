@@ -70,15 +70,6 @@ class MyController extends Controller
 
             $params = $request->only(['birth_date', 'real_name', 'educational_level', 'sex']);
 
-            /** 校验签名 */
-            self::checkSign(
-                $userInfo['unionid'],
-                $userInfo['openid'],
-                __METHOD__,
-                WxUserInfoModel::USER_TYPE_CONSUMER,
-                RemarkUtil::remark($request->moduleControllerAction)
-            );
-
             /* @var WxConsumerInfoModel $consumerInfo */
             $consumerInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
@@ -107,15 +98,6 @@ class MyController extends Controller
 
             self::returnMsg(200, []);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
 
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
@@ -150,15 +132,6 @@ class MyController extends Controller
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         $intervention = new InterventionModel();
@@ -181,14 +154,6 @@ class MyController extends Controller
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
 
         $my = new MyModel();
         $result = $my->reportState($consumerId);

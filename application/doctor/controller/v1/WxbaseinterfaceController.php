@@ -45,14 +45,7 @@ class WxbaseinterfaceController extends UserInfoController
         if (!$checkOut->scene('checkSign')->check($data)) {
             self::returnMsg(4400, [], $checkOut->getError());
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__)
-        );
+
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], null, 0);
 
         self::returnMsg(200, $signPackage);

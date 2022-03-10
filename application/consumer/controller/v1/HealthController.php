@@ -58,15 +58,6 @@ class HealthController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = $wxUser['head_img_url'];
@@ -186,15 +177,6 @@ class HealthController extends Controller
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
 

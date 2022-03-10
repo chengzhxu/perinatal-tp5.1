@@ -56,15 +56,6 @@ class QuestionnaireController
             self::returnMsg(5001);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $param = $request->post();
 
         list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);
@@ -96,16 +87,6 @@ class QuestionnaireController
         $pageSize = $request->get('pageSize', 15);
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $questionnaireModel = new QuestionnaireModel();
         $result = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize);
 
@@ -127,16 +108,6 @@ class QuestionnaireController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $where = [
@@ -169,16 +140,6 @@ class QuestionnaireController
         if ($operationToken == '' || $type == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $result = [
             'userInfo' => [

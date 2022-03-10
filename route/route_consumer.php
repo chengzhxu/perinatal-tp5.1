@@ -202,6 +202,9 @@ Route::group(':version/consumer/wechat', function () {
     //微信事件接入
     Route::rule('/index', 'consumer/:version.weixin/index');
 
+    Route::rule('/auth', 'consumer/:version.wechat/wechatAuth', 'get');
+    Route::rule('/callback', 'consumer/:version.wechat/wechatAuthCallback', 'get');
+
 })->middleware('log');
 
 // permissions

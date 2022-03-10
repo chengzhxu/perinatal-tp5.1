@@ -57,16 +57,6 @@ class InterventionController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != null) {
 
@@ -180,16 +170,6 @@ class InterventionController extends UserInfoController
                 self::returnMsg(6004);
             }
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         // 查询最近的OGTT数据
         $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt');
@@ -581,15 +561,6 @@ class InterventionController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         if ($data['type'] == null || $data['type'] == '') {
             $data['type'] = 0;
         }
@@ -877,15 +848,7 @@ class InterventionController extends UserInfoController
         if ($data['foodType'] == null) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         $intervention = new InterventionModel();
         $where = [
             ['category', '=', $data['foodType']],
@@ -956,15 +919,7 @@ class InterventionController extends UserInfoController
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
+
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $data['foodType']),
             json_encode($data),
@@ -981,16 +936,6 @@ class InterventionController extends UserInfoController
         if ($operationToken == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $foodList = [];
         foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
@@ -1015,15 +960,6 @@ class InterventionController extends UserInfoController
      */
     public function selectHotCardTemplate($hotCardValue)
     {
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         /** 查询缓存 */
         $distribution = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
         $target = empty($distribution['defaultRecipe']) ? $distribution['computer'] : $distribution['defaultRecipe'];
@@ -1066,16 +1002,6 @@ class InterventionController extends UserInfoController
         $data['doctorId'] = $this->userInfo['id'];
         $data['page'] = $data['page'] == null ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $interventionModel = new InterventionModel();
         $result = $interventionModel->selectInterventionList($data);

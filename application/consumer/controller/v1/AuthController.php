@@ -31,6 +31,7 @@ use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
 use think\facade\Cache;
+use think\facade\Cookie;
 use think\Request;
 use think\Validate;
 use app\utils\YlySignService;
@@ -68,15 +69,6 @@ class AuthController extends Controller
         if ( !$validate->check($data)) {
             self::returnMsg(6110, [], $validate->getError());
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
 
         // 2.发送验证码
         $randNum = randomkeys(4, TRUE);
@@ -151,15 +143,6 @@ class AuthController extends Controller
             }
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $userModel = new WxConsumerInfoModel();
         $userItem  = $userModel->item(['mobile' => $params['mobile']], 'id,user_id,perfect_status');
 
@@ -215,15 +198,6 @@ class AuthController extends Controller
         if ($userInfo['perfect_status'] == 1) {
             self::returnMsg(5001, [], '用户信息已完善');
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $data = [
@@ -287,15 +261,6 @@ class AuthController extends Controller
     {
         $userInfo = $request->userInfo;
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark($request->moduleControllerAction)
-        );
-
         $weiXin    = new Weixin();
         $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
 
@@ -343,7 +308,8 @@ class AuthController extends Controller
         }
 
         $url = config('app.location.web_host');
-        $url .= "/consumer.html#/gdm?token={$result['data']['token']}";
+        $url .= "/consumer.html#/gdm?partnerRegister=1";
+        Cookie::set('token', $result['data']['token'], 86000);
 
         return $this->redirect($url);
     }

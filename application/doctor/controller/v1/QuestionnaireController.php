@@ -57,16 +57,6 @@ class QuestionnaireController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
 
@@ -102,16 +92,6 @@ class QuestionnaireController extends UserInfoController
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
@@ -168,16 +148,6 @@ class QuestionnaireController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == null) {
             self::returnMsg(5601);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         $weiXin = new Weixin();
         $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',
@@ -325,16 +295,6 @@ class QuestionnaireController extends UserInfoController
         $startTime = $request->get("startTime", '');
         $endTime = $request->get("endTime", '');
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $questionnaireModel = new \app\doctor\model\QuestionnaireModel();
 
         $where = [];
@@ -437,16 +397,6 @@ class QuestionnaireController extends UserInfoController
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
@@ -634,16 +584,6 @@ class QuestionnaireController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $ffq = $weiXin->queryCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], 'id, state, consumer_id consumerId, pregnancy_state pregnancyState');
 
@@ -711,16 +651,6 @@ class QuestionnaireController extends UserInfoController
     {
 
         $param = $request->put();
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         // 查询用户信息
         $consumerInfo = (new InterventionModel())->selectConsumerInfo($param['consumerId']);

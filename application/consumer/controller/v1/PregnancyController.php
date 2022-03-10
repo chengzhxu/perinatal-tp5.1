@@ -69,15 +69,6 @@ class PregnancyController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         // 3.更新数据
         $consumerInfo = [
             'birth_date' => $baseInfo['birthDate'],
@@ -129,14 +120,6 @@ class PregnancyController
     {
 
         $userInfo = $request->userInfo;
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $interventionModel = new InterventionModel();
         $results = $interventionModel->queryDataDict('pregnant_state');
@@ -220,15 +203,6 @@ class PregnancyController
 
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_CONSUMER,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);

@@ -56,15 +56,6 @@ class RegisterController extends UserInfoController
         if (preg_match(Constant::CHECK_CHINESE, $data['password']) != 0) {
             self::returnMsg(4413);
         }
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            0,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
 
         /** 校验手机号 */
         if (!$this->checkMobile($data['mobile'])) {

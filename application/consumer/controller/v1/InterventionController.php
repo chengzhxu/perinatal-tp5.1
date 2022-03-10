@@ -55,15 +55,6 @@ class InterventionController extends Controller
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
 
@@ -113,15 +104,6 @@ class InterventionController extends Controller
             self::returnMsg(5006);
         }*/
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
         /** 替换数值后的小数 */
         $consumerInfo['height'] = str_replace(Constant::REPLACE_NUMBER, '', $consumerInfo['height']);
         /** 替换.00 */

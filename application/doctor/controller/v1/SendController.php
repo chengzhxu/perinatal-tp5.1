@@ -50,15 +50,6 @@ class SendController extends UserInfoController
             self::returnMsg(4400, [], $sendValidate->getError());
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $param['pushEvent'] = $param['illnessGroup'];
             $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
@@ -103,15 +94,6 @@ class SendController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
-
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_push_custom_message', ['id' => $param['messageId'], 'is_delete' => 0], ['is_delete' => 1]);
 
@@ -128,15 +110,6 @@ class SendController extends UserInfoController
      */
     public function customMessageList(Request $request)
     {
-
-        /** 校验签名 */
-        self::checkSign(
-            $this->userInfo['unionid'],
-            $this->userInfo['openid'],
-            __METHOD__,
-            WxUserInfoModel::USER_TYPE_DOCTOR,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $sendModel = new SendModel();
         $data = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);

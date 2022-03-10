@@ -12,7 +12,6 @@
 
 namespace app\common\middleware;
 
-
 use app\common\logic\redis\RedisManager;
 use app\utils\Constant;
 use app\utils\Send;
@@ -29,29 +28,26 @@ class TokenMiddleware
     public function handle($request, \Closure $next)
     {
         /* @var Request $request */
+        $token = $request->header('token');
 
         // Token验证
-        if (isset($_SERVER['HTTP_TOKEN'])) {
-            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN,$_SERVER['HTTP_TOKEN']));
-            if ($openid != false){
+        if ( !empty($token)) {
+            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN, $token));
+            if ($openid != FALSE) {
                 $userInfo = model('Weixin')->selectConInfo($openid);
                 if (empty($userInfo)) {
                     self::returnMsg(4409);
                 }
                 $userInfo = $userInfo[0];
-                /*if ($userInfo['subscribe_status'] != 1) {
-                    self::returnMsg(4410);
-                }*/
 
                 $request->userInfo = $userInfo;
 
             } else {
                 self::returnMsg(9999);
             }
-        }else {
-            self::returnMsg(4400);
+        } else {
+            self::returnMsg(9999);
         }
-
 
         return $next($request);
     }

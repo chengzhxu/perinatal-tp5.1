@@ -40,16 +40,6 @@ class MessageController
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
 
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__),
-            0
-        );
-
         $weiXin = new Weixin();
         $result = $weiXin->selectCommon('t_message_center', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id messageId, message_title messageTitle, message_content messageContent, message_url messageUrl, is_review isReview, DATE_FORMAT(create_time, "%Y-%m-%d") createTime', $page, $pageSize, 'id desc');
 
@@ -72,15 +62,6 @@ class MessageController
         if ($messageId == '') {
             self::returnMsg(4400);
         }
-
-        /** 校验签名 */
-        self::checkSign(
-            $userInfo['unionid'],
-            $userInfo['openid'],
-            __METHOD__,
-            1,
-            RemarkUtil::remark(__FUNCTION__)
-        );
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_message_center', ['id' => $messageId], ['is_review' => 1]);
