@@ -12,6 +12,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -183,7 +184,11 @@ class MyController extends Controller
             self::returnMsg(71001, [], $validate);
         }
 
-        $result = ScreeningStatistics::{$params['type']}($consumerId);
+        $att = AttentionModel::where(
+            ['attention_user' => $consumerId, 'source_type' => 3])->order('id', 'desc'
+        )->find();
+
+        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source']);
 
         self::returnMsg(200, $result);
     }
