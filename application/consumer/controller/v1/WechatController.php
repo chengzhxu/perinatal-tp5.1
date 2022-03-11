@@ -60,7 +60,7 @@ class WechatController extends Controller
             $pathQuery = parse_url($params['targeturl']);
             trace($pathQuery);
             if ( !empty($pathQuery['query'])) {
-                parse_str($pathQuery, $pathArr);
+                parse_str($pathQuery['query'], $pathArr);
                 !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
