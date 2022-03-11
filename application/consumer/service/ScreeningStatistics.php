@@ -16,21 +16,42 @@ use app\common\model\Weixin;
 
 class ScreeningStatistics
 {
-    public static function gdm($consumerId)
+    public static function gdm($consumerId, $outpatientId = 1)
     {
-        $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_risk_screening_result',
-            ['consumer_id' => $consumerId, 'is_send' => 1, 'is_delete' => 0], '*');
+        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
 
-        $isReady = !empty($item) ? TRUE : FALSE;
-        $result  = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_log_intervention',
+            ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
+
+        if ( !empty($item)) {
+            $result['isSave'] = 1;
+            $item['is_send'] == 1 && $result['isReady'] = 1;
+            $msg = EvalPushTemplateModel::where(
+                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['group_label']]
+            )->find();
+            !empty($msg) && $result['diyMsg'] = $msg['push_text'];
+        }
 
         return $result;
     }
 
-    public static function ffq($consumerId)
+    public static function ffq($consumerId, $outpatientId = 1)
     {
         $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_ffq_questionnaire_result',
+            ['consumer_id' => $consumerId, 'is_delete' => 0, 'state' => 1], '*');
+
+        if ( !empty($item)) {
+            $result['isSave'] = 1;
+            $item['is_send'] == 1 && $result['isReady'] = 1;
+            $msg = EvalPushTemplateModel::where(
+                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['group_label']]
+            )->find();
+            !empty($msg) && $result['diyMsg'] = $msg['push_text'];
+        }
 
         return $result;
     }
