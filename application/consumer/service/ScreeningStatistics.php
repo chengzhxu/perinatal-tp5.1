@@ -11,6 +11,7 @@
 
 namespace app\consumer\service;
 
+use app\common\model\EvalPushTemplateModel;
 use app\common\model\Weixin;
 
 class ScreeningStatistics
@@ -34,16 +35,20 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function risk($consumerId)
+    public static function risk($consumerId, $outpatientId = 1)
     {
         $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_risk_screening_result',
-            ['consumer_id' => $consumerId, 'is_delete' => 0],'*');
+            ['consumer_id' => $consumerId, 'is_delete' => 0], '*');
 
         if ( !empty($item)) {
             $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
+            $msg = EvalPushTemplateModel::where(
+                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['group_label']]
+            )->find();
+            !empty($msg) && $result['diyMsg'] = $msg['push_text'];
         }
 
         return $result;
