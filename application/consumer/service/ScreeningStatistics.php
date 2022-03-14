@@ -16,9 +16,11 @@ use app\common\model\Weixin;
 
 class ScreeningStatistics
 {
+    protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+
     public static function gdm($consumerId, $outpatientId = 1)
     {
-        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+        $result = self::$result;
 
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_log_intervention',
@@ -38,8 +40,7 @@ class ScreeningStatistics
 
     public static function ffq($consumerId, $outpatientId = 1)
     {
-        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
-
+        $result = self::$result;
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_ffq_questionnaire_result',
             ['consumer_id' => $consumerId, 'is_delete' => 0, 'state' => 1], '*');
@@ -58,7 +59,7 @@ class ScreeningStatistics
 
     public static function risk($consumerId, $outpatientId = 1)
     {
-        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+        $result = self::$result;
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_risk_screening_result',
             ['consumer_id' => $consumerId, 'is_delete' => 0], '*');
@@ -75,11 +76,9 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function accurate($consumerId)
+    public static function accurate($consumerId, $outpatientId = 1)
     {
-        $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
-
-        return $result;
+        return self::$result;
     }
 
 }
