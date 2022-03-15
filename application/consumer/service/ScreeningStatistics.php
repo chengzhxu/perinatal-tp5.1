@@ -24,7 +24,7 @@ class ScreeningStatistics
     {
         $result = self::$result;
 
-        $result['isSave'] = WxConsumerInfoModel::where(['consumer_id' => $consumerId, 'is_evaluation' => 1])->count() ? 1 : 0;
+        $result['isSave'] = WxConsumerInfoModel::where(['id' => $consumerId, 'is_evaluation' => 1])->count() ? 1 : 0;
 
         $item = LogInterventionModel::where(
             ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0]
