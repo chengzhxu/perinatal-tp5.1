@@ -12,6 +12,7 @@
 namespace app\consumer\service;
 
 use app\common\model\EvalPushTemplateModel;
+use app\common\model\LogInterventionModel;
 use app\common\model\Weixin;
 
 class ScreeningStatistics
@@ -22,9 +23,9 @@ class ScreeningStatistics
     {
         $result = self::$result;
 
-        $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_log_intervention',
-            ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
+        $item = LogInterventionModel::where(
+            ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0]
+        )->order('id', 'desc')->find();
 
         if ( !empty($item)) {
             $result['isSave'] = 1;
