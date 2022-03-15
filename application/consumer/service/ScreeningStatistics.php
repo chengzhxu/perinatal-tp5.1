@@ -14,6 +14,7 @@ namespace app\consumer\service;
 use app\common\model\EvalPushTemplateModel;
 use app\common\model\LogInterventionModel;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 
 class ScreeningStatistics
 {
@@ -23,12 +24,13 @@ class ScreeningStatistics
     {
         $result = self::$result;
 
+        $result['isSave'] = WxConsumerInfoModel::where(['consumer_id' => $consumerId, 'is_evaluation' => 1])->count() ? 1 : 0;
+
         $item = LogInterventionModel::where(
             ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0]
         )->order('id', 'desc')->find();
 
         if ( !empty($item)) {
-            $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
