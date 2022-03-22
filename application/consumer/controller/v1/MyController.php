@@ -12,13 +12,14 @@
 
 namespace app\consumer\controller\v1;
 
-
+use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\consumer\service\ScreeningStatistics;
 use app\doctor\model\InterventionModel;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -63,7 +64,7 @@ class MyController extends Controller
      */
     public function info(Request $request)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         if ($request->isPost()) {
@@ -130,19 +131,19 @@ class MyController extends Controller
     public function selectInterventionList(Request $request)
     {
 
-        $userInfo = $request->userInfo;
-        $consumerId = $userInfo['id'];
+        $userInfo       = $request->userInfo;
+        $consumerId     = $userInfo['id'];
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
-        $intervention = new InterventionModel();
+        $intervention     = new InterventionModel();
         $interventionList = $intervention->selectInterventionList(
             [
-                'consumerId' => $consumerId,
-                'page'       => $request->get('page', 1),
-                'is_send'    => 1,
-                'pageSize'   => $request->get('pageSize', 15),
+                'consumerId'     => $consumerId,
+                'page'           => $request->get('page', 1),
+                'is_send'        => 1,
+                'pageSize'       => $request->get('pageSize', 15),
                 'pregnancyState' => $pregnancyState,
-                'extraType' => $request->get('extraType', '')
+                'extraType'      => $request->get('extraType', '')
             ]
         );
 
@@ -152,10 +153,10 @@ class MyController extends Controller
     public function myReportState(Request $request)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $my = new MyModel();
+        $my     = new MyModel();
         $result = $my->reportState($consumerId);
 
         self::returnMsg(200, $result[0]);
@@ -167,15 +168,28 @@ class MyController extends Controller
      */
     public function reportIsReady(Request $request)
     {
+        $params   = $request->get();
+        $rule     = ['type' => 'require'];
+        $validate = $this->validate($params, $rule);
+        $typeArr  = ["gdm", "ffq", "risk", "accurate"];
+
+        if ($validate !== TRUE || !in_array($params['type'], $typeArr)) {
+            self::returnMsg(71001, [], $validate);
+        }
+
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_risk_screening_result',
-            ['consumer_id' => $consumerId, 'is_send' => 1, 'is_delete' => 0], '*');
+        if ( !method_exists((new ScreeningStatistics()), $params['type'])) {
+            self::returnMsg(71001, [], $validate);
+        }
 
-        $isReady = !empty($item) ? TRUE : FALSE;
+        $att = AttentionModel::where(
+            ['attention_user' => $consumerId, 'source_type' => 3])->order('id', 'desc'
+        )->find();
 
-        self::returnMsg(200, ['isReady' => $isReady]);
+        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source']);
+
+        self::returnMsg(200, $result);
     }
 }
