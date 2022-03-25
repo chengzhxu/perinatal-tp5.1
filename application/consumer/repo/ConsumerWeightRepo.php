@@ -117,11 +117,11 @@ class ConsumerWeightRepo extends base
             if ( !$consumer) return ['code' => 5103, 'msg' => '用户获取失败'];
 
             $consumerWeight = ConsumerWeightModel::where('record_date', $params['date'])
+                ->where('consumer_id', $params['consumerId'])
                 ->where('is_delete', 0)
                 ->find();
 
             if ( !$consumerWeight) return ['code' => 5103, 'msg' => '记录获取失败'];
-            if ($consumerWeight->consumer_id != $params['consumerId']) return ['code' => 5104, 'msg' => '记录不属于当前用户'];
 
             // 更新体重
             $oldWeight              = $consumerWeight->weight;
