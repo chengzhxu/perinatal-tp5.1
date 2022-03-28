@@ -82,9 +82,6 @@ class RiskScreeningController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        // 删除相关表信息
-        // $this->deleteEvaluationInfo($consumerId);
-
         $bmi = CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
         $bmi = round($bmi, 2);
 

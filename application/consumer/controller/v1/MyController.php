@@ -192,4 +192,11 @@ class MyController extends Controller
 
         self::returnMsg(200, $result);
     }
+
+    public function saveBaseInfo(Request $request)
+    {
+
+
+        self::returnMsg();
+    }
 }
