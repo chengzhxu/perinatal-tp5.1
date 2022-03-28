@@ -14,11 +14,10 @@
 
 namespace app\doctor\controller\v1;
 
-
+use app\common\service\DictService;
 use app\utils\Constant;
-use app\utils\Error;
 use app\utils\QrCodeUtil;
-use app\utils\RemarkUtil;
+use think\Request;
 
 class MyController extends UserInfoController
 {
@@ -39,7 +38,7 @@ class MyController extends UserInfoController
             self::returnMsg(4409);
         }
 
-        if ($this->userInfo['invite_consumer_qr_image'] == null) {
+        if ($this->userInfo['invite_consumer_qr_image'] == NULL) {
             $this->myQrCode();
         }
         //$this->checkStatus($this->userInfo['verify_status']);
@@ -60,10 +59,10 @@ class MyController extends UserInfoController
     {
 
         // 查询是否存在已生成的二维码
-        $scene = Constant::DOCTOR_QR_CODE.$this->userInfo['id'];
+        $scene     = Constant::DOCTOR_QR_CODE . $this->userInfo['id'];
         $urlResult = $this->createParamTempQRCode($scene, 1);
-        $urlResult = json_decode($urlResult, true);
-        $url = $this->createQrcode($urlResult['qrcode_url']);
+        $urlResult = json_decode($urlResult, TRUE);
+        $url       = $this->createQrcode($urlResult['qrcode_url']);
         trace($url);
         model('Weixin')->updateCommon(
             't_wx_doctor_info',
@@ -85,11 +84,11 @@ class MyController extends UserInfoController
     {
         if ($this->userInfo['verify_status'] == 0) {
             self::returnMsg(200, ['code' => 5001]);
-        } elseif ($this->userInfo['verify_status'] == 1) {
+        } else if ($this->userInfo['verify_status'] == 1) {
             self::returnMsg(200, ['code' => 5002]);
-        } elseif ($this->userInfo['verify_status'] == 2) {
+        } else if ($this->userInfo['verify_status'] == 2) {
             self::returnMsg(200, ['code' => 5003]);
-        } elseif ($this->userInfo['verify_status'] == 3) {
+        } else if ($this->userInfo['verify_status'] == 3) {
             self::returnMsg(200, ['code' => 5004]);
         }
     }
@@ -97,20 +96,20 @@ class MyController extends UserInfoController
     public function updatePassword()
     {
         $data = [
-            'password' => input('password'),
+            'password'    => input('password'),
             'oldPassword' => input('oldPassword'),
         ];
-        if ($data['password'] == null || $data['oldPassword'] == null) {
+        if ($data['password'] == NULL || $data['oldPassword'] == NULL) {
             self::returnMsg(4400);
         }
         if (preg_match(Constant::CHECK_CHINESE, $data['password']) != 0) {
             self::returnMsg(4413);
         }
-        $passwordOld = md5($data['oldPassword'].$this->userInfo['salt']);
+        $passwordOld = md5($data['oldPassword'] . $this->userInfo['salt']);
         if ($passwordOld != $this->userInfo['password']) {
             self::returnMsg(4400, [], '原密码错误');
         }
-        if ($passwordOld == md5($data['password'].$this->userInfo['salt'])) {
+        if ($passwordOld == md5($data['password'] . $this->userInfo['salt'])) {
             self::returnMsg(4400, [], '新密码与旧密码不能一致');
         }
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
@@ -118,12 +117,22 @@ class MyController extends UserInfoController
         }
 
         unset($data['oldPassword']);
-        $salt = randomkeys(8);
-        $data['password'] = md5($data['password'].$salt);
-        $data['salt'] = $salt;
+        $salt             = randomkeys(8);
+        $data['password'] = md5($data['password'] . $salt);
+        $data['salt']     = $salt;
         // 修改医生注册信息
         model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
 
         self::returnMsg();
+    }
+
+    public function videoList(Request $request)
+    {
+        $params             = $request->get();
+        $params['dictCode'] = 'video_list';
+
+        $list = (new DictService())->getTempVideoList($params);
+
+        self::returnMsg(200, $list);
     }
 }

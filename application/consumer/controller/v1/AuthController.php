@@ -269,6 +269,7 @@ class AuthController extends Controller
             //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
             'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0, //是否测评
             'perfect_status'    => $userInfo['perfect_status'] == 1 ? 1 : 0,
+            'pregnancy_state'   => $userInfo['pregnancy_state'],
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
 

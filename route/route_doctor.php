@@ -584,8 +584,6 @@ Route::group(['name' => ':version/doctor/outpatient'], function () {
     Route::rule('doctorList', 'doctor/:version.outpatient/doctorList', 'get|options');
 })->middleware('log');
 
-
-
 Route::group(['name' => ':version/doctor/bloodReport'], function () {
 
     Route::rule('bloodReportDetail', 'doctor/:version.bloodReport/bloodReportDetailByDoctor', 'get|options');
@@ -594,3 +592,9 @@ Route::group(['name' => ':version/doctor/bloodReport'], function () {
 
     Route::rule('operationReport', 'doctor/:version.bloodReport/operationReportByDoctor', 'put|options');
 })->middleware('log');
+
+Route::group(['name' => ':version/doctor/tools'], function () {
+
+    Route::rule('video', 'doctor/:version.my/videoList', 'get|options');
+
+});
