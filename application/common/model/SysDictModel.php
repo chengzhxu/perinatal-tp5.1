@@ -12,7 +12,6 @@
 
 namespace app\common\model;
 
-
 use think\Db;
 use think\Model;
 
@@ -47,10 +46,26 @@ class SysDictModel extends Model
         $res = Db::table("t_sys_dict_item")
             ->alias("item")
             ->field("item.item_value name, item_key code")
-            -> join("t_sys_dict_new new", "new.id = item.dict_id",  "INNER")
-            -> where("new.is_delete = 0 and item.is_delete = 0")
-            -> where("new.code", $dictLabel)
-            -> select();
+            ->join("t_sys_dict_new new", "new.id = item.dict_id", "INNER")
+            ->where("new.is_delete = 0 and item.is_delete = 0")
+            ->where("new.code", $dictLabel)
+            ->select();
+
+        return $res;
+    }
+
+
+    public function searchDictList($dictLabel, $page = 1, $pageSize = 10)
+    {
+        $res = Db::table("t_sys_dict_item")
+            ->alias("item")
+            ->field("item.*")
+            ->join("t_sys_dict_new new", "new.id = item.dict_id", "INNER")
+            ->where("new.is_delete = 0 and item.is_delete = 0")
+            ->where("new.code", $dictLabel)
+            ->order('item.sort','asc')
+            ->page($page,$pageSize)
+            ->select();
 
         return $res;
     }
