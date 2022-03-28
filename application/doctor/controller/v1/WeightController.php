@@ -390,6 +390,25 @@ class WeightController extends UserInfoController
         self::returnMsg(200, $data);
     }
 
+
+    /**
+     * 方法描述 医生更新孕妈指定孕周体重
+     *
+     * @author   kevin
+     * @date 2022-03-24
+     * @param id
+     * @name consumerId
+     * @name doctorId
+     * @name weight
+     */
+    public function updateWeightByDoctor(Request $request){
+        $params = $request->post();
+
+        $result = (new ConsumerWeightRepo())->updateWeightByDate($params);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
     private function filter($array)
     {
 
