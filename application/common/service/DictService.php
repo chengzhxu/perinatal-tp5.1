@@ -30,8 +30,9 @@ class DictService
             $list = [];
             foreach ($data as $k => $v) {
                 $list[$k] = [
-                    'title' => $v['item_key'],
-                    'url'   => $v['item_value']
+                    'title'  => $v['item_key'],
+                    'url'    => $v['item_value'],
+                    'banner' => $v['item_value1']
                 ];
             }
 
