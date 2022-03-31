@@ -167,18 +167,12 @@ class PregnancyController
             ]);
 
         // 重置曲线
-        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $param['pregnancyWeight']), 2);
+        $bmi = CalculatUtil::bmi($userInfo['height'], $param['pregnancyWeight']);
         $weightService = new WeightService();
         $consumer = new WxConsumerInfoModel();
         $consumer->id = $userInfo['id'];
 
-        $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0]);
-
-        if ($count == 0) {
-            $weightService->resetCurve($consumer, $bmi);
-        } else {
-            $weightService->resetCurve($consumer, $bmi, true);
-        }
+        $weightService->resetCurve($userInfo['id'], $bmi);
 
         // 重置每周体重
         $consumer->last_menstrual = $param['lastMenstrual'];

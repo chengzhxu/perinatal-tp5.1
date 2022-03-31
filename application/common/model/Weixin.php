@@ -227,7 +227,6 @@ WHERE doctorInfo.is_delete = 0
             "
 SELECT 
   consumerInfo.*, 
-  consumerInfo.id consumerId,
   userInfo.nickname, 
   userInfo.openid, 
   userInfo.unionid, 

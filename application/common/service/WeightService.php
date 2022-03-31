@@ -135,7 +135,7 @@ class WeightService
         return $this->changePregnancyWeight($consumer, $date, $weight);
     }
 
-    
+
     /**
      * 记录体重后，要重新计算孕妇体重表中的t_consumer_pregnancy_weight
      * 字段pregnancy_weight和weight_change
@@ -213,24 +213,23 @@ class WeightService
      * @author   Dylan
      * @datetime 2019-08-17 15:00
      *
-     * @param  WxConsumerInfoModel  $consumer
+     * @param int $consumerId
      * @param $bmi
-     * @param  bool  $isUpdate
      * @return bool
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
+    public function resetCurve($consumerId, $bmi)
     {
         $weights = CalculatUtil::curve($bmi);
 
-        $consumerId = $consumer->id;
+        if (empty($consumerId) || empty($weights)){
+            return false;
+        }
 
-        if (empty($consumerId)) return false;
+        $item = ConsumerPregnancyWeightModel::where(['id' => $consumerId])->find();
 
-        if (empty($weights)) return false;
-
-        if ($isUpdate) {
+        if (empty($item)) {
             foreach ($weights as &$weight) {
                 $data = [
                     'weight_low_limit' => $weight['lowestweight'],

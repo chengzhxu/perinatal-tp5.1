@@ -47,7 +47,7 @@ class TokenMiddleware
             }
         } else {
 //            self::returnMsg(9999);
-            $request->userInfo = ['consumerId' => 1206];
+            $request->userInfo = ['id' => 1206];
         }
 
         return $next($request);

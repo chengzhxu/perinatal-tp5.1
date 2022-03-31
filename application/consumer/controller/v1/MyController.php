@@ -213,7 +213,7 @@ class MyController extends Controller
             self::returnMsg(71004, [], $validate);
         }
 
-        (new UserService())->saveUserInfo($params, ['id' => $userInfo['consumerId']]);
+        (new UserService())->saveUserInfo($params, ['id' => $userInfo['id']]);
 
         self::returnMsg();
     }

@@ -82,9 +82,7 @@ class RiskScreeningController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
-        $bmi = round($bmi, 2);
-
+        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
@@ -151,7 +149,7 @@ class RiskScreeningController
         $localLastMenstrual   = $consumer->last_menstrual;
         if ($localPregnancyWeight != $baseInfo['pregnancyWeight']
             || intval($localHeight * 100) !== intval($baseInfo['height'] * 100)) {
-            $weightService->resetCurve($consumer, $bmi, TRUE);
+            $weightService->resetCurve($consumerId, $bmi);
         }
 
         // 7.3.生理周期导致孕周变化
@@ -188,17 +186,11 @@ class RiskScreeningController
         );
 
         if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            $iscompletion = $weiXin->queryCommon('t_consumer_pregnancy_weight',
-                ['consumer_id' => $userInfo['id']], 'id');
 
-            $isUpdate     = !empty($iscompletion) ? TRUE : FALSE;
-            $consumer     = new WxConsumerInfoModel();
-            $consumer->id = $userInfo['id'];
-
-            $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
+            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']);
 
             $weightService = new WeightService();
-            $weightService->resetCurve($consumer, $bmi, $isUpdate);
+            $weightService->resetCurve($userInfo['id'], $bmi);
         }
 
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
