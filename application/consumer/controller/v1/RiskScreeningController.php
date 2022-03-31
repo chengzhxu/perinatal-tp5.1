@@ -90,27 +90,7 @@ class RiskScreeningController
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness($consumer, $questions, $bmi, $age);
 
-        // 3.更新数据
-        $consumerInfo = [
-            'last_menstrual'      => $baseInfo['lastMenstrual'],
-            'due_date'            => dueDate($baseInfo['lastMenstrual']),
-            'birth_date'          => $baseInfo['birthDate'],
-            'height'              => $baseInfo['height'],
-            'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
-            'now_weight'          => $baseInfo['nowWeight'],
-            'born_weight'         => $baseInfo['bornWeight'],
-            'profession'          => $baseInfo['profession'],
-            'educational_level'   => $baseInfo['educationalLevel'],
-            'household_income'    => isset($baseInfo['householdIncome']) ? $baseInfo['householdIncome'] : 0,
-            'registration_number' => $baseInfo['registrationNumber'],
-            'husband_birthday'    => $baseInfo['husbandBirthday'],
-            'husband_height'      => $baseInfo['husbandHeight'],
-            'husband_weight'      => $baseInfo['husbandWeight'],
-            'attending_group'     => $baseInfo['attendingGroup']
-        ];
-
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
 
         // 4.插入测评答案数据
         $answerCount = $weiXin->countCommon('t_risk_screening_answer', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
@@ -164,7 +144,6 @@ class RiskScreeningController
             $weiXin->insertAllCommon('t_screening_standard_record', $standard);
         }
 
-        // 7 重置体重数据
         // 7.1.初始化孕期体重表
         // 7.2重置孕妇体重数据
         $localPregnancyWeight = $consumer->pregnancy_weight;

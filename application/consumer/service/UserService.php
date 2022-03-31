@@ -74,9 +74,36 @@ class UserService
         (new Weixin())->insertCommon('t_attention_all', $filter);
 
         if (empty($attModel->item($filter))) {
-           $attModel::create($filter);
+            $attModel::create($filter);
         }
     }
 
+    public function saveUserInfo(array $params, array $filter)
+    {
+        if (empty($params) || empty($filter)) {
+            return FALSE;
+        }
 
+        $data = [
+            'last_menstrual'    => $params['lastMenstrual'],
+            'due_date'          => dueDate($params['lastMenstrual']),
+            'birth_date'        => $params['birthDate'],
+            'height'            => $params['height'],
+            'pregnancy_weight'  => $params['pregnancyWeight'],
+            'now_weight'        => $params['nowWeight'],
+            'born_weight'       => $params['bornWeight'] ?? 0,
+            'profession'        => $params['profession'] ?? '',
+            'educational_level' => $params['educationalLevel'] ?? '',
+            'household_income'  => $params['householdIncome'] ?? 0,
+        ];
+
+        isset($params['registrationNumber']) && $data['registration_number'] = $params['registrationNumber'];
+        isset($params['husbandBirthday']) && $data['husband_birthday'] = $params['husbandBirthday'];
+        isset($params['husbandHeight']) && $data['husband_height'] = $params['husbandHeight'];
+        isset($params['husbandWeight']) && $data['husband_weight'] = $params['husbandWeight'];
+        isset($params['attendingGroup']) && $data['attending_group'] = $params['attendingGroup'];
+        !empty($params['births']) && $data['births'] = intval($params['births']);
+
+        return WxConsumerInfoModel::where($filter)->limit(1)->update($data);
+    }
 }

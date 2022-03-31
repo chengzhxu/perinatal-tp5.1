@@ -107,6 +107,7 @@ Route::group(':version/consumer', function () {
         Route::rule('myReportState', 'consumer/:version.my/myReportState', 'get|options');
 
         Route::rule('reportIsReady', 'consumer/:version.my/reportIsReady', 'get');
+        Route::rule('saveBaseInfo', 'consumer/:version.my/saveBaseInfo', 'post');
     });
 
 

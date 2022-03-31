@@ -20,6 +20,7 @@ use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\consumer\service\ScreeningStatistics;
+use app\consumer\service\UserService;
 use app\doctor\model\InterventionModel;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -195,7 +196,24 @@ class MyController extends Controller
 
     public function saveBaseInfo(Request $request)
     {
+        $userInfo = $request->userInfo;
+        $params   = $request->post();
+        $rule     = [
+            'lastMenstrual'   => 'require|date',
+            'height'          => 'require',
+            'pregnancyWeight' => 'require',
+            'nowWeight'       => 'require',
+            'birthDate'       => 'require|date',
+            'husbandBirthday' => 'date'
+        ];
 
+        $validate = $this->validate($params, $rule);
+
+        if ($validate !== TRUE) {
+            self::returnMsg(71004, [], $validate);
+        }
+
+        (new UserService())->saveUserInfo($params, ['id' => $userInfo['consumerId']]);
 
         self::returnMsg();
     }
