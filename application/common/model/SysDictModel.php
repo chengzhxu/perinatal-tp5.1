@@ -61,7 +61,7 @@ class SysDictModel extends Model
             ->alias("item")
             ->field("item.*")
             ->join("t_sys_dict_new new", "new.id = item.dict_id", "INNER")
-            ->where("new.is_delete = 0 and item.is_delete = 0")
+            ->where("new.is_delete = 0 and item.is_delete = 0 and item.op_status = 0")
             ->where("new.code", $dictLabel)
             ->order('item.sort','asc')
             ->page($page,$pageSize)
