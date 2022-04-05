@@ -64,26 +64,14 @@ class RiskScreeningController
 
         $data = $request->param();
 
-        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
-
         $questions = isset($data['questionList']) ? $data['questionList'] : [];
-
-        if (empty($baseInfo)) {
-            self::returnMsg(6130, [], '请输入测评信息');
-        }
-
-        // 1.参数验证
-        $validate = new ConsumerInfoValidate();
-        if ( !$validate->scene('evaluation')->check($baseInfo)) {
-            self::returnMsg(6131, [], $validate->getError());
-        }
 
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'], $baseInfo['pregnancyWeight']);
-        $age = birthday($baseInfo['birthDate']);
+        $bmi = CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']);
+        $age = birthday($userInfo['birth_date']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness($consumer, $questions, $bmi, $age);
@@ -142,56 +130,22 @@ class RiskScreeningController
             $weiXin->insertAllCommon('t_screening_standard_record', $standard);
         }
 
-        // 7.1.初始化孕期体重表
-        // 7.2重置孕妇体重数据
-        $localPregnancyWeight = $consumer->pregnancy_weight;
-        $localHeight          = $consumer->height;
-        $localLastMenstrual   = $consumer->last_menstrual;
-        if ($localPregnancyWeight != $baseInfo['pregnancyWeight']
-            || intval($localHeight * 100) !== intval($baseInfo['height'] * 100)) {
-            $weightService->resetCurve($consumerId, $bmi);
-        }
-
-        // 7.3.生理周期导致孕周变化
-        if ($localLastMenstrual !== $baseInfo['lastMenstrual']
-            || intval($localPregnancyWeight * 100) !== intval($baseInfo['pregnancyWeight'] * 100)) {
-            $weightService->resetWeight($consumer);
-        }
-
-        // 7.2问卷中的当前体重当作当天记体重的值
-        $consumer->last_menstrual   = $baseInfo['lastMenstrual'];
-        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
-
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
-
         (new ReportAnalyzeService())->cancel($userInfo['id'], $consumer['pregnancy_state'], 'risk');
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'risk');
 
-        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $baseInfo['nowWeight'], $baseInfo['pregnancyWeight']);
+        $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $userInfo['now_weight'], $userInfo['pregnancy_weight']);
         if ($isEarlyOverWeight == 1) {
             array_push($feature, 'early_over_weight');
         }
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
         $riskScreeningService->insertRiskIllness($userInfo['id'], $feature);
 
-        $weiXin->updateCommon('t_wx_consumer_info',
-            [
-                'id'        => $userInfo['id'],
-                'is_delete' => 0
-            ],
+        WxConsumerInfoModel::where(['id' => $userInfo['id']])->update(
             [
                 'perfect_time'   => date("Y-m-d H:i:s"),
                 'perfect_status' => 1,
             ]
         );
-
-        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-
-            $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']);
-
-            $weightService = new WeightService();
-            $weightService->resetCurve($userInfo['id'], $bmi);
-        }
 
         self::returnMsg(200, ['groupLabel' => $groupItem, 'illnessList' => $illnesses], '测评成功');
     }

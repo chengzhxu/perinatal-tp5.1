@@ -15,6 +15,8 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\model\AttentionModel;
+use app\common\service\WeightService;
+use app\utils\CalculatUtil;
 
 class UserService
 {
@@ -84,6 +86,12 @@ class UserService
             return FALSE;
         }
 
+        $user = WxConsumerInfoModel::where($filter)->option("resultset_type", "connection")->find();
+
+        if (empty($user)) {
+            return FALSE;
+        }
+
         $data = [
             'last_menstrual'    => $params['lastMenstrual'],
             'due_date'          => dueDate($params['lastMenstrual']),
@@ -104,6 +112,32 @@ class UserService
         isset($params['attendingGroup']) && $data['attending_group'] = $params['attendingGroup'];
         !empty($params['births']) && $data['births'] = intval($params['births']);
 
-        return WxConsumerInfoModel::where($filter)->limit(1)->update($data);
+        $userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
+        $bmi     = CalculatUtil::bmi($params['height'], $params['pregnancyWeight']);
+
+        WxConsumerInfoModel::where($filter)->limit(1)->update($data);
+
+        $weightService = new WeightService();
+
+        if ($user['pregnancy_state'] == 'pregnant') {
+
+            if ($userBmi != $bmi) {
+
+                $weightService->resetCurve($user['id'], $bmi);
+            }
+
+            if ($user['last_menstrual'] !== $params['lastMenstrual']
+                || intval($user['pregnancy_weight'] * 100) !== intval($params['pregnancyWeight'] * 100)) {
+                $weightService->resetWeight($user);
+            }
+        }
+
+        // 7.2问卷中的当前体重当作当天记体重的值
+        $user->last_menstrual   = $params['lastMenstrual'];
+        $user->pregnancy_weight = $params['pregnancyWeight'];
+
+        $weightService->day($user, date('Y-m-d'), $params['nowWeight']);
+
+        return TRUE;
     }
 }
