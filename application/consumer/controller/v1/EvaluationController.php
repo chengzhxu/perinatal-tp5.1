@@ -139,9 +139,8 @@ class EvaluationController extends Controller
         list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
-        // 7 重置体重数据
         // 7.1.初始化孕期体重表
-        $weightService->resetCurve($consumer, $bmi, true);
+        $weightService->resetCurve($consumerId, $bmi);
 
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
             || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {

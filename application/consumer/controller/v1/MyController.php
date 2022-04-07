@@ -13,19 +13,18 @@
 namespace app\consumer\controller\v1;
 
 use app\common\model\AttentionModel;
-use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
-use app\common\model\WxUserInfoModel;
+use app\common\service\WeightService;
 use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
 use app\consumer\service\ScreeningStatistics;
+use app\consumer\service\UserService;
 use app\doctor\model\InterventionModel;
+use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
-use app\utils\RemarkUtil;
 use app\utils\Send;
-use PHPUnit\Util\Filesystem;
 use think\Controller;
 use think\Request;
 use think\response\Json;
@@ -191,5 +190,65 @@ class MyController extends Controller
         $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source']);
 
         self::returnMsg(200, $result);
+    }
+
+    public function saveBaseInfo(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->post();
+        $rule     = [
+            'lastMenstrual'   => 'require|date',
+            'height'          => 'require',
+            'pregnancyWeight' => 'require',
+            'nowWeight'       => 'require',
+            'birthDate'       => 'require|date',
+            'husbandBirthday' => 'date'
+        ];
+
+        $validate = $this->validate($params, $rule);
+
+        if ($validate !== TRUE) {
+            self::returnMsg(71004, [], $validate);
+        }
+
+        (new UserService())->saveUserInfo($params, ['id' => $userInfo['id']]);
+
+        self::returnMsg();
+    }
+
+    public function getBaseInfo(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        $consumerId = $userInfo['id'];
+        $lastWeight = (new WeightService())->lastWeight($consumerId);
+        $nowWeight  = !is_null($lastWeight) ? $lastWeight->weight : '';
+
+        $baseInfo['height']           = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight']  = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight']        = $nowWeight;
+        $baseInfo['bornWeight']       = $userInfo['born_weight'];
+        $baseInfo['householdIncome']  = floatval($userInfo['household_income']);
+        $baseInfo['birthDate']        = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'];
+        $baseInfo['profession']       = $userInfo['profession'];
+        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
+        $baseInfo['age']              = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek']  = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
+
+        $bmi = '';
+        if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
+            $bmi = CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']);
+        }
+
+        $baseInfo['bmi']                = round($bmi, 2);
+        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
+        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight']      = $userInfo['husband_height'];
+        $baseInfo['husbandWeight']      = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup']     = $userInfo['attending_group'];
+        $baseInfo['realName']           = $userInfo['real_name'];
+
+        self::returnMsg(200, $baseInfo);
     }
 }

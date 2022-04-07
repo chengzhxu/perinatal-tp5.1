@@ -24,13 +24,12 @@ class ScreeningStatistics
     {
         $result = self::$result;
 
-        $result['isSave'] = WxConsumerInfoModel::where(['id' => $consumerId, 'is_evaluation' => 1])->count() ? 1 : 0;
-
-        $item = LogInterventionModel::where(
-            ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0]
-        )->order('id', 'desc')->find();
+        $weiXin = new Weixin();
+        $item   = $weiXin->queryCommon('t_log_intervention',
+            ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
 
         if ( !empty($item)) {
+            $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]

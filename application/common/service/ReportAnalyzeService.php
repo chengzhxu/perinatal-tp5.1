@@ -57,22 +57,7 @@ class ReportAnalyzeService
                     'target_id' => $targetId,
                     'report_name' => Constant::REPORT_MAPPING[$pregnancyState][$reportType]
                 ]);
-        } /*else {
-            if ($first['reportDate'] == $now) {
-                switch ($reportType) {
-                    case 'gdm' :
-
-                        break;
-
-                    case 'ffq' :
-
-                        break;
-
-                    case 'risk' :
-                        break;
-                }
-            }
-        }*/
+        }
     }
 
     public function cancel($consumerId, $pregnancyState, $reportType, $targetId = null)
