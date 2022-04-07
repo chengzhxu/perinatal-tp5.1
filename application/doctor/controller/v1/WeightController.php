@@ -12,7 +12,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\DoctorOperationService;
@@ -35,24 +34,23 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 获取体重列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-04 14:49:30
      * @name time
-     * @param Request $request
      */
     public function getWeightList(Request $request)
     {
 
-        $search = $request->get('search', '');
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 15);
+        $search       = $request->get('search', '');
+        $page         = $request->get('page', 1);
+        $pageSize     = $request->get('pageSize', 15);
         $weightStatus = $request->get("weightStatus", '');
-        $bmiStatus = $request->get("bmiStatus", '');
-
+        $bmiStatus    = $request->get("bmiStatus", '');
 
         $raw = ' 1 = 1';
         if ($search != '') {
-            $raw = 'consumerInfo.real_name like "%'. $search .'%"  or consumerInfo.registration_number like "%'. $search .'%"';
+            $raw = 'consumerInfo.real_name like "%' . $search . '%"  or consumerInfo.registration_number like "%' . $search . '%"';
         }
 
         $where = ' 1 = 1 ';
@@ -92,38 +90,38 @@ class WeightController extends UserInfoController
         }
 
         $weightModel = new WeightModel();
-        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere, $page, $pageSize);
-        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere);
+        $weightList  = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere, $page, $pageSize);
+        $count       = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere);
 
         $weightArray = $weightList->toArray();
-        $data = $weightArray['data'];
+        $data        = $weightArray['data'];
 
-        if (!empty($data)) {
-            $idList = array_column($data, 'consumerId');
+        if ( !empty($data)) {
+            $idList          = array_column($data, 'consumerId');
             $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
-            $pregnancy = [];
+            $pregnancy       = [];
             foreach ($pregnancyWeight as $item => $value) {
                 $pregnancy[$value['consumerId']] = $value;
             }
 
             foreach ($data as $item => $value) {
-                $data[$item]['age'] = $value['birthDate'] != null ? birthday($value['birthDate'], '-') : null;
+                $data[$item]['age']             = $value['birthDate'] != NULL ? birthday($value['birthDate'], '-') : NULL;
                 $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
-                $bmi = sprintf("%.2f", CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']));
-                $data[$item]['bmi'] = $bmi;
+                $bmi                            = sprintf("%.2f", CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']));
+                $data[$item]['bmi']             = $bmi;
                 if (isset($pregnancy[$value['consumerId']])) {
-                    if ($pregnancy[$value['consumerId']]['weightChange'] == null) {
-                        $data[$item]['weightChange'] = '未记录';
+                    if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
+                        $data[$item]['weightChange']        = '未记录';
                         $data[$item]['weightWarningString'] = Constant::NA;
                     } else {
                         $data[$item]['weightChange'] = $pregnancy[$value['consumerId']]['weightChange'];
                     }
-                    $data[$item]['weightLowLimit'] = $pregnancy[$value['consumerId']]['weightLowLimit'];
+                    $data[$item]['weightLowLimit']   = $pregnancy[$value['consumerId']]['weightLowLimit'];
                     $data[$item]['weightUpperLimit'] = $pregnancy[$value['consumerId']]['weightUpperLimit'];
                 }
 
                 // 检查是否体重异常
-                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $bmi]);
+                $exception                      = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['consumerId'], 'bmi' => $bmi]);
                 $data[$item]['weightException'] = $exception['warningFlag'];
 
                 if ($value['groupLabel'] != '') {
@@ -140,10 +138,10 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 体重报告信息
      *
-     * @author   zhd
-     * @date 2020-12-10 14:26:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date 2020-12-10 14:26:30
      */
     public function weightInfo(Request $request)
     {
@@ -155,7 +153,7 @@ class WeightController extends UserInfoController
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
@@ -168,32 +166,32 @@ class WeightController extends UserInfoController
 
         $result = [
             'userInfo' => [
-                'realName' => $consumerInfo['realName'],
-                'age'      => birthday($consumerInfo['birthDate']),
-                'profession'      => $consumerInfo['profession'],
-                'height'          => round($consumerInfo['height']),
-                'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
-                'bmi'             => $bmi,
-                'outpatientName'  => $this->userInfo['outpatientName'],
-                'hospitalName'    => $hospitalName['hospitalName'],
+                'realName'           => $consumerInfo['realName'],
+                'age'                => birthday($consumerInfo['birthDate']),
+                'profession'         => $consumerInfo['profession'],
+                'height'             => round($consumerInfo['height']),
+                'pregnancyWeight'    => round($consumerInfo['pregnancyWeight']),
+                'bmi'                => $bmi,
+                'outpatientName'     => $this->userInfo['outpatientName'],
+                'hospitalName'       => $hospitalName['hospitalName'],
                 'registrationNumber' => $consumerInfo['registrationNumber'],
-                'groupLabel' => $consumerInfo['groupLabel'],
-                'births'    => $consumerInfo['births'],
-                'gestationalWeek' => gestationalWeek($consumerInfo['lastMenstrual']),
+                'groupLabel'         => $consumerInfo['groupLabel'],
+                'births'             => $consumerInfo['births'],
+                'gestationalWeek'    => gestationalWeek($consumerInfo['lastMenstrual']),
             ],
         ];
 
         // 加入体重曲线信息
-        $consumer = new WxConsumerInfoModel();
-        $consumer->id = $consumerId;
-        $consumer->height = $consumerInfo['height'];
+        $consumer                   = new WxConsumerInfoModel();
+        $consumer->id               = $consumerId;
+        $consumer->height           = $consumerInfo['height'];
         $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
-        $consumer->last_menstrual = $consumerInfo['lastMenstrual'];
-        $consumer->is_evaluation = $consumerInfo['isEvaluation'];
-        $consumer->births = $consumerInfo['births'];
+        $consumer->last_menstrual   = $consumerInfo['lastMenstrual'];
+        $consumer->is_evaluation    = $consumerInfo['isEvaluation'];
+        $consumer->births           = $consumerInfo['births'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
-        $weightDate = $standardRecordService->weightReport($consumer, $bmi, date('Y-m-d', time()));
+        $weightDate            = $standardRecordService->weightReport($consumer, $bmi, date('Y-m-d', time()));
 
         $result['weight'] = $weightDate;
 
@@ -203,59 +201,59 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 保存体重报告
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-10 15:11:30
      * @name time
-     * @param Request $request
      */
     public function saveWeightReport(Request $request)
     {
 
         $param = $request->post();
 
-        if (!isset($param['consumerId']) || $param['consumerId'] == '') {
+        if ( !isset($param['consumerId']) || $param['consumerId'] == '') {
             self::returnMsg(4400);
         }
 
         // 查询孕妇信息
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($param['consumerId']);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
 
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
-        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
-        $week = $week == 'mid' ? 'middle' : $week;
+        $week            = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week            = $week == 'mid' ? 'middle' : $week;
 
         $weiXin = new Weixin();
-        if (isset($param['reportId']) && $param['reportId'] == null) {
+        if (isset($param['reportId']) && $param['reportId'] == NULL) {
             $reportId = $param['reportId'];
         } else {
 
             // 过滤空字符
-            $param['dietAdvice'] = $this->filter($param['dietAdvice']);
+            $param['dietAdvice']      = $this->filter($param['dietAdvice']);
             $param['otherDietAdvice'] = $this->filter($param['otherDietAdvice']);
-            $param['sportAdvice'] = $this->filter($param['sportAdvice']);
+            $param['sportAdvice']     = $this->filter($param['sportAdvice']);
 
             $reportId = $weiXin->insertCommon('t_weight_report',
                 [
-                    'consumer_id' => $param['consumerId'],
-                    'record_date' => date('Y-m-d', time()),
-                    'last_menstrual' => $consumerInfo['lastMenstrual'],
-                    'current_group' => $consumerInfo['groupLabel'],
+                    'consumer_id'              => $param['consumerId'],
+                    'record_date'              => date('Y-m-d', time()),
+                    'last_menstrual'           => $consumerInfo['lastMenstrual'],
+                    'current_group'            => $consumerInfo['groupLabel'],
                     'current_gestational_week' => $gestationalWeek,
-                    'current_births' => $consumerInfo['births'],
-                    'during_pregnancy' => $week,
-                    'diet_advice' => json_encode($param['dietAdvice'], JSON_UNESCAPED_UNICODE),
-                    'other_diet_advice' => json_encode($param['otherDietAdvice'], JSON_UNESCAPED_UNICODE),
-                    'sport_advice' => json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE),
-                    'doctor_advice' => $param['doctorAdvice'],
-                    'is_save' => 1,
-                    'saver' => $this->userInfo['id'],
-                    'weight_curve' => json_encode($param['weightCurve'], JSON_UNESCAPED_UNICODE),
-                    'message_array' => json_encode($param['messageArray'], JSON_UNESCAPED_UNICODE),
-                    'weight_flag' => $param['weightFlag']
+                    'current_births'           => $consumerInfo['births'],
+                    'during_pregnancy'         => $week,
+                    'diet_advice'              => json_encode($param['dietAdvice'], JSON_UNESCAPED_UNICODE),
+                    'other_diet_advice'        => json_encode($param['otherDietAdvice'], JSON_UNESCAPED_UNICODE),
+                    'sport_advice'             => json_encode($param['sportAdvice'], JSON_UNESCAPED_UNICODE),
+                    'doctor_advice'            => $param['doctorAdvice'],
+                    'is_save'                  => 1,
+                    'saver'                    => $this->userInfo['id'],
+                    'weight_curve'             => json_encode($param['weightCurve'], JSON_UNESCAPED_UNICODE),
+                    'message_array'            => json_encode($param['messageArray'], JSON_UNESCAPED_UNICODE),
+                    'weight_flag'              => $param['weightFlag']
                 ]
             );
         }
@@ -267,9 +265,9 @@ class WeightController extends UserInfoController
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
-                        'doctor_id' => $this->userInfo['id'],
+                        'doctor_id'   => $this->userInfo['id'],
                         'report_type' => Constant::WEIGHT,
-                        'report_id' => $reportId,
+                        'report_id'   => $reportId,
                     ]);
                 break;
 
@@ -280,9 +278,9 @@ class WeightController extends UserInfoController
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
-                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);
+                $send  = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);
 
-                if (!empty($send) && $send['messageId'] != '') {
+                if ( !empty($send) && $send['messageId'] != '') {
                     $signService = new SignService();
                     $signService->operationSign($param['consumerId'], $reportId, 7, 0, $send['messageId']);
                 }
@@ -303,24 +301,24 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 获取体重记录列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-10 16:21:30
      * @name time
-     * @param Request $request
      */
     public function getWeightReportListByDoctor(Request $request)
     {
 
         $consumerId = $request->get("consumerId", '');
-        $page = $request->get("page", 1);
-        $pageSize = $request->get("pageSize", 10);
+        $page       = $request->get("page", 1);
+        $pageSize   = $request->get("pageSize", 10);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
 
         $WeightModel = new WeightModel();
-        $data = $WeightModel->getWeightReportList(['report.consumer_id' => $consumerId], $page, $pageSize);
+        $data        = $WeightModel->getWeightReportList(['report.consumer_id' => $consumerId], $page, $pageSize);
 
         self::returnMsg(200, $data);
     }
@@ -328,15 +326,15 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 查询体重报告详情
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-10 16:51:30
      * @name time
-     * @param Request $request
      */
     public function getWeightReportInfoByDoctor(Request $request)
     {
 
-        $reportId = $request->get('reportId', '');
+        $reportId   = $request->get('reportId', '');
         $consumerId = $request->get('consumerId', '');
 
         if ($reportId == '') {
@@ -344,7 +342,7 @@ class WeightController extends UserInfoController
         }
 
         $weightService = new WeightService();
-        $result = $weightService->getWeightReportInfo($consumerId, $reportId);
+        $result        = $weightService->getWeightReportInfo($consumerId, $reportId);
 
         if (isset($result['weight']['weightInfo']['currentWeight'])) {
             $result['weight']['currentWeight'] = $result['weight']['weightInfo']['currentWeight'];
@@ -359,7 +357,7 @@ class WeightController extends UserInfoController
         );
 
         $result['userInfo']['outpatientName'] = $this->userInfo['outpatientName'];
-        $result['userInfo']['hospitalName'] = $hospitalName['hospitalName'];
+        $result['userInfo']['hospitalName']   = $hospitalName['hospitalName'];
 
         self::returnMsg(200, $result);
     }
@@ -367,14 +365,14 @@ class WeightController extends UserInfoController
     /**
      * 方法描述 体重日历
      *
-     * @author   zhd
-     * @date 2020-12-14 15:32:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-12-14 15:32:30
      */
     public function weightCalendar(Request $request)
     {
-        $date = $request->get("date", '');
+        $date       = $request->get("date", '');
         $consumerId = $request->get("consumerId", '');
 
         if ($date == '') {
@@ -390,12 +388,33 @@ class WeightController extends UserInfoController
         self::returnMsg(200, $data);
     }
 
+
+    /**
+     * 方法描述 医生更新孕妈指定孕周体重
+     *
+     * @param id
+     * @name consumerId
+     * @name doctorId
+     * @name weight
+     * @author   kevin
+     * @date 2022-03-24
+     */
+    public function updateWeightByDoctor(Request $request)
+    {
+        $params = $request->post();
+
+        $params['doctorId'] = $this->userInfo['id'];
+        $result             = (new ConsumerWeightRepo())->updateWeightByDate($params);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
     private function filter($array)
     {
 
         $local = [];
 
-        if (!empty($array)) {
+        if ( !empty($array)) {
             $local = [];
             foreach ($array as $item => $value) {
                 if ($value != '') {

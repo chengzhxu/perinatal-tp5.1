@@ -463,6 +463,9 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     // 体重日历
     Route::rule('weightCalendar', 'doctor/:version.weight/weightCalendar', 'get|options');
+
+    // 医生更新孕妈指定体重记录
+    Route::rule('updateWeight', 'doctor/:version.weight/updateWeightByDoctor', 'post|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/autopush'], function () {
