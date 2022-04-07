@@ -25,7 +25,8 @@ class ScreeningStatistics
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_log_intervention',
             ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
-
+        trace("gdm");
+        trace($item);
         if ( !empty($item)) {
             $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;

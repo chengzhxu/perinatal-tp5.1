@@ -170,54 +170,20 @@ class RiskScreeningController
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
-        $baseInfo['height']           = floatval($userInfo['height']);
-        $baseInfo['pregnancyWeight']  = floatval($userInfo['pregnancy_weight']);
-        $baseInfo['nowWeight']        = $nowWeight;
-        $baseInfo['bornWeight']       = $userInfo['born_weight'];
-        $baseInfo['householdIncome']  = floatval($userInfo['household_income']);
-        $baseInfo['birthDate']        = $userInfo['birth_date'];
-        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'];
-        $baseInfo['profession']       = $userInfo['profession'];
-        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
-
-        $baseInfo['age']             = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek'] = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
-
-        $bmi = '';
-        if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
-            $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
-        }
-
-        $baseInfo['bmi']                = round($bmi, 2);
-        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
-        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'];
-        $baseInfo['husbandHeight']      = $userInfo['husband_height'];
-        $baseInfo['husbandWeight']      = $userInfo['husband_weight'];
-        $baseInfo['attendingGroup']     = $userInfo['attending_group'];
-        $baseInfo['realName']           = $userInfo['real_name'];
-
         // 查询患者的科室
         $weiXin          = new Weixin();
-        $attentionSource = $weiXin->queryCommonOrder('t_attention',
-            [
-                'attention_user' => $userInfo['id'],
-                'user_type'      => 2,
-                'source_type'    => 3,
-                'is_delete'      => 0
-            ], 'attention_source attentionSource', 'id desc');
-        if ( !empty($attentionSource)) {
-            $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
-            if ( !empty($outName)) {
-                $baseInfo['outpatientName'] = $outName['outpatientName'];
-            }
-        }
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
+        $answers = $riskScreeningService->getAnswerList($consumerId, 1);
 
         $bloodSugarModel = new BloodSugarModel();
-        $standard        = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
-        $standardList    = [];
+        $standard        = $bloodSugarModel->selectCommon(
+            't_screening_standard_record',
+            ['consumer_id' => $consumerId, 'is_delete' => 0],
+            'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose'
+        );
+
+        $standardList = [];
         if ( !empty($standard)) {
             foreach ($standard as $item => $value) {
                 $standardList[$value['code']] = $value;
@@ -229,7 +195,7 @@ class RiskScreeningController
         $res                = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
-        $isEarlyOverWeight        = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
+        $isEarlyOverWeight        = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $nowWeight, $userInfo['pregnancy_weight']);
         $res['isEarlyOverWeight'] = $isEarlyOverWeight;
 
         $redSign       = $weiXin->queryCommon('t_sign_center', ['consumer_id' => $consumerId, 'sign_type' => 3, 'is_delete' => 0], 'is_sign isSign, id signId');
@@ -237,7 +203,6 @@ class RiskScreeningController
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : NULL;
 
         $data = [
-            'baseInfo'     => $baseInfo,
             'questionList' => $answers,
             'standardList' => $standardList,
             'result'       => $res,
