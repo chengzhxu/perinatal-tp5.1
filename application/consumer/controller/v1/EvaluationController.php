@@ -70,10 +70,10 @@ class EvaluationController extends Controller
         // 删除相关表信息
         $this->deleteEvaluationInfo($consumerId);
 
-        $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_waeight);
+        $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
 
-        $age = birthday($consumer->birthDate);
+        $age = birthday($consumer->birth_date);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses, $feature) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
@@ -87,7 +87,8 @@ class EvaluationController extends Controller
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->lastMenstrual]);
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt, 'lastMenstrual' => $consumer->last_menstrual]
+        );
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
@@ -104,9 +105,9 @@ class EvaluationController extends Controller
 
         /** 发送自定义消息 */
         // TODO
-        (new SendService())->message($userInfo['id'], 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
 
-        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
+        (new ReportAnalyzeService())->handle($consumerId, $consumer->pregnancy_state, 'gdm');
 
         self::returnMsg(200, [], '测评成功');
     }
