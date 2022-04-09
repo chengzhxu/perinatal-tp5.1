@@ -12,7 +12,6 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\common\model\ConsumerWeightModel;
 use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
@@ -53,10 +52,10 @@ class EvaluationController extends Controller
      * @author   Dylan
      * @datetime 2019-07-31 10:53
      *
-     * @param  Request  $request
-     * @param  EvaluationService  $evaluationService
-     * @param  WeightService  $weightService
-     * @param  PushService  $pushService
+     * @param  Request $request
+     * @param  EvaluationService $evaluationService
+     * @param  WeightService $weightService
+     * @param  PushService $pushService
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -67,7 +66,7 @@ class EvaluationController extends Controller
     {
         Debug::remark('begin');
 
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $data = $request->param();
@@ -82,7 +81,7 @@ class EvaluationController extends Controller
 
         // 1.参数验证
         $validate = new ConsumerInfoValidate();
-        if (!$validate->scene('evaluation')->check($baseInfo)) {
+        if ( !$validate->scene('evaluation')->check($baseInfo)) {
             self::returnMsg(6131, [], $validate->getError());
         }
 
@@ -98,7 +97,7 @@ class EvaluationController extends Controller
         // 删除相关表信息
         $this->deleteEvaluationInfo($consumerId);
 
-        $bmi = CalculatUtil::bmi($baseInfo['height']  / 100, $baseInfo['pregnancyWeight']);
+        $bmi = CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
         $bmi = round($bmi, 2);
 
         $age = birthday($baseInfo['birthDate']);
@@ -108,20 +107,20 @@ class EvaluationController extends Controller
 
         // 3.更新数据
 
-        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
-        $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
-        $consumer->birth_date = $baseInfo['birthDate'];
-        $consumer->height = $baseInfo['height'];
-        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
-        $consumer->now_weight = $baseInfo['nowWeight'];
-        $consumer->born_weight = $baseInfo['bornWeight'];
-        $consumer->group_label = $groupItem;
-        $consumer->profession = $baseInfo['profession'];
-        $consumer->educational_level = $baseInfo['educationalLevel'];
-        $consumer->is_evaluation = 1;
-        $consumer->household_income = $baseInfo['householdIncome'];
+        $consumer->last_menstrual      = $baseInfo['lastMenstrual'];
+        $consumer->due_date            = dueDate($baseInfo['lastMenstrual']);
+        $consumer->birth_date          = $baseInfo['birthDate'];
+        $consumer->height              = $baseInfo['height'];
+        $consumer->pregnancy_weight    = $baseInfo['pregnancyWeight'];
+        $consumer->now_weight          = $baseInfo['nowWeight'];
+        $consumer->born_weight         = $baseInfo['bornWeight'];
+        $consumer->group_label         = $groupItem;
+        $consumer->profession          = $baseInfo['profession'];
+        $consumer->educational_level   = $baseInfo['educationalLevel'];
+        $consumer->is_evaluation       = 1;
+        $consumer->household_income    = $baseInfo['householdIncome'];
         $consumer->registration_number = $baseInfo['registrationNumber'];
-        $consumer->is_audit = 0;
+        $consumer->is_audit            = 0;
 
         $consumer->save();
 
@@ -136,7 +135,7 @@ class EvaluationController extends Controller
         $evaluationService->doIllness($consumer, $illnesses);
 
         // 6.记录测评结果
-        list($txt, $keyword)  = $evaluationService->getSuggestion($consumer);
+        list($txt, $keyword) = $evaluationService->getSuggestion($consumer);
         $evaluationService->addResult($consumer, $txt, $keyword);
 
         // 7.1.初始化孕期体重表
@@ -146,7 +145,7 @@ class EvaluationController extends Controller
             || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
             $weightService->resetWeight($consumer);
         }
-        
+
         // 7.2问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
 
@@ -164,38 +163,13 @@ class EvaluationController extends Controller
 
     public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
-
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
-        if (!is_null($lastWeight)) {
-            $nowWeight = $lastWeight->weight;
-        } else {
-            $nowWeight = '';
-        }
-
-        $baseInfo['height'] = floatval($userInfo['height']);
-        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
-        $baseInfo['nowWeight'] = $nowWeight;
-        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
-        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
-        $baseInfo['birthDate'] = $userInfo['birth_date'];
-        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
-        $baseInfo['profession'] = $userInfo['profession'];
-        $baseInfo['educationalLevel'] = $userInfo['educational_level'];
-
-        $baseInfo['age'] = birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
-        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
-        $baseInfo['bmi'] = round($bmi, 2);
-        $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($consumerId);
 
         $data = [
-            'baseInfo' => $baseInfo,
             'questionList' => $answers,
         ];
 
@@ -208,15 +182,15 @@ class EvaluationController extends Controller
      * @author   Dylan
      * @datetime 2019-08-16 19:42
      *
-     * @param  Request  $request
-     * @param  EvaluationService  $evaluationService
+     * @param  Request $request
+     * @param  EvaluationService $evaluationService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
     public function indexResult(Request $request, EvaluationService $evaluationService)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         // 1.获取孕妇基本信息
@@ -225,16 +199,16 @@ class EvaluationController extends Controller
             self::returnMsg(5601);
         }
 
-        $txt = '';
-        $keyword = [];
-        $evaluationResult  = $evaluationService->getResult($consumer);
-        if (!empty($evaluationResult)) {
-            $txt = $evaluationResult->evaluation_txt;
+        $txt              = '';
+        $keyword          = [];
+        $evaluationResult = $evaluationService->getResult($consumer);
+        if ( !empty($evaluationResult)) {
+            $txt     = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword;
         }
 
         $data['evaluation'] = [
-            'txt' => $txt,
+            'txt'     => $txt,
             'keyword' => $keyword,
         ];
 
@@ -255,7 +229,7 @@ class EvaluationController extends Controller
         $userInfo = $request->userInfo;
 
         $evaluationModel = new EvaluationModel();
-        $rejectedReason = $evaluationModel->queryRejectedReason($userInfo, 1);
+        $rejectedReason  = $evaluationModel->queryRejectedReason($userInfo, 1);
 
         self::returnMsg(200, $rejectedReason);
     }
@@ -271,7 +245,7 @@ class EvaluationController extends Controller
     private function deleteEvaluationInfo($consumerId)
     {
         $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0]);
         if ($count > 0) {
             // 删除 t_answer 问卷答案表数据
             $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
