@@ -12,12 +12,8 @@
 
 namespace app\consumer\controller\v1;
 
-use app\common\model\ConsumerWeightModel;
-use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
-use app\common\model\WxUserInfoModel;
-use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PushService;
@@ -26,17 +22,11 @@ use app\common\service\RiskScreeningService;
 use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
-use app\consumer\validate\ConsumerInfoValidate;
-use app\doctor\repo\AnswerRepo;
-use app\doctor\repo\QuestionRepo;
-use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
-use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
-use think\facade\Debug;
 use think\Request;
 use app\consumer\model\EvaluationModel;
 
@@ -64,26 +54,11 @@ class EvaluationController extends Controller
      */
     public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
-        Debug::remark('begin');
-
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $data = $request->param();
-
-        $baseInfo = isset($data['baseInfo']) ? $data['baseInfo'] : [];
-
+        $data      = $request->param();
         $questions = isset($data['questionList']) ? $data['questionList'] : [];
-
-        if (empty($baseInfo)) {
-            self::returnMsg(6130, [], '请输入测评信息');
-        }
-
-        // 1.参数验证
-        $validate = new ConsumerInfoValidate();
-        if ( !$validate->scene('evaluation')->check($baseInfo)) {
-            self::returnMsg(6131, [], $validate->getError());
-        }
 
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
@@ -92,41 +67,27 @@ class EvaluationController extends Controller
             self::returnMsg(6131);
         }
 
-        $oldConsumer = clone $consumer;
-
         // 删除相关表信息
         $this->deleteEvaluationInfo($consumerId);
 
-        $bmi = CalculatUtil::bmi($baseInfo['height'] / 100, $baseInfo['pregnancyWeight']);
+        $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_waeight);
         $bmi = round($bmi, 2);
 
-        $age = birthday($baseInfo['birthDate']);
+        $age = birthday($consumer->birthDate);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
         list($groupItem, $illnesses, $feature) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
 
         // 3.更新数据
-
-        $consumer->last_menstrual      = $baseInfo['lastMenstrual'];
-        $consumer->due_date            = dueDate($baseInfo['lastMenstrual']);
-        $consumer->birth_date          = $baseInfo['birthDate'];
-        $consumer->height              = $baseInfo['height'];
-        $consumer->pregnancy_weight    = $baseInfo['pregnancyWeight'];
-        $consumer->now_weight          = $baseInfo['nowWeight'];
-        $consumer->born_weight         = $baseInfo['bornWeight'];
-        $consumer->group_label         = $groupItem;
-        $consumer->profession          = $baseInfo['profession'];
-        $consumer->educational_level   = $baseInfo['educationalLevel'];
-        $consumer->is_evaluation       = 1;
-        $consumer->household_income    = $baseInfo['householdIncome'];
-        $consumer->registration_number = $baseInfo['registrationNumber'];
-        $consumer->is_audit            = 0;
+        $consumer->group_label   = $groupItem;
+        $consumer->is_evaluation = 1;
+        $consumer->is_audit      = 0;
 
         $consumer->save();
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']]);
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->lastMenstrual]);
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
@@ -137,17 +98,6 @@ class EvaluationController extends Controller
         // 6.记录测评结果
         list($txt, $keyword) = $evaluationService->getSuggestion($consumer);
         $evaluationService->addResult($consumer, $txt, $keyword);
-
-        // 7.1.初始化孕期体重表
-        $weightService->resetCurve($consumerId, $bmi);
-
-        if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
-            || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
-            $weightService->resetWeight($consumer);
-        }
-
-        // 7.2问卷中的当前体重当作当天记体重的值
-        $weightService->day($consumer, date('Y-m-d'), $consumer->now_weight);
 
         // 8.推送记体重数据
         $pushService->addWeightTemplate($consumer);
@@ -161,7 +111,10 @@ class EvaluationController extends Controller
         self::returnMsg(200, [], '测评成功');
     }
 
-    public function getEvaluationInfo(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
+    /**
+     * 查询GDM测评信息
+     */
+    public function getEvaluationInfo(Request $request, RiskScreeningService $riskScreeningService)
     {
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
