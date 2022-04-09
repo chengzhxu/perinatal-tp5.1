@@ -110,6 +110,7 @@ class UserService
         isset($params['husbandHeight']) && $data['husband_height'] = $params['husbandHeight'];
         isset($params['husbandWeight']) && $data['husband_weight'] = $params['husbandWeight'];
         isset($params['attendingGroup']) && $data['attending_group'] = $params['attendingGroup'];
+        isset($params['householdIncome']) && $data['household_income'] = $params['householdIncome'];
         !empty($params['births']) && $data['births'] = intval($params['births']);
 
         $userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
