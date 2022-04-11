@@ -26,9 +26,13 @@ class RiskScreeningService
      */
     public function getAnswerList($consumerId, $flag = 0)
     {
-
         $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag);
 
+        if(empty($answers)){
+            $answers = AnswerRepo::getConsumerAnswers($consumerId,
+                ['question_code' => 'questionCode', 'answer'], 1);
+        }
+        
         $questionCodes = QuestionRepo::getQuestionCodes();
 
         $answers = array_filter($answers, function ($item) use($questionCodes){
