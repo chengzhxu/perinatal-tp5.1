@@ -13,6 +13,7 @@ namespace app\consumer\service;
 
 use app\common\model\EvalPushTemplateModel;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 
 class ScreeningStatistics
 {
@@ -20,15 +21,15 @@ class ScreeningStatistics
 
     public static function gdm($consumerId, $outpatientId = 1)
     {
-        $result = self::$result;
-
+        $result           = self::$result;
+        $user             = WxConsumerInfoModel::where(['id' => $consumerId])->find();
+        $result['isSave'] = $user['is_evaluation'] == 1 ? 1 : 0;
+        
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_log_intervention',
             ['consumer_id' => $consumerId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
-        trace("gdm");
-        trace($item);
+
         if ( !empty($item)) {
-            $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
