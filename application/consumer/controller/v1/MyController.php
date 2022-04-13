@@ -28,6 +28,7 @@ use app\utils\Send;
 use think\Controller;
 use think\Request;
 use think\response\Json;
+use app\common\model\Weixin;
 
 class MyController extends Controller
 {
@@ -235,12 +236,30 @@ class MyController extends Controller
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
         $baseInfo['age']              = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
         $baseInfo['gestationalWeek']  = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
+        $baseInfo['outpatientName']     = '';
 
         $bmi = '';
         if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
             $bmi = CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']);
         }
 
+        $weiXin = new Weixin();
+
+        // 查询患者的科室
+        $attentionSource = $weiXin->queryCommonOrder('t_attention',
+            [
+                'attention_user' => $userInfo['id'],
+                'user_type'      => 2,
+                'source_type'    => 3,
+                'is_delete'      => 0
+            ], 'attention_source attentionSource', 'id desc');
+        if ( !empty($attentionSource)) {
+            $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
+            if ( !empty($outName)) {
+                $baseInfo['outpatientName'] = $outName['outpatientName'];
+            }
+        }
+        
         $baseInfo['bmi']                = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'];
