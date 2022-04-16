@@ -15,6 +15,7 @@ namespace app\common\service;
 
 use app\common\model\ConsumerPregnancyWeightModel;
 use app\common\model\ConsumerWeightModel;
+use app\common\model\PregnantWeightReferenceModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\ConsumerPregnancyWeightRepo;
@@ -46,7 +47,7 @@ class WeightService
      */
     public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
     {
-        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[1]) return false;
+        if ($consumer['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) return false;
         if ($date < $consumer->last_menstrual) return false;
         if ($date >= dueDate($consumer->last_menstrual)) return false;
         $consumerId = $consumer->id;
@@ -213,23 +214,25 @@ class WeightService
      * @author   Dylan
      * @datetime 2019-08-17 15:00
      *
-     * @param int $consumerId
+     * @param  WxConsumerInfoModel  $consumer
      * @param $bmi
+     * @param  bool  $isUpdate
      * @return bool
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public function resetCurve($consumerId, $bmi)
+    public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
     {
-        $weights = CalculatUtil::curve($bmi);
+//        $weights = CalculatUtil::curve($bmi);
+        $weights = $this->getWeightCurve($bmi);
 
-        if (empty($consumerId) || empty($weights)){
-            return false;
-        }
+        $consumerId = $consumer->id;
 
-        $item = ConsumerPregnancyWeightModel::where(['id' => $consumerId])->find();
+        if (empty($consumerId)) return false;
 
-        if (empty($item)) {
+        if (empty($weights)) return false;
+
+        if ($isUpdate) {
             foreach ($weights as &$weight) {
                 $data = [
                     'weight_low_limit' => $weight['lowestweight'],
@@ -423,7 +426,7 @@ class WeightService
         }, $curves);
     }
 
-        /**
+    /**
      * 获得最新一次的体重数据
      *
      * @author   Dylan
@@ -457,6 +460,32 @@ class WeightService
     public function lastCurveWeight($consumerId)
     {
         return ConsumerPregnancyWeightRepo::lastCurveWeight($consumerId);
+    }
+
+
+    /**
+     * 获取孕期增重参考范围值
+     */
+    public function getWeightCurve($bmi)
+    {
+        $where = [
+            ['min_bmi', '<=', $bmi],
+            ['max_bmi', '>', $bmi]
+        ];
+        $field = [
+            'weeks as week', 'min_val as lowestweight', 'max_val as highestweight'
+        ];
+
+        $result = PregnantWeightReferenceModel::where($where)->field($field)->select();
+        foreach ($result as &$row) {
+            if ($row['week'] <= 14) {     //0-14周上限值计算得出
+                $row['highestweight'] = round(1 / 7 * $row['week'], 1);
+            }
+
+            $row['midlineWeight'] = round(($row['lowestweight'] + $row['highestweight']) / 2, 1);
+        }
+
+        return $result;
     }
 
 
@@ -512,11 +541,11 @@ class WeightService
                     $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.little.key4');
                     $advice = config('weightadvice.early.non_obese.little');
-                /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
-                    $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
-                    $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
-                    $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
-                    $advice = config('weightadvice.early.non_obese.weight_loss');*/
+                    /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
+                        $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
+                        $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
+                        $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
+                        $advice = config('weightadvice.early.non_obese.weight_loss');*/
                 }else {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.reasonable.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.reasonable.key2');
@@ -665,8 +694,8 @@ class WeightService
                     $type = 'overweight';
                 } elseif ($weightChange  < Constant::WEIGHT_LIMIT) {
                     $type = 'little';
-                /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange < Constant::WEIGHT_MINIMUM) {
-                    $type = 'weight_loss';*/
+                    /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange < Constant::WEIGHT_MINIMUM) {
+                        $type = 'weight_loss';*/
                 } else {
                     $type = 'reasonable';
                 }
