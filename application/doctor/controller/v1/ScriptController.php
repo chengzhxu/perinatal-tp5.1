@@ -83,7 +83,8 @@ GROUP BY a.consumer_id ');
             $list = Cache::store('redis')->get($redis);
             if ($list == null) {
                 // 计算曲线数值
-                $list = CalculatUtil::curve($bmi);
+//                $list = CalculatUtil::curve($bmi);
+                $list = $weightService->getWeightCurve($bmi);
                 Cache::store('redis')->set($redis, $list, 1800);
             }
             ConsumerPregnancyWeightRepo::delCurveWeight($value['id']);
