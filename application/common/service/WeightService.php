@@ -221,7 +221,7 @@ class WeightService
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public function resetCurve($consumerId, $bmi, $isUpdate = false)
+    public function resetCurve($consumerId, $bmi)
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
@@ -230,10 +230,9 @@ class WeightService
             return false;
         }
 
-        $item = ConsumerPregnancyWeightModel::where(['id' => $consumerId])->find();
-        if (empty($item)) return false;
+        $item = ConsumerPregnancyWeightModel::where(['consumer_id' => $consumerId])->find();
 
-        if ($isUpdate) {
+        if ($item) {
             foreach ($weights as &$weight) {
                 $data = [
                     'weight_low_limit' => $weight['lowestweight'],
