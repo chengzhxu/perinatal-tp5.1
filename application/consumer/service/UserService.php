@@ -134,7 +134,7 @@ class UserService
             $consumer->pregnancy_weight = $params['pregnancyWeight'];
             if ($user['last_menstrual'] !== $params['lastMenstrual']
                 || intval($user['pregnancy_weight'] * 100) !== intval($params['pregnancyWeight'] * 100)) {
-                $weightService->resetWeight($user);
+                $weightService->resetWeight($consumer);
             }
         }
 
