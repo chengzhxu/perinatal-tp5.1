@@ -221,18 +221,19 @@ class WeightService
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public function resetCurve($consumerId, $bmi)
+    public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
-
+        $consumerId = $consumer->id;
         if (empty($consumerId) || empty($weights)){
             return false;
         }
 
-        $item = ConsumerPregnancyWeightModel::where(['consumer_id' => $consumerId])->find();
+//        $where = ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0];
+//        $item = ConsumerPregnancyWeightModel::where($where)->find();
 
-        if ($item) {
+        if ($isUpdate) {
             foreach ($weights as &$weight) {
                 $data = [
                     'weight_low_limit' => $weight['lowestweight'],

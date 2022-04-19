@@ -172,7 +172,13 @@ class PregnancyController
         $consumer = new WxConsumerInfoModel();
         $consumer->id = $userInfo['id'];
 
-        $weightService->resetCurve($userInfo['id'], $bmi);
+        $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0]);
+
+        if ($count == 0) {
+            $weightService->resetCurve($consumer, $bmi);
+        } else {
+            $weightService->resetCurve($consumer, $bmi, true);
+        }
 
         // 重置每周体重
         $consumer->last_menstrual = $param['lastMenstrual'];

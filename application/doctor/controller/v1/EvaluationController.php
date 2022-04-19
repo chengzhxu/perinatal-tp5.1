@@ -244,7 +244,7 @@ class EvaluationController extends UserInfoController
         // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
-            $weightService->resetCurve($consumerId, $bmi);
+            $weightService->resetCurve($consumer, $bmi, TRUE);
         }
 
         // 7.3.生理周期导致孕周变化

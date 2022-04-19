@@ -1235,7 +1235,7 @@ class StudioController extends UserInfoController
 
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
                     $consumer->height = $param['height'];
-                    $weightService->resetCurve($consumerId, $bmi);
+                    $weightService->resetCurve($consumer, $bmi, TRUE);
                 }
 
                 // 生理周期导致孕周变化
@@ -1251,9 +1251,15 @@ class StudioController extends UserInfoController
 
                 $weiXin->updateCommon('t_answer', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'question_code' => 41], ['answer' => $param['births']]);
             } else {
+                $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
 
                 $bmi = CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']);
-                $weightService->resetCurve($consumerId, $bmi);
+                if ($count == 0) {
+                    $weightService->resetCurve($consumer, $bmi);
+                } else {
+                    $weightService->resetCurve($consumer, $bmi, true);
+                }
+
 
                 // 重置每周体重
                 $consumer->last_menstrual = $param['lastMenstrual'];

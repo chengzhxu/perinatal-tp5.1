@@ -83,7 +83,7 @@ class MidlineCommand extends Command
                 $output->writeln('consumer_id=' . $consumerId);
 
                 $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
-                $weightService->resetCurve($consumerId, $bmi);
+                $weightService->resetCurve($consumer, $bmi, TRUE);
             }
 
             $startConsumerId = $consumer->id;

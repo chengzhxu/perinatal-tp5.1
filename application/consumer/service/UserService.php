@@ -121,14 +121,19 @@ class UserService
         $weightService = new WeightService();
 
         if ($user['pregnancy_state'] == 'pregnant') {
-
-            if ($userBmi != $bmi) {
-
-                $weightService->resetCurve($user['id'], $bmi);
-            }
-
             $consumer = new WxConsumerInfoModel();
             $consumer->id = $user['id'];
+
+            if ($userBmi != $bmi) {
+                $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $user['id'], 'is_delete' => 0, 'op_status' => 0]);
+                if ($count == 0) {
+                    $weightService->resetCurve($consumer, $bmi);
+                } else {
+                    $weightService->resetCurve($consumer, $bmi, true);
+                }
+            }
+
+
             // 重置每周体重
             $consumer->last_menstrual = $params['lastMenstrual'];
             $consumer->pregnancy_weight = $params['pregnancyWeight'];
