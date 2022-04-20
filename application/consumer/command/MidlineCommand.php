@@ -12,7 +12,6 @@
 
 namespace app\consumer\command;
 
-
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
@@ -29,33 +28,33 @@ class MidlineCommand extends Command
     {
         // 指令配置
         $this->setName('consumer:midline')
-            ->setDescription("新增中线曲线， 对老用户进行补充");
+            ->setDescription("新增中线曲线， 对老用户进行补充更新");
     }
 
     /**
      * 执行脚本
      *
-     * @author   Dylan
-     * @datetime 2019/9/19 17:27
-     *
-     * @param  Input  $input
-     * @param  Output  $output
+     * @param Input $input
+     * @param Output $output
      * @return int|void|null
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      * @throws \think\Exception
+     * @author   Dylan
+     * @datetime 2019/9/19 17:27
+     *
      */
     protected function execute(Input $input, Output $output)
     {
         $orderBy = ['id' => 'ASC'];
-        $limit = 100;
+        $limit   = 100;
 
         $weightService = new WeightService();
 
         $startConsumerId = 0;
-        while(true) {
-            $where = [];
+        while (TRUE) {
+            $where   = [];
             $where[] = ['id', '>', $startConsumerId];
             $where[] = ['register_status', '=', 1];
             $where[] = ['is_evaluation', '=', 1];
@@ -68,11 +67,14 @@ class MidlineCommand extends Command
             foreach ($consumers as $consumer) {
                 $consumerId = $consumer->id;
 
-
                 $consumerPregnancyWeight = $weightService->lastCurveWeight($consumerId);
-                if ($consumerPregnancyWeight && !empty($consumerPregnancyWeight['midlineLimit']) && $consumerPregnancyWeight['midlineLimit'] != '0.00') {
-                    $output->writeln('consumer_id=' . $consumerId . ',msg=midline exist');
-                    continue;
+//                if ($consumerPregnancyWeight && !empty($consumerPregnancyWeight['midlineLimit']) && $consumerPregnancyWeight['midlineLimit'] != '0.00') {
+//                    $output->writeln('consumer_id=' . $consumerId . ',msg=midline exist');
+//                    continue;
+//                }
+                $isUpdate = FALSE;
+                if ($consumerPregnancyWeight) {
+                    $isUpdate = TRUE;
                 }
 
                 if (empty($consumer->height) || empty($consumer->pregnancy_weight)) {
@@ -82,14 +84,15 @@ class MidlineCommand extends Command
 
                 $output->writeln('consumer_id=' . $consumerId);
 
-                $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
-                $weightService->resetCurve($consumer, $bmi, TRUE);
+                $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+                $bmi = round($bmi, 2);
+                $weightService->resetCurve($consumer, $bmi, $isUpdate);
             }
 
             $startConsumerId = $consumer->id;
 
             // TODO  数据库断开重连
-            Db::connect([], true);
+            Db::connect([], TRUE);
         }
 
         $output->writeln('给老用户新增"中线曲线"成功');
