@@ -326,6 +326,8 @@ class WeightService
                 'births' => $consumer->births,
                 'messageArray' => []
             ];
+        }elseif ($curves[0]['gestationAge'] != 0){
+            array_unshift($curves, $curve);
         }
 
 
@@ -485,6 +487,12 @@ class WeightService
 
             $row['midlineWeight'] = round(($row['lowestweight'] + $row['highestweight']) / 2, 1);
         }
+        $result[] = [
+            'week' => 0,
+            'lowestweight' => number_format( 0 , 2),
+            'highestweight' => number_format( 0 ,2),
+            'midlineWeight' => number_format( 0 ,2)
+        ];
 
         return $result;
     }
