@@ -183,21 +183,21 @@ class EventService
                     $warningType = '孕中晚期-bmi小于28-增重过少预警';
                     $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.little.key1'));
-                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.little.key2'));
+                    $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.little.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.little.key3');
                 } elseif ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                     // 减重预警
                     $warningType = '孕中晚期-bmi大等28-增重过少预警';
                     $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.minus.key1'));
-                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
+                    $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.minus.key3');
                 }elseif ($weightChange > $curveWeight['upperLimit']) {
                     // 增重预警
                     $warningType = '孕中晚期-增重预警';
                     $warningString = '增重过多';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.overweight.key1'));
-                    $resultArray[1] = str_replace(['midnight', 'interval', 'increase'], [$str, $rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.overweight.key2'));
+                    $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.overweight.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
                 } else {
 
