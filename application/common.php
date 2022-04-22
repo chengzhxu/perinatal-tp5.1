@@ -700,11 +700,11 @@ if (!function_exists('get_client_ip'))
 
         switch ($bmi) {
             case $bmi < 18.5 :
-                return '12.5-18';break;
+                return '11-16';break;
             case 18.5 <= $bmi && $bmi < 24 :
-                return '11.5-16';break;
+                return '8-14';break;
             case 24 <= $bmi && $bmi < 28 :
-                return '7-11.5';break;
+                return '7-11';break;
             case $bmi >= 28 :
                 return '5-9';break;
         }
