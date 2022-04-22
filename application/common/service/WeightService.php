@@ -387,7 +387,7 @@ class WeightService
             // 判断是孕早中晚期
             $status = getGestationalWeek($consumer->last_menstrual, $currentDate, $week);
             if ($status == 'early') {
-                $currentWeight['adviceWeight'] = $bmi < 28 ? '0.5-2' : '0-2';
+                $currentWeight['adviceWeight'] = '0-2';//$bmi < 28 ? '0.5-2' : '0-2';
             } else {
                 $currentWeight['adviceWeight'] = $currentWeek['lowLimit'] . '-' . $currentWeek['upperLimit'];
             }
@@ -597,6 +597,7 @@ class WeightService
             }
 
             $rangeValue = $this->getRangeValue($bmi);
+            $rangeValue[0] = $lowLimit . '-' . $upperLimit;
 
             // 新改 2020-06-02
             if ($bmi < Constant::MAX_BIM && $weightChange < $lowLimit) {
@@ -627,7 +628,7 @@ class WeightService
                 } else {
 
                     // 增重合理 需判断是否增重过快
-                    $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                    $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
                     $resultArray = $warningRes['result'];
 
                     $advice = config('weightadvice.' . $week . '.common.reasonable');
@@ -657,7 +658,6 @@ class WeightService
      */
     public function getRangeValue($bmi)
     {
-
         switch ($bmi) {
             // bmi小于18.5
             case $bmi < Constant::LIMIT_BIM:
@@ -740,12 +740,13 @@ class WeightService
         } else if ($weightChange < $lowLimit) {
             $type = 'little';
         } else {
-            $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+            $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
             $resultArray = $warningRes['result'];
 
             $type = empty($resultArray) ? 'reasonable' : 'too_fast';
         }
         $rangeValue = $this->getRangeValue($bmi);
+        $rangeValue[0] = $lowLimit . '-' . $upperLimit;
 
         $replaceArr = [$str, $rangeValue[0], $rangeValue[1]];
 
@@ -768,7 +769,7 @@ class WeightService
      * @param $bmi
      * @return array
      */
-    public function checkWeightTooFast($consumerId, $bmi, $gestationAge)
+    public function checkWeightTooFast($consumerId, $bmi, $gestationAge, $lowLimit, $upperLimit)
     {
         // 判断是否增重过快
         $pregnancy = \app\consumer\repo\ConsumerWeightRepo::selectConsumerPregnancyWeight($consumerId);
@@ -789,6 +790,7 @@ class WeightService
             }
 
             $rangeValue = $this->getRangeValue($bmi);
+            if($lowLimit && $upperLimit) $rangeValue[0] = $lowLimit . '-' . $upperLimit;
             $maxValue = explode('-', $rangeValue[0]);
             // 连续2周有值
             if (3 <= $rem && $rem < 5) {

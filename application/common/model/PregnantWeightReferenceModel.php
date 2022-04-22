@@ -13,6 +13,7 @@
 namespace app\common\model;
 
 
+use think\Db;
 use think\Model;
 
 /**
@@ -25,5 +26,22 @@ class PregnantWeightReferenceModel extends Model
 
     // 孕期体重表
     protected $table = 't_pregnant_weight_reference';
+
+
+    public function fetchRowByWeeksBMI(int $weeks, $bmi = 0)
+    {
+        if ( !$weeks) return [];
+        if ($weeks > 41) $weeks = 41;
+        if ($weeks == 0) $weeks = 1;
+        if ($bmi > 999) $bmi = 999;
+
+        $where = [
+            ['weeks', '=', $weeks],
+            ['min_bmi', '<=', $bmi],
+            ['max_bmi', '>', $bmi]
+        ];
+
+        return Db::table($this->table)->where($where)->find();
+    }
 
 }
