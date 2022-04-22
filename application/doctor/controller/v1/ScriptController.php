@@ -207,7 +207,7 @@ GROUP BY a.consumer_id ');
                 $warningString = '增重过多';
             } else {
 
-                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $lowLimit, $upperLimit);
                 $warningType = $warningRes['warning'];
                 $warningString = $warningRes['warningString'];
             }

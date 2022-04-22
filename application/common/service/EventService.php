@@ -97,6 +97,7 @@ class EventService
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
         $rangeValue = $weightService->getRangeValue($bmi);
+        $curveWeight[0] = $curveWeight['lowLimit'] . '-' . $curveWeight['upperLimit'];
 
         $warningType = '';
         $warningString = '';
@@ -114,7 +115,7 @@ class EventService
                 $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
                 // 体重异常 并且原因是增重过快
                 if ($exception['warningFlag'] == 1 && $exception['type'] == 3) {
-                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
@@ -200,7 +201,7 @@ class EventService
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
                 } else {
 
-                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge);
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
                     $warningType = $warningRes['warning'];
                     $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
@@ -318,7 +319,7 @@ class EventService
                 array_push($message, config('corveweight.late.common')['overweight']['key4']);
             } else {
 
-                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge);
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
                 $warningType = $warningRes['warning'];
                 if ($warningType != '') {
                     $warningFlag = 1;
