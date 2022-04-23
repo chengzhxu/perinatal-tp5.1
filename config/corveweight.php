@@ -64,19 +64,19 @@ return [
             //增重过多
             'overweight' => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的<span style="color: red">增重超过标准</span>',
-                'key2' => '当前孕周合理的增重范围是intervalkg/周，孕期体重总增长范围是increase kg',
+                'key2' => '当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increase kg',
                 'key3' => '孕期增重过多可能导致妊娠期糖尿病、妊娠期高血压疾病、巨大儿、子代肥胖等问题',
                 'key4' => '请调整您的饮食结构，加强运动，将增重控制在合理范围',
             ],
             'little'     => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的<span style="color: red">增重低于标准</span>',
-                'key2' => '当前孕周合理的增重范围是intervalkg/周，孕期体重总增长范围是increase kg',
+                'key2' => '当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increase kg',
                 'key3' => '请您加强营养摄入，将体重增长达到合理范围',
                 'key4' => '孕期增重不足可能导致早产、婴儿低出生体重等问题',
             ],
             'minus'     => [ // 负数
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的<span style="color:red;">增重低于标准</span>',
-                'key2' => '当前孕周合理的增重范围是intervalkg/周，孕期体重总增长范围是increase kg',
+                'key2' => '当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increase kg',
                 'key3' => '孕期增重不足可能导致早产、婴儿低出生体重等问题',
                 'key4' => '请向医生咨询，结合胎儿的生长状况来确定合理的体重管理方案',
             ],
@@ -87,7 +87,7 @@ return [
             ],
             'reasonable' => [
                 'key1' => '亲爱的孕妈妈，从您的孕midnight期增重曲线显示，您的增重在标准之内',
-                'key2' => '当前孕周合理的增重范围是intervalkg/周，孕期体重总增长范围是increase kg',
+                'key2' => '当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increase kg',
                 'key3' => '请继续保持良好的饮食和运动习惯，保持体重持续合理的增长',
             ],
         ],
