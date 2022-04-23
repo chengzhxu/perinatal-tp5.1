@@ -126,6 +126,13 @@ class ConsumerPregnancyWeightRepo
             ->limit(1)
             ->find();
 
+        //去除小数末尾的0
+        if($res){
+            $res['lowLimit'] = floatval($res['lowLimit']);
+            $res['upperLimit'] = floatval($res['upperLimit']);
+            $res['midlineLimit'] = floatval($res['midlineLimit']);
+        }
+
         return $res;
     }
 

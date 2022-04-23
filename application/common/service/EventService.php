@@ -97,7 +97,7 @@ class EventService
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
         $rangeValue = $weightService->getRangeValue($bmi);
-        $curveWeight[0] = $curveWeight['lowLimit'] . '-' . $curveWeight['upperLimit'];
+        $rangeValue[0] = $curveWeight['lowLimit'] . '-' . $curveWeight['upperLimit'];
 
         $warningType = '';
         $warningString = '';
