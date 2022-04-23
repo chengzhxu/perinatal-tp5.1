@@ -424,6 +424,11 @@ class WeightService
 
             $item['gestationAge'] = strval($item['gestationAge']);
 
+            //去除小数末尾的0
+            $item['lowLimit'] = floatval($item['lowLimit']);
+            $item['upperLimit'] = floatval($item['upperLimit']);
+            $item['midlineLimit'] = floatval($item['midlineLimit']);
+
             return $item;
 
         }, $curves);

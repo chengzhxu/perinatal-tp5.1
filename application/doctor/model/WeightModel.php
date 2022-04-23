@@ -114,7 +114,7 @@ class WeightModel
     public function getPregnancyWeight($idList)
     {
 
-        return Db::table('t_wx_consumer_info')
+        $res = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_consumer_pregnancy_weight weight', 'consumerInfo.id = weight.consumer_id')
             ->where(
@@ -128,6 +128,12 @@ class WeightModel
             ->field('consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
+        foreach ($res as &$row){
+            $row['weightLowLimit'] = floatval($row['weightLowLimit']);
+            $row['weightUpperLimit'] = floatval($row['weightUpperLimit']);
+        }
+
+        return $res;
     }
 
     public function getWeightReportList($where, $page, $pageSize)
