@@ -1672,6 +1672,56 @@ class StudioController extends UserInfoController
         }
     }
 
+
+
+    /**
+     * 添加复诊打卡
+    */
+    public function saveVisit(){
+        $data = [
+            'consumerId' => input('consumerId'),
+            'visitTime' => input('visitTime'),
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require',
+                'visitTime' => 'require|dateFormat:Y-m-d H:i',
+            ]
+        );
+        if (!$validate->check($data)) {
+            self::returnMsg(4400);
+        }
+
+        $result = (new StudioService())->saveVisit($data);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
+
+    /**
+     * 复诊记录列表
+    */
+    public function visitRecords(){
+        $data = [
+            'consumerId' => input('consumerId')
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require'
+            ]
+        );
+        if (!$validate->check($data)) {
+            self::returnMsg(4400);
+        }
+
+        $result = (new StudioService())->getVisitRecords($data);
+        $data = isset($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+
+
     private function riskIllnessBmi($consumerId)
     {
 

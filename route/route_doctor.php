@@ -195,6 +195,12 @@ Route::group(
         Route::rule('/getReportPermissionStatus', 'doctor/:version.studio/getReportPermissionStatus', 'get|options');
 
         Route::rule('/getReportSetting', 'doctor/:version.studio/getReportSetting', 'get|options');
+
+        //添加复诊打卡信息
+        Route::rule('/saveVisit', 'doctor/:version.studio/saveVisit', 'post|options');
+
+        //复诊记录信息
+        Route::rule('/visitRecords', 'doctor/:version.studio/visitRecords', 'get|options');
     }
 )->middleware('log');
 
