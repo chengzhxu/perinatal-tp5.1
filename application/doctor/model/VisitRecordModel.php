@@ -33,11 +33,7 @@ class VisitRecordModel extends Model
             'consumer_id' => $params['consumerId'],
             'is_delete' => 0
         ];
-        $gdmField = [
-            "id",
-            "DATE_FORMAT(create_time,'%Y-%m-%d') createTime",
-            "current_group as groupLabel"
-        ];
+        $gdmField = ["id", "create_time as createTime", "current_group as groupLabel"];
         return Db::name('t_log_intervention')
             ->where($where)->field($gdmField)
             ->order('id desc')
@@ -55,7 +51,7 @@ class VisitRecordModel extends Model
             'is_audio' => 0
         ];
 
-        $riskField = ["id", "DATE_FORMAT(create_time,'%Y-%m-%d') createTime", "group_label as groupLabel"];
+        $riskField = ["id", "create_time as createTime", "group_label as groupLabel"];
         return Db::name('t_risk_screening_result')
             ->where($where)->field($riskField)
             ->order('id desc')
@@ -71,7 +67,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "DATE_FORMAT(create_time,'%Y-%m-%d') createTime",];
+        $riskField = ["id", "create_time as createTime",];
         return Db::name('t_ffq_questionnaire_result')
             ->where($where)->field($riskField)
             ->order('id desc')

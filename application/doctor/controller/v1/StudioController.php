@@ -1713,7 +1713,6 @@ class StudioController extends UserInfoController
         }
 
         $result = (new StudioService())->getVisitRecords($data);
-        print_r($result);exit();
         $data = isset($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
