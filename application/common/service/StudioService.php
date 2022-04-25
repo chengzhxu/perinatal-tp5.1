@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\StudioModel;
+use app\doctor\model\VisitRecordModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\facade\Cache;
@@ -177,5 +178,89 @@ class StudioService
         $recipe['oldRecipe'] = $computer['oldRecipe'];
 
         return $recipe;
+    }
+
+
+    /**
+     * 添加用户复诊记录
+    */
+    public function saveVisit(array $params){
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+            if(empty($params['visitTime'])) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
+
+            $visitData = [
+                'consumer_id' => $params['consumerId'],
+                'visit_time' => $params['visitTime']
+            ];
+
+            if( !(new VisitRecordModel())->insertGetId($visitData)){
+                return ['code' => 610002, 'msg' => '复诊记录添加失败'];
+            }
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+
+    /**
+     * 复诊记录信息
+    */
+    public function getVisitRecords(array $params){
+        $result = [];
+
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+
+            $visitModel = new VisitRecordModel();
+
+            $visitDateRes = $visitModel->where(['consumer_id' => $params['consumerId']])->select()->toArray();
+
+            $alreadyDate = [];
+            $gdmList = $visitModel->getInterventionList($params);
+            $riskList = $visitModel->getRiskList($params);
+            $ffqList = $visitModel->getFfqList($params);
+            foreach ($gdmList as $row){
+                if(!in_array($row['createTime'], $alreadyDate)) $alreadyDate[] = $row['createTime'];
+
+                $row['type'] = 'GDM';
+                $result[] = $row;
+            }
+            foreach ($riskList as $row){
+                if(!in_array($row['createTime'], $alreadyDate)) $alreadyDate[] = $row['createTime'];
+
+                $row['type'] = 'risk';
+                $result[] = $row;
+            }
+            foreach ($ffqList as $row){
+                if(!in_array($row['createTime'], $alreadyDate)) $alreadyDate[] = $row['createTime'];
+
+                $row['type'] = 'ffq';
+                $result[] = $row;
+            }
+
+            foreach ($visitDateRes as $row){
+                if( !empty($row['visit_time'])){
+                    $date = date('Y-m-d', strtotime($row['visit_time']));
+                    if(!in_array($date, $alreadyDate)) {
+                        $result[] = [
+                            'createTime' => $date,
+                            'id' => 0,
+                            'type' => '',
+                            'groupLabel' => ''
+                        ];
+                    }
+                }
+            }
+
+            $sortCols = array_column($result, 'createTime');
+            array_multisort($sortCols, SORT_DESC, $result );
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => '', 'data' => $result];
     }
 }
