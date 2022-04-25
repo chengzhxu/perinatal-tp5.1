@@ -476,6 +476,7 @@ class WeightService
      */
     public function getWeightCurve($bmi)
     {
+        if ($bmi > 999) $bmi = 999;
         $where = [
             ['min_bmi', '<=', $bmi],
             ['max_bmi', '>', $bmi]
