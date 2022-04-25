@@ -49,13 +49,13 @@ return [
         'common' => [
             //增重过多
             'overweight' => [
-                'key1' => '该孕妇的孕midnight期<span style="color: red">增重超过标准</span>，其孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
+                'key1' => '该孕妇的孕midnight期<span style="color: red">增重超过标准</span>，当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increasekg',
             ],
             'little'     => [
-                'key1' => '该孕妇的孕midnight期<span style="color: red">增重低于标准</span>，其孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
+                'key1' => '该孕妇的孕midnight期<span style="color: red">增重低于标准</span>，当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increasekg',
             ],
             'reasonable' => [
-                'key1' => '该孕妇的孕midnight期增重在标准之内，其孕midnight期合理的增重范围是intervalkg/周，孕期总体重增长为increasekg',
+                'key1' => '该孕妇的孕midnight期增重在标准之内，当前孕周合理的增重范围是intervalkg，孕期体重总增长范围是increasekg',
             ],
             'too_fast' => [
                 'key1' => '该孕妇近期<span style="color: red">增重过快</span>',
