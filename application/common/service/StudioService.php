@@ -228,7 +228,7 @@ class StudioService
             $visitRes = [];
 
             foreach ($gdmList as $row){
-                $row['type'] = 'GDM';
+                $row['type'] = 'gdm';
                 $visitRes[] = $row;
             }
             foreach ($riskList as $row){
@@ -277,6 +277,6 @@ class StudioService
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
 
-        return ['code' => 200, 'msg' => '', 'data' => $result];
+        return ['code' => 200, 'msg' => '', 'data' => ['data' => $result]];
     }
 }
