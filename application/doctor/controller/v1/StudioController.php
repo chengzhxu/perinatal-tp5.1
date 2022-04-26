@@ -1722,6 +1722,30 @@ class StudioController extends UserInfoController
     }
 
 
+    /**
+     * 撤销复诊打卡
+     */
+    public function revocationVisit(){
+        $data = [
+            'consumerId' => input('consumerId'),
+            'id' => input('id'),
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require',
+                'id' => 'require'
+            ]
+        );
+        if (!$validate->check($data)) {
+            self::returnMsg(4400);
+        }
+
+        $result = (new StudioService())->revocationVisit($data);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
+
 
     private function riskIllnessBmi($consumerId)
     {

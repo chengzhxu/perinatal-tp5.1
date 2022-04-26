@@ -224,11 +224,16 @@ class StudioService
 
             $visitModel = new VisitRecordModel();
 
-            $visitDateRes = $visitModel->where(['consumer_id' => $params['consumerId']])->select()->toArray();
+            $visitWhere = [
+                'consumer_id' => $params['consumerId'],
+                'is_delete' => 0
+            ];
+            $visitDateRes = $visitModel->where($visitWhere)->select()->toArray();
 
-            $gdmList = $visitModel->getInterventionList($params);
-            $riskList = $visitModel->getRiskList($params);
-            $ffqList = $visitModel->getFfqList($params);
+            $gdmList = $visitModel->getInterventionList($params);       //GDM
+            $riskList = $visitModel->getRiskList($params);              //高危筛查
+            $ffqList = $visitModel->getFfqList($params);                //FFQ
+            $foodList = $visitModel->getFoodList($params);              //膳食
 
             $visitRes = [];
 
@@ -242,6 +247,10 @@ class StudioService
             }
             foreach ($ffqList as $row){
                 $row['type'] = 'ffq';
+                $visitRes[] = $row;
+            }
+            foreach ($foodList as $row){
+                $row['type'] = 'food';
                 $visitRes[] = $row;
             }
 
@@ -284,5 +293,33 @@ class StudioService
         }
 
         return ['code' => 200, 'msg' => '', 'data' => ['data' => $result]];
+    }
+
+
+    /**
+     * 撤销用户复诊记录
+     */
+    public function revocationVisit(array $params){
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+            if(empty($params['id'])) return ['code' => 610001, 'msg' => '复诊ID不能为空'];
+
+            $visitModel = new VisitRecordModel();
+
+            $where = ['id' => $params['id']];
+            $visit = $visitModel->where($where)->find();
+            if( !$visit || $visit['consumer_id'] != $params['consumerId']) {
+                return ['code' => 610002, 'msg' => '未找到对应的复诊记录'];
+            }
+            $set = [
+                'is_delete' => 1,
+                'update_time' => date('Y-m-d H:i:s')
+            ];
+            if( !$visitModel->update($set, $where)) return ['code' => 610002, 'msg' => '撤销复诊记录失败'];
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
     }
 }
