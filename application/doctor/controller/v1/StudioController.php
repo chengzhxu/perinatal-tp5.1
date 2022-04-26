@@ -1692,6 +1692,7 @@ class StudioController extends UserInfoController
         if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
+        $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $result = (new StudioService())->saveVisit($data);
 
