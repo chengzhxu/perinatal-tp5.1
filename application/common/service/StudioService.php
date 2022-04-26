@@ -201,6 +201,7 @@ class StudioService
                 'visit_time' => $visitTime
             ];
             if( !$visitModel->where($visitData)->find()){
+                $visitData['rel_outpatient_id'] = $params['relOutpatientId'];
                 if( !(new VisitRecordModel())->insertGetId($visitData)){
                     return ['code' => 610002, 'msg' => '复诊记录添加失败'];
                 }

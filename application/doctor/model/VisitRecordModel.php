@@ -88,4 +88,39 @@ class VisitRecordModel extends Model
             ->where($where)->field($riskField)
             ->select();
     }
+
+
+    public function countVisitNum($relOutpatient, $date)
+    {
+        $where = [
+            ['rel_outpatient_id', '=', $relOutpatient],
+            ['is_delete', '=', 0],
+            ['visit_time', 'like', $date . '%']
+        ];
+        $res = Db::table($this->table)->where($where)->field('count(DISTINCT(consumer_id)) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+    public function countUnVisitNum($relOutpatient, $date)
+    {
+        $where = [
+            ['rel_outpatient_id', '=', $relOutpatient],
+            ['is_delete', '=', 0],
+            ['visit_time', 'like', $date . '%']
+        ];
+
+        $consumerArr = Db::table($this->table)->where($where)
+            ->field('consumer_id')
+            ->group('consumer_id')
+            ->select();
+        $visitIdArr = array_column($consumerArr, 'consumer_id');
+
+        $unVisitWhere = [
+            ['is_sign', '=', 0]
+        ];
+        if($visitIdArr) $unVisitWhere[] = ['consumer_id', 'not in', $visitIdArr];
+
+        return (new VisitModel())->countNum($relOutpatient, $date, '%Y-%m-%d', $unVisitWhere);
+    }
 }

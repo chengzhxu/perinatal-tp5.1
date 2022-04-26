@@ -24,6 +24,7 @@ use app\consumer\model\BloodSugarModel;
 use app\doctor\model\ConsumerVisitModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\VisitModel;
+use app\doctor\model\VisitRecordModel;
 use app\doctor\model\WxDoctorInfoModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
@@ -814,6 +815,10 @@ class VisitController extends UserInfoController
         $result['dayTotal'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', []);
         // 计算今日就诊量
         $result['daySignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', ['is_sign' => 1]);
+
+        $visitRecordModel  = new VisitRecordModel();
+        $result['dayVisitNum'] = $visitRecordModel->countVisitNum($outpatientId, $data['dateTime']);    //今日复诊量
+        $result['dayUnVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $data['dateTime']);//今日未复诊量
 
         self::returnMsg(200, $result);
     }
