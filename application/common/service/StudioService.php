@@ -258,7 +258,7 @@ class StudioService
                 if( !empty($row['visit_time'])){
                     $visitRes[] = [
                         'createTime' => $row['visit_time'],
-                        'id' => 0,
+                        'id' => $row['id'],
                         'type' => 'visitFinish',
                         'groupLabel' => ''
                     ];
