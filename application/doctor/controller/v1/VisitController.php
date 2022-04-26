@@ -818,7 +818,7 @@ class VisitController extends UserInfoController
 
         $visitRecordModel  = new VisitRecordModel();
         $result['dayVisitNum'] = $visitRecordModel->countVisitNum($outpatientId, $data['dateTime']);    //今日复诊量
-        $result['dayUnVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $data['dateTime']);//今日未复诊量
+        $result['daySignVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $data['dateTime']);//今日预约到诊量
 
         self::returnMsg(200, $result);
     }

@@ -116,11 +116,10 @@ class VisitRecordModel extends Model
             ->select();
         $visitIdArr = array_column($consumerArr, 'consumer_id');
 
-        $unVisitWhere = [
-            ['is_sign', '=', 0]
-        ];
-        if($visitIdArr) $unVisitWhere[] = ['consumer_id', 'not in', $visitIdArr];
+        if( !$visitIdArr) return 0;
 
-        return (new VisitModel())->countNum($relOutpatient, $date, '%Y-%m-%d', $unVisitWhere);
+        $visitWhere[] = ['consumer_id', 'in', $visitIdArr];
+
+        return (new VisitModel())->countNum($relOutpatient, $date, '%Y-%m-%d', $visitWhere);
     }
 }
