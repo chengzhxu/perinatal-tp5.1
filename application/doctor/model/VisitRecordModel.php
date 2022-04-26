@@ -67,10 +67,25 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime",];
+        $riskField = ["id", "create_time as createTime"];
         return Db::name('t_ffq_questionnaire_result')
             ->where($where)->field($riskField)
-            ->order('id desc')
+            ->select();
+    }
+
+
+    /**
+     * 膳食
+     */
+    public function getFoodList(array $params){
+        $where = [
+            'consumer_id' => $params['consumerId'],
+            'is_delete' => 0,
+        ];
+
+        $riskField = ["id", "create_time as createTime", "current_group as groupLabel"];
+        return Db::name('t_food_accurate')
+            ->where($where)->field($riskField)
             ->select();
     }
 }
