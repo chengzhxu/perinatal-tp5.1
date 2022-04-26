@@ -187,13 +187,18 @@ class StudioService
     public function saveVisit(array $params){
         try {
             if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
-            if(empty($params['visitTime'])) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
+            $visitTime = !empty($params['visitTime']) ? $params['visitTime'] : '';
+            if( !$visitTime) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
+            $timePoint = !empty($params['timePoint']) ? $params['timePoint'] : 'am';        //am：上午； pm：下午
+            if($timePoint == 'pm'){
+                $visitTime = date('Y-m-d H:i', strtotime($visitTime) + 12 * 3600);
+            }
 
             $visitModel = new VisitRecordModel();
 
             $visitData = [
                 'consumer_id' => $params['consumerId'],
-                'visit_time' => $params['visitTime']
+                'visit_time' => $visitTime
             ];
             if( !$visitModel->where($visitData)->find()){
                 if( !(new VisitRecordModel())->insertGetId($visitData)){
