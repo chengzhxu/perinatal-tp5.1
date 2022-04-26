@@ -1679,11 +1679,12 @@ class StudioController extends UserInfoController
         $data = [
             'consumerId' => input('consumerId'),
             'visitTime' => input('visitTime'),
+            'timePoint' => input('timePoint'),
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'visitTime' => 'require|dateFormat:Y-m-d H:i',
+                'visitTime' => 'require|dateFormat:Y-m-d H:i'
             ]
         );
         if (!$validate->check($data)) {
