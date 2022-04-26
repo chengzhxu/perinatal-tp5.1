@@ -278,6 +278,7 @@ class StudioService
                 $item[]=  $row;
                 $toDay = $date;
             }
+            if($item) $result[] = ['date' => $toDay, 'item' => $item];
         }catch (\Exception $e){
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
