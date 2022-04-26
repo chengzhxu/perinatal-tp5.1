@@ -67,7 +67,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime"];
+        $riskField = ["id", "create_time as createTime", "operation_token as operationToken"];
         return Db::name('t_ffq_questionnaire_result')
             ->where($where)->field($riskField)
             ->select();
