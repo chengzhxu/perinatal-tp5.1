@@ -57,7 +57,8 @@ class WeightController extends UserInfoController
         if ($weightStatus != '') {
             switch ($weightStatus) {
                 case 1 :
-                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1';
+                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1 
+                    and (weight.weight_change < weight.weight_low_limit or weight.weight_change > weight.weight_upper_limit)';
                     break;
 
                 case 2 :
