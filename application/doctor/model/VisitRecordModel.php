@@ -33,7 +33,7 @@ class VisitRecordModel extends Model
             'consumer_id' => $params['consumerId'],
             'is_delete' => 0
         ];
-        $gdmField = ["id", "create_time as createTime", "current_group as groupLabel"];
+        $gdmField = ["id", "create_time as createTime", "current_group as groupLabel", "extra_type as extraType"];
         return Db::name('t_log_intervention')
             ->where($where)->field($gdmField)
             ->order('id desc')
@@ -83,8 +83,40 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime"];
+        $riskField = ["id", "create_time as createTime", "channel_type as channelType"];
         return Db::name('t_food_accurate')
+            ->where($where)->field($riskField)
+            ->select();
+    }
+
+
+    /**
+     * 体重
+    */
+    public function getWeightList(array $params){
+        $where = [
+            'consumer_id' => $params['consumerId'],
+            'is_delete' => 0,
+        ];
+
+        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "current_group as groupLabel"];
+        return Db::name('t_weight_report')
+            ->where($where)->field($riskField)
+            ->select();
+    }
+
+
+    /**
+     * 血糖预防报告
+    */
+    public function getBloodList(array $params){
+        $where = [
+            'consumer_id' => $params['consumerId'],
+            'is_delete' => 0,
+        ];
+
+        $riskField = ["id", "record_date as recordDate", "create_time as createTime"];
+        return Db::name('t_blood_report')
             ->where($where)->field($riskField)
             ->select();
     }

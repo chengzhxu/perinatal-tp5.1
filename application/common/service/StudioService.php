@@ -234,12 +234,14 @@ class StudioService
             $gdmList = $visitModel->getInterventionList($params);       //GDM
             $riskList = $visitModel->getRiskList($params);              //高危筛查
             $ffqList = $visitModel->getFfqList($params);                //FFQ
-            $foodList = $visitModel->getFoodList($params);              //膳食
+            $foodList = $visitModel->getFoodList($params);              //24小时膳食
+            $weightList = $visitModel->getWeightList($params);              //孕期体重
+            $bloodList = $visitModel->getBloodList($params);              //血糖预防报告
 
             $visitRes = [];
 
             foreach ($gdmList as $row){
-                $row['type'] = 'gdm';
+                $row['type'] = $row['extraType'] == 1 ? 'dietaryGuidanceReport' : 'gdm';
                 $visitRes[] = $row;
             }
             foreach ($riskList as $row){
@@ -251,7 +253,15 @@ class StudioService
                 $visitRes[] = $row;
             }
             foreach ($foodList as $row){
-                $row['type'] = 'food';
+                $row['type'] = $row['channelType'] == 1 ? 'gdmFood' : 'food';
+                $visitRes[] = $row;
+            }
+            foreach ($weightList as $row){
+                $row['type'] = 'weight';
+                $visitRes[] = $row;
+            }
+            foreach ($bloodList as $row){
+                $row['type'] = 'blood';
                 $visitRes[] = $row;
             }
 
@@ -272,10 +282,15 @@ class StudioService
             $toDay = '';
             $item = [];
             foreach ($visitRes as $row){
-                $dateTime = strtotime($row['createTime']);
-                $date = date('Y-m-d', $dateTime);
-                $row['time'] = date('H:i', $dateTime);
-
+                if($row['type'] == 'weight' || $row['type'] == 'blood'){
+                    $date = $row['recordDate'];
+                    $row['time'] = date('H:i', strtotime($row['createTime']));
+                    unset($row['recordDate']);
+                }else{
+                    $dateTime = strtotime($row['createTime']);
+                    $date = date('Y-m-d', $dateTime);
+                    $row['time'] = date('H:i', $dateTime);
+                }
                 unset($row['createTime']);
 
                 if($toDay && $toDay != $date){
