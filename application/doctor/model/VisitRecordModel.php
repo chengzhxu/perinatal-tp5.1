@@ -33,7 +33,7 @@ class VisitRecordModel extends Model
             'consumer_id' => $params['consumerId'],
             'is_delete' => 0
         ];
-        $gdmField = ["id", "create_time as createTime", "current_group as groupLabel", "extra_type as extraType"];
+        $gdmField = ["id", "create_time as createTime", "current_group as groupLabel", "extra_type as extraType", "is_send as isSend"];
         return Db::name('t_log_intervention')
             ->where($where)->field($gdmField)
             ->order('id desc')
@@ -51,7 +51,7 @@ class VisitRecordModel extends Model
             'is_audio' => 0
         ];
 
-        $riskField = ["id", "create_time as createTime", "group_label as groupLabel"];
+        $riskField = ["id", "create_time as createTime", "group_label as groupLabel", "is_send as isSend"];
         return Db::name('t_risk_screening_result')
             ->where($where)->field($riskField)
             ->order('id desc')
@@ -67,7 +67,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime", "operation_token as operationToken"];
+        $riskField = ["id", "create_time as createTime", "operation_token as operationToken", "is_send as isSend"];
         return Db::name('t_ffq_questionnaire_result')
             ->where($where)->field($riskField)
             ->select();
@@ -83,7 +83,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime", "channel_type as channelType"];
+        $riskField = ["id", "create_time as createTime", "channel_type as channelType", "is_send as isSend"];
         return Db::name('t_food_accurate')
             ->where($where)->field($riskField)
             ->select();
@@ -99,7 +99,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "current_group as groupLabel"];
+        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "current_group as groupLabel", "is_send as isSend"];
         return Db::name('t_weight_report')
             ->where($where)->field($riskField)
             ->select();
@@ -115,7 +115,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "record_date as recordDate", "create_time as createTime"];
+        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "is_send as isSend"];
         return Db::name('t_blood_report')
             ->where($where)->field($riskField)
             ->select();
