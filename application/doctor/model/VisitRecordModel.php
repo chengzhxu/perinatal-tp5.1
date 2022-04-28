@@ -83,7 +83,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "create_time as createTime", "current_group as groupLabel"];
+        $riskField = ["id", "create_time as createTime"];
         return Db::name('t_food_accurate')
             ->where($where)->field($riskField)
             ->select();
