@@ -137,77 +137,81 @@ class DataShowModel
             ->select();
     }
 
-    public function regConsumerNum()
+    public function regConsumerNum($cutTime = '')
     {
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+            ['consumerInfo.perfect_status', '=', 1]
+        ];
+        if($cutTime) $where[] = ['consumerInfo.reg_time', '<', $cutTime];
+
         return Db::table('t_attention')
             ->alias('attention')
             ->join('t_wx_consumer_info consumerInfo', 'attention.attention_user = consumerInfo.id')
-            ->where(
-                [
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                    'consumerInfo.perfect_status' => 1
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
             ->select();
     }
 
-    public function visitNum()
+    public function visitNum($cutTime = '')
     {
+        $where = [
+            ['visit.op_status', '=', 0],
+            ['visit.is_delete', '=', 0],
+            ['consumerInfo.perfect_status', '=', 1],
+        ];
+        if($cutTime) $where[] = ['visit.create_time', '<', $cutTime];
+
         return Db::table('t_consumer_visit')
             ->alias('visit')
             ->join('t_wx_consumer_info consumerInfo', 'visit.consumer_id = consumerInfo.id')
-            ->where(
-                [
-                    'visit.op_status' => 0,
-                    'visit.is_delete' => 0,
-                    'consumerInfo.perfect_status' => 1,
-                ]
-            )
+            ->where($where)
             ->group('visit.rel_outpatient_id')
             ->field('visit.rel_outpatient_id hospitalOutpatientId, count(consumerInfo.id) num')
             ->select();
     }
 
-    public function ffqNum($pregnancyState)
+    public function ffqNum($pregnancyState, $cutTime = '')
     {
+        $where = [
+            ['result.is_save', '=', 1],
+            ['result.pregnancy_state', '=', $pregnancyState],
+            ['result.is_delete', '=', 0],
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+        ];
+        if($cutTime) $where[] = ['result.create_time', '<', $cutTime];
+
         return Db::table('t_ffq_questionnaire_result')
             ->alias('result')
             ->join('t_attention attention', 'result.consumer_id = attention.attention_user')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
-            ->where(
-                [
-                    'result.is_save' => 1,
-                    'result.pregnancy_state' => $pregnancyState,
-                    'result.is_delete' => 0,
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct result.consumer_id, result.id) num')
             ->select();
     }
 
-    public function gdmNum($pregnancyState)
+    public function gdmNum($pregnancyState, $cutTime = '')
     {
+        $where = [
+            ['intervention.pregnancy_state', '=', $pregnancyState],
+            ['intervention.is_delete', '=', 0],
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+        ];
+        if($cutTime) $where[] = ['intervention.create_time', '<', $cutTime];
+
         return Db::table('t_log_intervention')
             ->alias('intervention')
             ->join('t_attention attention', 'intervention.consumer_id = attention.attention_user')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = intervention.consumer_id')
-            ->where(
-                [
-                    'intervention.pregnancy_state' => $pregnancyState,
-                    'intervention.is_delete' => 0,
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct intervention.consumer_id, intervention.id) num')
             ->select();
@@ -237,61 +241,64 @@ class DataShowModel
             ->select();
     }
 
-    public function accurate()
+    public function accurate($cutTime = '')
     {
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+            ['accurate.is_save', '=', 1],
+            ['accurate.is_delete', '=', 0],
+        ];
+        if($cutTime) $where[] = ['accurate.create_time', '<', $cutTime];
+
         return Db::table('t_food_accurate')
             ->alias('accurate')
             ->join('t_wx_consumer_info consumerInfo', 'accurate.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
-            ->where(
-                [
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                    'accurate.is_save' => 1,
-                    'accurate.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id, accurate.id) num')
             ->select();
     }
 
-    public function weight()
+    public function weight($cutTime = '')
     {
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+            ['report.is_save', '=', 1],
+            ['report.is_delete', '=', 0],
+        ];
+        if($cutTime) $where[] = ['report.create_time', '<', $cutTime];
+
         return Db::table('t_weight_report')
             ->alias('report')
             ->join('t_wx_consumer_info consumerInfo', 'report.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
-            ->where(
-                [
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                    'report.is_save' => 1,
-                    'report.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id, report.id) num')
             ->select();
     }
 
-    public function risk()
+    public function risk($cutTime = '')
     {
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['attention.is_delete', '=', 0],
+            ['risk.is_delete', '=', 0],
+            ['risk.is_send', '=', 1],
+        ];
+        if($cutTime) $where[] = ['risk.create_time', '<', $cutTime];
+
         return Db::table('t_risk_screening_result')
             ->alias('risk')
             ->join('t_wx_consumer_info consumerInfo', 'risk.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
-            ->where(
-                [
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
-                    'risk.is_delete' => 0,
-                    'risk.is_send' => 1,
-                ]
-            )
+            ->where($where)
             ->group('attention.attention_source')
             ->field('attention.attention_source hospitalOutpatientId, count(distinct consumerInfo.id) num')
             ->select();
