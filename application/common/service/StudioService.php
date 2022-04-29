@@ -241,7 +241,12 @@ class StudioService
             $visitRes = [];
 
             foreach ($gdmList as $row){
-                $row['type'] = $row['extraType'] == 1 ? 'dietaryGuidanceReport' : 'gdm';
+                $type = 'gdm';
+                if($row['extraType'] == 1){
+                    $type = 'dietaryGuidanceReport';
+                    $row['groupLabel'] = '';
+                }
+                $row['type'] = $type;
                 $visitRes[] = $row;
             }
             foreach ($riskList as $row){
