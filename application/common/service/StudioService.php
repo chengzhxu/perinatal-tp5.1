@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\StudioModel;
+use app\doctor\model\VisitRecordModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\facade\Cache;
@@ -177,5 +178,169 @@ class StudioService
         $recipe['oldRecipe'] = $computer['oldRecipe'];
 
         return $recipe;
+    }
+
+
+    /**
+     * 添加用户复诊记录
+    */
+    public function saveVisit(array $params){
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+            $visitTime = !empty($params['visitTime']) ? $params['visitTime'] : '';
+            if( !$visitTime) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
+            $timePoint = !empty($params['timePoint']) ? $params['timePoint'] : 'am';        //am：上午； pm：下午
+            if($timePoint == 'pm'){
+                $visitTime = date('Y-m-d H:i', strtotime($visitTime) + 12 * 3600);
+            }
+
+            $visitModel = new VisitRecordModel();
+
+            $visitData = [
+                'consumer_id' => $params['consumerId'],
+                'visit_time' => $visitTime
+            ];
+            if( !$visitModel->where($visitData)->find()){
+                $visitData['rel_outpatient_id'] = $params['relOutpatientId'];
+                if( !(new VisitRecordModel())->insertGetId($visitData)){
+                    return ['code' => 610002, 'msg' => '复诊记录添加失败'];
+                }
+            }
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+
+    /**
+     * 复诊记录信息
+    */
+    public function getVisitRecords(array $params){
+        $result = [];
+
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+
+            $visitModel = new VisitRecordModel();
+
+            $visitWhere = [
+                'consumer_id' => $params['consumerId'],
+                'is_delete' => 0
+            ];
+            $visitDateRes = $visitModel->where($visitWhere)->select()->toArray();
+
+            $gdmList = $visitModel->getInterventionList($params);       //GDM
+            $riskList = $visitModel->getRiskList($params);              //高危筛查
+            $ffqList = $visitModel->getFfqList($params);                //FFQ
+            $foodList = $visitModel->getFoodList($params);              //24小时膳食
+            $weightList = $visitModel->getWeightList($params);              //孕期体重
+            $bloodList = $visitModel->getBloodList($params);              //血糖预防报告
+
+            $visitRes = [];
+
+            foreach ($gdmList as $row){
+                $type = 'gdm';
+                if($row['extraType'] == 1){
+                    $type = 'dietaryGuidanceReport';
+                    $row['groupLabel'] = '';
+                }
+                $row['type'] = $type;
+                $visitRes[] = $row;
+            }
+            foreach ($riskList as $row){
+                $row['type'] = 'risk';
+                $visitRes[] = $row;
+            }
+            foreach ($ffqList as $row){
+                $row['type'] = 'ffq';
+                $visitRes[] = $row;
+            }
+            foreach ($foodList as $row){
+                $row['type'] = $row['channelType'] == 1 ? 'gdmFood' : 'food';
+                $visitRes[] = $row;
+            }
+            foreach ($weightList as $row){
+                $row['type'] = 'weight';
+                $visitRes[] = $row;
+            }
+            foreach ($bloodList as $row){
+                $row['type'] = 'blood';
+                $visitRes[] = $row;
+            }
+
+            foreach ($visitDateRes as $row){
+                if( !empty($row['visit_time'])){
+                    $visitRes[] = [
+                        'createTime' => $row['visit_time'],
+                        'id' => $row['id'],
+                        'type' => 'visitFinish',
+                        'groupLabel' => ''
+                    ];
+                }
+            }
+
+            $sortCols = array_column($visitRes, 'createTime');
+            array_multisort($sortCols, SORT_DESC, $visitRes );
+
+            $toDay = '';
+            $item = [];
+            foreach ($visitRes as $row){
+                if($row['type'] == 'weight' || $row['type'] == 'blood'){
+                    $date = $row['recordDate'];
+                    $row['time'] = date('H:i', strtotime($row['createTime']));
+                    unset($row['recordDate']);
+                }else{
+                    $dateTime = strtotime($row['createTime']);
+                    $date = date('Y-m-d', $dateTime);
+                    $row['time'] = date('H:i', $dateTime);
+                }
+                unset($row['createTime']);
+
+                if($toDay && $toDay != $date){
+                    $result[] = [
+                        'date' => $toDay,
+                        'item' => $item
+                    ];
+                    $item = [];
+                }
+                $item[]=  $row;
+                $toDay = $date;
+            }
+            if($item) $result[] = ['date' => $toDay, 'item' => $item];
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => '', 'data' => ['data' => $result]];
+    }
+
+
+    /**
+     * 撤销用户复诊记录
+     */
+    public function revocationVisit(array $params){
+        try {
+            if(empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
+            if(empty($params['id'])) return ['code' => 610001, 'msg' => '复诊ID不能为空'];
+
+            $visitModel = new VisitRecordModel();
+
+            $where = ['id' => $params['id']];
+            $visit = $visitModel->where($where)->find();
+            if( !$visit || $visit['consumer_id'] != $params['consumerId']) {
+                return ['code' => 610002, 'msg' => '未找到对应的复诊记录'];
+            }
+            $set = [
+                'is_delete' => 1,
+                'update_time' => date('Y-m-d H:i:s')
+            ];
+            if( !$visitModel->update($set, $where)) return ['code' => 610002, 'msg' => '撤销复诊记录失败'];
+        }catch (\Exception $e){
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
     }
 }
