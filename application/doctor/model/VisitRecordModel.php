@@ -99,7 +99,7 @@ class VisitRecordModel extends Model
             'is_delete' => 0,
         ];
 
-        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "current_group as groupLabel", "is_send as isSend"];
+        $riskField = ["id", "record_date as recordDate", "create_time as createTime", "is_send as isSend"];
         return Db::name('t_weight_report')
             ->where($where)->field($riskField)
             ->select();
