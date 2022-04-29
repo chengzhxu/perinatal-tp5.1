@@ -94,6 +94,9 @@ class DataShowController extends Controller
     public function record(Request $request, DataShowService $dataShowService)
     {
 
+        $date = $request->post('date');           //截止日期
+        $cutTime = $date ? date("Y-m-d H:i:s", strtotime($date) + 3600 * 24) : '';
+
         $dataShowModel = new DataShowModel();
         $hospital      = $dataShowModel->getHospitalInfo();
 
@@ -109,31 +112,31 @@ class DataShowController extends Controller
         $dataShowService->verifyDoctorNum($data);
 
         // add register consumer num
-        $dataShowService->regConsumerNum($data);
+        $dataShowService->regConsumerNum($data, $cutTime);
 
         // add visit num
-        $dataShowService->visitNum($data);
+        $dataShowService->visitNum($data, $cutTime);
 
         // add ffq num
-        $dataShowService->ffqNum($data);
+        $dataShowService->ffqNum($data, $cutTime);
 
         // add gdm num
-        $dataShowService->gdmNum($data);
+        $dataShowService->gdmNum($data, $cutTime);
 
         // add evaluation num
         $dataShowService->evaluation($data);
 
         // add accurate num
-        $dataShowService->accurate($data);
+        $dataShowService->accurate($data, $cutTime);
 
         // add weight num
-        $dataShowService->weight($data);
+        $dataShowService->weight($data, $cutTime);
 
         // add risk num
-        $dataShowService->risk($data);
+        $dataShowService->risk($data, $cutTime);
 
         // count calculate
-        $dataShowService->diff($data);
+        $dataShowService->diff($data, $date);
 
         (new Weixin())->insertAllCommon('t_log_data_record', $data);
 

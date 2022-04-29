@@ -35,34 +35,33 @@ class DataShowService
         $this->assemble($res, 'first_verify_time', $data, 'verifyTime');
     }
 
-    public function regConsumerNum(&$data)
+    public function regConsumerNum(&$data, $cutTime)
     {
-
-        $res = $this->dataShowModel->regConsumerNum();
+        $res = $this->dataShowModel->regConsumerNum($cutTime);
         $this->assemble($res, 'reg_consumer_num', $data, 'num');
     }
 
-    public function visitNum(&$data)
+    public function visitNum(&$data, $cutTime)
     {
-        $res = $this->dataShowModel->visitNum();
+        $res = $this->dataShowModel->visitNum($cutTime);
         $this->assemble($res, 'visit_num', $data, 'num');
     }
 
-    public function ffqNum(&$data)
+    public function ffqNum(&$data, $cutTime)
     {
-        $progestation = $this->dataShowModel->ffqNum(Constant::PREGNANCY_STATE[0]);
+        $progestation = $this->dataShowModel->ffqNum(Constant::PREGNANCY_STATE[0], $cutTime);
         $this->assemble($progestation, 'ffq_num_progestation', $data, 'num');
 
-        $pregnant = $this->dataShowModel->ffqNum(Constant::PREGNANCY_STATE[1]);
+        $pregnant = $this->dataShowModel->ffqNum(Constant::PREGNANCY_STATE[1], $cutTime);
         $this->assemble($pregnant, 'ffq_num_pregnant', $data, 'num');
     }
 
-    public function gdmNum(&$data)
+    public function gdmNum(&$data, $cutTime)
     {
-        $progestation = $this->dataShowModel->gdmNum(Constant::PREGNANCY_STATE[0]);
+        $progestation = $this->dataShowModel->gdmNum(Constant::PREGNANCY_STATE[0], $cutTime);
         $this->assemble($progestation, 'intervention_num_progestation', $data, 'num');
 
-        $pregnant = $this->dataShowModel->gdmNum(Constant::PREGNANCY_STATE[1]);
+        $pregnant = $this->dataShowModel->gdmNum(Constant::PREGNANCY_STATE[1], $cutTime);
         $this->assemble($pregnant, 'intervention_num_pregnant', $data, 'num');
     }
 
@@ -76,29 +75,34 @@ class DataShowService
         $this->assemble($pregnant, 'gdm_num_pregnant', $data, 'num');
     }
 
-    public function accurate(&$data)
+    public function accurate(&$data, $cutTime)
     {
-        $res = $this->dataShowModel->accurate();
+        $res = $this->dataShowModel->accurate($cutTime);
         $this->assemble($res, 'accurate_num', $data, 'num');
     }
 
-    public function weight(&$data)
+    public function weight(&$data, $cutTime)
     {
-        $res = $this->dataShowModel->weight();
+        $res = $this->dataShowModel->weight($cutTime);
         $this->assemble($res, 'weight_num', $data, 'num');
     }
 
-    public function risk(&$data)
+    public function risk(&$data, $cutTime)
     {
-
-        $res = $this->dataShowModel->risk();
+        $res = $this->dataShowModel->risk($cutTime);
         $this->assemble($res, 'risk_num', $data, 'num');
     }
 
-    public function diff(&$data)
+    public function diff(&$data, $date = '')
     {
-        $now = date('Y-m-d', time());
-        $yesterday = date("Y-m-d", strtotime("-1 day"));
+        if($date){
+            $now = $date;
+            $yesterday = date('Y-m-d', strtotime($date) - 3600 * 24);
+        }else{
+            $now = date('Y-m-d', time());
+            $yesterday = date("Y-m-d", strtotime("-1 day"));
+        }
+
         $bloodSugarModel = new BloodSugarModel();
         $de = $bloodSugarModel->selectCommon('t_log_data_record',
             ['record_date' => $yesterday],
@@ -114,12 +118,12 @@ class DataShowService
         foreach ($data as $item => $value) {
 
             $data[$item]['report_total'] = $value['intervention_num_pregnant'] +
-                                           $value['intervention_num_progestation'] +
-                                           $value['ffq_num_pregnant'] +
-                                           $value['ffq_num_progestation'] +
-                                           $value['accurate_num'] +
-                                           $value['weight_num'] +
-                                           $value['risk_num'];
+                $value['intervention_num_progestation'] +
+                $value['ffq_num_pregnant'] +
+                $value['ffq_num_progestation'] +
+                $value['accurate_num'] +
+                $value['weight_num'] +
+                $value['risk_num'];
             $data[$item]['record_date'] = $now;
             if (isset($d[$value['hospital_outpatient_id']])) {
                 $data[$item]['increase_report_num'] = $data[$item]['report_total'] - $d[$value['hospital_outpatient_id']]['report_total'];
