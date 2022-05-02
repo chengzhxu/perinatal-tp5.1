@@ -13,6 +13,7 @@
 namespace app\doctor\model;
 
 
+use app\utils\Constant;
 use think\Db;
 
 class ClientModel
@@ -89,6 +90,7 @@ class ClientModel
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
+            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
             ->where(
                 [
                     'warning.is_delete' => 0,
@@ -97,8 +99,10 @@ class ClientModel
                     'attention.attention_source' => $relOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
+                    'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                 ]
             )
+            ->whereRaw('(warningPush.is_push = 0 or warningPush.is_push IS NULL) and (weight.weight_change not between weight.weight_low_limit and weight.weight_upper_limit)')
             ->group('consumerInfo.id')
             ->having('weightWarning = 2')
             ->field('
