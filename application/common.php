@@ -378,6 +378,9 @@ function getPage($page, $pageSize, $total)
  */
 function birthday($birthday, $symbol = '-')
 {
+    $unixTime = strtotime($birthday);
+    if( !$unixTime) return '';
+
     list($by, $bm, $bd) = explode($symbol, $birthday);
     $cm = date('n');
     $cd = date('j');
