@@ -8,6 +8,7 @@ use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
+use app\doctor\model\VisitRecordModel;
 use app\doctor\model\WeightModel;
 use app\utils\CommonUtil;
 use app\utils\Constant;
@@ -67,6 +68,10 @@ class ClientController extends UserInfoController
 
         // 计算 已就诊人数
         $result['signVisit'] = $signNum - $dayNoSignNum;
+
+        $visitRecordModel  = new VisitRecordModel();
+        $result['dayVisitNum'] = $visitRecordModel->countVisitNum($outpatientId, $date);    //今日复诊量
+        $result['daySignVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $date);//今日预约到诊量
 
         // 计算体重异常的人数
         $clientModel = new ClientModel();
