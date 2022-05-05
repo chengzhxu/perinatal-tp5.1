@@ -228,8 +228,11 @@ class DataService
                 if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
                     $having .= " and result.group_label = '{$this->param['groupLabel']}'";
                 }
-                $obj = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
-                $exception = $obj->field('warning.remark, count(1) total')->group('warning.remark')->select();
+                $obj = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
+                $exception = $obj->field('warning.remark, count(DISTINCT(`consumerInfo`.`id` )) total')->group('warning.remark')->select();
+//                $obj = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
+//                $exception = $obj->field('warning.remark, count(1) total')->group('warning.remark')->select();
+
                 $result = [
                     'overmuch' => [
                         'total' => 0,
@@ -248,8 +251,10 @@ class DataService
                         if ($value['remark'] == '增重过少') $result['toolittle']['total'] = $value['total'];
                     }
                 }
-                $group = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
-                $groupLabel = $group->field('result.group_label, warning.remark, COUNT(1) total')->group('result.group_label, warning.remark')->select();
+                $group = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
+                $groupLabel = $group->field('result.group_label, warning.remark, COUNT(DISTINCT(`consumerInfo`.`id` )) total')->group('result.group_label, warning.remark')->select();
+//                $group = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
+//                $groupLabel = $group->field('result.group_label, warning.remark, COUNT(1) total')->group('result.group_label, warning.remark')->select();
                 if (!empty($groupLabel)) {
                     foreach ($groupLabel as $item => $value) {
                         if ($value['remark'] == '增重过多') $result['overmuch'][CommonUtil::convertUnderline1($value['group_label'])] = $value['total'];
