@@ -46,8 +46,10 @@ class StandardRecordController
         }
 
         // 添加当前体重信息
-        $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-        (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        if( !empty($param['nowWeight'])) {
+            $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
         $uuid = str_replace('-', '', uuid());
