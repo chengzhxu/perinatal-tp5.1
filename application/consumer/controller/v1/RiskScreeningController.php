@@ -203,9 +203,12 @@ class RiskScreeningController
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : NULL;
 
         //妊娠胎数
-        $currentBirths = null;
-        if( !empty($userInfo['births'])) $currentBirths = 4100 + $userInfo['births'];
-        $res['currentBirths'] = $currentBirths;
+        if( !$answers && $userInfo['births']){
+            $answers[] = [
+                'questionCode' => 4100 + $userInfo['births'],
+                'answer' => 1
+            ];
+        }
 
         $data = [
             'questionList' => $answers,
