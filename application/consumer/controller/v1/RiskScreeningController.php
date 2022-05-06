@@ -206,7 +206,7 @@ class RiskScreeningController
         if( !$answers && $userInfo['births']){
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
-                'answer' => 1
+                'answer' => "1"
             ];
         }
 
