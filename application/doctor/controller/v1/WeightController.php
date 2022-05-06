@@ -229,7 +229,7 @@ class WeightController extends UserInfoController
         $week = $week == 'mid' ? 'middle' : $week;
 
         $weiXin = new Weixin();
-        if (isset($param['reportId']) && $param['reportId'] == null) {
+        if ( !empty($param['reportId'])) {
             $reportId = $param['reportId'];
         } else {
 
