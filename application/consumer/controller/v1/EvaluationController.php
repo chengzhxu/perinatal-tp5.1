@@ -123,6 +123,14 @@ class EvaluationController extends Controller
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($consumerId);
 
+        //妊娠胎数
+        if( !$answers && $userInfo['births']){
+            $answers[] = [
+                'questionCode' => 4100 + $userInfo['births'],
+                'answer' => "1"
+            ];
+        }
+
         $data = [
             'questionList' => $answers,
         ];
