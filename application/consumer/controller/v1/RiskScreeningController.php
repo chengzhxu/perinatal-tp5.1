@@ -174,7 +174,11 @@ class RiskScreeningController
         $weiXin          = new Weixin();
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($consumerId, 1);
+        $flagArr = [1, 2, 0];
+        foreach ($flagArr as $flag){
+            $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
+            if($answers) break;
+        }
 
         $bloodSugarModel = new BloodSugarModel();
         $standard        = $bloodSugarModel->selectCommon(
