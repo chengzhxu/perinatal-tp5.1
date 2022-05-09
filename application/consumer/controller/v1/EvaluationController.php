@@ -121,7 +121,11 @@ class EvaluationController extends Controller
         $consumerId = $userInfo['id'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($consumerId);
+        $flagArr = [0, 1, 2];
+        foreach ($flagArr as $flag){
+            $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
+            if($answers) break;
+        }
 
         //妊娠胎数
         if( !$answers && $userInfo['births']){
