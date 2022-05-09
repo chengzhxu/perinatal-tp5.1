@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 
+use app\admin\model\HospitalModel;
 use app\common\model\ConsumerVisitModel;
 use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
@@ -120,6 +121,10 @@ class HealthController extends Controller
             }
         }
 
+        /* 5.医院信息 */
+        $field = ['hospital.id, hospital.name'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+
         $data = [
             'baseInfo' => [
                 'avatar' => $avatar,
@@ -128,7 +133,10 @@ class HealthController extends Controller
                 'group_label_key' => $consumer->group_label,
                 'group_label' => $groupLabel,
                 'is_group_change' => $isGroupChange,
-                'pregnancyState' => $userInfo['pregnancy_state']
+                'pregnancyState' => $userInfo['pregnancy_state'],
+                'unionId' => $userInfo['unionid'],
+                'hospitalId' => $hospital['id'],
+                'hospitalName' => $hospital['name']
             ],
 
             'evaluation' => $evaluation,

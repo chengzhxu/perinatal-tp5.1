@@ -362,4 +362,18 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
 ) attention ON permission.consumer_id = attention.attention_user SET is_delete = 1;
         ");
     }
+
+
+    //获取 Consumer 所属医院信息
+    public function findConsumerHospitalIfo($consumerId = 0, $field = ['*']){
+        if( !$consumerId) return [];
+
+        return Db::name('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user')
+            ->where(['consumer.id' => $consumerId])
+            ->field($field)
+            ->find();
+    }
 }
