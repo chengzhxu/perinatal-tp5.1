@@ -27,6 +27,8 @@ class AccurateMethodService
         // 分析三大营养素摄入比例情况
         $this->nutritionIntakeContext($dayNutrientIntake, $channelType, $result);
 
+        if(!$otherNutrients) return $result;
+
         // 分析其他营养素
         $other = [];
         if ($otherNutrients['dietFiber'] < 25) {
@@ -71,7 +73,7 @@ class AccurateMethodService
         }
 
         $set['otherLow'] = empty($list1) ? [] : ['advice' => config('nutrition.analysis.other.common')[1]['advice'],
-            'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))];
+                                                 'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))];
 
         $template2 = ['vitE', 'b12', 'vitC', 'zn', 'se', 'choline'];
         $list2 = [];
@@ -82,7 +84,7 @@ class AccurateMethodService
         }
 
         $set['otherHigh'] = empty($list2) ? [] : ['advice' => config('nutrition.analysis.other.common')[2]['advice'],
-            'result' => sprintf(config('nutrition.analysis.other.common')[2]['result'], join('、', $list2))];
+                                                  'result' => sprintf(config('nutrition.analysis.other.common')[2]['result'], join('、', $list2))];
 
         $result['set']['value'] = $set;
         $result['set']['name'] = $name;
@@ -93,17 +95,20 @@ class AccurateMethodService
 
     private function nutritionContext($currentIntake, &$result)
     {
-            if ($currentIntake['cho'] < 130) {
-                $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
-                $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
-            }
-            if ($currentIntake['protein'] < 70) {
-                $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
-                $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
-            }
+        if (isset($currentIntake['cho']) && $currentIntake['cho'] < 130) {
+            $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
+            $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
+        }
+        if (isset($currentIntake['protein']) && $currentIntake['protein'] < 70) {
+            $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
+            $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
+        }
+
+        if(isset($currentIntake['protein']) && isset($currentIntake['cho'])){
             if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
                 $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
             }
+        }
     }
 
     private function nutritionIntakeContext($dayNutrientIntake, $channelType, &$result)
@@ -111,21 +116,21 @@ class AccurateMethodService
         switch ($channelType) {
             case 1 :
                 $array1 = config('nutrition.analysis.nutrients')['redValue'];
-                if ($dayNutrientIntake['cho'] < 50) {
+                if (isset($dayNutrientIntake['cho']) && $dayNutrientIntake['cho'] < 50) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['cho']['no'][0], 'advice' => $array1['cho']['no'][1]];
                 }
-                if ($dayNutrientIntake['cho'] > 60) {
+                if (isset($dayNutrientIntake['cho']) && $dayNutrientIntake['cho'] > 60) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['cho']['yes'][0], 'advice' => $array1['cho']['yes'][1]];
                 }
 
-                if ($dayNutrientIntake['protein'] < 15) {
+                if (isset($dayNutrientIntake['protein']) && $dayNutrientIntake['protein'] < 15) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['protein']['no'][0], 'advice' => $array1['protein']['no'][1]];
                 }
 
-                if ($dayNutrientIntake['fat'] < 25) {
+                if (isset($dayNutrientIntake['fat']) && $dayNutrientIntake['fat'] < 25) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['fat']['no'][0], 'advice' => $array1['fat']['no'][1]];
                 }
-                if ($dayNutrientIntake['fat'] > 30) {
+                if (isset($dayNutrientIntake['fat']) && $dayNutrientIntake['fat'] > 30) {
                     $result['nutrients']['proportion'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
                 }
                 if (empty($result['nutrients']['proportion'])) {
@@ -135,7 +140,7 @@ class AccurateMethodService
                 break;
 
             default :
-                if ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30) {
+                if ((isset($dayNutrientIntake['cho']) && isset($dayNutrientIntake['fat'])) && ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30)) {
                     $no = config('nutrition.analysis.nutrients')['proportion']['no'];
                     $result['nutrients']['proportion'][] = ['result' => $no[0], 'advice' => $no[1]];
                 } else {
