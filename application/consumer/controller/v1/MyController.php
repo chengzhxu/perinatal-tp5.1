@@ -226,12 +226,12 @@ class MyController extends Controller
         $nowWeight  = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         $baseInfo['height']           = floatval($userInfo['height']);
-        $baseInfo['pregnancyWeight']  = floatval($userInfo['pregnancy_weight']);
-        $baseInfo['nowWeight']        = $nowWeight;
-        $baseInfo['bornWeight']       = $userInfo['born_weight'];
-        $baseInfo['householdIncome']  = floatval($userInfo['household_income']);
+        $baseInfo['pregnancyWeight']  = !empty($userInfo['pregnancy_weight']) ? floatval($userInfo['pregnancy_weight']) : '';
+        $baseInfo['nowWeight']        = $nowWeight ?? '';
+        $baseInfo['bornWeight']       = $userInfo['born_weight'] ?? '';
+        $baseInfo['householdIncome']  = !empty($userInfo['household_income']) ? floatval($userInfo['household_income']) : '';
         $baseInfo['birthDate']        = $userInfo['birth_date'];
-        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'];
+        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'] ?? '';
         $baseInfo['profession']       = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
         $baseInfo['age']              = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
@@ -262,10 +262,10 @@ class MyController extends Controller
         
         $baseInfo['bmi']                = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
-        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'];
-        $baseInfo['husbandHeight']      = $userInfo['husband_height'];
-        $baseInfo['husbandWeight']      = $userInfo['husband_weight'];
-        $baseInfo['attendingGroup']     = $userInfo['attending_group'];
+        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'] ?? '';
+        $baseInfo['husbandHeight']      = $userInfo['husband_height'] ?? '';
+        $baseInfo['husbandWeight']      = $userInfo['husband_weight'] ?? '';
+        $baseInfo['attendingGroup']     = $userInfo['attending_group'] ?? '';
         $baseInfo['realName']           = $userInfo['real_name'];
 
         self::returnMsg(200, $baseInfo);
