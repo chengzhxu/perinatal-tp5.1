@@ -230,7 +230,7 @@ class MyController extends Controller
         $baseInfo['nowWeight']        = $nowWeight ?? '';
         $baseInfo['bornWeight']       = $userInfo['born_weight'] ?? '';
         $baseInfo['householdIncome']  = !empty($userInfo['household_income']) ? floatval($userInfo['household_income']) : '';
-        $baseInfo['birthDate']        = $userInfo['birth_date'];
+        $baseInfo['birthDate']        = strtotime($userInfo['birth_date']) > 0 ? $userInfo['birth_date'] : '';
         $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'] ?? '';
         $baseInfo['profession']       = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
@@ -262,7 +262,7 @@ class MyController extends Controller
         
         $baseInfo['bmi']                = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
-        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'] ?? '';
+        $baseInfo['husbandBirthday']    = strtotime($userInfo['husband_birthday']) > 0 ? $userInfo['husband_birthday'] : '';
         $baseInfo['husbandHeight']      = $userInfo['husband_height'] ?? '';
         $baseInfo['husbandWeight']      = $userInfo['husband_weight'] ?? '';
         $baseInfo['attendingGroup']     = $userInfo['attending_group'] ?? '';
