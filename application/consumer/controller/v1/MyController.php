@@ -198,12 +198,12 @@ class MyController extends Controller
         $userInfo = $request->userInfo;
         $params   = $request->post();
         $rule     = [
-            'lastMenstrual'   => 'require|date',
-            'height'          => 'require',
-            'pregnancyWeight' => 'require',
+//            'lastMenstrual'   => 'require|date',
+//            'height'          => 'require',
+//            'pregnancyWeight' => 'require',
             'nowWeight'       => 'require',
-            'birthDate'       => 'require|date',
-            'husbandBirthday' => 'date'
+//            'birthDate'       => 'require|date',
+//            'husbandBirthday' => 'date'
         ];
 
         $validate = $this->validate($params, $rule);
