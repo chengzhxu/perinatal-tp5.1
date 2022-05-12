@@ -128,7 +128,9 @@ class EvaluationController extends Controller
         }
 
         //妊娠胎数
-        if( !$answers && $userInfo['births']){
+        $questionCodeArr = array_column($answers, 'questionCode');
+        $birthsQuestionCode = [4101, 4102, 4103];
+        if( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']){
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
                 'answer' => "1"
