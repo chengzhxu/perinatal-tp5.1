@@ -175,9 +175,9 @@ class RiskScreeningController
 
         // 2.获取答案列表
         $flagArr = [1, 2, 0];
-        foreach ($flagArr as $flag){
+        foreach ($flagArr as $flag) {
             $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
-            if($answers) break;
+            if ($answers) break;
         }
 
         $bloodSugarModel = new BloodSugarModel();
@@ -207,7 +207,9 @@ class RiskScreeningController
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : NULL;
 
         //妊娠胎数
-        if( !$answers && $userInfo['births']){
+        $questionCodeArr = array_column($answers, 'questionCode');
+        $birthsQuestionCode = [4101, 4102, 4103];
+        if( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']){
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
                 'answer' => "1"
