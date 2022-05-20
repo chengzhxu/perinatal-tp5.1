@@ -15,6 +15,8 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\model\AttentionModel;
+use app\common\service\WeightService;
+use app\utils\CalculatUtil;
 
 class UserService
 {
@@ -74,9 +76,97 @@ class UserService
         (new Weixin())->insertCommon('t_attention_all', $filter);
 
         if (empty($attModel->item($filter))) {
-           $attModel::create($filter);
+            $attModel::create($filter);
         }
     }
 
+    public function saveUserInfo(array $params, array $filter)
+    {
+        if (empty($params) || empty($filter)) {
+            return FALSE;
+        }
 
+        $user = WxConsumerInfoModel::where($filter)->option("resultset_type", "connection")->find();
+
+        if (empty($user)) {
+            return FALSE;
+        }
+
+        $data = [
+//            'last_menstrual'    => $params['lastMenstrual'],
+//            'due_date'          => dueDate($params['lastMenstrual']),
+//            'birth_date'        => $params['birthDate'],
+//            'height'            => $params['height'],
+//            'pregnancy_weight'  => $params['pregnancyWeight'],
+            'now_weight'        => $params['nowWeight'],
+//            'born_weight'       => $params['bornWeight'] ?? 0,
+//            'profession'        => $params['profession'] ?? '',
+//            'educational_level' => $params['educationalLevel'] ?? '',
+//            'household_income'  => $params['householdIncome'] ?? 0,
+        ];
+
+        if(!empty($params['lastMenstrual'])){
+            $data['last_menstrual'] = $params['lastMenstrual'];
+            $data['due_date'] = dueDate($params['lastMenstrual']);
+        }
+        isset($params['height']) && $data['height'] = $params['height'];
+        isset($params['pregnancyWeight']) && $data['pregnancy_weight'] = $params['pregnancyWeight'];
+        isset($params['birthDate']) && $data['birth_date'] = $params['birthDate'];
+        isset($params['bornWeight']) && $data['born_weight'] = $params['bornWeight'];
+        isset($params['profession']) && $data['profession'] = $params['profession'];
+        isset($params['educationalLevel']) && $data['educational_level'] = $params['educationalLevel'];
+
+        isset($params['registrationNumber']) && $data['registration_number'] = $params['registrationNumber'];
+        isset($params['husbandBirthday']) && $data['husband_birthday'] = $params['husbandBirthday'];
+        isset($params['husbandHeight']) && $data['husband_height'] = $params['husbandHeight'];
+        isset($params['husbandWeight']) && $data['husband_weight'] = $params['husbandWeight'];
+        isset($params['attendingGroup']) && $data['attending_group'] = $params['attendingGroup'];
+        isset($params['householdIncome']) && $data['household_income'] = $params['householdIncome'];
+        !empty($params['births']) && $data['births'] = intval($params['births']);
+
+        $userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
+        $bmi = 0;
+        if( !empty($params['pregnancyWeight']) && !empty($params['height'])){
+            $bmi = CalculatUtil::bmi($params['height'], $params['pregnancyWeight']);
+        }
+
+        WxConsumerInfoModel::where($filter)->limit(1)->update($data);
+
+        $weightService = new WeightService();
+
+        if ($user['pregnancy_state'] == 'pregnant') {
+            $consumer = new WxConsumerInfoModel();
+            $consumer->id = $user['id'];
+
+            if ($bmi && $userBmi != $bmi) {
+                $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $user['id'], 'is_delete' => 0, 'op_status' => 0]);
+                if ($count == 0) {
+                    $weightService->resetCurve($consumer, $bmi);
+                } else {
+                    $weightService->resetCurve($consumer, $bmi, true);
+                }
+            }
+
+
+            // 重置每周体重
+            if(!empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])){
+                $consumer->last_menstrual = $params['lastMenstrual'];
+                $consumer->pregnancy_weight = $params['pregnancyWeight'];
+                if ($user['last_menstrual'] !== $consumer->last_menstrual
+                    || intval($user['pregnancy_weight'] * 100) !== intval($params['pregnancyWeight'] * 100)) {
+                    $weightService->resetWeight($consumer);
+                }
+            }
+        }
+
+        // 7.2问卷中的当前体重当作当天记体重的值
+        if(!empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])){
+            $user->last_menstrual   = $params['lastMenstrual'];
+            $user->pregnancy_weight = $params['pregnancyWeight'];
+
+            $weightService->day($user, date('Y-m-d'), $params['nowWeight']);
+        }
+
+        return TRUE;
+    }
 }

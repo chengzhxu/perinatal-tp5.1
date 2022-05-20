@@ -122,13 +122,14 @@ class JobController
         $bloodSugarModel = new BloodSugarModel();
         $result = $bloodSugarModel->selectCommon('t_wx_consumer_info', ['is_evaluation' => 0, 'perfect_status' => 1], 'id, height, pregnancy_weight pregnancyWeight');
 
-        if (!empty($result)) {
+        if ( !empty($result)) {
+            $weightService = new WeightService();
+
             foreach ($result as $item => $value) {
                 $consumer = new WxConsumerInfoModel();
                 $consumer->id = $value['id'];
-                $bmi = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
+                $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
 
-                $weightService = new WeightService();
                 $weightService->resetCurve($consumer, $bmi);
             }
         }

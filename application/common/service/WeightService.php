@@ -47,7 +47,7 @@ class WeightService
      */
     public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
     {
-        if ($consumer['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) return false;
+        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[1]) return false;
         if ($date < $consumer->last_menstrual) return false;
         if ($date >= dueDate($consumer->last_menstrual)) return false;
         $consumerId = $consumer->id;
@@ -225,9 +225,7 @@ class WeightService
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
-
         $consumerId = $consumer->id;
-
         if (empty($consumerId) || empty($weights)){
             return false;
         }

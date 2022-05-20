@@ -62,14 +62,13 @@ class ResetWeightCurveCommand extends Command
             return;
         }
 
-        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
-        $bmi = round($bmi, 2);
+        $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
         $weightService = new WeightService();
 
         // 删除记录
         $weightService->delCurve($consumer);
         // 重置体重为默认值 weight_midline_limit weight_upper_limit weight_low_limit
-        $weightService->resetCurve($consumer, $bmi, false);
+        $weightService->resetCurve($consumer, $bmi, FALSE);
         // 根据用户记录的体重，重置体重曲线
         $weightService->resetWeight($consumer);
 

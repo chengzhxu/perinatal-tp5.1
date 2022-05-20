@@ -33,13 +33,15 @@ class CalculatUtil
      * @datetime 2019/7/29 7:26
      *
      */
-    public static function bmi($height, $weight){
-
-        if(empty($height) || empty($weight)){
+    public static function bmi($height, $weight)
+    {
+        if (empty($height) || empty($weight)) {
             return 0;
         }
+        
+        $height = $height > 100 ? $height / 100 : $height;
 
-        return $weight / ( $height * $height);
+        return round($weight / ($height * $height), 2);
     }
 
     /**

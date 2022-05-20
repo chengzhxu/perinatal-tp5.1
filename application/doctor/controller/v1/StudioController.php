@@ -1117,8 +1117,9 @@ class StudioController extends UserInfoController
     {
 
         $param = $request->put();
+        $consumerId = $param['consumerInfoId'];
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerInfoId']);
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         // 保存用户基本信息
         $weiXin = new Weixin();
         $data = [
@@ -1146,7 +1147,7 @@ class StudioController extends UserInfoController
             $data['last_menstrual'] = null;
             $data['due_date'] = null;
         }
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $param['consumerInfoId']], $data);
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $data);
 
         // 计算年龄
         $age = birthday($param['birthDate']);
@@ -1252,12 +1253,13 @@ class StudioController extends UserInfoController
             } else {
                 $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $param['consumerInfoId'], 'is_delete' => 0, 'op_status' => 0]);
 
-                $bmi = round(CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']), 2);
+                $bmi = CalculatUtil::bmi($param['height']  / 100, $param['pregnancyWeight']);
                 if ($count == 0) {
                     $weightService->resetCurve($consumer, $bmi);
                 } else {
                     $weightService->resetCurve($consumer, $bmi, true);
                 }
+
 
                 // 重置每周体重
                 $consumer->last_menstrual = $param['lastMenstrual'];
