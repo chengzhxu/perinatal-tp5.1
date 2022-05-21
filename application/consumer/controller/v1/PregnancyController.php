@@ -167,7 +167,7 @@ class PregnancyController
             ]);
 
         // 重置曲线
-        $bmi = CalculatUtil::bmi($userInfo['height'], $param['pregnancyWeight']);
+        $bmi = round(CalculatUtil::bmi($userInfo['height']  / 100, $param['pregnancyWeight']), 2);
         $weightService = new WeightService();
         $consumer = new WxConsumerInfoModel();
         $consumer->id = $userInfo['id'];
