@@ -18,7 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\service\MessageService;
 use app\doctor\model\InterventionModel;
-use think\Log;
+use think\facade\Log;
 
 class BaseUtil
 {
