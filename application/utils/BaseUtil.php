@@ -18,6 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\service\MessageService;
 use app\doctor\model\InterventionModel;
+use think\Log;
 
 class BaseUtil
 {
@@ -166,6 +167,7 @@ class BaseUtil
         $wechat = new WechatUtilNew($config);
         $access_token = $wechat->getAccessToken();
         $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $access_token), 'POST', $param);
+        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". "accessToken:".$access_token.";param:".$param.";return:".$return,'log');
         if ($return === false) {
             return [];
         } else {
