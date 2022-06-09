@@ -454,7 +454,7 @@ class BloodSugarService extends AbstractWarning
         return null;
     }
 
-    public function createBloodReport($userInfo, $context, $distributionList, $date)
+    public function createBloodReport($userInfo, $context, $distributionList, $date, $auto)
     {
         $week = getGestationalWeek($userInfo['lastMenstrual'], $date);
         $nowWeight = $this->weiXin->queryCommonOrder('t_consumer_weight', ['consumer_id' => $userInfo['consumerId'], 'is_delete' => 0], 'weight', 'record_date desc');
@@ -474,10 +474,15 @@ class BloodSugarService extends AbstractWarning
             'current_weight' => $nowWeight['weight'],
             'increase_weight' => $nowWeight['weight'] - $userInfo['pregnancyWeight'],
             'births' => $userInfo['births'],
-            'distribution_list' => $distributionList
+            'distribution_list' => $distributionList,
+            'is_save' => $auto == 1 ? 1 : 0,
+            'is_send' => $auto == 1 ? 1 : 0,
         ];
 
         $reportId = $this->weiXin->insertCommon('t_blood_report', $report);
+        if ($auto == 1) {
+            $this->sendBloodReportMessage($userInfo['realName'], $reportId, $userInfo['consumerId'], $userInfo['openid']);
+        }
 
         foreach ($context['reportList'] as $item => $value) {
             $detail = [
@@ -704,4 +709,16 @@ class BloodSugarService extends AbstractWarning
         return $localFlag;
     }
 
+    public function sendBloodReportMessage($realName, $reportId, $consumerId, $openid)
+    {
+        $array = [
+            'keyword1' => $realName,
+            'keyword2' => date('Y-m-d H:i', time()),
+        ];
+        $send = BaseUtil::sendInterventionInfo($array, $openid, 1, 'blood_report_template', $consumerId, $reportId);
+        if (!empty($send) && $send['messageId'] != '') {
+            $signService = new SignService();
+            $signService->operationSign($consumerId, $reportId, 8, 0, $send['messageId']);
+        }
+    }
 }

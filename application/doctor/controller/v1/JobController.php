@@ -295,6 +295,13 @@ class JobController
             $interventionModel = new InterventionModel();
             $bloodSugarService = new BloodSugarService();
 
+            $key = 0;
+            $dict = (new InterventionModel())->queryDataDict('auto_blood_send');
+            foreach ($dict as $i => $v) {
+                if ($v['item_key'] == 'key') {
+                    $key = $v['item_value'];
+                }
+            }
             $date = date('Y-m-d', time());
 
             foreach ($hospitalList as $item => $value) {
@@ -311,7 +318,7 @@ class JobController
                                    $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel);
 
                                    if (!empty($context)) {
-                                       $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date);
+                                       $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date, $key);
                                    }
                                }
                             }
