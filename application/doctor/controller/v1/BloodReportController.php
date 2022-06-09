@@ -107,16 +107,7 @@ class BloodReportController extends UserInfoController
             case 3 :
                 if ($report['sender'] == null) $update['sender'] = $this->userInfo['id'];
                 $update['is_send'] = 1;
-                $array = [
-                    'keyword1' => $consumerInfo['realName'],
-                    'keyword2' => date('Y-m-d H:i', time()),
-                ];
-                $url = $param['reportId'];
-                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, 'blood_report_template', $param['consumerId'], $url);
-                if (!empty($send) && $send['messageId'] != '') {
-                    $signService = new SignService();
-                    $signService->operationSign($param['consumerId'], $param['reportId'], 8, 0, $send['messageId']);
-                }
+                (new BloodSugarService())->sendBloodReportMessage($consumerInfo['realName'], $param['reportId'], $param['consumerId'], $param['reportId']);
                 break;
             case 1 :
                 break;
