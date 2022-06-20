@@ -204,6 +204,9 @@ Route::group(
 
         //撤销复诊打卡
         Route::rule('/revocationVisit', 'doctor/:version.studio/revocationVisit', 'post|options');
+
+        //用户标签列表
+        Route::rule('/tags', 'doctor/:version.studio/visitRecords', 'get|options');
     }
 )->middleware('log');
 
