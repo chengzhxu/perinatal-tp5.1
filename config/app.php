@@ -204,7 +204,7 @@ return [
     ],
 
     'middle_config' => [
-        'host' => env('MIDDLE_HOST', 'https://d-ylygw.doctopia.com.cn'),
+        'host' => env('MIDDLE_HOST', 'https://t-ylygw.doctopia.com.cn'),
         'client_id' => env('MIDDLE_CLIENT_ID', 1001),
         'app_id' => env('MIDDLE_APP_ID', 'D1C0haMwbmI0mbhl'),
     ],
