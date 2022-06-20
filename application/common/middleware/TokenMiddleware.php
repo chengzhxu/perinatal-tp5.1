@@ -13,6 +13,7 @@
 namespace app\common\middleware;
 
 use app\common\logic\redis\RedisManager;
+use app\common\service\MiddleService;
 use app\utils\Constant;
 use app\utils\Send;
 use app\utils\Checkout;
@@ -40,6 +41,11 @@ class TokenMiddleware
                 }
                 $userInfo = $userInfo[0];
 
+                if (isset($userInfo['is_to_middle']) && !$userInfo['is_to_middle']) {
+                    $mobile = !empty($userInfo['mobile']) ? $userInfo['mobile'] : '';
+                    $this->syncConsumerToMiddle($mobile);
+                }
+
                 $request->userInfo = $userInfo;
 
             } else {
@@ -51,5 +57,15 @@ class TokenMiddleware
         }
 
         return $next($request);
+    }
+
+
+    private function syncConsumerToMiddle($mobile = '')
+    {
+        if ($mobile && (new MiddleService())->syncConsumerToMiddle($mobile)) {
+            $where = ['mobile' => $mobile];
+            $set   = ['is_to_middle' => 1];
+            model('Weixin')->updateCommon('t_wx_consumer_info', $where, $set);
+        }
     }
 }

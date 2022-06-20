@@ -17,6 +17,7 @@ use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\MiddleService;
 use app\common\service\WeightService;
 use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
@@ -173,6 +174,9 @@ class AuthController extends Controller
                 'register_status' => 1,
             ]
         );
+
+        //todo 同步用户到布谷中台
+        //(new MiddleService())->syncConsumerToMiddle($params['mobile']);
 
         self::returnMsg(200, [], '注册成功');
     }
