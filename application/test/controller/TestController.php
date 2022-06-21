@@ -131,7 +131,8 @@ class TestController
     {
         $mobile = $request->param("mobile");
 
-        $token = '';
+        $token       = '';
+        $cookieToken = '';
         if ($mobile) {
             $sql    = "select u.openid from t_wx_user_info u 
                 inner join t_wx_consumer_info c on c.user_id = u.id 
@@ -144,9 +145,10 @@ class TestController
                 $token = (new PartnerService())->createUserToken($openid);
 
                 Cookie::set('token', $token, 86000);
+                $cookieToken = Cookie::get('token');
             }
         }
 
-        self::returnMsg(200, ['token' => $token], '');
+        self::returnMsg(200, ['token' => $token, 'cookieToken' => $cookieToken], '');
     }
 }
