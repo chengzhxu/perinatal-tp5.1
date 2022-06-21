@@ -11,6 +11,7 @@ use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
+use think\facade\Log;
 use think\Request;
 use think\facade\Cookie;
 use app\utils\YlySignService;
@@ -48,6 +49,7 @@ class WechatController extends Controller
     {
         $params              = $request->param();
         $user                = (new WechatService())->getAuthUserInfo($params['code']);
+        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";paramCode:".$params['code'].";return:".json_encode($user),'log');
         $params['targeturl'] = base64_decode($params['targeturl']);
         trace("targeturl: " . $params['targeturl']);
 
