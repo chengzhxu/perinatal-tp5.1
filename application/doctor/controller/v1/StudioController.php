@@ -159,7 +159,7 @@ class StudioController extends UserInfoController
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus    = $request->get("auditStatus", '');
         $pregnancyPhase = $request->get("pregnancyPhase", '');
-        $tagIds       = $request->get("tagIds", '');
+        $tagIds         = $request->get("tagIds", '');
 
         $base = [];
 
@@ -224,7 +224,22 @@ class StudioController extends UserInfoController
         //标签
         if ($tagIds) {
             $tagIdArr = explode(',', $tagIds);
-            $raw    .= ' and (consumer_tag.tag_id in (' . $tagIds . ')) group by consumerInfo.id having count(consumer_tag.consumer_id ) = ' . count($tagIdArr);
+            sort($tagIdArr);
+            $tagIds  = implode(',', $tagIdArr);
+            $likeArr = [];
+            foreach ($tagIdArr as $tagId) {
+                $likeArr[] = '%' . $tagId;
+            }
+            $likeStr = implode(',', $likeArr);
+
+            $sql = "SELECT consumer_id FROM (
+                    SELECT consumer_id, GROUP_CONCAT(tag_id ORDER BY tag_id) tag_ids
+                    FROM t_consumer_tags
+                    WHERE tag_id in ({$tagIds})
+                    GROUP BY consumer_id
+                    ) t WHERE tag_ids LIKE '{$likeStr}'";
+
+            $raw .= ' and consumerInfo.id in ( ' . $sql . ' ) ';
 
             $base[] = ['tags.is_effective', '=', 1];
         }
