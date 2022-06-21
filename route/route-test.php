@@ -10,7 +10,6 @@
  * @since       Version 1.0.0
  */
 
-
 use think\facade\Route;
 
 Route::group('test', function () {
@@ -23,4 +22,6 @@ Route::group('test', function () {
     Route::rule('/create/usePwd', 'test/AdminLoginTest/userPwd', 'get');
 
     Route::rule('/type', 'test/TypeTest/typeTest', 'get');
+
+    Route::rule('/reset/token', 'test/test/resetUserToken', 'get');
 });

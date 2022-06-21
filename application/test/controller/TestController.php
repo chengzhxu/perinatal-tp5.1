@@ -12,12 +12,14 @@
 
 namespace app\test\controller;
 
-
+use app\consumer\service\PartnerService;
 use app\test\model\PushModel;
 use app\test\model\TestModel;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\Send;
+use think\Db;
+use think\facade\Cookie;
 use think\Request;
 
 /**
@@ -31,6 +33,7 @@ class TestController
 {
 
     use Send;
+
     /**
      * 方法描述
      *
@@ -41,25 +44,28 @@ class TestController
      * @author   rule
      * @datetime 2019/7/22 14:10
      */
-    public function getName(Request $request) {
+    public function getName(Request $request)
+    {
 
-      /*  $res = Db::name('config')
-            ->name("t_wx_doctor_info")
-            ->where('id',1)
-            ->find();*/
+        /*  $res = Db::name('config')
+              ->name("t_wx_doctor_info")
+              ->where('id',1)
+              ->find();*/
 
         return json($request->getContent());
     }
 
-    public function getType(TestModel $testModel){
-        if(Request::isPost()) {
+    public function getType(TestModel $testModel)
+    {
+        if (Request::isPost()) {
 
-            return 'Hello,'.$testModel -> name;
+            return 'Hello,' . $testModel->name;
         }
     }
 
-    public function getJson(Request $request){
-        if ($request->contentType()!=='app/json') {
+    public function getJson(Request $request)
+    {
+        if ($request->contentType() !== 'app/json') {
             self::returnMsg(406, ' The Content-Type is not app/json');
         }
     }
@@ -71,16 +77,20 @@ class TestController
      * @datetime 2019/7/24 16:04
      *
      */
-    public function push($id=1) {
+    public function push($id = 1)
+    {
 
-        $res = PushModel::all();
-        $result = $res -> toArray();
-         return self::returnMsg(200, $result);
+        $res    = PushModel::all();
+        $result = $res->toArray();
+
+        return self::returnMsg(200, $result);
     }
 
-    public function asda() {
+    public function asda()
+    {
 
         $queryRes = model('Weixin')->selectDocInfo('ofCoZ50n4bQrKRMs7kBFD2YDY3fk');
+
         return self::returnMsg(200, $queryRes);
     }
 
@@ -91,9 +101,9 @@ class TestController
      * @datetime 2019/8/9 13:19
      *
      */
-    public function  convertUnderline(Request $request)
+    public function convertUnderline(Request $request)
     {
-        $data =  $request -> param();
+        $data = $request->param();
 
         //将下划线转换为驼峰式数组
         $result = CommonUtil::camelCaseToLine($data);
@@ -113,6 +123,30 @@ class TestController
 
         $date = DateUtil::dateBefore($dateStr, 1);
 
-        self::returnMsg(200, [] , $date);
+        self::returnMsg(200, [], $date);
+    }
+
+
+    public function resetUserToken(Request $request)
+    {
+        $mobile = $request->param("mobile");
+
+        $token = '';
+        if ($mobile) {
+            $sql    = "select u.openid from t_wx_user_info u 
+                inner join t_wx_consumer_info c on c.user_id = u.id 
+                where c.mobile = '{$mobile}'";
+            $wxUser = Db::name('config')->query($sql);
+
+            if ( !empty($wxUser)) {
+                $openid = $wxUser[0]['openid'];
+
+                $token = (new PartnerService())->createUserToken($openid);
+
+                Cookie::set('token', $token, 86000);
+            }
+        }
+
+        self::returnMsg(200, ['token' => $token], '');
     }
 }
