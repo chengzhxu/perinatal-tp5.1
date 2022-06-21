@@ -92,7 +92,7 @@ class MiddleService
         $paramsData = json_encode($data, JSON_UNESCAPED_UNICODE);
         $res        = curlPost($url, $paramsData, $header);
 
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . $paramsData . ";return:" . $res, 'log');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";header:" . json_encode($header) . ";param:" . $paramsData . ";return:" . $res, 'log');
 
         $res = json_decode($res, TRUE);
         if ( !empty($res['code']) && $res['code'] == 200) return TRUE;
