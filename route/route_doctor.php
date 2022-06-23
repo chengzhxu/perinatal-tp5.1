@@ -211,6 +211,9 @@ Route::group(
         //添加/取消用户标签
         Route::rule('/makeTag', 'doctor/:version.tags/makeConsumerTag', 'post|options');
 
+        //批量操作用户标签
+        Route::rule('/makeMoreTag', 'doctor/:version.tags/makeConsumerTags', 'post|options');
+
         //获取用户标签
         Route::rule('/consumerTags', 'doctor/:version.tags/findTagsByConsumer', 'get|options');
     }

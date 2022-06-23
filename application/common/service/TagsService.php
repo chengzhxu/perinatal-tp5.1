@@ -74,6 +74,60 @@ class TagsService
         return ['code' => 200, 'msg' => ''];
     }
 
+
+    /**
+     * 批量操作用户标签
+     */
+    public function makeConsumerTags(array $params)
+    {
+        Db::startTrans();
+        try {
+            if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
+            if (empty($params['tagIds'])) return ['code' => 710001, 'msg' => '标签传入失败'];
+
+            $tagIdArr = explode(',', $params['tagIds']);
+
+            $model = new Weixin();
+            $ctModel = new ConsumerTagsModel();
+            //获取用户原有标签
+            $hadTagList = $ctModel->fetchRows(['consumer_id' => $params['consumerId']]);
+            foreach ($hadTagList as $tag) {
+                $key = array_search($tag['tag_id'], $tagIdArr);
+                if ($key === FALSE) {             //移除 & 记录log
+                    $item = [
+                        'consumer_id' => $params['consumerId'],
+                        'tag_id'      => $tag['tag_id'],
+                        'type'        => 1
+                    ];
+                    $ctModel->del(['id' => $tag['id']]);
+                    $model->insertCommon('t_consumer_tags_logs', $item);
+                } else {              //已存在
+                    unset($tagIdArr[$key]);
+                }
+            }
+
+            //添加标签 & 记录log
+            foreach ($tagIdArr as $tagId) {
+                $item = [
+                    'tag_id'      => $tagId,
+                    'consumer_id' => $params['consumerId']
+                ];
+                $model->insertCommon('t_consumer_tags', $item);
+                $model->insertCommon('t_consumer_tags_logs', $item);
+            }
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . $e->getMessage(), 'log');
+            Db::rollback();
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+
     /**
      * 获取指定用户标签
      */

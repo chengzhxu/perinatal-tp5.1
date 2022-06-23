@@ -43,6 +43,28 @@ class TagsController extends UserInfoController
         self::returnMsg($result['code'], [], $result['msg']);
     }
 
+    /**
+     * 批量操作用户标签
+     */
+    public function makeConsumerTags(Request $request)
+    {
+        $data     = [
+            'consumerId' => input('consumerId'),
+            'tagIds'     => input('tagIds')
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require',
+                'tagIds'     => 'require'
+            ]
+        );
+        if ( !$validate->check($data)) self::returnMsg(4400);
+
+        $result = (new TagsService())->makeConsumerTags($data);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
 
     /**
      * 获取用户标签
