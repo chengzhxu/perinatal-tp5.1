@@ -613,6 +613,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
+            ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
+            ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
@@ -647,7 +649,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit_record where consumer_id = consumerInfo.id and is_delete = 0) visitSignNum,
 	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0 and consumerInfo.pregnancy_state = "pregnant") screeningNum,
-	                         consumerInfo.pregnancy_state pregnancyState'
+	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(distinct tags.name) tagsName'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }
@@ -674,6 +676,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1 ', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
+            ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
+            ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
