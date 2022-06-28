@@ -124,7 +124,7 @@ class UserService
         isset($params['householdIncome']) && $data['household_income'] = $params['householdIncome'];
         !empty($params['births']) && $data['births'] = intval($params['births']);
 
-        $userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
+        //$userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
         $bmi = 0;
         if( !empty($params['pregnancyWeight']) && !empty($params['height'])){
             $bmi = CalculatUtil::bmi($params['height'], $params['pregnancyWeight']);
@@ -138,7 +138,7 @@ class UserService
             $consumer = new WxConsumerInfoModel();
             $consumer->id = $user['id'];
 
-            if ($bmi && $userBmi != $bmi) {
+            if ($bmi && ($user['height'] != $params['height'] || $user['pregnancy_weight'] != $params['pregnancyWeight'])) {
                 $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $user['id'], 'is_delete' => 0, 'op_status' => 0]);
                 if ($count == 0) {
                     $weightService->resetCurve($consumer, $bmi);

@@ -195,6 +195,14 @@ class AuthController extends Controller
             self::returnMsg(5001);
         }
 
+        if($param['height'] < 100 || $param['height'] > 250){
+            self::returnMsg(5001, [], '身高异常，范围应在【100-250】');
+        }
+
+        if(!empty($param['pregnancyWeight']) && ($param['pregnancyWeight'] < 30 || $param['pregnancyWeight'] > 250)){
+            self::returnMsg(5001, [], '体重异常，范围应在【30-250】');
+        }
+
         if ($userInfo['perfect_status'] == 1) {
             self::returnMsg(5001, [], '用户信息已完善');
         }
