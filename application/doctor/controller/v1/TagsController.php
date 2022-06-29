@@ -55,7 +55,6 @@ class TagsController extends UserInfoController
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'tagIds'     => 'require'
             ]
         );
         if ( !$validate->check($data)) self::returnMsg(4400);
