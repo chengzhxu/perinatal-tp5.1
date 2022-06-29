@@ -83,9 +83,7 @@ class TagsService
         Db::startTrans();
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
-            if (empty($params['tagIds'])) return ['code' => 710001, 'msg' => '标签传入失败'];
-
-            $tagIdArr = explode(',', $params['tagIds']);
+            $tagIdArr = !empty($params['tagIds']) ? explode(',', $params['tagIds']) : [];
 
             $model = new Weixin();
             $ctModel = new ConsumerTagsModel();
