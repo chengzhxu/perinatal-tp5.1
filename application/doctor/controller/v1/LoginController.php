@@ -65,7 +65,11 @@ class LoginController
             ];
         }
 
-        $data = $loginModel->queryUserInfo($where, 'doctorInfo.real_name realName, doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName');
+        $field = 'doctorInfo.real_name realName, doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, 
+            userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, 
+            userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName, 
+            doctorInfo.id doctorId, hospital.id hospitalId, hospital.service_expire_time serviceExpireTime';
+        $data = $loginModel->queryUserInfo($where, $field);
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -73,6 +77,10 @@ class LoginController
         if ($data['verify_status'] != 3) {
             self::returnMsg(5002);
         }
+
+        $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
+        $serviceExpireFlag = $serviceRes['expireFlag'];         //服务是否即将到期标识
+        $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
 
         $password = md5($param['password'] . $data['salt']);
 
@@ -124,6 +132,8 @@ class LoginController
                 'hospitalName' => $data['hospitalName'],
                 'outpatientName' => $data['outpatientName'],
                 'realName' => $data['realName'],
+                'serviceExpireFlag' => $serviceExpireFlag,
+                'serviceExpireRemindFlag' => $serviceExpireRemindFlag
             ]
         );
     }
@@ -348,5 +358,31 @@ class LoginController
             default :
 
         }
+    }
+
+
+    /**
+     * 医院服务到期提醒
+    */
+    public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime){
+        $expireFlag = 0;                //是否即将到期
+        $remindFlag = 0;                //是否已提醒
+
+        if($hospitalId && $expireTime){
+            $monthTime = strtotime('-1 month', strtotime($expireTime));
+
+            if($monthTime && $monthTime < time()) $expireFlag = 1;
+
+            $where = [
+                ['hospital_id', '=', $hospitalId],
+                ['remind_time', '>', date('Y-m-d H:i:s', $monthTime)]
+            ];
+            if($doctorId) $where[] = ['doctor_id', '=', $doctorId];
+
+            $remind = (new Weixin())->queryCommon('t_hospital_service_remind_log', $where, 'id');
+            if(!empty($remind))  $remindFlag = 1;
+        }
+
+        return ['expireFlag' => $expireFlag, 'remindFlag' => $remindFlag];
     }
 }
