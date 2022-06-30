@@ -81,6 +81,8 @@ class LoginController
         $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
         $serviceExpireFlag = $serviceRes['expireFlag'];         //服务是否即将到期标识
         $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
+        $serviceExpireDate = $serviceRes['expireDate'];         //服务到期日期
+        $serviceRemindDate = $serviceRes['remindDate'];         //服务到期提醒日期
 
         $password = md5($param['password'] . $data['salt']);
 
@@ -133,7 +135,9 @@ class LoginController
                 'outpatientName' => $data['outpatientName'],
                 'realName' => $data['realName'],
                 'serviceExpireFlag' => $serviceExpireFlag,
-                'serviceExpireRemindFlag' => $serviceExpireRemindFlag
+                'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
+                'serviceExpireDate' => $serviceExpireDate,
+                'serviceRemindDate' => $serviceRemindDate
             ]
         );
     }
@@ -367,9 +371,13 @@ class LoginController
     public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime){
         $expireFlag = 0;                //是否即将到期
         $remindFlag = 0;                //是否已提醒
+        $expireDate = '';               //服务到期日期
+        $remindDate = '';               //服务提醒日期
 
         if($hospitalId && $expireTime){
+            $expireDate = date('Y-m-d', strtotime($expireTime));
             $monthTime = strtotime('-1 month', strtotime($expireTime));
+            $remindDate = date('Y-m-d', $monthTime);
 
             if($monthTime && $monthTime < time()) $expireFlag = 1;
 
@@ -383,6 +391,11 @@ class LoginController
             if(!empty($remind))  $remindFlag = 1;
         }
 
-        return ['expireFlag' => $expireFlag, 'remindFlag' => $remindFlag];
+        return [
+            'expireFlag' => $expireFlag,
+            'remindFlag' => $remindFlag,
+            'expireDate' => $expireDate,
+            'remindDate' => $remindDate
+        ];
     }
 }
