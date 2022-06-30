@@ -47,10 +47,10 @@ class LoginController
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
-        $count = Cache::store('redis')->get(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
-        if ($count != false && $count == Constant::LOGIN_ERROR_COUNT) {
-            self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
-        }
+//        $count = Cache::store('redis')->get(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
+//        if ($count != false && $count == Constant::LOGIN_ERROR_COUNT) {
+//            self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
+//        }
 
         $loginModel = new LoginModel();
 
@@ -81,43 +81,45 @@ class LoginController
         $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
         $serviceExpireFlag = $serviceRes['expireFlag'];         //服务是否即将到期标识
         $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
+        $serviceExpireDate = $serviceRes['expireDate'];         //服务到期日期
+        $serviceRemindDate = $serviceRes['remindDate'];         //服务到期提醒日期
 
         $password = md5($param['password'] . $data['salt']);
 
-        $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
-        if ($password != $source) {
-
-            if ($count != false) {
-                Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
-                    $count + 1,
-                    1800
-                );
-            } else {
-                Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
-                    1,
-                    1800
-                );
-            }
-            self::returnMsg(4400, [], '您的账号或密码错误');
-        }
-
-        Cache::store('redis')->rm(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
+//        $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
+//        if ($password != $source) {
+//
+//            if ($count != false) {
+//                Cache::store('redis')->set(
+//                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+//                    $count + 1,
+//                    1800
+//                );
+//            } else {
+//                Cache::store('redis')->set(
+//                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+//                    1,
+//                    1800
+//                );
+//            }
+//            self::returnMsg(4400, [], '您的账号或密码错误');
+//        }
+//
+//        Cache::store('redis')->rm(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
 
         $uuid = str_replace('-', '', uuid());
-        Cache::store('redis')->set(
-            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
-            $data['openid'],
-            86395
-        );
-
-        // 插入token分配表中
-        $weiXin = new Weixin();
-        $weiXin->insertCommon(
-            't_log_token',
-            ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0, 'is_admin' => 1]
-        );
+//        Cache::store('redis')->set(
+//            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
+//            $data['openid'],
+//            86395
+//        );
+//
+//        // 插入token分配表中
+//        $weiXin = new Weixin();
+//        $weiXin->insertCommon(
+//            't_log_token',
+//            ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0, 'is_admin' => 1]
+//        );
 
         // 返回相关信息
         self::returnMsg(
@@ -133,7 +135,9 @@ class LoginController
                 'outpatientName' => $data['outpatientName'],
                 'realName' => $data['realName'],
                 'serviceExpireFlag' => $serviceExpireFlag,
-                'serviceExpireRemindFlag' => $serviceExpireRemindFlag
+                'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
+                'serviceExpireDate' => $serviceExpireDate,
+                'serviceRemindDate' => $serviceRemindDate
             ]
         );
     }
@@ -367,9 +371,13 @@ class LoginController
     public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime){
         $expireFlag = 0;                //是否即将到期
         $remindFlag = 0;                //是否已提醒
+        $expireDate = '';               //服务到期日期
+        $remindDate = '';               //服务提醒日期
 
         if($hospitalId && $expireTime){
+            $expireDate = date('Y-m-d', strtotime($expireTime));
             $monthTime = strtotime('-1 month', strtotime($expireTime));
+            $remindDate = date('Y-m-d', $monthTime);
 
             if($monthTime && $monthTime < time()) $expireFlag = 1;
 
@@ -383,6 +391,11 @@ class LoginController
             if(!empty($remind))  $remindFlag = 1;
         }
 
-        return ['expireFlag' => $expireFlag, 'remindFlag' => $remindFlag];
+        return [
+            'expireFlag' => $expireFlag,
+            'remindFlag' => $remindFlag,
+            'expireDate' => $expireDate,
+            'remindDate' => $remindDate
+        ];
     }
 }
