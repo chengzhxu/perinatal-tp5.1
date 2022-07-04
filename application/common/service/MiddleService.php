@@ -92,16 +92,18 @@ class MiddleService
         }
 
 
+        $paramsData = json_encode($data, JSON_UNESCAPED_UNICODE);
         if($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList'][0]['babyBirth'])){
             $header     = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
             $url        = $this->host . '/yly-user/v1/syncUser/syncConsumerFromPerinatal';
-            $paramsData = json_encode($data, JSON_UNESCAPED_UNICODE);
             $res        = curlPost($url, $paramsData, $header);
 
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";header:" . json_encode($header) . ";param:" . $paramsData . ";return:" . $res, 'log');
 
             $res = json_decode($res, TRUE);
             if ( !empty($res['code']) && $res['code'] == 200) return TRUE;
+        }else{
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . $paramsData, 'log');
         }
 
         return FALSE;
