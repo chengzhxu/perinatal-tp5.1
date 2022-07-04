@@ -33,29 +33,29 @@ class LoginController
     /**
      * 方法描述 医生登录
      *
+     * @param    $request
      * @author   zhd
      * @date     2020-1-27 11:39:30
-     * @param    $request
      */
     public function login(Request $request)
     {
 
-        $param = $request->post();
+        $param         = $request->post();
         $loginValidate = new LoginValidate();
 
-        if (!$loginValidate->scene('scene')->check($param)) {
+        if ( !$loginValidate->scene('scene')->check($param)) {
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
         $count = Cache::store('redis')->get(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
-        if ($count != false && $count == Constant::LOGIN_ERROR_COUNT) {
+        if ($count != FALSE && $count == Constant::LOGIN_ERROR_COUNT) {
             self::returnMsg(4400, [], '账户已被锁定，请于30分钟后尝试操作');
         }
 
         $loginModel = new LoginModel();
 
         // loginType === 1 账号登陆 else 手机号登陆
-        if (!$this->checkMobile($param['mobile'])) {
+        if ( !$this->checkMobile($param['mobile'])) {
             $where = [
                 'doctorInfo.account' => $param['mobile'],
             ];
@@ -69,7 +69,7 @@ class LoginController
             userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, 
             userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName, 
             doctorInfo.id doctorId, hospital.id hospitalId, hospital.service_expire_time serviceExpireTime';
-        $data = $loginModel->queryUserInfo($where, $field);
+        $data  = $loginModel->queryUserInfo($where, $field);
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -78,18 +78,18 @@ class LoginController
             self::returnMsg(5002);
         }
 
-        $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
-        $serviceExpireFlag = $serviceRes['expireFlag'];         //服务是否即将到期标识
+        $serviceRes              = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
+        $serviceExpireFlag       = $serviceRes['expireFlag'];         //服务是否即将到期标识
         $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
-        $serviceExpireDate = $serviceRes['expireDate'];         //服务到期日期
-        $serviceRemindDate = $serviceRes['remindDate'];         //服务到期提醒日期
+        $serviceExpireDate       = $serviceRes['expireDate'];         //服务到期日期
+        $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
 
         $password = md5($param['password'] . $data['salt']);
 
         $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
         if ($password != $source) {
 
-            if ($count != false) {
+            if ($count != FALSE) {
                 Cache::store('redis')->set(
                     sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
                     $count + 1,
@@ -125,19 +125,19 @@ class LoginController
         self::returnMsg(
             200,
             [
-                'token' => $uuid,
-                'unionid' => isset($data['unionid']) ? $data['unionid'] : "",
-                'openid' => $data['openid'],
-                'nickname' => $data['realName'],
-                'headImgUrl' => $data['head_img_url'],
-                'accountType' => $data['account_type'],
-                'hospitalName' => $data['hospitalName'],
-                'outpatientName' => $data['outpatientName'],
-                'realName' => $data['realName'],
-                'serviceExpireFlag' => $serviceExpireFlag,
+                'token'                   => $uuid,
+                'unionid'                 => isset($data['unionid']) ? $data['unionid'] : "",
+                'openid'                  => $data['openid'],
+                'nickname'                => $data['realName'],
+                'headImgUrl'              => $data['head_img_url'],
+                'accountType'             => $data['account_type'],
+                'hospitalName'            => $data['hospitalName'],
+                'outpatientName'          => $data['outpatientName'],
+                'realName'                => $data['realName'],
+                'serviceExpireFlag'       => $serviceExpireFlag,
                 'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
-                'serviceExpireDate' => $serviceExpireDate,
-                'serviceRemindDate' => $serviceRemindDate
+                'serviceExpireDate'       => $serviceExpireDate,
+                'serviceRemindDate'       => $serviceRemindDate
             ]
         );
     }
@@ -145,17 +145,17 @@ class LoginController
     /**
      * 方法描述 忘记密码 短信修改密码
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-08-04 16:06:30
      * @name time
-     * @param Request $request
      */
     public function forgetPassword(Request $request)
     {
-        $param = $request->post();
+        $param         = $request->post();
         $loginValidate = new LoginValidate();
 
-        if (!$loginValidate->scene('forgetPassword')->check($param)) {
+        if ( !$loginValidate->scene('forgetPassword')->check($param)) {
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
@@ -170,18 +170,18 @@ class LoginController
         }
 
         /** 校验手机号 */
-        if (!$this->checkMobile($param['mobile'])) {
+        if ( !$this->checkMobile($param['mobile'])) {
             self::returnMsg(4401);
         }
 
         $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_operation_validate', ['validate' => $param['sign'], 'is_use' => 0, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_operation_validate', ['validate' => $param['sign'], 'is_use' => 0, 'is_delete' => 0]);
         if ($count == 0) {
             self::returnMsg(4400, [], '校验失败');
         }
 
         $loginModel = new LoginModel();
-        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid, doctorInfo.password, doctorInfo.salt');
+        $data       = $loginModel->queryUserInfo(['doctorInfo.mobile' => $param['mobile']], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid, doctorInfo.password, doctorInfo.salt');
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -194,17 +194,17 @@ class LoginController
             RemarkUtil::remark(__FUNCTION__)
         );
 
-        if (md5($param['password'].$data['salt']) == $data['password']) {
+        if (md5($param['password'] . $data['salt']) == $data['password']) {
             self::returnMsg(4400, [], '修改前后密码不能一致');
         }
 
-        $obj = $weiXin->queryDataDict('msg_code');
+        $obj      = $weiXin->queryDataDict('msg_code');
         $objArray = $obj->toArray();
         if ($objArray['data'][0]['item_value'] != $param['validateCode']) {
             $code = Cache::store('redis')->get(
                 sprintf(Constant::REDIS_MOBILE_PREFIX, $param['mobile'], $data['openid'])
             );
-            if ($code == null) {
+            if ($code == NULL) {
                 self::returnMsg(4402);
             }
             if ($code != $param['validateCode']) {
@@ -213,9 +213,9 @@ class LoginController
         }
 
         // 生成密码的盐
-        $salt = randomkeys(8);
-        $update['password'] = md5($param['password'].$salt);
-        $update['salt'] = $salt;
+        $salt               = randomkeys(8);
+        $update['password'] = md5($param['password'] . $salt);
+        $update['salt']     = $salt;
 
         $weiXin->updateCommon('t_wx_doctor_info', ['id' => $data['doctorId']], $update);
         $weiXin->updateCommon('t_operation_validate', ['validate' => $param['sign']], ['is_use' => 1]);
@@ -226,10 +226,10 @@ class LoginController
     /**
      * 方法描述 发送不校验sign和token的短信验证码
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-08-04 16:07:30
      * @name time
-     * @param Request $request
      */
     public function sendLogSms(Request $request)
     {
@@ -239,13 +239,13 @@ class LoginController
         }
 
         /** 校验手机号 */
-        if (!$this->checkMobile($mobile)) {
+        if ( !$this->checkMobile($mobile)) {
 
             self::returnMsg(4401);
         }
 
         $loginModel = new LoginModel();
-        $data = $loginModel->queryUserInfo(['doctorInfo.mobile' => $mobile], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
+        $data       = $loginModel->queryUserInfo(['doctorInfo.mobile' => $mobile], 'userInfo.openid, doctorInfo.id doctorId, userInfo.unionid');
         if (empty($data)) {
             self::returnMsg(4411);
         }
@@ -260,8 +260,8 @@ class LoginController
             5
         );
 
-        $randNum = randomkeys(4, true);
-        $obj = new SendSmsUtil();
+        $randNum = randomkeys(4, TRUE);
+        $obj     = new SendSmsUtil();
         $content = $obj->sendSms($mobile, Constant::TEMPLATE_ID, ['code' => $randNum]);
 
         Cache::store('redis')->set(
@@ -287,46 +287,46 @@ class LoginController
     /**
      * 方法描述 获取操作sign
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-08-05 19:10:30
      * @name time
-     * @param Request $request
      */
     public function operationValidate(Request $request)
     {
 
-        $param = $request->post();
+        $param         = $request->post();
         $loginValidate = new LoginValidate();
 
-        if (!$loginValidate->scene('operationValidate')->check($param)) {
+        if ( !$loginValidate->scene('operationValidate')->check($param)) {
             self::returnMsg(4400, [], $loginValidate->getError());
         }
 
         $this->sourceSwitch($param['validateSource'], $param['sourceValue']);
 
         $weiXin = new Weixin();
-        $data = date('Y-m-d', time());
-        $last = $weiXin->queryCommonOrder('t_operation_validate',
+        $data   = date('Y-m-d', time());
+        $last   = $weiXin->queryCommonOrder('t_operation_validate',
             [
                 ['source_value', '=', $param['sourceValue']],
                 ['source', '=', $param['validateSource']],
                 ['is_delete', '=', 0],
-                ['create_time', '>=', $data.' 00:00:00'],
-                ['create_time', '<=', $data.' 23:59:59']
+                ['create_time', '>=', $data . ' 00:00:00'],
+                ['create_time', '<=', $data . ' 23:59:59']
             ], 'create_time createTime', 'id desc');
 
-        if (!empty($last) && (time() - strtotime($last['createTime']) < 60)) {
+        if ( !empty($last) && (time() - strtotime($last['createTime']) < 60)) {
             self::returnMsg(4400, [], '操作频繁');
         }
 
-        if (!empty($last)) {
+        if ( !empty($last)) {
             $count = $weiXin->countCommon('t_operation_validate',
                 [
                     ['source_value', '=', $param['sourceValue']],
                     ['source', '=', $param['validateSource']],
                     ['is_delete', '=', 0],
-                    ['create_time', '>=', $data.' 00:00:00'],
-                    ['create_time', '<=', $data.' 23:59:59']
+                    ['create_time', '>=', $data . ' 00:00:00'],
+                    ['create_time', '<=', $data . ' 23:59:59']
                 ]);
             if ($count >= Constant::LIMIT_NUM) {
                 self::returnMsg(4400, [], '今日该类操作过于频繁');
@@ -336,8 +336,8 @@ class LoginController
         $sign = str_replace('-', '', uuid());
         $weiXin->insertCommon('t_operation_validate',
             [
-                'source' => $param['validateSource'],
-                'validate' => $sign,
+                'source'       => $param['validateSource'],
+                'validate'     => $sign,
                 'source_value' => $param['sourceValue']
             ]);
 
@@ -351,7 +351,7 @@ class LoginController
         switch ($source) {
             case 'forget_password' :
                 /** 校验手机号 */
-                if (!$this->checkMobile($sourceValue)) {
+                if ( !$this->checkMobile($sourceValue)) {
                     self::returnMsg(4401);
                 }
                 $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => 3]);
@@ -367,28 +367,30 @@ class LoginController
 
     /**
      * 医院服务到期提醒
-    */
-    public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime){
+     */
+    public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime)
+    {
         $expireFlag = 0;                //是否即将到期
         $remindFlag = 0;                //是否已提醒
         $expireDate = '';               //服务到期日期
         $remindDate = '';               //服务提醒日期
 
-        if($hospitalId && $expireTime){
-            $expireDate = date('Y-m-d', strtotime($expireTime));
-            $monthTime = strtotime('-1 month', strtotime($expireTime));
+        $expireTimes = strtotime($expireTime);
+        if ($hospitalId && $expireTime && $expireTimes > 0) {
+            $expireDate = date('Y-m-d', $expireTimes);
+            $monthTime  = strtotime('-1 month', $expireTimes);
             $remindDate = date('Y-m-d', $monthTime);
 
-            if($monthTime && $monthTime < time()) $expireFlag = 1;
+            if ($monthTime && $monthTime < time()) $expireFlag = 1;
 
             $where = [
                 ['hospital_id', '=', $hospitalId],
                 ['remind_time', '>', date('Y-m-d H:i:s', $monthTime)]
             ];
-            if($doctorId) $where[] = ['doctor_id', '=', $doctorId];
+            if ($doctorId) $where[] = ['doctor_id', '=', $doctorId];
 
             $remind = (new Weixin())->queryCommon('t_hospital_service_remind_log', $where, 'id');
-            if(!empty($remind))  $remindFlag = 1;
+            if ( !empty($remind)) $remindFlag = 1;
         }
 
         return [
