@@ -18,6 +18,7 @@ use app\utils\Constant;
 use app\utils\Send;
 use app\utils\Checkout;
 use think\facade\Cache;
+use think\facade\Log;
 use think\Request;
 
 class TokenMiddleware
@@ -62,7 +63,17 @@ class TokenMiddleware
 
     private function syncConsumerToMiddle($mobile = '')
     {
-        if ($mobile && (new MiddleService())->syncConsumerToMiddle($mobile)) {
+        if ( !$mobile) return FALSE;
+
+        $lockKey = 'sync:consumer:' . $mobile;
+        $count   = Cache::store('redis')->get($lockKey);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ syncConsumerToMiddle_Token ]" . $lockKey . ":" . $count, 'log');
+
+        if ($count != FALSE && intval($count) > 0) return FALSE;
+
+        if ((new MiddleService())->syncConsumerToMiddle($mobile)) {
+            Cache::store('redis')->set($lockKey, 1, 300);
+
             $where = ['mobile' => $mobile];
             $set   = ['is_to_middle' => 1];
             model('Weixin')->updateCommon('t_wx_consumer_info', $where, $set);
