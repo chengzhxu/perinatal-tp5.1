@@ -92,7 +92,7 @@ class MiddleService
         }
 
 
-        if($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList']['babyBirth'])){
+        if($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList'][0]['babyBirth'])){
             $header     = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
             $url        = $this->host . '/yly-user/v1/syncUser/syncConsumerFromPerinatal';
             $paramsData = json_encode($data, JSON_UNESCAPED_UNICODE);
