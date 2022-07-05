@@ -96,7 +96,7 @@ class MiddleService
         if($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList'][0]['babyBirth'])){
             $header     = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
             $url        = $this->host . '/yly-user/v1/syncUser/syncConsumerFromPerinatal';
-            $res        = curlPost($url, $paramsData, $header);
+            $res        = curlPost($url, $paramsData, $header, "", 1);
 
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";header:" . json_encode($header) . ";param:" . $paramsData . ";return:" . $res, 'log');
 
