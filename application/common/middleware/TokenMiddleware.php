@@ -71,9 +71,12 @@ class TokenMiddleware
 
         if ($count != FALSE && intval($count) > 0) return FALSE;
 
-        if ((new MiddleService())->syncConsumerToMiddle($mobile)) {
-            Cache::store('redis')->set($lockKey, 1, 300);
+        //防止 redis 写入失败时，重复同步数据
+        $flag = Cache::store('redis')->set($lockKey, 1, 600);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ syncConsumerRedisFlag ]" . $lockKey . "_flag:" . $flag, 'log');
+        if( !$flag) return FALSE;
 
+        if ((new MiddleService())->syncConsumerToMiddle($mobile)) {
             $where = ['mobile' => $mobile];
             $set   = ['is_to_middle' => 1];
             model('Weixin')->updateCommon('t_wx_consumer_info', $where, $set);
