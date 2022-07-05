@@ -13,10 +13,12 @@
 namespace app\common\middleware;
 
 use app\common\logic\redis\RedisManager;
+use app\common\service\MiddleService;
 use app\utils\Constant;
 use app\utils\Send;
 use app\utils\Checkout;
 use think\facade\Cache;
+use think\facade\Log;
 use think\Request;
 
 class TokenMiddleware
@@ -40,6 +42,11 @@ class TokenMiddleware
                 }
                 $userInfo = $userInfo[0];
 
+                if (isset($userInfo['is_to_middle']) && !$userInfo['is_to_middle']) {
+                    $mobile = !empty($userInfo['mobile']) ? $userInfo['mobile'] : '';
+                    $this->syncConsumerToMiddle($mobile);
+                }
+
                 $request->userInfo = $userInfo;
 
             } else {
@@ -51,5 +58,28 @@ class TokenMiddleware
         }
 
         return $next($request);
+    }
+
+
+    private function syncConsumerToMiddle($mobile = '')
+    {
+        if ( !$mobile) return FALSE;
+
+        $lockKey = 'sync:consumer:' . $mobile;
+        $count   = Cache::store('redis')->get($lockKey);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ syncConsumerToMiddle_Token ]" . $lockKey . ":" . $count, 'log');
+
+        if ($count != FALSE && intval($count) > 0) return FALSE;
+
+        //防止 redis 写入失败时，重复同步数据
+        $flag = Cache::store('redis')->set($lockKey, 1, 600);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ syncConsumerRedisFlag ]" . $lockKey . "_flag:" . $flag, 'log');
+        if( !$flag) return FALSE;
+
+        if ((new MiddleService())->syncConsumerToMiddle($mobile)) {
+            $where = ['mobile' => $mobile];
+            $set   = ['is_to_middle' => 1];
+            model('Weixin')->updateCommon('t_wx_consumer_info', $where, $set);
+        }
     }
 }

@@ -202,4 +202,10 @@ return [
         'encryptKey' => Env::get('PARTNER_ENCRYPTKEY', '1564BB30561FCCDB7A6A193B5FE49BB8'),
         'signKey'    => Env::get('PARTNER_SIGNKEY', '74794556921C9B89A642BFE8DEDF9219'),
     ],
+
+    'middle_config' => [
+        'host' => env('MIDDLE_HOST', 'https://t-ylygw.doctopia.com.cn'),
+        'client_id' => env('MIDDLE_CLIENT_ID', 1001),
+        'app_id' => env('MIDDLE_APP_ID', 'D1C0haMwbmI0mbhl'),
+    ],
 ];
