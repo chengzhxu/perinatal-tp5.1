@@ -11,6 +11,7 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
+use app\common\service\DoctopiaService;
 use app\common\service\EventService;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
@@ -842,9 +843,18 @@ class BloodSugarController
                 }
             }
 
+            //同步参数
+            $syncData = [
+                'mobile'     => $userInfo['mobile'],
+                'sportsName' => $recordKey,
+                'startTime'  => $startTime,
+                'endTime'    => $endTime,
+                'recordDate' => $param['recordDate'],
+            ];
+
             // 若传id则直接进行修改操作
             if (isset($value['resultId']) && $value['resultId'] != NULL) {
-
+                $syncData['resultId'] = $value['resultId'];
                 // 对饮食plus进行计算热卡
                 if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
                     // 修改热卡
@@ -997,6 +1007,10 @@ class BloodSugarController
                         );
                     }
                 }
+            }
+
+            if ($value['indicatorCode'] == 4001) {
+                (new DoctopiaService())->syncConsumerSportsData($syncData);
             }
 
             if ($recordKey) {            //运动方式统计
