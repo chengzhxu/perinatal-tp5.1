@@ -194,6 +194,7 @@ group by result.`consumer_id`
             consumerInfo.id consumerId, 
             userInfo.openid, 
             consumerInfo.real_name realName, 
+            consumerInfo.due_date dueDate,
             ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
             ")
             ->group('consumerInfo.id')
@@ -233,7 +234,7 @@ group by result.`consumer_id`
                     'userInfo.user_type' => 1,
                 ]
             )
-            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType, consumerInfo.real_name realName')
+            ->field('userInfo.openid, consumerInfo.id consumerId, bloodSugar.recordType, consumerInfo.real_name realName, consumerInfo.due_date dueDate')
             ->group('consumerInfo.id')
             ->select();
     }

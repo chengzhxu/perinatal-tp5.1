@@ -32,6 +32,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
+use think\facade\Log;
 use think\Request;
 
 class JobController
@@ -362,6 +363,13 @@ class JobController
                         $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
                         if (!empty($dataLatest)) {
                             foreach ($dataLatest as $i => $v) {
+                                $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
+                                //判断是否在孕期内
+                                if ( !$this->checkPregnancyByDueDate($dueDate)) {
+                                    Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "extra:" . $extra. ";consumerId:".$v['consumerId'].";dueDate:".$dueDate.";message:不在孕期内",'log');
+                                    continue;
+                                }
+
                                 $meal = $bloodSugarModel->getMealType($v['consumerId'], $date);
                                 $recode = explode(',', $v['recordType']);
                                 $flag = empty($meal) ? true : $this->trailInComplete($meal, $recode, Constant::BLOOD_MEAL_MAPPER);
@@ -391,6 +399,13 @@ class JobController
                         $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
                         if (!empty($dataLatest)) {
                             foreach ($dataLatest as $i => $v) {
+                                $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
+                                //判断是否在孕期内
+                                if ( !$this->checkPregnancyByDueDate($dueDate)) {
+                                    Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "extra:" . $extra. ";consumerId:".$v['consumerId'].";dueDate:".$dueDate.";message:不在孕期内",'log');
+                                    continue;
+                                }
+
                                 $array = [
                                     'first' => $v['realName'],
                                     'keyword2' => date('Y-m-d H:i', time()),
@@ -405,6 +420,17 @@ class JobController
         }
 
         self::returnMsg();
+    }
+
+    //判断是否在孕期内
+    private function checkPregnancyByDueDate($dueDate){
+        if( !$dueDate) return FALSE;
+
+        $maxDiffTimes = time() + 294 * 24 * 3600;        //42周
+        $minDiffTimes = time() - 14 * 24 * 3600;            //延长2周
+        if (strtotime($dueDate) < $minDiffTimes || strtotime($dueDate) > $maxDiffTimes) return FALSE;
+
+        return TRUE;
     }
 
     /**
