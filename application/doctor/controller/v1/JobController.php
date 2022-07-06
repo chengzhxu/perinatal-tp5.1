@@ -126,11 +126,9 @@ class JobController
             $weightService = new WeightService();
 
             foreach ($result as $item => $value) {
-                $consumer = new WxConsumerInfoModel();
-                $consumer->id = $value['id'];
                 $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
 
-                $weightService->resetCurve($consumer, $bmi);
+                $weightService->resetCurve($value['id'], $bmi);
             }
         }
     }
