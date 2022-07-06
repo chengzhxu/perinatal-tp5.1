@@ -221,11 +221,11 @@ class WeightService
      * @throws \think\Exception
      * @throws \think\exception\PDOException
      */
-    public function resetCurve(WxConsumerInfoModel $consumer, $bmi, $isUpdate = false)
+    public function resetCurve($consumerId, $bmi, $isUpdate = false)
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
-        $consumerId = $consumer->id;
+//        $consumerId = $consumer->id;
         if (empty($consumerId) || empty($weights)){
             return false;
         }

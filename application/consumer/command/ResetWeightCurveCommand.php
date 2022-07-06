@@ -68,7 +68,7 @@ class ResetWeightCurveCommand extends Command
         // 删除记录
         $weightService->delCurve($consumer);
         // 重置体重为默认值 weight_midline_limit weight_upper_limit weight_low_limit
-        $weightService->resetCurve($consumer, $bmi, FALSE);
+        $weightService->resetCurve($consumerId, $bmi, FALSE);
         // 根据用户记录的体重，重置体重曲线
         $weightService->resetWeight($consumer);
 

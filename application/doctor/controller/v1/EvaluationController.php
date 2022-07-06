@@ -42,6 +42,7 @@ use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\exception\DbException;
+use think\facade\Log;
 use think\Request;
 
 /**
@@ -244,7 +245,8 @@ class EvaluationController extends UserInfoController
         // 7.2重置孕妇体重数据
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
-            $weightService->resetCurve($consumer, $bmi, TRUE);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "resetCurveConsumerId:" . $consumer->id . ";BMI:" . $bmi, 'log');
+            $weightService->resetCurve($consumerId, $bmi, TRUE);
         }
 
         // 7.3.生理周期导致孕周变化

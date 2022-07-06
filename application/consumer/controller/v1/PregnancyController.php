@@ -175,9 +175,9 @@ class PregnancyController
         $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0]);
 
         if ($count == 0) {
-            $weightService->resetCurve($consumer, $bmi);
+            $weightService->resetCurve($userInfo['id'], $bmi);
         } else {
-            $weightService->resetCurve($consumer, $bmi, true);
+            $weightService->resetCurve($userInfo['id'], $bmi, true);
         }
 
         // 重置每周体重
