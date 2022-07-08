@@ -208,4 +208,9 @@ return [
         'client_id' => env('MIDDLE_CLIENT_ID', 1001),
         'app_id' => env('MIDDLE_APP_ID', 'D1C0haMwbmI0mbhl'),
     ],
+
+    //家医小程序
+    'family_doctor_config' => [
+        'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
+    ],
 ];
