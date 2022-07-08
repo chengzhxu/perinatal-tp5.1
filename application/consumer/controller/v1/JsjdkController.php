@@ -53,6 +53,9 @@ class JsjdkController extends Controller
         $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], $config, 1);
 
+        //妈妈端家医小程序入口
+        $signPackage['openTagList'] = ['wx-open-launch-app', 'wx-open-launch-weapp'];
+
         self::returnMsg(200, $signPackage);
     }
 
