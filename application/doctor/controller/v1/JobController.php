@@ -433,6 +433,89 @@ class JobController
         return TRUE;
     }
 
+
+
+    /**
+     * 医院服务到期提醒
+    */
+    public function hospitalServiceExpireRemind(Request $request){
+        $targetType = $request->get('targetType', '');              //目标类型
+        $targetVal = $request->get('targetVal', '');                //目标值
+
+        if ($targetType == '' || $targetVal == '') self::returnMsg(4400);
+
+        $targetArr = explode(',', $targetVal);
+        if(!$targetArr) self::returnMsg(4400);
+
+        $dictKey = 'hospital_service_expire_remind';
+        $mobileSize = 50;
+        $hospitalSize = 30;
+
+        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "targetType:" . $targetType. ";targetVal:".$targetVal,'log');
+
+        $sql = "";
+        switch ($targetType){
+            case "mobile":                      //手机号
+                if(count($targetArr) > $mobileSize) self::returnMsg(4400, [], '接收用户不能超过'.$mobileSize.'个');
+
+                $sql = "select  doctor.mobile, wx.openid, hospital.name hospitalName, hospital.service_expire_time expireTime 
+                        from 
+                          t_wx_doctor_info doctor 
+                          inner join t_wx_user_info wx ON doctor.user_id = wx.id 
+                          inner join t_outpatient outpatient on outpatient.id = doctor.department_id and outpatient.is_delete = 0
+                          inner join t_hospital_outpatient  houtpatient on doctor.hospital_id = houtpatient.hospital_id and 
+                                doctor.department_id = houtpatient.outpatient_id  
+                            inner join t_hospital hospital on  hospital.id = houtpatient.hospital_id 
+                        where doctor.is_delete = 0 
+                          and wx.is_delete = 0 
+                          and wx.user_type = 0 
+                            and houtpatient.is_delete = 0 
+                            and doctor.mobile in ( " . implode(',', $targetArr) . " )";
+                break;
+            case "hospitalId":
+                if(count($targetArr) > $hospitalSize) self::returnMsg(4400, [], '接收医院不能超过'.$hospitalSize.'个');
+
+                $sql = "select doctor.mobile, wx.openid, hospital.name hospitalName, hospital.service_expire_time expireTime  
+                        from 
+                          t_wx_doctor_info doctor 
+                          inner join t_wx_user_info wx ON doctor.user_id = wx.id 
+                          inner join t_outpatient outpatient on outpatient.id = doctor.department_id and outpatient.is_delete = 0
+                          inner join t_hospital_outpatient  houtpatient on doctor.hospital_id = houtpatient.hospital_id and 
+                                doctor.department_id = houtpatient.outpatient_id  
+                            inner join t_hospital hospital on  hospital.id = houtpatient.hospital_id 
+                        where doctor.is_delete = 0 
+                          and wx.is_delete = 0 
+                          and wx.user_type = 0 
+                            and houtpatient.is_delete = 0 
+                            and hospital.id in (". implode(',', $targetArr) .")";
+                break;
+        }
+
+        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "Sql:" . $sql,'log');
+
+        if($sql) {
+            $result = (new Weixin())->queryBySql($sql);
+            if( !empty($result)) {
+                $pushedArr = [];
+                foreach ($result as $row){
+                    $expireTimes = strtotime($row['expireTime']);
+                    if( !empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)){
+                        $pushedArr[] = $row['openid'];
+                        $array = [
+                            'keyword2' => $row['hospitalName'],
+                            'keyword3' => date('Y年m月d日', $expireTimes),
+                        ];
+                        BaseUtil::sendInterventionInfo($array, $row['openid'], 0, $dictKey);
+                    }
+                }
+            }
+        }
+
+        self::returnMsg();
+    }
+
+
+
     /**
      * 方法描述 记录不完整
      *
