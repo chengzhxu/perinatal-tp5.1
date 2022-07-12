@@ -502,8 +502,8 @@ class JobController
                     if( !empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)){
                         $pushedArr[] = $row['openid'];
                         $array = [
-                            'keyword2' => $row['hospitalName'],
-                            'keyword3' => date('Y年m月d日', $expireTimes),
+                            'keyword1' => $row['hospitalName'],
+                            'keyword2' => date('Y年m月d日', $expireTimes),
                         ];
                         BaseUtil::sendInterventionInfo($array, $row['openid'], 0, $dictKey);
                     }
