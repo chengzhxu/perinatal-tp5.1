@@ -13,6 +13,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
 use app\common\service\EventService;
 use app\common\service\PermissionsService;
+use app\common\service\StudioService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
 use app\doctor\model\InterventionModel;
@@ -484,10 +485,10 @@ class BloodSugarController
 
             // 如果目标日期是今天 则计算推荐热卡
             if (date('Y-m-d', time()) == $date) {
-                $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
             } else {
                 if (empty($userKcalSummary) || $userKcalSummary['target_kcal'] === 0.0) {
-                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                 } else {
                     $target = $userKcalSummary['target_kcal'];
                 }
@@ -499,17 +500,17 @@ class BloodSugarController
                 $target = $res['totalHeat'];
 
                 if ($res['totalHeat'] == 0) {
-                    $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                 }
             } else {
                 if (empty($userKcalSummary)) {
 
                     $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date);
                     if ($target == NULL) {
-                        $target = $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                        $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                     }
                 } else {
-                    $target = $userKcalSummary['target_kcal'] === 0.0 ? $this->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
+                    $target = $userKcalSummary['target_kcal'] === 0.0 ? (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
                 }
             }
         }
@@ -1698,39 +1699,6 @@ class BloodSugarController
     {
         $data['flag'] = $flag;
         (new EventService())->sendEvent($event, $data);
-    }
-
-    public function calculateKcal($userInfo, $physicalActivityLevel, $date)
-    {
-        $weiXin = new Weixin();
-        $target = 0;
-
-        $itemValue = $weiXin->queryCommon(
-            't_sys_dict_item',
-            ['item_key' => $physicalActivityLevel, 'is_delete' => 0],
-            'item_value'
-        );
-        // 计算热卡值
-        $bmi  = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
-        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
-        // 获取当前孕周
-        /** 计算相应的干预指导模板值 */
-        $value = InterventionTemplateUtil::calculateTempValue($kcal);
-        if ($value != NULL && !empty($value)) {
-            if (is_array($value) && count($value) == 2) {
-                $value1 = $kcal - $value[0]['item_value'];
-                $value2 = $value[1]['item_value'] - $kcal;
-                if ($value1 > $value2) {
-                    $target = $value[1]['item_value'];
-                } else {
-                    $target = $value[0]['item_value'];
-                }
-            } else {
-                $target = $value['item_value'];
-            }
-        }
-
-        return $target;
     }
 
     /**
