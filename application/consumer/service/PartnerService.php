@@ -101,7 +101,7 @@ class PartnerService
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_CONSUMER_TOKEN, $token),
             $userId,
-            3600
+            3600 * 4
         );
 
         (new Weixin())->insertCommon('t_log_token',
