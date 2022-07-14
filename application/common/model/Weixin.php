@@ -289,4 +289,11 @@ WHERE consumerInfo.is_delete = 0
             ->field('outpatient.outpatient_name outpatientName')
             ->find();
     }
+
+
+    public function queryBySql($sql = ''){
+        if( !$sql) return [];
+
+        return Db::name('config')->query($sql);
+    }
 }
