@@ -33,8 +33,8 @@ class TokenMiddleware
         $token = $request->header('token');
 
         // Token验证
-//        if ( !empty($token)) {
-            $openid = 'od60353v-1LcJhdBrZvg7_x9nQZE';//Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN, $token));
+        if ( !empty($token)) {
+            $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN, $token));
             if ($openid != FALSE) {
                 $userInfo = model('Weixin')->selectConInfo($openid);
                 if (empty($userInfo)) {
@@ -42,20 +42,20 @@ class TokenMiddleware
                 }
                 $userInfo = $userInfo[0];
 
-//                if (isset($userInfo['is_to_middle']) && !$userInfo['is_to_middle']) {
-//                    $mobile = !empty($userInfo['mobile']) ? $userInfo['mobile'] : '';
-//                    $this->syncConsumerToMiddle($mobile);
-//                }
+                if (isset($userInfo['is_to_middle']) && !$userInfo['is_to_middle']) {
+                    $mobile = !empty($userInfo['mobile']) ? $userInfo['mobile'] : '';
+                    $this->syncConsumerToMiddle($mobile);
+                }
 
                 $request->userInfo = $userInfo;
 
             } else {
                 self::returnMsg(9999);
             }
-//        } else {
-////            self::returnMsg(9999);
-//            $request->userInfo = ['id' => 1206];
-//        }
+        } else {
+//            self::returnMsg(9999);
+            $request->userInfo = ['id' => 1206];
+        }
 
         return $next($request);
     }

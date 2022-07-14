@@ -15,6 +15,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\model\EvaluationModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitRecordModel;
 use app\utils\CalculatUtil;
@@ -347,6 +348,19 @@ class StudioService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+    /**
+     * 获取用户最近一次的随访信息
+     */
+    public function findConsumerNextVisit($consumerId)
+    {
+        if ( !$consumerId) return [];
+
+        $visitInfo = (new EvaluationModel())->getVisitList($consumerId, TRUE);
+        if ($visitInfo && !$visitInfo['remark']) $visitInfo['remark'] = '随访';
+
+        return $visitInfo;
     }
 
 

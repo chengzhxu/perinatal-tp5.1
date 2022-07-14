@@ -78,6 +78,8 @@ Route::group(':version/consumer', function () {
         // 获取健康中心状态
         Route::rule('/getHealthCenterStatus', 'consumer/:version.health/getHealthCenterStatus', 'get|options');
 
+        //最近一次随访
+        Route::rule('/findNextVisit', 'consumer/:version.health/findNextVisit', 'get|options');
         //指定日期数据记录
         Route::rule('/getRecordByDate', 'consumer/:version.health/getRecordByDate', 'get|options');
     });

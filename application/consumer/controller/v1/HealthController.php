@@ -239,6 +239,18 @@ class HealthController extends Controller
 
 
     /**
+     * 首页随访 - 最近的一次随访
+    */
+    public function findNextVisit(Request $request){
+        $userInfo   = $request->userInfo;
+
+        $visitInfo  = (new StudioService())->findConsumerNextVisit($userInfo['id']);
+
+        self::returnMsg(200, $visitInfo);
+    }
+
+
+    /**
      * 获取用户指定日期数据记录
      */
     public function getRecordByDate(Request $request)
