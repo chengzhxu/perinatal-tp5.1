@@ -50,10 +50,9 @@ class EvaluationModel extends Model
         return $reject;
     }
 
-    public function getVisitList($consumerId)
+    public function getVisitList($consumerId, $isOne = FALSE)
     {
-
-        return Db::table('t_consumer_visit visit')
+        $db = Db::table('t_consumer_visit visit')
             ->join('t_hospital_outpatient hospitalOutpatient', 'visit.rel_outpatient_id = hospitalOutpatient.id')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
             ->where(
@@ -72,7 +71,10 @@ class EvaluationModel extends Model
             ->field('hospital.id hospitalId,
   hospital.name hospitalName,
   visit.appointment_date appointmentDate,
-  visit.remark ')
-            ->select();
+  visit.remark ');
+
+        if($isOne) return $db->find();
+
+        return $db->select();
     }
 }

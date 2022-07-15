@@ -12,7 +12,6 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\admin\model\HospitalModel;
 use app\common\model\ConsumerVisitModel;
 use app\common\model\LogGroupModel;
@@ -45,26 +44,26 @@ class HealthController extends Controller
     /**
      * 健康中心首页
      *
-     * @author   Dylan
-     * @datetime 2019-08-06 20:34
-     *
-     * @param  Request  $request
-     * @param  EvaluationService  $evaluationService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
+     * @author   Dylan
+     * @datetime 2019-08-06 20:34
+     *
      */
     public function index(Request $request, EvaluationService $evaluationService)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = $wxUser['head_img_url'];
 
-        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $realName = $consumer->real_name;
+        $consumer   = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        $realName   = $consumer->real_name;
         $groupLabel = '';
         if ($consumer->group_label != '') {
             $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
@@ -81,28 +80,28 @@ class HealthController extends Controller
         }
 
         // 2.健康指导
-        $txt = '';
-        $keyword = [];
-        $evaluationResult  = $evaluationService->getResult($consumer);
-        if (!empty($evaluationResult)) {
-            $txt = $evaluationResult->evaluation_txt;
+        $txt              = '';
+        $keyword          = [];
+        $evaluationResult = $evaluationService->getResult($consumer);
+        if ( !empty($evaluationResult)) {
+            $txt     = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword ?: [];
         }
         $evaluation = [
-            'txt' => $txt,
+            'txt'     => $txt,
             'keyword' => $keyword
         ];
 
         /* 3.随访记录 */
         $evaluationModel = new EvaluationModel();
-        $consumerVisits = $evaluationModel->getVisitList($consumerId);
+        $consumerVisits  = $evaluationModel->getVisitList($consumerId);
 
         $visit = [];
-        if (!empty($consumerVisits)) {
+        if ( !empty($consumerVisits)) {
             foreach ($consumerVisits as $item => $consumerVisit) {
-                $remark = $consumerVisit['remark'] != '' ? $consumerVisit['remark'] : '随访';
+                $remark                                          = $consumerVisit['remark'] != '' ? $consumerVisit['remark'] : '随访';
                 $visit[$consumerVisit['hospitalId']]['hospital'] = $consumerVisit['hospitalName'];
-                $visit[$consumerVisit['hospitalId']]['list'][] = '您预约的' . $consumerVisit['appointmentDate'] . ' ' . $remark;
+                $visit[$consumerVisit['hospitalId']]['list'][]   = '您预约的' . $consumerVisit['appointmentDate'] . ' ' . $remark;
             }
         }
 
@@ -110,19 +109,19 @@ class HealthController extends Controller
 
         /* 4.体重信息 */
         $weightArray = ConsumerWeightRepo::get7DayWeight($consumerId);
-        $weights = array_column($weightArray, 'weight');
-        $weight = isset($weights[0]) ? $weights[0] : '';
-        $weightDate = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
+        $weights     = array_column($weightArray, 'weight');
+        $weight      = isset($weights[0]) ? $weights[0] : '';
+        $weightDate  = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
 
         $countWeights = count($weights);
         if ($countWeights < 7) {
-            for ($i=0; $i<7-$countWeights; $i++) {
+            for ($i = 0; $i < 7 - $countWeights; $i++) {
                 array_unshift($weights, 0);
             }
         }
 
         /* 5.医院信息 */
-        $field = ['hospital.id, hospital.name'];
+        $field    = ['hospital.id, hospital.name'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
 
         //家医小程序入口标识
@@ -133,24 +132,24 @@ class HealthController extends Controller
 
         $data = [
             'baseInfo' => [
-                'avatar' => $avatar,
-                'real_name' => $realName,
+                'avatar'          => $avatar,
+                'real_name'       => $realName,
                 'gestational_age' => $gestationalAge,
                 'group_label_key' => $consumer->group_label,
-                'group_label' => $groupLabel,
+                'group_label'     => $groupLabel,
                 'is_group_change' => $isGroupChange,
-                'pregnancyState' => $userInfo['pregnancy_state'],
-                'unionId' => $userInfo['unionid'],
-                'hospitalId' => $hospital['id'],
-                'hospitalName' => $hospital['name']
+                'pregnancyState'  => $userInfo['pregnancy_state'],
+                'unionId'         => $userInfo['unionid'],
+                'hospitalId'      => $hospital['id'],
+                'hospitalName'    => $hospital['name']
             ],
 
             'evaluation' => $evaluation,
-            'visit'   => $visit,
-            'weights' => [
-                'weight' => $weight,
-                'list'   => $weights,
-                'recordDate' => $weightDate,
+            'visit'      => $visit,
+            'weights'    => [
+                'weight'       => $weight,
+                'list'         => $weights,
+                'recordDate'   => $weightDate,
                 'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
             ],
             'fmMiniProgramFlag' => $fmMiniProgramFlag
@@ -162,19 +161,19 @@ class HealthController extends Controller
     /**
      * 方法描述 获取健康中心列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-03 15:44:30
      * @name time
-     * @param Request $request
      */
     public function getHealthCenterList(Request $request)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $studioService = new StudioService();
-        $data = $studioService->getCenterList($consumerId, $userInfo);
+        $data          = $studioService->getCenterList($consumerId, $userInfo);
 
         self::returnMsg(200, $data);
     }
@@ -182,21 +181,21 @@ class HealthController extends Controller
     /**
      * 方法描述 获取健康中心状态
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-02-01 15:44:30
      * @name time
-     * @param Request $request
      */
     public function getHealthCenterStatus(Request $request)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $weiXin = new Weixin();
 
         $questionnaireModel = new QuestionnaireModel();
-        $pregnancy = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
+        $pregnancy          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
         // 统计是否完成过孕期ffq文件
         $ffqStatus = isset($pregnancy[Constant::PREGNANCY_STATE[1]]) ? $pregnancy[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
 
@@ -204,8 +203,8 @@ class HealthController extends Controller
         $pregnancyFfqCount = isset($pregnancy[Constant::PREGNANCY_STATE[0]]) ? $pregnancy[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
         // 查看驳回的ffq问卷
-        $rejectFfq = $questionnaireModel->getGroupFfq($consumerId, ['state' => 2]);
-        $rejectFfqStatus = isset($rejectFfq[Constant::PREGNANCY_STATE[1]]) ? $rejectFfq[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
+        $rejectFfq          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 2]);
+        $rejectFfqStatus    = isset($rejectFfq[Constant::PREGNANCY_STATE[1]]) ? $rejectFfq[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
         $rejectPregnancyFfq = isset($rejectFfq[Constant::PREGNANCY_STATE[0]]) ? $rejectFfq[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
         $riskCount = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
@@ -213,24 +212,24 @@ class HealthController extends Controller
         $risk = $riskCount == 0 ? 0 : 1;
 
         $result['screening'] = [
-            'ffq' => $ffqStatus,
-            'gdm' => $userInfo['is_evaluation'],
-            'risk' => $risk,
-            'pregnancyState' => $userInfo['pregnancy_state'],
+            'ffq'                 => $ffqStatus,
+            'gdm'                 => $userInfo['is_evaluation'],
+            'risk'                => $risk,
+            'pregnancyState'      => $userInfo['pregnancy_state'],
             'pregnancyEvaluation' => $userInfo['pregnancy_evaluation'],
-            'pregnancyFfq' => $pregnancyFfqCount,
-            'rejectFfqStatus' => $rejectFfqStatus,
-            'rejectPregnancyFfq' => $rejectPregnancyFfq,
-            'isAudit' => $userInfo['is_audit']
+            'pregnancyFfq'        => $pregnancyFfqCount,
+            'rejectFfqStatus'     => $rejectFfqStatus,
+            'rejectPregnancyFfq'  => $rejectPregnancyFfq,
+            'isAudit'             => $userInfo['is_audit']
         ];
 
         $myModel = new MyModel();
-        $list = $myModel->getSignStatus($consumerId);
+        $list    = $myModel->getSignStatus($consumerId);
         foreach (Constant::SIGH_LIST as $item => $value) {
             $result['report'][$value] = 1;
         }
 
-        if (!empty($list)) {
+        if ( !empty($list)) {
             foreach ($list as $item => $value) {
                 $result['report'][Constant::SIGH_LIST[$value['signType']]] = $value['isSign'];
             }
@@ -243,5 +242,37 @@ class HealthController extends Controller
         }
 
         self::returnMsg(200, $result);
+    }
+
+
+    /**
+     * 首页随访 - 最近的一次随访
+    */
+    public function findNextVisit(Request $request){
+        $userInfo   = $request->userInfo;
+
+        $visitInfo  = (new StudioService())->findConsumerNextVisit($userInfo['id']);
+
+        self::returnMsg(200, $visitInfo);
+    }
+
+
+    /**
+     * 获取用户指定日期数据记录
+     */
+    public function getRecordByDate(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $date = $request->get("date", date('Y-m-d', time()));
+
+        $params = [
+            'consumerId' => $userInfo['id'],
+            'date'       => $date,
+            'userInfo'   => $userInfo
+        ];
+        $result = (new StudioService())->getConsumerRecordByDate($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 }

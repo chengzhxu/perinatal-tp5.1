@@ -77,7 +77,7 @@ class BloodSugarService extends AbstractWarning
             if ($after['totalHeat'] == null) {
                 $weiXin = new Weixin();
                 $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-                return (new BloodSugarController())->calculateKcal($userInfo, $after['physical_activity_level'], $date);
+                return (new StudioService())->calculateKcal($userInfo, $after['physical_activity_level'], $date);
             }
             return $after['totalHeat'];
         } else {
@@ -85,7 +85,7 @@ class BloodSugarService extends AbstractWarning
             if ($before['totalHeat'] == null) {
                 $weiXin = new Weixin();
                 $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-                return (new BloodSugarController())->calculateKcal($userInfo, $before['physical_activity_level'], $date);
+                return (new StudioService())->calculateKcal($userInfo, $before['physical_activity_level'], $date);
             }
             return $before['totalHeat'];
         }
