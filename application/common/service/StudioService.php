@@ -408,7 +408,7 @@ class StudioService
                             where i.report_code = 'blood_sugar_record' 
                             and r.record_date = '" . $date . "' and r.record_value is not null 
                             and consumer_id = " . $consumerId . " and r.is_delete = 0 
-                            order by r.create_time desc limit 1";
+                            order by i.sort desc limit 1";
         $bloodRes = (new Weixin())->queryBySql($bloodSql);
         if ($bloodRes) {
             return [

@@ -137,6 +137,9 @@ class Weixin
      */
     public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
+        $field = 'di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2,
+                    di.question_num questionNum, di.need_times needTimes';
+
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
@@ -146,7 +149,7 @@ class Weixin
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
-            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2')
+            ->field($field)
             ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $subSql;
