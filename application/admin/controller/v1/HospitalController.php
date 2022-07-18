@@ -930,4 +930,28 @@ class HospitalController extends Controller
         }
         self::returnMsg();
     }
+
+
+
+
+    /**
+     * 添加医院付费套餐
+     */
+    public function addHospitalCombo(){
+
+    }
+
+    /**
+     * 更新医院付费套餐
+     */
+    public function updateHospitalCombo(){
+
+    }
+
+    /**
+     * 删除医院付费套餐
+    */
+    public function delHospitalCombo(){
+
+    }
 }
