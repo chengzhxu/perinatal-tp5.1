@@ -358,3 +358,17 @@ Route::group(['name' => ':version/consumer/bloodReport'], function () {
 
     Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
+
+
+//付费相关
+Route::group(['name' => ':version/consumer/pay'], function () {
+    //获取套餐
+    Route::rule('combo', 'consumer/:version.pay/getCombo', 'get|options');
+    //用户发起支付
+    Route::rule('setup', 'consumer/:version.pay/setupPay', 'post|options');
+})->middleware(['log', 'cors', 'token']);
+
+Route::group(['name' => ':version/consumer/pay'], function () {
+    //支付回调 - 中台
+    Route::rule('callback', 'consumer/:version.pay/payCallback', 'post|options');
+})->middleware(['log', 'cors']);
