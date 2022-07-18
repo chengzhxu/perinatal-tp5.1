@@ -377,7 +377,7 @@ class LoginController
 
         $expireTimes = strtotime($expireTime);
         if ($hospitalId && $expireTime && $expireTimes > 0) {
-            $expireDate = date('Y-m-d', $expireTimes);
+            $expireDate = date('Y年m月d日', $expireTimes);
             $monthTime  = strtotime('-1 month', $expireTimes);
             $remindDate = date('Y-m-d', $monthTime);
 
