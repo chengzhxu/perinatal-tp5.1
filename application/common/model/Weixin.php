@@ -138,7 +138,7 @@ class Weixin
     public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
         $field = 'di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2,
-                    di.question_num questionNum, di.need_times needTimes';
+                    di.question_num questionNum, di.need_times needTimes, di.item_desc itemDesc, di.item_icon itemIcon';
 
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')

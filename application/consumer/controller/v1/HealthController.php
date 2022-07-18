@@ -130,6 +130,11 @@ class HealthController extends Controller
         $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
         if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
+        //是否有未读消息
+        $is_remind = 0;
+        $msgWhere  = ['consumer_id' => $consumerId, 'is_review' => 0, 'is_delete' => 0];
+        if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
+
         $data = [
             'baseInfo' => [
                 'avatar'          => $avatar,
@@ -146,6 +151,7 @@ class HealthController extends Controller
 
             'evaluation' => $evaluation,
             'visit'      => $visit,
+            'isRemind'   => $is_remind,
             'weights'    => [
                 'weight'       => $weight,
                 'list'         => $weights,
@@ -247,11 +253,12 @@ class HealthController extends Controller
 
     /**
      * 首页随访 - 最近的一次随访
-    */
-    public function findNextVisit(Request $request){
-        $userInfo   = $request->userInfo;
+     */
+    public function findNextVisit(Request $request)
+    {
+        $userInfo = $request->userInfo;
 
-        $visitInfo  = (new StudioService())->findConsumerNextVisit($userInfo['id']);
+        $visitInfo = (new StudioService())->findConsumerNextVisit($userInfo['id']);
 
         self::returnMsg(200, $visitInfo);
     }
@@ -262,8 +269,8 @@ class HealthController extends Controller
      */
     public function getRecordByDate(Request $request)
     {
-        $userInfo   = $request->userInfo;
-        $date = $request->get("date", date('Y-m-d', time()));
+        $userInfo = $request->userInfo;
+        $date     = $request->get("date", date('Y-m-d', time()));
 
         $params = [
             'consumerId' => $userInfo['id'],
@@ -274,5 +281,18 @@ class HealthController extends Controller
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+    /**
+     * 用户已读所有通知
+     */
+    public function readAllMsg(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        $where = ['consumer_id' => $userInfo['id'], 'is_delete' => 0];
+        (new Weixin())->updateCommon('t_message_center', $where, ['is_review' => 1]);
+
+        self::returnMsg(200, []);
     }
 }

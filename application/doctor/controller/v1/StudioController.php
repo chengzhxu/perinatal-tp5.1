@@ -160,6 +160,7 @@ class StudioController extends UserInfoController
         $auditStatus    = $request->get("auditStatus", '');
         $pregnancyPhase = $request->get("pregnancyPhase", '');
         $tagIds         = $request->get("tagIds", '');
+        $isVip          = $request->get("isVip", '');
 
         $base = [];
 
@@ -183,6 +184,9 @@ class StudioController extends UserInfoController
         if ($auditStatus !== '') {
             $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
+
+        //是否付费用户
+        if ($isVip !== '') $base[] = ['consumerInfo.is_vip', '=', $isVip];
 
         $raw = '1 = 1 ';
         if ($screeningType != '') {
@@ -1257,7 +1261,7 @@ class StudioController extends UserInfoController
                 if ($localPregnancyWeight != $param['pregnancyWeight'] || intval($localHeight * 100) !== intval($param['height'] * 100)) {
 
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
-                    $consumer->height = $param['height'];
+                    $consumer->height           = $param['height'];
                     $weightService->resetCurve($consumerId, $bmi, TRUE);
                 }
 
@@ -1376,7 +1380,7 @@ class StudioController extends UserInfoController
 
                 if ( !empty($res)) {
                     $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], 'height, pregnancy_weight, last_menstrual');
-                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
+                    $target   = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
 
                     $weiXin->updateCommon('t_user_kcal_summary', ['consumer_id' => $consumerId, 'record_date' => $currentDate], ['target_kcal' => $target, 'current_group' => $group]);
                 }

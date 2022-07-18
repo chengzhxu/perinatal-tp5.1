@@ -213,4 +213,8 @@ return [
     'family_doctor_config' => [
         'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
     ],
+
+    //用户付费
+    'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
+    'middle_pay_order_url' => '/yly-pay/pay/payOrder',
 ];
