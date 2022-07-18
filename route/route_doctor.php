@@ -401,6 +401,9 @@ Route::group(['name' => ':version/doctor/client'], function () {
     Route::rule('getPanelData', 'doctor/:version.client/getPanelData', 'get|options');
 
     Route::rule('userStatus', 'doctor/:version.client/userStatus', 'get|options');
+
+    //医院服务到期提醒 log
+    Route::rule('rememberServiceRemind', 'doctor/:version.client/rememberServiceRemind', 'post|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/questionnaire'], function () {

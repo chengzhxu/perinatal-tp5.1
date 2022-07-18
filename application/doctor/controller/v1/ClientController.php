@@ -99,4 +99,36 @@ class ClientController extends UserInfoController
 
         self::returnMsg(200, ['flag' => $flag]);
     }
+
+
+    /**
+     * 记录医院服务到期提醒 log
+    */
+    public function rememberServiceRemind(){
+        $doctorId = $this->userInfo['id'];
+        $hospitalId = $this->userInfo['hospital_id'];
+
+        if($doctorId && $hospitalId) {
+            $model = new Weixin();
+            $nowTime = date('Y-m-d H:i:s');
+
+            $params = [
+                'hospital_id' => $hospitalId,
+                'doctor_id' => $doctorId
+            ];
+            $remind = $model->queryCommon('t_hospital_service_remind_log', $params, 'id');
+            if (empty($remind)) {
+                $params['remind_time'] = $nowTime;
+                $model->insertCommon('t_hospital_service_remind_log', $params);
+            }else{
+                $model->updateCommon(
+                    't_hospital_service_remind_log',
+                    ['id' => $remind['id']],
+                    ['remind_time' => $nowTime]
+                );
+            }
+        }
+
+        self::returnMsg(200, []);
+    }
 }
