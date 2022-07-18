@@ -39,11 +39,15 @@ class PayController extends Controller
     public function setupPay()
     {
         $userInfo = $this->request->userInfo;
-        $params   = $this->result()->post();
+        $params   = $this->request->post();
 
         $params['consumerId'] = $userInfo['id'];
+        $params['openId'] = $userInfo['openid'];
 
         $result = (new PayService())->setupPay($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 
     /**
@@ -51,6 +55,11 @@ class PayController extends Controller
      */
     public function payCallback()
     {
+        $params   = $this->request->post();
 
+        $result = (new PayService())->payCallback($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 }

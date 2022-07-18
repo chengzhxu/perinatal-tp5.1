@@ -82,6 +82,8 @@ Route::group(':version/consumer', function () {
         Route::rule('/findNextVisit', 'consumer/:version.health/findNextVisit', 'get|options');
         //指定日期数据记录
         Route::rule('/getRecordByDate', 'consumer/:version.health/getRecordByDate', 'get|options');
+        //设置所有通知为已读
+        Route::rule('/readAllMsg', 'consumer/:version.health/readAllMsg', 'post|options');
     });
 
     // weight
