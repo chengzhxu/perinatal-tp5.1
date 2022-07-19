@@ -1156,6 +1156,7 @@ class WechatUtilNew extends WxCommon
                 "onMenuShareAppMessage",
                 "onMenuShareTimeline",
                 "hideMenuItems",
+                "chooseWXPay"
             ];
         }
 
