@@ -135,6 +135,8 @@ class HealthController extends Controller
                 'real_name'       => $realName,
                 'gestational_age' => $gestationalAge,
                 'group_label_key' => $consumer->group_label,
+                'isVip'           => $consumer->is_vip,
+                'vipExpireTime'   => $consumer->vip_expire_time ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '',
                 'group_label'     => $groupLabel,
                 'is_group_change' => $isGroupChange,
                 'pregnancyState'  => $userInfo['pregnancy_state'],
