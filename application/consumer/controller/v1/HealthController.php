@@ -67,7 +67,7 @@ class HealthController extends Controller
         $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
 
         /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name'];
+        $field    = ['hospital.id, hospital.name, version_type'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
 
         switch ($hospital['version_type']){
