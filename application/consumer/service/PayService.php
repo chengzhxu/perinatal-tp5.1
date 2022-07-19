@@ -19,6 +19,14 @@ class PayService
     const PAY_CALLBACK_FAIL = 1;                    //失败
     const PAY_CALLBACK_SUC = 2;                     //成功
 
+    //套餐周期类型
+    const COMBO_PACKAGE_DAY = 0;                    //日
+    const COMBO_PACKAGE_WEEK = 1;                    //周
+    const COMBO_PACKAGE_MONTH = 2;                    //月
+    const COMBO_PACKAGE_QUARTER = 3;                   //季度
+    const COMBO_PACKAGE_YEAR = 4;                     //年
+    const COMBO_PACKAGE_FOREVER = 9;                     //永久
+
     /**
      * 获取医院套餐
      *
@@ -40,10 +48,19 @@ class PayService
             $where = ['hospital_id' => $hospitalId, 'is_effective' => 1];
             $field = 'id comboId, duration_title durationTitle, price, spec_title specTitle, sub_title subTitle';
             $res   = $model->selectCommon('t_pay_hospital_combo', $where, $field, 1, 3, 'sort')->toArray();
-
             $combo = !empty($res['data']) ? $res['data'] : [];
 
-            return ['code' => 200, 'msg' => '', 'data' => $combo];
+            $bannerWhere = ['is_delete' => 0];
+            $bannerField = 'title, img_url imgUrl, desc';
+            $bannerRes   = $model->selectCommon('t_pay_background_banner', $bannerWhere, $bannerField, 1, 10, 'sort')->toArray();
+            $banner      = !empty($bannerRes['data']) ? $bannerRes['data'] : [];
+
+            $result = [
+                'combo'  => $combo,
+                'banner' => $banner
+            ];
+
+            return ['code' => 200, 'msg' => '', 'data' => $result];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -163,10 +180,35 @@ class PayService
                             ];
                             break;
                     }
-                    if ($set) $model->updateCommon('t_pay_consumer_order', ['id' => $order['id']], $set);
+                    if ($set) {
+                        $model->updateCommon('t_pay_consumer_order', ['id' => $order['id']], $set);
+                        $consumerWhere = ['id' => $order['consumer_id']];
+                        $consumer      = $model->queryCommon('t_wx_consumer_info', $consumerWhere, '*');
+                        $orderDetail   = $model->queryCommon('t_pay_consumer_order_detail', ['order_id' => $order['id']], '*');
+                        $combo         = [];
+                        if ( !empty($orderDetail['combo_id'])) {
+                            $comboWhere = ['id' => $orderDetail['combo_id']];
+                            $combo      = $model->queryCommon('t_pay_hospital_combo', $comboWhere, '*');
+                        }
+                        if ($consumer && $combo) {
+                            //计算用户套餐服务时长
+                            $vipExpireTimes = strtotime($consumer['vip_expire_time']);
+                            $comboDays      = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
+                            $comboTimes     = $comboDays * 24 * 60 * 60;
+                            if ($vipExpireTimes > time()) {                   //累加服务时长
+                                $expireTime = date('Y-m-d', $vipExpireTimes + $comboTimes);
+                            } else {
+                                $expireTime = date('Y-m-d', time() + $comboTimes);
+                            }
 
-                    //更新用户付费状态
-                    $model->updateCommon('t_wx_consumer_info', ['id' => $order['consumer_id']], ['is_vip' => 1]);
+                            //更新用户付费信息
+                            $consumerSet = [
+                                'is_vip'          => 1,
+                                'vip_expire_time' => $expireTime
+                            ];
+                            $model->updateCommon('t_wx_consumer_info', $consumerWhere, $consumerSet);
+                        }
+                    }
                 }
             }
 
@@ -177,6 +219,35 @@ class PayService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+
+    //计算套餐服务时长
+    private function getComboDays($packType, $packVal)
+    {
+        $days = 0;
+        switch ($packType) {
+            case self::COMBO_PACKAGE_DAY:               //天
+                $days = $packVal;
+                break;
+            case self::COMBO_PACKAGE_WEEK:              //周
+                $days = $packVal * 7;
+                break;
+            case self::COMBO_PACKAGE_MONTH:             //月
+                $days = $packVal * 30;
+                break;
+            case self::COMBO_PACKAGE_QUARTER:           //季度
+                $days = $packVal * 90;
+                break;
+            case self::COMBO_PACKAGE_YEAR:              //年
+                $days = $packVal * 365;
+                break;
+            case self::COMBO_PACKAGE_FOREVER:           //永久
+                $days = $packVal * 36500;
+                break;
+        }
+
+        return $days;
     }
 
 
