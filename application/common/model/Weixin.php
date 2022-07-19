@@ -209,10 +209,13 @@ SELECT
   userInfo.unsubscribe_time, 
   userInfo.is_delete,
   outpatient.outpatient_name outpatientName,
-  houtpatient.id relOutpatientId 
+  houtpatient.id relOutpatientId,
+  hospital.id hospitalId,
+  hospital.version_type hospitalVersionType
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+  left join t_hospital hospital on doctorInfo.hospital_id = hospital.id and hospital.is_delete = 0 and hospital.op_status = 0
   left join t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0
   left join t_hospital_outpatient  houtpatient on doctorInfo.hospital_id = houtpatient.hospital_id and 
         doctorInfo.department_id = houtpatient.outpatient_id and houtpatient.is_delete = 0

@@ -62,20 +62,21 @@ class HealthController extends Controller
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = $wxUser['head_img_url'];
 
-        $consumer   = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        //会员到期时间
-        $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name, version_type'];
+        $field    = ['hospital.id, hospital.name, hospital.version_type'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
 
-        switch ($hospital['version_type']){
-            case HospitalModel::VERSION_TYPE_CLOSE:             //关闭
+        //付费用户权限标识
+        $consumerServiceFlag = 1;
+
+        switch ($hospital['version_type']) {
+            case HospitalModel::VERSION_TYPE_CLOSE:             //服务关闭
                 self::returnMsg(10000, []);
                 break;
             case HospitalModel::VERSION_TYPE_CONSUMER_PAY:      //用户付费版本
-                if( !$consumer->is_vip || strtotime($vipExpireTime) < time()) self::returnMsg(10001, []);
+                if ( !$consumer->is_vip || strtotime($consumer->vip_expire_time) < time()) $consumerServiceFlag = 0;
                 break;
         }
 
@@ -141,6 +142,9 @@ class HealthController extends Controller
         $msgWhere  = ['consumer_id' => $consumerId, 'is_review' => 0, 'is_delete' => 0];
         if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
+        //会员到期时间
+        $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
+
         $data = [
             'baseInfo' => [
                 'avatar'          => $avatar,
@@ -157,10 +161,11 @@ class HealthController extends Controller
                 'hospitalName'    => $hospital['name']
             ],
 
-            'evaluation' => $evaluation,
-            'visit'      => $visit,
-            'isRemind'   => $is_remind,
-            'weights'    => [
+            'evaluation'          => $evaluation,
+            'visit'               => $visit,
+            'isRemind'            => $is_remind,
+            'consumerServiceFlag' => $consumerServiceFlag,
+            'weights'             => [
                 'weight'       => $weight,
                 'list'         => $weights,
                 'recordDate'   => $weightDate,
@@ -185,8 +190,15 @@ class HealthController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        /* 5.医院信息 */
+        $field    = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        if ($hospital['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
+
         $studioService = new StudioService();
-        $data          = $studioService->getCenterList($consumerId, $userInfo);
+        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type']);
+
+        $data['isVip'] = $userInfo['is_vip'];
 
         self::returnMsg(200, $data);
     }

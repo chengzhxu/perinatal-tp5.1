@@ -103,7 +103,7 @@ class MyController extends Controller
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
         //会员到期时间
-        $vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', $userInfo['vip_expire_time']) : '';
+        $vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
 
         $data = [
             'info' => [

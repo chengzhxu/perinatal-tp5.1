@@ -219,6 +219,8 @@ class PayService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+
+        return ['code' => 200, 'msg' => ''];
     }
 
 
