@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\HospitalModel;
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -41,6 +42,9 @@ class UserInfoController
                 $this->userInfo = $userInfo[0];
                 if ($this->userInfo['subscribe_status'] != 1) {
                     self::returnMsg(9999);
+                }
+                if ($this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
+                    self::returnMsg(10000);
                 }
             } else {
                 self::returnMsg(9999);
