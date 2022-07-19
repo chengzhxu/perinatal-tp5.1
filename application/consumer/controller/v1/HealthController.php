@@ -63,6 +63,22 @@ class HealthController extends Controller
         $avatar = $wxUser['head_img_url'];
 
         $consumer   = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        //会员到期时间
+        $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
+
+        /* 5.医院信息 */
+        $field    = ['hospital.id, hospital.name'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+
+        switch ($hospital['version_type']){
+            case HospitalModel::VERSION_TYPE_CLOSE:             //关闭
+                self::returnMsg(10000, []);
+                break;
+            case HospitalModel::VERSION_TYPE_CONSUMER_PAY:      //用户付费版本
+                if( !$consumer->is_vip || strtotime($vipExpireTime) < time()) self::returnMsg(10001, []);
+                break;
+        }
+
         $realName   = $consumer->real_name;
         $groupLabel = '';
         if ($consumer->group_label != '') {
@@ -120,10 +136,6 @@ class HealthController extends Controller
             }
         }
 
-        /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name'];
-        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
-
         //家医小程序入口标识
         $fmMiniProgramFlag = 0;
         $config = config('family_doctor_config');
@@ -142,7 +154,7 @@ class HealthController extends Controller
                 'gestational_age' => $gestationalAge,
                 'group_label_key' => $consumer->group_label,
                 'isVip'           => $consumer->is_vip,
-                'vipExpireTime'   => $consumer->vip_expire_time ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '',
+                'vipExpireTime'   => $vipExpireTime,
                 'group_label'     => $groupLabel,
                 'is_group_change' => $isGroupChange,
                 'pregnancyState'  => $userInfo['pregnancy_state'],

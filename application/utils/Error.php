@@ -80,6 +80,9 @@ class Error
             case 8001:$msg = '角色已%s';break;
 
             case 9999:$msg = '接口校验失败';break;
+
+            case 10000:$msg = '医院服务到期';break;
+            case 10001:$msg = '会员服务到期';break;
         }
         return $msg;
     }
