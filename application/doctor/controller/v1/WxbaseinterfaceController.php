@@ -41,13 +41,12 @@ class WxbaseinterfaceController extends UserInfoController
             'url'  => input('url'),
             'list' => input('list'),
         ];
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['data' => $data]);
         $checkOut = new WxBaseInterFaceValidate();
         if ( !$checkOut->scene('checkSign')->check($data)) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['checkErr' => $checkOut->getError()]);
             self::returnMsg(4400, [], $checkOut->getError());
         }
-
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['data' => $data]);
 
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], NULL, 0);
 
