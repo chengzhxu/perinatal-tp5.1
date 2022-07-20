@@ -12,6 +12,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\AttentionModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\WeightService;
@@ -102,6 +103,10 @@ class MyController extends Controller
 
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
+        /* 5.医院信息 */
+        $field         = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital      = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        $isConsumerPay = $hospital['version_type'] == HospitalModel::VERSION_TYPE_CONSUMER_PAY ? 1 : 0;
         //会员到期时间
         $vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
 
@@ -119,7 +124,8 @@ class MyController extends Controller
                 'height'            => round($userInfo['height']),
                 'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
                 'isVip'             => $userInfo['is_vip'],
-                'vipExpireTime'     => $vipExpireTime
+                'vipExpireTime'     => $vipExpireTime,
+                'isConsumerPay'     => $isConsumerPay
             ],
         ];
 
