@@ -41,7 +41,7 @@ class UserInfoController
                 }
                 $this->userInfo = $userInfo[0];
                 if ($this->userInfo['subscribe_status'] != 1) {
-                    self::returnMsg(9999);
+                    self::returnMsg(4410);
                 }
                 if ($this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
                     self::returnMsg(10000);
