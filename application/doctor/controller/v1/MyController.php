@@ -26,10 +26,10 @@ class MyController extends UserInfoController
     /**
      * 方法描述 获取医生个人信息
      *
-     * @author   zhd
-     * @date     2019-08-01 15:52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-01 15:52:30
      */
     public function getDoctorUserInfo()
     {
@@ -44,16 +44,18 @@ class MyController extends UserInfoController
         //$this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
+        if (empty($res['headImgUrl'])) $res['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
+
         self::returnMsg(200, $res);
     }
 
     /**
      * 方法描述 查询医生邀请患者二维码(如没有二维码则生成后返回)
      *
-     * @author   zhd
-     * @date     2019-08-03 13:03:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-03 13:03:30
      */
     private function myQrCode()
     {
@@ -75,10 +77,10 @@ class MyController extends UserInfoController
     /**
      * 方法描述 检查用户状态
      *
-     * @author   zhd
-     * @date     2019-08-01 15:52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-01 15:52:30
      */
     public function checkStatus()
     {
