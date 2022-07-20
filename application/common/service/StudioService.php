@@ -100,49 +100,51 @@ class StudioService
             if ( !$userInfo['is_vip'] || strtotime($userInfo['vip_expire_time']) < time()) $consumerServiceFlag = 0;
         }
 
-        $model = new Weixin();
-        //获取医院推荐筛查
-        $dictWhere = ['hospital_id' => $hospitalId, 'is_delete' => 0];
-        $dict      = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
-        if ( !$dict) {       //获取默认推荐筛查
-            $dictWhere = ['is_detault' => 1, 'is_delete' => 0];
+        if(Constant::PREGNANCY_STATE[1] == $userInfo['pregnancy_state']){               //孕期内推荐
+            $model = new Weixin();
+            //获取医院推荐筛查
+            $dictWhere = ['hospital_id' => $hospitalId, 'is_delete' => 0];
             $dict      = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
-        }
-        if ( !empty($dict['item_key'])) {
-            $topDict = [];
-            foreach ($dictList as $key => &$row) {
-                $row['isRecommend'] = 0;
-                if ($row['item_value'] == $dict['item_key']) {           //置顶(推荐)
-                    $row['isRecommend'] = 1;
-                    $topDict            = $row;
-                    unset($dictList[$key]);
-                }
+            if ( !$dict) {       //获取默认推荐筛查
+                $dictWhere = ['is_detault' => 1, 'is_delete' => 0];
+                $dict      = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
             }
-
-            //是否做过筛查
-            if ( !$consumerServiceFlag) {
-                $visitModel = new VisitRecordModel();
-                $visitParam = ['consumerId' => $consumerId];
-                switch ($dict['item_key']) {
-                    case 'risk_screening':          //高危
-                        if ($visitModel->getRiskList($visitParam)) $isDidDict = 1;
-                        break;
-                    case 'gdm':          //GDM
-                        if ($visitModel->getInterventionList($visitParam)) $isDidDict = 1;
-                        break;
-                    case 'ffq':          //FFQ
-                        if ($visitModel->getFfqList($visitParam)) $isDidDict = 1;
-                        break;
-                    case 'accurate':          //孕期营养
-                        if ($visitModel->getFoodList($visitParam)) $isDidDict = 1;
-                        break;
-                    case 'weight':          //体重
-                        if ($visitModel->getWeightList($visitParam)) $isDidDict = 1;
-                        break;
+            if ( !empty($dict['item_key'])) {
+                $topDict = [];
+                foreach ($dictList as $key => &$row) {
+                    $row['isRecommend'] = 0;
+                    if ($row['item_value'] == $dict['item_key']) {           //置顶(推荐)
+                        $row['isRecommend'] = 1;
+                        $topDict            = $row;
+                        unset($dictList[$key]);
+                    }
                 }
-            }
 
-            if ($topDict) array_unshift($dictList, $topDict);
+                //是否做过筛查
+                if ( !$consumerServiceFlag) {
+                    $visitModel = new VisitRecordModel();
+                    $visitParam = ['consumerId' => $consumerId];
+                    switch ($dict['item_key']) {
+                        case 'risk_screening':          //高危
+                            if ($visitModel->getRiskList($visitParam)) $isDidDict = 1;
+                            break;
+                        case 'gdm':          //GDM
+                            if ($visitModel->getInterventionList($visitParam)) $isDidDict = 1;
+                            break;
+                        case 'ffq':          //FFQ
+                            if ($visitModel->getFfqList($visitParam)) $isDidDict = 1;
+                            break;
+                        case 'accurate':          //孕期营养
+                            if ($visitModel->getFoodList($visitParam)) $isDidDict = 1;
+                            break;
+                        case 'weight':          //体重
+                            if ($visitModel->getWeightList($visitParam)) $isDidDict = 1;
+                            break;
+                    }
+                }
+
+                if ($topDict) array_unshift($dictList, $topDict);
+            }
         }
 
         return [
