@@ -13,11 +13,13 @@ class PayService
     protected $orderNumPrefix = 'WCPT';
     protected $channelId = 'perinatal_customer';
     protected $tradeType = 'JSAPI';
+    protected $orderTimeoutMinutes = 15;                    //订单超时时长 - 分钟
 
     //支付结果
     const PAY_CALLBACK_UNPAID = 0;                    //待支付
     const PAY_CALLBACK_FAIL = 1;                    //失败
     const PAY_CALLBACK_SUC = 2;                     //成功
+    const PAY_CALLBACK_TIMEOUT = 3;                     //超时未支付
 
     //套餐周期类型
     const COMBO_PACKAGE_DAY = 0;                    //日
@@ -171,7 +173,10 @@ class PayService
                     $set = [];
                     switch ($status) {
                         case self::PAY_CALLBACK_FAIL:                         //支付失败
-                            $set['status'] = self::PAY_CALLBACK_FAIL;
+                            $set = [
+                                'status'   => self::PAY_CALLBACK_FAIL,
+                                'pay_time' => date('Y-m-d H:i:s')
+                            ];
                             break;
                         case self::PAY_CALLBACK_SUC:
                             $set = [
@@ -301,5 +306,46 @@ class PayService
         if ( !(new Weixin())->queryCommon('t_pay_consumer_order', $where, 'id')) return $orderNum;
 
         return $this->createOrderNum();
+    }
+
+
+    /**
+     * 更新订单状态（超时未支付） - 定时执行
+     */
+    public function setOrderTimeout()
+    {
+        try {
+            $mchId    = config('app.consumer_combo_mchid');
+            $lastTime = date('Y-m-d H:i:s', time() - $this->orderTimeoutMinutes * 60);
+            //超时未支付订单
+            $where = [
+                ['status', '=', 0],
+                ['order_time', '<', $lastTime]
+            ];
+            if ($mchId) $where[] = ['mchid', '=', $mchId];
+            $set = ['status' => self::PAY_CALLBACK_TIMEOUT];
+
+            (new Weixin())->updateCommon('t_pay_consumer_order', $where, $set);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+
+    /**
+     * 更新用户 VIP 状态 - 超出服务周期
+     */
+    public function resetConsumerVip()
+    {
+        try {
+            $where = [
+                ['is_vip', '<>', 0],
+                ['vip_expire_time', '<', date('Y-m-d H:i:s')]
+            ];
+
+            (new Weixin())->updateCommon('t_wx_consumer_info', $where, ['is_vip' => 0]);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
     }
 }

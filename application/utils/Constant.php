@@ -683,4 +683,7 @@ class Constant
         'meals_record_plus' => 'dict_monitor',
         'motion_record' => 'sport_monitor',
     ];
+
+    //妈妈端随访欢迎语
+    const VISIT_CONSUMER_DEFAULT_MESSAGE = '';
 }

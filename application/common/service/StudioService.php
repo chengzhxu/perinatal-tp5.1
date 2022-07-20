@@ -431,6 +431,8 @@ class StudioService
         $visitInfo = (new EvaluationModel())->getVisitList($consumerId, TRUE);
         if ($visitInfo && !$visitInfo['remark']) $visitInfo['remark'] = '随访';
 
+        $visitInfo['defaultMessage'] = Constant::VISIT_CONSUMER_DEFAULT_MESSAGE;
+
         return $visitInfo;
     }
 
