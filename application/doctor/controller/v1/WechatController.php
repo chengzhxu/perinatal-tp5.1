@@ -217,17 +217,18 @@ class WechatController extends Controller
                 't_log_token',
                 ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 0]
             );
+
+            $result = [
+                'token'      => $uuid,
+                'unionid'    => isset($data2['unionid']) ? $data2['unionid'] : "",
+                'openid'     => $data2['openid'],
+                'nickname'   => $data2['nickname'],
+                'headImgUrl' => $data2['headimgurl'],
+            ];
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . json_encode($result), 'log');
+
             // 返回相关信息
-            self::returnMsg(
-                200,
-                [
-                    'token'      => $uuid,
-                    'unionid'    => isset($data2['unionid']) ? $data2['unionid'] : "",
-                    'openid'     => $data2['openid'],
-                    'nickname'   => $data2['nickname'],
-                    'headImgUrl' => $data2['headimgurl'],
-                ]
-            );
+            self::returnMsg(200, $result);
         }catch (\Exception $e){
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['errMessage:' => $e->getMessage()]);
         }
