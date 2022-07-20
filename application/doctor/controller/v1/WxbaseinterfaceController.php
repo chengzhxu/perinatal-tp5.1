@@ -43,14 +43,15 @@ class WxbaseinterfaceController extends UserInfoController
         ];
         $checkOut = new WxBaseInterFaceValidate();
         if ( !$checkOut->scene('checkSign')->check($data)) {
-            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";checkErr:" . json_encode($checkOut->getError()), 'log');
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['checkErr' => $checkOut->getError()]);
             self::returnMsg(4400, [], $checkOut->getError());
         }
 
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['data' => $data]);
+
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], NULL, 0);
 
-        $return = is_array($signPackage) ? json_encode($signPackage) : $signPackage;
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . $return, 'log');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['return' => $signPackage]);
 
         self::returnMsg(200, $signPackage);
     }
