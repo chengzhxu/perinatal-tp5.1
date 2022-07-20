@@ -20,6 +20,7 @@ use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\Send;
 use think\facade\Cache;
+use think\facade\Log;
 
 class UserInfoController
 {
@@ -33,9 +34,12 @@ class UserInfoController
             self::returnMsg();
         }
         if (isset($_SERVER['HTTP_TOKEN'])) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['HTTP_TOKEN' => $_SERVER['HTTP_TOKEN']]);
             $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_DOCTOR_TOKEN, $_SERVER['HTTP_TOKEN']));
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['OPENID' => $openid]);
             if ($openid != false) {
                 $userInfo = model('Weixin')->selectDocInfo($openid);
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['USERINFO' => $userInfo]);
                 if (empty($userInfo)) {
                     self::returnMsg(4409);
                 }
