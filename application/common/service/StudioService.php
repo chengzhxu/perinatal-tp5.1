@@ -100,7 +100,7 @@ class StudioService
             if ( !$userInfo['is_vip'] || strtotime($userInfo['vip_expire_time']) < time()) $consumerServiceFlag = 0;
         }
 
-        if(Constant::PREGNANCY_STATE[1] == $userInfo['pregnancy_state']){               //孕期内推荐
+        if (Constant::PREGNANCY_STATE[1] == $userInfo['pregnancy_state']) {               //孕期内推荐
             $model = new Weixin();
             //获取医院推荐筛查
             $dictWhere = ['hospital_id' => $hospitalId, 'is_delete' => 0];
@@ -622,9 +622,12 @@ class StudioService
             }
         }
 
+        $lackKcal = round($target) - $totalKcal;
+
         return [
             'totalKcal'  => $totalKcal,                  //当日总摄入量
             'targetKcal' => round($target),              //推荐摄入量
+            'lackKcal'   => $lackKcal > 0 ? $lackKcal : 0,  //剩余摄入量
             'unit'       => '千卡'
         ];
     }
