@@ -8,6 +8,7 @@ use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
 use think\facade\Cache;
+use think\facade\Log;
 use think\Session;
 
 class WechatController extends Controller
@@ -160,69 +161,76 @@ class WechatController extends Controller
     /** 获取微信userInfo 信息 */
     public function getWeixinUserInfo($code)
     {
-        $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
-        if (isset($data['errcode'])) {
-            self::returnMsg(400, [], $data['errmsg']);
-        }
-        $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);//获取微信用户信息
-        if (empty($data2)) {
-            self::returnMsg(4411);
-        }
-        // 从数据库获取用户信息
-        $userInfo =
-            model('Weixin')->queryCommon(
-                't_wx_user_info',
-                ['openid' => $data['openid'], 'user_type' => 0, 'is_delete' => 0],
-                'id'
-            );
-        //TODO 看后期是否允许只授权进入
-        if ($userInfo == null && $data != null) {
-            $params = [
-                'openid'       => $data2['openid'],
-                'unionid'      => $data2['unionid'],
-                'sex'          => $data2['sex'],
-                'nickname'     => $data2['nickname'],
-                'province'     => $data2['province'],
-                'city'         => $data2['city'],
-                'country'      => $data2['country'],
-                'head_img_url' => $data2['headimgurl'],
-                'user_type'    => 0,
-            ];
-            $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-            model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
-        }
-        if ($userInfo != null && $data != null) {
-            $docId = model('Weixin')->queryCommon(
-                't_wx_doctor_info',
-                ['user_id' => $userInfo['id'], 'is_delete' => 0],
-                'id'
-            );
-            if (empty($docId) || $docId['id'] == null) {
-                model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userInfo['id']]);
+        try {
+            $data = $this->getOpenidFromMp($code);//获取网页授权access_token和用户openid
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";openData:" . json_encode($data), 'log');
+            if (isset($data['errcode'])) {
+                self::returnMsg(400, [], $data['errmsg']);
             }
+            $data2 = $this->getUserInfoTwo($data['access_token'], $data['openid']);//获取微信用户信息
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";userInfo:" . json_encode($data2), 'log');
+            if (empty($data2)) {
+                self::returnMsg(4411);
+            }
+            // 从数据库获取用户信息
+            $userInfo =
+                model('Weixin')->queryCommon(
+                    't_wx_user_info',
+                    ['openid' => $data['openid'], 'user_type' => 0, 'is_delete' => 0],
+                    'id'
+                );
+            //TODO 看后期是否允许只授权进入
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";wxUserInfo:" . json_encode($userInfo), 'log');
+            if ($userInfo == null && $data != null) {
+                $params = [
+                    'openid'       => $data2['openid'],
+                    'unionid'      => $data2['unionid'],
+                    'sex'          => $data2['sex'],
+                    'nickname'     => $data2['nickname'],
+                    'province'     => $data2['province'],
+                    'city'         => $data2['city'],
+                    'country'      => $data2['country'],
+                    'head_img_url' => $data2['headimgurl'],
+                    'user_type'    => 0,
+                ];
+                $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
+                model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userId]);
+            }
+            if ($userInfo != null && $data != null) {
+                $docId = model('Weixin')->queryCommon(
+                    't_wx_doctor_info',
+                    ['user_id' => $userInfo['id'], 'is_delete' => 0],
+                    'id'
+                );
+                if (empty($docId) || $docId['id'] == null) {
+                    model('Weixin')->insertCommon('t_wx_doctor_info', ['user_id' => $userInfo['id']]);
+                }
+            }
+            $uuid = str_replace('-', '', uuid());
+            Cache::store('redis')->set(
+                sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
+                $data2['openid'],
+                86395
+            );
+            // 插入token分配表中
+            model('Weixin')->insertCommon(
+                't_log_token',
+                ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 0]
+            );
+            // 返回相关信息
+            self::returnMsg(
+                200,
+                [
+                    'token'      => $uuid,
+                    'unionid'    => isset($data2['unionid']) ? $data2['unionid'] : "",
+                    'openid'     => $data2['openid'],
+                    'nickname'   => $data2['nickname'],
+                    'headImgUrl' => $data2['headimgurl'],
+                ]
+            );
+        }catch (\Exception $e){
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['errMessage:' => $e->getMessage()]);
         }
-        $uuid = str_replace('-', '', uuid());
-        Cache::store('redis')->set(
-            sprintf(Constant::REDIS_DOCTOR_TOKEN, $uuid),
-            $data2['openid'],
-            86395
-        );
-        // 插入token分配表中
-        model('Weixin')->insertCommon(
-            't_log_token',
-            ['token' => $uuid, 'openid' => $data2['openid'], 'user_type' => 0]
-        );
-        // 返回相关信息
-        self::returnMsg(
-            200,
-            [
-                'token'      => $uuid,
-                'unionid'    => isset($data2['unionid']) ? $data2['unionid'] : "",
-                'openid'     => $data2['openid'],
-                'nickname'   => $data2['nickname'],
-                'headImgUrl' => $data2['headimgurl'],
-            ]
-        );
     }
 
     // 网页授权登录获取 OpendId

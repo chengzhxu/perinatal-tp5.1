@@ -373,4 +373,8 @@ Route::group(['name' => ':version/consumer/pay'], function () {
 Route::group(['name' => ':version/consumer/pay'], function () {
     //支付回调 - 中台
     Route::rule('callback', 'consumer/:version.pay/payCallback', 'post|options');
-})->middleware(['log', 'cors']);
+    //更新订单状态（超时未支付） - 定时执行
+    Route::rule('order/timeout', 'consumer/:version.pay/setOrderTimeout', 'get|options');
+    //更新用户 VIP 状态（超出服务周期） - 定时执行
+    Route::rule('reset/vip', 'consumer/:version.pay/resetConsumerVip', 'get|options');
+})->middleware(['log']);

@@ -42,7 +42,7 @@ class PayController extends Controller
         $params   = $this->request->post();
 
         $params['consumerId'] = $userInfo['id'];
-        $params['openId'] = $userInfo['openid'];
+        $params['openId']     = $userInfo['openid'];
 
         $result = (new PayService())->setupPay($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -55,11 +55,32 @@ class PayController extends Controller
      */
     public function payCallback()
     {
-        $params   = $this->request->post();
+        $params = $this->request->post();
 
         $result = (new PayService())->payCallback($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+
+    /**
+     * 刷新订单状态（超时未支付） - 定时执行
+     */
+    public function setOrderTimeout()
+    {
+        (new PayService())->setOrderTimeout();
+
+        self::returnMsg(200);
+    }
+
+    /**
+     * 重置用户 VIP 状态
+     */
+    public function resetConsumerVip()
+    {
+        (new PayService())->resetConsumerVip();
+
+        self::returnMsg(200);
     }
 }
