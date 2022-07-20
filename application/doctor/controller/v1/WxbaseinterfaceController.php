@@ -49,7 +49,8 @@ class WxbaseinterfaceController extends UserInfoController
 
         $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], NULL, 0);
 
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . json_encode($signPackage), 'log');
+        $return = is_array($signPackage) ? json_encode($signPackage) : $signPackage;
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . $return, 'log');
 
         self::returnMsg(200, $signPackage);
     }
