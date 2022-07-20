@@ -60,7 +60,7 @@ class HealthController extends Controller
 
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
-        $avatar = $wxUser['head_img_url'];
+        $avatar = $wxUser['head_img_url'] ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR;
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
