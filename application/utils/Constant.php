@@ -686,4 +686,7 @@ class Constant
 
     //妈妈端随访欢迎语
     const VISIT_CONSUMER_DEFAULT_MESSAGE = '';
+
+    //妈妈端默认头像
+    const CONSUMER_DEFAULT_AVATAR = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
 }
