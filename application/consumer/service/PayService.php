@@ -201,9 +201,9 @@ class PayService
                             $comboDays      = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
                             $comboTimes     = $comboDays * 24 * 60 * 60;
                             if ($vipExpireTimes > time()) {                   //累加服务时长
-                                $expireTime = date('Y-m-d', $vipExpireTimes + $comboTimes);
+                                $expireTime = date('Y-m-d H:i:s', $vipExpireTimes + $comboTimes);
                             } else {
-                                $expireTime = date('Y-m-d', time() + $comboTimes);
+                                $expireTime = date('Y-m-d H:i:s', time() + $comboTimes);
                             }
 
                             //更新用户付费信息
