@@ -61,32 +61,37 @@ class PregnancyController
 
         $questions = isset($data['questionList']) ? $data['questionList'] : [];
 
-        if (empty($baseInfo)) {
-            self::returnMsg(6130, [], '请输入测评信息');
-        }
+//        if (empty($baseInfo)) {
+//            self::returnMsg(6130, [], '请输入测评信息');
+//        }
+
+        $weiXin = new Weixin();
 
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        // 3.更新数据
-        $consumerInfo = [
-            'birth_date' => $baseInfo['birthDate'],
-            'height' => $baseInfo['height'],
-            'now_weight' => $baseInfo['nowWeight'],
-            'born_weight' => $baseInfo['bornWeight'],
-            'profession' => $baseInfo['profession'],
-            'educational_level' => $baseInfo['educationalLevel'],
-            'registration_number' => $baseInfo['registrationNumber'],
-            'husband_birthday' => $baseInfo['husbandBirthday'],
-            'husband_height' => $baseInfo['husbandHeight'],
-            'husband_weight' => $baseInfo['husbandWeight'],
-            'attending_group' => $baseInfo['attendingGroup'],
-            'pregnancy_evaluation' => 1
-        ];
+        $nowWeight = $userInfo['now_weight'];
 
-        $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
+        // 3.更新数据
+        if($baseInfo){
+            $nowWeight = $baseInfo['nowWeight'];
+            $consumerInfo = [
+                'birth_date' => $baseInfo['birthDate'],
+                'height' => $baseInfo['height'],
+                'now_weight' => $baseInfo['nowWeight'],
+                'born_weight' => $baseInfo['bornWeight'],
+                'profession' => $baseInfo['profession'],
+                'educational_level' => $baseInfo['educationalLevel'],
+                'registration_number' => $baseInfo['registrationNumber'],
+                'husband_birthday' => $baseInfo['husbandBirthday'],
+                'husband_height' => $baseInfo['husbandHeight'],
+                'husband_weight' => $baseInfo['husbandWeight'],
+                'attending_group' => $baseInfo['attendingGroup'],
+                'pregnancy_evaluation' => 1
+            ];
+            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
+        }
 
         // 插入测评答案数据
         $answerCount = $weiXin->countCommon('t_pregnancy_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
@@ -98,7 +103,7 @@ class PregnancyController
         }
 
         // 问卷中的当前体重当作当天记体重的值
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $nowWeight);
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
 
