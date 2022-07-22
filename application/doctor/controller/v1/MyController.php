@@ -85,7 +85,7 @@ class MyController extends UserInfoController
      */
     public function checkStatus()
     {
-        if ($this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
+        if (isset($this->userInfo['hospitalVersionType']) && $this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
             self::returnMsg(10000);
         }
 
