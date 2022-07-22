@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\service\DictService;
 use app\utils\Constant;
 use app\utils\QrCodeUtil;
@@ -84,6 +85,10 @@ class MyController extends UserInfoController
      */
     public function checkStatus()
     {
+        if ($this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
+            self::returnMsg(10000);
+        }
+
         if ($this->userInfo['verify_status'] == 0) {
             self::returnMsg(200, ['code' => 5001]);
         } else if ($this->userInfo['verify_status'] == 1) {
