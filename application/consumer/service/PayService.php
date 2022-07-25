@@ -50,6 +50,10 @@ class PayService
             $where = ['hospital_id' => $hospitalId, 'is_effective' => 1];
             $field = 'id comboId, duration_title durationTitle, price, spec_title specTitle, sub_title subTitle';
             $res   = $model->selectCommon('t_pay_hospital_combo', $where, $field, 1, 3, 'sort')->toArray();
+            if (empty($res['data'])) {                   //获取默认套餐
+                $where['hospital_id'] = 0;
+                $res                  = $model->selectCommon('t_pay_hospital_combo', $where, $field, 1, 3, 'sort')->toArray();
+            }
             $combo = !empty($res['data']) ? $res['data'] : [];
 
             $bannerWhere = ['is_delete' => 0];
