@@ -380,6 +380,7 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->where(['consumer.id' => $consumerId])
+            ->order('attention.attention_time desc')
             ->field($field)
             ->find();
     }
