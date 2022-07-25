@@ -133,117 +133,140 @@ class QuestionnaireService
 
         // 判断谷薯类
         $valleyPotato = $this->switchThree($ffq['valleyPotato'], $value['valleyPotato'], 'valleyPotato');
-        $result['valleyPotato']['result'] = [$valleyPotato[0]];
-        $result['valleyPotato']['advice'] = [$valleyPotato[1]];
+        $result['valleyPotato']['result'] = isset($valleyPotato[0]) ? [$valleyPotato[0]] : [];
+        $result['valleyPotato']['advice'] = isset($valleyPotato[1]) ? [$valleyPotato[1]] : [];
 
         // 判断全谷物和杂豆
         $grainsBeans = $this->switchThree($ffq['grainsBeans'], $value['grainsBeans'], 'grainsBeans');
-        array_push($result['valleyPotato']['result'], $grainsBeans[0]);
-        array_push($result['valleyPotato']['advice'], $grainsBeans[1]);
+        if(count($grainsBeans) > 1){
+            array_push($result['valleyPotato']['result'], $grainsBeans[0]);
+            array_push($result['valleyPotato']['advice'], $grainsBeans[1]);
+        }
 
         // 判断薯类
         $potatoClass = $this->switchThree($ffq['potatoClass'], $value['potatoClass'], 'potatoClass');
-        array_push($result['valleyPotato']['result'], $potatoClass[0]);
-        array_push($result['valleyPotato']['advice'], $potatoClass[1]);
+        if(count($potatoClass) > 1){
+            array_push($result['valleyPotato']['result'], $potatoClass[0]);
+            array_push($result['valleyPotato']['advice'], $potatoClass[1]);
+        }
 
         // 判断油炸面食
         $friedNoodles = $this->switchZero($ffq['friedNoodles'], [0], 'friedNoodles');
-        array_push($result['valleyPotato']['result'], $friedNoodles[0]);
-        array_push($result['valleyPotato']['advice'], $friedNoodles[1]);
+        if(count($friedNoodles) > 1){
+            array_push($result['valleyPotato']['result'], $friedNoodles[0]);
+            array_push($result['valleyPotato']['advice'], $friedNoodles[1]);
+        }
 
         // 判断鱼禽蛋肉类
         $meatEgg = $this->switchThree($ffq['meatEgg'], $value['meatEgg'], 'meatEgg');
-        $result['meatEgg']['result'] = [$meatEgg[0]];
-        $result['meatEgg']['advice'] = [$meatEgg[1]];
+        $result['meatEgg']['result'] = isset($meatEgg[0]) ? [$meatEgg[0]] : [];
+        $result['meatEgg']['advice'] = isset($meatEgg[1]) ? [$meatEgg[1]] : [];
 
         // 判断瘦畜禽肉
         $leanMeat = $this->switchThree($ffq['leanMeat'], $value['leanMeat'], 'leanMeat');
-        array_push($result['meatEgg']['result'], $leanMeat[0]);
-        array_push($result['meatEgg']['advice'], $leanMeat[1]);
+        if(count($leanMeat) > 1){
+            array_push($result['meatEgg']['result'], $leanMeat[0]);
+            array_push($result['meatEgg']['advice'], $leanMeat[1]);
+        }
 
         // 判断蛋类
         $egg = $this->switchTwo($ffq['egg'], [50, 50], 'egg');
-        array_push($result['meatEgg']['result'], $egg[0]);
-        array_push($result['meatEgg']['advice'], $egg[1]);
+        if(count($egg) > 1){
+            array_push($result['meatEgg']['result'], $egg[0]);
+            array_push($result['meatEgg']['advice'], $egg[1]);
+        }
 
         // 判断动物血或肝脏
         $useAnimalBloodFlag = $ffq['useAnimalBlood'] >= 1 ? 1 : 2;
         $useAnimalBloodArray = config($this->ffqConfig . 'useAnimalBlood')[$useAnimalBloodFlag];
-        array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
-        array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
+        if(count($useAnimalBloodArray) > 1){
+            array_push($result['meatEgg']['result'], $useAnimalBloodArray[0]);
+            array_push($result['meatEgg']['advice'], $useAnimalBloodArray[1]);
+        }
 
         if ($ffq['fatMeat'] !== null) {
             $fatMeatFlag = $ffq['fatMeat'] === 0 ? 2 : 1;
             $fatMeatArray = config($this->ffqConfig . 'fatMeat')[$fatMeatFlag];
-            array_push($result['meatEgg']['result'], $fatMeatArray[0]);
-            array_push($result['meatEgg']['advice'], $fatMeatArray[1]);
+            if(count($fatMeatArray) > 1){
+                array_push($result['meatEgg']['result'], $fatMeatArray[0]);
+                array_push($result['meatEgg']['advice'], $fatMeatArray[1]);
+            }
         }
 
         // 判断鱼虾类
         $fishShrimp = $this->switchThree($ffq['fishShrimp'], $value['fishShrimp'], 'fishShrimp');
-        array_push($result['meatEgg']['result'], $fishShrimp[0]);
-        array_push($result['meatEgg']['advice'], $fishShrimp[1]);
+        if(count($fishShrimp) > 1){
+            array_push($result['meatEgg']['result'], $fishShrimp[0]);
+            array_push($result['meatEgg']['advice'], $fishShrimp[1]);
+        }
 
         // 判断加工肉类
         $processedMeatFlag = $ffq['processedMeat'] > 0 ? 1 : 2;
         $processedMeat = config($this->ffqConfig . 'processedMeat')[$processedMeatFlag];
-        array_push($result['meatEgg']['result'], $processedMeat[0]);
-        array_push($result['meatEgg']['advice'], $processedMeat[1]);
+        if(count($processedMeat) > 1){
+            array_push($result['meatEgg']['result'], $processedMeat[0]);
+            array_push($result['meatEgg']['advice'], $processedMeat[1]);
+        }
 
         // 判断奶类
         $milk = $this->switchThree($ffq['milk'], $value['milk'], 'milk');
-        $result['milk']['result'] = [$milk[0]];
-        $result['milk']['advice'] = [$milk[1]];
+
+        $result['milk']['result'] = isset($milk[0]) ? [$milk[0]] : [];
+        $result['milk']['advice'] = isset($milk[1]) ? [$milk[1]] : [];
 
         // 判断豆类
         $bean = $this->switchTwo($ffq['bean'], $value['bean'], 'bean');
-        $result['bean']['result'] = [$bean[0]];
-        $result['bean']['advice'] = [$bean[1]];
+        $result['bean']['result'] = isset($bean[0]) ? [$bean[0]] : [];
+        $result['bean']['advice'] = isset($bean[1]) ? [$bean[1]] :[];
 
         // 判断蔬菜类
         $vegetables = $this->switchTwo($ffq['vegetables'], [300, 300], 'vegetables');
-        $result['vegetables']['result'] = [$vegetables[0]];
-        $result['vegetables']['advice'] = [$vegetables[1]];
+        $result['vegetables']['result'] = isset($vegetables[0]) ? [$vegetables[0]] : [];
+        $result['vegetables']['advice'] = isset($vegetables[1]) ? [$vegetables[1]] : [];
 
         // 判断每周至少一次海藻类蔬菜
         $useVegetables = $this->switchTwo($ffq['useVegetables'], [1, 1], 'useVegetables');
-        array_push($result['vegetables']['result'], $useVegetables[0]);
-        array_push($result['vegetables']['advice'], $useVegetables[1]);
+        if(count($useVegetables) > 1){
+            array_push($result['vegetables']['result'], $useVegetables[0]);
+            array_push($result['vegetables']['advice'], $useVegetables[1]);
+        }
 
         // 判断腌制蔬菜
         $pickledVegetablesFlag = $ffq['pickledVegetables'] > 0 ? 1 : 2;
         $pickledVegetables = config($this->ffqConfig . 'pickledVegetables')[$pickledVegetablesFlag];
-        array_push($result['vegetables']['result'], $pickledVegetables[0]);
-        array_push($result['vegetables']['advice'], $pickledVegetables[1]);
+        if(count($pickledVegetables) > 1){
+            array_push($result['vegetables']['result'], $pickledVegetables[0]);
+            array_push($result['vegetables']['advice'], $pickledVegetables[1]);
+        }
 
         // 判断水果类
         $fruit = $this->switchThree($ffq['fruit'], $value['fruit'], 'fruit');
-        $result['fruit']['result'] = [$fruit[0]];
-        $result['fruit']['advice'] = [$fruit[1]];
+        $result['fruit']['result'] = isset($fruit[0]) ? [$fruit[0]] : [];
+        $result['fruit']['advice'] = isset($fruit[1]) ? [$fruit[1]] : [];
 
         // 判断坚果
         $nutsFlag = $ffq['nuts'] < 10 ? 1 : 2;
         $nuts = config($this->ffqConfig . 'nuts')[$nutsFlag];
-        $result['nuts']['result'] = [$nuts[0]];
-        $result['nuts']['advice'] = [$nuts[1]];
+        $result['nuts']['result'] = isset($nuts[0]) ? [$nuts[0]] : [];
+        $result['nuts']['advice'] = isset($nuts[1]) ? [$nuts[1]] : [];
 
         // 判断食用油
         $oilFlag = $ffq['oil'] > 30 ? 1 : 2;
         $oil = config($this->ffqConfig . 'oil')[$oilFlag];
-        $result['oil']['result'] = [$oil[0]];
-        $result['oil']['advice'] = [$oil[1]];
+        $result['oil']['result'] = isset($oil[0]) ? [$oil[0]] : [];
+        $result['oil']['advice'] = isset($oil[1]) ? [$oil[1]] : [];
 
         // 判断饮料
         $drinks = $ffq['drinks'] == 0 ? 2 : 1;
         $drinks = config($this->ffqConfig . 'drinks')[$drinks];
-        $result['drinks']['result'] = [$drinks[0]];
-        $result['drinks']['advice'] = [$drinks[1]];
+        $result['drinks']['result'] = isset($drinks[0]) ? [$drinks[0]] : [];
+        $result['drinks']['advice'] = isset($drinks[1]) ? [$drinks[1]] : [];
 
         // 判断零食
         $snacks = $ffq['snacks'] == 0 ? 2 : 1;
         $snacks = config($this->ffqConfig . 'snacks')[$snacks];
-        $result['snacks']['result'] = [$snacks[0]];
-        $result['snacks']['advice'] = [$snacks[1]];
+        $result['snacks']['result'] = isset($snacks[0]) ? [$snacks[0]] : [];
+        $result['snacks']['advice'] = isset($snacks[1]) ? [$snacks[1]] : [];
 
         // 判断补充剂
         $remark = [];
@@ -260,8 +283,8 @@ class QuestionnaireService
 
         $supplementFlag = empty($remark) ? 2 : 1;
         $supplement = config($this->ffqConfig . 'supplement')[$supplementFlag];
-        $result['supplement']['result'] = [sprintf($supplement[0], join('、', $remark))];
-        $result['supplement']['advice'] = [$supplement[1]];
+        $result['supplement']['result'] = isset($supplement[0]) ? [sprintf($supplement[0], join('、', $remark))] : [];
+        $result['supplement']['advice'] = isset($supplement[1]) ? [$supplement[1]] : [];
 
         return $result;
     }
@@ -270,16 +293,17 @@ class QuestionnaireService
     {
 
         $flag = 0;
-        if ($value < $array[0]) {
-            $flag = 1;
+        if(is_array($array) && count($array) == 2) {
+            if ($value < $array[0]) {
+                $flag = 1;
+            }
+            if ($value >= $array[0] && $value <= $array[1]) {
+                $flag = 2;
+            }
+            if ($value > $array[1]) {
+                $flag = 3;
+            }
         }
-        if ($value >= $array[0] && $value <= $array[1]) {
-            $flag = 2;
-        }
-        if ($value > $array[1]) {
-            $flag = 3;
-        }
-
         if ($flag != 0) {
             return config($this->ffqConfig . $str)[$flag];
         }
@@ -337,7 +361,7 @@ class QuestionnaireService
         );
 
         $recipe = json_decode($distribution['recipe'], true);
-        
+
         return [$recipe, $kcal];
     }
 
