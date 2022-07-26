@@ -45,7 +45,7 @@ class MyController extends UserInfoController
         //$this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
-        if (empty($res['headImgUrl'])) $res['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
+        if (isset($res[0]) && empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
 
         self::returnMsg(200, $res);
     }
