@@ -486,7 +486,7 @@ class StudioService
         if ($bloodRes) {
             return [
                 'value'    => $bloodRes[0]['record_value'],
-                'unit'     => $bloodRes[0]['value_unit'],
+                'unit'     => '毫摩尔',//$bloodRes[0]['value_unit'],
                 'typeName' => $bloodRes[0]['indicator_name']
             ];
         }
@@ -516,7 +516,7 @@ class StudioService
             $diffType = 0;              //体重变化类型 - 0：增长；1：下降
             $result   = [
                 'value' => $res[0]['weight'],
-                'unit'  => 'kg',
+                'unit'  => '千克',
             ];
             if (count($res) > 1) {
                 $diffVal = round(($res[0]['weight'] - $res[1]['weight']), 2);
