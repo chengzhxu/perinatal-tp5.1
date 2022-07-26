@@ -204,6 +204,18 @@ Route::group(
 
         //撤销复诊打卡
         Route::rule('/revocationVisit', 'doctor/:version.studio/revocationVisit', 'post|options');
+
+        //用户 - 标签列表
+        Route::rule('/tags', 'doctor/:version.tags/getTagList', 'get|options');
+
+        //添加/取消用户标签
+        Route::rule('/makeTag', 'doctor/:version.tags/makeConsumerTag', 'post|options');
+
+        //批量操作用户标签
+        Route::rule('/makeMoreTag', 'doctor/:version.tags/makeConsumerTags', 'post|options');
+
+        //获取用户标签
+        Route::rule('/consumerTags', 'doctor/:version.tags/findTagsByConsumer', 'get|options');
     }
 )->middleware('log');
 
