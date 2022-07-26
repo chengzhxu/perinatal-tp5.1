@@ -685,7 +685,7 @@ class Constant
     ];
 
     //妈妈端随访欢迎语
-    const VISIT_CONSUMER_DEFAULT_MESSAGE = '';
+    const VISIT_CONSUMER_DEFAULT_MESSAGE = '暂未收到医院随访通知，及时记录各项数据有助于医生了解你的健康状态，接收医生的健康随访信息';
 
     //妈妈端默认头像
     const CONSUMER_DEFAULT_AVATAR = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
