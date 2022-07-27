@@ -112,7 +112,7 @@ class MyController extends Controller
 
         $data = [
             'info' => [
-                'avatar'            => $wxUser['head_img_url'] ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
+                'avatar'            => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'real_name'         => $userInfo['real_name'],
                 'birth_date'        => $userInfo['birth_date'],
                 'mobile'            => $userInfo['mobile'],
