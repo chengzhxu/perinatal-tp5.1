@@ -36,7 +36,7 @@ class MyController extends UserInfoController
     {
         /** 检查用户当前状态 */
         if ($this->userInfo['verify_status'] != 3) {
-            self::returnMsg(4409);
+            self::returnMsg(5003);
         }
 
         if ($this->userInfo['invite_consumer_qr_image'] == NULL) {

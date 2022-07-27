@@ -544,9 +544,9 @@ class StudioService
         if ( !$date) $date = date('Y-m-d', time());
 
         $sql = "select sum(r.record_value) recordValue from t_user_record_result r 
-            inner join t_user_indicator i on i.indicator_code = r.record_type 
+                inner join t_user_indicator i on i.indicator_code = r.record_type 
             where i.report_code = 'motion_record' and r.record_date = '" . $date . "'
-            and consumer_id = " . $consumerId . " and r.is_delete = 0 ";
+            and consumer_id = " . $consumerId . " and r.is_delete = 0 and r.op_status = 0";
         $res = (new Weixin())->queryBySql($sql);
         if ($res && !empty($res[0]['recordValue'])) {
             return [
