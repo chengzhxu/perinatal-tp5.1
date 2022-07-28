@@ -516,7 +516,7 @@ class StudioService
             $diffType = 0;              //体重变化类型 - 0：增长；1：下降
             $result   = [
                 'value' => $res[0]['weight'],
-                'unit'  => '千克',
+                'unit'  => '公斤',
             ];
             if (count($res) > 1) {
                 $diffVal = round(($res[0]['weight'] - $res[1]['weight']), 2);
