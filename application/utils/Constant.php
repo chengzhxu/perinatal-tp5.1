@@ -94,7 +94,7 @@ class Constant
     const WEIGHT_UPPER = 2;
 
     /**体重增加下限*/
-    const WEIGHT_LIMIT = 0.5;
+    const WEIGHT_LIMIT = 0;
 
     /**体重增加下限*/
     const WEIGHT_MINIMUM = -1;

@@ -716,7 +716,7 @@ class WeightService
                 }
             } else {
                 $obese = 'obese';
-                if ($weightChange > 2) {
+                if ($weightChange > Constant::WEIGHT_UPPER) {
                     $type = 'overweight';
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $type = 'minus';
