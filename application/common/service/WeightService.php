@@ -874,8 +874,8 @@ class WeightService
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
             'profession' => $consumerInfo['profession'],
-            'height' => round($consumerInfo['height']),
-            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'height' => $consumerInfo['height'],
+            'pregnancyWeight' => $consumerInfo['pregnancyWeight'],
             'bmi' => $bmi,
             'gestationalWeek' => $res['currentGestationalWeek'],
             'births'    => $res['currentBirths'],
