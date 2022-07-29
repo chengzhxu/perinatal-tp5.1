@@ -716,7 +716,7 @@ class WeightService
                 }
             } else {
                 $obese = 'obese';
-                if ($weightChange > 2) {
+                if ($weightChange > Constant::WEIGHT_UPPER) {
                     $type = 'overweight';
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $type = 'minus';
@@ -874,8 +874,8 @@ class WeightService
         $consumerInfo = [
             'realName' => $consumerInfo['realName'],
             'profession' => $consumerInfo['profession'],
-            'height' => round($consumerInfo['height']),
-            'pregnancyWeight' => round($consumerInfo['pregnancyWeight']),
+            'height' => $consumerInfo['height'],
+            'pregnancyWeight' => $consumerInfo['pregnancyWeight'],
             'bmi' => $bmi,
             'gestationalWeek' => $res['currentGestationalWeek'],
             'births'    => $res['currentBirths'],

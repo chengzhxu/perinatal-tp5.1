@@ -126,6 +126,7 @@ class InterventionModel
         $result = Db::name('t_consumer_weight')
             ->where(['consumer_id' => $consumerId, 'is_delete' => 0])
             ->order('record_date desc')
+            ->order('update_time desc')
             ->field('weight')
             ->find();
 
