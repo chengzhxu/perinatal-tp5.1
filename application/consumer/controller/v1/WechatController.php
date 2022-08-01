@@ -74,6 +74,7 @@ class WechatController extends Controller
             }
 
             Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
+            Cookie::set('consumerUnionid', $wxUser['unionid'], 86000);
         }
 
         return $this->redirect($params['targeturl']);
