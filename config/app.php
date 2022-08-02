@@ -217,4 +217,8 @@ return [
     //用户付费
     'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
     'middle_pay_order_url' => '/yly-pay/pay/payOrder',
+
+    'doctopia_config' => [
+        'studioapi_host' => 'https://t-appgw.doctopia.com.cn/studioapi'
+    ],
 ];

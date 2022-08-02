@@ -85,4 +85,24 @@ class DateUtil
 
         return date('Y-m-d', strtotime($dateStr));
     }
+
+
+    /**
+     * 计算时分相差多少分钟
+     * @parem $startTime    09:05
+     * @parem $endTime      22:34
+     *
+     * @return diffMinutes
+     */
+    public static function calculateTimeDiffMinutes($startTime = '', $endTIme = ''){
+        $startTimeArr = explode(':', $startTime);
+        $endTimeArr   = explode(':', $endTIme);
+
+        if (count($startTimeArr) != 2 || count($endTimeArr) != 2) return -1;
+
+        $diff1 = (intval($endTimeArr[0]) - intval($startTimeArr[0])) * 60;
+        $diff2 = intval($endTimeArr[1]) - intval($startTimeArr[1]);
+
+        return $diff1 + $diff2;
+    }
 }
