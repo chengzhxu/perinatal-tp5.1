@@ -598,7 +598,27 @@ class BloodSugarController
             $result = $bloodSugarModel->queryBloodSugarInfo($where, 0);
         }
 
+        if($recordCode == 'motion_record'){             //运动
+            $totalSportsCount = count($result);
+
+            $totalSportsMin = 0;                    //运动总时长
+            foreach ($result as &$row){
+                $row['icon'] = '';
+                $totalSportsMin += floatval($row['value']);
+            }
+            $resArray = $this->resentFiled($result, $recordCode);
+
+            $result = [
+                'res' => $resArray,
+                'totalSportsCount' => $totalSportsCount,            //运动总次数
+                'totalSportsMin' => $totalSportsMin
+            ];
+
+            self::returnMsg(200, $result);
+        }
+
         $resArray = $this->resentFiled($result, $recordCode);
+
         /*$data = array_values($resArray);
 
         if (key($resArray) != NULL) {
