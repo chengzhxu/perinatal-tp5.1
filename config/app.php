@@ -219,6 +219,6 @@ return [
     'middle_pay_order_url' => '/yly-pay/pay/payOrder',
 
     'doctopia_config' => [
-        'studioapi_host' => 'https://t-appgw.doctopia.com.cn/studioapi'
+        'studioapi_host' => Env::get('STUDIOAPI_HOST', 'https://t-appgw.doctopia.com.cn/studioapi')
     ],
 ];
