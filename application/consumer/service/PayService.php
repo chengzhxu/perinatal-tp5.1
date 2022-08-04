@@ -314,6 +314,78 @@ class PayService
 
 
     /**
+     * 患者人数套餐 - check 数量
+     *
+     * @param int $type 类型
+     * @param int $val 值
+     *
+     * @return bool
+     */
+    public function checkHospitalConsumerCombo($type = 0, $val = 0)
+    {
+        try {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";type:" . $type . ";val:" . $val, 'log');
+            if ( !$type || !$val) return FALSE;
+
+            $hospitalId = 0;
+            switch ($type) {
+                case 1:                 //医院
+                    $hospitalId = $val;
+                    break;
+                case 2:                 //门诊
+                    $hospital = (new HospitalModel())->findHospitalByRelOutpatient($val, ['hospital.id']);
+                    if ($hospital) $hospitalId = $hospital['id'];
+                    break;
+                case 3:                 //用户
+                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($val, ['hospital.id']);
+                    if ($hospital) $hospitalId = $hospital['id'];
+                    break;
+            }
+
+            if ( !$hospitalId) return FALSE;
+
+            //判断是否患者人数套餐
+            $model = new Weixin();
+            $comboWhere = ['hospital_id' => $hospitalId, 'is_enable' => 1];
+            $combo      = $model->queryCommon('t_pay_hospital_consumer_combo', $comboWhere, '*');
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";combo:" . json_encode($combo), 'log');
+
+            if ( !$combo) return FALSE;
+
+            if (intval($combo['use_count']) >= intval($combo['total_count'])) {
+                return TRUE;
+            }else {
+                $model->updateCommon('t_pay_hospital_consumer_combo', $comboWhere,
+                    ['use_count' => intval($combo['use_count']) + 1]);
+            }
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return FALSE;
+        }
+
+        return FALSE;
+    }
+
+
+    /**
+     * 患者人数套餐 - 达到下限阈值的医院
+    */
+    public function getConsumerComboTtzHospital(){
+        try {
+            $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
+            if(!$ttzCount) $ttzCount = 30;
+
+            $sql = "select hospital_id, total_count, us_count from t_pay_hospital_consumer_combo 
+                    where is_enable = 1 and ";
+        }catch (\Exception $e){
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+
+    }
+
+
+    /**
      * 更新订单状态（超时未支付） - 定时执行
      */
     public function setOrderTimeout()

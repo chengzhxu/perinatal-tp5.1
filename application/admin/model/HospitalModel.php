@@ -384,4 +384,17 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
             ->field($field)
             ->find();
     }
+
+
+    //获取门诊所属医院
+    public function findHospitalByRelOutpatient($relOutpatientId = 0, $field = ['*']){
+        if( !$relOutpatientId) return [];
+
+        return Db::name('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->where(['hospitalOutpatient.id' => $relOutpatientId])
+            ->field($field)
+            ->find();
+    }
+
 }

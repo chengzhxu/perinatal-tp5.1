@@ -212,4 +212,7 @@ return [
     //用户付费
     'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
     'middle_pay_order_url' => '/yly-pay/pay/payOrder',
+
+    //医院患者人数套餐 - 下限阈值
+    'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
 ];

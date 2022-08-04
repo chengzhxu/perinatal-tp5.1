@@ -18,6 +18,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
+use app\consumer\service\PayService;
 use app\utils\Constant;
 use think\Log;
 use app\common\model\WxUserInfoModel;
@@ -236,7 +237,9 @@ class WeixinController
                             break;
                     }
 
-                    $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
+                    $registerStatus = $conInfo[0]['register_status'];
+
+                    $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2, 'scan', $registerStatus);
                     if ($source_type == 2) {
                         model('Weixin')->updateCommon(
                             't_wx_consumer_info',
@@ -440,7 +443,7 @@ class WeixinController
     /*
      * 写入t_wx_attention_log表
      * */
-    public function insertAttention($attention_source, $source_type, $attention_user, $user_type)
+    public function insertAttention($attention_source, $source_type, $attention_user, $user_type, $sceneFlag, $registerStatus)
     {
         $weiXin = new Weixin();
         $arr    = [
@@ -473,9 +476,17 @@ class WeixinController
 
         if ($source_type == 3) {
             $count = $weiXin->countCommon('t_attention', $arr);
+            $isClose = 0;
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
+
+                //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
+                if($sceneFlag == 'scan' && $registerStatus == 1){
+                    $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source);
+                    if($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+                }
             }
+            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
         }
     }
 
