@@ -13,10 +13,10 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\doctor\validate\WxBaseInterFaceValidate;
 use app\utils\BaseUtil;
 use app\utils\RemarkUtil;
+use think\facade\Log;
 
 /**
  * Class WxbaseinterfaceController
@@ -30,23 +30,25 @@ class WxbaseinterfaceController extends UserInfoController
     /**
      * 方法描述 获取微信JsSdk
      *
-     * @author   zhd
-     * @date     2019-08-15 15:06:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-15 15:06:30
      */
     public function jsSdk()
     {
-        $data = [
-            'url'      => input('url'),
-            'list'     => input('list'),
+        $data     = [
+            'url'  => input('url'),
+            'list' => input('list'),
         ];
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', $data);
         $checkOut = new WxBaseInterFaceValidate();
-        if (!$checkOut->scene('checkSign')->check($data)) {
+        if ( !$checkOut->scene('checkSign')->check($data)) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', $checkOut->getError());
             self::returnMsg(4400, [], $checkOut->getError());
         }
 
-        $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], null, 0);
+        $signPackage = BaseUtil::jsSdk($data['url'], $data['list'], NULL, 0);
 
         self::returnMsg(200, $signPackage);
     }

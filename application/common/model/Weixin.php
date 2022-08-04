@@ -137,6 +137,10 @@ class Weixin
      */
     public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
     {
+        $field = 'di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2,
+                    di.question_num questionNum, di.need_times needTimes, di.item_desc itemDesc, di.item_icon itemIcon, 
+                    di.sub_item_key subItemKey';
+
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
@@ -146,7 +150,7 @@ class Weixin
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
             ->order('sort', $sort)
-            ->field('di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2')
+            ->field($field)
             ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $subSql;
@@ -206,10 +210,13 @@ SELECT
   userInfo.unsubscribe_time, 
   userInfo.is_delete,
   outpatient.outpatient_name outpatientName,
-  houtpatient.id relOutpatientId 
+  houtpatient.id relOutpatientId,
+  hospital.id hospitalId,
+  hospital.version_type hospitalVersionType
 FROM 
   `t_wx_doctor_info` doctorInfo 
   JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+  left join t_hospital hospital on doctorInfo.hospital_id = hospital.id and hospital.is_delete = 0 and hospital.op_status = 0
   left join t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0
   left join t_hospital_outpatient  houtpatient on doctorInfo.hospital_id = houtpatient.hospital_id and 
         doctorInfo.department_id = houtpatient.outpatient_id and houtpatient.is_delete = 0

@@ -50,11 +50,11 @@ class TokenMiddleware
                 $request->userInfo = $userInfo;
 
             } else {
-                self::returnMsg(9999);
+                self::returnMsg(4408);
             }
         } else {
-//            self::returnMsg(9999);
-            $request->userInfo = ['id' => 1206];
+            self::returnMsg(4400);
+//            $request->userInfo = ['id' => 1206];
         }
 
         return $next($request);

@@ -41,7 +41,11 @@ class MessageController
         $pageSize = $request->get('pageSize', 10);
 
         $weiXin = new Weixin();
-        $result = $weiXin->selectCommon('t_message_center', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id messageId, message_title messageTitle, message_content messageContent, message_url messageUrl, is_review isReview, DATE_FORMAT(create_time, "%Y-%m-%d") createTime', $page, $pageSize, 'id desc');
+        $result = $weiXin->selectCommon('t_message_center',
+            ['consumer_id' => $userInfo['id'], 'is_delete' => 0],
+            'id messageId, message_title messageTitle, message_content messageContent, message_url messageUrl, 
+            is_review isReview, DATE_FORMAT(create_time, "%Y-%m-%d") createDate, create_time createTime',
+            $page, $pageSize, 'id desc');
 
         self::returnMsg(200, $result);
     }

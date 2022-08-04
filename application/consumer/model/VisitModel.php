@@ -32,6 +32,7 @@ class VisitModel
                     'attention.source_type' => 3,
                     'attention.attention_user' => $consumerId,
                     'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
                     'hospital.is_delete' => 0,
                     'hospital.op_status' => 0,
                     'hospitalOutpatient.op_status' => 0,

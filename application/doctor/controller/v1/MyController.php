@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\service\DictService;
 use app\utils\Constant;
 use app\utils\QrCodeUtil;
@@ -26,16 +27,16 @@ class MyController extends UserInfoController
     /**
      * 方法描述 获取医生个人信息
      *
-     * @author   zhd
-     * @date     2019-08-01 15:52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-01 15:52:30
      */
     public function getDoctorUserInfo()
     {
         /** 检查用户当前状态 */
         if ($this->userInfo['verify_status'] != 3) {
-            self::returnMsg(4409);
+            self::returnMsg(5003);
         }
 
         if ($this->userInfo['invite_consumer_qr_image'] == NULL) {
@@ -44,16 +45,18 @@ class MyController extends UserInfoController
         //$this->checkStatus($this->userInfo['verify_status']);
         $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
 
+        if (isset($res[0]) && empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
+
         self::returnMsg(200, $res);
     }
 
     /**
      * 方法描述 查询医生邀请患者二维码(如没有二维码则生成后返回)
      *
-     * @author   zhd
-     * @date     2019-08-03 13:03:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-03 13:03:30
      */
     private function myQrCode()
     {
@@ -75,13 +78,17 @@ class MyController extends UserInfoController
     /**
      * 方法描述 检查用户状态
      *
-     * @author   zhd
-     * @date     2019-08-01 15:52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-01 15:52:30
      */
     public function checkStatus()
     {
+        if (isset($this->userInfo['hospitalVersionType']) && $this->userInfo['hospitalVersionType'] == HospitalModel::VERSION_TYPE_CLOSE) {      //服务关闭
+            self::returnMsg(10000);
+        }
+
         if ($this->userInfo['verify_status'] == 0) {
             self::returnMsg(200, ['code' => 5001]);
         } else if ($this->userInfo['verify_status'] == 1) {

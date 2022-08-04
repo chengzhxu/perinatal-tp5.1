@@ -208,4 +208,8 @@ return [
         'client_id' => env('MIDDLE_CLIENT_ID', 1001),
         'app_id' => env('MIDDLE_APP_ID', 'D1C0haMwbmI0mbhl'),
     ],
+
+    //用户付费
+    'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
+    'middle_pay_order_url' => '/yly-pay/pay/payOrder',
 ];

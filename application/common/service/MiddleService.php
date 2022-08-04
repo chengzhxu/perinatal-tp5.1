@@ -91,21 +91,43 @@ class MiddleService
             if ( !$data['babyInfoList'] && !empty($currentBabyInfo['babyBirth'])) $data['babyInfoList'][] = $currentBabyInfo;
         }
 
-
         $paramsData = json_encode($data, JSON_UNESCAPED_UNICODE);
-        if($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList'][0]['babyBirth'])){
-            $header     = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
-            $url        = $this->host . '/yly-user/v1/syncUser/syncConsumerFromPerinatal';
-            $res        = curlPost($url, $paramsData, $header, "", 1);
+        if ($data && !empty($data['babyInfoList']) && !empty($data['babyInfoList'][0]['babyBirth'])) {
+            $header = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
+            $url    = $this->host . '/yly-user/v1/syncUser/syncConsumerFromPerinatal';
+            $res    = curlPost($url, $paramsData, $header, "", 1);
 
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";header:" . json_encode($header) . ";param:" . $paramsData . ";return:" . $res, 'log');
 
             $res = json_decode($res, TRUE);
             if ( !empty($res['code']) && $res['code'] == 200) return TRUE;
-        }else{
+        } else {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . $paramsData, 'log');
         }
 
         return FALSE;
+    }
+
+
+    /**
+     * 预支付下单
+     */
+    public function payOrder(array $params)
+    {
+        if ( !$params) return FALSE;
+
+        $paramsData = json_encode($params, JSON_UNESCAPED_UNICODE);
+        $header     = ['clientId:' . $this->clientId, 'appId:' . $this->appId, 'Content-Type:application/json'];
+        $url        = $this->host . config('app.middle_pay_order_url');
+
+        $res = curlPost($url, $paramsData, $header);
+
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";header:" . json_encode($header) . ";param:" . $paramsData . ";return:" . $res, 'log');
+
+        $res = json_decode($res, TRUE);
+
+        if ( !$res || empty($res['code']) || $res['code'] != 200 || empty($res['data'])) return FALSE;
+
+        return $res['data'];
     }
 }

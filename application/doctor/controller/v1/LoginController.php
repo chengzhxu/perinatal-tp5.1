@@ -8,6 +8,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\doctor\model\LoginModel;
 use app\doctor\validate\LoginValidate;
@@ -65,10 +66,11 @@ class LoginController
             ];
         }
 
-        $field = 'doctorInfo.real_name realName, doctorInfo.account_type, doctorInfo.account_password, userInfo.openid, 
-            userInfo.unionid, doctorInfo.password, doctorInfo.salt, doctorInfo.verify_status, userInfo.head_img_url, 
-            userInfo.nickname, hospital.name hospitalName, outpatient.outpatient_name outpatientName, 
-            doctorInfo.id doctorId, hospital.id hospitalId, hospital.service_expire_time serviceExpireTime';
+        $field = 'doctorInfo.real_name realName, doctorInfo.account_type, 
+                doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, 
+                doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, 
+                outpatient.outpatient_name outpatientName, doctorInfo.id doctorId, hospital.id hospitalId, 
+                hospital.service_expire_time serviceExpireTime, hospital.version_type';
         $data  = $loginModel->queryUserInfo($where, $field);
         if (empty($data)) {
             self::returnMsg(4411);
@@ -83,6 +85,9 @@ class LoginController
         $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
         $serviceExpireDate       = $serviceRes['expireDate'];         //服务到期日期
         $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
+
+        //服务关闭
+        if($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
         $password = md5($param['password'] . $data['salt']);
 

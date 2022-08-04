@@ -650,7 +650,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
 	                         (select count(1) from t_consumer_visit_record where consumer_id = consumerInfo.id and is_delete = 0) visitSignNum,
 	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0 and consumerInfo.pregnancy_state = "pregnant") screeningNum,
-	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName'
+	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName, consumerInfo.is_vip isVip'
             )
             ->paginate($data['pageSize'], false, ['page' => $data['page']]);
     }

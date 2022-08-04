@@ -12,6 +12,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\AttentionModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\WeightService;
@@ -39,10 +40,10 @@ class MyController extends Controller
     /**
      * 我的-首页
      *
+     * @return Json
      * @author   Dylan
      * @datetime 2019-08-07 10:28
      *
-     * @return Json
      */
     public function index()
     {
@@ -54,13 +55,13 @@ class MyController extends Controller
     /**
      * 我的-个人资料
      *
-     * @author   Dylan
-     * @datetime 2019-08-07 10:29
-     *
-     * @param  Request $request
+     * @param Request $request
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-07 10:29
+     *
      */
     public function info(Request $request)
     {
@@ -102,9 +103,16 @@ class MyController extends Controller
 
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
+        /* 5.医院信息 */
+        $field         = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital      = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        $isConsumerPay = $hospital['version_type'] == HospitalModel::VERSION_TYPE_CONSUMER_PAY ? 1 : 0;
+        //会员到期时间
+        $vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
+
         $data = [
             'info' => [
-                'avatar'            => $wxUser['head_img_url'],
+                'avatar'            => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'real_name'         => $userInfo['real_name'],
                 'birth_date'        => $userInfo['birth_date'],
                 'mobile'            => $userInfo['mobile'],
@@ -115,6 +123,9 @@ class MyController extends Controller
                 'profession'        => $userInfo['profession'],
                 'height'            => round($userInfo['height']),
                 'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
+                'isVip'             => $userInfo['is_vip'],
+                'vipExpireTime'     => $vipExpireTime,
+                'isConsumerPay'     => $isConsumerPay
             ],
         ];
 
@@ -124,9 +135,9 @@ class MyController extends Controller
     /**
      * 方法描述 妈妈端干预指导列表查询
      *
+     * @param    $request
      * @author   zhd
      * @date     2019-09-26 14:35:30
-     * @param    $request
      */
     public function selectInterventionList(Request $request)
     {
@@ -201,7 +212,7 @@ class MyController extends Controller
 //            'lastMenstrual'   => 'require|date',
 //            'height'          => 'require',
 //            'pregnancyWeight' => 'require',
-            'nowWeight'       => 'require',
+            'nowWeight' => 'require',
 //            'birthDate'       => 'require|date',
 //            'husbandBirthday' => 'date'
         ];
@@ -236,7 +247,7 @@ class MyController extends Controller
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
         $baseInfo['age']              = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
         $baseInfo['gestationalWeek']  = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
-        $baseInfo['outpatientName']     = '';
+        $baseInfo['outpatientName']   = '';
 
         $bmi = '';
         if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
@@ -259,7 +270,7 @@ class MyController extends Controller
                 $baseInfo['outpatientName'] = $outName['outpatientName'];
             }
         }
-        
+
         $baseInfo['bmi']                = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
         $baseInfo['husbandBirthday']    = strtotime($userInfo['husband_birthday']) > 0 ? $userInfo['husband_birthday'] : '';

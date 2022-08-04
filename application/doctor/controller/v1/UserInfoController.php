@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\HospitalModel;
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -40,7 +41,7 @@ class UserInfoController
                 }
                 $this->userInfo = $userInfo[0];
                 if ($this->userInfo['subscribe_status'] != 1) {
-                    self::returnMsg(9999);
+                    self::returnMsg(4410);
                 }
             } else {
                 self::returnMsg(9999);
