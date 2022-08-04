@@ -159,6 +159,7 @@ class StudioController extends UserInfoController
         $pregnancyState = $request->get("pregnancyState", '');
         $auditStatus    = $request->get("auditStatus", '');
         $pregnancyPhase = $request->get("pregnancyPhase", '');
+
         $tagIds         = $request->get("tagIds", '');
         $isVip          = $request->get("isVip", '');
 
