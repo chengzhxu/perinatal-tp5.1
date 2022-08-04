@@ -50,7 +50,7 @@ class TokenMiddleware
                 $request->userInfo = $userInfo;
 
             } else {
-                self::returnMsg(4408);
+                self::returnMsg(9999);
             }
         } else {
             self::returnMsg(4400);
