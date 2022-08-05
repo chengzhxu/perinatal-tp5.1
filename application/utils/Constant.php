@@ -683,4 +683,6 @@ class Constant
         'meals_record_plus' => 'dict_monitor',
         'motion_record' => 'sport_monitor',
     ];
+
+    const CONSUMER_SPORTS_DEFAULT_ICON = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202208/head/cccf085090082a2b09bba50a38d5e7f5.png';
 }

@@ -614,7 +614,7 @@ class BloodSugarController
             $totalSportsMin = 0;                    //运动总时长
             foreach ($result as &$row){
                 //todo 运动ICON
-                $row['icon'] = !empty($sportsRes[$row['recordKey']]) ? $sportsRes[$row['recordKey']] : '';
+                $row['icon'] = !empty($sportsRes[$row['recordKey']]) ? $sportsRes[$row['recordKey']] : Constant::CONSUMER_SPORTS_DEFAULT_ICON;
                 $totalSportsMin += floatval($row['value']);
             }
             $resArray = $this->resentFiled($result, $recordCode);
