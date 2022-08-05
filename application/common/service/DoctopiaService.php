@@ -2,6 +2,8 @@
 
 namespace app\common\service;
 
+use app\common\model\Weixin;
+use app\utils\Constant;
 use think\facade\Log;
 
 class DoctopiaService
@@ -18,11 +20,19 @@ class DoctopiaService
             if (empty($params[$param])) return FALSE;
         }
 
+        if (empty($params['icon'])) {
+            $sportWay = (new Weixin())->queryCommon('t_consumer_sport_way',
+                ['name' => $params['sportsName']], 'icon');
+
+            $params['icon'] = !empty($sportWay['icon']) ? $sportWay['icon'] : Constant::CONSUMER_SPORTS_DEFAULT_ICON;
+        }
+
         $data = [
             'mobile'     => $params['mobile'],
             'sportsName' => $params['sportsName'],
             'startTime'  => $params['startTime'],
             'endTime'    => $params['endTime'],
+            'icon'       => $params['icon'],
             'source'     => 1
         ];
         if ( !empty($params['recordDate'])) $data['dwDate'] = $params['recordDate'];
