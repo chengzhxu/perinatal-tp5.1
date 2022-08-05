@@ -337,7 +337,7 @@ class StudioController extends UserInfoController
 
         }
 
-        //医院患者套餐剩余数
+        //医院付费患者版
         $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
         if ( !$ttzCount) $ttzCount = 30;
         $comboWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
@@ -345,11 +345,23 @@ class StudioController extends UserInfoController
             $comboWhere,
             'total_count, use_count');
 
-        $isConsumerComboTtz = 0;            //是否达到阈值
-        if ($combo && (intval($combo['total_count']) - intval($combo['use_count'])) <= $ttzCount) $isConsumerComboTtz = 1;
+        $isConsumerComboTtz    = 0;            //是否达到阈值
+        $consumerComboTtzCount = 0;            //剩余有效数量
+        if ($combo) {
+            $ttzNum = intval($combo['total_count']) - intval($combo['use_count']);
+            if($ttzNum <= $ttzCount){
+                $isConsumerComboTtz    = 1;
+                $consumerComboTtzCount = $ttzNum >= 0 ? $ttzNum : 0;
+            }
+        }
+
+        $hospitalConsumerComboRes = [
+            'isConsumerComboTtz'    => $isConsumerComboTtz,
+            'consumerComboTtzCount' => $consumerComboTtzCount
+        ];
 
         // 返回结果
-        self::returnMsg(200, ['page' => $page, 'data' => $data, 'isConsumerComboTtz' => $isConsumerComboTtz]);
+        self::returnMsg(200, ['page' => $page, 'data' => $data, 'hospitalConsumerComboRes' => $hospitalConsumerComboRes]);
     }
 
     /**
