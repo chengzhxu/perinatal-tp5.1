@@ -435,7 +435,7 @@ class LoginController
         //次数+1
         $model->updateCommon($table, ['id' => $renewLog['id']], ['remind_count' => $renewLog['remind_count'] + 1]);
 
-        $serviceDate = date('Y-m-d', strtotime($renewLog['service_time']));
+        $serviceDate = date('Y年m月d日', strtotime($renewLog['service_time']));
         $message     = '';
         switch ($renewLog['type']) {
             case 0:                     //延期
