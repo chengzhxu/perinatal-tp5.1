@@ -58,6 +58,9 @@ class HealthController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        //用户关闭 - 医院患者人数套餐
+        if($userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE)

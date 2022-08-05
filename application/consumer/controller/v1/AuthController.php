@@ -22,6 +22,7 @@ use app\common\service\WeightService;
 use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\PayService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
@@ -164,16 +165,22 @@ class AuthController extends Controller
             self::returnMsg(200, ['perfect_status' => intval($userItem['perfect_status'])], '注册成功');
         }
 
+        $set = [
+            'mobile'          => $params['mobile'],
+            'real_name'       => $params['real_name'],
+            'reg_time'        => date("Y-m-d H:i:s"),
+            'register_status' => 1,
+            'is_close'        => 0
+        ];
+
+        // todo 若医院为用户人数套餐，减少有效数
+        $comboFlag = (new PayService())->checkHospitalConsumerCombo(3, $userInfo['id']);
+        if($comboFlag) $set['is_close'] = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+
         //  更新
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
-            [
-                'mobile'          => $params['mobile'],
-                'real_name'       => $params['real_name'],
-                'reg_time'        => date("Y-m-d H:i:s"),
-                'register_status' => 1,
-            ]
-        );
+
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $set);
 
         //todo 同步用户到布谷中台
         //(new MiddleService())->syncConsumerToMiddle($params['mobile']);

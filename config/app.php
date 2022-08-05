@@ -224,4 +224,7 @@ return [
 
     //医院服务续费提醒次数
     'hospital_renew_remind_count' => Env::get('HOSPITAL_RENEW_REMIND_COUNT', 100),
+
+    //医院患者人数套餐 - 下限阈值
+    'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
 ];
