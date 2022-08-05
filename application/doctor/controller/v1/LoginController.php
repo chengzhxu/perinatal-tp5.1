@@ -86,8 +86,11 @@ class LoginController
         $serviceExpireDate       = $serviceRes['expireDate'];         //服务到期日期
         $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
 
+        //医院 续费/延期 提醒
+        $renewRemindMsg = $this->hospitalRenewRemind($data['hospitalId']);
+
         //服务关闭
-        if($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
+        if ($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
         $password = md5($param['password'] . $data['salt']);
 
@@ -142,7 +145,8 @@ class LoginController
                 'serviceExpireFlag'       => $serviceExpireFlag,
                 'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
                 'serviceExpireDate'       => $serviceExpireDate,
-                'serviceRemindDate'       => $serviceRemindDate
+                'serviceRemindDate'       => $serviceRemindDate,
+                'hospitalRenewRemindMsg'  => $renewRemindMsg
             ]
         );
     }
@@ -404,5 +408,44 @@ class LoginController
             'expireDate' => $expireDate,
             'remindDate' => $remindDate
         ];
+    }
+
+
+    /**
+     * 医院服务续费提醒
+     */
+    public function hospitalRenewRemind($hospitalId)
+    {
+        if ( !$hospitalId) return '';
+
+        $remindCount = config('app.hospital_renew_remind_count');
+        if ( !$remindCount) $remindCount = 5;
+
+        $model = new Weixin();
+        $table = 't_hospital_renew_remind_log';
+
+        $renewWhere = [
+            ['hospital_id', '=', $hospitalId],
+            ['is_delete', '=', 0],
+            ['remind_count', '<', $remindCount]
+        ];
+        $renewLog   = $model->queryCommonOrder($table, $renewWhere, 'id, type, service_time, remind_count', 'id desc');
+        if ( !$renewLog) return '';
+
+        //次数+1
+        $model->updateCommon($table, ['id' => $renewLog['id']], ['remind_count' => $renewLog['remind_count'] + 1]);
+
+        $serviceDate = date('Y-m-d', strtotime($renewLog['service_time']));
+        $message     = '';
+        switch ($renewLog['type']) {
+            case 0:                     //延期
+                $message = sprintf(Constant::HOSPITAL_DELAY_REMIND_MESSAGE, $serviceDate);
+                break;
+            case 1:                     //续费
+                $message = sprintf(Constant::HOSPITAL_RENEW_REMIND_MESSAGE, $serviceDate);
+                break;
+        }
+
+        return $message;
     }
 }

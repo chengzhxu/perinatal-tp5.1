@@ -212,4 +212,7 @@ return [
     //用户付费
     'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
     'middle_pay_order_url' => '/yly-pay/pay/payOrder',
+
+    //医院服务续费提醒次数
+    'hospital_renew_remind_count' => Env::get('HOSPITAL_RENEW_REMIND_COUNT', 5),
 ];
