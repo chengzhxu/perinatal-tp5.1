@@ -90,7 +90,7 @@ class LoginController
         $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
 
         //医院 续费/延期 提醒
-        $renewRemindMsg = $this->hospitalRenewRemind($data['hospitalId']);
+        $renewRemindRes = $this->hospitalRenewRemind($data['hospitalId']);
 
         $password = md5($param['password'] . $data['salt']);
 
@@ -146,7 +146,7 @@ class LoginController
                 'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
                 'serviceExpireDate'       => $serviceExpireDate,
                 'serviceRemindDate'       => $serviceRemindDate,
-                'hospitalRenewRemindMsg'  => $renewRemindMsg
+                'hospitalRenewRemindRes'  => $renewRemindRes
             ]
         );
     }
@@ -416,10 +416,10 @@ class LoginController
      */
     public function hospitalRenewRemind($hospitalId)
     {
-        if ( !$hospitalId) return '';
+        if ( !$hospitalId) return [];
 
         $remindCount = config('app.hospital_renew_remind_count');
-        if ( !$remindCount) $remindCount = 5;
+        if ( !$remindCount) $remindCount = 3;
 
         $model = new Weixin();
         $table = 't_hospital_renew_remind_log';
@@ -427,25 +427,19 @@ class LoginController
         $renewWhere = [
             ['hospital_id', '=', $hospitalId],
             ['is_delete', '=', 0],
-            ['remind_count', '<', $remindCount]
+            ['remind_count', '<', $remindCount],
+            ['renew_day', '>', 0]
         ];
-        $renewLog   = $model->queryCommonOrder($table, $renewWhere, 'id, type, service_time, remind_count', 'id desc');
-        if ( !$renewLog) return '';
+        $renewField = 'id, type, renew_day, remind_date, remind_count';
+        $renewLog   = $model->queryCommonOrder($table, $renewWhere, $renewField, 'id desc');
+        if ( !$renewLog) return [];
+        if ($renewLog['remind_date'] && $renewLog['remind_date'] != date('Y-m-d')) return [];
 
         //次数+1
-        $model->updateCommon($table, ['id' => $renewLog['id']], ['remind_count' => $renewLog['remind_count'] + 1]);
+        $renewSet = ['remind_count' => $renewLog['remind_count'] + 1];
+        if ( !$renewLog['remind_date']) $renewSet['remind_date'] = date('Y-m-d');
+        $model->updateCommon($table, ['id' => $renewLog['id']], $renewSet);
 
-        $serviceDate = date('Y年m月d日', strtotime($renewLog['service_time']));
-        $message     = '';
-        switch ($renewLog['type']) {
-            case 0:                     //延期
-                $message = sprintf(Constant::HOSPITAL_DELAY_REMIND_MESSAGE, $serviceDate);
-                break;
-            case 1:                     //续费
-                $message = sprintf(Constant::HOSPITAL_RENEW_REMIND_MESSAGE, $serviceDate);
-                break;
-        }
-
-        return $message;
+        return ['hospitalRenewType' => $renewLog['type'], 'hospitalRenewDays' => $renewLog['renew_day']];
     }
 }
