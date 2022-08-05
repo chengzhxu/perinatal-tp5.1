@@ -221,4 +221,7 @@ return [
     'doctopia_config' => [
         'studioapi_host' => Env::get('STUDIOAPI_HOST', 'https://t-appgw.doctopia.com.cn/studioapi')
     ],
+
+    //医院服务续费提醒次数
+    'hospital_renew_remind_count' => Env::get('HOSPITAL_RENEW_REMIND_COUNT', 5),
 ];

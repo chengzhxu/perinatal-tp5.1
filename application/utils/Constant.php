@@ -689,4 +689,8 @@ class Constant
 
     //妈妈端默认头像
     const CONSUMER_DEFAULT_AVATAR = 'https://d-appimg.doctopia.com.cn/ylyoss-dev-app/1/202207/head/ab63dfefef6709c5591b1ef928f09084.png';
+
+    //医院 续费/延期 提醒文案
+    const HOSPITAL_RENEW_REMIND_MESSAGE = '您的服务已续费，服务时间至【%s】';
+    const HOSPITAL_DELAY_REMIND_MESSAGE = '已为您延长服务，服务时间至【%s】';
 }
