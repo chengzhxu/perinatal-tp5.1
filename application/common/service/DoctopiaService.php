@@ -42,7 +42,7 @@ class DoctopiaService
         $config   = config('app.doctopia_config');
         $host     = !empty($config['studioapi_host']) ? $config['studioapi_host'] : '';
 
-        $url = $host . '/sports/sync';
+        $url = $host . '/tools/sports/sync';
         $res = curlPost($url, $syncData);
 
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";param:" . $syncData . ";return:" . $res, 'log');
