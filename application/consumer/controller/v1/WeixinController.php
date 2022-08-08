@@ -494,7 +494,7 @@ class WeixinController
             }
 
             if($isCheck == 1){
-                $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source);
+                $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source, $attention_user);
                 if($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 

@@ -321,7 +321,7 @@ class PayService
      *
      * @return bool
      */
-    public function checkHospitalConsumerCombo($type = 0, $val = 0)
+    public function checkHospitalConsumerCombo($type = 0, $val = 0, $consumerId)
     {
         try {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";type:" . $type . ";val:" . $val, 'log');
@@ -337,12 +337,13 @@ class PayService
                     if ($hospital) $hospitalId = $hospital['id'];
                     break;
                 case 3:                 //用户
-                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($val, ['hospital.id']);
+                    $hospital   = (new HospitalModel())->findConsumerHospitalIfo($val, ['hospital.id']);
+                    $consumerId = $val;
                     if ($hospital) $hospitalId = $hospital['id'];
                     break;
             }
 
-            if ( !$hospitalId) return FALSE;
+            if ( !$hospitalId || !$consumerId) return FALSE;
 
             //判断是否患者人数套餐
             $model      = new Weixin();
@@ -355,8 +356,15 @@ class PayService
             if (intval($combo['use_count']) >= intval($combo['total_count'])) {
                 return TRUE;
             } else {
-                $model->updateCommon('t_pay_hospital_consumer_combo', $comboWhere,
-                    ['use_count' => intval($combo['use_count']) + 1]);
+                $comboDetailWhere = ['combo_id' => $combo['id'], 'consumer_id' => $consumerId];
+                $res              = $model->queryCommon('t_pay_hospital_consumer_combo_detail', $comboDetailWhere, '*');
+                if ( !$res) {
+                    $model->insertCommon('t_pay_hospital_consumer_combo_detail', $comboDetailWhere);
+                    $model->updateCommon('t_pay_hospital_consumer_combo', $comboWhere,
+                        ['use_count' => intval($combo['use_count']) + 1]);
+                } else {
+                    $model->updateCommon('t_pay_hospital_consumer_combo_detail', $comboDetailWhere, ['update_time' => date('Y-m-d H:i:s')]);
+                }
             }
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
