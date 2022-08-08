@@ -321,7 +321,7 @@ class PayService
      *
      * @return bool
      */
-    public function checkHospitalConsumerCombo($type = 0, $val = 0, $consumerId)
+    public function checkHospitalConsumerCombo($type = 0, $val = 0, $consumerId = 0)
     {
         try {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";type:" . $type . ";val:" . $val, 'log');
