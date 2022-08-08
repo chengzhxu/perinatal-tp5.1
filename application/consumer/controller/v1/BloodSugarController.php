@@ -886,6 +886,7 @@ class BloodSugarController
             // 若传id则直接进行修改操作
             if (isset($value['resultId']) && $value['resultId'] != NULL) {
                 $syncData['resultId'] = $value['resultId'];
+                $syncData['isUpdate'] = 1;
                 // 对饮食plus进行计算热卡
                 if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
                     // 修改热卡
@@ -940,7 +941,7 @@ class BloodSugarController
                         $this->chooseMedicineRecord($userInfo['id'], $recordKey);
                     }
 
-                    $weiXin->insertCommon(
+                    $newResultId = $weiXin->insertCommon(
                         't_user_record_result',
                         [
                             'record_key'         => $recordKey,
@@ -955,6 +956,7 @@ class BloodSugarController
                             'extra_type'         => $extraType
                         ]
                     );
+                    $syncData['resultId'] = $newResultId;
 //                } else {
 //
 //                    // 若目标日有数据 则判断是否当日数据唯一

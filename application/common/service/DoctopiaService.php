@@ -37,6 +37,7 @@ class DoctopiaService
         ];
         if ( !empty($params['recordDate'])) $data['dwDate'] = $params['recordDate'];
         if ( !empty($params['resultId'])) $data['sourceId'] = $params['resultId'];
+        if ( !empty($params['isUpdate'])) $data['isUpdate'] = $params['isUpdate'];
 
         $syncData = json_encode($data);
         $config   = config('app.doctopia_config');
