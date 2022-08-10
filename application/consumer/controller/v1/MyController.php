@@ -191,6 +191,9 @@ class MyController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        //判断用户状态(关闭)
+        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         if ( !method_exists((new ScreeningStatistics()), $params['type'])) {
             self::returnMsg(71001, [], $validate);
         }
