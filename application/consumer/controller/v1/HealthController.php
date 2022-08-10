@@ -293,6 +293,10 @@ class HealthController extends Controller
     public function getRecordByDate(Request $request)
     {
         $userInfo = $request->userInfo;
+
+        //判断用户状态
+        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         $date     = $request->get("date", date('Y-m-d', time()));
 
         $params = [
