@@ -39,12 +39,13 @@ class DoctopiaService
         if ( !empty($params['resultId'])) $data['sourceId'] = $params['resultId'];
         if ( !empty($params['isUpdate'])) $data['isUpdate'] = $params['isUpdate'];
 
+        $header     = ['Content-Type:application/json'];
         $syncData = json_encode($data);
         $config   = config('app.doctopia_config');
         $host     = !empty($config['studioapi_host']) ? $config['studioapi_host'] : '';
 
         $url = $host . '/tools/sports/sync';
-        $res = curlPost($url, $syncData);
+        $res = curlPost($url, $syncData, $header, '', 1);
 
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "url:" . $url . ";param:" . $syncData . ";return:" . $res, 'log');
 
