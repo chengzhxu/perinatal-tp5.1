@@ -449,26 +449,24 @@ class QuestionnaireService
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
 
-                    //谷类算法
-                    $grainValue = round($valueLocal * ($local['value2'] / $local['value1']), 2);
-
                     if (isset($value['foodType'])) {
                         if ($value['foodType'] == 2) {
                             $pre = round($valueLocal * ($local['value1'] / $local['value2']), 2);
-                            $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                            //$result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                            $result['wholeGrain'] = $result['wholeGrain'] + $pre;
 
                             $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                         } else {
-                            $result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
+                            //$result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
+                            $result['wholeGrain'] = $result['wholeGrain'] + $value['value'];
                         }
                     } else {
                         $pre = round($valueLocal * ($local['value1'] / $local['value2']) , 2);
-                        $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                        //$result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                        $result['wholeGrain'] = $result['wholeGrain'] + $pre;
 
                         $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                     }
-
-                    $result['wholeGrain'] = $result['wholeGrain'] + $grainValue;
 
                     // 计算全谷物和杂豆
                     if ($value['questionId'] == 7 || $value['questionId'] == 8) {
