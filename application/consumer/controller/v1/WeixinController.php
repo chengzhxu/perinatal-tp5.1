@@ -444,7 +444,7 @@ class WeixinController
     /*
      * 写入t_wx_attention_log表
      * */
-    public function insertAttention($attention_source, $source_type, $attention_user, $user_type, $sceneFlag, $registerStatus, $consumerClose = 0)
+    public function insertAttention($attention_source, $source_type, $attention_user, $user_type, $sceneFlag = '', $registerStatus = 0, $consumerClose = 0)
     {
         $weiXin = new Weixin();
         $arr    = [
