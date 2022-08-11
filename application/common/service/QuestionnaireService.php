@@ -76,7 +76,7 @@ class QuestionnaireService
                         'operation_token' => $operationToken,
                         'consumer_id' => $consumerId,
                         'is_delete' => 0
-                    ], 'id, record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
+                    ], 'id, record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(whole_grain, 0) wholeGrain, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
                 ifnull(snacks, 0) snacks, ifnull(drinks, 0) drinks, ifnull(drinks_sugar_free, 0) drinksSugarFree, ifnull(folic_acid, 0) folicAcid, ifnull(ca, 0) ca, ifnull(fe, 0) fe, ifnull(multivitamin, 0) multivitamin, ifnull(other_nutrition, 0) otherNutrition, other_remark otherRemark,
                 is_send isSend, is_print isPrint, is_save isSave, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, result_advice resultAdvice,
@@ -135,6 +135,13 @@ class QuestionnaireService
         $valleyPotato = $this->switchThree($ffq['valleyPotato'], $value['valleyPotato'], 'valleyPotato');
         $result['valleyPotato']['result'] = isset($valleyPotato[0]) ? [$valleyPotato[0]] : [];
         $result['valleyPotato']['advice'] = isset($valleyPotato[1]) ? [$valleyPotato[1]] : [];
+
+        //谷类
+        $wholeGrain = $this->switchThree($ffq['wholeGrain'], $value['wholeGrain'], 'wholeGrain');
+        if(count($wholeGrain) > 1){
+            array_push($result['valleyPotato']['result'], $wholeGrain[0]);
+            array_push($result['valleyPotato']['advice'], $wholeGrain[1]);
+        }
 
         // 判断全谷物和杂豆
         $grainsBeans = $this->switchThree($ffq['grainsBeans'], $value['grainsBeans'], 'grainsBeans');
@@ -402,6 +409,7 @@ class QuestionnaireService
             'lastMenstrual' => $lastMenstrual,
             'recordDate' => date('Y-m-d', time()),
             'valleyPotato' => 0,
+            'wholeGrain' => 0,
             'grainsBeans' => 0,
             'potatoClass' => 0,
             'friedNoodles' => 0,
@@ -436,23 +444,26 @@ class QuestionnaireService
             $exchangeValue = null;
             switch ($value['questionId']) {
                 // 38 为后来需求加的谷薯类 粥类
-                case $value['questionId'] <= 10 || $value['questionId'] == 38:
-                    // 计算谷薯类
+                case $value['questionId'] <= 8 || $value['questionId'] == 38:
+                    // 计算谷类
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
                     $local = $config[$value['questionId']];
 
                     if (isset($value['foodType'])) {
                         if ($value['foodType'] == 2) {
                             $pre = round($valueLocal * ($local['value1'] / $local['value2']), 2);
-                            $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                            //$result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                            $result['wholeGrain'] = $result['wholeGrain'] + $pre;
 
                             $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                         } else {
-                            $result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
+                            //$result['valleyPotato'] = $result['valleyPotato'] + $value['value'];
+                            $result['wholeGrain'] = $result['wholeGrain'] + $value['value'];
                         }
                     } else {
                         $pre = round($valueLocal * ($local['value1'] / $local['value2']) , 2);
-                        $result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                        //$result['valleyPotato'] = $result['valleyPotato'] + $pre;
+                        $result['wholeGrain'] = $result['wholeGrain'] + $pre;
 
                         $exchangeValue = round($value['value'] * ($local['value1'] / $local['value2']), 2);
                     }
@@ -463,14 +474,24 @@ class QuestionnaireService
                     }
 
                     // 计算薯类
-                    if ($value['questionId'] == 9) {
-                        $result['potatoClass'] = $result['potatoClass'] + $valueLocal;
-                    }
+//                    if ($value['questionId'] == 9) {
+//                        $result['potatoClass'] = $result['potatoClass'] + $valueLocal;
+//                    }
 
                     // 计算油炸面食
-                    if ($value['questionId'] == 10) {
-                        $result['friedNoodles'] = $result['friedNoodles'] + $valueLocal;
-                    }
+//                    if ($value['questionId'] == 10) {
+//                        $result['friedNoodles'] = $result['friedNoodles'] + $valueLocal;
+//                    }
+                    break;
+
+                case $value['questionId'] == 9:                 // 计算薯类
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['potatoClass'] = $result['potatoClass'] + $valueLocal;
+                    break;
+
+                case $value['questionId'] == 10:                 // 计算油炸面食
+                    $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
+                    $result['friedNoodles'] = $result['friedNoodles'] + $valueLocal;
                     break;
 
                 case $value['questionId'] <= 16 && $value['questionId'] >= 11 :
@@ -607,14 +628,16 @@ class QuestionnaireService
                 case $value['questionId'] == 41 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+//                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+                    $result['wholeGrain'] = $result['wholeGrain'] + round($valueLocal * 2 / 3, 2);
                     $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3, 2);
                     break;
 
                 case $value['questionId'] == 42 :
-                    // 包子
+                    // 饺子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+//                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+                    $result['wholeGrain'] = $result['wholeGrain'] + round($valueLocal * 2 / 5, 2);
                     $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5, 2);
                     break;
             }
