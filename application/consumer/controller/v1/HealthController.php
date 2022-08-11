@@ -194,6 +194,9 @@ class HealthController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        //判断用户状态
+        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         /* 5.医院信息 */
         $field    = ['hospital.id, hospital.name, hospital.version_type'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
