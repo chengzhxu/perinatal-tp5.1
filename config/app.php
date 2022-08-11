@@ -219,4 +219,6 @@ return [
     'doctopia_config' => [
         'studioapi_host' => Env::get('STUDIOAPI_HOST', 'https://t-appgw.doctopia.com.cn/studioapi')
     ],
+    //医院患者人数套餐 - 下限阈值
+    'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
 ];

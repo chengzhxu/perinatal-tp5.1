@@ -160,8 +160,8 @@ class StudioController extends UserInfoController
         $auditStatus    = $request->get("auditStatus", '');
         $pregnancyPhase = $request->get("pregnancyPhase", '');
 
-        $tagIds         = $request->get("tagIds", '');
-        $isVip          = $request->get("isVip", '');
+        $tagIds = $request->get("tagIds", '');
+        $isVip  = $request->get("isVip", '');
 
         $base = [];
 
@@ -337,8 +337,31 @@ class StudioController extends UserInfoController
 
         }
 
+        //医院付费患者版
+        $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
+        if ( !$ttzCount) $ttzCount = 30;
+        $comboWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
+        $combo      = (new Weixin())->queryCommon('t_pay_hospital_consumer_combo',
+            $comboWhere,
+            'total_count, use_count');
+
+        $isConsumerComboTtz    = 0;            //是否达到阈值
+        $consumerComboTtzCount = 0;            //剩余有效数量
+        if ($combo) {
+            $ttzNum = intval($combo['total_count']) - intval($combo['use_count']);
+            if($ttzNum <= $ttzCount){
+                $isConsumerComboTtz    = 1;
+                $consumerComboTtzCount = $ttzNum >= 0 ? $ttzNum : 0;
+            }
+        }
+
+        $hospitalConsumerComboRes = [
+            'isConsumerComboTtz'    => $isConsumerComboTtz,
+            'consumerComboTtzCount' => $consumerComboTtzCount
+        ];
+
         // 返回结果
-        self::returnMsg(200, ['page' => $page, 'data' => $data]);
+        self::returnMsg(200, ['page' => $page, 'data' => $data, 'hospitalConsumerComboRes' => $hospitalConsumerComboRes]);
     }
 
     /**

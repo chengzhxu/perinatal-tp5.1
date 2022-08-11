@@ -204,6 +204,9 @@ class PregnancyController
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        //判断用户状态
+        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId);
 

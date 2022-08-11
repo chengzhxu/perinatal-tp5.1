@@ -58,6 +58,9 @@ class HealthController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        //用户关闭 - 医院患者人数套餐
+        if($userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE)
@@ -290,6 +293,10 @@ class HealthController extends Controller
     public function getRecordByDate(Request $request)
     {
         $userInfo = $request->userInfo;
+
+        //判断用户状态
+        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+
         $date     = $request->get("date", date('Y-m-d', time()));
 
         $params = [
