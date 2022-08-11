@@ -628,14 +628,16 @@ class QuestionnaireService
                 case $value['questionId'] == 41 :
                     // 包子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+//                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 3, 2);
+                    $result['wholeGrain'] = $result['wholeGrain'] + round($valueLocal * 2 / 3, 2);
                     $result['meatEgg'] = $result['meatEgg'] + round($valueLocal / 3, 2);
                     break;
 
                 case $value['questionId'] == 42 :
-                    // 包子
+                    // 饺子
                     $valueLocal = $this->exchangForDay($value['type'], $value['value'], $value['count']);
-                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+//                    $result['valleyPotato'] = $result['valleyPotato'] + round($valueLocal * 2 / 5, 2);
+                    $result['wholeGrain'] = $result['wholeGrain'] + round($valueLocal * 2 / 5, 2);
                     $result['meatEgg'] = $result['meatEgg'] + round($valueLocal * 3 / 5, 2);
                     break;
             }
