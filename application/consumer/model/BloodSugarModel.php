@@ -16,6 +16,11 @@ class BloodSugarModel
 
     public function queryBloodSugarInfo($where, $flag, $order = '')
     {
+        $field = 'result.id resultId, result.record_date recordDate, 
+        case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, 
+        result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
+        result.record_target_date recordTargetDate, result.extra_type extraType, 
+        result.start_time startTime, result.end_time endTime';
         if ($flag == 0) {
             $subSql = Db::name('t_user_record_result')
                 ->alias('result')
@@ -32,7 +37,7 @@ class BloodSugarModel
                 ->join($subSql . ' record2', 'result.record_date = record2.record_date')
                 ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
                 ->where($where)
-                ->field('result.id resultId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, result.record_target_date recordTargetDate, result.extra_type extraType')
+                ->field($field)
                 ->order($order)
                 ->select();
         } else {
@@ -40,7 +45,7 @@ class BloodSugarModel
                 ->alias('result')
                 ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
                 ->where($where)
-                ->field('result.id resultId, result.record_date recordDate, case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, result.record_target_date recordTargetDate, result.extra_type extraType')
+                ->field($field)
                 ->order($order)
                 ->select();
         }
