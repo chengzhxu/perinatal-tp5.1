@@ -151,15 +151,10 @@ class QuestionnaireService
         }
 
         // 判断薯类
-//        $potatoClass = $this->switchThree($ffq['potatoClass'], $value['potatoClass'], 'potatoClass');
-//        if(count($potatoClass) > 1){
-//            array_push($result['valleyPotato']['result'], $potatoClass[0]);
-//            array_push($result['valleyPotato']['advice'], $potatoClass[1]);
-//        }
         $potatoClass = $this->switchThree($ffq['potatoClass'], $value['potatoClass'], 'potatoClass');
         if(count($potatoClass) > 1){
-            array_push($result['potatoClass']['result'], $potatoClass[0]);
-            array_push($result['potatoClass']['advice'], $potatoClass[1]);
+            array_push($result['valleyPotato']['result'], $potatoClass[0]);
+            array_push($result['valleyPotato']['advice'], $potatoClass[1]);
         }
 
         // 判断油炸面食
