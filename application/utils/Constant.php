@@ -687,7 +687,6 @@ class Constant
     //妈妈端随访欢迎语
     const VISIT_CONSUMER_DEFAULT_MESSAGE = '暂未收到医院随访通知，及时记录各项数据有助于医生了解你的健康状态，接收医生的健康随访信息';
 
-    //妈妈端默认头像
     const CONSUMER_DEFAULT_AVATAR = 'https://d-appimg.doctopia.com.cn/ylyoss-dev-app/1/202207/head/ab63dfefef6709c5591b1ef928f09084.png';
 
     const CONSUMER_SPORTS_DEFAULT_ICON = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202208/head/cccf085090082a2b09bba50a38d5e7f5.png';
