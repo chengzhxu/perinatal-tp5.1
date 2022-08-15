@@ -41,6 +41,20 @@ class RiskScreeningController
     use Checkout;
 
 
+
+    /**
+     * 获取高危筛查问题信息
+    */
+    public function getRiskQuestionList(Request $request){
+        $params = $request->param();
+
+        $result = (new EvaluationService())->getRiskQuestionList($params);
+        $data = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+
     /**
      * 方法描述 保存高危因素筛查信息
      *

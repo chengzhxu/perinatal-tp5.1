@@ -69,6 +69,24 @@ class Weixin
         return $res;
     }
 
+
+    /*
+     * 通用查询方法
+     * */
+    public function queryCommonsOrder($tableName, $where, $field, $order)
+    {
+        $res = Db::name('config')
+            ->name($tableName)
+            ->where($where)
+            ->field($field)
+            ->order($order)
+            ->select();
+
+        return $res;
+    }
+
+
+
     //通用id查询方法
     public function selectInfoById($tableName, $where, $method, $order = 'sort asc')
     {
