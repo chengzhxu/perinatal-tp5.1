@@ -84,7 +84,7 @@ class EvaluationService
     {
         try {
             $where = ['is_delete' => 0];
-            if ( !empty($params['questionTye'])) $where['question_type'] = $params['questionTye'];
+            if ( !empty($params['questionGroup'])) $where['question_group'] = $params['questionGroup'];
             $field       = 'question_code questionCode, question_name questionName, parent_code parentCode, 
             question_type questionType, question_group questionGroup, sort, extension, is_must isMust';
             $questionRes = (new Weixin())->queryCommonsOrder('t_question', $where, $field, 'sort');
