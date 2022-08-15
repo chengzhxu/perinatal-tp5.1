@@ -276,6 +276,8 @@ Route::group(['name' => ':version/consumer/standard'], function () {
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/riskScreening'], function () {
+    //获取高危筛查问题信息
+    Route::rule('question/list', 'consumer/:version.riskScreening/getRiskQuestionList', 'get|options');
 
     // 保存高危因素筛查信息
     Route::rule('saveRiskScreening', 'consumer/:version.riskScreening/saveRiskScreening', 'post|options');
