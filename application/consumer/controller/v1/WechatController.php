@@ -199,7 +199,8 @@ class WechatController extends Controller
             'mp_token'  => $mpToken,
             'is_delete' => 0
         ];
-        $this->weixin_config = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
+        $this->mp_config = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
+        if( !$this->mp_config) self::returnMsg(400, [], '小程序配置异常，请联系管理员');
 
         $mpUserWhere = [
             'consumer_id' => $userInfo['id'],
@@ -312,6 +313,8 @@ class WechatController extends Controller
 
         $paramStr = "appid={$this->mp_config['appid']}&secret={$this->mp_config['appsecret']}&js_code={$code}&grant_type=authorization_code";
         $url      = "https://api.weixin.qq.com/sns/jscode2session?" . $paramStr;
+
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";url:" . $url, 'log');
 
         $ch = curl_init();//初始化curl
         curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
