@@ -11,7 +11,8 @@ use think\facade\Log;
 class PayService
 {
     protected $orderNumPrefix = 'WCPT';
-    protected $channelId = 'perinatal_customer';
+    protected $channelId = 'perinatal_customer';                //H5
+    protected $mpChannelId = 'perinatal_customer_mina';              //小程序
     protected $tradeType = 'JSAPI';
     protected $orderTimeoutMinutes = 15;                    //订单超时时长 - 分钟
 
@@ -119,7 +120,7 @@ class PayService
                 'productId'  => "combo_" . $params['comboId'],
                 'mchId'      => $mchId,
                 'mchOrderNo' => $orderNum,
-                'channelId'  => $this->channelId,
+                'channelId'  => !empty($params['channelId']) ? $params['channelId'] : $this->channelId,
                 'currency'   => 'cny',
                 'amount'     => $combo['price'] * 100,
                 'clientIp'   => $ip,

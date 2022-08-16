@@ -19,8 +19,10 @@ use app\utils\YlySignService;
 class WechatController extends Controller
 {
     use Send;
+
     public $userInfo = [];
     public $weixin_config;
+    public $mp_config;
 
     /*
      * 初始化操作
@@ -40,7 +42,7 @@ class WechatController extends Controller
         $callbackUrl .= "?targeturl=" . base64_encode($targeturl);
 
         $url = (new WechatService())->getAuthUrl($callbackUrl);
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";url:".$url,'log');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";url:" . $url, 'log');
         trace("wechatAuth: " . $url);
 
         return $this->redirect($url);
@@ -48,9 +50,9 @@ class WechatController extends Controller
 
     public function wechatAuthCallback(Request $request)
     {
-        $params              = $request->param();
-        $user                = (new WechatService())->getAuthUserInfo($params['code']);
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";paramCode:".$params['code'].";return:".json_encode($user),'log');
+        $params = $request->param();
+        $user   = (new WechatService())->getAuthUserInfo($params['code']);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";paramCode:" . $params['code'] . ";return:" . json_encode($user), 'log');
         $params['targeturl'] = base64_decode($params['targeturl']);
         trace("targeturl: " . $params['targeturl']);
 
@@ -181,6 +183,51 @@ class WechatController extends Controller
         );
     }
 
+
+    /**
+     * 获取微信小程序用户信息
+     */
+    public function getWxMpUserInfo(Request $request, $code)
+    {
+        $mpToken = $request->param('type');
+        if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
+        $userInfo = $request->userInfo;
+
+        $model = new Weixin();
+
+        $mpConWhere          = [
+            'mp_token'  => $mpToken,
+            'is_delete' => 0
+        ];
+        $this->weixin_config = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
+
+        $mpUserWhere = [
+            'consumer_id' => $userInfo['id'],
+            'mp_id'       => $this->mp_config['id']
+        ];
+        $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mpUser:" . json_encode($mpUser), 'log');
+        if ($mpUser) {
+            Cookie::set('mpOpenid', $mpUser['openid'], 86000);
+            self::returnMsg(200, ['openid' => $mpUser['openid']]);
+        }
+
+        $data = $this->GetMpUserInfoByCode($code);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";data:" . json_encode($data), 'log');
+
+        if (isset($data['errcode'])) self::returnMsg(400, [], $data['errmsg']);
+
+        $mpUserWhere['openid'] = $data['openid'];
+        if ( !empty($data['unionid'])) $mpUserWhere['unionid'] = $data['unionid'];
+        $mpUserWhere['extension'] = json_encode($data, JSON_UNESCAPED_UNICODE);
+        $model->insertCommon('t_wx_mp_user_info', $mpUserWhere);
+
+        Cookie::set('mpOpenid', $data['openid'], 86000);
+
+        self::returnMsg(200, ['openid' => $data['openid']]);
+    }
+
+
     // 网页授权登录获取 OpendId
     public function GetOpenid()
     {
@@ -242,6 +289,31 @@ class WechatController extends Controller
     {
         $url = $this->__CreateOauthUrlForOpenid($code);
         $ch  = curl_init();//初始化curl
+        curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+        curl_setopt($ch, CURLOPT_HEADER, FALSE);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        $res  = curl_exec($ch);//运行curl，结果以jason形式返回
+        $data = json_decode($res, TRUE);
+        curl_close($ch);
+
+        return $data;
+    }
+
+
+    /**
+     * 通过小程序授权 code 获取用户信息
+     */
+    public function GetMpUserInfoByCode($code)
+    {
+        if ( !$code || !$this->mp_config) return [];
+
+        $paramStr = "appid={$this->mp_config['appid']}&secret={$this->mp_config['appsecret']}&js_code={$code}&grant_type=authorization_code";
+        $url      = "https://api.weixin.qq.com/sns/jscode2session?" . $paramStr;
+
+        $ch = curl_init();//初始化curl
         curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
