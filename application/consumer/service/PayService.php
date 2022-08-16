@@ -124,7 +124,8 @@ class PayService
                 'comboId'    => $params['comboId'],
                 'price'      => $combo['price'],
                 'mchId'      => $mchId,
-                'ip'         => $ip
+                'ip'         => $ip,
+                'channel'    => $channelId
             ];
             $orderId    = $this->createOrder($orderParam);                //生成业务订单
             if ( !$orderId) return ['code' => 610004, 'msg' => '订单创建失败，请稍后重试'];
@@ -295,6 +296,7 @@ class PayService
             'total_price' => $params['price'],
             'type'        => 1,
             'ip'          => !empty($params['ip']) ? $params['ip'] : get_client_ip(),
+            'channel'     => !empty($params['channel']) ? $params['channel'] : '',
             'order_time'  => date('Y-m-d H:i:s', time()),
             'remark'      => !empty($params['remark']) ? $params['remark'] : '',
         ];
