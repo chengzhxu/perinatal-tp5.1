@@ -839,29 +839,29 @@ class BloodSugarController
         }
 
         // 进行 新增 或 修改操作
-        foreach ($param['indicatorList'] as $item => $value) {
+        foreach ($param['indicatorList'] as $item) {
 
-            //if ($value['value'] != '') {
+            //if ($item['value'] != '') {
 
-            if ($value['value'] == '') {
-                $value['value'] = NULL;
+            if ($item['value'] == '') {
+                $item['value'] = NULL;
             }
 
-            $startTime = !empty($value['startTime']) ? $value['startTime'] : '';
-            $endTime   = !empty($value['endTime']) ? $value['endTime'] : '';
+            $startTime = !empty($item['startTime']) ? $item['startTime'] : '';
+            $endTime   = !empty($item['endTime']) ? $item['endTime'] : '';
 
             $weiXin = new Weixin();
 
-            $recordKey = isset($value['recordKey']) ? $value['recordKey'] : NULL;
-            $extraType = isset($value['extraType']) ? $value['extraType'] : NULL;
+            $recordKey = isset($item['recordKey']) ? $item['recordKey'] : NULL;
+            $extraType = isset($item['extraType']) ? $item['extraType'] : NULL;
 
             $event = [
                 'consumerId'  => $userInfo['id'],
                 'recordDate'  => $param['recordDate'],
-                'recordType'  => $value['indicatorCode'],
+                'recordType'  => $item['indicatorCode'],
                 'recordKey'   => $recordKey,
-                'recordValue' => $value['value'],
-                'valueUnit'   => $value['valueUnit'],
+                'recordValue' => $item['value'],
+                'valueUnit'   => $item['valueUnit'],
             ];
 
             // 加入精准法记录
@@ -885,52 +885,55 @@ class BloodSugarController
             ];
 
             // 若传id则直接进行修改操作
-            if (isset($value['resultId']) && $value['resultId'] != NULL) {
-                $syncData['resultId'] = $value['resultId'];
+            if (isset($item['resultId']) && $item['resultId'] != NULL) {
+                $syncData['resultId'] = $item['resultId'];
                 $syncData['isUpdate'] = 1;
                 // 对饮食plus进行计算热卡
-                if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                     // 修改热卡
                     $this->sendEventPlus('calculate_plus_kcal', $event, 2);
                 }
                 $where = [
                     'consumer_id' => $userInfo['id'],
                     'record_date' => $param['recordDate'],
-                    'record_type' => $value['indicatorCode'],
-                    'id'          => $value['resultId'],
+                    'record_type' => $item['indicatorCode'],
+                    'id'          => $item['resultId'],
                 ];
 
-                $recordTargetDate = isset($value['recordTargetDate']) ? $value['recordTargetDate'] : NULL;
+                $recordTargetDate = isset($item['recordTargetDate']) ? $item['recordTargetDate'] : NULL;
                 $weiXin->updateCommon(
                     't_user_record_result',
                     $where,
-                    ['record_key'         => $recordKey, 'record_value' => $value['value'], 'value_unit' => $value['valueUnit'],
+                    ['record_key'         => $recordKey, 'record_value' => $item['value'], 'value_unit' => $item['valueUnit'],
                      'record_target_date' => $recordTargetDate, 'extra_type' => $extraType, 'start_time' => $startTime, 'end_time' => $endTime
                     ]
                 );
             } else {
-                // 查询数据是否存在
-//                $queryWhere = [
-//                    'consumer_id' => $userInfo['id'],
-//                    'record_date' => $param['recordDate'],
-//                    'record_type' => $value['indicatorCode'],
-//                    'op_status'   => 0,
-//                    'is_delete'   => 0,
-//                ];
-//                $res        = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+                $res = null;
+                if ($item['indicatorCode'] != 4001) {
+                    // 查询数据是否存在
+                    $queryWhere = [
+                        'consumer_id' => $userInfo['id'],
+                        'record_date' => $param['recordDate'],
+                        'record_type' => $item['indicatorCode'],
+                        'op_status'   => 0,
+                        'is_delete'   => 0,
+                    ];
+                    $res        = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+                }
 
                 // 若目标日没有数据 则直接插入数据
-//                if (empty($res) || $res['id'] == NULL) {
+                if (empty($res) || $res['id'] == NULL) {
 
                     // 对饮食plus进行计算热卡
-                    if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
+                    if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                         // 修改热卡
                         $this->sendEventPlus('calculate_plus_kcal', $event, 1);
 
                     }
                     // TODO 操作食物记录信息
                     if ($param['recordCode'] == 'meals_record_plus') {
-                        if ($value['indicatorCode'] != 3007) {
+                        if ($item['indicatorCode'] != 3007) {
                             $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
                         } else {
                             $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
@@ -947,103 +950,103 @@ class BloodSugarController
                         [
                             'record_key'         => $recordKey,
                             'record_date'        => $param['recordDate'],
-                            'record_type'        => $value['indicatorCode'],
-                            'record_value'       => $value['value'],
+                            'record_type'        => $item['indicatorCode'],
+                            'record_value'       => $item['value'],
                             'consumer_id'        => $userInfo['id'],
-                            'value_unit'         => $value['valueUnit'],
+                            'value_unit'         => $item['valueUnit'],
                             'start_time'         => $startTime,
                             'end_time'           => $endTime,
-                            'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : NULL,
+                            'record_target_date' => isset($item['recordTargetDate']) ? $item['recordTargetDate'] : NULL,
                             'extra_type'         => $extraType
                         ]
                     );
                     $syncData['resultId'] = $newResultId;
-//                } else {
-//
-//                    // 若目标日有数据 则判断是否当日数据唯一
-//                    if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 1) {
-//
-//                        // 对饮食plus进行计算热卡
-//                        if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
-//                            // 修改热卡
-//                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
-//                        }
-//
-//                        // 若不唯一的数据出现重复记录 则覆盖之前的值
-//                        $queryWhere['record_key'] = $recordKey;
-//
-//                        // 若类型为用药记录 不检查重复数据
-//                        if ($param['recordCode'] == 'use_medicine_record') {
-//                            $isExist = [];
-//                        } else {
-//                            $isExist = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
-//                        }
-//
-//                        if ( !empty($isExist) && $isExist['id'] != NULL) {
-//                            $weiXin->updateCommon('t_user_record_result', $queryWhere,
-//                                ['record_value' => $value['value'], 'value_unit' => $value['valueUnit'], 'start_time' => $startTime, 'end_time' => $endTime]);
-//                        } else {
-//
-//                            // TODO 操作食物记录信息
-//                            if ($param['recordCode'] == 'meals_record_plus') {
-//                                if ($value['indicatorCode'] != 3007) {
-//                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
-//                                } else {
-//                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
-//                                }
-//                            }
-//
-//                            if ($param['recordCode'] == 'use_medicine_record') {
-//                                $this->chooseMedicineRecord($userInfo['id'], $recordKey);
-//                            }
-//
-//                            $weiXin->insertCommon(
-//                                't_user_record_result',
-//                                [
-//                                    'record_key'         => $recordKey,
-//                                    'record_date'        => $param['recordDate'],
-//                                    'record_type'        => $value['indicatorCode'],
-//                                    'record_value'       => $value['value'],
-//                                    'consumer_id'        => $userInfo['id'],
-//                                    'value_unit'         => $value['valueUnit'],
-//                                    'start_time'         => $startTime,
-//                                    'end_time'           => $endTime,
-//                                    'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : NULL,
-//                                    'extra_type'         => $extraType
-//                                ]
-//                            );
-//                        }
-//                    }
-//
-//                    if (isset($template[$value['indicatorCode']]) && $template[$value['indicatorCode']] == 0) {
-//
-//                        // 对饮食plus进行计算热卡
-//                        if ($param['recordCode'] == 'meals_record_plus' && $value['indicatorCode'] != 3007) {
-//                            // 修改热卡
-//                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
-//                        }
-//
-//                        $where1 = [
-//                            'consumer_id' => $userInfo['id'],
-//                            'record_date' => $param['recordDate'],
-//                            'record_type' => $value['indicatorCode'],
-//                        ];
-//                        $weiXin->updateCommon(
-//                            't_user_record_result',
-//                            $where1,
-//                            [
-//                                'record_key'         => $recordKey,
-//                                'record_value'       => $value['value'],
-//                                'value_unit'         => $value['valueUnit'],
-//                                'record_target_date' => isset($value['recordTargetDate']) ? $value['recordTargetDate'] : NULL,
-//                                'extra_type'         => $extraType
-//                            ]
-//                        );
-//                    }
-//                }
+                } else {
+
+                    // 若目标日有数据 则判断是否当日数据唯一
+                    if (isset($template[$item['indicatorCode']]) && $template[$item['indicatorCode']] == 1) {
+
+                        // 对饮食plus进行计算热卡
+                        if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
+                            // 修改热卡
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                        }
+
+                        // 若不唯一的数据出现重复记录 则覆盖之前的值
+                        $queryWhere['record_key'] = $recordKey;
+
+                        // 若类型为用药记录 不检查重复数据
+                        if ($param['recordCode'] == 'use_medicine_record') {
+                            $isExist = [];
+                        } else {
+                            $isExist = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'id');
+                        }
+
+                        if ( !empty($isExist) && $isExist['id'] != NULL) {
+                            $weiXin->updateCommon('t_user_record_result', $queryWhere,
+                                ['record_value' => $item['value'], 'value_unit' => $item['valueUnit'], 'start_time' => $startTime, 'end_time' => $endTime]);
+                        } else {
+
+                            // TODO 操作食物记录信息
+                            if ($param['recordCode'] == 'meals_record_plus') {
+                                if ($item['indicatorCode'] != 3007) {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0);
+                                } else {
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1);
+                                }
+                            }
+
+                            if ($param['recordCode'] == 'use_medicine_record') {
+                                $this->chooseMedicineRecord($userInfo['id'], $recordKey);
+                            }
+
+                            $weiXin->insertCommon(
+                                't_user_record_result',
+                                [
+                                    'record_key'         => $recordKey,
+                                    'record_date'        => $param['recordDate'],
+                                    'record_type'        => $item['indicatorCode'],
+                                    'record_value'       => $item['value'],
+                                    'consumer_id'        => $userInfo['id'],
+                                    'value_unit'         => $item['valueUnit'],
+                                    'start_time'         => $startTime,
+                                    'end_time'           => $endTime,
+                                    'record_target_date' => isset($item['recordTargetDate']) ? $item['recordTargetDate'] : NULL,
+                                    'extra_type'         => $extraType
+                                ]
+                            );
+                        }
+                    }
+
+                    if (isset($template[$item['indicatorCode']]) && $template[$item['indicatorCode']] == 0) {
+
+                        // 对饮食plus进行计算热卡
+                        if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
+                            // 修改热卡
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                        }
+
+                        $where1 = [
+                            'consumer_id' => $userInfo['id'],
+                            'record_date' => $param['recordDate'],
+                            'record_type' => $item['indicatorCode'],
+                        ];
+                        $weiXin->updateCommon(
+                            't_user_record_result',
+                            $where1,
+                            [
+                                'record_key'         => $recordKey,
+                                'record_value'       => $item['value'],
+                                'value_unit'         => $item['valueUnit'],
+                                'record_target_date' => isset($item['recordTargetDate']) ? $item['recordTargetDate'] : NULL,
+                                'extra_type'         => $extraType
+                            ]
+                        );
+                    }
+                }
             }
 
-            if ($value['indicatorCode'] == 4001) {
+            if ($item['indicatorCode'] == 4001) {
                 (new DoctopiaService())->syncConsumerSportsData($syncData);
             }
 
