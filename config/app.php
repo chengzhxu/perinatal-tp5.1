@@ -221,4 +221,9 @@ return [
     ],
     //医院患者人数套餐 - 下限阈值
     'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
+
+    //家医小程序
+    'family_doctor_config' => [
+        'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
+    ],
 ];

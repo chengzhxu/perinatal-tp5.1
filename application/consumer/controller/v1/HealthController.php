@@ -149,6 +149,12 @@ class HealthController extends Controller
         //会员到期时间
         $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
 
+        //家医小程序入口标识
+        $fmMiniProgramFlag = 0;
+        $config = config('family_doctor_config');
+        $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
+        if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
+
         $data = [
             'baseInfo' => [
                 'avatar'          => $avatar,
@@ -174,7 +180,8 @@ class HealthController extends Controller
                 'list'         => $weights,
                 'recordDate'   => $weightDate,
                 'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
-            ]
+            ],
+            'fmMiniProgramFlag' => $fmMiniProgramFlag
         ];
 
         self::returnMsg(200, $data);
