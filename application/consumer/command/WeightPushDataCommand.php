@@ -77,7 +77,7 @@ class WeightPushDataCommand
             if(ob_get_level() > 0) ob_flush();
             flush();
 
-            sleep(3);
+            sleep(2);
         }
 
         // $output->writeln('push consumer success');
