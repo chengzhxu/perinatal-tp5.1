@@ -20,7 +20,7 @@ use app\common\service\MessageService;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
 
-
+ini_set('memory_limit', '8192M');
 class SendWxTemplateMsg
 {
     /*protected function configure()

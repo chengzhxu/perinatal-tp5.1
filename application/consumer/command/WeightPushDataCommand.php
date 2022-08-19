@@ -12,6 +12,7 @@ use app\consumer\repo\WxConsumerInfoRepo;
 use think\Db;
 use think\facade\Log;
 
+ini_set('memory_limit', '8192M');
 class WeightPushDataCommand
 {
     /*protected function configure()
