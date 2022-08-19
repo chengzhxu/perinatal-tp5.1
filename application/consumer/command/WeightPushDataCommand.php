@@ -10,6 +10,7 @@ use app\common\repo\WxPushnoticebatchRepo;
 use app\common\service\PushService;
 use app\consumer\repo\WxConsumerInfoRepo;
 use think\Db;
+use think\facade\Log;
 
 class WeightPushDataCommand
 {
@@ -43,33 +44,41 @@ class WeightPushDataCommand
         $currentDate = date('Y-m-d');
 
         $orderBy = ['id' => 'ASC'];
+        $orderByTime = ['create_time' => 'DESC'];
         $limit = 100;
         $lastMenstrualTime = time() - 274 * 24 * 60 * 60;
 
         $pushService = new PushService();
 
         $startConsumerId = 0;
+        $startCreateTime = date('Y-m-d H:i:s');
         // 记录下个孕周第1天 第3天 第6天
         while(true) {
+            Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "startCreateTime:" . $startCreateTime,'log');
+
             $where = [];
-            $where[] = ['id', '>', $startConsumerId];
+//            $where[] = ['id', '>', $startConsumerId];
+
+            $where[] = ['create_time', '<', $startCreateTime];
             $where[] = ['is_close', '=', 0];
             $where[] = ['register_status', '=', 1];
             $where[] = ['last_menstrual', '>', date('Y-m-d', $lastMenstrualTime)];
 
 //            $where[] = ['id', '=', $startConsumerId];
 
-            $consumers = WxConsumerInfoRepo::getConsumers($where, $orderBy, $limit);
+            $consumers = WxConsumerInfoRepo::getConsumers($where, $orderByTime, $limit);
 
             if ($consumers->isEmpty()) break;
 
             /* @var WxConsumerInfoModel $consumer */
             foreach($consumers as $consumer) {
+                Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]" . "consumer:" . json_encode($consumer),'log');
                 // echo $consumer->id . PHP_EOL;
                 $pushService->addWeightTemplate($consumer);
             }
 
-            $startConsumerId = $consumer->id;
+//            $startConsumerId = $consumer->id;
+            $startCreateTime = $consumer->create_time;
 
             // TODO  数据库断开重连
             // Db::connect([], true);
@@ -77,7 +86,7 @@ class WeightPushDataCommand
             if(ob_get_level() > 0) ob_flush();
             flush();
 
-            sleep(2);
+            sleep(1);
         }
 
         // $output->writeln('push consumer success');
