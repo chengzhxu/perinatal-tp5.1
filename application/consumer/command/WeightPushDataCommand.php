@@ -44,6 +44,7 @@ class WeightPushDataCommand
 
         $orderBy = ['id' => 'ASC'];
         $limit = 100;
+        $lastMenstrualTime = time() - 274 * 24 * 60 * 60;
 
         $pushService = new PushService();
 
@@ -52,6 +53,10 @@ class WeightPushDataCommand
         while(true) {
             $where = [];
             $where[] = ['id', '>', $startConsumerId];
+            $where[] = ['is_close', '=', 0];
+            $where[] = ['register_status', '=', 1];
+            $where[] = ['last_menstrual', '>', date('Y-m-d', $lastMenstrualTime)];
+
 //            $where[] = ['id', '=', $startConsumerId];
 
             $consumers = WxConsumerInfoRepo::getConsumers($where, $orderBy, $limit);
@@ -70,8 +75,9 @@ class WeightPushDataCommand
             // Db::connect([], true);
 
             if(ob_get_level() > 0) ob_flush();
-
             flush();
+
+            sleep(3);
         }
 
         // $output->writeln('push consumer success');
