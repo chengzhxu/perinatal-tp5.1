@@ -171,22 +171,25 @@ group by result.`consumer_id`
 
     public function selectMonitorPeople($hospital, $extra, $lapse)
     {
+
         $sub = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
-            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
-            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0', 'left')
-            ->join('t_user_indicator indicator', "indicator.indicator_code = result.record_type and indicator.report_code = '{$extra}' and indicator.is_delete = 0", 'left')
+//            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
+            ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0')
+            ->join('t_user_indicator indicator', "indicator.indicator_code = result.record_type", 'left')
             ->where(
                 [
                     'attention.source_type' => 3,
                     'attention.user_type' => 2,
                     'hospitalOutpatient.hospital_id' => $hospital,
+                    'indicator.report_code' => $extra,
+                    'indicator.is_delete' => 0,
                     'hospitalOutpatient.is_delete' => 0,
                     'userInfo.user_type' => 1,
-                    'intervention.is_delete' => 0,
+//                    'intervention.is_delete' => 0,
                 ]
             )
             ->field("
@@ -195,7 +198,7 @@ group by result.`consumer_id`
             userInfo.openid, 
             consumerInfo.real_name realName, 
             consumerInfo.due_date dueDate,
-            ifnull(max(result.record_date), max(intervention.create_time)) lapseDate
+            max(result.record_date) lapseDate
             ")
             ->group('consumerInfo.id')
             ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0")
