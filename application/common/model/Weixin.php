@@ -230,29 +230,33 @@ WHERE doctorInfo.is_delete = 0
 
     public function selectConInfo($openid)
     {
-        return Db::name('config')->query(
-            "
-SELECT 
-  consumerInfo.*, 
-  userInfo.nickname, 
-  userInfo.openid, 
-  userInfo.unionid, 
-  userInfo.user_type, 
-  userInfo.subscribe_status, 
-  userInfo.subscribe_time, 
-  userInfo.unsubscribe_time, 
-  userInfo.is_delete, 
-  ifnull(warning.weight_warning, 0) weightWarning,
-  warning.remark remark 
-FROM 
-  `t_wx_consumer_info` consumerInfo 
-  JOIN `t_wx_user_info` userInfo ON consumerInfo.user_id = userInfo.id 
-  LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
-WHERE consumerInfo.is_delete = 0 
-  AND userInfo.is_delete = 0 
-  AND userInfo.user_type = 1 
-  AND (userInfo.openid = '{$openid}' OR consumerInfo.id = '{$openid}')"
-        );
+        $sql = "SELECT 
+              consumerInfo.*, 
+              userInfo.nickname, 
+              userInfo.openid, 
+              userInfo.unionid, 
+              userInfo.user_type, 
+              userInfo.subscribe_status, 
+              userInfo.subscribe_time, 
+              userInfo.unsubscribe_time, 
+              userInfo.is_delete, 
+              ifnull(warning.weight_warning, 0) weightWarning,
+              warning.remark remark 
+            FROM 
+              `t_wx_consumer_info` consumerInfo 
+              JOIN `t_wx_user_info` userInfo ON consumerInfo.user_id = userInfo.id 
+              LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
+            WHERE consumerInfo.is_delete = 0 
+              AND userInfo.is_delete = 0 
+              AND userInfo.user_type = 1 ";
+
+        if(is_numeric($openid)){
+            $sql .= " and consumerInfo.id = '{$openid}'";
+        }else{
+            $sql .= " and userInfo.openid = '{$openid}'";
+        }
+
+        return Db::name('config')->query($sql);
     }
 
     public function selectHosOut($doctorId)
