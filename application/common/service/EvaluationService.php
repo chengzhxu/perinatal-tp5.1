@@ -167,7 +167,8 @@ class EvaluationService
             || (isset($questions[19]) && $questions[19] == 1)
             || (isset($questions[31]) && $questions[31] == 1)
             || (isset($questions[28]) && $questions[28] == 1)
-            || (isset($questions[41]) && $questions[41] >  1) ) {
+            || (isset($questions[4102]) && $questions[4102] == 1)
+            || (isset($questions[4103]) && $questions[4103] == 1)) {
 
             $groupItem = WxConsumerInfoModel::HIGH_RISK_GROUP;
 
