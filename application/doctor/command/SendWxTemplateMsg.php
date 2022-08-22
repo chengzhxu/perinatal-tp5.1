@@ -19,6 +19,7 @@ use app\common\repo\PermissionsRepo;
 use app\common\service\MessageService;
 use app\doctor\model\SendModel;
 use app\utils\Constant;
+use think\facade\Log;
 
 ini_set('memory_limit', '8192M');
 class SendWxTemplateMsg
@@ -145,7 +146,8 @@ class SendWxTemplateMsg
                     if (isset($templateMsg)) {
 
                         $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                        httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
+                        $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
+                        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". "accessToken:".$accessToken.";param:".json_encode($param).";return:".$return,'log');
                         $count++;
 
                         MessageService::insertMessageCenter($value['consumerId'], $value['tempId'], $message['title'], $message['content']);
