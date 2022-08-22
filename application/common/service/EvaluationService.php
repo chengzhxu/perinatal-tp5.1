@@ -285,27 +285,27 @@ class EvaluationService
 
         (isset($questions[29])) && ($illnesses['previousBirthHistory'][] = '低出生体重儿分娩史') && (array_push($feature, 'low_weight_birth_history'));
 
-        if (isset($questions[4102]) && $questions[4102] = 1) {
+        if (isset($questions[4102]) && $questions[4102] == 1) {
             $illnesses['pregnancy'][] = '双胎妊娠';
             array_push($feature, 'gemellary_pregnancy');
         }
 
-        if (isset($questions[4103]) && $questions[4103] = 1) {
+        if (isset($questions[4103]) && $questions[4103] == 1) {
             $illnesses['pregnancy'][] = '三胎及以上';
             array_push($feature, 'triplet_pregnancy');
         }
 
-        if (isset($questions[4104]) && $questions[4104] = 1) {
+        if (isset($questions[4104]) && $questions[4104] == 1) {
             $illnesses['pregnancy'][] = 'IVF';
             array_push($feature, 'ivf');
         }
 
-        if (isset($questions[4105]) && $questions[4105] = 1) {
+        if (isset($questions[4105]) && $questions[4105] == 1) {
             $illnesses['pregnancy'][] = '孕早期保胎';
             array_push($feature, 'early_pregnancy_preservation');
         }
 
-        if (isset($questions[4106]) && $questions[4106] = 1) {
+        if (isset($questions[4106]) && $questions[4106] == 1) {
             $illnesses['pregnancy'][] = '贫血';
             array_push($feature, 'anemia_pregnancy');
         }
