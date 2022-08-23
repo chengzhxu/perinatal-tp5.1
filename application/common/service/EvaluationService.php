@@ -216,7 +216,8 @@ class EvaluationService
                 array_push($feature, 'giant_birth_history');
             }
         }
-        if (isset($questions[41]) && $questions[41] >  1) {
+        if ((isset($questions[4102]) && $questions[4102] == 1)
+            || (isset($questions[4103]) && $questions[4103] == 1)) {
             $illnesses[] = 'multiplets';
             if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
                 array_push($feature, 'multiplets');
