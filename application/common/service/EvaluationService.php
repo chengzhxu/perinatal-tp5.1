@@ -270,12 +270,20 @@ class EvaluationService
         (isset($questions[15]) && $questions[15] == 1) && ($illnesses['medical_history'][] = '甲减') && (array_push($feature, 'hypothyroidism'));
         (isset($questions[19]) && $questions[19] == 1) && ($illnesses['medical_history'][] = 'PCOS') && (array_push($feature, 'polycystic_ovary_syndrome'));
 
-        (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
-        (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
-        (isset($questions[2103]) && $questions[2103] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹糖尿病';
+        if(isset($questions[21]) && $questions[21] == 1){
+            (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
+            (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
+            (isset($questions[2103]) && $questions[2103] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹糖尿病';
 
-        if ((isset($questions[2101]) && $questions[2101] == 1) || (isset($questions[2102]) && $questions[2102] == 1) || (isset($questions[2103]) && $questions[2103] == 1)) {
-            array_push($feature, 'familial_diabetes');
+            if ((isset($questions[2101]) && $questions[2101] == 1) || (isset($questions[2102]) && $questions[2102] == 1) || (isset($questions[2103]) && $questions[2103] == 1)) {
+                array_push($feature, 'familial_diabetes');
+            }
+        }
+
+        if(isset($questions[22]) && $questions[22] == 1){
+            (isset($questions[2201]) && $questions[2201] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有高血压';
+            (isset($questions[2202]) && $questions[2202] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有高血压';
+            (isset($questions[2203]) && $questions[2203] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹高血压';
         }
 
         (isset($questions[31]) && $questions[31] == 1) && ($illnesses['previousBirthHistory'][] = 'GDM史') && (array_push($feature, 'history_gdm'));
