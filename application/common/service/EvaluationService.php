@@ -332,7 +332,7 @@ class EvaluationService
             (isset($questions[33]) && $questions[33] == 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
             (isset($questions[32]) && $questions[32] == 1) && ($illnesses['previousBirthHistory'][] = '高血压史（妊娠期高血压或子痫前期史）') && (array_push($feature, 'gestational_hypertension'));
             (isset($questions[28]) && $questions[28] == 1) && ($illnesses['previousBirthHistory'][] = '巨大儿分娩史') && (array_push($feature, 'giant_birth_history'));
-            (isset($questions[29])) && ($illnesses['previousBirthHistory'][] = '低出生体重儿分娩史') && (array_push($feature, 'low_weight_birth_history'));
+            (isset($questions[29]) && $questions[29] == 1) && ($illnesses['previousBirthHistory'][] = '低出生体重儿分娩史') && (array_push($feature, 'low_weight_birth_history'));
         }
 
         if (isset($questions[4102]) && $questions[4102] == 1) {
