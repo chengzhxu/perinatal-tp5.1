@@ -227,4 +227,7 @@ return [
 
     //医院患者人数套餐 - 下限阈值
     'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
+
+    //小程序 AppId
+    "miniProgramAppId" => Env::get('MINI_PROGRAM_APPID', 'wx8d45881c365e9526'),
 ];

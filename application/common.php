@@ -188,6 +188,40 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
     return $result;
 }
 
+if ( !function_exists('curlByPost')) {
+    function curlByPost($url, $param, $header = [], $timeOut = 20)
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_TIMEOUT, $timeOut);
+
+        if (strpos($url, 'https') === TRUE) {
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        }
+
+        if ( !empty($header)) {
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
+        }
+
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
+        $data = curl_exec($ch);
+
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        if ($httpCode != 200) {
+            \Log::error(['url' => $url, 'param' => $param, 'err' => curl_error($ch)]);
+
+            return "";
+        }
+
+        curl_close($ch);
+
+        return $data;
+    }
+}
+
 /**
  * 提交数据
  *

@@ -97,7 +97,7 @@ class WeixinController
         if ( !empty($postStr)) {
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
-            $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
+            $logRes  = $this->sendRecord((string)$postObj->FromUserName, $postObj);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo 'success';
                 exit;
@@ -241,7 +241,7 @@ class WeixinController
                     }
 
                     $registerStatus = $conInfo[0]['register_status'];
-                    $isClose = $conInfo[0]['is_close'];
+                    $isClose        = $conInfo[0]['is_close'];
 
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2, 'scan', $registerStatus, $isClose);
                     if ($source_type == 2) {
@@ -279,10 +279,11 @@ class WeixinController
                 break;
         }
 
-        if($mpCardContent) {
+        if ($mpCardContent) {
             $this->subSendCustomMpCardMsg($mpCardContent);
+
             return "";
-        }else{
+        } else {
             return sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
         }
     }
@@ -299,23 +300,28 @@ class WeixinController
         return $userInfo;
     }
 
-    private function getSubscribeSendMsg($openid){
-        $title = '围产营养在线。。。';
-        $linkUrl = 'pages/index/index';
-        $mediaUrl = config('view_replace_str')['__STATIC__'].'/images/wc_logo2.jpg';;
+    private function getSubscribeSendMsg($openid)
+    {
+        $title    = '围产营养在线。。。';
+        $linkUrl  = 'pages/index/index';
+        $mediaUrl = config('view_replace_str')['__STATIC__'] . '/images/wc_logo2.jpg';;
         $mediaRes = $this->uploadTempMedia($mediaUrl);
-        $mediaId     = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
+        $mediaId  = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
+        $appId    = config('app.miniProgramAppId');
 
         return '{"touser":"' . $openid . '","msgtype":"miniprogrampage","miniprogrampage":{"appid":"' .
-            $this->wechat_config['appid'] . '","title":"' . $title . '","pagepath":"' . $linkUrl . '","thumb_media_id":"' . $mediaId . '"}}';
+            $appId . '","title":"' . $title . '","pagepath":"' . $linkUrl . '","thumb_media_id":"' . $mediaId . '"}}';
     }
 
-    public function getAccessToken(){
-        $obj      = new WechatUtilNew($this->wechat_config);
+    public function getAccessToken()
+    {
+        $obj = new WechatUtilNew($this->wechat_config);
+
         return $obj->getAccessToken();
     }
 
-    private function uploadTempMedia($mediaUrl){
+    private function uploadTempMedia($mediaUrl)
+    {
         $access_token = $this->getAccessToken();
 
         $image = exif_imagetype($mediaUrl);
@@ -323,7 +329,7 @@ class WeixinController
 
         $paramData = ['media' => new \CURLFile(realpath($mediaUrl))];
         $url       = "https://api.weixin.qq.com/cgi-bin/media/upload?access_token=" . $access_token . '&type=' . $type;
-        $res       = curlPost($url, $paramData); // 获取 media
+        $res       = curlByPost($url, $paramData); // 获取 media
 
         \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ uploadTempMedia ]" . $res, 'log');
 
@@ -331,16 +337,17 @@ class WeixinController
 
         if (isset($res['error'])) return FALSE;
 
-        return json_decode($res, TRUE);
+        return $res;
     }
 
-    public function subSendCustomMpCardMsg($sendStr, $accessToken){
+    public function subSendCustomMpCardMsg($sendStr, $accessToken = '')
+    {
         if ( !$sendStr) return FALSE;
 
         if ( !$accessToken) $accessToken = $this->getAccessToken(); // 获取消费者公众号的基础access_token
 
         $sendUrl = "https://api.weixin.qq.com/cgi-bin/message/custom/send?access_token=" . $accessToken;
-        $res = curlPost($sendUrl, $sendStr);
+        $res     = curlByPost($sendUrl, $sendStr);
 
         \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subSendCustomMpCardMsg ]" . $res, 'log');
 
@@ -533,28 +540,28 @@ class WeixinController
         }
 
         if ($source_type == 3) {
-            $count = $weiXin->countCommon('t_attention', $arr);
+            $count   = $weiXin->countCommon('t_attention', $arr);
             $isClose = 0;
             $isCheck = 0;
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
 
                 //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
-                if($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
-            }else {
+                if ($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
+            } else {
                 //更新绑定时间
                 $weiXin->updateCommon('t_attention', $arr, ['attention_time' => date('Y-m-d H:i:s')]);
 
                 //若医院为用户人数套餐且之前为关闭状态，减少有效数
-                if($consumerClose == 1) $isCheck = 1;
+                if ($consumerClose == 1) $isCheck = 1;
             }
 
-            if($isCheck == 1){
+            if ($isCheck == 1) {
                 $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source, $attention_user);
-                if($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+                if ($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 
-            if($consumerClose != $isClose){
+            if ($consumerClose != $isClose) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
             }
         }
@@ -599,6 +606,7 @@ class WeixinController
                 $content = $diyContent['push_content'];
 
                 $model->insertPushLogs($openid, 1, $content, time());
+
                 return $content;
             }
         }
