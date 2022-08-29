@@ -145,6 +145,7 @@ class WeixinController
             $sceneArray = explode('_', $sceneValue);
         }
 
+        $mpCardContent = '';
         switch ($object->Event) {
             // 关注事件
             case "subscribe":
@@ -207,10 +208,12 @@ class WeixinController
                     'hospital_id'  => $hospital_id,
                 ];
                 // 查询待回复的文本信息
-                $contentStr = $this->querySendMsg($openid, $txtParams);
-                if (empty($contentStr)) {
-                    $contentStr = '欢迎关注!';
-                }
+//                $contentStr = $this->querySendMsg($openid, $txtParams);
+//                if (empty($contentStr)) {
+//                    $contentStr = '欢迎关注!';
+//                }
+
+                $mpCardContent = $this->getSubscribeSendMsg($openid);
                 break;
             // 带参二维码扫描事件
             case "SCAN":
@@ -276,7 +279,12 @@ class WeixinController
                 break;
         }
 
-        return sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
+        if($mpCardContent) {
+            $this->subSendCustomMpCardMsg($mpCardContent);
+            return "";
+        }else{
+            return sprintf($this->textTpl, $openid, $toUsername, time(), 'text', $contentStr);
+        }
     }
 
     /*
@@ -289,6 +297,54 @@ class WeixinController
         $userInfo = $obj->getFanInfo($openid);
 
         return $userInfo;
+    }
+
+    private function getSubscribeSendMsg($openid){
+        $title = '围产营养在线。。。';
+        $linkUrl = 'pages/index/index';
+        $mediaUrl = config('view_replace_str')['__STATIC__'].'/images/wc_logo2.jpg';;
+        $mediaRes = $this->uploadTempMedia($mediaUrl);
+        $mediaId     = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
+
+        return '{"touser":"' . $openid . '","msgtype":"miniprogrampage","miniprogrampage":{"appid":"' .
+            $this->wechat_config['appid'] . '","title":"' . $title . '","pagepath":"' . $linkUrl . '","thumb_media_id":"' . $mediaId . '"}}';
+    }
+
+    public function getAccessToken(){
+        $obj      = new WechatUtilNew($this->wechat_config);
+        return $obj->getAccessToken();
+    }
+
+    private function uploadTempMedia($mediaUrl){
+        $access_token = $this->getAccessToken();
+
+        $image = exif_imagetype($mediaUrl);
+        $type  = image_type_to_mime_type($image); // 获取文件类型
+
+        $paramData = ['media' => new \CURLFile(realpath($mediaUrl))];
+        $url       = "https://api.weixin.qq.com/cgi-bin/media/upload?access_token=" . $access_token . '&type=' . $type;
+        $res       = curlPost($url, $paramData); // 获取 media
+
+        \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ uploadTempMedia ]" . $res, 'log');
+
+        $res = json_decode($res, TRUE);
+
+        if (isset($res['error'])) return FALSE;
+
+        return json_decode($res, TRUE);
+    }
+
+    public function subSendCustomMpCardMsg($sendStr, $accessToken){
+        if ( !$sendStr) return FALSE;
+
+        if ( !$accessToken) $accessToken = $this->getAccessToken(); // 获取消费者公众号的基础access_token
+
+        $sendUrl = "https://api.weixin.qq.com/cgi-bin/message/custom/send?access_token=" . $accessToken;
+        $res = curlPost($sendUrl, $sendStr);
+
+        \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subSendCustomMpCardMsg ]" . $res, 'log');
+
+        return $res;
     }
 
     /*
