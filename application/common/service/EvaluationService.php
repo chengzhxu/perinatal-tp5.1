@@ -309,6 +309,7 @@ class EvaluationService
         (isset($questions[16]) && $questions[16] == 1) && ($illnesses['medical_history'][] = '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)') && (array_push($feature, 'vvc'));
         (isset($questions[17]) && $questions[17] == 1) && ($illnesses['medical_history'][] = '乙肝表面抗原阳性HBsAg(+)') && (array_push($feature, 'hepatitis_b'));
         (isset($questions[50]) && $questions[50] == 1) && ($illnesses['medical_history'][] = '血红蛋白大于130g/L') && (array_push($feature, 'over_hemoglobin'));
+        (isset($questions[2001]) && !empty($questions[2001])) && ($illnesses['medical_history'][] = $questions[2001]);
 
         if(isset($questions[21]) && $questions[21] == 1){
             (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
