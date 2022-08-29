@@ -1229,6 +1229,18 @@ class StudioController extends UserInfoController
                         $ff = 1;
                     }
                 }
+                if ($age <= 18) {
+                    $flag = 1;
+                    if (empty($advanced)) {
+                        $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'less_age']);
+                        $ff = 1;
+                    }
+                } else {
+                    if ( !empty($advanced)) {
+                        $weiXin->updateCommon('t_consumer_illness', ['consumer_id' => $param['consumerInfoId'], 'illness_label' => 'less_age'], ['op_status' => 1]);
+                        $ff = 1;
+                    }
+                }
 
                 // 计算BMI
                 $bmi       = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
@@ -1684,6 +1696,7 @@ class StudioController extends UserInfoController
                 'is_delete'   => 0
             ], 'id, illness_list, group_label');
         $advancedAge   = FALSE;
+        $lessAge   = FALSE;
         $isRisk        = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
         if ( !$isRisk) {
             return;
@@ -1695,6 +1708,14 @@ class StudioController extends UserInfoController
                     'illness'     => 'advanced_age'
                 ]);
             if ($cc > 0) $advancedAge = TRUE;
+
+            $la = $weiXin->countCommon('t_risk_screening_illness',
+                [
+                    'consumer_id' => $consumerId,
+                    'is_delete'   => 0,
+                    'illness'     => 'less_age'
+                ]);
+            if ($la > 0) $lessAge = TRUE;
         }
 
         if ($age >= 35 && $isRisk && !$advancedAge) {
@@ -1707,10 +1728,31 @@ class StudioController extends UserInfoController
                 'illness_list' => json_encode($illnessList)
             ]);
         }
+        if ($age <= 18 && $isRisk && !$lessAge) {
+            $weiXin->insertCommon('t_risk_screening_illness', ['consumer_id' => $consumerId, 'illness' => 'less_age']);
+            $illnessList        = json_decode($riskIllnessId['illness_list'], TRUE);
+            $illnessList['age'] = ['≤ 18'];
+
+            $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], [
+                'group_label'  => Constant::HIGH_RISK_GROUP,
+                'illness_list' => json_encode($illnessList)
+            ]);
+        }
 
         if ($age < 35 && $isRisk && $advancedAge) {
             $weiXin->updateCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'is_delete' => 0, 'illness' => 'advanced_age'],
+                ['is_delete' => 1]);
+            $illnessList = json_decode($riskIllnessId['illness_list'], TRUE);
+            unset($illnessList['age']);
+            $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], [
+                'group_label'  => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
+                'illness_list' => json_encode($illnessList)
+            ]);
+        }
+        if ($age > 18 && $isRisk && $lessAge) {
+            $weiXin->updateCommon('t_risk_screening_illness',
+                ['consumer_id' => $consumerId, 'is_delete' => 0, 'illness' => 'less_age'],
                 ['is_delete' => 1]);
             $illnessList = json_decode($riskIllnessId['illness_list'], TRUE);
             unset($illnessList['age']);

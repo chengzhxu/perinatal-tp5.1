@@ -50,7 +50,12 @@ class EvaluationService
                     $illnessLabels[$groupLabel] = [
                         'fat'                       => 'BMI>=28(属于肥胖)',
                         'advanced_age'              => '年龄>=35岁',
+                        'less_age'                  => '年龄<=18岁',
                         'polycystic_ovary_syndrome' => '多囊卵巢综合症PCOS',
+                        'hyperuricemia' => '高尿酸血症',
+                        'hepatitis_b' => '乙肝表面抗原阳性HBsAg(+)',
+                        'over_hemoglobin' => '血红蛋白大于130g/L',
+                        'vvc' => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
                         'history_gdm'               => '妊娠糖尿病史',
                         'giant_birth_history'       => '巨大儿分娩史',
                         'multiplets'                => '本次怀孕多胎',
@@ -198,10 +203,40 @@ class EvaluationService
                 array_push($feature, 'advanced_age');
             }
         }
+        if ($age <= 18) {
+            $illnesses[] = 'less_age';
+            if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                array_push($feature, 'less_age');
+            }
+        }
         if (isset($questions[19]) && $questions[19] == 1) {
             $illnesses[] = 'polycystic_ovary_syndrome';
             if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
                 array_push($feature, 'polycystic_ovary_syndrome');
+            }
+        }
+        if (isset($questions[53]) && $questions[53] == 1) {
+            $illnesses[] = 'hyperuricemia';
+            if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                array_push($feature, 'hyperuricemia');
+            }
+        }
+        if (isset($questions[17]) && $questions[17] == 1) {
+            $illnesses[] = 'hepatitis_b';
+            if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                array_push($feature, 'hepatitis_b');
+            }
+        }
+        if (isset($questions[50]) && $questions[50] == 1) {
+            $illnesses[] = 'over_hemoglobin';
+            if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                array_push($feature, 'over_hemoglobin');
+            }
+        }
+        if (isset($questions[16]) && $questions[16] == 1) {
+            $illnesses[] = 'vvc';
+            if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
+                array_push($feature, 'vvc');
             }
         }
         if (isset($questions[31]) && $questions[31] == 1) {
@@ -262,6 +297,7 @@ class EvaluationService
         ($bmi >= 24) && ($illnesses['bmi'][] = '≥ 24') && (array_push($feature, 'bmigt'));
         ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
         ($age >= 35) && ($illnesses['age'][] = '≥ 35') && (array_push($feature, 'advanced_age'));
+        ($age <= 18) && ($illnesses['age'][] = '≤ 18') && (array_push($feature, 'less_age'));
         (isset($questions[11]) && $questions[11] == 1) && ($illnesses['medical_history'][] = '糖尿病') && (array_push($feature, 'diabetes'));
         (isset($questions[12]) && $questions[12] == 1) && ($illnesses['medical_history'][] = '高血压') && (array_push($feature, 'high_blood_pressure'));
         (isset($questions[13]) && $questions[13] == 1) && ($illnesses['medical_history'][] = '高脂血症') && (array_push($feature, 'hyperlipidemia'));
@@ -269,6 +305,10 @@ class EvaluationService
         (isset($questions[14]) && $questions[14] == 1) && ($illnesses['medical_history'][] = '甲亢') && (array_push($feature, 'hyperthyroidism'));
         (isset($questions[15]) && $questions[15] == 1) && ($illnesses['medical_history'][] = '甲减') && (array_push($feature, 'hypothyroidism'));
         (isset($questions[19]) && $questions[19] == 1) && ($illnesses['medical_history'][] = 'PCOS') && (array_push($feature, 'polycystic_ovary_syndrome'));
+        (isset($questions[53]) && $questions[53] == 1) && ($illnesses['medical_history'][] = '高尿酸血症') && (array_push($feature, 'hyperuricemia'));
+        (isset($questions[16]) && $questions[16] == 1) && ($illnesses['medical_history'][] = '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)') && (array_push($feature, 'vvc'));
+        (isset($questions[17]) && $questions[17] == 1) && ($illnesses['medical_history'][] = '乙肝表面抗原阳性HBsAg(+)') && (array_push($feature, 'hepatitis_b'));
+        (isset($questions[50]) && $questions[50] == 1) && ($illnesses['medical_history'][] = '血红蛋白大于130g/L') && (array_push($feature, 'over_hemoglobin'));
 
         if(isset($questions[21]) && $questions[21] == 1){
             (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
@@ -494,8 +534,23 @@ class EvaluationService
                     case 'advanced_age':
                         $msg[] = '年龄>=35岁';
                         break;
+                    case 'less_age':
+                        $msg[] = '年龄<=18岁';
+                        break;
                     case 'polycystic_ovary_syndrome':
                         $msg[] = '多囊卵巢综合症PCOS';
+                        break;
+                    case 'hyperuricemia':
+                        $msg[] = '高尿酸血症';
+                        break;
+                    case 'hepatitis_b':
+                        $msg[] = '乙肝表面抗原阳性HBsAg(+)';
+                        break;
+                    case 'over_hemoglobin':
+                        $msg[] = '血红蛋白大于130g/L';
+                        break;
+                    case 'vvc':
+                        $msg[] = '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)';
                         break;
                     case 'history_gdm':
                         $msg[] = '妊娠糖尿病史';

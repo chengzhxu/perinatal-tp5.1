@@ -579,9 +579,14 @@ class Constant
                 'illness' => [
                     'fat' => '肥胖',
                     'polycystic_ovary_syndrome' => '多囊卵巢综合症',
+                    'hyperuricemia' => '高尿酸血症',
+                    'hepatitis_b' => '乙肝表面抗原阳性HBsAg(+)',
+                    'over_hemoglobin' => '血红蛋白大于130g/L',
+                    'vvc' => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
                     'history_gdm' => '前次GDM史',
                     'multiplets' => '多胎',
                     'advanced_age' => '高龄',
+                    'less_age' => '低龄',
                     'giant_birth_history' => '巨大儿分娩史'
                 ]
             ],
@@ -609,6 +614,7 @@ class Constant
                     'bmigt' => 'BMI：≥ 24',
                     'ltbmi' => 'BMI：< 18.5',
                     'advanced_age' => '年龄：≥35岁',
+                    'less_age' => '年龄：≤18岁',
                     'diabetes' => '孕妇既往史：糖尿病',
                     'high_blood_pressure' => '孕妇既往史：高血压',
                     'hyperlipidemia' => '孕妇既往史：高脂血症',
@@ -616,6 +622,10 @@ class Constant
                     'hyperthyroidism' => '孕妇既往史：甲亢',
                     'hypothyroidism' => '孕妇既往史：甲减',
                     'polycystic_ovary_syndrome' => '孕妇既往史：多囊卵巢综合症',
+                    'hyperuricemia' => '孕妇既往史：高尿酸血症',
+                    'hepatitis_b' => '孕妇既往史：乙肝表面抗原阳性HBsAg(+)',
+                    'over_hemoglobin' => '孕妇既往史：血红蛋白大于130g/L',
+                    'vvc' => '孕妇既往史：反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
                     'familial_diabetes' => '家族病史：父母或兄弟姐妹患有糖尿病',
                     'history_gdm' => '既往妊娠并发症：GDM',
                     'premature_delivery' => '既往妊娠并发症：早产',
