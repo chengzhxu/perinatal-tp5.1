@@ -302,9 +302,9 @@ class WeixinController
 
     private function getSubscribeSendMsg($openid)
     {
-        $title    = '围产营养在线。。。';
+        $title    = Constant::CONSUMER_MP_CARD_MESSAGE_TITLE;
         $linkUrl  = 'pages/index/index';
-        $mediaUrl = config('view_replace_str')['__STATIC__'] . '/images/wc_logo2.jpg';;
+        $mediaUrl = config('view_replace_str')['__STATIC__'] . '/images/mp_card.png';;
         $mediaRes = $this->uploadTempMedia($mediaUrl);
         $mediaId  = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
         $appId    = config('app.miniProgramAppId');
