@@ -11,6 +11,10 @@ class MedicalCommunityRecordModel
      */
     protected $table = 't_hospital_medical_community_record';
 
+    //医共体状态
+    const MEDICAL_COMMUNITY_STATUS_CLOSE = 0;           //关闭
+    const MEDICAL_COMMUNITY_STATUS_OPEN = 1;            //开启
+
     /**
      * 医共体列表
      */
@@ -20,7 +24,7 @@ class MedicalCommunityRecordModel
 
         $counts = $db->count();
 
-        $list = $db->field($field)->order($orderBy)->paginate($pageSize, FALSE, ['page' => $page]);
+        $list = $db->field($field)->order($orderBy)->page($page, $pageSize)->select();
 
         return ['list' => $list, 'counts' => $counts];
     }

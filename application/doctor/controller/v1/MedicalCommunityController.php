@@ -6,6 +6,7 @@ use app\doctor\service\MedicalCommunityService;
 use app\utils\Checkout;
 use app\utils\Send;
 use think\Request;
+use think\Validate;
 
 class MedicalCommunityController extends UserInfoController
 {
@@ -19,6 +20,7 @@ class MedicalCommunityController extends UserInfoController
     {
         $this->request = $request;
         $this->service = new MedicalCommunityService();
+        parent::__construct();
     }
 
 
@@ -49,48 +51,72 @@ class MedicalCommunityController extends UserInfoController
      * 新增 医院医共体
     */
     public function addCommunity(){
-        $params   = $this->request->get();
-        $rule     = [
-            'name' => 'require',
-            'province' => 'require',
-            'city' => 'require',
-            'area' => 'require',
-            'account' => 'require'
-        ];
-        $validate = $this->validate($params, $rule);
-
-        if ($validate !== TRUE) {
-            self::returnMsg(71001, [], $validate);
-        }
+        $params   = $this->request->post();
+        $validate = new Validate(
+            [
+                'name' => 'require',
+                'province' => 'require',
+                'city' => 'require',
+                'area' => 'require',
+                'account' => 'require'
+            ]
+        );
+        if ( !$validate->check($params)) self::returnMsg(4400);
 
         $params['hospitalId'] = $this->userInfo['hospital_id'];
+        $params['relOutpatientId'] = $this->userInfo['relOutpatientId'];
+        $params['outpatientId'] = $this->userInfo['outpatientId'];
 
+        $result = $this->service->addCommunity($params);
+        $data = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 
     /**
      * 更新 医院医共体
      */
     public function updateCommunity(){
-        $params   = $this->request->get();
-        $rule     = [
-            'id' => 'require',
-            'name' => 'require',
-            'province' => 'require',
-            'city' => 'require',
-            'area' => 'require',
-        ];
-        $validate = $this->validate($params, $rule);
+        $params   = $this->request->post();
+        $validate = new Validate(
+            [
+                'id' => 'require',
+                'name' => 'require',
+                'province' => 'require',
+                'city' => 'require',
+                'area' => 'require',
+            ]
+        );
+        if ( !$validate->check($params)) self::returnMsg(4400);
 
-        if ($validate !== TRUE) {
-            self::returnMsg(71001, [], $validate);
-        }
+        $params['hospitalId'] = $this->userInfo['hospital_id'];
+
+        $result = $this->service->updateCommunity($params);
+        $data = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 
     /**
      * 停用/启用 医院医共体
      */
     public function changeStatus(){
-        $params = $this->request->param();
+        $params = $this->request->post();
+
+        $validate = new Validate(
+            [
+                'id' => 'require',
+                'status' => 'require|max:1|min:0',
+            ]
+        );
+        if ( !$validate->check($params)) self::returnMsg(4400);
+
+        $params['hospitalId'] = $this->userInfo['hospital_id'];
+
+        $result = $this->service->updateCommunityStatus($params);
+        $data = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 
     /**

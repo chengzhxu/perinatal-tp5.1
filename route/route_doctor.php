@@ -627,3 +627,17 @@ Route::group(['name' => ':version/doctor/tools'], function () {
     Route::rule('video', 'doctor/:version.my/videoList', 'get|options');
 
 });
+
+//医共体
+Route::group(['name' => ':version/doctor/medical/community'], function () {
+    //医共体列表
+    Route::rule('/listing', 'doctor/:version.medicalCommunity/listing', 'get|options');
+    //新增医共体
+    Route::rule('/add', 'doctor/:version.medicalCommunity/addCommunity', 'post|options');
+    //更新医共体
+    Route::rule('/update', 'doctor/:version.medicalCommunity/updateCommunity', 'post|options');
+    //更改医共体状态
+    Route::rule('/reStatus', 'doctor/:version.medicalCommunity/changeStatus', 'post|options');
+    //医共体引流数据统计（今日&合计）
+    Route::rule('/summary', 'doctor/:version.medicalCommunity/summary', 'get|options');
+})->middleware('log');
