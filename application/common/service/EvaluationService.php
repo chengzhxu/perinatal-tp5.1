@@ -298,7 +298,20 @@ class EvaluationService
         ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
         ($age >= 35) && ($illnesses['age'][] = '≥ 35') && (array_push($feature, 'advanced_age'));
         ($age <= 18) && ($illnesses['age'][] = '≤ 18') && (array_push($feature, 'less_age'));
-        (isset($questions[11]) && $questions[11] == 1) && ($illnesses['medical_history'][] = '糖尿病') && (array_push($feature, 'diabetes'));
+        if(isset($questions[11]) && $questions[11] == 1) {
+            $diabetesStr = '糖尿病';
+            if(isset($questions[1101])){
+                switch ($questions[1101]){
+                    case 1: $diabetesStr .= '(1型)';break;
+                    case 2: $diabetesStr .= '(2型)';break;
+                    case 3: $diabetesStr .= '(其他)';break;
+                }
+            }
+            $illnesses['medical_history'][] = $diabetesStr;
+            array_push($feature, 'diabetes');
+        }
+
+//        (isset($questions[11]) && $questions[11] == 1) && ($illnesses['medical_history'][] = '糖尿病') && (array_push($feature, 'diabetes'));
         (isset($questions[12]) && $questions[12] == 1) && ($illnesses['medical_history'][] = '高血压') && (array_push($feature, 'high_blood_pressure'));
         (isset($questions[13]) && $questions[13] == 1) && ($illnesses['medical_history'][] = '高脂血症') && (array_push($feature, 'hyperlipidemia'));
         (isset($questions[18]) && $questions[18] == 1) && ($illnesses['medical_history'][] = '贫血') && (array_push($feature, 'anemia'));
