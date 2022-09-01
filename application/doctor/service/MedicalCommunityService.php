@@ -22,7 +22,7 @@ class MedicalCommunityService
      */
     public function getCommunityList(array $params)
     {
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => $params]);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => json_encode($params)]);
         try {
             $page     = !empty($params['page']) ? $params['page'] : 1;
             $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 10;
@@ -32,12 +32,13 @@ class MedicalCommunityService
             $where = [
                 ['hospital_id', '=', $params['hospitalId']]
             ];
+            if ( !empty($params['id'])) $where[] = ['id', '=', $params['id']];
             if ( !empty($params['name'])) $where[] = ['name', 'like', '%' . $params['name'] . '%'];
             if ( !empty($params['province'])) $where[] = ['province', '=', $params['province']];
             if ( !empty($params['city'])) $where[] = ['city', '=', $params['city']];
             if ( !empty($params['area'])) $where[] = ['area', '=', $params['area']];
 
-            $field = 'id, name, province, city, area, qrcode_url, status';
+            $field = ['id', 'name', 'province', 'city', 'area', 'qrcode_url as qrcodeUrl', 'status'];
 
             $res = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
 
@@ -68,10 +69,10 @@ class MedicalCommunityService
             $table = 't_hospital_medical_community_consumer_record';
             $model = new Weixin();
 
-            $where                = ['status' => 1];
-            $totalCount           = $model->countCommon($table, $where);
-            $where['hospital_id'] = $hospitalId;
-            $todayCount           = $model->countCommon($table, $where);
+            $where            = ['status' => 1, 'hospital_id' => $hospitalId];
+            $totalCount       = $model->countCommon($table, $where);
+            $where['dw_date'] = date('Y-m-d');
+            $todayCount       = $model->countCommon($table, $where);
 
             return [
                 'code' => 200,
@@ -103,7 +104,7 @@ class MedicalCommunityService
             if (empty($params['outpatientId'])) return ['code' => 710001, 'msg' => '医院科室信息获取失败'];
 
             $status = !empty($params['status']) ? $params['status'] : MedicalCommunityRecordModel::MEDICAL_COMMUNITY_STATUS_OPEN;
-            if ($this->validateCommunityStatus($status) == FALSE) return ['code' => 710001, 'msg' => '状态值异常'];
+            if ($this->validateCommunityStatus($status) === FALSE) return ['code' => 710001, 'msg' => '状态值异常'];
             $vData['status'] = $status;
 
             $model = new Weixin();
@@ -173,9 +174,7 @@ class MedicalCommunityService
     public function updateCommunity(array $params)
     {
         try {
-            if (empty($params['id'])) return ['code' => 710001, 'msg' => '医共体ID不能为空'];
-
-            $vData = $this->validateCommunity($params);
+            $vData = $this->validateCommunity($params, TRUE);
             if (is_string($vData)) return ['code' => 710001, 'msg' => $vData];
 
             $table = 't_hospital_medical_community_record';
@@ -194,7 +193,7 @@ class MedicalCommunityService
                 return ['code' => 710002, 'msg' => '医共体名称已存在，请重新填写'];
             }
 
-            if ( !$model->updateCommon($table, $where, $vData)) {
+            if ($vData && !$model->updateCommon($table, $where, $vData)) {
                 return ['code' => 710002, 'msg' => '医共体更新失败'];
             }
 
@@ -207,21 +206,26 @@ class MedicalCommunityService
     }
 
 
-    private function validateCommunity(array $params)
+    private function validateCommunity(array $params, $isUpdate = FALSE)
     {
         if (empty($params['hospitalId'])) return '医院获取失败';
-        if (empty($params['name'])) return '医共体名称不能为空';
-        if (empty($params['province'])) return '医共体所属省份不能为空';
-        if (empty($params['city'])) return '医共体所属城市不能为空';
-        if (empty($params['area'])) return '医共体所属区不能为空';
+        if ( !$isUpdate) {
+            if (empty($params['name'])) return '医共体名称不能为空';
+            if (empty($params['province'])) return '医共体所属省份不能为空';
+            if (empty($params['city'])) return '医共体所属城市不能为空';
+            if (empty($params['area'])) return '医共体所属区不能为空';
+        } else {
+            if (empty($params['id'])) return '医共体ID不能为空';
+        }
 
-        return [
-            'name'        => $params['name'],
-            'province'    => $params['province'],
-            'city'        => $params['city'],
-            'area'        => $params['area'],
-            'hospital_id' => $params['hospitalId']
-        ];
+        $vData = [];
+        if ( !empty($params['name'])) $vData['name'] = $params['name'];
+        if ( !empty($params['province'])) $vData['province'] = $params['province'];
+        if ( !empty($params['city'])) $vData['city'] = $params['city'];
+        if ( !empty($params['area'])) $vData['area'] = $params['area'];
+        if ( !empty($params['hospital_id'])) $vData['hospital_id'] = $params['hospital_id'];
+
+        return $vData;
     }
 
     private function validateCommunityStatus($status)
@@ -398,7 +402,8 @@ class MedicalCommunityService
             if (empty($params['id'])) return ['code' => 710001, 'msg' => '医共体ID传入失败'];
             if ( !isset($params['status'])) return ['code' => 710001, 'msg' => '医共体状态传入失败'];
             if (empty($params['hospitalId'])) return ['code' => 710001, 'msg' => '医院获取失败'];
-            if ($this->validateCommunityStatus($params['status']) == FALSE) return ['code' => 710001, 'msg' => '状态值异常'];
+
+            if ($this->validateCommunityStatus($params['status']) === FALSE) return ['code' => 710001, 'msg' => '状态值异常'];
 
             $table = 't_hospital_medical_community_record';
             $model = new Weixin();
