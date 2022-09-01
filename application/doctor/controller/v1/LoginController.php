@@ -387,14 +387,14 @@ class LoginController
         $expireTimes = strtotime($expireTime);
         if ($hospitalId && $expireTime && $expireTimes > 0) {
             $expireDate = date('Y年m月d日', $expireTimes);
-            $monthTime  = strtotime('-1 month', $expireTimes);
-            $remindDate = date('Y-m-d', $monthTime);
+            $remindTime = strtotime('-45 days', $expireTimes);
+            $remindDate = date('Y-m-d', $remindTime);
 
-            if ($monthTime && $monthTime < time()) $expireFlag = 1;
+            if ($remindTime && $remindTime < time()) $expireFlag = 1;
 
             $where = [
                 ['hospital_id', '=', $hospitalId],
-                ['remind_time', '>', date('Y-m-d H:i:s', $monthTime)]
+                ['remind_time', '>', date('Y-m-d H:i:s', $remindTime)]
             ];
             if ($doctorId) $where[] = ['doctor_id', '=', $doctorId];
 
