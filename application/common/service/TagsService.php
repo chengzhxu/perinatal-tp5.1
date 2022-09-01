@@ -89,7 +89,10 @@ class TagsService
             $model   = new Weixin();
             $ctModel = new ConsumerTagsModel();
             //获取用户原有标签
-            $hadTagList = $ctModel->fetchRows(['consumer_id' => $params['consumerId']]);
+            $hadSql = "select id, tag_id from t_consumer_tags 
+                    where consumer_id = {$params['consumerId']} 
+                    and (hospital_id = 0 or hospital_id = {$params['hospitalId']})";
+            $hadTagList = $model->queryBySql($hadSql);
             foreach ($hadTagList as $tag) {
                 $key = array_search($tag['tag_id'], $tagIdArr);
                 if ($key === FALSE) {             //移除 & 记录log
