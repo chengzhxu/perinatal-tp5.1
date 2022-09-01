@@ -29,23 +29,6 @@ class TagsModel extends Model
             ->where($where)->find();
     }
 
-
-    public function findTagsByConsumer($consumerId)
-    {
-        if ( !$consumerId) return [];
-
-        $where = [
-            't.is_effective' => 1,
-            'ct.consumer_id' => $consumerId
-        ];
-
-        return Db::name($this->table)->alias('t')
-            ->join('t_consumer_tags ct ',
-                'ct.`tag_id` = t.`id` '
-            )->where($where)->field('t.id, t.name')->select();
-    }
-
-
     public function del(array $where)
     {
         if ( !$where) return FALSE;

@@ -3,6 +3,7 @@
 namespace app\utils;
 
 use app\common\model\Weixin;
+use think\facade\Cache;
 use think\facade\Log;
 
 class RegionUtil
@@ -15,10 +16,17 @@ class RegionUtil
     public function getAllRegions()
     {
         try {
-            $sql        = "select name, region_code as regionCode, parent_region_code as parentRegionCode from " . $this->table;
-            $allRegions = (new Weixin())->queryBySql($sql);
+            $redisKey = 'region:all';
+            $result   = Cache::store('redis')->get($redisKey);
+            if ( !$result) {
+                $sql        = "select name, region_code as regionCode, parent_region_code as parentRegionCode from " . $this->table;
+                $allRegions = (new Weixin())->queryBySql($sql);
+                $result     = $this->tree($allRegions);
 
-            return $this->tree($allRegions);
+                Cache::store('redis')->set($redisKey, $result, 2592000);        //一个月
+            }
+
+            return $result;
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }

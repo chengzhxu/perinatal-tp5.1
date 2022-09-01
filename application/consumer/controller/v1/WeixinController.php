@@ -30,6 +30,9 @@ class WeixinController
     public $wechat_config;
     public $textTpl;
 
+    private $medicalCommunityId = 0;                //医共体ID
+    private $hospitalId = 0;                        //医院ID
+
     public function __construct($wechat_code = 'perinatal_consumer')
     {
         //获取微信配置信息
@@ -216,8 +219,7 @@ class WeixinController
                 break;
             // 带参二维码扫描事件
             case "SCAN":
-                $conInfo            = model('Weixin')->selectConInfo($openid);
-                $medicalCommunityId = 0;                        //医共体ID
+                $conInfo = model('Weixin')->selectConInfo($openid);
 
                 if (count($sceneArray) > 1) {
                     switch ($sceneArray[0]) {
@@ -234,7 +236,8 @@ class WeixinController
                             $source_type = 3;
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
-                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $medicalCommunityId = $sceneArray[2];
+                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
+                            $this->hospitalId = $hospital_id;
                             break;
                         default:
                             $source_type = 0;
@@ -252,8 +255,6 @@ class WeixinController
                             ['rel_doctor_id' => $sceneArray[1]]
                         );
                     }
-
-                    $this->checkMedicalCommunity($medicalCommunityId, $conInfo[0]['id']);
                 } else {
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
@@ -491,6 +492,8 @@ class WeixinController
 
                 //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
                 if ($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
+
+                $this->checkMedicalCommunity($attention_user);
             } else {
                 //更新绑定时间
                 $weiXin->updateCommon('t_attention', $arr, ['attention_time' => date('Y-m-d H:i:s')]);
@@ -513,7 +516,7 @@ class WeixinController
     /**
      * 医共体引流
      */
-    private function checkMedicalCommunity($mcId = 0, $consumerId = 0)
+    private function checkMedicalCommunity($consumerId = 0)
     {
         if ( !$consumerId) return FALSE;
 
@@ -524,20 +527,25 @@ class WeixinController
         } else {
             $tagId = $tag['id'];
         }
-        $tagFilter = ['consumer_id' => $consumerId, 'tag_id' => $tagId];
-        if ($mcId) {
+
+        if ($this->medicalCommunityId) {
             $mcParams = [
                 'consumerId' => $consumerId,
-                'mcId'       => $mcId
+                'mcId'       => $this->medicalCommunityId
             ];
             (new MedicalCommunityService())->addMedicalCommunityConsumer($mcParams);        //引流
 
             //打标签
-            if ( !$model->queryCommon('t_consumer_tags', $tagFilter)) {
-                $model->insertCommon('t_consumer_tags', $tagFilter);
+            if ($this->hospitalId) {
+
+                $sql = "select * from t_consumer_tags where consumer_id = {$consumerId} and tag_id = {$tagId} 
+                            and ( hospital_id = 0 or hospital_id = {$this->hospitalId} )";
+                if ( !$model->queryBySql($sql)) {
+                    $tagData = ['consumer_id' => $consumerId, 'tag_id' => $tagId, 'hospital_id' => $this->hospitalId];
+                    $model->insertCommon('t_consumer_tags', $tagData);
+                }
             }
-        } else {          //去除标签
-            (new ConsumerTagsModel())->del($tagFilter);
+
         }
     }
 

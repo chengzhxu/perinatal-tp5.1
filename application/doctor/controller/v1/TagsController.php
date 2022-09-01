@@ -38,6 +38,8 @@ class TagsController extends UserInfoController
         );
         if ( !$validate->check($data)) self::returnMsg(4400);
 
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
+
         $result = (new TagsService())->makeConsumerTag($data);
 
         self::returnMsg($result['code'], [], $result['msg']);
@@ -58,6 +60,8 @@ class TagsController extends UserInfoController
             ]
         );
         if ( !$validate->check($data)) self::returnMsg(4400);
+
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
 
         $result = (new TagsService())->makeConsumerTags($data);
 
@@ -80,7 +84,7 @@ class TagsController extends UserInfoController
         );
         if ( !$validate->check($data)) self::returnMsg(4400);
 
-        $result = (new TagsService())->findTagsByConsumer($data['consumerId']);
+        $result = (new TagsService())->findTagsByConsumer($data['consumerId'], $this->userInfo['hospital_id']);
 
         self::returnMsg(200, $result, '');
     }
