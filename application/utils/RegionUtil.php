@@ -17,13 +17,13 @@ class RegionUtil
     {
         try {
             $redisKey = 'region:all';
-            $result   = Cache::store('redis')->get($redisKey);
+            $result   = [];//Cache::store('redis')->get($redisKey);
             if ( !$result) {
                 $sql        = "select name, region_code as regionCode, parent_region_code as parentRegionCode from " . $this->table;
                 $allRegions = (new Weixin())->queryBySql($sql);
                 $result     = $this->tree($allRegions);
 
-                Cache::store('redis')->set($redisKey, $result, 2592000);        //一个月
+                //Cache::store('redis')->set($redisKey, $result, 2592000);        //一个月
             }
 
             return $result;
@@ -44,6 +44,7 @@ class RegionUtil
                 if ( !$value['child']) {
                     unset($value['child']);
                 }
+                unset($value['parentRegionCode']);
                 $tree[] = $value;
             }
         }
