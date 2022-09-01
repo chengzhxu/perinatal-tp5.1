@@ -108,11 +108,14 @@ class TagsService
                 }
             }
 
-            $sql    = "select id, is_private from t_common_tags where is_effective = 1 and id in ({$tagIdArr})";
-            $tagArr = $model->queryBySql($sql);
             $tagRes = [];
-            foreach ($tagArr as $_t) {
-                $tagRes[$_t['id']] = $_t;
+            if($tagIdArr){
+                $tagIds = implode(',', $tagIdArr);
+                $sql    = "select id, is_private from t_common_tags where is_effective = 1 and id in ({$tagIds})";
+                $tagArr = $model->queryBySql($sql);
+                foreach ($tagArr as $_t) {
+                    $tagRes[$_t['id']] = $_t;
+                }
             }
 
             //添加标签 & 记录log
