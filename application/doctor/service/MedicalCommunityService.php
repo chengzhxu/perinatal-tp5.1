@@ -3,6 +3,7 @@
 namespace app\doctor\service;
 
 use app\common\model\Weixin;
+use app\common\repo\PermissionsRepo;
 use app\doctor\model\MedicalCommunityModel;
 use app\doctor\model\MedicalCommunityRecordModel;
 use app\utils\Constant;
@@ -14,11 +15,14 @@ class MedicalCommunityService
 {
     use QrCodeUtil;
 
+    private $defaultMcPassword = '123456';
+
     /**
      * 获取医共体列表
      */
     public function getCommunityList(array $params)
     {
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => $params]);
         try {
             $page     = !empty($params['page']) ? $params['page'] : 1;
             $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 10;
@@ -90,6 +94,7 @@ class MedicalCommunityService
     public function addCommunity(array $params)
     {
         Db::startTrans();
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => json_encode($params)]);
         try {
             $vData = $this->validateCommunity($params);
             if (is_string($vData)) return ['code' => 710001, 'msg' => $vData];
@@ -99,21 +104,34 @@ class MedicalCommunityService
 
             $status = !empty($params['status']) ? $params['status'] : MedicalCommunityRecordModel::MEDICAL_COMMUNITY_STATUS_OPEN;
             if ($this->validateCommunityStatus($status) == FALSE) return ['code' => 710001, 'msg' => '状态值异常'];
-
             $vData['status'] = $status;
 
-            $table = 't_hospital_medical_community_record';
             $model = new Weixin();
+            $table = 't_hospital_medical_community_record';
             if ($model->queryCommon($table, ['name' => $params['name'], 'hospital_id' => $params['hospitalId']], 'id')) {
                 return ['code' => 710002, 'msg' => '医共体名称已存在，请重新填写'];
             }
+
+            //检查医院医共体数量是否达到上限
+            $mcbTable      = 't_hospital_medical_community';
+            $hospitalWhere = ['hospital_id' => $params['hospitalId']];
+            $mcb           = $model->queryCommon($mcbTable, $hospitalWhere, '*');
+            if ( !$mcb) {          //默认配置
+                $count     = config('app.hospital_medical_community_count') ?? 0;
+                $usedCount = $model->countCommon($table, $hospitalWhere);
+                $useCount  = $count - $usedCount;
+            } else {
+                $useCount = $mcb['total_count'] - $mcb['use_count'];
+            }
+            if ($useCount <= 0) return ['code' => 710002, 'msg' => '创建失败，您的医共体数量已达到上限'];
 
             $mcId = $model->insertCommon($table, $vData);
             if ( !$mcId) return ['code' => 710002, 'msg' => '医共体创建失败'];
 
             $mcSet = [];
-            //todo 生成二维码 & 创建后台用户
+            //todo 生成门诊二维码 & 创建后台用户
             $qrCode = $this->createCommunityQrCode($params['relOutpatientId'], $mcId);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['qrCodeRes' => $qrCode]);
             if ( !$qrCode) return ['code' => 710002, 'msg' => '医共体二维码创建失败'];
             $mcSet['qrcode_url'] = $qrCode;
 
@@ -126,10 +144,16 @@ class MedicalCommunityService
                 'rePwd'        => !empty($params['rePassword']) ? $params['rePassword'] : ''
             ];
             $doctorId      = $this->createCommunityAccount($accountParams);
-            if ( !$doctorId) return ['code' => 710002, 'msg' => '账户信息创建失败'];
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['doctorId' => $doctorId]);
+            if ( !$doctorId || is_string($doctorId)) return ['code' => 710002, 'msg' => '账户信息创建失败'];
             $mcSet['doctor_id'] = $doctorId;
 
             $model->updateCommon($table, ['id' => $mcId], $mcSet);
+            if ($mcb) $model->updateCommon($mcbTable, $hospitalWhere, ['use_count' => $mcb['use_count'] + 1]);
+
+            $result = [
+                'password' => !empty($params['password']) ? $params['password'] : $this->defaultMcPassword
+            ];
 
             Db::commit();
         } catch (\Exception $e) {
@@ -139,12 +163,12 @@ class MedicalCommunityService
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
 
-        return ['code' => 200, 'msg' => ''];
+        return ['code' => 200, 'msg' => '', 'data' => $result];
     }
 
 
     /**
-     * 新增医院医共体
+     * 更新医院医共体
      */
     public function updateCommunity(array $params)
     {
@@ -224,7 +248,7 @@ class MedicalCommunityService
     {
         if ( !$relOutpatientId || !$mcId) return "";
 
-        $sceneVal  = 'outpatient_' . $relOutpatientId . $mcId;
+        $sceneVal  = 'outpatient_' . $relOutpatientId . '_' . $mcId;
         $urlResult = $this->createParamTempQRCode($sceneVal, 4);
         $urlResult = json_decode($urlResult, TRUE);
         $qrRes     = $this->createQrcode($urlResult['qrcode_url']);
@@ -246,7 +270,7 @@ class MedicalCommunityService
         $pwd   = $params['pwd'];
         $rePwd = $params['rePwd'];
 
-        if ( !$pwd && !$rePwd) $pwd = $rePwd = '123456';
+        if ( !$pwd && !$rePwd) $pwd = $rePwd = $this->defaultMcPassword;
         if ($pwd != $rePwd) return '密码与确认密码输入不一致';
 
         // 密码长度校验
@@ -263,24 +287,105 @@ class MedicalCommunityService
         $salt     = randomkeys(8);
         $password = md5($pwd . $salt);
 
+        $userInfo   = [
+            'nickname'         => $params['mcName'],
+            'openid'           => str_replace('-', '', $this->uuid28()),
+            'unionid'          => str_replace('-', '', $this->uuid28()),
+            'user_type'        => 0,
+            'country'          => '',
+            'city'             => '',
+            'province'         => '',
+            'area'             => '',
+            'subscribe_status' => 1,
+            'subscribe_time'   => date('Y-m-d H:i:s', time()),
+            'head_img_url'     => Constant::DOCTOR_CHAT_HEAD_IMAGE,
+        ];
+        $userInfoId = $model->insertCommon('t_wx_user_info', $userInfo);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['userInfoId' => $userInfoId]);
+        if ( !$userInfoId) return '账号关系创建失败';
+
         $doctor = [
             'real_name'        => $params['mcName'],
             'hospital_id'      => $params['hospitalId'],
             'department_id'    => $params['outpatientId'],
+            'positional_id'    => Constant::MEDICAL_COMMUNITY_DEFAULT_CODE,
             'mobile'           => $params['account'],
             'password'         => $password,
             'salt'             => $salt,
-            'verify_status'    => 1,
+            'verify_status'    => 3,
             'account'          => $params['account'],
-            'account_password' => $password
+            'account_password' => $password,
+            'user_id'          => $userInfoId,
+            'account_type'     => 'Constant::MEDICAL_COMMUNITY_DEFAULT_CODE'
         ];
-
-        $docId = $model->insertCommon('t_wx_doctor_info', $doctor);
+        $docId  = $model->insertCommon('t_wx_doctor_info', $doctor);
         if ( !$docId) return "账号创建失败";
 
         //todo 分配医共体菜单权限
+        $pWhere = ['doctorInfo.id' => $docId];
+        if ( !PermissionsRepo::getDoctorPermissions($pWhere)) {
+            if ( !$this->createMcMenuPermission($params['hospitalId'])) return '账号权限分配失败，请联系管理员';
+        }
 
-        return $docId;
+        return intval($docId);
+    }
+
+
+    /**
+     * 分配医共体菜单权限
+     */
+    private function createMcMenuPermission($hospitalId)
+    {
+        if ( !$hospitalId) return FALSE;
+
+        $model = new Weixin();
+
+        //获取医共体字典ID
+        $dictWhere = [
+            'op_status' => 0,
+            'is_delete' => 0,
+            'item_key'  => Constant::MEDICAL_COMMUNITY_DEFAULT_CODE
+        ];
+        $dictItem  = $model->queryCommon('t_sys_dict_item', $dictWhere, 'id');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['dictItem' => json_encode($dictItem)]);
+        if ( !$dictItem) return FALSE;
+
+        //获取菜单ID
+        $permissionsWhere = [
+            'model_code' => Constant::MEDICAL_COMMUNITY_DEFAULT_CODE,
+            'is_delete'  => 0
+        ];
+        $permissions      = $model->queryCommon('t_permissions_list', $permissionsWhere, 'id');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['permissions' => json_encode($permissions)]);
+        if ( !$permissions) return FALSE;
+
+        //获取医院用户角色
+        $huWhere = [
+            'hospital_id' => $hospitalId,
+            'role_id'     => $dictItem['id'],
+            'is_delete'   => 0
+        ];
+        $huRole  = $model->queryCommon('t_hospital_user_role', $huWhere, 'id');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['huRole' => json_encode($huRole)]);
+        if ( !$huRole) {
+            $huId = $model->insertCommon('t_hospital_user_role', $huWhere);
+        } else {
+            $huId = $huRole['id'];
+        }
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['huId' => $huId]);
+
+        //获取医院角色权限
+        $hupWhere = [
+            'role_id'        => $huId,
+            'permissions_id' => $permissions['id'],
+            'is_delete'      => 0
+        ];
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['hupWhere' => json_encode($hupWhere)]);
+        if ( !$model->queryCommon('t_hospital_user_permissions', $hupWhere, 'id')) {
+            if ( !$model->insertCommon('t_hospital_user_permissions', $hupWhere)) return FALSE;
+        }
+
+        return TRUE;
     }
 
 
@@ -312,6 +417,55 @@ class MedicalCommunityService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+    /**
+     * 记录医共体引流用户
+     */
+    public function addMedicalCommunityConsumer(array $params)
+    {
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => json_encode($params)]);
+        try {
+            if (empty($params['consumerId']) || empty($params['mcId'])) return ['code' => 710001, 'msg' => '参数传入异常'];
+
+            $model   = new Weixin();
+            $mcTable = 't_hospital_medical_community_record';
+            $mc      = $model->queryCommon($mcTable, ['id' => $params['mcId']], '*');
+            if ( !$mc) return ['code' => 710002, 'msg' => '未找到对一个的医共体信息'];
+
+            $mccTable = 't_hospital_medical_community_consumer_record';
+            $mcc      = $model->queryCommon($mccTable, ['consumer_id' => $params['consumerId']], 'id');
+            //不存在， 添加记录
+            if ( !$mcc) {
+                $mccData = [
+                    'hospital_id' => $mc['hospital_id'],
+                    'mc_id'       => $params['mcId'],
+                    'dw_date'     => date('Y-m-d'),
+                    'consumer_id' => $params['consumerId'],
+                    'status'      => $mc['status']
+                ];
+                $model->insertCommon($mccTable, $mccData);
+            }
+
+            return ['code' => 200, 'msg' => ''];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    private function uuid28()
+    {
+        $chars = md5(uniqid(mt_rand(), TRUE) . time());
+        $uuid  = substr($chars, 0, 8) . '-';
+        $uuid  .= substr($chars, 8, 4) . '-';
+        $uuid  .= substr($chars, 12, 4) . '-';
+        $uuid  .= substr($chars, 16, 4) . '-';
+        $uuid  .= substr($chars, 20, 8);
+
+        return $uuid;
     }
 
 }

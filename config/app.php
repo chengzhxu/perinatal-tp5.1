@@ -226,4 +226,7 @@ return [
     'family_doctor_config' => [
         'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
     ],
+
+    //医院默认可创建医共体数量
+    'hospital_medical_community_count' => env('HOSPITAL_MEDICAL_COMMUNITY_COUNT', 20),
 ];

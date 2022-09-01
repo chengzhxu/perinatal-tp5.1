@@ -19,6 +19,8 @@ use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
 use app\consumer\service\PayService;
+use app\doctor\model\ConsumerTagsModel;
+use app\doctor\service\MedicalCommunityService;
 use app\utils\Constant;
 use think\Log;
 use app\common\model\WxUserInfoModel;
@@ -97,7 +99,7 @@ class WeixinController
         if ( !empty($postStr)) {
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
-            $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
+            $logRes  = $this->sendRecord((string)$postObj->FromUserName, $postObj);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo 'success';
                 exit;
@@ -214,7 +216,8 @@ class WeixinController
                 break;
             // 带参二维码扫描事件
             case "SCAN":
-                $conInfo = model('Weixin')->selectConInfo($openid);
+                $conInfo            = model('Weixin')->selectConInfo($openid);
+                $medicalCommunityId = 0;                        //医共体ID
 
                 if (count($sceneArray) > 1) {
                     switch ($sceneArray[0]) {
@@ -231,6 +234,7 @@ class WeixinController
                             $source_type = 3;
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
+                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $medicalCommunityId = $sceneArray[2];
                             break;
                         default:
                             $source_type = 0;
@@ -238,7 +242,7 @@ class WeixinController
                     }
 
                     $registerStatus = $conInfo[0]['register_status'];
-                    $isClose = $conInfo[0]['is_close'];
+                    $isClose        = $conInfo[0]['is_close'];
 
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2, 'scan', $registerStatus, $isClose);
                     if ($source_type == 2) {
@@ -248,6 +252,8 @@ class WeixinController
                             ['rel_doctor_id' => $sceneArray[1]]
                         );
                     }
+
+                    $this->checkMedicalCommunity($medicalCommunityId, $conInfo[0]['id']);
                 } else {
                     /** -1表示来源为空 */
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
@@ -477,30 +483,61 @@ class WeixinController
         }
 
         if ($source_type == 3) {
-            $count = $weiXin->countCommon('t_attention', $arr);
+            $count   = $weiXin->countCommon('t_attention', $arr);
             $isClose = 0;
             $isCheck = 0;
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
 
                 //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
-                if($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
-            }else {
+                if ($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
+            } else {
                 //更新绑定时间
                 $weiXin->updateCommon('t_attention', $arr, ['attention_time' => date('Y-m-d H:i:s')]);
 
                 //若医院为用户人数套餐且之前为关闭状态，减少有效数
-                if($consumerClose == 1) $isCheck = 1;
+                if ($consumerClose == 1) $isCheck = 1;
             }
 
-            if($isCheck == 1){
+            if ($isCheck == 1) {
                 $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source, $attention_user);
-                if($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+                if ($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 
-            if($consumerClose != $isClose){
+            if ($consumerClose != $isClose) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
             }
+        }
+    }
+
+    /**
+     * 医共体引流
+     */
+    private function checkMedicalCommunity($mcId = 0, $consumerId = 0)
+    {
+        if ( !$consumerId) return FALSE;
+
+        $model = new Weixin();
+        $tag   = $model->queryCommon('t_common_tags', ['name' => '医共体'], 'id');
+        if ( !$tag) {
+            $tagId = $model->insertCommon('t_common_tags', ['name' => '医共体', 'is_effective' => 1]);
+        } else {
+            $tagId = $tag['id'];
+        }
+        $tagFilter = ['consumer_id' => $consumerId, 'tag_id' => $tagId];
+        if ($mcId) {
+            $mcParams = [
+                'consumerId' => $consumerId,
+                'mcId'       => $mcId
+            ];
+            (new MedicalCommunityService())->addMedicalCommunityConsumer($mcParams);        //引流
+
+            //打标签
+            if ( !$model->queryCommon('t_consumer_tags', $tagFilter)) {
+                $model->insertCommon('t_consumer_tags', $tagFilter);
+            }
+        } else {          //去除标签
+            (new ConsumerTagsModel())->del($tagFilter);
         }
     }
 
@@ -543,6 +580,7 @@ class WeixinController
                 $content = $diyContent['push_content'];
 
                 $model->insertPushLogs($openid, 1, $content, time());
+
                 return $content;
             }
         }

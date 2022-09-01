@@ -690,4 +690,6 @@ class Constant
     const CONSUMER_DEFAULT_AVATAR = 'https://d-appimg.doctopia.com.cn/ylyoss-dev-app/1/202207/head/ab63dfefef6709c5591b1ef928f09084.png';
 
     const CONSUMER_SPORTS_DEFAULT_ICON = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202208/head/cccf085090082a2b09bba50a38d5e7f5.png';
+
+    const MEDICAL_COMMUNITY_DEFAULT_CODE = 'medical_community';
 }
