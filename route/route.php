@@ -32,6 +32,9 @@ Route::rule(':version/admin/api/logout', 'admin/:version.adminLogin/logout', 'po
 // 记录查询数据
 Route::rule(':version/admin/api/record', 'admin/:version.dataShow/record', 'post|options');
 
+//获取省市区三级数据
+Route::rule(':version/admin/api/regions', 'admin/:version.medicalCommunity/summary', 'get|options');
+
 //后台登陆分组
 Route::group(
     ':version/admin/api',
