@@ -19,7 +19,7 @@ class RegionUtil
             $redisKey = 'region:all';
             $result   = Cache::store('redis')->get($redisKey);
             if ( !$result) {
-                $sql        = "select name, region_code as regionCode, parent_region_code as parentRegionCode from " . $this->table;
+                $sql        = "select name as label, region_code as value, parent_region_code as parentRegionCode from " . $this->table;
                 $allRegions = (new Weixin())->queryBySql($sql);
                 $result     = $this->tree($allRegions);
 
@@ -40,9 +40,9 @@ class RegionUtil
         $tree = [];
         foreach ($array as $key => $value) {
             if ($value['parentRegionCode'] == $pid) {
-                $value['child'] = $this->tree($array, $value['regionCode']);
-                if ( !$value['child']) {
-                    unset($value['child']);
+                $value['children'] = $this->tree($array, $value['value']);
+                if ( !$value['children']) {
+                    unset($value['children']);
                 }
                 unset($value['parentRegionCode']);
                 $tree[] = $value;

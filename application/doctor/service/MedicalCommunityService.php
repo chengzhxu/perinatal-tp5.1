@@ -146,7 +146,7 @@ class MedicalCommunityService
             ];
             $doctorId      = $this->createCommunityAccount($accountParams);
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['doctorId' => $doctorId]);
-            if ( !$doctorId || is_string($doctorId)) return ['code' => 710002, 'msg' => '账户信息创建失败'];
+            if ( !$doctorId || is_string($doctorId)) return ['code' => 710002, 'msg' => $doctorId];
             $mcSet['doctor_id'] = $doctorId;
 
             $model->updateCommon($table, ['id' => $mcId], $mcSet);
@@ -205,6 +205,38 @@ class MedicalCommunityService
         }
     }
 
+    /**
+     * 获取医共体详情
+     */
+    public function findMedicalCommunity($id)
+    {
+        try {
+            if ( !$id) return ['code' => 710001, 'msg' => '参数传入失败'];
+
+            $table = 't_hospital_medical_community_record';
+            $model = new Weixin();
+
+            $where     = ['id' => $id];
+            $field     = 'id, name, province, city, area, qrcode_url as qrcodeUrl, status';
+            $community = $model->queryCommon($table, $where, $field);
+            if ( !$community) ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
+
+            $cWHere            = ['mc_id' => $id, 'status' => 1];
+            $cTable            = 't_hospital_medical_community_consumer_record';
+            $totalCount        = $model->countCommon($cTable, $cWHere);
+            $cWHere['dw_date'] = date('Y-m-d');
+            $todayCount        = $model->countCommon($cTable, $cWHere);
+
+            $result = ['community' => $community, 'totalCount' => $totalCount, 'todayCount' => $todayCount];
+
+            return ['code' => 200, 'msg' => '', 'data' => $result];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
 
     private function validateCommunity(array $params, $isUpdate = FALSE)
     {
@@ -223,7 +255,7 @@ class MedicalCommunityService
         if ( !empty($params['province'])) $vData['province'] = $params['province'];
         if ( !empty($params['city'])) $vData['city'] = $params['city'];
         if ( !empty($params['area'])) $vData['area'] = $params['area'];
-        if ( !empty($params['hospital_id'])) $vData['hospital_id'] = $params['hospital_id'];
+        if ( !empty($params['hospitalId'])) $vData['hospital_id'] = $params['hospitalId'];
 
         return $vData;
     }
