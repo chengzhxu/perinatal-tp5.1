@@ -350,8 +350,8 @@ class EvaluationService
 
             $abortionCount = 0;     //流产次数
             if(isset($questions[46])) $abortionCount += $questions[46];     //人工流产
-            if(isset($questions[25])) $abortionCount += $questions[25];     //孜然流产
-            if($abortionCount >= 3) $illnesses['previousBirthHistory'][] = '流产超过三次';
+            if(isset($questions[25])) $abortionCount += $questions[25];     //自然流产
+            if($abortionCount >= 3) $illnesses['previousBirthHistory'][] = '流产≥3次';
             (isset($questions[51]) && $questions[51] >= 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
             (isset($questions[56]) && $questions[56] == 1) && ($illnesses['previousBirthHistory'][] = '既往妊娠并发症');
             (isset($questions[57]) && $questions[57] == 1) && ($illnesses['previousBirthHistory'][] = '剖宫产史');
