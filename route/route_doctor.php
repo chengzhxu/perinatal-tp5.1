@@ -642,6 +642,11 @@ Route::group(['name' => ':version/doctor/medical/community'], function () {
     Route::rule('/reStatus', 'doctor/:version.medicalCommunity/changeStatus', 'post|options');
     //医共体引流数据统计（今日&合计）
     Route::rule('/summary', 'doctor/:version.medicalCommunity/summary', 'get|options');
+})->middleware('log');
+//医共体
+Route::group(['name' => ':version/doctor/medical/community/report'], function () {
+    //医院指定医共体引流数据统计
+    Route::rule('/self', 'doctor/:version.medicalCommunity/getCommunityReport', 'get|options');
     //医院医共体引流数据分组统计
-    Route::rule('/summary', 'doctor/:version.medicalCommunity/summary', 'get|options');
+    Route::rule('/hospital', 'doctor/:version.medicalCommunity/getHospitalReportByCommunity', 'get|options');
 })->middleware('log');

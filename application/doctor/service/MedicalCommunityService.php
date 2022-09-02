@@ -3,10 +3,13 @@
 namespace app\doctor\service;
 
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\common\repo\PermissionsRepo;
 use app\doctor\model\MedicalCommunityModel;
 use app\doctor\model\MedicalCommunityRecordModel;
 use app\utils\Constant;
+use app\utils\DateUtil;
+use app\utils\Exception;
 use app\utils\QrCodeUtil;
 use think\Db;
 use think\facade\Log;
@@ -193,9 +196,8 @@ class MedicalCommunityService
                 return ['code' => 710002, 'msg' => '医共体名称已存在，请重新填写'];
             }
 
-            if ($vData && !$model->updateCommon($table, $where, $vData)) {
-                return ['code' => 710002, 'msg' => '医共体更新失败'];
-            }
+            $vData['update_time'] = date('Y-m-d');
+            if ( !$model->updateCommon($table, $where, $vData)) return ['code' => 710002, 'msg' => '医共体更新失败'];
 
             return ['code' => 200, 'msg' => ''];
         } catch (\Exception $e) {
@@ -490,6 +492,230 @@ class MedicalCommunityService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+
+    /**
+     * 医共体引流数据(柱状)
+     */
+    public function getCommunityReport(array $params)
+    {
+        try {
+            if (empty($params['id'])) return ['code' => 710001, 'msg' => '医共体ID传入失败'];
+
+            $startDate  = !empty($params['startDate']) ? $params['startDate'] : '';
+            $endDate    = !empty($params['endDate']) ? $params['endDate'] : '';
+            $isDownload = !empty($params['isDownload']) ? $params['isDownload'] : 0;
+            if ( !$startDate || !$endDate || strtotime($startDate) >= strtotime($endDate)) {
+                return ['code' => 710001, 'msg' => '请选择正确的时间'];
+            }
+            if (DateUtil::strDateDiff($endDate, $startDate) > 90) return ['code' => 710001, 'msg' => '日期跨度不能超过90天'];
+
+            $type = !empty($params['type']) ? $params['type'] : 'broken';
+
+            $model = new Weixin();
+            $table = 't_hospital_medical_community_consumer_record';
+            $sql   = "select consumer_id, dw_date from {$table} where mc_id = {$params['id']} and dw_date >= '{$startDate}' 
+                                and dw_date <= '{$endDate}' and status = 1";
+
+            $res           = $model->queryBySql($sql);
+            $cwRes         = [];
+            $consumerIdArr = [];
+            foreach ($res as $r) {
+                $cwRes[$r['dw_date']][] = $r['consumer_id'];
+                $consumerIdArr[]        = $r['consumer_id'];
+            }
+
+            $result = [];
+            if ($consumerIdArr) {
+                if ($type == 'broken') {                 //折线
+                    $result = $this->tranceCommunityBrokenData($consumerIdArr, $cwRes, $startDate, $endDate);
+                } else {                         //饼状
+                    $result = $this->tranceCommunityBreadData($consumerIdArr, $cwRes, $startDate, $endDate);
+                }
+            }
+
+            return ['code' => 200, 'msg' => '', 'data' => $result];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    /**
+     * 折线数据
+     */
+    private function tranceCommunityBrokenData($consumerIdArr = [], $cwRes = [], $startDate, $endDate)
+    {
+        $lowArr   = [];
+        $highArr  = [];
+        $lostArr  = [];
+        $allArr   = [];
+        $dateArr  = [];
+        $labelRes = $this->getConsumerLabel($consumerIdArr);
+        $dwDate   = $startDate;
+        while (strtotime($dwDate) <= strtotime($endDate)) {
+            $lowCount  = $highCount = $totalCount = 0;
+            $dateArr[] = $dwDate;
+
+            $consumerIdMap = !empty($cwRes[$dwDate]) ? $cwRes[$dwDate] : [];
+            foreach ($consumerIdMap as $cId) {
+                $totalCount++;
+                $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
+                switch ($label) {
+                    case WxConsumerInfoModel::LOW_RISK_GROUP:
+                        $lowCount++;
+                        break;
+                    case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                        $highCount++;
+                        break;
+                }
+            }
+
+            $lowArr[]  = $lowCount;
+            $highArr[] = $highCount;
+            $lostArr[] = $totalCount - $lowCount - $highCount;;
+            $allArr[] = $totalCount;
+
+            $dwDate = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
+        }
+
+        return [
+            'dataArr' => [
+                'lowArr'  => $lowArr,
+                'highArr' => $highArr,
+                'lostArr' => $lostArr,
+                'allArr'  => $allArr
+            ],
+            'dateArr' => $dateArr
+        ];
+    }
+
+    /**
+     * 折线数据
+     */
+    private function tranceCommunityBreadData($consumerIdArr = [], $cwRes = [], $startDate, $endDate)
+    {
+        $dateArr  = [];
+        $dataArr  = [];
+        $labelRes = $this->getConsumerLabel($consumerIdArr);
+        $dwDate   = $startDate;
+        while (strtotime($dwDate) <= strtotime($endDate)) {
+            $lowCount  = $highCount = $totalCount = 0;
+            $dateArr[] = $dwDate;
+
+            $consumerIdMap = !empty($cwRes[$dwDate]) ? $cwRes[$dwDate] : [];
+            foreach ($consumerIdMap as $cId) {
+                $totalCount++;
+                $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
+                switch ($label) {
+                    case WxConsumerInfoModel::LOW_RISK_GROUP:
+                        $lowCount++;
+                        break;
+                    case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                        $highCount++;
+                        break;
+                }
+            }
+
+            $dataArr[] = [
+                ['name' => '低风险', 'value' => $lowCount],
+                ['name' => '高风险', 'value' => $highCount],
+                ['name' => '流失', 'value' => $totalCount - $lowCount - $highCount]
+            ];
+            $dwDate    = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
+        }
+
+        return [
+            'dataArr' => $dataArr,
+            'dateArr' => $dateArr
+        ];
+    }
+
+
+    /**
+     * 医院引流数据分组（医共体）统计
+     */
+    public function getHospitalReportByCommunity(array $params)
+    {
+        try {
+            if (empty($params['hospitalId'])) return ['code' => 710001, 'msg' => '医院信息获取失败'];
+            $startDate  = !empty($params['startDate']) ? $params['startDate'] : '';
+            $endDate    = !empty($params['endDate']) ? $params['endDate'] : '';
+            $isDownload = !empty($params['isDownload']) ? $params['isDownload'] : 0;
+            if ( !$startDate || !$endDate || strtotime($startDate) >= strtotime($endDate)) {
+                return ['code' => 710001, 'msg' => '请选择正确的时间'];
+            }
+
+            $model         = new Weixin();
+            $sql           = "select a.mc_id, b.name, GROUP_CONCAT(a.consumer_id) as consumerIds, count(a.id) as count
+                    from t_hospital_medical_community_consumer_record a  
+                    inner join t_hospital_medical_community_record b on a.mc_id = b.id 
+                    where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
+                    and a.dw_date <= '{$endDate}' and a.status = 1 
+                     group by a.mc_id order by count desc";
+            $res           = $model->queryBySql($sql);
+            $ConsumerIdArr = [];
+            $communityArr  = [];
+
+            foreach ($res as $r) {
+                if ($r['consumerIds']) $ConsumerIdArr = array_merge($ConsumerIdArr, explode(',', $r['consumerIds']));
+                $communityArr[] = ['id' => $r['mc_id'], 'name' => $r['name'], 'totalCount' => $r['count']];
+            }
+
+            $labelRes = $this->getConsumerLabel($ConsumerIdArr);
+            $dataArr  = [];
+            foreach ($res as $row) {
+                $totalCount = $lowCount = $highCount = 0;
+                $cidArr     = explode(',', $row['consumerIds']);
+                foreach ($cidArr as $cId) {
+                    $totalCount++;
+                    $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
+                    switch ($label) {
+                        case WxConsumerInfoModel::LOW_RISK_GROUP:
+                            $lowCount++;
+                            break;
+                        case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                            $highCount++;
+                            break;
+                    }
+                }
+
+                $dataArr[$row['mc_id']][] = $totalCount - $lowCount - $highCount;
+                $dataArr[$row['mc_id']][] = $lowCount;
+                $dataArr[$row['mc_id']][] = $highCount;
+            }
+
+            $result = ['dataArr' => array_values($dataArr), 'communityArr' => $communityArr];
+
+            return ['code' => 200, 'msg' => '', 'data' => $result];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    /**
+     * 获取用户标签
+     */
+    private function getConsumerLabel(array $consumerIdArr)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $ids = implode(',', $consumerIdArr);
+        $sql = "select id, group_label from t_wx_consumer_info where id in ({$ids})";
+        $res = (new Weixin())->queryBySql($sql);
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['id']] = $r['group_label'];
+        }
+
+        return $result;
     }
 
 

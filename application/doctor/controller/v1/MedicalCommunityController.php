@@ -137,6 +137,20 @@ class MedicalCommunityController extends UserInfoController
         self::returnMsg($result['code'], $data, $result['msg']);
     }
 
+
+    /**
+     * 指定医共体引流数据统计
+     */
+    public function getCommunityReport()
+    {
+        $params = $this->request->param();
+
+        $result = $this->service->getCommunityReport($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
     /**
      * 查询/下载医共体引流数据
      */
@@ -148,9 +162,15 @@ class MedicalCommunityController extends UserInfoController
     /**
      * 医院下属医共体分组统计
      */
-    public function hospitalSummary()
+    public function getHospitalReportByCommunity()
     {
         $params = $this->request->param();
+        $params['hospitalId'] = $this->userInfo['hospital_id'];
+
+        $result = $this->service->getHospitalReportByCommunity($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
     }
 
 }

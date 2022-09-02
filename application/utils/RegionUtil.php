@@ -34,6 +34,15 @@ class RegionUtil
         return [];
     }
 
+    public function findRegionNameByCode($regionCode)
+    {
+        if ( !$regionCode) return '';
+
+        $region = (new Weixin())->queryCommon($this->table, ['region_code' => $regionCode], 'name');
+
+        return $region ? $region['name'] : '';
+    }
+
 
     private function tree($array, $pid = 0)
     {
