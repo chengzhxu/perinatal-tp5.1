@@ -27,8 +27,9 @@ class MedicalCommunityService
     {
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => json_encode($params)]);
         try {
-            $page     = !empty($params['page']) ? $params['page'] : 1;
-            $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 10;
+            $page       = !empty($params['page']) ? $params['page'] : 1;
+            $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 10;
+            $isDownload = !empty($params['isDownload']) ? $params['isDownload'] : 0;            //下载
 
             if (empty($params['hospitalId'])) return ['code' => 710001, 'msg' => '医院信息获取失败'];
 
@@ -44,6 +45,13 @@ class MedicalCommunityService
             $field = ['id', 'name', 'province', 'city', 'area', 'qrcode_url as qrcodeUrl', 'status'];
 
             list($list, $idRes) = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
+
+//            if ($isDownload) {
+//                $header = [
+//                    ''
+//                ];
+//            }
+
             $idArr   = $idRes ? array_column($idRes, 'id') : [];
             $mdIdArr = array_column($list, 'id');
             list($todayMcRes, $todayCount, $totalCount) = $this->getMcConsumerByMc($mdIdArr, $idArr, date('Y-m-d'));
@@ -66,6 +74,40 @@ class MedicalCommunityService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+    private function downloadMcConsumer($consumerIdArr = [])
+    {
+        $header = [
+            'consumerId'     => '患者ID',
+            'consumerName'   => '患者姓名',
+            'gdm'            => 'GDM情况',
+            'hospitalName'   => '所属医院',
+            'departmentName' => '所属科室',
+            'mcName'         => '来源医共体',
+        ];
+
+        $labelRes = $this->getConsumerLabel($consumerIdArr);
+
+        $sql = "SELECT 
+              consumerInfo.*, 
+              userInfo.nickname, 
+              userInfo.openid, 
+              userInfo.unionid, 
+              userInfo.user_type, 
+              userInfo.subscribe_status, 
+              userInfo.subscribe_time, 
+              userInfo.unsubscribe_time, 
+              userInfo.is_delete, 
+              ifnull(warning.weight_warning, 0) weightWarning,
+              warning.remark remark 
+            FROM 
+              `t_wx_consumer_info` consumerInfo 
+              LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
+            WHERE consumerInfo.is_delete = 0 
+              AND userInfo.is_delete = 0 
+              AND userInfo.user_type = 1  ";
+
     }
 
 
@@ -546,34 +588,20 @@ class MedicalCommunityService
             $startDate  = !empty($params['startDate']) ? $params['startDate'] : '';
             $endDate    = !empty($params['endDate']) ? $params['endDate'] : '';
             $isDownload = !empty($params['isDownload']) ? $params['isDownload'] : 0;
-            if ( !$startDate || !$endDate || strtotime($startDate) >= strtotime($endDate)) {
+            if ( !$startDate || !$endDate || strtotime($startDate) > strtotime($endDate)) {
                 return ['code' => 710001, 'msg' => '请选择正确的时间'];
             }
-            if (DateUtil::strDateDiff($endDate, $startDate) > 90) return ['code' => 710001, 'msg' => '日期跨度不能超过90天'];
 
-            $type = !empty($params['type']) ? $params['type'] : 'broken';
+            $type  = !empty($params['type']) ? $params['type'] : 'broken';
+            $group = !empty($params['group']) ? $params['group'] : 'day';           //仅折线图
 
-            $model = new Weixin();
-            $table = 't_hospital_medical_community_consumer_record';
-            $sql   = "select consumer_id, dw_date from {$table} where mc_id = {$params['id']} and dw_date >= '{$startDate}' 
-                                and dw_date <= '{$endDate}' and status = 1";
-
-            $res           = $model->queryBySql($sql);
-            $cwRes         = [];
-            $consumerIdArr = [];
-            foreach ($res as $r) {
-                $cwRes[$r['dw_date']][] = $r['consumer_id'];
-                $consumerIdArr[]        = $r['consumer_id'];
+            if ($type == 'broken') {                 //折线
+                $result = $this->tranceCommunityBrokenData($params['id'], $startDate, $endDate, $group);
+            } else {                         //饼状
+                $result = $this->tranceCommunityBreadData($params['id'], $startDate, $endDate);
             }
 
-            $result = [];
-            if ($consumerIdArr) {
-                if ($type == 'broken') {                 //折线
-                    $result = $this->tranceCommunityBrokenData($consumerIdArr, $cwRes, $startDate, $endDate);
-                } else {                         //饼状
-                    $result = $this->tranceCommunityBreadData($consumerIdArr, $cwRes, $startDate, $endDate);
-                }
-            }
+            if (is_string($result)) return ['code' => 710002, 'msg' => $result];
 
             return ['code' => 200, 'msg' => '', 'data' => $result];
         } catch (\Exception $e) {
@@ -587,39 +615,122 @@ class MedicalCommunityService
     /**
      * 折线数据
      */
-    private function tranceCommunityBrokenData($consumerIdArr = [], $cwRes = [], $startDate, $endDate)
+    private function tranceCommunityBrokenData($mcId = 0, $startDate, $endDate, $group = 'day')
     {
-        $lowArr   = [];
-        $highArr  = [];
-        $lostArr  = [];
-        $allArr   = [];
-        $dateArr  = [];
-        $labelRes = $this->getConsumerLabel($consumerIdArr);
-        $dwDate   = $startDate;
-        while (strtotime($dwDate) <= strtotime($endDate)) {
-            $lowCount  = $highCount = $totalCount = 0;
-            $dateArr[] = $dwDate;
+//        $week = date('m',strtotime('2022-01-13'));
+//        print_r($week);exit();
 
-            $consumerIdMap = !empty($cwRes[$dwDate]) ? $cwRes[$dwDate] : [];
-            foreach ($consumerIdMap as $cId) {
-                $totalCount++;
-                $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
-                switch ($label) {
-                    case WxConsumerInfoModel::LOW_RISK_GROUP:
-                        $lowCount++;
-                        break;
-                    case WxConsumerInfoModel::HIGH_RISK_GROUP:
-                        $highCount++;
-                        break;
-                }
+        try {
+            $table = 't_hospital_medical_community_consumer_record';
+            $sql   = '';
+            switch ($group) {                //分组
+                case "day":                 //天
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 90) return '按日查询日期跨度不能超过90天';
+                    $sql = "select group_concat(consumer_id) consumerIds, dw_date date from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
+                                and dw_date <= '{$endDate}' and status = 1";
+                    break;
+                case "week":                //周
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 180) return '按周查询日期跨度不能超过180天';
+                    $sql = "select date_format(dw_date, '%Y%u') date, group_concat(consumer_id) consumerIds
+                            from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
+                            and dw_date <= '{$endDate}' and status = 1 group by date";
+                    break;
+                case "month":               //月
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 240) return '按月查询日期跨度不能超过240天';
+                    $sql = "select date_format(dw_date, '%Y%m') date, group_concat(consumer_id) consumerIds
+                            from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
+                            and dw_date <= '{$endDate}' and status = 1 group by date";
+                    break;
+                case "year":               //年
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 1825) return '按年查询日期跨度不能超过5年';
+                    $sql = "select date_format(dw_date, '%Y') date, group_concat(consumer_id) consumerIds
+                            from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
+                            and dw_date <= '{$endDate}' and status = 1 group by date";
+                    break;
+            }
+            $res           = $sql ? (new Weixin())->queryBySql($sql) : [];
+            $mcArr         = [];
+            $consumerIdArr = [];
+            foreach ($res as $r) {
+                $cidArr = [];
+                if ($r['consumerIds']) $cidArr = explode(',', $r['consumerIds']);
+                $mcArr[$r['date']] = $cidArr;
+                $consumerIdArr     = array_merge($consumerIdArr, $cidArr);
             }
 
-            $lowArr[]  = $lowCount;
-            $highArr[] = $highCount;
-            $lostArr[] = $totalCount - $lowCount - $highCount;;
-            $allArr[] = $totalCount;
+            $labelRes = $this->getConsumerLabel($consumerIdArr);
+            $lowArr   = [];
+            $highArr  = [];
+            $lostArr  = [];
+            $allArr   = [];
+            $dateArr  = [];
+            $dwDate   = $startDate;
+            while (strtotime($dwDate) <= strtotime($endDate)) {
+                $lowCount      = $highCount = $totalCount = 0;
+                $consumerIdMap = [];
+                $flag          = FALSE;
+                $dateInx       = '';
+                switch ($group) {
+                    case "day":                 //天
+                        $dateInx       = $dwDate;
+                        $consumerIdMap = !empty($mcArr[$dwDate]) ? $mcArr[$dwDate] : [];
+                        $flag          = TRUE;
+                        break;
+                    case "week":                //周
+                        $week = date('Y', strtotime($dwDate)) . date('W', strtotime($dwDate));        //所在周
+                        if ( !in_array($week, $dateArr)) {
+                            $dateInx       = $week;
+                            $consumerIdMap = !empty($mcArr[$week]) ? $mcArr[$week] : [];
+                            $flag          = TRUE;
+                        }
+                        break;
+                    case "month":               //月
+                        $month = date('Y', strtotime($dwDate)) . date('m', strtotime($dwDate));        //所在月
+                        if ( !in_array($month, $dateArr)) {
+                            $dateInx       = $month;
+                            $consumerIdMap = !empty($mcArr[$month]) ? $mcArr[$month] : [];
+                            $flag          = TRUE;
+                        }
+                        break;
+                    case "year":               //年
+                        $year = date('Y', strtotime($dwDate));        //所在年
+                        if ( !in_array($year, $dateArr)) {
+                            $dateInx       = $year;
+                            $consumerIdMap = !empty($mcArr[$year]) ? $mcArr[$year] : [];
+                            $flag          = TRUE;
+                        }
+                        break;
+                }
 
-            $dwDate = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
+                if ($flag) {
+                    foreach ($consumerIdMap as $cId) {
+                        $totalCount++;
+                        $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
+                        switch ($label) {
+                            case WxConsumerInfoModel::LOW_RISK_GROUP:
+                                $lowCount++;
+                                break;
+                            case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                                $highCount++;
+                                break;
+                        }
+                    }
+                    $lowArr[]  = $lowCount;
+                    $highArr[] = $highCount;
+                    $lostArr[] = $totalCount - $lowCount - $highCount;;
+                    $allArr[] = $totalCount;
+                }
+                if ($dateInx && !in_array($dateInx, $dateArr)) $dateArr[] = $dateInx;
+
+                $dwDate = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
+            }
+
+        } catch (\Exception $e) {
+            print_r($e->getMessage());
+            exit();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
         }
 
         return [
@@ -636,8 +747,24 @@ class MedicalCommunityService
     /**
      * 折线数据
      */
-    private function tranceCommunityBreadData($consumerIdArr = [], $cwRes = [], $startDate, $endDate)
+    private function tranceCommunityBreadData($mcId = 0, $startDate, $endDate)
     {
+        if (DateUtil::strDateDiff($endDate, $startDate) > 90) return '日期跨度不能超过90天';
+
+        $model = new Weixin();
+        $table = 't_hospital_medical_community_consumer_record';
+        $sql   = "select consumer_id, dw_date from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
+                                and dw_date <= '{$endDate}' and status = 1";
+
+        $res           = $model->queryBySql($sql);
+        $cwRes         = [];
+        $consumerIdArr = [];
+        foreach ($res as $r) {
+            $cwRes[$r['dw_date']][] = $r['consumer_id'];
+            $consumerIdArr[]        = $r['consumer_id'];
+        }
+        if ( !$consumerIdArr) return [];
+
         $dateArr  = [];
         $dataArr  = [];
         $labelRes = $this->getConsumerLabel($consumerIdArr);
@@ -685,7 +812,7 @@ class MedicalCommunityService
             $startDate  = !empty($params['startDate']) ? $params['startDate'] : '';
             $endDate    = !empty($params['endDate']) ? $params['endDate'] : '';
             $isDownload = !empty($params['isDownload']) ? $params['isDownload'] : 0;
-            if ( !$startDate || !$endDate || strtotime($startDate) >= strtotime($endDate)) {
+            if ( !$startDate || !$endDate || strtotime($startDate) > strtotime($endDate)) {
                 return ['code' => 710001, 'msg' => '请选择正确的时间'];
             }
 
