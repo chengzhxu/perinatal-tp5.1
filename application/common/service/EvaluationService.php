@@ -343,7 +343,7 @@ class EvaluationService
         if(isset($questions[42]) && $questions[42] == 0){           //非初次怀孕
             (isset($questions[31]) && $questions[31] == 1) && ($illnesses['previousBirthHistory'][] = 'GDM史') && (array_push($feature, 'history_gdm'));
             (isset($questions[33]) && $questions[33] == 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
-            (isset($questions[32]) && $questions[32] == 1) && ($illnesses['previousBirthHistory'][] = '妊娠期高血压疾病史') && (array_push($feature, 'gestational_hypertension'));
+            (isset($questions[32]) && $questions[32] == 1) && ($illnesses['previousBirthHistory'][] = '高血压史') && (array_push($feature, 'gestational_hypertension'));
             (isset($questions[28]) && $questions[28] == 1) && ($illnesses['previousBirthHistory'][] = '巨大儿分娩史') && (array_push($feature, 'giant_birth_history'));
             (isset($questions[29]) && $questions[29] == 1) && ($illnesses['previousBirthHistory'][] = '低出生体重儿分娩史') && (array_push($feature, 'low_weight_birth_history'));
             (isset($questions[30]) && $questions[30] == 1) && ($illnesses['previousBirthHistory'][] = '胎儿畸形分娩史');
