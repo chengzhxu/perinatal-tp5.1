@@ -20,10 +20,10 @@ class MedicalCommunityRecordModel
      */
     public function getCommunityRecord(array $where, $field = '*', $page = 1, $pageSize = 10, $orderBy = 'create_time desc')
     {
-        $counts = Db::table($this->table)->where($where)->count();
+        $idArr = Db::table($this->table)->where($where)->field('id')->select();
 
         $list = Db::table($this->table)->where($where)->field($field)->order($orderBy)->page($page, $pageSize)->select();
 
-        return ['list' => $list, 'counts' => $counts];
+        return [$list, $idArr];
     }
 }
