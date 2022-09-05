@@ -43,11 +43,17 @@ class MedicalCommunityService
 
             $field = ['id', 'name', 'province', 'city', 'area', 'qrcode_url as qrcodeUrl', 'status'];
 
-            $res = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
+            $res        = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
+            $list       = $res['list'];
+            $mdIdArr    = array_column($list, 'id');
+            $todayMcRes = $this->getMcConsumerByMc($mdIdArr, date('Y-m-d'));
+            foreach ($list as &$row) {
+                $row['todayCount'] = !empty($todayMcRes[$row['id']]) ? $todayMcRes[$row['id']] : 0;
+            }
 
             $result = [
                 'total'    => $res['counts'],
-                'list'     => $res['list'],
+                'list'     => $list,
                 'page'     => $page,
                 'pageSize' => $pageSize
             ];
@@ -58,6 +64,25 @@ class MedicalCommunityService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+
+    private function getMcConsumerByMc($mcIdArr = [], $date = '')
+    {
+        if ( !$mcIdArr) return [];
+
+        $mcIds = implode(',', $mcIdArr);
+        $sql   = "select mc_id, count(id) as count from t_hospital_medical_community_consumer_record 
+                        where mc_id in ({$mcIds}) and status = 1 ";
+        if ($date) $sql .= " and dw_date = '{$date}' ";
+        $sql      .= " group by mc_id";
+        $todayRes = (new Weixin())->queryBySql($sql);
+        $todayArr = [];
+        foreach ($todayRes as $_t) {
+            $todayArr[$_t['mc_id']] = $_t['count'];
+        }
+
+        return $todayArr;
     }
 
 
