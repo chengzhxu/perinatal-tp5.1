@@ -71,21 +71,22 @@ class MedicalCommunityService
 
     private function getMcConsumerByMc($pageMcIdArr = [], $allMcIdArr, $date = '')
     {
-        if ( !$pageMcIdArr) return [];
-
-        $model = new Weixin();
-        $mcIds = implode(',', $pageMcIdArr);
-        $sql   = "select mc_id, count(id) as count from t_hospital_medical_community_consumer_record 
-                        where mc_id in ({$mcIds}) and status = 1 ";
-        if ($date) $sql .= " and dw_date = '{$date}' ";
-        $sql        .= " group by mc_id";
-        $todayRes   = $model->queryBySql($sql);
         $todayArr   = [];
         $todayCount = 0;                //今日引流数
         $totalCount = 0;                //合计引流数
-        foreach ($todayRes as $_t) {
-            $todayArr[$_t['mc_id']] = $_t['count'];
-            $todayCount             += $_t['count'];
+
+        $model = new Weixin();
+        if ($pageMcIdArr) {
+            $mcIds = implode(',', $pageMcIdArr);
+            $sql   = "select mc_id, count(id) as count from t_hospital_medical_community_consumer_record 
+                        where mc_id in ({$mcIds}) and status = 1 ";
+            if ($date) $sql .= " and dw_date = '{$date}' ";
+            $sql      .= " group by mc_id";
+            $todayRes = $model->queryBySql($sql);
+            foreach ($todayRes as $_t) {
+                $todayArr[$_t['mc_id']] = $_t['count'];
+                $todayCount             += $_t['count'];
+            }
         }
 
         if ($allMcIdArr) {
