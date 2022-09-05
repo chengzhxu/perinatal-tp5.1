@@ -439,7 +439,7 @@ class DataController extends UserInfoController
             }
 
             if (isset($v2['34']) && $v2['34'] != NULL) {
-                $pregnancyComplications .= '胎儿宫内发育受限 ';
+                $pregnancyComplications .= '胎儿生长受限 ';
             }
 
             if (isset($v2['35']) && $v2['35'] != NULL) {
