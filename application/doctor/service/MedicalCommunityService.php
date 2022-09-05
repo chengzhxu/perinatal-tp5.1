@@ -9,7 +9,7 @@ use app\doctor\model\MedicalCommunityModel;
 use app\doctor\model\MedicalCommunityRecordModel;
 use app\utils\Constant;
 use app\utils\DateUtil;
-use app\utils\Exception;
+use app\utils\ExcelUtil;
 use app\utils\QrCodeUtil;
 use think\Db;
 use think\facade\Log;
@@ -45,14 +45,10 @@ class MedicalCommunityService
             $field = ['id', 'name', 'province', 'city', 'area', 'qrcode_url as qrcodeUrl', 'status'];
 
             list($list, $idRes) = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
+            $idArr = $idRes ? array_column($idRes, 'id') : [];
 
-//            if ($isDownload) {
-//                $header = [
-//                    ''
-//                ];
-//            }
+            if ($isDownload) return $this->downloadMcConsumer($idArr);
 
-            $idArr   = $idRes ? array_column($idRes, 'id') : [];
             $mdIdArr = array_column($list, 'id');
             list($todayMcRes, $todayCount, $totalCount) = $this->getMcConsumerByMc($mdIdArr, $idArr, date('Y-m-d'));
             foreach ($list as &$row) {
@@ -76,38 +72,73 @@ class MedicalCommunityService
         }
     }
 
-    private function downloadMcConsumer($consumerIdArr = [])
+    /**
+     * 导出医共体引流用户数据
+     */
+    private function downloadMcConsumer($mcIdArr = [])
     {
         $header = [
             'consumerId'     => '患者ID',
             'consumerName'   => '患者姓名',
-            'gdm'            => 'GDM情况',
+            'groupLabel'     => 'GDM情况',
             'hospitalName'   => '所属医院',
             'departmentName' => '所属科室',
             'mcName'         => '来源医共体',
         ];
 
-        $labelRes = $this->getConsumerLabel($consumerIdArr);
+        $result = [];
 
-        $sql = "SELECT 
-              consumerInfo.*, 
-              userInfo.nickname, 
-              userInfo.openid, 
-              userInfo.unionid, 
-              userInfo.user_type, 
-              userInfo.subscribe_status, 
-              userInfo.subscribe_time, 
-              userInfo.unsubscribe_time, 
-              userInfo.is_delete, 
-              ifnull(warning.weight_warning, 0) weightWarning,
-              warning.remark remark 
-            FROM 
-              `t_wx_consumer_info` consumerInfo 
-              LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
-            WHERE consumerInfo.is_delete = 0 
-              AND userInfo.is_delete = 0 
-              AND userInfo.user_type = 1  ";
+        if ($mcIdArr) {
+            $mcIds  = implode(',', $mcIdArr);
+            $sql    = " select cast(consumerInfo.id  as  char) as consumerId, consumerInfo.real_name as consumerName, 
+                    case consumerInfo.group_label 
+                      WHEN 'low_risk_group' THEN '低风险' 
+                      WHEN 'high_risk_group' THEN '高风险'
+                      ELSE '' END as groupLabel,
+                    hospital.name as hospitalName, 
+                    outpatient.outpatient_name as departmentName, mc.name as mcName
+                    from t_wx_consumer_info consumerInfo 
+                    left join (
+                     select attention_user, attention_source from (
+                    SELECT attention_user, attention_source FROM t_attention
+                    where user_type = 2 and is_delete = 0 
+                    order by attention_time desc 
+                    limit 99999
+                    )A
+                    group by A.attention_user
+                    ) attention on attention.attention_user = consumerInfo.`id` 
+                    inner join t_hospital_outpatient hospitalOutpatient on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
+                    inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
+                    inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id
+                    inner join t_hospital_medical_community_consumer_record mcr on mcr.consumer_id =  consumerInfo.`id` 
+                    inner join t_hospital_medical_community_record mc on mc.id = mcr.mc_id 
+                    where mc.id in ({$mcIds}) and mcr.status = 1 group by consumerInfo.id ";
+            $result = (new Weixin())->queryBySql($sql);
+        }
 
+        $fileName = '医共体引流用户数据';
+        $excel    = new \PHPExcel();
+        $excel->setActiveSheetIndex(0);
+        // 设置工作表名
+        $excel->getActiveSheet()->setTitle($fileName);
+
+        $startRow = 2;
+        ExcelUtil::writeHead($header, $excel);
+
+        ExcelUtil::write($header, $result, $excel, $startRow);
+
+        $fileName .= date('Y-m-d') . '.csv';
+
+        $objWriter = new \PHPExcel_Writer_CSV($excel);
+        $objWriter->setUseBOM(TRUE);
+        ob_get_contents() && ob_end_clean();
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/octet-stream");
+        header("Content-Type: application/download");
+        header('Content-Type: application/vnd.ms-excel; charset=gb18030');
+        header('Content-Disposition:inline;filename=' . $fileName);
+        $objWriter->save('php://output');
+        exit;
     }
 
 
@@ -301,7 +332,7 @@ class MedicalCommunityService
             $model = new Weixin();
 
             $where     = ['id' => $id];
-            $field     = 'id, name, province, city, area, qrcode_url as qrcodeUrl, status';
+            $field     = 'id, name, province, city, area, qrcode_url as qrcodeUrl, status, doctor_id';
             $community = $model->queryCommon($table, $where, $field);
             if ( !$community) ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
 
@@ -310,6 +341,14 @@ class MedicalCommunityService
             $totalCount        = $model->countCommon($cTable, $cWHere);
             $cWHere['dw_date'] = date('Y-m-d');
             $todayCount        = $model->countCommon($cTable, $cWHere);
+
+            $mcAccount = '';           //医共体账户
+            if ( !empty($community['doctor_id'])) {
+                $doctor = $model->queryCommon('t_wx_doctor_info', ['id' => $community['doctor_id']], 'account');
+                if ($doctor) $mcAccount = $doctor['account'];
+            }
+            unset($community['doctor_id']);
+            $community['account'] = $mcAccount;
 
             $result = ['community' => $community, 'totalCount' => $totalCount, 'todayCount' => $todayCount];
 
