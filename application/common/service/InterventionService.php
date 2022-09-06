@@ -256,7 +256,7 @@ class InterventionService
 
                 if (!isset($distribution['oldRecipe'])) {
                     $cardTemplate = (new StudioService())->hotCardTemplate($interventionInfo['hotCardValue']);
-                    $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
+                    $distribution['oldRecipe'] = $cardTemplate ? $cardTemplate['oldRecipe'] : '';
                 }
                 $distribution['consumerInfo'] = $consumerInfo;
                 $distribution['biochemical'] = $biochemical;
@@ -272,7 +272,7 @@ class InterventionService
 
                 if ($interventionInfo['weightRatio'] != null) {
                     $weightRatio = json_decode($interventionInfo['weightRatio'], true);
-                    if (strpos($interventionInfo['weightRatio'], '千卡') === false) {
+                    if (strpos($interventionInfo['weightRatio'], '千卡') === false && !empty($weightRatio['food'])) {
                         foreach ($weightRatio['food'] as $item => $value)
                             $weightRatio['food'][$item]['name'] = $value['name'].$value['weight']."g\n(".$value['heat'].'千卡)';
                     }
