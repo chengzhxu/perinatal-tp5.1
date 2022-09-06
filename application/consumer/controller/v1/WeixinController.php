@@ -97,7 +97,7 @@ class WeixinController
         if ( !empty($postStr)) {
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
-            $logRes = $this->sendRecord((string)$postObj->FromUserName, $postObj);
+            $logRes  = $this->sendRecord((string)$postObj->FromUserName, $postObj);
             if ($logRes == 0 || $logRes == 9) {  // 数据库存在日志，就不允许重复发送消息
                 echo 'success';
                 exit;
@@ -151,6 +151,7 @@ class WeixinController
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
+                \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
@@ -238,7 +239,7 @@ class WeixinController
                     }
 
                     $registerStatus = $conInfo[0]['register_status'];
-                    $isClose = $conInfo[0]['is_close'];
+                    $isClose        = $conInfo[0]['is_close'];
 
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2, 'scan', $registerStatus, $isClose);
                     if ($source_type == 2) {
@@ -477,28 +478,28 @@ class WeixinController
         }
 
         if ($source_type == 3) {
-            $count = $weiXin->countCommon('t_attention', $arr);
+            $count   = $weiXin->countCommon('t_attention', $arr);
             $isClose = 0;
             $isCheck = 0;
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
 
                 //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
-                if($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
-            }else {
+                if ($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
+            } else {
                 //更新绑定时间
                 $weiXin->updateCommon('t_attention', $arr, ['attention_time' => date('Y-m-d H:i:s')]);
 
                 //若医院为用户人数套餐且之前为关闭状态，减少有效数
-                if($consumerClose == 1) $isCheck = 1;
+                if ($consumerClose == 1) $isCheck = 1;
             }
 
-            if($isCheck == 1){
+            if ($isCheck == 1) {
                 $comboFlag = (new PayService())->checkHospitalConsumerCombo(2, $attention_source, $attention_user);
-                if($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+                if ($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 
-            if($consumerClose != $isClose){
+            if ($consumerClose != $isClose) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
             }
         }
@@ -543,6 +544,7 @@ class WeixinController
                 $content = $diyContent['push_content'];
 
                 $model->insertPushLogs($openid, 1, $content, time());
+
                 return $content;
             }
         }
