@@ -716,10 +716,14 @@ class MedicalCommunityService
                         $flag          = TRUE;
                         break;
                     case "week":                //周
-                        $week = date('Y', strtotime($dwDate)) . date('W', strtotime($dwDate));        //所在周
-                        if ( !in_array($week, $dateArr)) {
-                            $dateInx       = $week;
-                            $consumerIdMap = !empty($mcArr[$week]) ? $mcArr[$week] : [];
+                        $year = date('Y', strtotime($dwDate));          //年
+                        $week = date('W', strtotime($dwDate));          //周
+                        $weekNum = $year . $week;
+                        list($weekStart, $weekEnd) = DateUtil::getWeekDate($year, $week, 'Ymd');
+                        $weekDate = $weekStart . '-' . $weekEnd;
+                        if ( !in_array($weekDate, $dateArr)) {
+                            $dateInx       = $weekDate;
+                            $consumerIdMap = !empty($mcArr[$weekNum]) ? $mcArr[$weekNum] : [];
                             $flag          = TRUE;
                         }
                         break;

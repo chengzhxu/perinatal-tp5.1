@@ -12,7 +12,6 @@
 
 namespace app\utils;
 
-
 /**
  * Class DateUtil
  *
@@ -27,7 +26,7 @@ class DateUtil
      * 方法描述 :
      *
      * @param $startTime : 日期类型
-     * @param $endTime   : 日期类型
+     * @param $endTime : 日期类型
      * @return \DateInterval|false
      * @author   rule
      * @datetime 2019/8/3 18:26
@@ -52,7 +51,7 @@ class DateUtil
      *             $startTime - $endTime
      *
      * @param $startTime : 日期类型
-     * @param $endTime   : 日期类型
+     * @param $endTime : 日期类型
      * @return \DateInterval|false
      * @author   rule
      * @datetime 2019/8/3 18:26
@@ -62,12 +61,12 @@ class DateUtil
     {
         $date1 = date_create($startTime);
         $date2 = date_create($endTime);
-        if($date1 < $date2) {
+        if ($date1 < $date2) {
 
-            return -date_diff($date1, $date2)-> days;
+            return -date_diff($date1, $date2)->days;
         }
 
-        return date_diff($date1, $date2)-> days;
+        return date_diff($date1, $date2)->days;
     }
 
     /**
@@ -80,7 +79,8 @@ class DateUtil
      * @datetime 2019/8/9 14:48
      *
      */
-    public static function dateBefore($date, $num) {
+    public static function dateBefore($date, $num)
+    {
         $dateStr = sprintf("%s -%d day", $date, $num);
 
         return date('Y-m-d', strtotime($dateStr));
@@ -94,7 +94,8 @@ class DateUtil
      *
      * @return diffMinutes
      */
-    public static function calculateTimeDiffMinutes($startTime = '', $endTIme = ''){
+    public static function calculateTimeDiffMinutes($startTime = '', $endTIme = '')
+    {
         $startTimeArr = explode(':', $startTime);
         $endTimeArr   = explode(':', $endTIme);
 
@@ -104,5 +105,27 @@ class DateUtil
         $diff2 = intval($endTimeArr[1]) - intval($startTimeArr[1]);
 
         return $diff1 + $diff2;
+    }
+
+    /**
+     * 根据年和周数获取对应的日期
+     */
+    public static function getWeekDate($year, $weeknum, $format)
+    {
+        if(!$format) $format = 'Y-m-d';
+        $firstdayofyear = mktime(0, 0, 0, 1, 1, $year);
+        $firstweekday   = date('N', $firstdayofyear);
+        $firstweenum    = date('W', $firstdayofyear);
+        if ($firstweenum == 1) {
+            $day       = (1 - ($firstweekday - 1)) + 7 * ($weeknum - 1);
+            $startdate = date($format, mktime(0, 0, 0, 1, $day, $year));
+            $enddate   = date($format, mktime(0, 0, 0, 1, $day + 6, $year));
+        } else {
+            $day       = (9 - $firstweekday) + 7 * ($weeknum - 1);
+            $startdate = date($format, mktime(0, 0, 0, 1, $day, $year));
+            $enddate   = date($format, mktime(0, 0, 0, 1, $day + 6, $year));
+        }
+
+        return [$startdate, $enddate];
     }
 }
