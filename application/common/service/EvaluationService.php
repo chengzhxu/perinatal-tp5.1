@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\AnswerModel;
 use app\common\model\LogGroupModel;
 use app\common\model\PregnancyScreeningResultModel;
@@ -28,7 +27,7 @@ use app\utils\Constant;
 class EvaluationService
 {
 
-    private $userType = null;
+    private $userType = NULL;
 
     public static function getConstants()
     {
@@ -52,10 +51,10 @@ class EvaluationService
                         'advanced_age'              => '年龄>=35岁',
                         'less_age'                  => '年龄<=18岁',
                         'polycystic_ovary_syndrome' => '多囊卵巢综合症PCOS',
-                        'hyperuricemia' => '高尿酸血症',
-                        'hepatitis_b' => '乙肝表面抗原阳性HBsAg(+)',
-                        'over_hemoglobin' => '血红蛋白大于130g/L',
-                        'vvc' => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
+                        'hyperuricemia'             => '高尿酸血症',
+                        'hepatitis_b'               => '乙肝表面抗原阳性HBsAg(+)',
+                        'over_hemoglobin'           => '血红蛋白大于130g/L',
+                        'vvc'                       => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
                         'history_gdm'               => '妊娠糖尿病史',
                         'giant_birth_history'       => '巨大儿分娩史',
                         'multiplets'                => '本次怀孕多胎',
@@ -83,21 +82,20 @@ class EvaluationService
     }
 
 
-
     /**
      * 插入答案
      *
+     * @param int $consumerId
+     * @param array $data
+     * @return bool
      * @author   Dylan
      * @datetime 2019-08-03 18:05
-     * @param  int  $consumerId
-     * @param  array  $data
-     * @return bool
      */
     public function answer($consumerId, $data, $flag = 0)
     {
-        if (empty($consumerId)) return false;
+        if (empty($consumerId)) return FALSE;
 
-        if (empty($data)) return false;
+        if (empty($data)) return FALSE;
 
         $list = [];
         foreach ($data as $item) {
@@ -110,7 +108,7 @@ class EvaluationService
 
         if ($flag == 1) {
             $model = new RiskScreeningAnswerModel();
-        }elseif ($flag == 2) {
+        } else if ($flag == 2) {
             $model = new PregnancyScreeningResultModel();
         } else {
             $model = new AnswerModel;
@@ -119,10 +117,10 @@ class EvaluationService
         try {
             $model->saveAll($list);
         } catch (\Exception $e) {
-            return false;
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
 
     }
 
@@ -130,14 +128,14 @@ class EvaluationService
     /**
      * 获得孕妇端疾病标签
      *
-     * @author   Dylan
-     * @datetime 2019-08-16 17:08
-     *
-     * @param  WxConsumerInfoModel  $consumer
+     * @param WxConsumerInfoModel $consumer
      * @param $questionList
      * @param $bmi
      * @param $age
      * @return array
+     * @author   Dylan
+     * @datetime 2019-08-16 17:08
+     *
      */
     public function getGroupLabel(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
     {
@@ -163,7 +161,7 @@ class EvaluationService
         }
 
         $illnesses = [];
-        $feature = [];
+        $feature   = [];
         if (isset($questions[11]) && $questions[11] == 1) {
 
             $groupItem = WxConsumerInfoModel::DISEASE_GROUP;
@@ -298,13 +296,19 @@ class EvaluationService
         ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
         ($age >= 35) && ($illnesses['age'][] = '≥ 35') && (array_push($feature, 'advanced_age'));
         ($age <= 18) && ($illnesses['age'][] = '≤ 18') && (array_push($feature, 'less_age'));
-        if(isset($questions[11]) && $questions[11] == 1) {
+        if (isset($questions[11]) && $questions[11] == 1) {
             $diabetesStr = '糖尿病';
-            if(isset($questions[1101])){
-                switch ($questions[1101]){
-                    case 1: $diabetesStr .= '(1型)';break;
-                    case 2: $diabetesStr .= '(2型)';break;
-                    case 3: $diabetesStr .= '(其他)';break;
+            if (isset($questions[1101])) {
+                switch ($questions[1101]) {
+                    case 1:
+                        $diabetesStr .= '(1型)';
+                        break;
+                    case 2:
+                        $diabetesStr .= '(2型)';
+                        break;
+                    case 3:
+                        $diabetesStr .= '(其他)';
+                        break;
                 }
             }
             $illnesses['medical_history'][] = $diabetesStr;
@@ -324,7 +328,7 @@ class EvaluationService
         (isset($questions[50]) && $questions[50] == 1) && ($illnesses['medical_history'][] = '血红蛋白大于130g/L') && (array_push($feature, 'over_hemoglobin'));
         (isset($questions[2001]) && !empty($questions[2001])) && ($illnesses['medical_history'][] = $questions[2001]);
 
-        if(isset($questions[21]) && $questions[21] == 1){
+        if (isset($questions[21]) && $questions[21] == 1) {
             (isset($questions[2101]) && $questions[2101] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有糖尿病';
             (isset($questions[2102]) && $questions[2102] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有糖尿病';
             (isset($questions[2103]) && $questions[2103] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹糖尿病';
@@ -334,13 +338,13 @@ class EvaluationService
             }
         }
 
-        if(isset($questions[22]) && $questions[22] == 1){
+        if (isset($questions[22]) && $questions[22] == 1) {
             (isset($questions[2201]) && $questions[2201] == 1) && $illnesses['pastFamilyHistory'][] = '父亲患有高血压';
             (isset($questions[2202]) && $questions[2202] == 1) && $illnesses['pastFamilyHistory'][] = '母亲患有高血压';
             (isset($questions[2203]) && $questions[2203] == 1) && $illnesses['pastFamilyHistory'][] = '兄弟姐妹高血压';
         }
 
-        if(isset($questions[42]) && $questions[42] == 0){           //非初次怀孕
+        if (isset($questions[42]) && $questions[42] == 0) {           //非初次怀孕
             (isset($questions[31]) && $questions[31] == 1) && ($illnesses['previousBirthHistory'][] = 'GDM史') && (array_push($feature, 'history_gdm'));
             (isset($questions[33]) && $questions[33] == 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
             (isset($questions[32]) && $questions[32] == 1) && ($illnesses['previousBirthHistory'][] = '高血压史') && (array_push($feature, 'gestational_hypertension'));
@@ -349,12 +353,19 @@ class EvaluationService
             (isset($questions[30]) && $questions[30] == 1) && ($illnesses['previousBirthHistory'][] = '胎儿畸形分娩史');
 
             $abortionCount = 0;     //流产次数
-            if(isset($questions[46])) $abortionCount += $questions[46];     //人工流产
-            if(isset($questions[25])) $abortionCount += $questions[25];     //自然流产
-            if($abortionCount >= 3) $illnesses['previousBirthHistory'][] = '流产≥3次';
+            if (isset($questions[46])) $abortionCount += $questions[46];     //人工流产
+            if (isset($questions[25])) $abortionCount += $questions[25];     //自然流产
+            if ($abortionCount >= 3) $illnesses['previousBirthHistory'][] = '流产≥3次';
             (isset($questions[51]) && $questions[51] >= 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
             (isset($questions[56]) && $questions[56] == 1) && ($illnesses['previousBirthHistory'][] = '既往妊娠并发症');
-            (isset($questions[57]) && $questions[57] == 1) && ($illnesses['previousBirthHistory'][] = '剖宫产史');
+            if (isset($questions[57])) {
+                if (isset($questions[5701]) && $questions[5701] == 1) {
+                    $illnesses['previousBirthHistory'][] = '剖宫产＜24个月';
+                } else if ($questions[57] == 1) {
+                    $illnesses['previousBirthHistory'][] = '剖宫产史';
+                }
+                (isset($questions[5702]) && $questions[5702] == 1) && ($illnesses['previousBirthHistory'][] = '顺产＜6个月');
+            }
             (isset($questions[5202]) && $questions[5202] == 2) && ($illnesses['previousBirthHistory'][] = '产钳助产史');
         }
 
@@ -383,7 +394,7 @@ class EvaluationService
             array_push($feature, 'anemia_pregnancy');
         }
 
-        if (!empty($illnesses)) {
+        if ( !empty($illnesses)) {
             $groupItem = Constant::HIGH_RISK_GROUP;
         }
 
@@ -393,14 +404,14 @@ class EvaluationService
     /**
      * 获得用户疾病标签
      *
+     * @param WxConsumerInfoModel $consumer
+     * @param bool $withGroupLabel
+     * @return array
      * @author   Dylan
      * @datetime 2019/9/19 20:40
      *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param  bool  $withGroupLabel
-     * @return array
      */
-    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = true)
+    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE)
     {
         $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id);
 
@@ -408,7 +419,7 @@ class EvaluationService
 
         $groupLabels = $constants[$consumer->group_label];
         foreach ($groupLabels as $key => $value) {
-            if (!in_array($key, $illnessLabels)) {
+            if ( !in_array($key, $illnessLabels)) {
                 unset($groupLabels[$key]);
             }
         }
@@ -419,14 +430,14 @@ class EvaluationService
     /**
      * 获取疾病标签string
      *
+     * @param WxConsumerInfoModel $consumer
+     * @param bool $withGroupLabel
+     * @return string
      * @author   Dylan
      * @datetime 2019/11/15 17:14
      *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param  bool                 $withGroupLabel
-     * @return string
      */
-    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = true)
+    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE)
     {
         $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel);
 
@@ -436,10 +447,10 @@ class EvaluationService
                 $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';
                 break;
             case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
-                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '患有<br />' .join('和', $illnessLabels);
+                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '患有<br />' . join('和', $illnessLabels);
                 break;
             case WxConsumerInfoModel::HIGH_RISK_GROUP:
-                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '存在以下因素<br />• ' .join('<br />• ', $illnessLabels);
+                $illnessLabelString = empty($illnessLabels) ? '手动转组' : '存在以下因素<br />• ' . join('<br />• ', $illnessLabels);
                 break;
             case WxConsumerInfoModel::DISEASE_GROUP:
                 $illnessLabelString = '有糖尿病史';
@@ -455,17 +466,17 @@ class EvaluationService
     /**
      * 疾病标签
      *
-     * @author   Dylan
-     * @datetime 2019-08-17 17:13
-     *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param  array  $illnesses
+     * @param WxConsumerInfoModel $consumer
+     * @param array $illnesses
      * @return bool|\think\Collection
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2019-08-17 17:13
+     *
      */
     public function doIllness(WxConsumerInfoModel $consumer, $illnesses = [])
     {
@@ -474,7 +485,7 @@ class EvaluationService
         $data = [];
         foreach ($illnesses as $illness) {
             $data[] = [
-                'consumer_id' => $consumer->id,
+                'consumer_id'   => $consumer->id,
                 'illness_label' => $illness,
             ];
         }
@@ -486,24 +497,24 @@ class EvaluationService
     /**
      * 获得测评结果总结语
      *
+     * @param WxConsumerInfoModel $consumer
+     * @param bool $isAlter
+     * @param bool $originalGroupLabel
+     * @return array|string
      * @author   Dylan
      * @datetime 2019-08-19 20:42
      *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param  bool  $isAlter
-     * @param  bool  $originalGroupLabel
-     * @return array|string
      */
-    public function getSuggestion(WxConsumerInfoModel $consumer, $isAlter = false, $originalGroupLabel = false)
+    public function getSuggestion(WxConsumerInfoModel $consumer, $isAlter = FALSE, $originalGroupLabel = FALSE)
     {
         $consumerId = $consumer->id;
 
-        $txt = '';
+        $txt     = '';
         $keyword = [];
         if ($originalGroupLabel) {
             if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
                 $keyword = ['疾病组'];
-                $txt = '亲爱的孕妈妈，由于您的血糖超过诊断标准，您被转入疾病组。
+                $txt     = '亲爱的孕妈妈，由于您的血糖超过诊断标准，您被转入疾病组。
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 • 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 • 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加。
@@ -513,30 +524,30 @@ class EvaluationService
             } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP, WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
                 // 低危组、其他疾病组转高危组
                 $keyword = ['妊娠糖尿病', '高危人群'];
-                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群。
+                $txt     = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群。
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 • 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 • 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加。
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊。';
-            } else if($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP])) {
-                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label]);
+            } else if ($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP])) {
+                $txt     = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label]);
                 $keyword = [''];
             }
         }
 
         $txt = str_replace("\n", "<br />", $txt);
 
-        if (!empty($txt)) return [$txt, $keyword];
+        if ( !empty($txt)) return [$txt, $keyword];
 
         // 获取疾病标签
         $consumerIllnesses = [];
-        if (!$isAlter) {
+        if ( !$isAlter) {
             $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
         }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
             $keyword = ['糖尿病'];
-            $txt = '亲爱的孕妈妈，您已患有糖尿病，需要引起重视
+            $txt     = '亲爱的孕妈妈，您已患有糖尿病，需要引起重视
 
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
@@ -546,7 +557,6 @@ class EvaluationService
 
 因此，建议孕妈妈及时向医生咨询，并注意监测孕期血糖情况，定期复诊
 ';
-
 
         } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP) {
             $msg = [];
@@ -621,14 +631,14 @@ class EvaluationService
 
             } else if (in_array('high_blood_pressure', $consumerIllnesses)) {
                 $keyword = ['高血压'];
-                $txt = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
+                $txt     = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
 妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。妊娠期高血压与膳食有着密不可分的联系。
 因此建议孕妈妈及时向医生咨询，并关注日常的饮食，定期复诊
 ';
 
             } else if (in_array('hyperlipidemia', $consumerIllnesses)) {
                 $keyword = ['高脂血症'];
-                $txt = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
+                $txt     = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
 因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
 ';
             }
@@ -643,13 +653,13 @@ class EvaluationService
     /**
      * 新增测评结果记录
      *
+     * @param WxConsumerInfoModel $consumer
+     * @param $txt
+     * @param array $keyword
+     * @return bool
      * @author   Dylan
      * @datetime 2019-08-19 16:16
      *
-     * @param  WxConsumerInfoModel  $consumer
-     * @param $txt
-     * @param  array  $keyword
-     * @return bool
      */
     public function addResult(WxConsumerInfoModel $consumer, $txt, $keyword = [])
     {
@@ -660,14 +670,14 @@ class EvaluationService
     /**
      * 获得测评结果记录
      *
-     * @author   Dylan
-     * @datetime 2019-08-19 16:17
-     *
-     * @param  WxConsumerInfoModel  $consumer
+     * @param WxConsumerInfoModel $consumer
      * @return \app\common\model\ConsumerEvaluationResultModel|array|\PDOStatement|string|\think\Model
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-19 16:17
+     *
      */
     public function getResult(WxConsumerInfoModel $consumer)
     {
