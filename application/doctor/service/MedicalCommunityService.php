@@ -75,7 +75,7 @@ class MedicalCommunityService
     /**
      * 导出医共体引流用户数据
      */
-    private function downloadMcConsumer($mcIdArr = [])
+    private function downloadMcConsumer($mcId = NULL, $hospitalId = 0, $startData = '', $endData = '')
     {
         $header = [
             'consumerId'     => '患者ID',
@@ -86,35 +86,7 @@ class MedicalCommunityService
             'mcName'         => '来源医共体',
         ];
 
-        $result = [];
-
-        if ($mcIdArr) {
-            $mcIds  = implode(',', $mcIdArr);
-            $sql    = " select cast(consumerInfo.id  as  char) as consumerId, consumerInfo.real_name as consumerName, 
-                    case consumerInfo.group_label 
-                      WHEN 'low_risk_group' THEN '低风险' 
-                      WHEN 'high_risk_group' THEN '高风险'
-                      ELSE '' END as groupLabel,
-                    hospital.name as hospitalName, 
-                    outpatient.outpatient_name as departmentName, mc.name as mcName
-                    from t_wx_consumer_info consumerInfo 
-                    left join (
-                     select attention_user, attention_source from (
-                    SELECT attention_user, attention_source FROM t_attention
-                    where user_type = 2 and is_delete = 0 
-                    order by attention_time desc 
-                    limit 99999
-                    )A
-                    group by A.attention_user
-                    ) attention on attention.attention_user = consumerInfo.`id` 
-                    inner join t_hospital_outpatient hospitalOutpatient on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
-                    inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
-                    inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id
-                    inner join t_hospital_medical_community_consumer_record mcr on mcr.consumer_id =  consumerInfo.`id` 
-                    inner join t_hospital_medical_community_record mc on mc.id = mcr.mc_id 
-                    where mc.id in ({$mcIds}) and mcr.status = 1 group by consumerInfo.id ";
-            $result = (new Weixin())->queryBySql($sql);
-        }
+        $result = $this->getExportMcData($mcId, $hospitalId, $startData, $endData);
 
         $fileName = '医共体引流用户数据';
         $excel    = new \PHPExcel();
@@ -139,6 +111,56 @@ class MedicalCommunityService
         header('Content-Disposition:inline;filename=' . $fileName);
         $objWriter->save('php://output');
         exit;
+    }
+
+
+    /**
+     * 查询要下载的医共体数据
+     */
+    private function getExportMcData($mcId = NULL, $hospitalId = 0, $startDate = '', $endData = '')
+    {
+        if ( !$mcId && !$hospitalId) return [];
+
+        $sql = " select cast(consumerInfo.id  as  char) as consumerId, consumerInfo.real_name as consumerName, 
+                    case consumerInfo.group_label 
+                      WHEN 'low_risk_group' THEN '低风险' 
+                      WHEN 'high_risk_group' THEN '高风险'
+                      ELSE '' END as groupLabel,
+                    hospital.name as hospitalName, 
+                    outpatient.outpatient_name as departmentName, mc.name as mcName
+                    from t_wx_consumer_info consumerInfo 
+                    left join (
+                     select attention_user, attention_source from (
+                    SELECT attention_user, attention_source FROM t_attention
+                    where user_type = 2 and is_delete = 0 
+                    order by attention_time desc 
+                    limit 99999
+                    )A
+                    group by A.attention_user
+                    ) attention on attention.attention_user = consumerInfo.`id` 
+                    inner join t_hospital_outpatient hospitalOutpatient on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
+                    inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
+                    inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id
+                    inner join t_hospital_medical_community_consumer_record mcr on mcr.consumer_id =  consumerInfo.`id` 
+                    inner join t_hospital_medical_community_record mc on mc.id = mcr.mc_id 
+                    where mcr.status = 1 ";
+
+        if ($hospitalId) {
+            $sql .= " and mcr.hospital_id = " . $hospitalId;
+        } else {
+            if (is_array($mcId)) {
+                $mcIds = implode(',', $mcId);
+                $sql   .= " and mc.id in ({$mcIds})";
+            } else {
+                $sql .= " and mc.id = " . $mcId;
+            }
+        }
+
+        if ($startDate && $endData) $sql .= " and mcr.dw_date >= '{$startDate}' and mcr.dw_date <= '{$endData}'";
+
+        $sql .= " group by consumerInfo.id";
+
+        return (new Weixin())->queryBySql($sql);
     }
 
 
@@ -475,7 +497,7 @@ class MedicalCommunityService
             'account'          => $params['account'],
             'account_password' => $password,
             'user_id'          => $userInfoId,
-            'account_type'     => 'Constant::MEDICAL_COMMUNITY_DEFAULT_CODE'
+            'account_type'     => Constant::MEDICAL_COMMUNITY_DEFAULT_CODE
         ];
         $docId  = $model->insertCommon('t_wx_doctor_info', $doctor);
         if ( !$docId) return "账号创建失败";
@@ -631,6 +653,9 @@ class MedicalCommunityService
                 return ['code' => 710001, 'msg' => '请选择正确的时间'];
             }
 
+            //下载
+            if ($isDownload) return $this->downloadMcConsumer($params['id'], 0, $startDate, $endDate);
+
             $type  = !empty($params['type']) ? $params['type'] : 'broken';
             $group = !empty($params['group']) ? $params['group'] : 'day';           //仅折线图
 
@@ -716,8 +741,8 @@ class MedicalCommunityService
                         $flag          = TRUE;
                         break;
                     case "week":                //周
-                        $year = date('Y', strtotime($dwDate));          //年
-                        $week = date('W', strtotime($dwDate));          //周
+                        $year    = date('Y', strtotime($dwDate));          //年
+                        $week    = date('W', strtotime($dwDate));          //周
                         $weekNum = $year . $week;
                         list($weekStart, $weekEnd) = DateUtil::getWeekDate($year, $week, 'Ymd');
                         $weekDate = $weekStart . '-' . $weekEnd;
@@ -859,7 +884,11 @@ class MedicalCommunityService
                 return ['code' => 710001, 'msg' => '请选择正确的时间'];
             }
 
-            $model         = new Weixin();
+            $model = new Weixin();
+
+            //下载
+            if ($isDownload) return $this->downloadMcConsumer(0, $params['hospitalId'], $startDate, $endDate);
+
             $sql           = "select a.mc_id, b.name, GROUP_CONCAT(a.consumer_id) as consumerIds, count(a.id) as count
                     from t_hospital_medical_community_consumer_record a  
                     inner join t_hospital_medical_community_record b on a.mc_id = b.id 
@@ -906,6 +935,46 @@ class MedicalCommunityService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+
+    /**
+     * 获取工作台引流数据
+     */
+    public function getWorkbenchMcData($hospitalId = 0)
+    {
+        $mcConsumerCount = 0;                   //引流用户数
+        $mcReportCount   = 0;                   //用户报告数
+        if ($hospitalId) {
+            $model = new Weixin();
+            $date  = date('Y-m-d');
+
+            $sql  = "select consumer_id from t_hospital_medical_community_consumer_record 
+                    where hospital_id = {$hospitalId} and dw_date = '{$date}' and status = 1 group by consumer_id";
+            $cRes = $model->queryBySql($sql);
+
+            if ($cRes) {
+                $mcConsumerCount = count($cRes);
+                $consumerIdArr   = array_column($cRes, 'consumer_id');
+
+                $countWhere    = [
+                    ['consumer_id', 'in', $consumerIdArr],
+                    ['is_delete', '=', 0],
+                    ['create_time', '>=', $date . ' 00:00:00']
+                ];
+                $mcReportCount += $model->countCommon('t_log_intervention', $countWhere);               //GDM
+                $mcReportCount += $model->countCommon('t_ffq_questionnaire_result', $countWhere);       //FFQ
+                $mcReportCount += $model->countCommon('t_food_accurate', $countWhere);       //膳食
+                $mcReportCount += $model->countCommon('t_weight_report', $countWhere);       //体重
+                $mcReportCount += $model->countCommon('t_blood_report', $countWhere);       //血糖
+
+                $countWhere[]  = ['is_audio', '=', 0];
+                $mcReportCount += $model->countCommon('t_risk_screening_result', $countWhere);       //高危筛查
+            }
+
+        }
+
+        return [$mcConsumerCount, $mcReportCount];
     }
 
 

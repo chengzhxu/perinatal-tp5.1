@@ -10,6 +10,7 @@ use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
 use app\doctor\model\VisitRecordModel;
 use app\doctor\model\WeightModel;
+use app\doctor\service\MedicalCommunityService;
 use app\utils\CommonUtil;
 use app\utils\Constant;
 use think\Request;
@@ -30,10 +31,10 @@ class ClientController extends UserInfoController
     /**
      * 方法描述 获取面板数据（初诊人数、随访管理待就诊人数、患者库总数量、体重异常人数）
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-08-24 16:48:30
      * @name time
-     * @param Request $request
      */
     public function getPanelData()
     {
@@ -41,42 +42,47 @@ class ClientController extends UserInfoController
         $outpatientId = $this->userInfo['relOutpatientId'];
 
         $result = [
-            'bothManagement' => 0,
-            'visitManagement' => 0,
-            'noSignVisit' => 0,
-            'signVisit' => 0,
+            'bothManagement'   => 0,
+            'visitManagement'  => 0,
+            'noSignVisit'      => 0,
+            'signVisit'        => 0,
             'weightWarningNum' => 0,
         ];
         // 获取初诊人数
-        $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
-        $studioModel = new StudioModel();
+        $row[]               = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
+        $studioModel         = new StudioModel();
         $countBothManagement = $studioModel->countBoth($row, []);
 
-        if (!empty($countBothManagement) && isset($countBothManagement[0])) {
+        if ( !empty($countBothManagement) && isset($countBothManagement[0])) {
             $result['bothManagement'] = $countBothManagement[0]['num'];
         }
 
         // 获取随访管理待就诊人数
-        $visitModel = new VisitModel();
-        $date = date('Y-m-d', time());
-        $dayNoSignNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 0]);
+        $visitModel            = new VisitModel();
+        $date                  = date('Y-m-d', time());
+        $dayNoSignNum          = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', ['is_sign' => 0]);
         $result['noSignVisit'] = $dayNoSignNum;
 
         // 查询今日随访总人数
-        $signNum = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
+        $signNum                   = $visitModel->countNum($outpatientId, $date, '%Y-%m-%d', []);
         $result['visitManagement'] = $signNum;
 
         // 计算 已就诊人数
         $result['signVisit'] = $signNum - $dayNoSignNum;
 
-        $visitRecordModel  = new VisitRecordModel();
-        $result['dayVisitNum'] = $visitRecordModel->countVisitNum($outpatientId, $date);    //今日复诊量
+        $visitRecordModel          = new VisitRecordModel();
+        $result['dayVisitNum']     = $visitRecordModel->countVisitNum($outpatientId, $date);    //今日复诊量
         $result['daySignVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $date);//今日预约到诊量
 
         // 计算体重异常的人数
-        $clientModel = new ClientModel();
-        $weightWarningNum = $clientModel->countWeightWarning($outpatientId);
+        $clientModel                = new ClientModel();
+        $weightWarningNum           = $clientModel->countWeightWarning($outpatientId);
         $result['weightWarningNum'] = isset($weightWarningNum[0]['total']) ? $weightWarningNum[0]['total'] : 0;
+
+        //医共体引流数据
+        list($mcConsumerCount, $mcReportCount) = (new MedicalCommunityService())->getWorkbenchMcData($this->userInfo['hospital_id']);
+        $result['mcConsumerCount'] = $mcConsumerCount;
+        $result['mcReportCount']   = $mcReportCount;
 
         self::returnMsg(200, $result);
     }
@@ -91,7 +97,7 @@ class ClientController extends UserInfoController
 
         $consumerInfo = (new InterventionModel())->selectConsumerInfo($consumerId);
 
-        if ($consumerInfo['groupLabel'] == null || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+        if ($consumerInfo['groupLabel'] == NULL || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
             $flag = 1;
         } else {
             $flag = 2;
@@ -103,24 +109,25 @@ class ClientController extends UserInfoController
 
     /**
      * 记录医院服务到期提醒 log
-    */
-    public function rememberServiceRemind(){
-        $doctorId = $this->userInfo['id'];
+     */
+    public function rememberServiceRemind()
+    {
+        $doctorId   = $this->userInfo['id'];
         $hospitalId = $this->userInfo['hospital_id'];
 
-        if($doctorId && $hospitalId) {
-            $model = new Weixin();
+        if ($doctorId && $hospitalId) {
+            $model   = new Weixin();
             $nowTime = date('Y-m-d H:i:s');
 
             $params = [
                 'hospital_id' => $hospitalId,
-                'doctor_id' => $doctorId
+                'doctor_id'   => $doctorId
             ];
             $remind = $model->queryCommon('t_hospital_service_remind_log', $params, 'id');
             if (empty($remind)) {
                 $params['remind_time'] = $nowTime;
                 $model->insertCommon('t_hospital_service_remind_log', $params);
-            }else{
+            } else {
                 $model->updateCommon(
                     't_hospital_service_remind_log',
                     ['id' => $remind['id']],
