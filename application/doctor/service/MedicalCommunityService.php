@@ -681,9 +681,6 @@ class MedicalCommunityService
      */
     private function tranceCommunityBrokenData($mcId = 0, $startDate, $endDate, $group = 'day')
     {
-//        $week = date('m',strtotime('2022-01-13'));
-//        print_r($week);exit();
-
         try {
             $table = 't_hospital_medical_community_consumer_record';
             $sql   = '';
@@ -794,8 +791,6 @@ class MedicalCommunityService
             }
 
         } catch (\Exception $e) {
-            print_r($e->getMessage());
-            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             return [];
