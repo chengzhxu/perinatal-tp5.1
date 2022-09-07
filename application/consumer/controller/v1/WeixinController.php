@@ -302,7 +302,6 @@ class WeixinController
         $access_token = $obj->getAccessToken();
 
         // 获取用户 信息
-//        $url = $this->__CreateOauthUrlForUserinfo($access_token, $openid);
         $url = sprintf(WxUrlConstant::GET_OAUTH_USERINFO, $access_token, $openid);
         \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ getWxUserInfoUrl ]" . $url, 'log');
         $ch  = curl_init();//初始化curl
