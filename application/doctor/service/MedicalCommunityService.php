@@ -256,7 +256,7 @@ class MedicalCommunityService
             $hospitalWhere = ['hospital_id' => $params['hospitalId']];
             $mcb           = $model->queryCommon($mcbTable, $hospitalWhere, '*');
             if ( !$mcb) {          //默认配置
-                $count     = config('app.hospital_medical_community_count') ?? 0;
+                $count     = config('app.hospital_medical_community_count') ?? 20;
                 $usedCount = $model->countCommon($table, $hospitalWhere);
                 $useCount  = $count - $usedCount;
             } else {
@@ -654,7 +654,7 @@ class MedicalCommunityService
             }
 
             //下载
-            if ($isDownload) return $this->downloadMcConsumer($params['id'], 0, $startDate, $endDate);
+            if ($isDownload) $this->downloadMcConsumer($params['id'], 0, $startDate, $endDate);
 
             $type  = !empty($params['type']) ? $params['type'] : 'broken';
             $group = !empty($params['group']) ? $params['group'] : 'day';           //仅折线图
@@ -697,7 +697,7 @@ class MedicalCommunityService
                             and dw_date <= '{$endDate}' and status = 1 group by date";
                     break;
                 case "month":               //月
-                    if (DateUtil::strDateDiff($endDate, $startDate) > 240) return '按月查询日期跨度不能超过240天';
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 730) return '按月查询日期跨度不能超过730天';
                     $sql = "select date_format(dw_date, '%Y%m') date, group_concat(consumer_id) consumerIds
                             from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
                             and dw_date <= '{$endDate}' and status = 1 group by date";
@@ -881,7 +881,7 @@ class MedicalCommunityService
             $model = new Weixin();
 
             //下载
-            if ($isDownload) return $this->downloadMcConsumer(0, $params['hospitalId'], $startDate, $endDate);
+            if ($isDownload) $this->downloadMcConsumer(0, $params['hospitalId'], $startDate, $endDate);
 
             $sql           = "select a.mc_id, b.name, GROUP_CONCAT(a.consumer_id) as consumerIds, count(a.id) as count
                     from t_hospital_medical_community_consumer_record a  
