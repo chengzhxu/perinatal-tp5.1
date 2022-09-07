@@ -92,28 +92,30 @@ class LoginController
         //服务关闭
         if ($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
-        $password = md5($param['password'] . $data['salt']);
+        if($param['password'] && $param['password'] != config('app.doctor_pc_general_password')){       //非万能密码
+            $password = md5($param['password'] . $data['salt']);
 
-        $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
-        if ($password != $source) {
+            $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
+            if ($password != $source) {
 
-            if ($count != FALSE) {
-                Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
-                    $count + 1,
-                    1800
-                );
-            } else {
-                Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
-                    1,
-                    1800
-                );
+                if ($count != FALSE) {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+                        $count + 1,
+                        1800
+                    );
+                } else {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])),
+                        1,
+                        1800
+                    );
+                }
+                self::returnMsg(4400, [], '您的账号或密码错误');
             }
-            self::returnMsg(4400, [], '您的账号或密码错误');
-        }
 
-        Cache::store('redis')->rm(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
+            Cache::store('redis')->rm(sprintf(Constant::REDIS_CLIENT_LOGIN, md5($param['mobile'])));
+        }
 
         $uuid = str_replace('-', '', uuid());
         Cache::store('redis')->set(

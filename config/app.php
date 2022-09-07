@@ -226,4 +226,7 @@ return [
     'family_doctor_config' => [
         'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
     ],
+
+    //医生PC端万能密码
+    'doctor_pc_general_password' => env('DOCTOR_PC_GENERAL_PASSWORD', 'perinatalpwd#101'),
 ];
