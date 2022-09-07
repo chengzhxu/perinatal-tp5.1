@@ -97,6 +97,7 @@ class WechatController extends Controller
             ['openid' => $data['openid'], 'user_type' => 1, 'is_delete' => 0],
             'id, unionid, openid, nickname, head_img_url headimgurl, sex'
         );
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";weiXinUserInfo:", 'log', json_encode($userInfo));
 
         if (empty($userInfo)) {
             //获取微信用户信息
