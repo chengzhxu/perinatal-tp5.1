@@ -297,7 +297,6 @@ class WeixinController
 
     public function getWxUserInfo($openid)
     {
-
         $obj      = new WechatUtilNew($this->wechat_config);
         $access_token = $obj->getAccessToken();
 
