@@ -883,12 +883,19 @@ class MedicalCommunityService
             //下载
             if ($isDownload) $this->downloadMcConsumer(0, $params['hospitalId'], $startDate, $endDate);
 
-            $sql           = "select a.mc_id, b.name, GROUP_CONCAT(a.consumer_id) as consumerIds, count(a.id) as count
-                    from t_hospital_medical_community_consumer_record a  
-                    inner join t_hospital_medical_community_record b on a.mc_id = b.id 
-                    where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
-                    and a.dw_date <= '{$endDate}' and a.status = 1 
-                     group by a.mc_id order by count desc";
+            $sql           = "select x.id mc_id, x.name, t1.consumerIds, IFNULL(t1.count,0) count from t_hospital_medical_community_record x 
+                        left join 
+                        (
+                        select 
+                        b.id as id,
+                        GROUP_CONCAT(a.consumer_id) as consumerIds, 
+                        count(a.id) count 
+                        from t_hospital_medical_community_consumer_record a  
+                        left join t_hospital_medical_community_record b on a.mc_id = b.id 
+                        where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
+                        and a.dw_date <= '{$endDate}' and a.status=1 
+                        group by b.id
+                        ) as t1 on x.id = t1.id order by t1.count desc";
             $res           = $model->queryBySql($sql);
             $ConsumerIdArr = [];
             $communityArr  = [];
