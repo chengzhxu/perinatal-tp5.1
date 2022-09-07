@@ -33,8 +33,7 @@ class UserService
         $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, head_img_url');
 
         if ( !empty($wxuserInfo)) {
-            if ( !$wxuserInfo['head_img_url'] || $wxuserInfo['head_img_url'] == Constant::DOCTOR_CHAT_HEAD_IMAGE ||
-                $wxuserInfo['head_img_url'] == Constant::CONSUMER_DEFAULT_AVATAR) {
+            if ($wxuserInfo['head_img_url'] != $user['headimgurl']) {
                 $wxuserModel->updateItem(['id' => $wxuserInfo['id']], ['head_img_url' => $user['headimgurl']]);
             }
 
