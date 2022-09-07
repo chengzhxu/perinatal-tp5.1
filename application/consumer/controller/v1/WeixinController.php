@@ -287,7 +287,7 @@ class WeixinController
     {
 
         $obj      = new WechatUtilNew($this->wechat_config);
-        $userInfo = $obj->getFanInfo($openid);
+        $userInfo = $obj->getUserInfo($openid);
 
         return $userInfo;
     }
