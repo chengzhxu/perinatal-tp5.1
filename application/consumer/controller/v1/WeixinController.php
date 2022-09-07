@@ -152,9 +152,7 @@ class WeixinController
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
-                $wxUserInfo = $this->getWxUserInfo($openid);
                 \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
-                \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeWxUserInfo ]" . json_encode($wxUserInfo), 'log');
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
@@ -297,13 +295,13 @@ class WeixinController
 
     public function getWxUserInfo($openid)
     {
-        $obj      = new WechatUtilNew($this->wechat_config);
+        $obj          = new WechatUtilNew($this->wechat_config);
         $access_token = $obj->getAccessToken();
 
         // 获取用户 信息
         $url = sprintf(WxUrlConstant::GET_OAUTH_USERINFO, $access_token, $openid);
         \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ getWxUserInfoUrl ]" . $url, 'log');
-        $ch  = curl_init();//初始化curl
+        $ch = curl_init();//初始化curl
         curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
@@ -348,7 +346,7 @@ class WeixinController
                         'province'            => $infoArr['province'],
                         'city'                => $infoArr['city'],
                         'country'             => $infoArr['country'],
-                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR,
+//                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR,
                         'subscribe_status'    => $infoArr['subscribe'],
                         'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
                         'subscribe_scene'     => $infoArr['subscribe_scene'],
@@ -357,8 +355,8 @@ class WeixinController
                         'remark'              => $infoArr['remark'],
                         'groupid'             => $infoArr['groupid'],
                         'tagid_list'          => $infoArr['tagid_list'],
-
                     ];
+                    if ( !empty($infoArr['headimgurl'])) $params['head_img_url'] = $infoArr['headimgurl'];
 
                     break;
                 case 1: // 取关
@@ -392,7 +390,7 @@ class WeixinController
                         'province'            => $infoArr['province'],
                         'city'                => $infoArr['city'],
                         'country'             => $infoArr['country'],
-                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR,
+//                        'head_img_url'        => !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR,
                         'subscribe_status'    => $infoArr['subscribe'],
                         'subscribe_time'      => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
                         'subscribe_time_last' => date('Y-m-d H:i:s', $infoArr['subscribe_time']),
@@ -404,6 +402,7 @@ class WeixinController
                         'tagid_list'          => $infoArr['tagid_list'],
                         'user_type'           => 1,
                     ];
+                    if ( !empty($infoArr['headimgurl'])) $params['head_img_url'] = $infoArr['headimgurl'];
 
                     trace($params);
                     $params['user_type'] = 1;

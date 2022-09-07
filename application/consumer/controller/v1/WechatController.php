@@ -19,6 +19,7 @@ use app\utils\YlySignService;
 class WechatController extends Controller
 {
     use Send;
+
     public $userInfo = [];
     public $weixin_config;
 
@@ -40,7 +41,7 @@ class WechatController extends Controller
         $callbackUrl .= "?targeturl=" . base64_encode($targeturl);
 
         $url = (new WechatService())->getAuthUrl($callbackUrl);
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";url:".$url,'log');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";url:" . $url, 'log');
         trace("wechatAuth: " . $url);
 
         return $this->redirect($url);
@@ -48,9 +49,9 @@ class WechatController extends Controller
 
     public function wechatAuthCallback(Request $request)
     {
-        $params              = $request->param();
-        $user                = (new WechatService())->getAuthUserInfo($params['code']);
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";paramCode:".$params['code'].";return:".json_encode($user),'log');
+        $params = $request->param();
+        $user   = (new WechatService())->getAuthUserInfo($params['code']);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";paramCode:" . $params['code'] . ";return:" . json_encode($user), 'log');
         $params['targeturl'] = base64_decode($params['targeturl']);
         trace("targeturl: " . $params['targeturl']);
 
@@ -143,6 +144,9 @@ class WechatController extends Controller
                 );
             } else {
                 $consumerId = $conId['id'];
+            }
+            if ($userInfo['headimgurl'] == Constant::DOCTOR_CHAT_HEAD_IMAGE || $userInfo['headimgurl'] == Constant::CONSUMER_DEFAULT_AVATAR) {
+                $weiXin->updateCommon('t_wx_user_info', ['id' => $userInfo['id']], ['head_img_url' => $data2['headimgurl']]);
             }
         }
 
