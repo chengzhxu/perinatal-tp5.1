@@ -295,26 +295,10 @@ class WeixinController
 
     public function getWxUserInfo($openid)
     {
-        $obj          = new WechatUtilNew($this->wechat_config);
-        $access_token = $obj->getAccessToken();
+        $obj      = new WechatUtilNew($this->wechat_config);
+        $userInfo = $obj->getUserInfo($openid);
 
-        // 获取用户 信息
-        $url = sprintf(WxUrlConstant::GET_OAUTH_USERINFO, $access_token, $openid);
-        \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ getWxUserInfoUrl ]" . $url, 'log');
-        $ch = curl_init();//初始化curl
-        curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
-        curl_setopt($ch, CURLOPT_HEADER, FALSE);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-        $res  = curl_exec($ch);//运行curl，结果以jason形式返回
-        $data = json_decode($res, TRUE);
-        curl_close($ch);
-
-        //获取用户是否关注了微信公众号， 再来判断是否提示用户 关注
-
-        return $data;
+        return $userInfo;
     }
 
     /*
