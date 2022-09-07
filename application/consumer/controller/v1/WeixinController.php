@@ -20,6 +20,7 @@ use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
 use app\consumer\service\PayService;
 use app\utils\Constant;
+use app\utils\WxUrlConstant;
 use think\Log;
 use app\common\model\WxUserInfoModel;
 
@@ -151,7 +152,9 @@ class WeixinController
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
+                $wxUserInfo = $this->getWxUserInfo($openid);
                 \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
+                \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeWxUserInfo ]" . json_encode($wxUserInfo), 'log');
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
@@ -287,9 +290,35 @@ class WeixinController
     {
 
         $obj      = new WechatUtilNew($this->wechat_config);
-        $userInfo = $obj->getUserInfo($openid);
+        $userInfo = $obj->getFanInfo($openid);
 
         return $userInfo;
+    }
+
+    public function getWxUserInfo($openid)
+    {
+
+        $obj      = new WechatUtilNew($this->wechat_config);
+        $access_token = $obj->getAccessToken();
+
+        // 获取用户 信息
+//        $url = $this->__CreateOauthUrlForUserinfo($access_token, $openid);
+        $url = sprintf(WxUrlConstant::GET_OAUTH_USERINFO, $access_token, $openid);
+        \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ getWxUserInfoUrl ]" . $url, 'log');
+        $ch  = curl_init();//初始化curl
+        curl_setopt($ch, CURLOPT_TIMEOUT, 300);//设置超时
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+        curl_setopt($ch, CURLOPT_HEADER, FALSE);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        $res  = curl_exec($ch);//运行curl，结果以jason形式返回
+        $data = json_decode($res, TRUE);
+        curl_close($ch);
+
+        //获取用户是否关注了微信公众号， 再来判断是否提示用户 关注
+
+        return $data;
     }
 
     /*
