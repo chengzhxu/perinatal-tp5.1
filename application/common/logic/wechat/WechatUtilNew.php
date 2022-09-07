@@ -192,30 +192,6 @@ class WechatUtilNew extends WxCommon
     }
 
     /**
-     * 获取用户详细信息
-     *
-     * @param string $openid
-     * @param string $access_token 如果为null，自动获取
-     * @return array|bool
-     */
-    public function getUserInfo($openid, $access_token = null)
-    {
-        if (null === $access_token) {
-            if (!$access_token = $this->getAccessToken()) {
-                return false;
-            }
-        }
-        $url = sprintf(WxUrlConstant::GET_OAUTH_USERINFO, $access_token, $openid);
-        $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
-        }
-
-        $return['sex_name'] = $this->sexName($return['sex']);
-        return $return;
-    }
-
-    /**
      * sex_id 用户的性别，值为1时是男性，值为2时是女性，值为0时是未知
      */
     public function sexName($sex_id)

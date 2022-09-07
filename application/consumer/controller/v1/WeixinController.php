@@ -293,14 +293,6 @@ class WeixinController
         return $userInfo;
     }
 
-    public function getWxUserInfo($openid)
-    {
-        $obj      = new WechatUtilNew($this->wechat_config);
-        $userInfo = $obj->getUserInfo($openid);
-
-        return $userInfo;
-    }
-
     /*
      * 获取数据库用户的基本信息
      * */
