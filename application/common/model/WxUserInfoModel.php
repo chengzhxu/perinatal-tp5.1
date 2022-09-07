@@ -41,4 +41,10 @@ class WxUserInfoModel extends Model
         return Db::table($this->table)->where($filter)->field($field)->find();
     }
 
+    public function updateItem($where, $set){
+        if(!$where || !$set) return FALSE;
+
+        return Db::table($this->table)->where($where)->update($set);
+    }
+
 }

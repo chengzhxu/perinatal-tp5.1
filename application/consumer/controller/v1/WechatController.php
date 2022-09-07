@@ -146,9 +146,6 @@ class WechatController extends Controller
             } else {
                 $consumerId = $conId['id'];
             }
-            if ($userInfo['headimgurl'] == Constant::DOCTOR_CHAT_HEAD_IMAGE || $userInfo['headimgurl'] == Constant::CONSUMER_DEFAULT_AVATAR) {
-                $weiXin->updateCommon('t_wx_user_info', ['id' => $userInfo['id']], ['head_img_url' => $data2['headimgurl']]);
-            }
         }
 
         $uuid = str_replace('-', '', uuid());

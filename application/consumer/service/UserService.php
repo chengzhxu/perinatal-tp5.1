@@ -17,6 +17,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\model\AttentionModel;
 use app\common\service\WeightService;
 use app\utils\CalculatUtil;
+use app\utils\Constant;
 
 class UserService
 {
@@ -29,9 +30,13 @@ class UserService
     {
         $wxuserModel = new WxUserInfoModel();
         $conModel    = new WxConsumerInfoModel();
-        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id');
+        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, head_img_url');
 
         if ( !empty($wxuserInfo)) {
+            if ($wxuserInfo['head_img_url'] == Constant::DOCTOR_CHAT_HEAD_IMAGE || $wxuserInfo['head_img_url'] == Constant::CONSUMER_DEFAULT_AVATAR) {
+                $wxuserModel->updateItem(['id' => $wxuserInfo['id']], ['head_img_url' => $user['headimgurl']]);
+            }
+
             $con = $conModel->item(['user_id' => $wxuserInfo['id']], 'id');
 
             if ( !empty($con)) {
