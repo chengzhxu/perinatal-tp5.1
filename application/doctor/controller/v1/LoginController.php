@@ -86,12 +86,16 @@ class LoginController
         $serviceExpireDate       = $serviceRes['expireDate'];         //服务到期日期
         $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
 
-        $medicalCommunityId = 0;                //医共体ID
+        $medicalCommunityId   = 0;                //医共体ID
+        $medicalCommunityName = '';                //医共体名称
         if ( !empty($data['account_type']) && $data['account_type'] == Constant::MEDICAL_COMMUNITY_DEFAULT_CODE) {
             $mc = (new Weixin())->queryCommon(
                 't_hospital_medical_community_record',
-                ['doctor_id' => $data['doctorId']], 'id');
-            if ($mc) $medicalCommunityId = $mc['id'];
+                ['doctor_id' => $data['doctorId']], 'id, name');
+            if ($mc) {
+                $medicalCommunityId   = $mc['id'];
+                $medicalCommunityName = $mc['name'];
+            }
         }
 
         //医院 续费/延期 提醒
@@ -155,7 +159,8 @@ class LoginController
                 'serviceExpireDate'       => $serviceExpireDate,
                 'serviceRemindDate'       => $serviceRemindDate,
                 'hospitalRenewRemindRes'  => $renewRemindRes,
-                'medicalCommunityId'      => $medicalCommunityId
+                'medicalCommunityId'      => $medicalCommunityId,
+                'medicalCommunityName'    => $medicalCommunityName
             ]
         );
     }
