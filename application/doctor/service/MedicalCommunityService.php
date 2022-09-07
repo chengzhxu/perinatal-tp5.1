@@ -331,7 +331,7 @@ class MedicalCommunityService
                 return ['code' => 710002, 'msg' => '医共体名称已存在，请重新填写'];
             }
 
-            $vData['update_time'] = date('Y-m-d');
+            $vData['update_time'] = date('Y-m-d H:i:s');
             if ( !$model->updateCommon($table, $where, $vData)) return ['code' => 710002, 'msg' => '医共体更新失败'];
 
             return ['code' => 200, 'msg' => ''];
