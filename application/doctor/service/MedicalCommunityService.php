@@ -909,7 +909,7 @@ class MedicalCommunityService
             $dataArr  = [];
             foreach ($res as $row) {
                 $totalCount = $lowCount = $highCount = 0;
-                $cidArr     = explode(',', $row['consumerIds']);
+                $cidArr     = $row['consumerIds'] ? explode(',', $row['consumerIds']) : [];
                 foreach ($cidArr as $cId) {
                     $totalCount++;
                     $label = !empty($labelRes[$cId]) ? $labelRes[$cId] : '';
