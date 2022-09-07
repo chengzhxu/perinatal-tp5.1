@@ -826,7 +826,6 @@ class MedicalCommunityService
             $cwRes[$r['dw_date']][] = $r['consumer_id'];
             $consumerIdArr[]        = $r['consumer_id'];
         }
-        if ( !$consumerIdArr) return [];
 
         $dateArr  = [];
         $dataArr  = [];
