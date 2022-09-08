@@ -1005,7 +1005,7 @@ class MedicalCommunityService
         $sql   = "select id, group_label from t_wx_consumer_info where id in ({$ids})";
         $res   = $model->queryBySql($sql);
 
-        $riskSql = "select consumer_id, group_label from t_risk_screening_result where consumer_id in ({$ids}) and is_delete = 1";
+        $riskSql = "select consumer_id, group_label from t_risk_screening_result where consumer_id in ({$ids}) and is_delete = 0";
         $riskRes = $model->queryBySql($riskSql);
         $riskArr = [];
         foreach ($riskRes as $row) {
