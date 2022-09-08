@@ -196,15 +196,20 @@ class MedicalCommunityService
     /**
      * 医共体引流汇总
      */
-    public function communitySummary($hospitalId)
+    public function communitySummary(array $params)
     {
         try {
-            if ( !$hospitalId) return ['code' => 710001, 'msg' => '医院信息获取失败'];
+            if (empty($params['hospitalId']) && empty($params['id'])) return ['code' => 710001, 'msg' => '参数传入错误'];
 
             $table = 't_hospital_medical_community_consumer_record';
             $model = new Weixin();
 
-            $where            = ['status' => 1, 'hospital_id' => $hospitalId];
+            $where['status'] = 1;
+            if ( !empty($params['id'])) {              //医共体引流汇总
+                $where['mc_id'] = $params['id'];
+            } else {                                    //医院引流汇总
+                $where['hospital_id'] = $params['hospitalId'];
+            }
             $totalCount       = $model->countCommon($table, $where);
             $where['dw_date'] = date('Y-m-d');
             $todayCount       = $model->countCommon($table, $where);

@@ -43,7 +43,10 @@ class MedicalCommunityController extends UserInfoController
      */
     public function summary()
     {
-        $result = $this->service->communitySummary($this->userInfo['hospital_id']);
+        $params               = $this->request->param();
+        $params['hospitalId'] = $this->userInfo['hospital_id'];
+
+        $result = $this->service->communitySummary($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
@@ -164,7 +167,7 @@ class MedicalCommunityController extends UserInfoController
      */
     public function getHospitalReportByCommunity()
     {
-        $params = $this->request->param();
+        $params               = $this->request->param();
         $params['hospitalId'] = $this->userInfo['hospital_id'];
 
         $result = $this->service->getHospitalReportByCommunity($params);
