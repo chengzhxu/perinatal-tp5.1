@@ -183,6 +183,10 @@ class WeixinController
                             $source_type = 3;
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
+                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
+                            $this->hospitalId = $hospital_id;
                             break;
                         default:
                             $source_type = 0;
