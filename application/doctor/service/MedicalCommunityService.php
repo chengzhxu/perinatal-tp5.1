@@ -119,10 +119,6 @@ class MedicalCommunityService
         if ( !$mcId && !$hospitalId) return [];
 
         $sql = " select cast(consumerInfo.id  as  char) as consumerId, consumerInfo.real_name as consumerName, 
-                    case consumerInfo.group_label 
-                      WHEN 'low_risk_group' THEN '低风险' 
-                      WHEN 'high_risk_group' THEN '高风险'
-                      ELSE '' END as groupLabel,
                     hospital.name as hospitalName, 
                     outpatient.outpatient_name as departmentName, mc.name as mcName
                     from t_wx_consumer_info consumerInfo 
@@ -157,7 +153,23 @@ class MedicalCommunityService
 
         $sql .= " group by consumerInfo.id";
 
-        return (new Weixin())->queryBySql($sql);
+        $result   = (new Weixin())->queryBySql($sql);
+        $labelRes = $this->getConsumerLabel(array_column($result, 'consumerId'));
+        foreach ($result as &$r) {
+            $label    = !empty($labelRes[$r['consumerId']]) ? $labelRes[$r['consumerId']] : '';
+            $labelStr = '';
+            switch ($label) {
+                case WxConsumerInfoModel::LOW_RISK_GROUP:
+                    $labelStr = '低风险';
+                    break;
+                case WxConsumerInfoModel::HIGH_RISK_GROUP:
+                    $labelStr = '高风险';
+                    break;
+            }
+            $r['groupLabel'] = $labelStr;
+        }
+
+        return $result;
     }
 
 
@@ -988,13 +1000,22 @@ class MedicalCommunityService
     {
         if ( !$consumerIdArr) return [];
 
-        $ids = implode(',', $consumerIdArr);
-        $sql = "select id, group_label from t_wx_consumer_info where id in ({$ids})";
-        $res = (new Weixin())->queryBySql($sql);
+        $model = new Weixin();
+        $ids   = implode(',', $consumerIdArr);
+        $sql   = "select id, group_label from t_wx_consumer_info where id in ({$ids})";
+        $res   = $model->queryBySql($sql);
+
+        $riskSql = "select consumer_id, group_label from t_risk_screening_result where consumer_id in ({$ids}) and is_delete = 1";
+        $riskRes = $model->queryBySql($riskSql);
+        $riskArr = [];
+        foreach ($riskRes as $row) {
+            $riskArr[$row['consumer_id']] = $row['group_label'];
+        }
 
         $result = [];
         foreach ($res as $r) {
-            $result[$r['id']] = $r['group_label'];
+            $label            = !empty($r['group_label']) ? $r['group_label'] : (!empty($riskArr[$r['id']]) ? $riskArr[$r['id']] : '');
+            $result[$r['id']] = $label;
         }
 
         return $result;
