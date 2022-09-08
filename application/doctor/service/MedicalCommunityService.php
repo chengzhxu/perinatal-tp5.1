@@ -759,7 +759,7 @@ class MedicalCommunityService
                         $week    = date('W', strtotime($dwDate));          //周
                         $weekNum = $year . $week;
                         list($weekStart, $weekEnd) = DateUtil::getWeekDate($year, $week, 'Ymd');
-                        $weekDate = $weekStart . '-' . $weekEnd;
+                        $weekDate = $weekStart . "\n" . "至" . "\n" . $weekEnd;//$weekStart . '-' . $weekEnd;
                         if ( !in_array($weekDate, $dateArr)) {
                             $dateInx       = $weekDate;
                             $consumerIdMap = !empty($mcArr[$weekNum]) ? $mcArr[$weekNum] : [];
