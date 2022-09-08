@@ -895,7 +895,7 @@ class MedicalCommunityService
                         where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
                         and a.dw_date <= '{$endDate}' and a.status=1 
                         group by b.id
-                        ) as t1 on x.id = t1.id order by t1.count desc";
+                        ) as t1 on x.id = t1.id order by t1.count";
             $res           = $model->queryBySql($sql);
             $ConsumerIdArr = [];
             $communityArr  = [];
