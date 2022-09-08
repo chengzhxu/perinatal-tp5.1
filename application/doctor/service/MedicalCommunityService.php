@@ -883,23 +883,20 @@ class MedicalCommunityService
             //下载
             if ($isDownload) $this->downloadMcConsumer(0, $params['hospitalId'], $startDate, $endDate);
 
-            $sql           = "select x.id mc_id, x.name, t1.consumerIds, IFNULL(t1.count,0) count from t_hospital_medical_community_record x 
-                        left join 
-                        (
-                        select 
-                        b.id as id,
-                        GROUP_CONCAT(a.consumer_id) as consumerIds, 
-                        count(a.id) count 
-                        from t_hospital_medical_community_consumer_record a  
-                        left join t_hospital_medical_community_record b on a.mc_id = b.id 
-                        where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
-                        and a.dw_date <= '{$endDate}' and a.status=1 
-                        group by b.id
-                        ) as t1 on x.id = t1.id where x.hospital_id = {$params['hospitalId']} order by t1.count";
+            $sql           = "select x.id mc_id, x.name, t1.consumerIds, IFNULL(t1.count,0) count 
+                            from t_hospital_medical_community_record x 
+                            left join 
+                            (select b.id as id, GROUP_CONCAT(a.consumer_id) as consumerIds, count(a.id) count 
+                            from t_hospital_medical_community_consumer_record a  
+                            left join t_hospital_medical_community_record b on a.mc_id = b.id 
+                            where a.hospital_id = {$params['hospitalId']} and a.dw_date >= '{$startDate}'
+                            and a.dw_date <= '{$endDate}' and a.status=1 
+                            group by b.id
+                            ) as t1 on x.id = t1.id 
+                            where x.hospital_id = {$params['hospitalId']} order by t1.count";
             $res           = $model->queryBySql($sql);
             $ConsumerIdArr = [];
             $communityArr  = [];
-
             foreach ($res as $r) {
                 if ($r['consumerIds']) $ConsumerIdArr = array_merge($ConsumerIdArr, explode(',', $r['consumerIds']));
                 $communityArr[] = ['id' => $r['mc_id'], 'name' => $r['name'], 'totalCount' => $r['count']];
