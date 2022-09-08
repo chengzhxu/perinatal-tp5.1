@@ -33,9 +33,7 @@ class MedicalCommunityService
 
             if (empty($params['hospitalId'])) return ['code' => 710001, 'msg' => '医院信息获取失败'];
 
-            $where = [
-                ['hospital_id', '=', $params['hospitalId']]
-            ];
+            $where = [['hospital_id', '=', $params['hospitalId']]];
             if ( !empty($params['id'])) $where[] = ['id', '=', $params['id']];
             if ( !empty($params['name'])) $where[] = ['name', 'like', '%' . $params['name'] . '%'];
             if ( !empty($params['province'])) $where[] = ['province', '=', $params['province']];
@@ -43,7 +41,6 @@ class MedicalCommunityService
             if ( !empty($params['area'])) $where[] = ['area', '=', $params['area']];
 
             $field = ['id', 'name', 'province', 'city', 'area', 'qrcode_url as qrcodeUrl', 'status'];
-
             list($list, $idRes) = (new MedicalCommunityRecordModel())->getCommunityRecord($where, $field, $page, $pageSize);
             $idArr = $idRes ? array_column($idRes, 'id') : [];
 
@@ -319,8 +316,9 @@ class MedicalCommunityService
             $model = new Weixin();
 
             $where     = ['id' => $params['id']];
-            $community = $model->queryCommon($table, $where, '*');
-            if ( !$community) ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
+            $community = $model->queryCommon($table, $where, 'id, hospital_id');
+            if ( !$community) return ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
+            if ($community['hospital_id'] != $params['hospitalId']) return ['code' => 710002, 'msg' => '该医共体不属于贵医院'];
 
             $existWhere = [
                 ['name', '=', $params['name']],
@@ -345,7 +343,7 @@ class MedicalCommunityService
     /**
      * 获取医共体详情
      */
-    public function findMedicalCommunity($id)
+    public function findMedicalCommunity($id, $hospitalId)
     {
         try {
             if ( !$id) return ['code' => 710001, 'msg' => '参数传入失败'];
@@ -354,9 +352,10 @@ class MedicalCommunityService
             $model = new Weixin();
 
             $where     = ['id' => $id];
-            $field     = 'id, name, province, city, area, qrcode_url as qrcodeUrl, status, doctor_id';
+            $field     = 'id, name, province, city, area, qrcode_url as qrcodeUrl, status, doctor_id, hospital_id';
             $community = $model->queryCommon($table, $where, $field);
-            if ( !$community) ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
+            if ( !$community) return ['code' => 710002, 'msg' => '未找到对应的医共体信息'];
+            if ($community['hospital_id'] != $hospitalId) return ['code' => 710002, 'msg' => '该医共体不属于贵医院'];
 
             $cWHere            = ['mc_id' => $id, 'status' => 1];
             $cTable            = 't_hospital_medical_community_consumer_record';
@@ -586,8 +585,9 @@ class MedicalCommunityService
             $model = new Weixin();
             $where = ['id' => $params['id'], 'hospital_id' => $params['hospitalId']];
 
-            $community = $model->queryCommon($table, $where, '*');
+            $community = $model->queryCommon($table, $where, 'id, hospital_id');
             if ( !$community) return ['code' => 710002, 'msg' => '为找到对应的医共体信息'];
+            if ($community['hospital_id'] != $params['hospitalId']) return ['code' => 710002, 'msg' => '该医共体不属于贵医院'];
 
             if ( !$model->updateCommon($table, $where, ['status' => $params['status']])) {
                 return ['code' => 710002, 'msg' => '更新医共体状态信息失败'];
@@ -639,7 +639,7 @@ class MedicalCommunityService
 
 
     /**
-     * 医共体引流数据(柱状)
+     * 医共体引流数据
      */
     public function getCommunityReport(array $params)
     {
@@ -832,8 +832,7 @@ class MedicalCommunityService
         $labelRes = $this->getConsumerLabel($consumerIdArr);
         $dwDate   = $startDate;
         while (strtotime($dwDate) <= strtotime($endDate)) {
-            $lowCount  = $highCount = $totalCount = 0;
-            $dateArr[] = $dwDate;
+            $lowCount = $highCount = $totalCount = 0;
 
             $consumerIdMap = !empty($cwRes[$dwDate]) ? $cwRes[$dwDate] : [];
             foreach ($consumerIdMap as $cId) {
@@ -854,6 +853,7 @@ class MedicalCommunityService
                 ['name' => '高风险', 'value' => $highCount],
                 ['name' => '流失', 'value' => $totalCount - $lowCount - $highCount]
             ];
+            $dateArr[] = [$dwDate, $totalCount];
             $dwDate    = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
         }
 

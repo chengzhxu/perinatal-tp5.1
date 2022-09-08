@@ -108,7 +108,7 @@ class MedicalCommunityController extends UserInfoController
     {
         $id = $this->request->param('id');
 
-        $result = $this->service->findMedicalCommunity($id);
+        $result = $this->service->findMedicalCommunity($id, $this->userInfo['hospital_id']);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);

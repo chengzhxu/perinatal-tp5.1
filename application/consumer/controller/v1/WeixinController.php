@@ -19,11 +19,10 @@ use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
 use app\consumer\service\PayService;
-use app\doctor\model\ConsumerTagsModel;
 use app\doctor\service\MedicalCommunityService;
 use app\utils\Constant;
-use think\Log;
 use app\common\model\WxUserInfoModel;
+use think\facade\Log;
 
 class WeixinController
 {
@@ -236,6 +235,8 @@ class WeixinController
                             $source_type = 3;
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['sceneArr' => json_encode($outpatientArr)]);
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
                             $this->hospitalId = $hospital_id;
                             break;
@@ -518,6 +519,8 @@ class WeixinController
      */
     private function checkMedicalCommunity($consumerId = 0)
     {
+        $params = ['consumerId' => $consumerId, 'mcId' => $this->medicalCommunityId];
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => $params]);
         if ( !$consumerId) return FALSE;
 
         $model = new Weixin();
