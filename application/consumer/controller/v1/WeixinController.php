@@ -218,7 +218,7 @@ class WeixinController
                 break;
             // 带参二维码扫描事件
             case "SCAN":
-                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['sceneArr' => json_encode($sceneArray)]);
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($sceneArray), 'log');
                 $conInfo = model('Weixin')->selectConInfo($openid);
 
                 if (count($sceneArray) > 1) {
@@ -237,7 +237,7 @@ class WeixinController
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
                             $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id];
-                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['outpatient' => json_encode($outpatientArr)]);
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
                             $this->hospitalId = $hospital_id;
                             break;
@@ -521,7 +521,7 @@ class WeixinController
     private function checkMedicalCommunity($consumerId = 0)
     {
         $params = ['consumerId' => $consumerId, 'mcId' => $this->medicalCommunityId];
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', ['params' => $params]);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($params), 'log');
         if ( !$consumerId) return FALSE;
 
         $model = new Weixin();
