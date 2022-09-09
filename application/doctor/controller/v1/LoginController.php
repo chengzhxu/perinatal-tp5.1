@@ -70,7 +70,7 @@ class LoginController
                 doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, 
                 doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, 
                 outpatient.outpatient_name outpatientName, doctorInfo.id doctorId, hospital.id hospitalId, 
-                hospital.service_expire_time serviceExpireTime, hospital.version_type, hospital.department_id';
+                hospital.service_expire_time serviceExpireTime, hospital.version_type, doctorInfo.department_id';
         $data  = $loginModel->queryUserInfo($where, $field);
         if (empty($data)) {
             self::returnMsg(4411);
