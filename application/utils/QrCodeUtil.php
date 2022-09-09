@@ -91,6 +91,55 @@ trait QrCodeUtil
     }
 
     /**
+     * 生成海报
+    */
+    public function createPoster($url, $hospitalName, $width = 600, $height = 900){
+        $bgImg = config('view_replace_str')['__STATIC__'].'/images/bgi_qr_code.png';
+
+        if(mb_strlen($hospitalName) > 14){
+            $fStr = mb_substr($hospitalName, 0, 14);
+            $tStr = mb_substr($hospitalName, 14 - mb_strlen($hospitalName));
+            if(mb_strlen($tStr) > 14) {
+                $tStr = mb_substr($fStr, 0, 13) . '...';
+            }
+            $hospitalName = $fStr . "\n" . $tStr;
+        }
+        $fontSize = 27;
+
+        $parameter = [
+            'masterImg' => [
+                'thumb'  => $bgImg,
+                'left'   => 0,
+                'top'    => 0,
+                'width'  => $width,
+                'height' => $height
+            ],
+            'useInfo'   => [
+                'text'   => $hospitalName,
+                'left'   => 0,
+                'top'    => 815,
+                'size'   => $fontSize,
+                'width'  => $width,
+                'height' => 50,
+                'color'  => '#FFFFFF'
+            ],
+            'qrcode'    => [
+                'thumb'  => $url,
+                'left'   => 132,
+                'top'    => 374,
+                'width'  => 401,
+                'height' => 401
+            ],
+            'time'      => time()
+        ];
+        $poster_file = (new ImageUtil())->createPregnantWeightPosters($parameter);
+
+        $name = explode('/', $poster_file);
+        // 七牛云上传
+        return $this->upload($poster_file, array_pop($name));
+    }
+
+    /**
      * @param $fileRoutPath
      * @param $fileName
      * @return string

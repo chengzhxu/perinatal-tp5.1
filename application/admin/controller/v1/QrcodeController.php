@@ -40,12 +40,16 @@ class QrcodeController extends Controller
         $idTwo = isset($data['idTwo']) ? $data['idTwo'] : null;
         //type : 1 :医生招募患者二维码 2：医院招募医生二维码 3：医院招募患者二维码 4：门诊招募患者二维码
         $type = $data['type'];
+        $isPoster = isset($data['isPoster']) ? $data['isPoster'] : FALSE;
 
         if (empty($id) || empty($type)) {
             self::returnMsg(4400);
         }
         $weiXin = new Weixin();
         $res = [];
+        $hospitalName = '';
+        $table = '';
+        $where = [];
         switch ($type) {
             case 1:
                 $res = $weiXin->queryCommon(
@@ -71,16 +75,31 @@ class QrcodeController extends Controller
                 break;
 
             case 4:
+                $table = 't_hospital_outpatient';
+                $where = ['hospital_id' => $idTwo, 'outpatient_id' => $id, 'is_delete' => 0, 'op_status' => 0];
                 $res = $weiXin->queryCommon(
                     't_hospital_outpatient',
-                    ['hospital_id' => $idTwo, 'outpatient_id' => $id, 'is_delete' => 0, 'op_status' => 0],
-                    'id,qr_code qrCode'
+                    $where,
+                    'id,qr_code qrCode, qr_code_poster qrCodePoster'
                 );
+                $hospital = $weiXin->queryCommon('t_hospital', ['id' => $idTwo], 'name');
+                if($hospital) $hospitalName = $hospital['name'];
                 break;
         }
         if (!empty($res) && $res['qrCode'] != null) {
+            if(array_key_exists('qrCodePoster', $res) && $isPoster) {
+                if(!empty($res['qrCodePoster'])) {
+                    self::returnMsg(200,['qrCode' => $res['qrCodePoster']]);
+                }else{
+                    //创建海报二维码
+                    $qrCodePoster = $this->createPoster($res['qrCode'], $hospitalName, 665, 931);
+                    if($table && $where) $weiXin->updateCommon($table, $where, ['qr_code_poster' => $qrCodePoster]);
+                    self::returnMsg(200,['qrCode' => $qrCodePoster]);
+                }
+            }
             self::returnMsg(200,['qrCode' => $res['qrCode']]);
         }
+
         if ($type == 4 && ((!empty($res) && isset($res['id']) && $res['id'] == null) || empty($res))) {
             self::returnMsg(7001, [], '门诊与医院未绑定');
         }
@@ -124,10 +143,18 @@ class QrcodeController extends Controller
         } else {
             $obj->setWhere(['id' => $id, 'is_delete' => 0]);
         }
-        $obj->setData([$qrcodVar => $url['msg']]);
+
+        $returnQrCodeUrl = $url['msg'];
+        $setData = [$qrcodVar => $url['msg']];
+        if($isPoster && array_key_exists('qrCodePoster', $res) && empty($res['qrCodePoster'])){
+            $returnQrCodeUrl = $this->createPoster($url['msg'], $hospitalName, 665, 931);
+            $setData['qr_code_poster'] = $returnQrCodeUrl;
+        }
+
+        $obj->setData($setData);
         $result = $obj->updateInfo();
         if ($result) {
-            self::returnMsg(200, ['qrCode' => $url['msg']]);
+            self::returnMsg(200, ['qrCode' => $returnQrCodeUrl]);
         } else {
             self::returnMsg(222);
         }

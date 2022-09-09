@@ -70,7 +70,7 @@ class LoginController
                 doctorInfo.account_password, userInfo.openid, userInfo.unionid, doctorInfo.password, doctorInfo.salt, 
                 doctorInfo.verify_status, userInfo.head_img_url, userInfo.nickname, hospital.name hospitalName, 
                 outpatient.outpatient_name outpatientName, doctorInfo.id doctorId, hospital.id hospitalId, 
-                hospital.service_expire_time serviceExpireTime, hospital.version_type';
+                hospital.service_expire_time serviceExpireTime, hospital.version_type, hospital.department_id';
         $data  = $loginModel->queryUserInfo($where, $field);
         if (empty($data)) {
             self::returnMsg(4411);
@@ -92,7 +92,7 @@ class LoginController
         //服务关闭
         if ($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
-        if($param['password'] && $param['password'] != config('app.doctor_pc_general_password')){       //非万能密码
+        if ($param['password'] && $param['password'] != config('app.doctor_pc_general_password')) {       //非万能密码
             $password = md5($param['password'] . $data['salt']);
 
             $source = !$this->checkMobile($param['mobile']) ? $data['account_password'] : $data['password'];
@@ -141,7 +141,9 @@ class LoginController
                 'nickname'                => $data['realName'],
                 'headImgUrl'              => $data['head_img_url'],
                 'accountType'             => $data['account_type'],
+                'hospitalId'              => $data['hospitalId'],
                 'hospitalName'            => $data['hospitalName'],
+                'outpatientId'            => $data['department_id'],
                 'outpatientName'          => $data['outpatientName'],
                 'realName'                => $data['realName'],
                 'serviceExpireFlag'       => $serviceExpireFlag,
