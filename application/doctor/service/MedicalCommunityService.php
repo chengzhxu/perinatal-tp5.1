@@ -705,7 +705,7 @@ class MedicalCommunityService
                 case "day":                 //天
                     if (DateUtil::strDateDiff($endDate, $startDate) > 90) return '按日查询日期跨度不能超过90天';
                     $sql = "select group_concat(consumer_id) consumerIds, dw_date date from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
-                                and dw_date <= '{$endDate}' and status = 1";
+                                and dw_date <= '{$endDate}' and status = 1 group by date";
                     break;
                 case "week":                //周
                     if (DateUtil::strDateDiff($endDate, $startDate) > 180) return '按周查询日期跨度不能超过180天';
