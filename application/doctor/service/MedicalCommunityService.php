@@ -720,7 +720,7 @@ class MedicalCommunityService
                             and dw_date <= '{$endDate}' and status = 1 group by date";
                     break;
                 case "year":               //年
-                    if (DateUtil::strDateDiff($endDate, $startDate) > 1825) return '按年查询日期跨度不能超过5年';
+                    if (DateUtil::strDateDiff($endDate, $startDate) > 1095) return '按年查询日期跨度不能超过3年';
                     $sql = "select date_format(dw_date, '%Y') date, group_concat(consumer_id) consumerIds
                             from {$table} where mc_id = {$mcId} and dw_date >= '{$startDate}' 
                             and dw_date <= '{$endDate}' and status = 1 group by date";
@@ -825,7 +825,7 @@ class MedicalCommunityService
     }
 
     /**
-     * 折线数据
+     * 饼状
      */
     private function tranceCommunityBreadData($mcId = 0, $startDate, $endDate)
     {
@@ -894,6 +894,7 @@ class MedicalCommunityService
             if ( !$startDate || !$endDate || strtotime($startDate) > strtotime($endDate)) {
                 return ['code' => 710001, 'msg' => '请选择正确的时间'];
             }
+            if (DateUtil::strDateDiff($endDate, $startDate) > 365) return '按日查询日期跨度不能超过1年';
 
             $model = new Weixin();
 
