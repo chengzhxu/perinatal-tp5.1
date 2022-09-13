@@ -7,6 +7,7 @@ class ImageUtil
     public function createPregnantWeightPosters($parameter, $params = NULL)
     {
         $path = config('view_replace_str')['__STATIC__'].'/images/uploadqrcode/';
+        !file_exists($path) && mkdir($path, 0777, TRUE);
 
         $md5  = md5(json_encode($parameter));
         $file = $md5 . ".jpg";
