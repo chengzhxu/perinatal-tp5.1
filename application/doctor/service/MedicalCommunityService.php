@@ -122,15 +122,7 @@ class MedicalCommunityService
                     hospital.name as hospitalName, 
                     outpatient.outpatient_name as departmentName, mc.name as mcName
                     from t_wx_consumer_info consumerInfo 
-                    left join (
-                     select attention_user, attention_source from (
-                    SELECT attention_user, attention_source FROM t_attention
-                    where user_type = 2 and is_delete = 0 
-                    order by attention_time desc 
-                    limit 99999
-                    )A
-                    group by A.attention_user
-                    ) attention on attention.attention_user = consumerInfo.`id` 
+                    inner join t_attention attention on attention.attention_user = consumerInfo.`id` and attention.user_type = 2 and attention.is_delete = 0 
                     inner join t_hospital_outpatient hospitalOutpatient on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
                     inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
                     inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id
