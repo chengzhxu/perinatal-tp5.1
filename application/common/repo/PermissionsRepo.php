@@ -13,7 +13,7 @@
 
 namespace app\common\repo;
 
-
+use app\common\model\Weixin;
 use think\Db;
 
 class PermissionsRepo
@@ -23,52 +23,58 @@ class PermissionsRepo
     /**
      * 方法描述 获取用户的所有权限
      *
+     * @param array $where
+     * @return array
      * @author   zhd
      * @date     2020-07-28 17:45:30
      * @name        time
-     * @param array $where
-     * @return array
      */
-    public static function getUserPermissions($where = [])
+    public static function getUserPermissions($consumerId = NULL, $permissionArr = [])
     {
+        if ( !$consumerId) return [];
 
-        return Db::name('t_wx_consumer_info')
-            ->alias('consumerInfo')
-            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
-            ->join(
-                't_hospital_outpatient hospitalOutpatient',
-                'hospitalOutpatient.id = attention.attention_source'
-            )
-            ->join('t_hospital_role hospitalRole', 'hospitalRole.hospital_id = hospitalOutpatient.hospital_id')
-            ->join(
-                't_permissions_role permissionsRole',
-                'permissionsRole.role_id = hospitalRole.role_id AND permissionsRole.is_delete = 0'
-            )
-            ->join('t_permissions_list permissionsList', 'permissionsRole.permissions_id = permissionsList.id')
-            ->where(
-                [
-                    'attention.is_delete'          => 0,
-                    'hospitalOutpatient.is_delete' => 0,
-                    'hospitalRole.is_delete'       => 0,
-                    'permissionsRole.is_delete'    => 0,
-                    'permissionsList.is_delete'    => 0,
-                    'attention.source_type'        => 3,
-                    'attention.user_type'          => 2,
-                ]
-            )
-            ->where($where)
-            ->field('distinct consumerInfo.id consumerId, permissionsList.model_name modelName, permissionsList.model_code modelCode')
-            ->select();
+        $sql = "select 
+                distinct consumerInfo.id consumerId, permissionsList.model_name modelName, permissionsList.model_code modelCode
+                from t_wx_consumer_info consumerInfo 
+                left join (
+                     select attention_user, attention_source from (
+                    SELECT attention_user, attention_source FROM t_attention
+                    where user_type = 2 and is_delete = 0 and source_type = 3 
+                    order by attention_time desc 
+                    limit 999
+                    )A
+                    group by A.attention_user
+                    ) attention on consumerInfo.id = attention.attention_user 
+                inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source 
+                inner join t_hospital_role hospitalRole on hospitalRole.hospital_id = hospitalOutpatient.hospital_id 
+                inner join t_permissions_role permissionsRole on permissionsRole.role_id = hospitalRole.role_id AND permissionsRole.is_delete = 0 
+                inner join t_permissions_list permissionsList on permissionsRole.permissions_id = permissionsList.id 
+                where  hospitalOutpatient.is_delete = 0 and hospitalRole.is_delete = 0 
+                and permissionsRole.is_delete = 0 and permissionsList.is_delete = 0 ";
+
+        if (is_array($consumerId)) {
+            $consumerIds = implode(',', $consumerId);
+            $sql         .= " and consumerInfo.id in ({$consumerIds})";
+        } else {
+            $sql .= " and consumerInfo.id = {$consumerId}";
+        }
+
+        if ($permissionArr) {
+            $permissions = implode(',', $permissionArr);
+            $sql         .= " and permissionsList.model_code in ({$permissions})";
+        }
+
+        return (new Weixin())->queryBySql($sql);
     }
 
     /**
      * 方法描述  查询医生所在的医院权限
      *
+     * @param array $where
+     * @return array|\PDOStatement|string|\think\Collection
      * @author   zhd
      * @date     2020-07-28 17:45:30
      * @name        time
-     * @param array $where
-     * @return array|\PDOStatement|string|\think\Collection
      */
     public static function getDoctorHospitalPermissions($where = [])
     {
@@ -96,12 +102,12 @@ class PermissionsRepo
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     ${DATE} ${TIME}
      * @param    * @param array $where
      * @name        time
      * @param array $where
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     ${DATE} ${TIME}
      */
     public static function getDoctorPermissions($where = [], $dictCode = 'user_duty')
     {

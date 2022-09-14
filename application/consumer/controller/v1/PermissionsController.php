@@ -36,7 +36,7 @@ class PermissionsController extends Controller
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $permissionsList = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $consumerId]);
+        $permissionsList = (new PermissionsService())->getUserPermissions($consumerId);
 
         self::returnMsg(200, $permissionsList);
     }

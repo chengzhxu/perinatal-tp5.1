@@ -370,7 +370,7 @@ class VisitController extends UserInfoController
             (new VisitService())->addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
             // 检查该用户是否具有发送
-            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $param['consumer_id']]);
+            $permissions = (new PermissionsService())->getUserPermissions($param['consumer_id']);
             if ($permissions['visit_remind'] == 1) {
                 $base = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
