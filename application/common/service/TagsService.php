@@ -17,7 +17,7 @@ class TagsService
     {
         try {
             $where = ['is_effective' => 1];
-            $field = 'id, name';
+            $field = 'id, name, is_private isPrivate';
 
             return (new TagsModel())->getTagList($where, $field);
         } catch (\Exception $e) {
@@ -152,7 +152,8 @@ class TagsService
         try {
             if ( !$consumerId) return [];
 
-            $sql = "select t.id, t.name from t_common_tags t inner join t_consumer_tags ct on ct.tag_id = t.id 
+            $sql = "select t.id, t.name, t.is_private isPrivate from t_common_tags t 
+                    inner join t_consumer_tags ct on ct.tag_id = t.id 
                     where t.is_effective = 1 and ct.consumer_id = {$consumerId} 
                     and (ct.hospital_id = 0 or ct.hospital_id = {$hospitalId})";
 

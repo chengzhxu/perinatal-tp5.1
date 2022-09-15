@@ -860,7 +860,7 @@ class MedicalCommunityService
             $dataArr[] = [
                 ['name' => '低风险', 'value' => $lowCount],
                 ['name' => '高风险', 'value' => $highCount],
-                ['name' => '流失', 'value' => $totalCount - $lowCount - $highCount]
+                ['name' => '其他', 'value' => $totalCount - $lowCount - $highCount]
             ];
             $dateArr[] = [$dwDate, $totalCount];
             $dwDate    = date('Y-m-d', strtotime($dwDate) + 60 * 60 * 24);
