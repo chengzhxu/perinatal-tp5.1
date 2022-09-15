@@ -469,9 +469,8 @@ class MedicalCommunityService
 
         $model = new Weixin();
 
-        if ($model->queryCommon('t_wx_doctor_info', ['mobile' => $params['account']], 'id')) {
-            return '账号已存在，请重新输入';
-        }
+        $accountSql = "select id from t_wx_doctor_info where mobile = '" . $params['account'] . "' or account = '" . $params['account'] . "'";
+        if ($model->queryBySql($accountSql)) return '账号已存在，请重新输入';
 
         $salt     = randomkeys(8);
         $password = md5($pwd . $salt);
