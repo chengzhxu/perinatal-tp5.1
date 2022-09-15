@@ -241,8 +241,11 @@ class QuestionnaireController extends UserInfoController
                 $data['is_send'] = 1;
                 $data['sender'] = $this->userInfo['id'];
                 $array = [
-                    'keyword1' => $consumerInfo['realName'],
-                    'keyword2' => date('Y-m-d H:i', time()),
+                    'first' => $consumerInfo['realName'] . "的孕期营养评估报告已生成",
+                    'keyword1' => $this->userInfo['hospitalName'],
+                    'keyword2' => '孕期营养评估报告',
+                    'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                    'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
 

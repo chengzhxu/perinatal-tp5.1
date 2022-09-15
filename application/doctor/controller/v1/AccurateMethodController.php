@@ -336,8 +336,11 @@ class AccurateMethodController extends UserInfoController
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
                 $array = [
-                    'keyword1' => $consumerInfo['realName'],
-                    'keyword2' => date('Y-m-d H:i', time()),
+                    'first' => $consumerInfo['realName'] . "的膳食指导报告已生成",
+                    'keyword1' => $this->userInfo['hospitalName'],
+                    'keyword2' => '膳食指导报告',
+                    'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                    'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::ACCURATE_TEMPLATE, $param['consumerId'], $reportId);
 

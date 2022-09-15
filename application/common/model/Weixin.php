@@ -212,6 +212,7 @@ SELECT
   outpatient.outpatient_name outpatientName,
   houtpatient.id relOutpatientId,
   hospital.id hospitalId,
+  hospital.name hospitalName,
   hospital.version_type hospitalVersionType
 FROM 
   `t_wx_doctor_info` doctorInfo 

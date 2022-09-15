@@ -175,6 +175,9 @@ class Constant
     /** 体重报告微信模板 */
     const WEIGHT_REPORT_TEMPLATE = 'weight_report_template';
 
+    /** 体重报告微信模板 */
+    const RISK_SCREENING_TEMPLATE = 'risk_screening';
+
     /** 检测启动提醒 */
     const DETECTION_START_REMINDER = 'detection_start_reminder';
 

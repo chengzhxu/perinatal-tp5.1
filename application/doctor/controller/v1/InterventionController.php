@@ -582,8 +582,11 @@ class InterventionController extends UserInfoController
             );
             //TODO 发生微信模板消息
             $array = [
-                'keyword1' => $consumerInfo['realName'],
-                'keyword2' => date('Y-m-d H:i', time()),
+                'first' => $consumerInfo['realName'] . "的健康报告已生成",
+                'keyword1' => $this->userInfo['hospitalName'],
+                'keyword2' => '健康报告',
+                'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                'keyword4' => date('Y-m-d H:i', time()),
             ];
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
@@ -667,17 +670,17 @@ class InterventionController extends UserInfoController
         }
 
         $foodList = [];
-        if ($data['operationToken'] != null) {
-            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
-                $list =
-                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
-                if ($list != null) {
-                    $arr = json_decode($list, true);
-                    $food = json_decode($arr['foodList'], true);
-                    $foodList[$value] = $food;
-                }
-            }
-        }
+//        if ($data['operationToken'] != null) {
+//            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
+//                $list =
+//                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
+//                if ($list != null) {
+//                    $arr = json_decode($list, true);
+//                    $food = json_decode($arr['foodList'], true);
+//                    $foodList[$value] = $food;
+//                }
+//            }
+//        }
         $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id']);
         /** 插入log记录表 */
 
@@ -794,8 +797,11 @@ class InterventionController extends UserInfoController
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
-                'keyword1' => $consumerInfo['realName'],
-                'keyword2' => date('Y-m-d H:i', time()),
+                'first' => $consumerInfo['realName'] . "的健康报告已生成",
+                'keyword1' => $this->userInfo['hospitalName'],
+                'keyword2' => '健康报告',
+                'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                'keyword4' => date('Y-m-d H:i', time()),
             ];
 
             if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
