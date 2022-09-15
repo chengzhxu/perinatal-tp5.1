@@ -629,3 +629,26 @@ Route::group(['name' => ':version/doctor/tools'], function () {
     //医生端下载二维码
     Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');
 });
+
+//医共体
+Route::group(['name' => ':version/doctor/medical/community'], function () {
+    //医共体列表
+    Route::rule('/listing', 'doctor/:version.medicalCommunity/listing', 'get|options');
+    //新增医共体
+    Route::rule('/add', 'doctor/:version.medicalCommunity/addCommunity', 'post|options');
+    //更新医共体
+    Route::rule('/update', 'doctor/:version.medicalCommunity/updateCommunity', 'post|options');
+    //医共体详情
+    Route::rule('/info', 'doctor/:version.medicalCommunity/info', 'get|options');
+    //更改医共体状态
+    Route::rule('/reStatus', 'doctor/:version.medicalCommunity/changeStatus', 'post|options');
+    //医共体引流数据统计（今日&合计）
+    Route::rule('/summary', 'doctor/:version.medicalCommunity/summary', 'get|options');
+})->middleware('log');
+//医共体
+Route::group(['name' => ':version/doctor/medical/community/report'], function () {
+    //医院指定医共体引流数据统计
+    Route::rule('/self', 'doctor/:version.medicalCommunity/getCommunityReport', 'get|options');
+    //医院医共体引流数据分组统计
+    Route::rule('/hospital', 'doctor/:version.medicalCommunity/getHospitalReportByCommunity', 'get|options');
+})->middleware('log');

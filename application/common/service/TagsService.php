@@ -17,7 +17,7 @@ class TagsService
     {
         try {
             $where = ['is_effective' => 1];
-            $field = 'id, name';
+            $field = 'id, name, is_private isPrivate';
 
             return (new TagsModel())->getTagList($where, $field);
         } catch (\Exception $e) {
@@ -51,6 +51,7 @@ class TagsService
                 'tag_id'      => $params['tagId'],
                 'consumer_id' => $params['consumerId']
             ];
+            if ($tag['is_private'] == 1) $ctWhere['hospital_id'] = $params['hospitalId'];
             if ($type == 0) {         //添加
                 if ( !$model->queryCommon('t_consumer_tags', $ctWhere, 'id')) {
                     $model->insertCommon('t_consumer_tags', $ctWhere);
@@ -85,17 +86,20 @@ class TagsService
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
             $tagIdArr = !empty($params['tagIds']) ? explode(',', $params['tagIds']) : [];
 
-            $model = new Weixin();
+            $model   = new Weixin();
             $ctModel = new ConsumerTagsModel();
             //获取用户原有标签
-            $hadTagList = $ctModel->fetchRows(['consumer_id' => $params['consumerId']]);
+            $hadSql = "select id, tag_id from t_consumer_tags 
+                    where consumer_id = {$params['consumerId']} 
+                    and (hospital_id = 0 or hospital_id = {$params['hospitalId']})";
+            $hadTagList = $model->queryBySql($hadSql);
             foreach ($hadTagList as $tag) {
                 $key = array_search($tag['tag_id'], $tagIdArr);
                 if ($key === FALSE) {             //移除 & 记录log
                     $item = [
                         'consumer_id' => $params['consumerId'],
                         'tag_id'      => $tag['tag_id'],
-                        'type'        => 1
+                        'type'        => 1,
                     ];
                     $ctModel->del(['id' => $tag['id']]);
                     $model->insertCommon('t_consumer_tags_logs', $item);
@@ -104,14 +108,28 @@ class TagsService
                 }
             }
 
+            $tagRes = [];
+            if($tagIdArr){
+                $tagIds = implode(',', $tagIdArr);
+                $sql    = "select id, is_private from t_common_tags where is_effective = 1 and id in ({$tagIds})";
+                $tagArr = $model->queryBySql($sql);
+                foreach ($tagArr as $_t) {
+                    $tagRes[$_t['id']] = $_t;
+                }
+            }
+
             //添加标签 & 记录log
             foreach ($tagIdArr as $tagId) {
-                $item = [
-                    'tag_id'      => $tagId,
-                    'consumer_id' => $params['consumerId']
-                ];
-                $model->insertCommon('t_consumer_tags', $item);
-                $model->insertCommon('t_consumer_tags_logs', $item);
+                $tag = !empty($tagRes[$tagId]) ? $tagRes[$tagId] : [];
+                if ($tag) {
+                    $item = [
+                        'tag_id'      => $tagId,
+                        'consumer_id' => $params['consumerId']
+                    ];
+                    if ($tag['is_private'] == 1) $item['hospital_id'] = $params['hospitalId'];
+                    $model->insertCommon('t_consumer_tags', $item);
+                    $model->insertCommon('t_consumer_tags_logs', $item);
+                }
             }
 
             Db::commit();
@@ -129,12 +147,17 @@ class TagsService
     /**
      * 获取指定用户标签
      */
-    public function findTagsByConsumer($consumerId)
+    public function findTagsByConsumer($consumerId, $hospitalId = 0)
     {
         try {
             if ( !$consumerId) return [];
 
-            return (new TagsModel())->findTagsByConsumer($consumerId);
+            $sql = "select t.id, t.name, t.is_private isPrivate from t_common_tags t 
+                    inner join t_consumer_tags ct on ct.tag_id = t.id 
+                    where t.is_effective = 1 and ct.consumer_id = {$consumerId} 
+                    and (ct.hospital_id = 0 or ct.hospital_id = {$hospitalId})";
+
+            return (new Weixin())->queryBySql($sql);
         } catch (\Exception $e) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . $e->getMessage(), 'log');
 

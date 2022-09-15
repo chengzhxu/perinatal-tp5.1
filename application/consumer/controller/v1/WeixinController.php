@@ -19,15 +19,19 @@ use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
 use app\consumer\service\PayService;
+use app\doctor\service\MedicalCommunityService;
 use app\utils\Constant;
 use app\utils\WxUrlConstant;
-use think\Log;
 use app\common\model\WxUserInfoModel;
+use think\facade\Log;
 
 class WeixinController
 {
     public $wechat_config;
     public $textTpl;
+
+    private $medicalCommunityId = 0;                //医共体ID
+    private $hospitalId = 0;                        //医院ID
 
     public function __construct($wechat_code = 'perinatal_consumer')
     {
@@ -181,6 +185,10 @@ class WeixinController
                             $source_type = 3;
                             $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
                             $hospital_id = $out_info['hospital_id'];
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
+                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
+                            $this->hospitalId = $hospital_id;
                             break;
                         default:
                             $source_type = 0;
@@ -216,6 +224,7 @@ class WeixinController
                 break;
             // 带参二维码扫描事件
             case "SCAN":
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($sceneArray), 'log');
                 $conInfo = model('Weixin')->selectConInfo($openid);
 
                 if (count($sceneArray) > 1) {
@@ -230,9 +239,13 @@ class WeixinController
                             $hospital_id = $doc_info['hospital_id'];
                             break;
                         case 'outpatient' :
-                            $source_type = 3;
-                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
-                            $hospital_id = $out_info['hospital_id'];
+                            $source_type   = 3;
+                            $out_info      = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id   = $out_info['hospital_id'];
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
+                            if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
+                            $this->hospitalId = $hospital_id;
                             break;
                         default:
                             $source_type = 0;
@@ -488,12 +501,15 @@ class WeixinController
 
                 //todo 若医院为用户人数套餐，减少有效数 (扫码且用户已注册)
                 if ($sceneFlag == 'scan' && $registerStatus == 1) $isCheck = 1;
+
+                $this->checkMedicalCommunity($attention_user);
             } else {
                 //更新绑定时间
                 $weiXin->updateCommon('t_attention', $arr, ['attention_time' => date('Y-m-d H:i:s')]);
 
                 //若医院为用户人数套餐且之前为关闭状态，减少有效数
                 if ($consumerClose == 1) $isCheck = 1;
+                if ($registerStatus == 0) $this->checkMedicalCommunity($attention_user);
             }
 
             if ($isCheck == 1) {
@@ -504,6 +520,44 @@ class WeixinController
             if ($consumerClose != $isClose) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
             }
+        }
+    }
+
+    /**
+     * 医共体引流
+     */
+    private function checkMedicalCommunity($consumerId = 0)
+    {
+        $params = ['consumerId' => $consumerId, 'mcId' => $this->medicalCommunityId];
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($params), 'log');
+        if ( !$consumerId) return FALSE;
+
+        $model = new Weixin();
+        $tag   = $model->queryCommon('t_common_tags', ['name' => '医共体'], 'id');
+        if ( !$tag) {
+            $tagId = $model->insertCommon('t_common_tags', ['name' => '医共体', 'is_effective' => 1]);
+        } else {
+            $tagId = $tag['id'];
+        }
+
+        if ($this->medicalCommunityId) {
+            $mcParams = [
+                'consumerId' => $consumerId,
+                'mcId'       => $this->medicalCommunityId
+            ];
+            (new MedicalCommunityService())->addMedicalCommunityConsumer($mcParams);        //引流
+
+            //打标签
+            if ($this->hospitalId) {
+
+                $sql = "select * from t_consumer_tags where consumer_id = {$consumerId} and tag_id = {$tagId} 
+                            and ( hospital_id = 0 or hospital_id = {$this->hospitalId} )";
+                if ( !$model->queryBySql($sql)) {
+                    $tagData = ['consumer_id' => $consumerId, 'tag_id' => $tagId, 'hospital_id' => $this->hospitalId];
+                    $model->insertCommon('t_consumer_tags', $tagData);
+                }
+            }
+
         }
     }
 

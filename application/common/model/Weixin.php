@@ -211,6 +211,7 @@ SELECT
   userInfo.is_delete,
   outpatient.outpatient_name outpatientName,
   houtpatient.id relOutpatientId,
+  houtpatient.outpatient_id outpatientId,
   hospital.id hospitalId,
   hospital.version_type hospitalVersionType
 FROM 

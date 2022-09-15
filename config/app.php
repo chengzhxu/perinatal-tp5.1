@@ -229,4 +229,7 @@ return [
 
     //医生PC端万能密码
     'doctor_pc_general_password' => env('DOCTOR_PC_GENERAL_PASSWORD', 'perinatalpwd#101'),
+
+    //医院默认可创建医共体数量
+    'hospital_medical_community_count' => env('HOSPITAL_MEDICAL_COMMUNITY_COUNT', 20),
 ];

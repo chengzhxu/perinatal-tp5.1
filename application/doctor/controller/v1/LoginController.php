@@ -80,11 +80,24 @@ class LoginController
             self::returnMsg(5002);
         }
 
-        $serviceRes              = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
-        $serviceExpireFlag       = $serviceRes['expireFlag'];         //服务是否即将到期标识
-        $serviceExpireRemindFlag = $serviceRes['remindFlag'];   //服务到期是否提醒标识
-        $serviceExpireDate       = $serviceRes['expireDate'];         //服务到期日期
-        $serviceRemindDate       = $serviceRes['remindDate'];         //服务到期提醒日期
+        $medicalCommunityId   = 0;                //医共体ID
+        $medicalCommunityName = '';                //医共体名称
+        if ( !empty($data['account_type']) && $data['account_type'] == Constant::MEDICAL_COMMUNITY_DEFAULT_CODE) {
+            $mc = (new Weixin())->queryCommon(
+                't_hospital_medical_community_record',
+                ['doctor_id' => $data['doctorId']], 'id, name');
+            if ($mc) {
+                $medicalCommunityId   = $mc['id'];
+                $medicalCommunityName = $mc['name'];
+            }
+            $serviceRes = $this->hospitalServiceRemind();       //医共体不提醒
+        }else{
+            $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
+        }
+        $serviceExpireFlag       = $serviceRes['expireFlag'];           //服务是否即将到期标识
+        $serviceExpireRemindFlag = $serviceRes['remindFlag'];           //服务到期是否提醒标识
+        $serviceExpireDate       = $serviceRes['expireDate'];           //服务到期日期
+        $serviceRemindDate       = $serviceRes['remindDate'];           //服务到期提醒日期
 
         //医院 续费/延期 提醒
         $renewRemindRes = $this->hospitalRenewRemind($data['hospitalId']);
@@ -150,7 +163,9 @@ class LoginController
                 'serviceExpireRemindFlag' => $serviceExpireRemindFlag,
                 'serviceExpireDate'       => $serviceExpireDate,
                 'serviceRemindDate'       => $serviceRemindDate,
-                'hospitalRenewRemindRes'  => $renewRemindRes
+                'hospitalRenewRemindRes'  => $renewRemindRes,
+                'medicalCommunityId'      => $medicalCommunityId,
+                'medicalCommunityName'    => $medicalCommunityName
             ]
         );
     }
@@ -381,7 +396,7 @@ class LoginController
     /**
      * 医院服务到期提醒
      */
-    public function hospitalServiceRemind($hospitalId, $doctorId, $expireTime)
+    public function hospitalServiceRemind($hospitalId = 0, $doctorId = 0, $expireTime = NULL)
     {
         $expireFlag = 0;                //是否即将到期
         $remindFlag = 0;                //是否已提醒
