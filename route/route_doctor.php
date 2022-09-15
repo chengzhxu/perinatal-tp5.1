@@ -627,7 +627,7 @@ Route::group(['name' => ':version/doctor/tools'], function () {
     Route::rule('video', 'doctor/:version.my/videoList', 'get|options');
 
     //医生端下载二维码
-    Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'patch|options');
+    Route::rule('/qrcode', 'admin/:version.Qrcode/patch', 'get|options');
 });
 
 //医共体
