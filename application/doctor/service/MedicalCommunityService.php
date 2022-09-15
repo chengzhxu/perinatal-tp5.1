@@ -149,7 +149,7 @@ class MedicalCommunityService
         $labelRes = $this->getConsumerLabel(array_column($result, 'consumerId'));
         foreach ($result as &$r) {
             $label    = !empty($labelRes[$r['consumerId']]) ? $labelRes[$r['consumerId']] : '';
-            $labelStr = '';
+            $labelStr = '其他';
             switch ($label) {
                 case WxConsumerInfoModel::LOW_RISK_GROUP:
                     $labelStr = '低风险';
