@@ -276,6 +276,7 @@ class WeightController extends UserInfoController
             case 3 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
                 $array = [
+                    'first' => $consumerInfo['realName'] . "体重报告已生成",
                     'keyword1' => $consumerInfo['realName'],
                     'keyword2' => date('Y-m-d H:i', time()),
                 ];
