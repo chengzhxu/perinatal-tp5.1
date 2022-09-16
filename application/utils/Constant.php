@@ -170,7 +170,7 @@ class Constant
     const DIETARY_TEMPLATE = 'dietary_template';
 
     /** 用户注册微信模板 */
-    const CONSUMER_REGISTER_TEMPLATE = 'dietary_template';
+    const CONSUMER_REGISTER_TEMPLATE = 'consumer_register';
 
     /** 膳食报告微信模板 */
     const ACCURATE_TEMPLATE = 'accurate_template';
