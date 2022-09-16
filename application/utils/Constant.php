@@ -504,6 +504,11 @@ class Constant
             'content' => '亲爱的孕妈妈，建议您按时记录近两天的膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend' => 0,
         ],
+        'consumer_register' => [
+            'title' => '用户注册',
+            'content' => '亲爱的孕妈妈，欢迎来到围产营养健康管理系统',
+            'isSend' => 1,
+        ],
     ];
 
     const PREGNANCY_STATE = [
