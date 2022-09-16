@@ -184,7 +184,7 @@ class WeixinController
                             $source_type = 3;
                             $field       = 'hospital.id hospitalId, hospital.name hospitalName, outpatient.outpatient_name outpatientName';
                             $out_info    = (new HospitalOutpatientModel())->findOutpatient(intval($sceneArray[1]), $field);
-                            $hospital_id = $out_info ? $out_info['hospital_id'] : 0;
+                            $hospital_id = $out_info ? $out_info['hospitalId'] : 0;
                             if ($out_info) {
                                 $hospitalName   = $out_info['hospitalName'];
                                 $outpatientName = $out_info['outpatientName'];
