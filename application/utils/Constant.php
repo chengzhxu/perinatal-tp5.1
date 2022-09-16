@@ -169,6 +169,9 @@ class Constant
     /** 膳食报告微信模板 */
     const DIETARY_TEMPLATE = 'dietary_template';
 
+    /** 用户注册微信模板 */
+    const CONSUMER_REGISTER_TEMPLATE = 'dietary_template';
+
     /** 膳食报告微信模板 */
     const ACCURATE_TEMPLATE = 'accurate_template';
 

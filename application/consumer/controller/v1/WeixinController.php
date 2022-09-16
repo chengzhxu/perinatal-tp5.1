@@ -19,10 +19,11 @@ use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
 use app\consumer\service\PayService;
+use app\utils\BaseUtil;
 use app\utils\Constant;
 use app\utils\WxUrlConstant;
-use think\Log;
 use app\common\model\WxUserInfoModel;
+use think\facade\Log;
 
 class WeixinController
 {
@@ -152,7 +153,7 @@ class WeixinController
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
-                \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
@@ -163,6 +164,8 @@ class WeixinController
 
                 // 用户信息入库
                 $this->operateUserInfo($userInfo);
+                $hospitalName   = '围产营养健康管理';
+                $outpatientName = '围产营养';
 
                 $conInfo = model('Weixin')->selectConInfo($openid);
                 if (count($sceneArray) > 1) {
@@ -179,8 +182,15 @@ class WeixinController
                             break;
                         case 'outpatient' :
                             $source_type = 3;
-                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
-                            $hospital_id = $out_info['hospital_id'];
+                            $field       = 'hospital.id hospitalId, hospital.name hospitalName, outpatient.outpatient_name outpatientName';
+                            $out_info    = (new HospitalOutpatientModel())->findOutpatient(intval($sceneArray[1]), $field);
+                            $hospital_id = $out_info ? $out_info['hospital_id'] : 0;
+                            if ($out_info) {
+                                $hospitalName   = $out_info['hospitalName'];
+                                $outpatientName = $out_info['outpatientName'];
+                            }
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
                             break;
                         default:
                             $source_type = 0;
@@ -209,6 +219,18 @@ class WeixinController
                     'hospital_id'  => $hospital_id,
                 ];
                 // 查询待回复的文本信息
+                $realName = !empty($conInfo[0]['real_name']) ? $conInfo[0]['real_name'] : '待注册';
+                $msgArray = [
+                    'keyword1' => $hospitalName,
+                    'keyword2' => $outpatientName,
+                    'keyword3' => '科室当班医生',
+                    'keyword4' => '以医院实体卡为准',
+                    'keyword5' => $realName,
+                ];
+                $msgRes   = BaseUtil::sendInterventionInfo($msgArray, $openid, 1, Constant::CONSUMER_REGISTER_TEMPLATE, $conInfo[0]['id']);
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]-WxTmpMsg:" . json_encode($msgRes), 'log');
+                if ($msgRes) return NULL;
+
                 $contentStr = $this->querySendMsg($openid, $txtParams);
                 if (empty($contentStr)) {
                     $contentStr = '欢迎关注!';
