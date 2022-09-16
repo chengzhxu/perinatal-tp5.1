@@ -128,4 +128,15 @@ class DateUtil
 
         return [$startdate, $enddate];
     }
+
+    /**
+     * 获取毫秒级别的时间戳
+     */
+    public static function getMsecTime()
+    {
+        list($msec, $sec) = explode(' ', microtime());
+        $msectime = (float)sprintf('%.0f', (floatval($msec) + floatval($sec)) * 1000);
+
+        return $msectime;
+    }
 }
