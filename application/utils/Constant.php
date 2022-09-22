@@ -163,6 +163,9 @@ class Constant
     /** 随访微信模板 */
     const VISIT_TEMPLATE = 'visit_template';
 
+    /** 取消随访微信模板 */
+    const CANCEL_VISIT_TEMPLATE = 'cancel_visit_template';
+
     /** 健康报告微信模板 */
     const HEALTH_TEMPLATE = 'health_template';
 
@@ -171,6 +174,10 @@ class Constant
 
     /** 用户注册微信模板 */
     const CONSUMER_REGISTER_TEMPLATE = 'consumer_register';
+
+    /** 筛查报告 */
+    const SCREENING_REPORT_TEMPLATE = 'screening_report';
+    const SCREENING_REPORT_TEMPLATE_MESSAGE = 'screening:report:message:%s';
 
     /** 膳食报告微信模板 */
     const ACCURATE_TEMPLATE = 'accurate_template';
@@ -394,6 +401,11 @@ class Constant
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
             'isSend' => 1,
         ],
+        'cancel_visit_template' => [
+            'title' => '取消随访通知',
+            'content' => '亲爱的用户，你的预约已取消，如有就诊需求请再次发起。',
+            'isSend' => 1,
+        ],
         'consumer_visit_template' => [
             'title' => '随访预约成功提醒',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
@@ -507,6 +519,16 @@ class Constant
         'consumer_register' => [
             'title' => '用户注册',
             'content' => '亲爱的孕妈妈，欢迎来到围产营养健康管理系统',
+            'isSend' => 1,
+        ],
+        'weight_record' => [
+            'title' => '体重记录',
+            'content' => '亲爱的孕妈妈，您有一个体重记录任务哦～',
+            'isSend' => 1,
+        ],
+        'screening_report' => [
+            'title' => '筛查报告',
+            'content' => '亲爱的孕妈妈，你的在线评估已完成～',
             'isSend' => 1,
         ],
     ];

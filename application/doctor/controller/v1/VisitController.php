@@ -12,7 +12,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\DoctorOperationService;
@@ -64,10 +63,10 @@ class VisitController extends UserInfoController
     public function getVisitCalendar(Request $request)
     {
         $consumerId = $request->param('consumerId');
-        $month = $request->param('month');
-        if (!isset($consumerId)) {
+        $month      = $request->param('month');
+        if ( !isset($consumerId)) {
 
-           self::returnMsg(999, [], "患者信息不存在");
+            self::returnMsg(999, [], "患者信息不存在");
         }
 
         $createBy = $this->userInfo['id'];
@@ -90,17 +89,17 @@ class VisitController extends UserInfoController
             }
         }
 
-        $date = date('Y-m', $date);
+        $date               = date('Y-m', $date);
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitCalendar($createBy, $date, $this->userInfo['relOutpatientId']);
+        $result             = $consumerVisitModel->getVisitCalendar($createBy, $date, $this->userInfo['relOutpatientId']);
 
         $resMap = [];
 
         $resMap['consumerId'] = $consumerId;
-        if (!empty($check)) {
+        if ( !empty($check)) {
             $resMap['appointmentDate'] = $check['appointment_date'];
-            $resMap['id'] = $check['id'];
-            $resMap['remark'] = $check['remark'];
+            $resMap['id']              = $check['id'];
+            $resMap['remark']          = $check['remark'];
         }
 
         $resMap['calendar'] = $result;
@@ -121,14 +120,14 @@ class VisitController extends UserInfoController
      */
     public function getVisitHistory(Request $request)
     {
-        $pages = $request->param('page', 1);
+        $pages    = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $startTime = $request->param('startTime', '');
-        $endTime = $request->param('endTime', '');
+        $endTime   = $request->param('endTime', '');
 
         $consumerId = $request->param('consumerId');
-        if (!isset($consumerId)) {
+        if ( !isset($consumerId)) {
 
             self::returnMsg(999, [], "患者信息不存在");
         }
@@ -143,7 +142,7 @@ class VisitController extends UserInfoController
         }
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory(
+        $result             = $consumerVisitModel->getVisitHistory(
             $consumerId,
             2,
             $pageSize,
@@ -169,17 +168,17 @@ class VisitController extends UserInfoController
      */
     public function getVisitFuture(Request $request)
     {
-        $pages = $request->param('page', 1);
+        $pages    = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $consumerId = $request->param('consumerId');
-        if (!isset($consumerId)) {
+        if ( !isset($consumerId)) {
 
             self::returnMsg(999, [], "患者信息不存在");
         }
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getVisitHistory(
+        $result             = $consumerVisitModel->getVisitHistory(
             $consumerId,
             1,
             $pageSize,
@@ -192,17 +191,17 @@ class VisitController extends UserInfoController
 
     public function getConsumerVisitList(Request $request)
     {
-        $pages = $request->param('page', 1);
+        $pages    = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $consumerId = $request->param('consumerId');
-        if (!isset($consumerId)) {
+        if ( !isset($consumerId)) {
 
             self::returnMsg(999, [], "患者信息不存在");
         }
 
         $consumerVisitModel = new ConsumerVisitModel();
-        $result = $consumerVisitModel->getConsumerVisitList(
+        $result             = $consumerVisitModel->getConsumerVisitList(
             $consumerId,
             $pageSize,
             $pages,
@@ -215,10 +214,10 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 查询用户历史随访数量
      *
+     * @param Request $request
      * @author   zhd
      * @date     2020-06-16 20:52:30
      * @name          time
-     * @param Request $request
      */
     public function queryUserHistoryVisitNum(Request $request)
     {
@@ -230,7 +229,7 @@ class VisitController extends UserInfoController
         }
         // 查询本用户就诊和预约数量
         $consumerVisitModel = new ConsumerVisitModel();
-        $where = [
+        $where              = [
             ['consumer_id', '=', $consumerId],
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
             ['is_delete', '=', 0],
@@ -242,7 +241,7 @@ class VisitController extends UserInfoController
         $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
-        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
+        $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
 
         self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
@@ -257,7 +256,7 @@ class VisitController extends UserInfoController
         }
         // 查询本用户就诊和预约数量
         $consumerVisitModel = new ConsumerVisitModel();
-        $where = [
+        $where              = [
             ['consumer_id', '=', $consumerId],
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
             ['is_delete', '=', 0],
@@ -269,7 +268,7 @@ class VisitController extends UserInfoController
         $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
-        $seeNum = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
+        $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
 
         self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
@@ -292,7 +291,7 @@ class VisitController extends UserInfoController
         if ($request->contentType() !== 'application/json') {
             self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
-        $input = json_decode($request->getContent(), true);
+        $input = json_decode($request->getContent(), TRUE);
 
         $input['createBy'] = $this->userInfo['id'];
 
@@ -303,11 +302,11 @@ class VisitController extends UserInfoController
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
-        if (!$validate->scene('addVisit')->check($input)) {
+        if ( !$validate->scene('addVisit')->check($input)) {
 
             self::returnMsg(4400, [], $validate->getError());
         } else {
-            $now = time();
+            $now             = time();
             $appointmentDate = strtotime($input['appointmentDate']);
             if ($appointmentDate - $now < 0) {
                 self::returnMsg(999, [], '当前日期不能预约');
@@ -325,14 +324,14 @@ class VisitController extends UserInfoController
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             //驼峰转下划线
-            $param = CommonUtil::camelCaseToLine($input);
+            $param                   = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
 
             $intervention = new InterventionModel();
             $consumerInfo = $intervention->selectConsumerInfo($param['consumer_id']);
-            if (empty($consumerInfo) || $consumerInfo == null) {
+            if (empty($consumerInfo) || $consumerInfo == NULL) {
                 self::returnMsg(5601);
             }
             $consumerVisitModel = new ConsumerVisitModel();
@@ -345,7 +344,7 @@ class VisitController extends UserInfoController
             $param['is_sign'] = 0;
 
             $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
-            $result = $consumerVisitModel->insertGetId($param);
+            $result                    = $consumerVisitModel->insertGetId($param);
 
             // 插入医生操作记录
             DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $result);
@@ -357,7 +356,7 @@ class VisitController extends UserInfoController
 
             $pushNoticeBatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
-            $param['id'] = $result;
+            $param['id']      = $result;
             $param['visitId'] = $result;
             //$openid, $content, $userType = 0
             //            self::sendVisitContent(
@@ -372,19 +371,38 @@ class VisitController extends UserInfoController
             // 检查该用户是否具有发送
             $permissions = (new PermissionsService())->getUserPermissions($param['consumer_id']);
             if ($permissions['visit_remind'] == 1) {
-                $base = new BaseUtil();
+                $base       = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
-                if (!empty($wxUserInfo)) {
-                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
-                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
-                    $base->pushVisitTemplate(
-                        $input['consumerId'],
-                        $wxUserInfo['openid'],
-                        $this->userInfo['real_name'],
-                        $appointment,
-                        $wxUserInfo['real_name'],
-                        $input['remark']
-                    );
+                if ( !empty($wxUserInfo)) {
+//                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
+//                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
+//                    $base->pushVisitTemplate(
+//                        $input['consumerId'],
+//                        $wxUserInfo['openid'],
+//                        $this->userInfo['real_name'],
+//                        $appointment,
+//                        $wxUserInfo['real_name'],
+//                        $input['remark']
+//                    );
+
+                    $hoWhere     = [
+                        'hospital_id'   => $this->userInfo['hospitalId'],
+                        'outpatient_id' => $this->userInfo['relOutpatientId'],
+                        'is_delete'     => 0,
+                        'op_status'     => 0
+                    ];
+                    $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
+                    $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
+                    $array       = [
+                        'first'    => "请准时前往医院复诊",
+                        'keyword1' => $wxUserInfo['real_name'],
+                        'keyword2' => "以医院实体卡为准",
+                        'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
+                        'keyword4' => $this->userInfo['real_name'],
+                        'keyword5' => $input['appointmentDate'],
+                        'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
+                    ];
+                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::VISIT_TEMPLATE, $input['consumerId']);
 
                 }
             }
@@ -417,7 +435,7 @@ class VisitController extends UserInfoController
         if ($request->contentType() !== 'application/json') {
             self::returnMsg(406, [], ' The Content-Type is not app/json');
         }
-        $input = json_decode($request->getContent(), true);
+        $input = json_decode($request->getContent(), TRUE);
 
         $input['createBy'] = $this->userInfo['id'];
 
@@ -430,7 +448,7 @@ class VisitController extends UserInfoController
             unset($input['visitId']);
         }
 
-        $weiXin = new Weixin();
+        $weiXin      = new Weixin();
         $checkResult = $weiXin->queryCommon('t_consumer_visit', ['id' => $input['id']], '*');
         if ($checkResult['create_by'] != $input['createBy']) {
             self::returnMsg(999, [], '该医生没有编辑权限！');
@@ -438,17 +456,16 @@ class VisitController extends UserInfoController
 
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
-        if (!$validate->scene('editVisit')->check($input)) {
+        if ( !$validate->scene('editVisit')->check($input)) {
 
             self::returnMsg(4400, [], $validate->getError());
         } else {
-            $now = time();
+            $now             = time();
             $appointmentDate = strtotime($input['appointmentDate']);
             if ($appointmentDate - $now < 0) {
 
                 self::returnMsg(999, [], '当前日期不能预约');
             }
-
 
             if ($checkResult['op_status'] == 1 || $checkResult['is_delete'] == 1) {
 
@@ -457,7 +474,7 @@ class VisitController extends UserInfoController
 
             $intervention = new InterventionModel();
             $consumerInfo = $intervention->selectConsumerInfo($checkResult['consumer_id']);
-            if (empty($consumerInfo) || $consumerInfo == null) {
+            if (empty($consumerInfo) || $consumerInfo == NULL) {
                 self::returnMsg(5601);
             }
 
@@ -475,14 +492,14 @@ class VisitController extends UserInfoController
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             //驼峰转下划线
-            $param = CommonUtil::camelCaseToLine($input);
+            $param                   = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '修改随访记录';
 
             $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
 
             // 更新
             $consumerVisitModel = new ConsumerVisitModel();
-            $result = $consumerVisitModel->save($param, ['id' => $param['id']]);
+            $result             = $consumerVisitModel->save($param, ['id' => $param['id']]);
 
             DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $param['id'], 'visit');
             // 插入医生操作记录
@@ -504,25 +521,43 @@ class VisitController extends UserInfoController
                 //妈妈端-随访推送 添加随访记录
                 $now = date('Y-m-d', time());
                 //时间大小
-                $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
+                $timeNum                   = DateUtil::strDateDiff($input['appointmentDate'], $now);
                 $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
                 $param['visitId'] = $param['id'];
                 (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
 
-                $base = new BaseUtil();
+                $base       = new BaseUtil();
                 $wxUserInfo = self::getCustomerInfo($input['consumerId']);
-                if (!empty($wxUserInfo)) {
-                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
-                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
-                    $base->pushVisitTemplate(
-                        $input['consumerId'],
-                        $wxUserInfo['openid'],
-                        $this->userInfo['real_name'],
-                        $appointment,
-                        $wxUserInfo['real_name'],
-                        $input['remark']
-                    );
+                if ( !empty($wxUserInfo)) {
+//                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
+//                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
+//                    $base->pushVisitTemplate(
+//                        $input['consumerId'],
+//                        $wxUserInfo['openid'],
+//                        $this->userInfo['real_name'],
+//                        $appointment,
+//                        $wxUserInfo['real_name'],
+//                        $input['remark']
+//                    );
+                    $hoWhere     = [
+                        'hospital_id'   => $this->userInfo['hospitalId'],
+                        'outpatient_id' => $this->userInfo['relOutpatientId'],
+                        'is_delete'     => 0,
+                        'op_status'     => 0
+                    ];
+                    $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
+                    $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
+                    $array       = [
+                        'first'    => "你的复诊预约信息已更改",
+                        'keyword1' => $wxUserInfo['real_name'],
+                        'keyword2' => "以医院实体卡为准",
+                        'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
+                        'keyword4' => $this->userInfo['real_name'],
+                        'keyword5' => $input['appointmentDate'],
+                        'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
+                    ];
+                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::VISIT_TEMPLATE, $input['consumerId']);
                 }
             }
 
@@ -556,7 +591,7 @@ class VisitController extends UserInfoController
         }
 
         $checkResult = db('t_consumer_visit')->where('id', $id)->find();
-        if ($checkResult['create_by'] != null && $checkResult['create_by'] != $this->userInfo['id']) {
+        if ($checkResult['create_by'] != NULL && $checkResult['create_by'] != $this->userInfo['id']) {
             self::returnMsg(999, [], '该医生没有删除权限！');
         }
 
@@ -580,6 +615,17 @@ class VisitController extends UserInfoController
         );
         DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $id, 'visit');
         if ($result == 1) {
+            $wxUserInfo = self::getCustomerInfo($checkResult['consumer_id']);
+            $array      = [
+                'first'    => "预约已成功取消",
+                'keyword1' => $wxUserInfo['real_name'],
+                'keyword2' => CommonUtil::hideMobile($wxUserInfo['mobile']),
+                'keyword3' => $this->userInfo['hospitalName'],
+                'keyword4' => $this->userInfo['real_name'],
+                'keyword5' => date('Y-m-d H:i'),
+                'remark'   => '你的预约已取消，如有就诊需求请再次发起。'
+            ];
+            BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::CANCEL_VISIT_TEMPLATE, $checkResult['consumer_id']);
 
             self::returnMsg();
         } else {
@@ -591,7 +637,7 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 : 发送通知
      *
-     * @param $id         : 医生id
+     * @param $id : 医生id
      * @param $consumerId : 妈妈id
      * @throws DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
@@ -606,9 +652,9 @@ class VisitController extends UserInfoController
         $doctorInfo = WxDoctorInfoModel::where(["id" => $id])->find();
 
         $wxConsumerInfoModel = new WxConsumerInfoModel();
-        $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
+        $consumerInfo        = $wxConsumerInfoModel->getOpenId($consumerId);
 
-        if (!empty($doctorInfo)) {
+        if ( !empty($doctorInfo)) {
 
             subSendCustomMsg(
                 $consumerInfo['openId'],
@@ -632,7 +678,7 @@ class VisitController extends UserInfoController
             ]
         )->find();
 
-        if (!empty($result)) {
+        if ( !empty($result)) {
 
             self::returnMsg(999, [], '不能重复预约！');
         }
@@ -682,7 +728,7 @@ class VisitController extends UserInfoController
 
         $outpatientId = $this->userInfo['relOutpatientId'];
 //        $outpatientId = 28;
-        if (!isset($data['dateTime'])) {
+        if ( !isset($data['dateTime'])) {
             $data['dateTime'] = date('Y-m');
         }
 
@@ -702,26 +748,26 @@ class VisitController extends UserInfoController
      */
     public function getConsumerVisitByDate(Request $request)
     {
-        $data = $request->get();
-        $page = $request->param('page', 1);
+        $data     = $request->get();
+        $page     = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $startTime = $request->param('startTime', '');
-        $endTime = $request->param('endTime', '');
-        $type = $request->param('type', '');
+        $endTime   = $request->param('endTime', '');
+        $type      = $request->param('type', '');
 
         $search = $request->param('search', '');
 
         $outpatientId = $this->userInfo['relOutpatientId'];
 
 //        $outpatientId = 28;
-        if (!isset($data['dateTime'])) {
+        if ( !isset($data['dateTime'])) {
             $data['dateTime'] = date('Y-m-d');
         }
 
         $where = '';
         if ($search != '') {
-            $where = 'wxConsumer.real_name like "%'.$data['search'].'%" or wxConsumer.registration_number like "%'.$data['search'].'%"';
+            $where = 'wxConsumer.real_name like "%' . $data['search'] . '%" or wxConsumer.registration_number like "%' . $data['search'] . '%"';
         }
 
         if ($where == '') {
@@ -756,19 +802,19 @@ class VisitController extends UserInfoController
                     $pageSize
                 );
         }
-        if (!empty($result)) {
+        if ( !empty($result)) {
             $array = $result->toArray();
             foreach ($array['data'] as $item => $value) {
                 $array['data'][$item]['gestationalWeek'] = gestationalWeek($value['gestationalWeek']);
-                $array['data'][$item]['age'] = birthday($value['birthDate']);
+                $array['data'][$item]['age']             = birthday($value['birthDate']);
             }
             $array['page'] = [
-                'page'      => isset($array['current_page']) ? $array['current_page'] : null,
-                'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : null,
-                'total'     => isset($array['total']) ? $array['total'] : null,
-                'totalPage' => isset($array['last_page']) ? $array['last_page'] : null,
+                'page'      => isset($array['current_page']) ? $array['current_page'] : NULL,
+                'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : NULL,
+                'total'     => isset($array['total']) ? $array['total'] : NULL,
+                'totalPage' => isset($array['last_page']) ? $array['last_page'] : NULL,
             ];
-            $result = ['data' => $array['data'], 'page' => $array['page']];
+            $result        = ['data' => $array['data'], 'page' => $array['page']];
         }
 
         self::returnMsg(200, $result);
@@ -785,14 +831,14 @@ class VisitController extends UserInfoController
      */
     public function countByMonth(Request $request)
     {
-        $data = $request->get();
+        $data         = $request->get();
         $outpatientId = $this->userInfo['relOutpatientId'];
 //        $outpatientId = 28;
-        if (!isset($data['dateTime'])) {
+        if ( !isset($data['dateTime'])) {
             $data['dateTime'] = date('Y-m-d');
         }
 
-        if (!isset($data['type']) || $data['type'] == null) {
+        if ( !isset($data['type']) || $data['type'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -816,8 +862,8 @@ class VisitController extends UserInfoController
         // 计算今日就诊量
         $result['daySignNum'] = $visitModel->countNum($outpatientId, $data['dateTime'], '%Y-%m-%d', ['is_sign' => 1]);
 
-        $visitRecordModel  = new VisitRecordModel();
-        $result['dayVisitNum'] = $visitRecordModel->countVisitNum($outpatientId, $data['dateTime']);    //今日复诊量
+        $visitRecordModel          = new VisitRecordModel();
+        $result['dayVisitNum']     = $visitRecordModel->countVisitNum($outpatientId, $data['dateTime']);    //今日复诊量
         $result['daySignVisitNum'] = $visitRecordModel->countUnVisitNum($outpatientId, $data['dateTime']);//今日预约到诊量
 
         self::returnMsg(200, $result);
@@ -826,14 +872,14 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 保存随访人数限制
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-01-07 14:00:00
      * @name time
-     * @param Request $request
      */
     public function saveVisitListInfo(Request $request)
     {
-        $param = $request->post();
+        $param        = $request->post();
         $outpatientId = $this->userInfo['relOutpatientId'];
 
         if ($param['num'] == '') {
@@ -841,7 +887,7 @@ class VisitController extends UserInfoController
         }
 
         $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
         if ($count == 0) {
             $weiXin->insertCommon('t_visit_limit', ['num' => $param['num'], 'hospital_outpatient_id' => $outpatientId]);
         } else {
@@ -855,10 +901,10 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 开启/关闭随访人数限制
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-13 14:28:30
      * @name time
-     * @param Request $request
      */
     public function openVisitLimit(Request $request)
     {
@@ -868,7 +914,7 @@ class VisitController extends UserInfoController
         }
 
         $weiXin = new Weixin();
-        $data = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id');
+        $data   = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id');
         if (empty($data)) {
             $weiXin->insertCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
         } else {
@@ -881,10 +927,10 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 获取随访限制信息
      *
-     * @author   zhd
-     * @date 2021-01-15 15:15:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date 2021-01-15 15:15:30
      */
     public function getVisitLimitInfo(Request $request)
     {
@@ -897,10 +943,10 @@ class VisitController extends UserInfoController
     /**
      * 方法描述 查询某天预约的人数
      *
-     * @author   zhd
-     * @date 2021-01-13 13:46:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2021-01-13 13:46:30
      */
     public function getVisitNumByDoctor(Request $request)
     {

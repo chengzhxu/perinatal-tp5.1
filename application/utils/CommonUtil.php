@@ -153,4 +153,12 @@ class CommonUtil
         }
         return $result;
     }
+
+    public static function hideMobile($mobile){
+        return $mobile ? substr_replace($mobile,'****',3,4) : $mobile;
+    }
+
+    public static function hideName($name){
+        return $name ? substr_replace($name,'*',0,1) : $name;
+    }
 }

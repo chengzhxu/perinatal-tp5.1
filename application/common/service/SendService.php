@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
+use think\facade\Cache;
 
 class SendService
 {
@@ -160,6 +161,12 @@ class SendService
         }
 
         $messageTitle = Constant::REPORT_MAPPING[$pregnancyState][$pushEvent];
+
+        Cache::store('redis')->set(
+            sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId),
+            $message ? $message[0] : '',
+            600
+        );
 
         MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
     }

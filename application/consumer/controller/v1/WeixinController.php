@@ -18,8 +18,10 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
+use app\common\model\WxPushRuleModel;
 use app\consumer\service\PayService;
 use app\utils\BaseUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\WxUrlConstant;
 use app\common\model\WxUserInfoModel;
@@ -213,28 +215,28 @@ class WeixinController
                 }
 
                 // 组装查询参数
-                $txtParams = [
+                $txtParams  = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
                     'hospital_id'  => $hospital_id,
+                    'push_type'    => WxPushRuleModel::PUSH_TYPE_SUBSCRIBE
                 ];
+                $contentStr = $this->querySendMsg($openid, $txtParams);
                 // 查询待回复的文本信息
-                $realName = !empty($conInfo[0]['real_name']) ? $conInfo[0]['real_name'] : '待注册';
+                $realName = !empty($conInfo[0]['real_name']) ? CommonUtil::hideName($conInfo[0]['real_name']) : '待注册';
+                if ( !$contentStr) $contentStr = '欢迎来到围产营养在线管理工具，请建立个人电子档案，完成注册！';
                 $msgArray = [
                     'keyword1' => $hospitalName,
                     'keyword2' => $outpatientName,
                     'keyword3' => '科室当班医生',
                     'keyword4' => '以医院实体卡为准',
                     'keyword5' => $realName,
+                    'remark'   => $contentStr
                 ];
                 $msgRes   = BaseUtil::sendInterventionInfo($msgArray, $openid, 1, Constant::CONSUMER_REGISTER_TEMPLATE, $conInfo[0]['id']);
                 Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]-WxTmpMsg:" . json_encode($msgRes), 'log');
                 if ($msgRes) return NULL;
 
-                $contentStr = $this->querySendMsg($openid, $txtParams);
-                if (empty($contentStr)) {
-                    $contentStr = '欢迎关注!';
-                }
                 break;
             // 带参二维码扫描事件
             case "SCAN":
@@ -542,10 +544,14 @@ class WeixinController
             return $content;
         }
 
-        if ($userInfoDB['register_status'] == 0) {
-            $pushType = 1;
-        } else if ($userInfoDB['register_status'] == 1) {
-            $pushType = 6;
+        if (empty($paramsArr['push_type'])) {
+            if ($userInfoDB['register_status'] == 0) {
+                $pushType = 1;
+            } else if ($userInfoDB['register_status'] == 1) {
+                $pushType = 6;
+            }
+        } else {
+            $pushType = $paramsArr['push_type'];
         }
 
         $model = new Weixin();
