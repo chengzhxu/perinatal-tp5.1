@@ -59,6 +59,9 @@ Route::group(
         //添加账号
         Route::view('admin/hospital/account', 'admin@hospital/template/account');
 
+        //设置门诊地址
+        Route::view('admin/hospital/outpatient_address', 'admin@hospital/template/outpatient_address');
+
         Route::view('admin/hospital/template/center', 'admin@hospital/template/center');
 
         //修改
