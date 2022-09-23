@@ -329,7 +329,8 @@ class HospitalController extends Controller
                     'id'               => $outpatient[$i]['id'],
                     'outpatient_name'  => $outpatient[$i]['outpatient_name'],
                     'outpatient_level' => $outpatient[$i]['outpatient_level'],
-                    'checked'          => 0
+                    'checked'          => 0,
+                    'address'          => ''
                 ];
                 if (empty($hospitalOutpatient)) {
                     $data['checked']              = 0;
@@ -343,6 +344,7 @@ class HospitalController extends Controller
                                 $data['checked'] = 1;
                             }
 
+                            $data['address']              = $hospitalOutpatient[$j]['address'];
                             $data['hospitalOutpatientId'] = $hospitalOutpatient[$j]['id'];
                         }
                     }
