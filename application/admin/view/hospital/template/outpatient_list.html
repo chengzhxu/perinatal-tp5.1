@@ -37,7 +37,7 @@
                 },
                 {field: 'address', title: '门诊地址', width: 200, sort: true},
                 {
-                    field: 'lock', title: '操作', width: 300, templet: function (d) {
+                    field: 'lock', title: '操作', width: 400, templet: function (d) {
                         if (d.checked == 0) {
                             a = '<button class="layui-btn layui-btn-sm activation"  lay-event="activation">激活门诊</button>';
                         } else {
@@ -243,7 +243,6 @@
                             success: function (result) {
                                 if (result.code == 200) {
                                     layer.msg(result.msg);
-                                    layerInstance.closeAll();
                                     reloadTable(tableObj);
                                 } else {
                                     layer.msg(result.msg);
