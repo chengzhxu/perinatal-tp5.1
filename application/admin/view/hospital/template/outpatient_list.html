@@ -1,4 +1,4 @@
-<div class="fsh-rightPanel">
+<div className="fsh-rightPanel">
     <input type="hidden" id="hospitalId" name="hospitalId" value="<%=id%>">
     <input type="hidden" id="outpatientIds" name="outpatientIds">
     <table id="outpatientList" class="layui-hide" lay-filter="outpatientList"></table>
@@ -35,19 +35,24 @@
                         }
                     }
                 },
-                {   field: 'lock', title: '操作', width: 300, templet: function (d) {
-                        if(d.checked == 0) {
+                {field: 'address', title: '门诊地址', width: 200, sort: true},
+                {
+                    field: 'lock', title: '操作', width: 300, templet: function (d) {
+                        if (d.checked == 0) {
                             a = '<button class="layui-btn layui-btn-sm activation"  lay-event="activation">激活门诊</button>';
                         } else {
                             a = '<button class="layui-btn layui-btn-sm layui-btn-warm"  lay-event="disActivation">取消门诊</button>';
                         }
 
 
-                        b =  '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="qrcodeUrl">门诊二维码</button>';
+                        b = '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="qrcodeUrl">门诊二维码</button>';
 
-                        c =  '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="createAccount">创建账号</button>';
-                        return a + b + c;
-                    }},
+                        c = '<button class="layui-btn layui-btn-sm qrcodeUrl"  lay-event="createAccount">创建账号</button>';
+
+                        d = '<button class="layui-btn layui-btn-sm address"  lay-event="setAddress">门诊地址</button>';
+                        return a + d + b + c;
+                    }
+                },
             ]],
             request: {
                 pageName: 'page',
@@ -81,11 +86,11 @@
         });
 
 
-        table.on('tool(outpatientList)', function(obj){
+        table.on('tool(outpatientList)', function (obj) {
             var data = obj.data; //获得当前行数据
             var layEvent = obj.event; //获得 lay-event 对应的值
             if (layEvent === 'qrcodeUrl') {
-                var obj = {"id": data.id, "idTwo": hospitalId,"type":"4","isPoster":true};
+                var obj = {"id": data.id, "idTwo": hospitalId, "type": "4", "isPoster": true};
                 console.log(obj)
                 $.ajax({
                     type: "PATCH",
@@ -110,8 +115,12 @@
                         layer.msg("二维码生成错误");
                     }
                 });
-            } else if(layEvent === 'activation') {
-                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+            } else if (layEvent === 'activation') {
+                var obj = {
+                    "hospitalOutpatientId": data.hospitalOutpatientId,
+                    "hospitalId": hospitalId,
+                    "outpatientId": data['id']
+                };
                 console.log(obj)
                 $.ajax({
                     type: "POST",
@@ -135,8 +144,12 @@
                         layer.msg("服务器异常");
                     }
                 });
-            }  else if(layEvent === 'disActivation') {
-                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+            } else if (layEvent === 'disActivation') {
+                var obj = {
+                    "hospitalOutpatientId": data.hospitalOutpatientId,
+                    "hospitalId": hospitalId,
+                    "outpatientId": data['id']
+                };
                 console.log(obj)
                 $.ajax({
                     type: "DELETE",
@@ -160,8 +173,12 @@
                         layer.msg(data.responseJSON.msg);
                     }
                 });
-            } else if(layEvent === 'createAccount') {
-                var obj = {"hospitalOutpatientId": data.hospitalOutpatientId, "hospitalId": hospitalId,"outpatientId":data['id']};
+            } else if (layEvent === 'createAccount') {
+                var obj = {
+                    "hospitalOutpatientId": data.hospitalOutpatientId,
+                    "hospitalId": hospitalId,
+                    "outpatientId": data['id']
+                };
                 showDialogByGet({
                     title: '添加账号'
                     , template: '/admin/hospital/account'
@@ -181,6 +198,46 @@
                             method: 'POST',
                             headers: {token: localStorage.getItem("token")},
                             url: '/v1/doctor/account/createAccount',
+                            data: JSON.stringify(datas),
+                            contentType: 'application/json',
+                            dataType: "json",
+                            success: function (result) {
+                                if (result.code == 200) {
+                                    layer.msg(result.msg);
+                                    layerInstance.closeAll();
+                                    reloadTable(tableObj);
+                                } else {
+                                    layer.msg(result.msg);
+                                }
+                            },
+                            error: function (data) {
+
+                                layer.msg(data.responseJSON.msg);
+                            }
+                        })
+                    },
+                })
+            } else if (layEvent === 'setAddress') {
+                var obj = {"hospitalId": hospitalId, "outpatientId": data['id']};
+                showDialogByGet({
+                    title: '门诊地址'
+                    , template: '/admin/hospital/outpatient_address'
+                    , method: "get"
+                    , saveUrl: ''
+                    , tableObj: tableObj
+                    , width: 600
+                    , height: 100
+                    , htmlData: data
+                    , yes: function (index, layero, layerInstance) {
+                        var datas = $(".fsh-account").parseForm();
+                        datas['hospitalId'] = hospitalId;
+                        datas['outpatientId'] = data['id'];
+                        console.log(datas, 123)
+                        $.ajax({
+                            type: "POST",
+                            method: 'POST',
+                            headers: {token: localStorage.getItem("token")},
+                            url: '/v1/admin/api/hospital/setOpAddress',
                             data: JSON.stringify(datas),
                             contentType: 'application/json',
                             dataType: "json",
@@ -223,7 +280,6 @@
         //     var type = $(this).data('type');
         //     active[type] ? active[type].call(this) : '';
         // });
-
 
 
     });
