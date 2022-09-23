@@ -218,7 +218,6 @@
                     },
                 })
             } else if (layEvent === 'setAddress') {
-                var obj = {"hospitalId": hospitalId, "outpatientId": data['id']};
                 showDialogByGet({
                     title: '门诊地址'
                     , template: '/admin/hospital/outpatient_address'
@@ -226,7 +225,7 @@
                     , saveUrl: ''
                     , tableObj: tableObj
                     , width: 600
-                    , height: 100
+                    , height: 300
                     , htmlData: data
                     , yes: function (index, layero, layerInstance) {
                         var datas = $(".fsh-set-address").parseForm();
