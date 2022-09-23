@@ -243,6 +243,7 @@
                             success: function (result) {
                                 if (result.code == 200) {
                                     layer.msg(result.msg);
+                                    layerInstance.close();
                                     reloadTable(tableObj);
                                 } else {
                                     layer.msg(result.msg);
