@@ -62,6 +62,23 @@ class WechatController extends Controller
             $userService = new UserService();
             $consumerId  = $userService->createUser($wxUser);
 
+            $model   = new Weixin();
+            $mpToken = $request->param('type');
+            if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
+            $mpConWhere = [
+                'mp_token'  => $mpToken,
+                'is_delete' => 0
+            ];
+            $mpConfig   = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
+            $mpUser     = [];
+            if ($mpConfig) {
+                $mpUserWhere = [
+                    'consumer_id' => $consumerId,
+                    'mp_id'       => $mpConfig['id']
+                ];
+                $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
+            }
+
             $pathQuery = parse_url($params['targeturl']);
             trace($pathQuery);
             if ( !empty($pathQuery['query'])) {
@@ -77,6 +94,7 @@ class WechatController extends Controller
 
             Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
             Cookie::set('consumerUnionid', $wxUser['unionid'], 86000);
+            if ($mpUser) Cookie::set('mpOpenid', $mpUser['openid'], 86000);
         }
 
         return $this->redirect($params['targeturl']);
@@ -195,12 +213,12 @@ class WechatController extends Controller
 
         $model = new Weixin();
 
-        $mpConWhere          = [
+        $mpConWhere      = [
             'mp_token'  => $mpToken,
             'is_delete' => 0
         ];
         $this->mp_config = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
-        if( !$this->mp_config) self::returnMsg(400, [], '小程序配置异常，请联系管理员');
+        if ( !$this->mp_config) self::returnMsg(400, [], '小程序配置异常，请联系管理员');
 
         $mpUserWhere = [
             'consumer_id' => $userInfo['id'],
