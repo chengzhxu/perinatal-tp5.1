@@ -402,7 +402,7 @@ class VisitController extends UserInfoController
                         'keyword5' => $input['appointmentDate'],
                         'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
                     ];
-                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::VISIT_TEMPLATE, $input['consumerId']);
+                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $input['consumerId']);
 
                 }
             }
@@ -557,7 +557,7 @@ class VisitController extends UserInfoController
                         'keyword5' => $input['appointmentDate'],
                         'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
                     ];
-                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::VISIT_TEMPLATE, $input['consumerId']);
+                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $input['consumerId']);
                 }
             }
 

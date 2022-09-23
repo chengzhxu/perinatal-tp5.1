@@ -101,21 +101,21 @@ class VisitController
         // 检查该用户是否具有发送
         $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
         if ($permissions['visit_remind'] == 1) {
-            $base = new BaseUtil();
-
-            $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
-
-            $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
-
-            $base->pushVisitTemplate(
-                $userInfo['id'],
-                $userInfo['openid'],
-                '',
-                $appointment,
-                $userInfo['real_name'],
-                '',
-                Constant::CONSUMER_VISIT_TEMPLATE
-            );
+//            $base = new BaseUtil();
+//
+//            $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
+//
+//            $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
+//
+//            $base->pushVisitTemplate(
+//                $userInfo['id'],
+//                $userInfo['openid'],
+//                '',
+//                $appointment,
+//                $userInfo['real_name'],
+//                '',
+//                Constant::CONSUMER_VISIT_TEMPLATE
+//            );
         }
 
         self::returnMsg();
@@ -203,20 +203,20 @@ class VisitController
             // 检查该用户是否具有发送
             $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
             if ($permissions['visit_remind'] == 1) {
-                $base = new BaseUtil();
-
-                $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
-
-                $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
-                $base->pushVisitTemplate(
-                    $userInfo['id'],
-                    $userInfo['openid'],
-                    '',
-                    $appointment,
-                    $userInfo['real_name'],
-                    '',
-                    Constant::CONSUMER_VISIT_TEMPLATE
-                );
+//                $base = new BaseUtil();
+//
+//                $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
+//
+//                $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
+//                $base->pushVisitTemplate(
+//                    $userInfo['id'],
+//                    $userInfo['openid'],
+//                    '',
+//                    $appointment,
+//                    $userInfo['real_name'],
+//                    '',
+//                    Constant::CONSUMER_VISIT_TEMPLATE
+//                );
             }
         }
 
