@@ -60,8 +60,8 @@ class PermissionsRepo
         }
 
         if ($permissionArr) {
-            $permissions = implode(',', $permissionArr);
-            $sql         .= " and permissionsList.model_code in ({$permissions})";
+            $permissions = implode("','", $permissionArr);
+            $sql         .= " and permissionsList.model_code in ('{$permissions}')";
         }
 
         return (new Weixin())->queryBySql($sql);
