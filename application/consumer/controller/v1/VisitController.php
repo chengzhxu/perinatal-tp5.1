@@ -24,6 +24,7 @@ use app\doctor\model\WxPushnoticebatchModel;
 use app\doctor\validate\ConsumerVisitValidate;
 use app\utils\BaseUtil;
 use app\utils\Checkout;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\RemarkUtil;
@@ -128,10 +129,10 @@ class VisitController
             }
             $array = [
                 'first'    => "请准时前往医院复诊",
-                'keyword1' => $userInfo['real_name'],
+                'keyword1' => CommonUtil::hideName($userInfo['real_name']),
                 'keyword2' => "以医院实体卡为准",
                 'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
-                'keyword4' => $userInfo['real_name'],
+                'keyword4' => $outpatientName . '医生',
                 'keyword5' => $param['appointmentDate'],
                 'remark'   => $param['remark'] ? $param['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
             ];
@@ -250,10 +251,10 @@ class VisitController
                 }
                 $array = [
                     'first'    => "你的复诊预约信息已更改",
-                    'keyword1' => $userInfo['real_name'],
+                    'keyword1' => CommonUtil::hideName($userInfo['real_name']),
                     'keyword2' => "以医院实体卡为准",
                     'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
-                    'keyword4' => $userInfo['real_name'],
+                    'keyword4' => $outpatientName . '医生',
                     'keyword5' => $param['appointmentDate'],
                     'remark'   => $param['remark'] ? $param['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
                 ];
