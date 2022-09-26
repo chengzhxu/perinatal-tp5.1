@@ -586,7 +586,7 @@ class InterventionController extends UserInfoController
                 'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
-                'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                'keyword3' => $this->userInfo['outpatientName'] . '医生',
                 'keyword4' => date('Y-m-d H:i', time()),
             ];
 
@@ -801,7 +801,7 @@ class InterventionController extends UserInfoController
                 'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
-                'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                'keyword3' => $this->userInfo['outpatientName'] . '医生',
                 'keyword4' => date('Y-m-d H:i', time()),
             ];
 

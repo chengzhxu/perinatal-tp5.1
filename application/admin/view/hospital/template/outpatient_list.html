@@ -20,9 +20,9 @@
             title: '门诊数据',
             cols: [[
                 {type: 'checkbox', title: '序号', width: 80, fixed: 'left'},
-                {field: 'outpatientName', title: '门诊名称', width: 200, sort: true},
+                {field: 'outpatientName', title: '门诊名称', width: 150, sort: true},
                 {
-                    field: 'outpatientLevel', title: '门诊类别', width: 150, sort: true, templet: function (d) {
+                    field: 'outpatientLevel', title: '门诊类别', width: 100, sort: true, templet: function (d) {
                         if (d.outpatientLevel == 1) {
 
                             return "一般门诊";
@@ -37,7 +37,7 @@
                 },
                 {field: 'address', title: '门诊地址', width: 200, sort: true},
                 {
-                    field: 'lock', title: '操作', width: 400, templet: function (d) {
+                    field: 'lock', title: '操作', width: 500, templet: function (d) {
                         if (d.checked == 0) {
                             a = '<button class="layui-btn layui-btn-sm activation"  lay-event="activation">激活门诊</button>';
                         } else {

@@ -218,7 +218,7 @@ class RiskScreeningController extends UserInfoController
             'first' => CommonUtil::hideName($consumerInfo['realName']) . "的营养高危因素筛查报告已生成",
             'keyword1' => $this->userInfo['hospitalName'],
             'keyword2' => '营养高危因素筛查报告',
-            'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+            'keyword3' => $this->userInfo['outpatientName'] . '医生',
             'keyword4' => date('Y-m-d H:i', time()),
         ];
         $send  = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::RISK_SCREENING_TEMPLATE, $consumerId);

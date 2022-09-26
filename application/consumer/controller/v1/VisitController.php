@@ -134,7 +134,7 @@ class VisitController
                 'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
                 'keyword4' => $outpatientName . '医生',
                 'keyword5' => $param['appointmentDate'],
-                'remark'   => $param['remark'] ? $param['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
+                'remark'   => '请携带就诊卡及相关资料，准时前往科室就诊。'
             ];
             BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $userInfo['id']);
         }
@@ -207,23 +207,20 @@ class VisitController
             ]
         );
 
-        // 不同一天修改通知信息
-        if ($param['appointmentDate'] != $checkResult['appointment_date']) {
+        // 标识之前记录为业务删除状态
+        $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+        $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['visitId']]);
 
-            // 标识之前记录为业务删除状态
-            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $param['visitId']]);
+        //妈妈端-随访推送 添加随访记录
+        // $now = date('Y-m-d', time());
+        //时间大小
+        // $timeNum = DateUtil::strDateDiff($param['appointmentDate'], $now);
+        // $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $param['appointmentDate']);
 
-            //妈妈端-随访推送 添加随访记录
-            // $now = date('Y-m-d', time());
-            //时间大小
-            // $timeNum = DateUtil::strDateDiff($param['appointmentDate'], $now);
-            // $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $param['appointmentDate']);
-
-            // (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
-            // 检查该用户是否具有发送
-            $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
-            if ($permissions['visit_remind'] == 1) {
+        // (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+        // 检查该用户是否具有发送
+        $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
+        if ($permissions['visit_remind'] == 1) {
 //                $base = new BaseUtil();
 //                $w = Constant::WEEK_ARRAY[date("w",strtotime($param['appointmentDate']))];
 //                $appointment = $param['appointmentDate'] . ' ' . switchAmPm($param['visitType']) . ' ' . $w;
@@ -237,29 +234,29 @@ class VisitController
 //                    Constant::CONSUMER_VISIT_TEMPLATE
 //                );
 
-                $hospitalName      = '预约医院';
-                $outpatientName    = '预约门诊';
-                $outpatientAddress = '';
-                if ( !empty($checkResult['outpatient_id'])) {
-                    $field      = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
-                    $outpatient = (new HospitalOutpatientModel())->findOutpatient($checkResult['outpatient_id'], $field);
-                    if ( !empty($outpatient)) {
-                        $hospitalName      = $outpatient['hospitalName'];
-                        $outpatientName    = $outpatient['outpatientName'];
-                        $outpatientAddress = $outpatient['address'];
-                    }
+            $hospitalName      = '预约医院';
+            $outpatientName    = '预约门诊';
+            $outpatientAddress = '';
+            $outpatientId      = !empty($checkResult['outpatient_id']) ? $checkResult['outpatient_id'] : $checkResult['rel_outpatient_id'];
+            if ( !empty($outpatientId)) {
+                $field      = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
+                $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
+                if ( !empty($outpatient)) {
+                    $hospitalName      = $outpatient['hospitalName'];
+                    $outpatientName    = $outpatient['outpatientName'];
+                    $outpatientAddress = $outpatient['address'];
                 }
-                $array = [
-                    'first'    => "你的复诊预约信息已更改",
-                    'keyword1' => CommonUtil::hideName($userInfo['real_name']),
-                    'keyword2' => "以医院实体卡为准",
-                    'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
-                    'keyword4' => $outpatientName . '医生',
-                    'keyword5' => $param['appointmentDate'],
-                    'remark'   => $param['remark'] ? $param['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
-                ];
-                BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $userInfo['id']);
             }
+            $array = [
+                'first'    => "你的复诊预约信息已更改",
+                'keyword1' => CommonUtil::hideName($userInfo['real_name']),
+                'keyword2' => "以医院实体卡为准",
+                'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
+                'keyword4' => $outpatientName . '医生',
+                'keyword5' => $param['appointmentDate'],
+                'remark'   => '请携带就诊卡及相关资料，准时前往科室就诊。'
+            ];
+            BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $userInfo['id']);
         }
 
         self::returnMsg();
@@ -361,6 +358,24 @@ class VisitController
         }
 
         $weiXin->updateCommon('t_consumer_visit', ['id' => $visitId], ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]);
+
+        $hospitalName = '预约医院为准';
+        $outpatientId = !empty($visitInfo['outpatient_id']) ? $visitInfo['outpatient_id'] : $visitInfo['rel_outpatient_id'];
+        if ( !empty($outpatientId)) {
+            $field      = 'hospital.name hospitalName';
+            $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
+            if ( !empty($outpatient)) $hospitalName = $outpatient['hospitalName'];
+        }
+        $array = [
+            'first'    => "预约已成功取消",
+            'keyword1' => CommonUtil::hideName($userInfo['real_name']),
+            'keyword2' => CommonUtil::hideMobile($userInfo['mobile']),
+            'keyword3' => $hospitalName,
+            'keyword4' => $visitInfo['appointment_date'],
+            'keyword5' => date('Y-m-d H:i'),
+            'remark'   => '你的预约已取消，如有就诊需求请再次发起。'
+        ];
+        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::CANCEL_VISIT_TEMPLATE, $visitInfo['consumer_id']);
 
         $pushModel = new WxPushnoticebatchModel();
         $pushModel->update(['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time()),], ['visit_id' => $visitId]);

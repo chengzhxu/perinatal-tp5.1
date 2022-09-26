@@ -340,7 +340,7 @@ class AccurateMethodController extends UserInfoController
                     'first' => CommonUtil::hideName($consumerInfo['realName']) . "的膳食指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '膳食指导报告',
-                    'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                    'keyword3' => $this->userInfo['outpatientName'] . '医生',
                     'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::ACCURATE_TEMPLATE, $param['consumerId'], $reportId);

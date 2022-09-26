@@ -280,7 +280,7 @@ class WeightController extends UserInfoController
                     'first' => CommonUtil::hideName($consumerInfo['realName']) . "的增重指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '增重指导报告',
-                    'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                    'keyword3' => $this->userInfo['outpatientName'] . '医生',
                     'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send  = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);

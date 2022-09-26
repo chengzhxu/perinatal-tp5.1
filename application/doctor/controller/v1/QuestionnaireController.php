@@ -245,7 +245,7 @@ class QuestionnaireController extends UserInfoController
                     'first' => CommonUtil::hideName($consumerInfo['realName']) . "的孕期营养评估报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '孕期营养评估报告',
-                    'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
+                    'keyword3' => $this->userInfo['outpatientName'] . '医生',
                     'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));

@@ -328,6 +328,7 @@ class VisitController extends UserInfoController
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
+            $param['outpatient_id'] = $this->userInfo['relOutpatientId'];
 
             $intervention = new InterventionModel();
             $consumerInfo = $intervention->selectConsumerInfo($param['consumer_id']);
@@ -350,14 +351,14 @@ class VisitController extends UserInfoController
             DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $result);
 
             //妈妈端-随访推送 添加随访记录
-            $now = date('Y-m-d', time());
+            //$now = date('Y-m-d', time());
             //时间大小
-            $timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
+            //$timeNum = DateUtil::strDateDiff($input['appointmentDate'], $now);
 
-            $pushNoticeBatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
+            //$pushNoticeBatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
-            $param['id']      = $result;
-            $param['visitId'] = $result;
+            //$param['id']      = $result;
+            //$param['visitId'] = $result;
             //$openid, $content, $userType = 0
             //            self::sendVisitContent(
             //                $input['createBy'],
@@ -366,7 +367,7 @@ class VisitController extends UserInfoController
             //                $this->userInfo['real_name']
             //            );
             // 随访通知添加
-            (new VisitService())->addPushNoticeBatch($pushNoticeBatchModelArray, $param);
+            //(new VisitService())->addPushNoticeBatch($pushNoticeBatchModelArray, $param);
 
             // 检查该用户是否具有发送
             $permissions = (new PermissionsService())->getUserPermissions($param['consumer_id']);
@@ -494,6 +495,8 @@ class VisitController extends UserInfoController
             //驼峰转下划线
             $param                   = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '修改随访记录';
+            $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
+            $param['outpatient_id'] = $this->userInfo['relOutpatientId'];
 
             $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
 
@@ -504,32 +507,31 @@ class VisitController extends UserInfoController
             DoctorOperationService::deleteDoctorOperation($checkResult['consumer_id'], $param['id'], 'visit');
             // 插入医生操作记录
             DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $param['id']);
-            // 不同一天修改通知信息
-            if ($param['appointment_date'] != $checkResult['appointment_date']) {
-                // 标识之前记录为业务删除状态
-                $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-                $wxPushnoticebatchModel->update(
-                    [
-                        'op_status'      => 1,
-                        'op_update_time' => date('Y-m-d H:i:s', time()),
-                    ],
-                    [
-                        'visit_id' => $param['id'],
-                    ]
-                );
 
-                //妈妈端-随访推送 添加随访记录
-                $now = date('Y-m-d', time());
-                //时间大小
-                $timeNum                   = DateUtil::strDateDiff($input['appointmentDate'], $now);
-                $pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
+            // 标识之前记录为业务删除状态
+            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
+            $wxPushnoticebatchModel->update(
+                [
+                    'op_status'      => 1,
+                    'op_update_time' => date('Y-m-d H:i:s', time()),
+                ],
+                [
+                    'visit_id' => $param['id'],
+                ]
+            );
 
-                $param['visitId'] = $param['id'];
-                (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+            //妈妈端-随访推送 添加随访记录
+            //$now = date('Y-m-d', time());
+            //时间大小
+            //$timeNum                   = DateUtil::strDateDiff($input['appointmentDate'], $now);
+            //$pushnoticebatchModelArray = (new VisitService())->appointmentArray($timeNum, $input['appointmentDate']);
 
-                $base       = new BaseUtil();
-                $wxUserInfo = self::getCustomerInfo($input['consumerId']);
-                if ( !empty($wxUserInfo)) {
+            //$param['visitId'] = $param['id'];
+            //(new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
+
+            $base       = new BaseUtil();
+            $wxUserInfo = self::getCustomerInfo($input['consumerId']);
+            if ( !empty($wxUserInfo)) {
 //                    $w = Constant::WEEK_ARRAY[date("w",strtotime($input['appointmentDate']))];
 //                    $appointment = $input['appointmentDate'] . ' ' . switchAmPm($input['visitType']) . ' ' . $w;
 //                    $base->pushVisitTemplate(
@@ -540,25 +542,24 @@ class VisitController extends UserInfoController
 //                        $wxUserInfo['real_name'],
 //                        $input['remark']
 //                    );
-                    $hoWhere     = [
-                        'hospital_id'   => $this->userInfo['hospitalId'],
-                        'outpatient_id' => $this->userInfo['relOutpatientId'],
-                        'is_delete'     => 0,
-                        'op_status'     => 0
-                    ];
-                    $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
-                    $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
-                    $array       = [
-                        'first'    => "你的复诊预约信息已更改",
-                        'keyword1' => CommonUtil::hideName($wxUserInfo['real_name']),
-                        'keyword2' => "以医院实体卡为准",
-                        'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
-                        'keyword4' => $this->userInfo['outpatientName'] . '医生',
-                        'keyword5' => $input['appointmentDate'],
-                        'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
-                    ];
-                    BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $input['consumerId']);
-                }
+                $hoWhere     = [
+                    'hospital_id'   => $this->userInfo['hospitalId'],
+                    'outpatient_id' => $this->userInfo['relOutpatientId'],
+                    'is_delete'     => 0,
+                    'op_status'     => 0
+                ];
+                $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
+                $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
+                $array       = [
+                    'first'    => "你的复诊预约信息已更改",
+                    'keyword1' => CommonUtil::hideName($wxUserInfo['real_name']),
+                    'keyword2' => "以医院实体卡为准",
+                    'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
+                    'keyword4' => $this->userInfo['outpatientName'] . '医生',
+                    'keyword5' => $input['appointmentDate'],
+                    'remark'   => $input['remark'] ? $input['remark'] : '请携带就诊卡及相关资料，准时前往科室就诊。'
+                ];
+                BaseUtil::sendInterventionInfo($array, $wxUserInfo['openid'], 1, Constant::CONSUMER_VISIT_TEMPLATE, $input['consumerId']);
             }
 
             if ($result >= 1) {
