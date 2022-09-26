@@ -30,6 +30,7 @@ use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\validate\AccurateValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\SequenceUtil;
@@ -336,7 +337,7 @@ class AccurateMethodController extends UserInfoController
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
                 $array = [
-                    'first' => $consumerInfo['realName'] . "的膳食指导报告已生成",
+                    'first' => CommonUtil::hideName($consumerInfo['realName']) . "的膳食指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '膳食指导报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],

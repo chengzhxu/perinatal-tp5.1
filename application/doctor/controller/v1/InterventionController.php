@@ -30,6 +30,7 @@ use app\doctor\service\EvaluationService;
 use app\doctor\validate\InterventionValidate;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\facade\Cache;
@@ -582,7 +583,7 @@ class InterventionController extends UserInfoController
             );
             //TODO 发生微信模板消息
             $array = [
-                'first' => $consumerInfo['realName'] . "的健康报告已生成",
+                'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
                 'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],
@@ -797,7 +798,7 @@ class InterventionController extends UserInfoController
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
-                'first' => $consumerInfo['realName'] . "的健康报告已生成",
+                'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
                 'keyword3' => $this->userInfo['outpatientName'] . '-' . $this->userInfo['nickname'],

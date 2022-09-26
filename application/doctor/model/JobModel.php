@@ -171,6 +171,19 @@ group by result.`consumer_id`
 
     public function selectMonitorPeople($hospital, $extra, $lapse)
     {
+        $lastDays = $lapse * 3 + 1;
+        $lastDate = date('Y-m-d', strtotime("-{$lastDays} days"));      //超过三次则不再发送提醒
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['hospitalOutpatient.hospital_id', '=', $hospital],
+            ['indicator.report_code', '=', $extra],
+            ['indicator.is_delete', '=', 0],
+            ['hospitalOutpatient.is_delete', '=', 0],
+            ['userInfo.user_type', '=', 1],
+            ['result.record_date', '>', $lastDate]
+        ];
+
 
         $sub = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -180,18 +193,7 @@ group by result.`consumer_id`
 //            ->join('t_log_intervention intervention', 'intervention.consumer_id = consumerInfo.id')
             ->join('t_user_record_result result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0')
             ->join('t_user_indicator indicator', "indicator.indicator_code = result.record_type", 'left')
-            ->where(
-                [
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'hospitalOutpatient.hospital_id' => $hospital,
-                    'indicator.report_code' => $extra,
-                    'indicator.is_delete' => 0,
-                    'hospitalOutpatient.is_delete' => 0,
-                    'userInfo.user_type' => 1,
-//                    'intervention.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->field("
             distinct 
             consumerInfo.id consumerId, 
@@ -201,7 +203,7 @@ group by result.`consumer_id`
             max(result.record_date) lapseDate
             ")
             ->group('consumerInfo.id')
-            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0")
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0 ")
             ->buildSql();
 
         return Db::table($sub)
