@@ -10,7 +10,6 @@
  * @since       Version 1.0.0
  */
 
-
 use think\facade\Route;
 
 /**
@@ -118,8 +117,6 @@ Route::group(':version/consumer', function () {
         Route::rule('baseInfo', 'consumer/:version.my/getBaseInfo', 'get');
     });
 
-
-
     //微信jssdk
     Route::group(['name' => 'jsjdk'], function () {
         //微信jssdk
@@ -205,7 +202,6 @@ Route::group(':version/consumer/bloodsugar', function () {
 
 //创建按钮
 Route::rule(':version/consumer/menu/createWxMenu', 'consumer/:version.menu/createWxMenu', 'get');
-
 
 //微信事件接入
 Route::group(':version/consumer/wechat', function () {
@@ -313,7 +309,6 @@ Route::group(['name' => ':version/consumer/visit'], function () {
     // 查询用户历史随访数量
     Route::rule('total', 'consumer/:version.visit/queryHistoryVisitNum', 'get|options');
 
-
     // 查询节假日列表
     Route::rule('getHolidayList', 'consumer/:version.visit/getHolidayList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
@@ -364,7 +359,6 @@ Route::group(['name' => ':version/consumer/bloodReport'], function () {
     Route::rule('bloodReportList', 'consumer/:version.bloodReport/bloodReportList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
-
 //付费相关
 Route::group(['name' => ':version/consumer/pay'], function () {
     //获取套餐
@@ -381,3 +375,15 @@ Route::group(['name' => ':version/consumer/pay'], function () {
     //更新用户 VIP 状态（超出服务周期） - 定时执行
     Route::rule('reset/vip', 'consumer/:version.pay/resetConsumerVip', 'get|options');
 })->middleware(['log']);
+
+//血压记录工具
+Route::group(['name' => ':version/consumer/blood/pressure'], function () {
+    Route::rule('recent', 'consumer/:version.bloodPressure/getLastItem', 'get|options');     //获取用户最近一次血压信息
+    Route::rule('counts', 'consumer/:version.bloodPressure/getCountByDate', 'get|options');     //次数统计
+    Route::rule('charts', 'consumer/:version.bloodPressure/getChartsData', 'get|options');     //折线图
+    Route::rule('records', 'consumer/:version.bloodPressure/getRecords', 'get|options');     //日志
+    Route::rule('add', 'consumer/:version.bloodPressure/addItem', 'post|options');     //新增记录
+    Route::rule('edit', 'consumer/:version.bloodPressure/editItem', 'post|options');     //更新记录
+    Route::rule('item', 'consumer/:version.bloodPressure/findItemById', 'get|options');     //指定血压记录
+    Route::rule('del', 'consumer/:version.bloodPressure/delItem', 'post|options');     //删除血压记录
+})->middleware(['log', 'cors', 'token']);

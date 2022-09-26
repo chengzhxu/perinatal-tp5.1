@@ -232,4 +232,8 @@ return [
 
     //医院默认可创建医共体数量
     'hospital_medical_community_count' => env('HOSPITAL_MEDICAL_COMMUNITY_COUNT', 20),
+
+    //血压记录工具
+    'blood_pressure_set_low_val' => env('BLOOD_PRESSURE_SET_LOW_VAL', 40),                  //记录最小值
+    'blood_pressure_set_high_val' => env('BLOOD_PRESSURE_SET_HIGH_VAL', 200),               //记录最大值
 ];
