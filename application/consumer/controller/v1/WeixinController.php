@@ -228,7 +228,7 @@ class WeixinController
                 $msgArray = [
                     'keyword1' => $hospitalName,
                     'keyword2' => $outpatientName,
-                    'keyword3' => '科室当班医生',
+                    'keyword3' => $outpatientName . '医生',
                     'keyword4' => '以医院实体卡为准',
                     'keyword5' => $realName,
                     'remark'   => $contentStr
