@@ -233,6 +233,9 @@ class Constant
 
     const MEALS_RECORD_INCOMPLETE_PLUS = 'meals_record_incomplete_plus';
 
+    //运动记录
+    const WEIGHT_RECORD_TEMPLATE = 'weight_record';
+
 
     const VARIOUS_MONITOR_MSG_ARR = [
         'meals_record_plus'  => '你好，医生监测到你已经连续%s天没有记录膳食数据了，请配合进行健康管理，减少孕产期不良后果。',

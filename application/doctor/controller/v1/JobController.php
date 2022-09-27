@@ -356,8 +356,9 @@ class JobController
         $jobModel = new JobModel();
         $list     = $jobModel->selectMonitorHospitalList($extra);
         if ( !empty($list)) {
-            $bloodSugarModel = new BloodSugarModel();
-            $date            = date('Y-m-d', time());
+            $bloodSugarModel   = new BloodSugarModel();
+            $date              = date('Y-m-d', time());
+            $sendConsumerIdArr = [];            //防止用户属于多个医院，重复推送
             foreach ($list as $item => $value) {
                 switch ($extra) {
                     case 'blood_incomplete_recode' :
@@ -365,6 +366,9 @@ class JobController
                         $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
                         if ( !empty($dataLatest)) {
                             foreach ($dataLatest as $i => $v) {
+                                if (in_array($v['consumerId'], $sendConsumerIdArr)) continue;           //已推送
+                                $sendConsumerIdArr[] = $v['consumerId'];
+
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
                                 //判断是否在孕期内
                                 if ( !$this->checkPregnancyByDueDate($dueDate)) {
@@ -397,12 +401,20 @@ class JobController
                         $extra = 'motion_record';
 
                     default :
-                        $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
+                        if ($extra == Constant::WEIGHT_RECORD_TEMPLATE) {             //体重
+                            $dataLatest = $jobModel->selectWeightPeople($value['hospitalId'], $lapse);
+                        } else {
+                            $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
+                        }
+
                         if ( !empty($dataLatest)) {
                             $sendMsg = !empty(Constant::VARIOUS_MONITOR_MSG_ARR[$extra]) ? Constant::VARIOUS_MONITOR_MSG_ARR[$extra] : '';
                             if ( !$sendMsg) $sendMsg = '你好，医生监测到你已经连续%s天没有记录数据了，请配合进行健康管理，减少孕产期不良后果。';
 
                             foreach ($dataLatest as $i => $v) {
+                                if (in_array($v['consumerId'], $sendConsumerIdArr)) continue;           //已推送
+                                $sendConsumerIdArr[] = $v['consumerId'];
+
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
                                 //判断是否在孕期内
                                 if ( !$this->checkPregnancyByDueDate($dueDate)) {

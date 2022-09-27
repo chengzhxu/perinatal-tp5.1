@@ -214,6 +214,47 @@ group by result.`consumer_id`
             ->select();
     }
 
+
+    public function selectWeightPeople($hospital, $lapse){
+        $lastDays = $lapse * 3 + 1;
+        $lastDate = date('Y-m-d', strtotime("-{$lastDays} days"));      //超过三次则不再发送提醒
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['hospitalOutpatient.hospital_id', '=', $hospital],
+            ['hospitalOutpatient.is_delete', '=', 0],
+            ['userInfo.user_type', '=', 1],
+            ['result.record_date', '>', $lastDate]
+        ];
+
+
+        $sub = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_consumer_weight result', 'result.consumer_id = consumerInfo.id and result.is_delete = 0')
+            ->where($where)
+            ->field("
+            distinct 
+            consumerInfo.id consumerId, 
+            userInfo.openid, 
+            consumerInfo.real_name realName, 
+            consumerInfo.due_date dueDate,
+            max(result.record_date) lapseDate
+            ")
+            ->group('consumerInfo.id')
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'), lapseDate) % {$lapse} = 0 ")
+            ->buildSql();
+
+        return Db::table($sub)
+            ->alias('sub')
+            ->field('*')
+            ->whereRaw("DATE_FORMAT(sub.lapseDate, '%Y-%m-%d') != DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d')")
+            ->having("DATEDIFF(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y-%m-%d'), sub.lapseDate) % {$lapse} = 0")
+            ->select();
+    }
+
     public function selectIncompletePeople($hospital, $date)
     {
 
