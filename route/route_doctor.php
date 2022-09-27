@@ -652,3 +652,11 @@ Route::group(['name' => ':version/doctor/medical/community/report'], function ()
     //医院医共体引流数据分组统计
     Route::rule('/hospital', 'doctor/:version.medicalCommunity/getHospitalReportByCommunity', 'get|options');
 })->middleware('log');
+
+//血压记录工具
+Route::group(['name' => ':version/doctor/blood/pressure'], function () {
+    Route::rule('edit', 'doctor/:version.bloodPressure/editItem', 'post|options');     //更新血压记录
+    Route::rule('charts', 'doctor/:version.bloodPressure/getChartsData', 'get|options');     //折线图
+    Route::rule('records', 'doctor/:version.bloodPressure/getRecords', 'get|options');     //日志
+    Route::rule('recent', 'doctor/:version.bloodPressure/getLastItem', 'get|options');     //获取用户最近一次血压信息
+})->middleware(['log']);
