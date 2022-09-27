@@ -399,6 +399,9 @@ class JobController
                     default :
                         $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
                         if ( !empty($dataLatest)) {
+                            $sendMsg = !empty(Constant::VARIOUS_MONITOR_MSG_ARR[$extra]) ? Constant::VARIOUS_MONITOR_MSG_ARR[$extra] : '';
+                            if ( !$sendMsg) $sendMsg = '你好，医生监测到你已经连续%s天没有记录数据了，请配合进行健康管理，减少孕产期不良后果。';
+
                             foreach ($dataLatest as $i => $v) {
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
                                 //判断是否在孕期内
@@ -408,11 +411,16 @@ class JobController
                                 }
 
                                 $date     = date('Y-m-d');
-                                $diffDays = DateUtil::strDateDiff($v['lapseDate'], $date);
-                                $array    = [
+                                $diffDays = DateUtil::strDateDiff($date, $v['lapseDate']);
+
+                                if ($diffDays <= 0) continue;
+
+                                $remark = sprintf($sendMsg, $diffDays);
+
+                                $array = [
                                     'keyword2' => $diffDays,
                                     'keyword3' => $date,
-                                    'days'     => $diffDays
+                                    'remark'   => $remark
                                 ];
                                 BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
                             }
