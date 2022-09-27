@@ -76,15 +76,22 @@ class BloodPressureService
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
 
+            $model  = new Weixin();
             $sql    = "select record_time, high_pressure, low_pressure from " . $this->table . " 
                 where consumer_id = " . $params['consumerId'] . " and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time";
-            $result = (new Weixin())->queryBySql($sql);
+            $result = $model->queryBySql($sql);
             foreach ($result as $row) {
                 $dateArr[]    = date('Y-m-d H:i', strtotime($row['record_time']));
                 $highValArr[] = $row['high_pressure'];
                 $lowValArr[]  = $row['low_pressure'];
             }
+
+            $firstDate = date('Y-m-d');
+            $firstSql  = "select min(record_date) record_date from " . $this->table . " where consumer_id = " . $params['consumerId'] . " 
+                        and is_delete = 0 ";
+            $firstRow  = $model->queryBySql($firstSql);
+            if ($firstRow) $firstDate = $firstRow[0]['record_date'];
 
             return [
                 'code' => 200,
@@ -92,7 +99,8 @@ class BloodPressureService
                 'data' => [
                     'dateArr'    => $dateArr,
                     'highValArr' => $highValArr,
-                    'lowValArr'  => $lowValArr
+                    'lowValArr'  => $lowValArr,
+                    'firstDate'  => $firstDate
                 ]
             ];
         } catch (\Exception $e) {
