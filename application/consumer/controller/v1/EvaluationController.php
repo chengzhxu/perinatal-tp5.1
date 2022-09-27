@@ -107,7 +107,7 @@ class EvaluationController extends Controller
 
         /** 发送自定义消息 */
         // TODO
-        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
 
         // 发送模板消息
         $colorArr = [];
@@ -130,8 +130,8 @@ class EvaluationController extends Controller
         }
 
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
-        $message = Cache::store('redis')->get($redisMsgKey) ?? '请耐心等待，医生将根据具体情况进行下一步指导。';
-        $array = [
+        $message     = Cache::store('redis')->get($redisMsgKey) ?? '请耐心等待，医生将根据具体情况进行下一步指导。';
+        $array       = [
             'keyword1' => 'GDM',
             'keyword2' => $keyword2,
             'keyword3' => date('Y-m-d H:i'),

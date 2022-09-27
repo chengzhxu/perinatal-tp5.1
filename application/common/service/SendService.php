@@ -102,7 +102,7 @@ class SendService
         }
     }
 
-    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null)
+    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null, $isSend = 1)
     {
 
         $weiXin = new Weixin();
@@ -168,7 +168,8 @@ class SendService
             600
         );
 
-        MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
+        if($isSend) MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
+
     }
 
     private function validate($local, $pushRule)
