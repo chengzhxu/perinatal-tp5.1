@@ -337,7 +337,7 @@ class AccurateMethodController extends UserInfoController
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
                 $array = [
-                    'first' => CommonUtil::hideName($consumerInfo['realName']) . "的膳食指导报告已生成",
+                    'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的膳食指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '膳食指导报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '医生',

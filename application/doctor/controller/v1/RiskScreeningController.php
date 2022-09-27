@@ -215,7 +215,7 @@ class RiskScreeningController extends UserInfoController
         $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
         $array = [
-            'first' => CommonUtil::hideName($consumerInfo['realName']) . "的营养高危因素筛查报告已生成",
+            'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的营养高危因素筛查报告已生成",
             'keyword1' => $this->userInfo['hospitalName'],
             'keyword2' => '营养高危因素筛查报告',
             'keyword3' => $this->userInfo['outpatientName'] . '医生',

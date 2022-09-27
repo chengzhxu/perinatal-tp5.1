@@ -223,7 +223,7 @@ class WeixinController
                 ];
                 $contentStr = $this->querySendMsg($openid, $txtParams);
                 // 查询待回复的文本信息
-                $realName = !empty($conInfo[0]['real_name']) ? CommonUtil::hideName($conInfo[0]['real_name']) : '待注册';
+                $realName = !empty($conInfo[0]['real_name']) ? CommonUtil::hideFirstWord($conInfo[0]['real_name']) : '待注册';
                 if ( !$contentStr) $contentStr = '欢迎来到围产营养在线管理工具，请建立个人电子档案，完成注册！';
                 $msgArray = [
                     'keyword1' => $hospitalName,

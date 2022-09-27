@@ -396,7 +396,7 @@ class VisitController extends UserInfoController
                     $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
                     $array       = [
                         'first'    => "请准时前往医院复诊",
-                        'keyword1' => CommonUtil::hideName($wxUserInfo['real_name']),
+                        'keyword1' => CommonUtil::hideFirstWord($wxUserInfo['real_name']),
                         'keyword2' => "以医院实体卡为准",
                         'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
                         'keyword4' => $this->userInfo['outpatientName'] . '医生',
@@ -552,7 +552,7 @@ class VisitController extends UserInfoController
                 $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
                 $array       = [
                     'first'    => "你的复诊预约信息已更改",
-                    'keyword1' => CommonUtil::hideName($wxUserInfo['real_name']),
+                    'keyword1' => CommonUtil::hideFirstWord($wxUserInfo['real_name']),
                     'keyword2' => "以医院实体卡为准",
                     'keyword3' => $this->userInfo['hospitalName'] . $this->userInfo['outpatientName'] . $address,
                     'keyword4' => $this->userInfo['outpatientName'] . '医生',
@@ -619,7 +619,7 @@ class VisitController extends UserInfoController
             $wxUserInfo = self::getCustomerInfo($checkResult['consumer_id']);
             $array      = [
                 'first'    => "预约已成功取消",
-                'keyword1' => CommonUtil::hideName($wxUserInfo['real_name']),
+                'keyword1' => CommonUtil::hideFirstWord($wxUserInfo['real_name']),
                 'keyword2' => CommonUtil::hideMobile($wxUserInfo['mobile']),
                 'keyword3' => $this->userInfo['hospitalName'],
                 'keyword4' => $checkResult['appointment_date'],

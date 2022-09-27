@@ -583,7 +583,7 @@ class InterventionController extends UserInfoController
             );
             //TODO 发生微信模板消息
             $array = [
-                'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
+                'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
                 'keyword3' => $this->userInfo['outpatientName'] . '医生',
@@ -798,7 +798,7 @@ class InterventionController extends UserInfoController
         if ($data['type'] == 1) {
             //TODO 发生微信模板消息
             $array = [
-                'first' => CommonUtil::hideName($consumerInfo['realName']) . "的健康报告已生成",
+                'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => '健康报告',
                 'keyword3' => $this->userInfo['outpatientName'] . '医生',

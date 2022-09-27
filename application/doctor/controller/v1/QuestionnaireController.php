@@ -242,7 +242,7 @@ class QuestionnaireController extends UserInfoController
                 $data['is_send'] = 1;
                 $data['sender'] = $this->userInfo['id'];
                 $array = [
-                    'first' => CommonUtil::hideName($consumerInfo['realName']) . "的孕期营养评估报告已生成",
+                    'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的孕期营养评估报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '孕期营养评估报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '医生',

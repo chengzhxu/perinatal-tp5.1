@@ -12,6 +12,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\service\MessageService;
@@ -118,18 +119,20 @@ class VisitController
             $hospitalName      = '预约医院';
             $outpatientName    = '预约门诊';
             $outpatientAddress = '';
+            $field             = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
             if ( !empty($param['outpatientId'])) {
-                $field      = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
                 $outpatient = (new HospitalOutpatientModel())->findOutpatient($param['outpatientId'], $field);
-                if ( !empty($outpatient)) {
-                    $hospitalName      = $outpatient['hospitalName'];
-                    $outpatientName    = $outpatient['outpatientName'];
-                    $outpatientAddress = $outpatient['address'];
-                }
+            } else {
+                $outpatient = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], $field);
+            }
+            if ( !empty($outpatient)) {
+                $hospitalName      = $outpatient['hospitalName'];
+                $outpatientName    = $outpatient['outpatientName'];
+                $outpatientAddress = $outpatient['address'];
             }
             $array = [
                 'first'    => "请准时前往医院复诊",
-                'keyword1' => CommonUtil::hideName($userInfo['real_name']),
+                'keyword1' => CommonUtil::hideFirstWord($userInfo['real_name']),
                 'keyword2' => "以医院实体卡为准",
                 'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
                 'keyword4' => $outpatientName . '医生',
@@ -238,18 +241,20 @@ class VisitController
             $outpatientName    = '预约门诊';
             $outpatientAddress = '';
             $outpatientId      = !empty($checkResult['outpatient_id']) ? $checkResult['outpatient_id'] : $checkResult['rel_outpatient_id'];
+            $field             = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
             if ( !empty($outpatientId)) {
-                $field      = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
                 $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
-                if ( !empty($outpatient)) {
-                    $hospitalName      = $outpatient['hospitalName'];
-                    $outpatientName    = $outpatient['outpatientName'];
-                    $outpatientAddress = $outpatient['address'];
-                }
+            } else {
+                $outpatient = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], $field);
+            }
+            if ( !empty($outpatient)) {
+                $hospitalName      = $outpatient['hospitalName'];
+                $outpatientName    = $outpatient['outpatientName'];
+                $outpatientAddress = $outpatient['address'];
             }
             $array = [
                 'first'    => "你的复诊预约信息已更改",
-                'keyword1' => CommonUtil::hideName($userInfo['real_name']),
+                'keyword1' => CommonUtil::hideFirstWord($userInfo['real_name']),
                 'keyword2' => "以医院实体卡为准",
                 'keyword3' => $hospitalName . $outpatientName . $outpatientAddress,
                 'keyword4' => $outpatientName . '医生',
@@ -361,14 +366,16 @@ class VisitController
 
         $hospitalName = '预约医院为准';
         $outpatientId = !empty($visitInfo['outpatient_id']) ? $visitInfo['outpatient_id'] : $visitInfo['rel_outpatient_id'];
+        $field        = 'hospital.name hospitalName';
         if ( !empty($outpatientId)) {
-            $field      = 'hospital.name hospitalName';
             $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
-            if ( !empty($outpatient)) $hospitalName = $outpatient['hospitalName'];
+        } else {
+            $outpatient = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], $field);
         }
+        if ( !empty($outpatient)) $hospitalName = $outpatient['hospitalName'];
         $array = [
             'first'    => "预约已成功取消",
-            'keyword1' => CommonUtil::hideName($userInfo['real_name']),
+            'keyword1' => CommonUtil::hideFirstWord($userInfo['real_name']),
             'keyword2' => CommonUtil::hideMobile($userInfo['mobile']),
             'keyword3' => $hospitalName,
             'keyword4' => $visitInfo['appointment_date'],
