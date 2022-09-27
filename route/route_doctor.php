@@ -658,5 +658,4 @@ Route::group(['name' => ':version/doctor/blood/pressure'], function () {
     Route::rule('edit', 'doctor/:version.bloodPressure/editItem', 'post|options');     //更新血压记录
     Route::rule('charts', 'doctor/:version.bloodPressure/getChartsData', 'get|options');     //折线图
     Route::rule('records', 'doctor/:version.bloodPressure/getRecords', 'get|options');     //日志
-    Route::rule('recent', 'doctor/:version.bloodPressure/getLastItem', 'get|options');     //获取用户最近一次血压信息
 })->middleware(['log']);
