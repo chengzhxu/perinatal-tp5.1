@@ -540,9 +540,9 @@ class WeixinController
         $userInfoDB = $this->getUserInfoFromDB($openid);
         $content    = '';
 
-        if ($userInfoDB['is_evaluation'] == 1) {
-            return $content;
-        }
+//        if ($userInfoDB['is_evaluation'] == 1) {
+//            return $content;
+//        }
 
         if (empty($paramsArr['push_type'])) {
             if ($userInfoDB['register_status'] == 0) {
