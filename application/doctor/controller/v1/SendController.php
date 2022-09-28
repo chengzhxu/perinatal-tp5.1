@@ -171,7 +171,7 @@ class SendController extends UserInfoController
         $pushEvent   = !empty($param['pushEvent']) ? $param['pushEvent'] : '';
         $pushContent = !empty($param['pushContent']) ? $param['pushContent'] : '';
         if ( !$pushEvent) self::returnMsg(4400, [], '推送参数传入失败');
-        if (strlen($pushContent) > 100) self::returnMsg(4400, [], '推送内容不能超过100个字符');
+        if (mb_strlen($pushContent) > 100) self::returnMsg(4400, [], '推送内容不能超过100个字符');
 
         $pushType = 0;
         switch ($pushEvent) {

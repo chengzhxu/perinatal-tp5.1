@@ -130,7 +130,7 @@ class EvaluationController extends Controller
                 break;
         }
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
-        $message     = Cache::store('redis')->get($redisMsgKey) ?? '请耐心等待，医生将根据具体情况进行下一步指导。';
+        $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
         $array       = [
             'keyword1' => 'GDM',
             'keyword2' => $keyword2,

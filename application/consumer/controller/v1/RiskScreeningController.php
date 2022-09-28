@@ -117,7 +117,7 @@ class RiskScreeningController
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
 
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
-        $message     = Cache::store('redis')->get($redisMsgKey) ?? '请耐心等待，医生将根据具体情况进行下一步指导。';
+        $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
 
         //模板消息
         $keyword2 = $groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP ? '高危' : '低危';
