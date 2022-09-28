@@ -139,7 +139,7 @@ class EvaluationController extends Controller
             'remark'   => $message
         ];
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, '', $colorArr);
-        //Cache::store('redis')->rm($redisMsgKey);
+        Cache::store('redis')->rm($redisMsgKey);
 
         (new ReportAnalyzeService())->handle($consumerId, $consumer->pregnancy_state, 'gdm');
 
