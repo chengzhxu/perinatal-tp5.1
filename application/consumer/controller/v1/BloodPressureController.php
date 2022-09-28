@@ -25,7 +25,7 @@ class BloodPressureController extends Controller
     public function getLastItem()
     {
         $userInfo = $this->request->userInfo;
-        $params   = $this->request->post();
+        $params   = $this->request->get();
 
         $params['consumer_id'] = $userInfo['id'];
 
