@@ -120,8 +120,9 @@ class VisitController
             $outpatientName    = '预约门诊';
             $outpatientAddress = '';
             $field             = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
-            if ( !empty($param['outpatientId'])) {
-                $outpatient = (new HospitalOutpatientModel())->findOutpatient($param['outpatientId'], $field);
+            $outpatientId = !empty($param['outpatientId']) ? $param['outpatientId'] : $param['createBy'];
+            if ($outpatientId) {
+                $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
             } else {
                 $outpatient = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], $field);
             }

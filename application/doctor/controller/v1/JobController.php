@@ -430,7 +430,7 @@ class JobController
                                 $remark = sprintf($sendMsg, $diffDays);
 
                                 $array = [
-                                    'keyword2' => $diffDays,
+                                    'keyword2' => $diffDays . '天',
                                     'keyword3' => $date,
                                     'remark'   => $remark
                                 ];
