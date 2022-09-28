@@ -37,6 +37,34 @@ class BloodPressureService
         }
     }
 
+    /**
+     * 删除患者血压记录
+     */
+    public function delItem(array $params)
+    {
+        try {
+            if (empty($params['id'])) return ['code' => 710001, 'msg' => 'ID传入失败'];
+            if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
+
+            $model = new Weixin();
+
+            $where = [
+                'id'          => $params['id'],
+                'consumer_id' => $params['consumerId'],
+                'is_delete'   => 0
+            ];
+            if ( !$model->queryCommon($this->table, $where, 'id')) return ['code' => 710002, 'msg' => '未找到对应的血压记录'];
+
+            $model->updateCommon($this->table, ['id' => $params['id']], ['is_delete' => 1]);
+
+            return ['code' => 200, 'msg' => ''];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
     private function validateParams(array $params)
     {
         $minVal = config('app.blood_pressure_set_low_val');

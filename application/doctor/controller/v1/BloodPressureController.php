@@ -61,4 +61,17 @@ class BloodPressureController extends UserInfoController
 
         self::returnMsg($result['code'], $data, $result['msg']);
     }
+
+    /**
+     * 删除患者血压记录
+     */
+    public function delItem()
+    {
+        $params = $this->request->post();
+
+        $result = (new BloodPressureService())->delItem($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
 }
