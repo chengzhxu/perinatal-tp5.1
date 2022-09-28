@@ -580,8 +580,8 @@ class InterventionController extends UserInfoController
                 ['id' => $data['interventionId'], 'is_delete' => 0],
                 ['is_send' => 1]
             );
-            $keyword2 = 'GDM干预指导报告';
-            $remark   = '医生已为你出具了GDM干预指导报告，请点击查看！';
+            $keyword2 = 'GDM筛查及管理报告';
+            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
             if ($extraType == 1) {
                 $url      .= '&isBeijinMaternity=1';
                 $keyword2 = '膳食指导报告';
@@ -800,8 +800,8 @@ class InterventionController extends UserInfoController
         }
 
         if ($data['type'] == 1) {
-            $keyword2 = 'GDM干预指导报告';
-            $remark   = '医生已为你出具了GDM干预指导报告，请点击查看！';
+            $keyword2 = 'GDM筛查及管理报告';
+            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
             if ($extraType == 1) {
                 $url      .= '&isBeijinMaternity=1';
                 $keyword2 = '膳食指导报告';
