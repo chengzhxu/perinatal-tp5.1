@@ -111,7 +111,7 @@ class EvaluationController extends Controller
 
         // 发送模板消息
         $colorArr = [];
-        $keyword2 = '低危组';
+        $keyword2 = $groupItem ? WxConsumerInfoModel::GROUP_LABELS[$groupItem] : '低危组';
         if (in_array('diabetes', $feature)) {         //糖尿病
             switch ($groupItem) {
                 case WxConsumerInfoModel::HIGH_RISK_GROUP:      //高危 - 红色
@@ -270,4 +270,3 @@ class EvaluationController extends Controller
 
     }
 }
-
