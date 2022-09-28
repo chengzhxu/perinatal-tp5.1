@@ -244,7 +244,7 @@ class QuestionnaireController extends UserInfoController
                 $array = [
                     'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的孕期营养评估报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
-                    'keyword2' => '孕期营养评估报告',
+                    'keyword2' => '食物频数法调查报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '医生',
                     'keyword4' => date('Y-m-d H:i', time()),
                 ];

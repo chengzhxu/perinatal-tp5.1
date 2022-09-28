@@ -339,7 +339,7 @@ class AccurateMethodController extends UserInfoController
                 $array = [
                     'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的膳食指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
-                    'keyword2' => '膳食指导报告',
+                    'keyword2' => '24小时膳食回顾法调查报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '医生',
                     'keyword4' => date('Y-m-d H:i', time()),
                 ];
