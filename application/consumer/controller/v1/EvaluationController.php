@@ -112,23 +112,23 @@ class EvaluationController extends Controller
         // 发送模板消息
         $colorArr = [];
         $keyword2 = $groupItem ? WxConsumerInfoModel::GROUP_LABELS[$groupItem] : '低危组';
-        if (in_array('diabetes', $feature)) {         //糖尿病
-            switch ($groupItem) {
-                case WxConsumerInfoModel::HIGH_RISK_GROUP:      //高危 - 红色
-                    $keyword2             = '妊娠期糖尿病高危人群';
-                    $colorArr['keyword2'] = '#d71345';
-                    break;
-                case WxConsumerInfoModel::LOW_RISK_GROUP:      //低危 - 绿色
-                    $keyword2             = '妊娠期糖尿病低危人群';
-                    $colorArr['keyword2'] = '#45b97c';
-                    break;
-                case WxConsumerInfoModel::DISEASE_GROUP:      //疾病组 - 黄色
-                    $keyword2             = '妊娠期糖尿病疾病组';
-                    $colorArr['keyword2'] = '#ffd400';
-                    break;
-            }
+        switch ($groupItem) {
+            case WxConsumerInfoModel::HIGH_RISK_GROUP:      //高危 - 红色
+                $keyword2             = '妊娠期糖尿病高危人群';
+                $colorArr['keyword2'] = '#d71345';
+                break;
+            case WxConsumerInfoModel::LOW_RISK_GROUP:      //低危 - 绿色
+                $keyword2             = '妊娠期糖尿病低危人群';
+                $colorArr['keyword2'] = '#45b97c';
+                break;
+            case WxConsumerInfoModel::DISEASE_GROUP:      //疾病组 - 黄色
+                $keyword2             = '妊娠期糖尿病疾病组';
+                $colorArr['keyword2'] = '#ffd400';
+                break;
+            case WxConsumerInfoModel::OTHER_DISEASE_GROUP:      //疾病组 - 黄色
+                $keyword2             = '其他疾病组';
+                break;
         }
-
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
         $message     = Cache::store('redis')->get($redisMsgKey) ?? '请耐心等待，医生将根据具体情况进行下一步指导。';
         $array       = [
