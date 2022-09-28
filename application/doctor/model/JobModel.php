@@ -181,7 +181,7 @@ group by result.`consumer_id`
             ['indicator.is_delete', '=', 0],
             ['hospitalOutpatient.is_delete', '=', 0],
             ['userInfo.user_type', '=', 1],
-            ['result.record_date', '>', $lastDate]
+            ['result.record_date', '>=', $lastDate]
         ];
 
 
@@ -224,7 +224,7 @@ group by result.`consumer_id`
             ['hospitalOutpatient.hospital_id', '=', $hospital],
             ['hospitalOutpatient.is_delete', '=', 0],
             ['userInfo.user_type', '=', 1],
-            ['result.record_date', '>', $lastDate]
+            ['result.record_date', '>=', $lastDate]
         ];
 
 
