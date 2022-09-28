@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\EvaluationModel;
+use app\consumer\service\BloodPressureService;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitRecordModel;
 use app\utils\CalculatUtil;
@@ -447,11 +448,17 @@ class StudioService
             $date     = !empty($params['data']) ? $params['date'] : date('Y-m-d', time());
             $userInfo = !empty($params['userInfo']) ? $params['userInfo'] : [];
 
+            //血压记录
+            $bpWhere             = ['consumer_id' => $params['consumerId'], 'date' => date('Y-m-d')];
+            $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
+            $bloodPressureData   = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
+
             $result = [
-                'bloodResult'  => $this->getConsumerBloodRecordByDate($params['consumerId'], $date),
-                'weightResult' => $this->getConsumerWeightRecordByDate($params['consumerId'], $date),
-                'sportsResult' => $this->getConsumerSportsRecordByDate($params['consumerId'], $date),
-                'kcalResult'   => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo),
+                'bloodResult'         => $this->getConsumerBloodRecordByDate($params['consumerId'], $date),
+                'weightResult'        => $this->getConsumerWeightRecordByDate($params['consumerId'], $date),
+                'sportsResult'        => $this->getConsumerSportsRecordByDate($params['consumerId'], $date),
+                'kcalResult'          => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo),
+                'bloodPressureResult' => $bloodPressureData
             ];
 
             return ['code' => 200, 'msg' => '', 'data' => $result];
