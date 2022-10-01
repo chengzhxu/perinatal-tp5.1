@@ -177,6 +177,9 @@ class Constant
     /** 筛查报告 */
     const SCREENING_REPORT_TEMPLATE = 'screening_report';
     const SCREENING_REPORT_TEMPLATE_MESSAGE = 'screening:report:message:%s';
+    const SCREENING_HIGH_REPORT_URL = 'SCREENING_REPORT_TEMPLATE';
+
+    const CONSUMER_MY_REPORT_URL = '/report-center?utm_source=mypage';
 
     /** 膳食报告微信模板 */
     const ACCURATE_TEMPLATE = 'accurate_template';

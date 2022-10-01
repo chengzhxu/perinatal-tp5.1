@@ -580,23 +580,6 @@ class InterventionController extends UserInfoController
                 ['id' => $data['interventionId'], 'is_delete' => 0],
                 ['is_send' => 1]
             );
-            $keyword2 = 'GDM筛查及管理报告';
-            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
-            if ($extraType == 1) {
-                $url      .= '&isBeijinMaternity=1';
-                $keyword2 = '膳食指导报告';
-                $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
-            }
-
-            //TODO 发生微信模板消息
-            $array = [
-                'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
-                'keyword1' => $this->userInfo['hospitalName'],
-                'keyword2' => $keyword2,
-                'keyword3' => $this->userInfo['outpatientName'] . '医生',
-                'keyword4' => date('Y-m-d H:i', time()),
-                'remark'   => $remark
-            ];
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
                 $url .= sprintf(
@@ -617,6 +600,22 @@ class InterventionController extends UserInfoController
                     $data['interventionId']
                 );
             }
+            $keyword2 = 'GDM筛查及管理报告';
+            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
+            if ($extraType == 1) {
+                $url      .= '&isBeijinMaternity=1';
+                $keyword2 = '膳食指导报告';
+                $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
+            }
+            //TODO 发生微信模板消息
+            $array = [
+                'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
+                'keyword1' => $this->userInfo['hospitalName'],
+                'keyword2' => $keyword2,
+                'keyword3' => $this->userInfo['outpatientName'] . '医生',
+                'keyword4' => date('Y-m-d H:i', time()),
+                'remark'   => $remark
+            ];
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $interventionInfo['consumerId'], $url);
             self::returnMsg();
@@ -800,6 +799,13 @@ class InterventionController extends UserInfoController
         }
 
         if ($data['type'] == 1) {
+            if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
+                $url .= sprintf(Constant::CONSUMER_INTERVENTION_LOWER, $data['consumer_id'], $interventionId);
+            } else if ($consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) {
+                $url .= sprintf(Constant::CONSUMER_INTERVENTION_OTHER, $data['consumer_id'], $interventionId);
+            } else {
+                $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
+            }
             $keyword2 = 'GDM筛查及管理报告';
             $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
             if ($extraType == 1) {
@@ -807,7 +813,6 @@ class InterventionController extends UserInfoController
                 $keyword2 = '膳食指导报告';
                 $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
             }
-
             //TODO 发生微信模板消息
             $array = [
                 'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
@@ -818,13 +823,6 @@ class InterventionController extends UserInfoController
                 'remark'   => $remark
             ];
 
-            if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
-                $url .= sprintf(Constant::CONSUMER_INTERVENTION_LOWER, $data['consumer_id'], $interventionId);
-            } else if ($consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) {
-                $url .= sprintf(Constant::CONSUMER_INTERVENTION_OTHER, $data['consumer_id'], $interventionId);
-            } else {
-                $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
-            }
             $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
 
             if ( !empty($send) && $send['messageId'] != '') {

@@ -138,7 +138,8 @@ class EvaluationController extends Controller
             'keyword4' => '待出报告',
             'remark'   => $message
         ];
-        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, '', $colorArr);
+        $url = Constant::CONSUMER_MY_REPORT_URL;
+        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
         Cache::store('redis')->rm($redisMsgKey);
 
         (new ReportAnalyzeService())->handle($consumerId, $consumer->pregnancy_state, 'gdm');

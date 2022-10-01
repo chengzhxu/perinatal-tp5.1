@@ -128,7 +128,8 @@ class RiskScreeningController
             'keyword4' => '待出报告',
             'remark'   => $message
         ];
-        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId);
+        $url = Constant::SCREENING_HIGH_REPORT_URL;
+        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url);
 
         if (isset($data['standardList'])) {
             $standard = [];
