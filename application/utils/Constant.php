@@ -177,7 +177,7 @@ class Constant
     /** 筛查报告 */
     const SCREENING_REPORT_TEMPLATE = 'screening_report';
     const SCREENING_REPORT_TEMPLATE_MESSAGE = 'screening:report:message:%s';
-    const SCREENING_HIGH_REPORT_URL = 'SCREENING_REPORT_TEMPLATE';
+    const SCREENING_HIGH_REPORT_URL = '/hight-report?utm_source=myreport';
 
     const CONSUMER_MY_REPORT_URL = '/report-center?utm_source=mypage';
 

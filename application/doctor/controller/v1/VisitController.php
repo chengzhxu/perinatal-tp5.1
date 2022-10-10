@@ -328,7 +328,7 @@ class VisitController extends UserInfoController
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
-            $param['outpatient_id'] = $this->userInfo['relOutpatientId'];
+            $param['outpatient_id']     = $this->userInfo['relOutpatientId'];
 
             $intervention = new InterventionModel();
             $consumerInfo = $intervention->selectConsumerInfo($param['consumer_id']);
@@ -386,15 +386,18 @@ class VisitController extends UserInfoController
 //                        $input['remark']
 //                    );
 
-                    $hoWhere     = [
-                        'hospital_id'   => $this->userInfo['hospitalId'],
-                        'outpatient_id' => $this->userInfo['relOutpatientId'],
-                        'is_delete'     => 0,
-                        'op_status'     => 0
-                    ];
-                    $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
-                    $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
-                    $array       = [
+                    if ( !empty($this->userInfo['relOutpatientAddress'])) {
+                        $address = $this->userInfo['relOutpatientAddress'];
+                    } else {
+                        $hoWhere     = [
+                            'id'        => $this->userInfo['relOutpatientId'],
+                            'is_delete' => 0,
+                            'op_status' => 0
+                        ];
+                        $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
+                        $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
+                    }
+                    $array = [
                         'first'    => "请准时前往医院复诊",
                         'keyword1' => CommonUtil::hideFirstWord($wxUserInfo['real_name']),
                         'keyword2' => "以医院实体卡为准",
@@ -493,10 +496,10 @@ class VisitController extends UserInfoController
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
             //驼峰转下划线
-            $param                   = CommonUtil::camelCaseToLine($input);
-            $param['operate_remark'] = '修改随访记录';
+            $param                      = CommonUtil::camelCaseToLine($input);
+            $param['operate_remark']    = '修改随访记录';
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
-            $param['outpatient_id'] = $this->userInfo['relOutpatientId'];
+            $param['outpatient_id']     = $this->userInfo['relOutpatientId'];
 
             $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
 
@@ -542,15 +545,19 @@ class VisitController extends UserInfoController
 //                        $wxUserInfo['real_name'],
 //                        $input['remark']
 //                    );
-                $hoWhere     = [
-                    'hospital_id'   => $this->userInfo['hospitalId'],
-                    'outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'is_delete'     => 0,
-                    'op_status'     => 0
-                ];
-                $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
-                $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
-                $array       = [
+
+                if ( !empty($this->userInfo['relOutpatientAddress'])) {
+                    $address = $this->userInfo['relOutpatientAddress'];
+                } else {
+                    $hoWhere     = [
+                        'id'        => $this->userInfo['relOutpatientId'],
+                        'is_delete' => 0,
+                        'op_status' => 0
+                    ];
+                    $hospitalOut = (new Weixin())->queryCommon('t_hospital_outpatient', $hoWhere, 'address');
+                    $address     = !empty($hospitalOut) ? $hospitalOut['address'] : '';
+                }
+                $array = [
                     'first'    => "你的复诊预约信息已更改",
                     'keyword1' => CommonUtil::hideFirstWord($wxUserInfo['real_name']),
                     'keyword2' => "以医院实体卡为准",

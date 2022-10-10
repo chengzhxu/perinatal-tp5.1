@@ -222,6 +222,9 @@ class BaseUtil
             case Constant::FFQ_REJECT_TEMPLATE :
                 $message['content'] = sprintf($message['content'], $templateArray['remark']);
                 break;
+            case Constant::CONSUMER_VISIT_TEMPLATE :
+                $message['content'] = sprintf($message['content'], $templateArray['keyword5']  . ' ' . Constant::WEEK_ARRAY[date("w",strtotime($templateArray['keyword5']))]);
+                break;
         }
 
         $messageId = MessageService::insertMessageCenter($consumerId, $template, $message['title'], $message['content'], $url);
