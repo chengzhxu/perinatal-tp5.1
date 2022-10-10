@@ -208,12 +208,12 @@ class WeixinController
                     'hospital_id'  => $hospital_id,
                 ];
                 // 查询待回复的文本信息
-//                $contentStr = $this->querySendMsg($openid, $txtParams);
-//                if (empty($contentStr)) {
-//                    $contentStr = '欢迎关注!';
-//                }
+                $contentStr = $this->querySendMsg($openid, $txtParams);
+                if (empty($contentStr)) {
+                    $contentStr = '欢迎关注!';
+                }
 
-                $mpCardContent = $this->getSubscribeSendMsg($openid);
+                //$mpCardContent = $this->getSubscribeSendMsg($openid);
                 break;
             // 带参二维码扫描事件
             case "SCAN":
