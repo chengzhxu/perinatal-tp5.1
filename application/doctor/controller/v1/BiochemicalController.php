@@ -179,12 +179,25 @@ class BiochemicalController extends UserInfoController
     {
         $page     = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 99);
+        $consumerId = $request->get('consumerId');
+
+        if ($consumerId == NULL) self::returnMsg(4400);
+
+        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+        $gestationAge = $consumer ? week($consumer['last_menstrual'], '', 1) : 0;
+
+        $where = [
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        //超声只允许 ≥ 24孕周用户使用
+        if($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
 
         $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
-            ['is_delete' => 0, 'op_status' => 0],
-            'report_name reportName,report_type reportType,report_code reportCode,thumb_url thumbUrl',
+            $where,
+            'report_name reportName,report_type reportType,report_code reportCode,doctor_pc_thumb_url thumbUrl',
             $page,
             $pageSize,
             'sort'
