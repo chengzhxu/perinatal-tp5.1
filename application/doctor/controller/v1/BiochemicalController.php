@@ -19,6 +19,7 @@ use app\common\service\BioChemicalService;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
@@ -37,30 +38,29 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 查询生化指标列表
      *
-     * @author   zhd
-     * @date     2019-10-21 16:50:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-10-21 16:50:30
      */
     public function selectBiochemicalList(Request $request)
     {
         /** 获取当前用户信息 */
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 10);
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 10);
         $reportCode = $request->get('reportCode', '');
 
         /** 获取查询时间 */
         $startTime = $request->get('startTime');
-        $endTime = $request->get('endTime');
+        $endTime   = $request->get('endTime');
 
         /** 获取时间列表 */
         //$timeType = $request->get('timeType');
 
         $consumerId = $request->get('consumerId');
-        if ($consumerId == null) {
+        if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
-
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -96,19 +96,19 @@ class BiochemicalController extends UserInfoController
             $str = "results.report_date >= "."'".$time."'";
         }*/
 
-        if ($startTime != null) {
-            $str .= "results.report_date >= "."'".$startTime."'";
+        if ($startTime != NULL) {
+            $str .= "results.report_date >= " . "'" . $startTime . "'";
         }
-        if ($startTime != null && $endTime != null) {
-            $str .= "and results.report_date <= "."'".$endTime."'";
+        if ($startTime != NULL && $endTime != NULL) {
+            $str .= "and results.report_date <= " . "'" . $endTime . "'";
         }
-        if ($startTime == null && $endTime != null) {
-            $str .= "results.report_date <= "."'".$endTime."'";
+        if ($startTime == NULL && $endTime != NULL) {
+            $str .= "results.report_date <= " . "'" . $endTime . "'";
         }
 
         /** 查询数据列表 */
         $biochemicalList = $biochemicalModel->selectBiochemicalList($data, $str, $page, $pageSize);
-        $array = $biochemicalList->toArray();
+        $array           = $biochemicalList->toArray();
 
         /** count 数据总量 */
         $countBiochemicalList = $biochemicalModel->countBiochemicalList($data, $str);
@@ -122,27 +122,27 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述  查询生化指标信息
      *
+     * @param Request $request
+     * @name             time
      * @author   zhd
      * @date     2019-10-21 16:50:30
-     * @param    Request $request
-     * @name             time
      */
     public function selectBiochemicalIndicatorInfo(Request $request)
     {
 
-        $data = $request->get();
+        $data                = $request->get();
         $biochemicalValidate = new BiochemicalValidate();
-        if (!$biochemicalValidate->scene('check2')->check($data)) {
+        if ( !$biochemicalValidate->scene('check2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
 
         $consumerId = $request->get('consumerId');
-        if ($consumerId == null) {
+        if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
 
         $biochemicalModel = new BiochemicalModel();
-        $where = [
+        $where            = [
             'results.consumer_id' => $consumerId,
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
@@ -153,11 +153,11 @@ class BiochemicalController extends UserInfoController
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
-        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+        $indicatorInfo    = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
 
-        if (!empty($indicatorInfo)) {
+        if ( !empty($indicatorInfo)) {
             foreach ($indicatorInfo as $item => $value) {
-                if ($value['userResultValue'] == '0.00'){
+                if ($value['userResultValue'] == '0.00') {
                     $indicatorInfo[$item]['userResultValue'] = "";
                 }
 
@@ -170,17 +170,17 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 查询报告类型列表
      *
-     * @author   zhd
-     * @date     2019-10-28 11:09:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-10-28 11:09:30
      */
     public function selectReportList(Request $request)
     {
-        $page = $request->get('page', 1);
+        $page     = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 99);
 
-        $weiXin = new Weixin();
+        $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
             ['is_delete' => 0, 'op_status' => 0],
@@ -196,10 +196,10 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 获取生化指标类型列表数据
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-08-31 17:23:30
      * @name time
-     * @param Request $request
      */
     public function getBiochemicalList(Request $request)
     {
@@ -210,8 +210,10 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
-        $where = [
+        $where            = [
             'results.consumer_id' => $consumerId,
             #'results.report_date' => $data['reportDate'],
             'report.report_code'  => $reportCode,
@@ -222,10 +224,10 @@ class BiochemicalController extends UserInfoController
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
-        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicator($where);
+        $indicatorInfo    = $biochemicalModel->selectBiochemicalIndicator($where);
 
         $result = [];
-        if (!empty($indicatorInfo)) {
+        if ( !empty($indicatorInfo)) {
             foreach ($indicatorInfo as $item => $value) {
                 if (substr($value['userResultValue'], -2) == '00') {
 
@@ -236,6 +238,11 @@ class BiochemicalController extends UserInfoController
                     $value['userResultValue'] = round($value['userResultValue'], 1);
                 }
                 $result[$value['reportDate']][$value['indicatorCode']] = $value;
+
+                //超声检测 显示孕周
+                if ($reportCode == Constant::BIOCHEMICAL_ULTRASONIC_CODE && !empty($consumer['last_menstrual']) && empty($result[$value['reportDate']]['gestationAge'])) {
+                    $result[$value['reportDate']]['gestationAge'] = gestationalWeek($consumer['last_menstrual'], strtotime($value['reportDate']));
+                }
             }
         }
 
@@ -245,20 +252,20 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 新增生化指标报告
      *
+     * @param Request $request
      * @author   zhd
      * @date     2021-04-23 11:50:30
      * @name          time
-     * @param Request $request
      */
     public function insertBiochemicalInfo(Request $request)
     {
         $data = $request->post();
 
         $biochemicalValidate = new BiochemicalValidate();
-        if (!$biochemicalValidate->scene('checkInsert2')->check($data)) {
+        if ( !$biochemicalValidate->scene('checkInsert2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
-        if (!isset($data['indicatorList']) || $data['indicatorList'] == null) {
+        if ( !isset($data['indicatorList']) || $data['indicatorList'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -271,16 +278,16 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 删除生化指标
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-04-23 11:53:30
      * @name time
-     * @param Request $request
      */
     public function deleteBiochemicalInfo(Request $request)
     {
         $data = $request->put();
 
-        if ($data['reportDate'] == null || $data['reportCode'] == null) {
+        if ($data['reportDate'] == NULL || $data['reportCode'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -293,17 +300,17 @@ class BiochemicalController extends UserInfoController
     /**
      * 方法描述 修改生化指标
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-04-23 11:54:30
      * @name time
-     * @param Request $request
      */
     public function updateBiochemicalInfo(Request $request)
     {
 
         $data = $request->put();
 
-        if ($data['reportDate'] == null || !isset($data['indicatorList'])) {
+        if ($data['reportDate'] == NULL || !isset($data['indicatorList'])) {
             self::returnMsg(4400);
         }
 
