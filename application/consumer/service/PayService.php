@@ -11,7 +11,9 @@ use think\facade\Log;
 class PayService
 {
     protected $orderNumPrefix = 'WCPT';
-    protected $channelId = 'perinatal_customer';
+    protected $channelId = 'perinatal_customer';                //H5
+    protected $mpChannelId = 'perinatal_customer_mina';              //小程序
+    protected $mpToken = 'perinatal_consumer_manage';
     protected $tradeType = 'JSAPI';
     protected $orderTimeoutMinutes = 15;                    //订单超时时长 - 分钟
 
@@ -89,17 +91,30 @@ class PayService
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($params), 'log');
 
             if ( !$params['consumerId']) return ['code' => 610001, 'msg' => '用户传入失败'];
-            if ( !$params['openId']) return ['code' => 610001, 'msg' => '用户传入失败'];
             if ( !$params['comboId']) return ['code' => 610001, 'msg' => '请选择套餐'];
 
             $model = new Weixin();
+
+            $openId    = $params['openId'];
+            $channelId = !empty($params['channelId']) ? $params['channelId'] : $this->channelId;
+            if ($channelId == $this->mpChannelId) {              //小程序下单 - 获取小程序用户 openid
+                $mpConfig = $model->queryCommon('t_wx_mp_config',
+                    ['mp_token' => $this->mpToken, 'is_delete' => 0], 'id');
+                if ( !$mpConfig) return ['code' => 610001, 'msg' => '小程序配置异常，请联系管理员'];
+
+                $mpUser = $model->queryCommon('t_wx_mp_user_info',
+                    ['consumer_id' => $params['consumerId'], 'mp_id' => $mpConfig['id']], 'openid');
+                if ( !$mpUser || empty($mpUser['openid'])) return ['code' => 610001, 'msg' => '小程序用户获取失败，请联系管理员'];
+
+                $openId = $mpUser['openid'];
+            }
 
             $where = ['id' => $params['comboId'], 'is_effective' => 1];
             $combo = $model->queryCommon('t_pay_hospital_combo', $where, '*');
             if ( !$combo) return ['code' => 610002, 'msg' => '未找到对应的套餐信息'];
 
             $mchId = config('app.consumer_combo_mchid');
-            if ( !$mchId) return ['code' => 610003, 'msg' => '商户配置异常，请连续管理员'];
+            if ( !$mchId) return ['code' => 610003, 'msg' => '商户配置异常，请联系管理员'];
 
             $ip         = get_client_ip();
             $orderNum   = $this->createOrderNum();            //业务订单号
@@ -109,7 +124,8 @@ class PayService
                 'comboId'    => $params['comboId'],
                 'price'      => $combo['price'],
                 'mchId'      => $mchId,
-                'ip'         => $ip
+                'ip'         => $ip,
+                'channel'    => $channelId
             ];
             $orderId    = $this->createOrder($orderParam);                //生成业务订单
             if ( !$orderId) return ['code' => 610004, 'msg' => '订单创建失败，请稍后重试'];
@@ -119,13 +135,13 @@ class PayService
                 'productId'  => "combo_" . $params['comboId'],
                 'mchId'      => $mchId,
                 'mchOrderNo' => $orderNum,
-                'channelId'  => $this->channelId,
+                'channelId'  => $channelId,
                 'currency'   => 'cny',
                 'amount'     => $combo['price'] * 100,
                 'clientIp'   => $ip,
                 'subject'    => $combo['sub_title'],
                 'body'       => $combo['sub_title'],
-                'extra'      => json_encode(['openId' => $params['openId']]),
+                'extra'      => json_encode(['openId' => $openId]),
                 'tradeType'  => !empty($params['tradeType']) ? $params['tradeType'] : $this->tradeType,
                 'orderId'    => $orderId,
             ];
@@ -280,6 +296,7 @@ class PayService
             'total_price' => $params['price'],
             'type'        => 1,
             'ip'          => !empty($params['ip']) ? $params['ip'] : get_client_ip(),
+            'channel'     => !empty($params['channel']) ? $params['channel'] : '',
             'order_time'  => date('Y-m-d H:i:s', time()),
             'remark'      => !empty($params['remark']) ? $params['remark'] : '',
         ];

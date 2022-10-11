@@ -253,8 +253,6 @@ class AuthController extends Controller
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
-
-            $weightService = new WeightService();
             $weightService->resetCurve($userInfo['id'], $bmi);
         }
         // 完善信息后给用户推送客服信息

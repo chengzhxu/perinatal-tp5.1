@@ -26,6 +26,7 @@ use app\utils\DateUtil;
 use app\utils\InterventionTemplateUtil;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\facade\Log;
 use function PHPSTORM_META\map;
 use think\Request;
 
@@ -1805,12 +1806,18 @@ class BloodSugarController
     {
 
         $weiXin = new Weixin();
-        $res    = $weiXin->queryCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], '*');
+
+        $params = ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type];
+        $res    = $weiXin->queryCommon('t_log_choose_food', $params, '*');
         if (empty($res)) {
-            $weiXin->insertCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'choose_count' => 1, 'type' => $type]);
+            $params['choose_count'] = 1;
+            $weiXin->insertCommon('t_log_choose_food', $params);
         } else {
-            $weiXin->updateCommon('t_log_choose_food', ['consumer_id' => $consumerId, 'food_id' => $foodId, 'type' => $type], ['choose_count' => $res['choose_count'] + 1]);
+            $weiXin->updateCommon('t_log_choose_food', $params, ['choose_count' => $res['choose_count'] + 1]);
+            $params['choose_count'] = $res['choose_count'] + 1;
         }
+
+        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";params:".json_encode($params),'log');
     }
 
     /**

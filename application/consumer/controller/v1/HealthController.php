@@ -141,6 +141,12 @@ class HealthController extends Controller
             }
         }
 
+        //家医小程序入口标识
+        $fmMiniProgramFlag = 0;
+        $config = config('family_doctor_config');
+        $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
+        if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
+
         //是否有未读消息
         $is_remind = 0;
         $msgWhere  = ['consumer_id' => $consumerId, 'is_review' => 0, 'is_delete' => 0];
@@ -148,12 +154,6 @@ class HealthController extends Controller
 
         //会员到期时间
         $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
-
-        //家医小程序入口标识
-        $fmMiniProgramFlag = 0;
-        $config = config('family_doctor_config');
-        $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
-        if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
         $data = [
             'baseInfo' => [

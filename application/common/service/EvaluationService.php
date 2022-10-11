@@ -83,6 +83,72 @@ class EvaluationService
 
 
     /**
+     * 获取高危筛查问题信息
+     */
+    public function getRiskQuestionList(array $params)
+    {
+        try {
+            $where = ['is_delete' => 0];
+            if ( !empty($params['questionGroup'])) $where['question_group'] = $params['questionGroup'];
+            $field       = 'question_code questionCode, question_name questionName, parent_code parentCode, 
+            question_type questionType, question_group questionGroup, sort, extension, is_must isMust';
+            $questionRes = (new Weixin())->queryCommonsOrder('t_question', $where, $field, 'sort');
+
+            $result = $this->questionToTree($questionRes);
+
+            return ['code' => 200, 'msg' => '', 'data' => ['questionList' => $result]];
+        } catch (\Exception $e) {
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    public function questionToTree($result, $parentCode = 0)
+    {
+        $tree = [];
+        foreach ($result as $key => $value) {
+            $questionGroup = $this->tranceQuestionGroup($value['questionGroup']);
+
+            if($questionGroup){
+                if ($value['parentCode'] == $parentCode) {
+                    $child = $this->questionToTree($result, $value['questionCode']);
+                    //过滤掉空的数组
+                    if ($child) $value['options'] = $child;
+
+                    if($parentCode == 0){
+                        $tree[$questionGroup][] = $value;
+                    }else{
+                        $tree[] = $value;
+                    }
+                }
+            }
+
+
+        }
+
+        return $tree;
+    }
+
+    private function tranceQuestionGroup($questionGroup)
+    {
+        switch ($questionGroup) {
+            case 1:
+                return 'pastMedical';                   //既往史
+            case 2:
+                return 'familyDisease';                 //家族病史
+            case 3:
+                return 'previousBirth';                 //既往分娩时
+            case 4:
+                return 'pregnancy';                     //本次妊娠
+            case 5:
+                return 'higherRisk';                    //高危风险
+        }
+
+        return '';
+    }
+
+
+    /**
      * 插入答案
      *
      * @param int $consumerId

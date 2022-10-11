@@ -702,4 +702,7 @@ class Constant
     const CONSUMER_SPORTS_DEFAULT_ICON = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202208/head/cccf085090082a2b09bba50a38d5e7f5.png';
 
     const MEDICAL_COMMUNITY_DEFAULT_CODE = 'medical_community';
+
+    //妈妈端小程序卡片 title
+    const CONSUMER_MP_CARD_MESSAGE_TITLE = '欢迎您来到围产营养管理中心，请先建立电子档案完成注册...';
 }

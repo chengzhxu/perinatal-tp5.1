@@ -12,6 +12,7 @@
 namespace app\consumer\service;
 
 use app\common\model\EvalPushTemplateModel;
+use app\common\model\LogInterventionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 

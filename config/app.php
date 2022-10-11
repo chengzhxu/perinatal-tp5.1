@@ -209,27 +209,31 @@ return [
         'app_id' => env('MIDDLE_APP_ID', 'D1C0haMwbmI0mbhl'),
     ],
 
-    //用户付费
-    'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
-    'middle_pay_order_url' => '/yly-pay/pay/payOrder',
-
-    //医院服务续费提醒次数
-    'hospital_renew_remind_count' => Env::get('HOSPITAL_RENEW_REMIND_COUNT', 3),
-
-    'doctopia_config' => [
-        'studioapi_host' => Env::get('STUDIOAPI_HOST', 'https://t-appgw.doctopia.com.cn/studioapi')
-    ],
-    //医院患者人数套餐 - 下限阈值
-    'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
-
     //家医小程序
     'family_doctor_config' => [
         'consumer_open_hospital' => env('FM_MINI_PROGRAM_CONSUMER_HOSPITAL', ''),       //妈妈端 - 医院ID
     ],
+
+    //用户付费
+    'consumer_combo_mchid' => Env::get('CONSUMER_COMBO_MCHID', ''),
+    'middle_pay_order_url' => '/yly-pay/pay/payOrder',
+
+    'doctopia_config' => [
+        'studioapi_host' => Env::get('STUDIOAPI_HOST', 'https://t-appgw.doctopia.com.cn/studioapi')
+    ],
+
+    //医院服务续费提醒次数
+    'hospital_renew_remind_count' => Env::get('HOSPITAL_RENEW_REMIND_COUNT', 3),
+
+    //医院患者人数套餐 - 下限阈值
+    'hospital_consumer_combo_min_ttz' => Env::get('HOSPITAL_CONSUMER_COMBO_MIN_TTZ', 30),
 
     //医生PC端万能密码
     'doctor_pc_general_password' => env('DOCTOR_PC_GENERAL_PASSWORD', 'perinatalpwd#101'),
 
     //医院默认可创建医共体数量
     'hospital_medical_community_count' => env('HOSPITAL_MEDICAL_COMMUNITY_COUNT', 20),
+
+    //小程序 AppId
+    "miniProgramAppId" => Env::get('MINI_PROGRAM_APPID', 'wx8d45881c365e9526'),
 ];
