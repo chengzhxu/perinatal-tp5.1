@@ -10,6 +10,7 @@
  * @since       Version 2.0.0
  * @filesource
  */
+
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
@@ -18,22 +19,26 @@ use app\utils\Send;
 class MenuController
 {
 
-    public function createWxMenu() {
-        $result = model('Weixin')->selectInfoById(
+    public function createWxMenu()
+    {
+        $result      = model('Weixin')->selectInfoById(
             't_wx_menu',
             ['wechat_code' => 2, 'is_delete' => 0],
             'select'
         );
-        $array = [
+        $array       = [
             'button' => []
         ];
-        $res = [];
-        if (!empty($result)) {
+        $mpUrl       = 'http://mp.weixin.qq.com';
+        $appId       = config('app.miniProgramAppId');
+        $mpPrefixStr = 'pages/index/index?inUrl=';
+        $res         = [];
+        if ( !empty($result)) {
 
             foreach ($result as $item => $value) {
 
                 if ($value['pid'] == 0) {
-                    $res[$value['id']] = $value;
+                    $res[$value['id']]        = $value;
                     $res[$value['id']]['sub'] = [];
                 } else {
                     $res[$value['pid']]['sub'][] = $value;
@@ -41,24 +46,40 @@ class MenuController
             }
 
             foreach ($res as $item => $value) {
+                $buttonType = $this->switchType($value['type']);
                 if (empty($value['sub'])) {
-                    $array['button'][] = [
+                    $item = [
                         'name' => $value['name'],
-                        'type' => $this->switchType($value['type']),
+                        'type' => $buttonType,
                         'url'  => $value['value']
                     ];
+                    if ($buttonType == 'miniprogram') {
+                        $item['url']      = $mpUrl;
+                        $item['appid']    = $appId;
+                        $item['pagepath'] = $mpPrefixStr . urlencode($value['value']);
+                    }
+
+                    $array['button'][] = $item;
                 } else {
 
                     $local = [];
                     foreach ($value['sub'] as $i => $v) {
-                        $local[] = [
+                        $buttonType = $this->switchType($v['type']);
+                        $item       = [
                             'name' => $v['name'],
-                            'type' => $this->switchType($v['type']),
+                            'type' => $buttonType,
                             'url'  => $v['value']
                         ];
+                        if ($buttonType == 'miniprogram') {
+                            $item['url']      = $mpUrl;
+                            $item['appid']    = $appId;
+                            $item['pagepath'] = $mpPrefixStr . urlencode($v['value']);
+                        }
+
+                        $local[] = $item;
                     }
                     $array['button'][] = [
-                        'name' => $value['name'],
+                        'name'       => $value['name'],
                         'sub_button' => $local
                     ];
                 }
@@ -68,15 +89,25 @@ class MenuController
         $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
         $wechat = new WechatUtilNew($config);
         $result = $wechat->createMenu($array);
+
         return json($result);
     }
 
-    private function switchType($type) {
+    private function switchType($type)
+    {
         $typeString = '';
         switch ($type) {
-            case 0: $typeString = 'view';break;
-            case 1: $typeString = 'click';break;
+            case 0:
+                $typeString = 'view';
+                break;
+            case 1:
+                $typeString = 'click';
+                break;
+            case 2:
+                $typeString = 'miniprogram';
+                break;
         }
+
         return $typeString;
     }
 
