@@ -99,7 +99,7 @@ class VisitController
 
         $amOrPm = $param['visitType'] == 1 ? '上午' : '下午';
         // 检查该用户是否具有发送
-        $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
         if ($permissions['visit_remind'] == 1) {
             $base = new BaseUtil();
 
@@ -201,7 +201,7 @@ class VisitController
 
             // (new VisitService())->addPushNoticeBatch($pushnoticebatchModelArray, $param);
             // 检查该用户是否具有发送
-            $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+            $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
             if ($permissions['visit_remind'] == 1) {
                 $base = new BaseUtil();
 

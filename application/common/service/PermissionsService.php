@@ -29,10 +29,10 @@ class PermissionsService
      * @name time
      * @return array
      */
-    public function getUserPermissions($where = [])
+    public function getUserPermissions($consumerId = 0)
     {
 
-        $res = PermissionsRepo::getUserPermissions($where);
+        $res = PermissionsRepo::getUserPermissions($consumerId);
         $array = [];
 
         if (!empty($res)) {

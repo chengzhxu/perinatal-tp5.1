@@ -128,7 +128,7 @@ class PregnancyController
         }
 
         $result = [];
-        $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
         foreach ($results as $item => $value) {
             if ($permissions[$value['item_key']] == 1) {
                 array_push($result, $value);

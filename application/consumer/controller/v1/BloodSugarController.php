@@ -674,7 +674,7 @@ class BloodSugarController
         $unit            = $bloodSugarModel->queryDict($code, $foodId);
 
         // 判断是否具有量词的权限
-        $permissionsList = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        $permissionsList = (new PermissionsService())->getUserPermissions($userInfo['id']);
 
         if (empty($permissionsList) || $permissionsList['dict_unit'] == 0) {
             if (empty($unit)) {
@@ -1067,7 +1067,7 @@ class BloodSugarController
         // $bloodSugarService->operationLatestTime($userInfo['id'], $param['recordCode']);
 
         // 进行血糖记录处理
-        $permissions = (new PermissionsService())->getUserPermissions(['consumerInfo.id' => $userInfo['id']]);
+        $permissions = (new PermissionsService())->getUserPermissions($userInfo['id']);
         if ($permissions['blood_suger_warning'] == 1) {
             $message = $bloodSugarService->operationBloodSugar($param['recordDate'], $param['recordCode'], $param['indicatorList'], $userInfo);
             self::returnMsg(200, $message);

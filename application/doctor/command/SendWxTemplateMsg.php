@@ -83,8 +83,7 @@ class SendWxTemplateMsg
                         array_push($idList, $value['consumerId']);
                     }
                 }
-                $permissionsList = PermissionsRepo::getUserPermissions([['consumerInfo.id', 'in', $idList],
-                    ['permissionsList.model_code', 'in', ['visit_remind', 'track_weight_record', 'pregnancy_news']]]);
+                $permissionsList = PermissionsRepo::getUserPermissions($idList, ['visit_remind', 'track_weight_record', 'pregnancy_news']);
                 $userList = [];
                 foreach ($permissionsList as $item => $value) {
                     $userList[$value['consumerId']][$value['modelCode']] = $value['modelCode'];
