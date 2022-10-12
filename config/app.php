@@ -229,4 +229,7 @@ return [
 
     //医生PC端万能密码
     'doctor_pc_general_password' => env('DOCTOR_PC_GENERAL_PASSWORD', 'perinatalpwd#101'),
+
+    //小程序 AppId
+    "miniProgramAppId" => Env::get('MINI_PROGRAM_APPID', 'wx8d45881c365e9526'),
 ];

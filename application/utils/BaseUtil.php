@@ -156,6 +156,16 @@ class BaseUtil
         if (isset($res['item_value2']) && $res['item_value2'] != NULL) {
             $data['url'] = $res['item_value2'] . $url;
         }
+
+        $appid = config('app.miniProgramAppId');
+        if( !empty($appid) && !empty($data['url'])){
+            $pagepath = Constant::MINI_PROGRAM_PREFIX_STR . urlencode($data['url']);
+            $data['miniprogram'] = [
+                'appid' => $appid,
+                'pagepath' => $pagepath
+            ];
+        }
+
         $param = json_encode($data);
         if ($flag == 0) {
             $weChatCode = 'perinatal';
