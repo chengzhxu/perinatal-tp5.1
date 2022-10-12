@@ -17,6 +17,7 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\service\MessageService;
 use app\doctor\model\InterventionModel;
+use think\facade\Cache;
 use think\facade\Log;
 
 class BaseUtil
@@ -158,10 +159,18 @@ class BaseUtil
         }
 
         $appid = config('app.miniProgramAppId');
-        if( !empty($appid) && !empty($data['url'])){
-            $pagepath = Constant::MINI_PROGRAM_PREFIX_STR . urlencode($data['url']);
+        if ( !empty($appid) && !empty($data['url'])) {
+            $jumpUrl     = $data['url'];
+            $redisMsgKey = sprintf(Constant::SUBSCRIBE_TEMPLATE_MES_JUMP_URL, $consumerId);
+            $customUrl   = Cache::store('redis')->get($redisMsgKey);
+            if ( !empty($customUrl)) {
+                $jumpUrl = $customUrl;
+                Cache::store('redis')->rm($redisMsgKey);
+            }
+
+            $pagepath            = Constant::MINI_PROGRAM_PREFIX_STR . urlencode($jumpUrl);
             $data['miniprogram'] = [
-                'appid' => $appid,
+                'appid'    => $appid,
                 'pagepath' => $pagepath
             ];
         }
@@ -233,7 +242,7 @@ class BaseUtil
                 $message['content'] = sprintf($message['content'], $templateArray['remark']);
                 break;
             case Constant::CONSUMER_VISIT_TEMPLATE :
-                $message['content'] = sprintf($message['content'], $templateArray['keyword5']  . ' ' . Constant::WEEK_ARRAY[date("w",strtotime($templateArray['keyword5']))]);
+                $message['content'] = sprintf($message['content'], $templateArray['keyword5'] . ' ' . Constant::WEEK_ARRAY[date("w", strtotime($templateArray['keyword5']))]);
                 break;
         }
 

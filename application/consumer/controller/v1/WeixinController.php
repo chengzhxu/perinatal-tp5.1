@@ -25,12 +25,15 @@ use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\WxUrlConstant;
 use app\common\model\WxUserInfoModel;
+use think\facade\Cache;
 use think\facade\Log;
 
 class WeixinController
 {
     public $wechat_config;
     public $textTpl;
+
+    public $subscribeJumpUrl = '';
 
     public function __construct($wechat_code = 'perinatal_consumer')
     {
@@ -215,16 +218,24 @@ class WeixinController
                 }
 
                 // 组装查询参数
-                $txtParams  = [
+                $txtParams              = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
                     'hospital_id'  => $hospital_id,
                     'push_type'    => WxPushRuleModel::PUSH_TYPE_SUBSCRIBE
                 ];
-                $contentStr = $this->querySendMsg($openid, $txtParams);
+                $this->subscribeJumpUrl = '';
+                $contentStr             = $this->querySendMsg($openid, $txtParams);
                 // 查询待回复的文本信息
                 $realName = !empty($conInfo[0]['real_name']) ? CommonUtil::hideFirstWord($conInfo[0]['real_name']) : '待注册';
                 if ( !$contentStr) $contentStr = '欢迎来到围产营养在线管理工具，请点击【查看详情】建立个人电子档案，完成注册！';
+                if ( !empty($this->subscribeJumpUrl)) {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::SUBSCRIBE_TEMPLATE_MES_JUMP_URL, $conInfo[0]['id']),
+                        $this->subscribeJumpUrl,
+                        600
+                    );
+                }
                 $msgArray = [
                     'keyword1' => $hospitalName,
                     'keyword2' => $outpatientName,
@@ -568,10 +579,11 @@ class WeixinController
 
         if ($paramsArr['hospital_id'] > 0) {
             $newArr     = array_merge($array, [['hospital_id', '=', $paramsArr['hospital_id']]]);
-            $diyContent = $model->queryCommon('t_wx_push_rule', $newArr, 'id,push_content');
+            $diyContent = $model->queryCommon('t_wx_push_rule', $newArr, 'id,push_content,jump_url');
 
             if ( !empty($diyContent) && $diyContent['push_content'] != NULL) { // 查得到
-                $content = $diyContent['push_content'];
+                $content                = $diyContent['push_content'];
+                $this->subscribeJumpUrl = $diyContent['jump_url'];
 
                 $model->insertPushLogs($openid, 1, $content, time());
 
@@ -579,10 +591,11 @@ class WeixinController
             }
         }
 
-        $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content');
+        $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content,jump_url');
 
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
-            $content = $contentRes['push_content'];
+            $content                = $contentRes['push_content'];
+            $this->subscribeJumpUrl = $diyContent['jump_url'];
         }
 
         $model->insertPushLogs($openid, 1, $content, time());

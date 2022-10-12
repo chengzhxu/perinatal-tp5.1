@@ -748,4 +748,6 @@ class Constant
     const CONSUMER_SPORTS_DEFAULT_ICON = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202208/head/cccf085090082a2b09bba50a38d5e7f5.png';
 
     const MINI_PROGRAM_PREFIX_STR = 'pages/index/index?inUrl=';
+
+    const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 }
