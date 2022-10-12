@@ -595,7 +595,7 @@ class WeixinController
 
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
             $content                = $contentRes['push_content'];
-            $this->subscribeJumpUrl = $diyContent['jump_url'];
+            $this->subscribeJumpUrl = $contentRes['jump_url'];
         }
 
         $model->insertPushLogs($openid, 1, $content, time());
