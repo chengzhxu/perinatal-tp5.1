@@ -41,7 +41,7 @@ class PermissionsRepo
                     SELECT attention_user, attention_source FROM t_attention
                     where user_type = 2 and is_delete = 0 and source_type = 3 
                     order by attention_time desc 
-                    limit 999
+                    limit 9999999
                     )A
                     group by A.attention_user
                     ) attention on consumerInfo.id = attention.attention_user 
