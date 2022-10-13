@@ -68,8 +68,6 @@ class PermissionsRepo
             $sql         .= " and permissionsList.model_code in ('{$permissions}')";
         }
 
-        print_r($sql);exit();
-
         return (new Weixin())->queryBySql($sql);
     }
 
