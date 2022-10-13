@@ -183,9 +183,9 @@ class WeixinController
                             $hospital_id = $doc_info['hospital_id'];
                             break;
                         case 'outpatient' :
-                            $source_type = 3;
-                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
-                            $hospital_id = $out_info['hospital_id'];
+                            $source_type   = 3;
+                            $out_info      = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+                            $hospital_id   = $out_info['hospital_id'];
                             $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
                             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
@@ -556,9 +556,11 @@ class WeixinController
         }
 
         if ($source_type == 3) {
-            $count   = $weiXin->countCommon('t_attention', $arr);
-            $isClose = 0;
-            $isCheck = 0;
+            $count       = $weiXin->countCommon('t_attention', $arr);
+            $isClose     = 0;
+            $isCheck     = 0;
+            $isVip       = 0;
+            $serviceTime = '';
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
 
@@ -580,9 +582,21 @@ class WeixinController
                 if ($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 
-            if ($consumerClose != $isClose) {
-                $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
+            //check 该医院是否有付费记录
+            $payWhere = [
+                'consumer_id' => $attention_user,
+                'hospital_id' => $this->hospitalId
+            ];
+            $payRes   = $weiXin->queryCommon('t_consumer_pay_log', $payWhere, 'id, service_time');
+            if ( !empty($payRes) && strtotime($payRes['service_time']) > time()) {
+                $isVip       = 1;
+                $serviceTime = $payRes['service_time'];
             }
+
+            $consumerSet = ['is_vip' => $isVip, 'vip_expire_time' => $serviceTime];
+            if ($consumerClose != $isClose) $consumerSet['is_close'] = $isClose;
+
+            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], $consumerSet);
         }
     }
 
