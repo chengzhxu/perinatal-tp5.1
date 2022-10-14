@@ -236,4 +236,8 @@ return [
 
     //小程序 AppId
     "miniProgramAppId" => Env::get('MINI_PROGRAM_APPID', 'wx8d45881c365e9526'),
+
+    //血压记录工具
+    'blood_pressure_set_low_val' => env('BLOOD_PRESSURE_SET_LOW_VAL', 40),                  //记录最小值
+    'blood_pressure_set_high_val' => env('BLOOD_PRESSURE_SET_HIGH_VAL', 200),               //记录最大值
 ];
