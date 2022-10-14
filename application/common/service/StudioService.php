@@ -493,7 +493,7 @@ class StudioService
         if ($bloodRes) {
             return [
                 'value'    => $bloodRes[0]['record_value'],
-                'unit'     => '毫摩尔',//$bloodRes[0]['value_unit'],
+                'unit'     => '毫摩尔/升',//$bloodRes[0]['value_unit'],
                 'typeName' => $bloodRes[0]['indicator_name']
             ];
         }
