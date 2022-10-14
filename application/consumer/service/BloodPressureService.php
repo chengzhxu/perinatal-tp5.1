@@ -196,14 +196,14 @@ class BloodPressureService
     private function checkBloodPressureVal($highVal = 0, $lowVal = 0, $flag = 'all')
     {
         if ($flag == 'high') {         //高压
-            if($highVal > $this->bloodPressureHighArr[1]) return 1;
+            if($highVal >= $this->bloodPressureHighArr[1]) return 1;
             if($highVal < $this->bloodPressureHighArr[0]) return 2;
         } else if ($flag == 'low') {
-            if($lowVal > $this->bloodPressureLowArr[1]) return 1;
+            if($lowVal >= $this->bloodPressureLowArr[1]) return 1;
             if($lowVal < $this->bloodPressureLowArr[0]) return 2;
         } else {
-            if ($highVal < $this->bloodPressureHighArr[0] || $highVal > $this->bloodPressureHighArr[1] ||
-                $lowVal < $this->bloodPressureLowArr[0] || $lowVal > $this->bloodPressureLowArr[1]) {
+            if ($highVal < $this->bloodPressureHighArr[0] || $highVal >= $this->bloodPressureHighArr[1] ||
+                $lowVal < $this->bloodPressureLowArr[0] || $lowVal >= $this->bloodPressureLowArr[1]) {
                 return 1;
             }
         }
