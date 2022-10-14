@@ -24,7 +24,10 @@ use app\consumer\service\UserService;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
+use app\utils\CommonUtil;
 use app\utils\Constant;
+use app\utils\DateUtil;
+use app\utils\RequestUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
@@ -65,6 +68,7 @@ class MyController extends Controller
      */
     public function info(Request $request)
     {
+        $starttimes = DateUtil::getMsecTime();
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
@@ -115,7 +119,7 @@ class MyController extends Controller
                 'avatar'            => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'real_name'         => $userInfo['real_name'],
                 'birth_date'        => $userInfo['birth_date'],
-                'mobile'            => $userInfo['mobile'],
+                'mobile'            => CommonUtil::hideMobile($userInfo['mobile']),
                 'educational_level' => $userInfo['educational_level'],
                 'sex'               => $userInfo['sex'],
                 'lastMenstrual'     => $userInfo['last_menstrual'],
@@ -128,6 +132,15 @@ class MyController extends Controller
                 'isConsumerPay'     => $isConsumerPay
             ],
         ];
+
+        $logArr = [
+            'route'      => $request->url(),
+            'role_id'    => $consumerId,
+            'params'     => json_encode($request->param()),
+            'return'     => json_encode($data),
+            'starttimes' => $starttimes,
+        ];
+        RequestUtil::log($logArr);
 
         self::returnMsg(200, $data);
     }
@@ -192,7 +205,7 @@ class MyController extends Controller
         $consumerId = $userInfo['id'];
 
         //判断用户状态(关闭)
-        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+        if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         if ( !method_exists((new ScreeningStatistics()), $params['type'])) {
             self::returnMsg(71001, [], $validate);

@@ -28,7 +28,9 @@ use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\DateUtil;
 use app\utils\RemarkUtil;
+use app\utils\RequestUtil;
 use app\utils\Send;
 use app\utils\SendSmsUtil;
 use think\Controller;
@@ -45,14 +47,13 @@ class AuthController extends Controller
     use Send;
     use Checkout;
 
-
     /**
      * 发送短信验证码
      *
+     * @param Request $request
      * @author   Dylan
      * @datetime 2019-07-31 14:19
      *
-     * @param  Request $request
      */
     public function sendsms(Request $request)
     {
@@ -100,14 +101,14 @@ class AuthController extends Controller
     /**
      * 注册第一步
      *
-     * @author   Dylan
-     * @datetime 2019-07-31 10:53
-     *
-     * @param  Request $request
+     * @param Request $request
      * @throws FailureException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-07-31 10:53
+     *
      */
     public function register(Request $request)
     {
@@ -175,7 +176,7 @@ class AuthController extends Controller
 
         // todo 若医院为用户人数套餐，减少有效数
         $comboFlag = (new PayService())->checkHospitalConsumerCombo(3, $userInfo['id']);
-        if($comboFlag) $set['is_close'] = 1;            //患者人数套餐且已达到人数上线, 关闭用户
+        if ($comboFlag) $set['is_close'] = 1;            //患者人数套餐且已达到人数上线, 关闭用户
 
         //  更新
         $weiXin = new Weixin();
@@ -191,10 +192,10 @@ class AuthController extends Controller
     /**
      * 方法描述 用户完善信息
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-08-26 17:06:30
      * @name time
-     * @param Request $request
      */
     public function perfect(Request $request, WeightService $weightService)
     {
@@ -206,11 +207,11 @@ class AuthController extends Controller
             self::returnMsg(5001);
         }
 
-        if($param['height'] < 100 || $param['height'] > 250){
+        if ($param['height'] < 100 || $param['height'] > 250) {
             self::returnMsg(5001, [], '身高异常，范围应在【100-250】');
         }
 
-        if(!empty($param['pregnancyWeight']) && ($param['pregnancyWeight'] < 30 || $param['pregnancyWeight'] > 250)){
+        if ( !empty($param['pregnancyWeight']) && ($param['pregnancyWeight'] < 30 || $param['pregnancyWeight'] > 250)) {
             self::returnMsg(5001, [], '体重异常，范围应在【30-250】');
         }
 
@@ -219,7 +220,7 @@ class AuthController extends Controller
         }
 
         $weiXin = new Weixin();
-        $data = [
+        $data   = [
             'birth_date'          => $param['birthDate'],
             'profession'          => $param['profession'],
             'height'              => $param['height'],
@@ -266,14 +267,15 @@ class AuthController extends Controller
     /**
      * 判断用户状态
      *
+     * @param Request $request
      * @author   Dylan
      * @datetime 2019-08-10 14:30
      *
-     * @param  Request $request
      */
     public function status(Request $request)
     {
-        $userInfo = $request->userInfo;
+        $starttimes = DateUtil::getMsecTime();
+        $userInfo   = $request->userInfo;
 
         $weiXin    = new Weixin();
         $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
@@ -286,6 +288,15 @@ class AuthController extends Controller
             'pregnancy_state'   => $userInfo['pregnancy_state'],
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
+
+        $logArr = [
+            'route'      => $request->url(),
+            'role_id'    => $userInfo['id'],
+            'params'     => json_encode($request->param()),
+            'return'     => json_encode($data),
+            'starttimes' => $starttimes,
+        ];
+        RequestUtil::log($logArr);
 
         self::returnMsg(200, $data, '');
     }
@@ -343,14 +354,14 @@ class AuthController extends Controller
 
     public function protocolCoincide(Request $request)
     {
-        $userInfo = $request->userInfo;
+        $userInfo          = $request->userInfo;
         $interventionModel = new InterventionModel();
-        $list = $interventionModel->queryDataDict('protocol_coincide', 'desc');
-        if (!empty($list)) {
+        $list              = $interventionModel->queryDataDict('protocol_coincide', 'desc');
+        if ( !empty($list)) {
             $data = $list[0];
-            if ($userInfo['protocol_version'] == null || $userInfo['protocol_version'] != $data['item_key']) {
+            if ($userInfo['protocol_version'] == NULL || $userInfo['protocol_version'] != $data['item_key']) {
                 $result = [
-                    'registerStatus' => $userInfo['register_status'],
+                    'registerStatus'  => $userInfo['register_status'],
                     'protocolContext' => $data['item_value'],
                     'protocolVersion' => $data['item_key']
                 ];
@@ -365,11 +376,11 @@ class AuthController extends Controller
     public function recodeProtocolCoincide(Request $request)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo          = $request->userInfo;
         $interventionModel = new InterventionModel();
-        $list = $interventionModel->queryDataDict('protocol_coincide', 'desc');
-        if (!empty($list)) {
-            $data = $list[0];
+        $list              = $interventionModel->queryDataDict('protocol_coincide', 'desc');
+        if ( !empty($list)) {
+            $data   = $list[0];
             $weiXin = new Weixin();
             $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], ['protocol_version' => $data['item_key']]);
         }

@@ -259,9 +259,9 @@ class AccurateMethodService
             $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
             $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
-            $dayNutrientIntake['cho'] = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
-            $dayNutrientIntake['protein'] = round(($dayNutrient['protein'] * 4) / $totalKcal * 100);
-            $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
+            $dayNutrientIntake['cho'] = $totalKcal ? round(($dayNutrient['cho'] * 4) / $totalKcal * 100) : 0;
+            $dayNutrientIntake['protein'] = $totalKcal ? round(($dayNutrient['protein'] * 4) / $totalKcal * 100) : 0;
+            $dayNutrientIntake['fat'] = $totalKcal ? round(($dayNutrient['fat'] * 9) / $totalKcal * 100) : 0;
             $nutrient['dayNutrientIntake'] = $dayNutrientIntake;
 
             $nutrient['recommended'] = [
