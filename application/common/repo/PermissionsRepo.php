@@ -33,24 +33,15 @@ class PermissionsRepo
     {
         if ( !$consumerId) return [];
 
-        $attSql = "SELECT attention_user, attention_source FROM t_attention
-                    where user_type = 2 and is_delete = 0 and source_type = 3 ";
-        if (is_array($consumerId)) {
-            $consumerIds = implode(',', $consumerId);
-            $attSql      .= " and attention_user in ({$consumerIds})";
-            $baseSql     = " and consumerInfo.id in ({$consumerIds})";;
-        } else {
-            $attSql  .= " and attention_user = {$consumerId}";
-            $baseSql = " and consumerInfo.id = {$consumerId}";
-        }
-        $attSql .= " order by attention_time desc ";
-
         $sql = "select 
                 distinct consumerInfo.id consumerId, permissionsList.model_name modelName, permissionsList.model_code modelCode
                 from t_wx_consumer_info consumerInfo 
                 left join (
                      select attention_user, attention_source from (
-                    " . $attSql . "
+                    SELECT attention_user, attention_source FROM t_attention
+                    where user_type = 2 and is_delete = 0 and source_type = 3 
+                    order by attention_time desc 
+                    limit 9999999
                     )A
                     group by A.attention_user
                     ) attention on consumerInfo.id = attention.attention_user 
@@ -61,7 +52,12 @@ class PermissionsRepo
                 where  hospitalOutpatient.is_delete = 0 and hospitalRole.is_delete = 0 
                 and permissionsRole.is_delete = 0 and permissionsList.is_delete = 0 ";
 
-        $sql .= $baseSql;
+        if (is_array($consumerId)) {
+            $consumerIds = implode(',', $consumerId);
+            $sql         .= " and consumerInfo.id in ({$consumerIds})";
+        } else {
+            $sql .= " and consumerInfo.id = {$consumerId}";
+        }
 
         if ($permissionArr) {
             $permissions = implode("','", $permissionArr);
