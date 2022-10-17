@@ -18,11 +18,15 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
 use app\common\model\WxDoctorInfoModel;
+use app\common\model\WxPushRuleModel;
 use app\consumer\service\PayService;
 use app\doctor\service\MedicalCommunityService;
 use app\utils\Constant;
 use app\utils\WxUrlConstant;
 use app\common\model\WxUserInfoModel;
+use app\utils\BaseUtil;
+use app\utils\CommonUtil;
+use think\facade\Cache;
 use think\facade\Log;
 
 class WeixinController
@@ -32,6 +36,8 @@ class WeixinController
 
     private $medicalCommunityId = 0;                //医共体ID
     private $hospitalId = 0;                        //医院ID
+
+    public $subscribeJumpUrl = '';
 
     public function __construct($wechat_code = 'perinatal_consumer')
     {
@@ -157,7 +163,7 @@ class WeixinController
 
                 // 从公众号获取用户信息
                 $userInfo = $this->getUserInfo($openid);
-                \think\facade\Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ subscribeUserInfo ]" . json_encode($userInfo), 'log');
                 // 记录attentionlog
                 $this->insertAttentionLog($openid, 2, 1, $sceneValue, $userInfo['subscribe_scene']);
 
@@ -168,6 +174,8 @@ class WeixinController
 
                 // 用户信息入库
                 $this->operateUserInfo($userInfo);
+                $hospitalName   = '围产营养健康管理';
+                $outpatientName = '围产营养';
 
                 $conInfo = model('Weixin')->selectConInfo($openid);
                 if (count($sceneArray) > 1) {
@@ -184,12 +192,17 @@ class WeixinController
                             break;
                         case 'outpatient' :
                             $source_type = 3;
-                            $out_info    = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
-                            $hospital_id = $out_info['hospital_id'];
-                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
-                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
+                            $field       = 'hospital.id hospitalId, hospital.name hospitalName, outpatient.outpatient_name outpatientName';
+                            $out_info    = (new HospitalOutpatientModel())->findOutpatient(intval($sceneArray[1]), $field);
+                            $hospital_id = $out_info ? $out_info['hospitalId'] : 0;
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
                             $this->hospitalId = $hospital_id;
+                            if ($out_info) {
+                                $hospitalName   = $out_info['hospitalName'];
+                                $outpatientName = $out_info['outpatientName'];
+                            }
+                            $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
+                            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
                             break;
                         default:
                             $source_type = 0;
@@ -212,18 +225,39 @@ class WeixinController
                 }
 
                 // 组装查询参数
-                $txtParams = [
+                $txtParams              = [
                     'wechat_code'  => 2, // 微信事件类型，1=关注
                     'wechat_event' => 1, //1:关注 2:扫码
                     'hospital_id'  => $hospital_id,
+                    'push_type'    => WxPushRuleModel::PUSH_TYPE_SUBSCRIBE
                 ];
+                $this->subscribeJumpUrl = '';
+                $contentStr             = $this->querySendMsg($openid, $txtParams);
                 // 查询待回复的文本信息
-                $contentStr = $this->querySendMsg($openid, $txtParams);
-                if (empty($contentStr)) {
-                    $contentStr = '欢迎关注!';
+                $realName = !empty($conInfo[0]['real_name']) ? CommonUtil::hideFirstWord($conInfo[0]['real_name']) : '待注册';
+                if ( !$contentStr) $contentStr = '欢迎来到围产营养在线管理工具，请点击【查看详情】建立个人电子档案，完成注册！';
+                if ( !empty($this->subscribeJumpUrl)) {
+                    Cache::store('redis')->set(
+                        sprintf(Constant::SUBSCRIBE_TEMPLATE_MES_JUMP_URL, $conInfo[0]['id']),
+                        $this->subscribeJumpUrl,
+                        600
+                    );
                 }
 
                 //$mpCardContent = $this->getSubscribeSendMsg($openid);
+
+                $msgArray = [
+                    'keyword1' => $hospitalName,
+                    'keyword2' => $outpatientName,
+                    'keyword3' => $outpatientName . '医生',
+                    'keyword4' => '以医院实体卡为准',
+                    'keyword5' => $realName,
+                    'remark'   => $contentStr
+                ];
+                $msgRes   = BaseUtil::sendInterventionInfo($msgArray, $openid, 1, Constant::CONSUMER_REGISTER_TEMPLATE, $conInfo[0]['id']);
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]-WxTmpMsg:" . json_encode($msgRes), 'log');
+                if ($msgRes) return NULL;
+
                 break;
             // 带参二维码扫描事件
             case "SCAN":
@@ -633,14 +667,18 @@ class WeixinController
         $userInfoDB = $this->getUserInfoFromDB($openid);
         $content    = '';
 
-        if ($userInfoDB['is_evaluation'] == 1) {
-            return $content;
-        }
+//        if ($userInfoDB['is_evaluation'] == 1) {
+//            return $content;
+//        }
 
-        if ($userInfoDB['register_status'] == 0) {
-            $pushType = 1;
-        } else if ($userInfoDB['register_status'] == 1) {
-            $pushType = 6;
+        if (empty($paramsArr['push_type'])) {
+            if ($userInfoDB['register_status'] == 0) {
+                $pushType = 1;
+            } else if ($userInfoDB['register_status'] == 1) {
+                $pushType = 6;
+            }
+        } else {
+            $pushType = $paramsArr['push_type'];
         }
 
         $model = new Weixin();
@@ -657,10 +695,11 @@ class WeixinController
 
         if ($paramsArr['hospital_id'] > 0) {
             $newArr     = array_merge($array, [['hospital_id', '=', $paramsArr['hospital_id']]]);
-            $diyContent = $model->queryCommon('t_wx_push_rule', $newArr, 'id,push_content');
+            $diyContent = $model->queryCommon('t_wx_push_rule', $newArr, 'id,push_content,jump_url');
 
             if ( !empty($diyContent) && $diyContent['push_content'] != NULL) { // 查得到
-                $content = $diyContent['push_content'];
+                $content                = $diyContent['push_content'];
+                $this->subscribeJumpUrl = $diyContent['jump_url'];
 
                 $model->insertPushLogs($openid, 1, $content, time());
 
@@ -668,10 +707,11 @@ class WeixinController
             }
         }
 
-        $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content');
+        $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content,jump_url');
 
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
-            $content = $contentRes['push_content'];
+            $content                = $contentRes['push_content'];
+            $this->subscribeJumpUrl = $contentRes['jump_url'];
         }
 
         $model->insertPushLogs($openid, 1, $content, time());

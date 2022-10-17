@@ -522,6 +522,11 @@ Route::group(['name' => ':version/doctor/send'], function () {
 
     // 保存自定义事件消息推送
     Route::rule('customMessageList', 'doctor/:version.send/customMessageList', 'get|options');
+
+    //获取推送规则内容
+    Route::rule('pushRuleMessage', 'doctor/:version.send/findPushRuleMessage', 'get|options');
+    //新增推送规则内容
+    Route::rule('savePushRuleMessage', 'doctor/:version.send/savePushRuleMessage', 'post|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/recipe'], function () {

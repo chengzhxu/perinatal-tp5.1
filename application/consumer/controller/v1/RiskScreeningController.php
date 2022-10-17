@@ -27,11 +27,13 @@ use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\doctor\repo\AnswerRepo;
 use app\doctor\repo\QuestionRepo;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\facade\Cache;
 use think\Request;
 
 class RiskScreeningController
@@ -39,7 +41,6 @@ class RiskScreeningController
 
     use Send;
     use Checkout;
-
 
 
     /**
@@ -54,12 +55,9 @@ class RiskScreeningController
         self::returnMsg($result['code'], $data, $result['msg']);
     }
 
-
     /**
      * 方法描述 保存高危因素筛查信息
      *
-     * @author   zhd
-     * @date ${DATE} ${TIME}
      * @param * @param Request $request
      * @param EvaluationService $evaluationService
      * @param WeightService $weightService
@@ -69,6 +67,8 @@ class RiskScreeningController
      * @param EvaluationService $evaluationService
      * @param WeightService $weightService
      * @param PushService $pushService
+     * @author   zhd
+     * @date ${DATE} ${TIME}
      */
     public function saveRiskScreening(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
@@ -127,6 +127,23 @@ class RiskScreeningController
             );
         }
 
+        (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
+
+        $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
+        $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
+
+        //模板消息
+        $keyword2 = $groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP ? '高危' : '低危';
+        $array    = [
+            'keyword1' => '营养高危',
+            'keyword2' => $keyword2,
+            'keyword3' => date('Y-m-d H:i'),
+            'keyword4' => '待出报告',
+            'remark'   => $message
+        ];
+        $url = Constant::SCREENING_HIGH_REPORT_URL;
+        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url);
+
         if (isset($data['standardList'])) {
             $standard = [];
             foreach ($data['standardList'] as $item => $value) {
@@ -151,7 +168,7 @@ class RiskScreeningController
         if ($isEarlyOverWeight == 1) {
             array_push($feature, 'early_over_weight');
         }
-        (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+
         $riskScreeningService->insertRiskIllness($userInfo['id'], $feature);
 
         WxConsumerInfoModel::where(['id' => $userInfo['id']])->update(
@@ -167,11 +184,11 @@ class RiskScreeningController
     /**
      * 方法描述 查询高危因素筛查信息
      *
-     * @author   zhd
-     * @date 2021-04-03 14:53:30
      * @param Request $request
      * @param WeightService $weightService
      * @param WeightService $weightService
+     * @author   zhd
+     * @date 2021-04-03 14:53:30
      */
     public function getRiskScreeningInfo(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
@@ -185,7 +202,7 @@ class RiskScreeningController
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         // 查询患者的科室
-        $weiXin          = new Weixin();
+        $weiXin = new Weixin();
 
         // 2.获取答案列表
         $flagArr = [1, 2, 0];
@@ -221,12 +238,12 @@ class RiskScreeningController
         $res['signId'] = !empty($redSign) ? $redSign['signId'] : NULL;
 
         //妊娠胎数
-        $questionCodeArr = array_column($answers, 'questionCode');
+        $questionCodeArr    = array_column($answers, 'questionCode');
         $birthsQuestionCode = [4101, 4102, 4103];
-        if( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']){
+        if ( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']) {
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
-                'answer' => "1"
+                'answer'       => "1"
             ];
         }
 

@@ -11,7 +11,6 @@
 
 use think\facade\Route;
 
-
 // 测试
 Route::rule('test/push/:id', 'test/Test/push', 'get');
 Route::rule(':version/test/testseven', 'doctor/:version.test/testseven', 'get');
@@ -87,7 +86,6 @@ Route::group(
             Route::rule('/role/:roleId', 'admin/:version.SysRole/delRole', 'delete|options')->pattern(['roleId' => '\d+']);
         })->middleware('admin', 'sys_user');
 
-
         Route::group([], function () {
 
             //字典附表查询
@@ -108,7 +106,6 @@ Route::group(
             //删除主表信息
             Route::rule('/dict/:id', 'admin/:version.Dict/delDict', 'delete|options');
         })->middleware('admin', 'sys_res');
-
 
         Route::group([], function () {
 
@@ -137,6 +134,9 @@ Route::group(
             Route::rule('/hospital/activation', 'admin/:version.hospital/activation', 'post|options');
             //取消门诊
             Route::rule('/hospital/disActivation', 'admin/:version.hospital/disActivation', 'delete|options');
+
+            //更新/设置 医院门诊地址
+            Route::rule('/hospital/setOpAddress', 'admin/:version.hospital/setOutpatientAddress', 'post|options');
             //选择医院信息
             Route::rule('/hospital/select', 'admin/:version.hospital/firstHospital', 'get|options');
             Route::rule('/hospital/list', 'admin/:version.hospital/hospitalList', 'get|options');

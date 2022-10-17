@@ -154,6 +154,11 @@ class CommonUtil
 
     public static function hideMobile($mobile)
     {
-        return $mobile ? substr_replace($mobile, '****', 3, 4) : '';
+        return $mobile ? substr_replace($mobile, '****', 3, 4) : $mobile;
+    }
+
+    public static function hideFirstWord($name)
+    {
+        return $name ? '*' . mb_substr($name, 1) : $name;
     }
 }

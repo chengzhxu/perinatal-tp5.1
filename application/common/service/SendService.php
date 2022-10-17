@@ -16,6 +16,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
+use think\facade\Cache;
 
 class SendService
 {
@@ -101,7 +102,7 @@ class SendService
         }
     }
 
-    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null)
+    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null, $isSend = 1)
     {
 
         $weiXin = new Weixin();
@@ -111,7 +112,7 @@ class SendService
                 'user_type' => 2,
                 'source_type' => 3,
                 'is_delete' => 0,
-            ], '*', 'id desc');
+            ], '*', 'attention_time desc');
 
         if (empty($relOutpatient)) {
             return;
@@ -155,13 +156,19 @@ class SendService
                     array_push($message, $value['pushMessage']);
                 }
             }
+            Cache::store('redis')->set(
+                sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId),
+                $message ? $message[0] : '',
+                600
+            );
         } else {
             $message = (new EventService())->defaultMessagePush($pushEvent, $pregnancyState);
         }
 
         $messageTitle = Constant::REPORT_MAPPING[$pregnancyState][$pushEvent];
 
-        MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
+        if($isSend) MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
+
     }
 
     private function validate($local, $pushRule)

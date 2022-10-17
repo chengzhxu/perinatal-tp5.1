@@ -26,6 +26,7 @@ use app\doctor\model\RiskScreeningModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -213,12 +214,26 @@ class RiskScreeningController extends UserInfoController
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
 
-        $intervention = new InterventionModel();
-        $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
-        $messageId = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+        $array = [
+            'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的营养高危因素筛查报告已生成",
+            'keyword1' => $this->userInfo['hospitalName'],
+            'keyword2' => '营养高危因素筛查报告',
+            'keyword3' => $this->userInfo['outpatientName'] . '医生',
+            'keyword4' => date('Y-m-d H:i', time()),
+        ];
+        $send  = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::RISK_SCREENING_TEMPLATE, $consumerId);
 
-        $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
-        (new ReportAnalyzeService())->have($consumerId, $consumerInfo['pregnancyState'], 'risk');
+        if ( !empty($send) && $send['messageId'] != '') {
+            $signService->operationSign($consumerId, null, 3, 0, $send['messageId'], 1);
+        }
+
+
+//        $intervention = new InterventionModel();
+//        $res = $intervention->queryDict(Constant::WX_TEMPLATE, 'risk_screening');
+//        $messageId = BaseUtil::switchMessageSetting($consumerId, "risk_screening", [], $res['item_value2']);
+//
+//        $signService->operationSign($consumerId, null, 3, 0, $messageId, 1);
+//        (new ReportAnalyzeService())->have($consumerId, $consumerInfo['pregnancyState'], 'risk');
 
         DoctorOperationService::doctorOperation(
             $consumerInfo,

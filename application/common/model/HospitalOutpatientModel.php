@@ -37,4 +37,25 @@ class HospitalOutpatientModel extends Model
         return Db::table($this->table)->where($filter)->field($field)->find();
     }
 
+
+    //获取门诊所属医院
+    public function findOutpatient($relOutpatientId = 0, $field = ['*'])
+    {
+        if ( !$relOutpatientId) return [];
+
+        $where = [
+            'hospitalOutpatient.id'        => $relOutpatientId,
+            'hospitalOutpatient.is_delete' => 0,
+            'outpatient.is_delete'         => 0,
+            'hospital.is_delete'           => 0
+        ];
+
+        return Db::name('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id')
+            ->where($where)
+            ->field($field)
+            ->find();
+    }
+
 }

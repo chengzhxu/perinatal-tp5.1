@@ -4,7 +4,6 @@
  * CreateTime: 2019/7/25 11:41
  */
 
-
 namespace app\admin\controller\v1;
 
 use app\admin\model\HospitalModel;
@@ -47,10 +46,10 @@ class HospitalController extends Controller
      */
     public function get(Request $request)
     {
-        $id = $request->param('id', 0);
-        $name = $request->param('name');
-        $data = $request->param();
-        $pages = $request->param('page', 1);
+        $id       = $request->param('id', 0);
+        $name     = $request->param('name');
+        $data     = $request->param();
+        $pages    = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
 
         $hospitalModel = new HospitalModel();
@@ -81,12 +80,12 @@ class HospitalController extends Controller
     public function hospitalList(Request $request)
     {
 
-        $userInfo = $request->adminUserInfo;
+        $userInfo   = $request->adminUserInfo;
         $hospitalId = $userInfo['hospitalId'];
 
-        $page = $request->param('page', 1);
+        $page     = $request->param('page', 1);
         $pageSize = $request->param('pageSize', 10);
-        $data = $request->param();
+        $data     = $request->param();
 
         if ($hospitalId != 0) {
             $hospitalArr = self::tree(self::hospitalAll(), $hospitalId);
@@ -97,7 +96,7 @@ class HospitalController extends Controller
         }
 
         $hospitalModel = new HospitalModel();
-        $result = $hospitalModel->hospitalList($data, $page, $pageSize);
+        $result        = $hospitalModel->hospitalList($data, $page, $pageSize);
 
         self::returnMsgToCamelCase(200, CommonUtil::camelCase($result));
     }
@@ -120,22 +119,21 @@ class HospitalController extends Controller
 
         $data = $request->post();
 
-
         $validate = new HospitalValidate();
-        if (!$validate->scene('add')->check($data)) {
+        if ( !$validate->scene('add')->check($data)) {
 
             self::returnMsg(999, [], $validate->getError());
         }
 
         $checkName = HospitalModel::where(["name" => $data['name']])->find();
-        if (!empty($checkName)) {
+        if ( !empty($checkName)) {
 
             self::returnMsg(999, [], '医院信息已存在，请勿重复添加');
         }
 
-        $param = CommonUtil::camelCaseToLine($data);
+        $param              = CommonUtil::camelCaseToLine($data);
         $param['create_by'] = $userInfo['userId'];
-        $hospitalModel = new HospitalModel();
+        $hospitalModel      = new HospitalModel();
         $hospitalModel->save($param);
 
         self::returnMsg(200, [], '添加医院成功!');
@@ -153,11 +151,11 @@ class HospitalController extends Controller
      */
     public function firstHospital(Request $request)
     {
-        $query = $request->param();
-        $page = $request->param('page', 1);
+        $query    = $request->param();
+        $page     = $request->param('page', 1);
         $pageSize = $request->param('limit', 10);
-        $map = [];
-        if (!empty($query['keyword'])) {
+        $map      = [];
+        if ( !empty($query['keyword'])) {
 
             $map[] = ['name', "like", '%' . $query['keyword'] . '%'];
         }
@@ -165,16 +163,16 @@ class HospitalController extends Controller
         $data = HospitalModel::where(
             [
                 'sup_hospital_id' => 0,
-                'is_delete' => 0,
-                'op_status' => 0,
+                'is_delete'       => 0,
+                'op_status'       => 0,
             ]
-        )->where($map)->paginate($pageSize, false, ['page' => $page])->toArray();
+        )->where($map)->paginate($pageSize, FALSE, ['page' => $page])->toArray();
 
         $result = [
-            'code' => 0,
-            'msg' => '成功',
+            'code'  => 0,
+            'msg'   => '成功',
             'count' => $data['total'],
-            'data' => $data['data'],
+            'data'  => $data['data'],
         ];
 
         return json($result);
@@ -182,11 +180,11 @@ class HospitalController extends Controller
 
     private function tree($array, $pid)
     {
-        $tree = array();
+        $tree = [];
         foreach ($array as $key => $value) {
             if ($value['sup_hospital_id'] == $pid) {
                 $value['child'] = self::tree($array, $value['id']);
-                if (!$value['child']) {
+                if ( !$value['child']) {
                     unset($value['child']);
                 }
                 $tree[] = $value['id'];
@@ -209,7 +207,7 @@ class HospitalController extends Controller
     public function hospitalAll()
     {
         $hospital = new HospitalModel();
-        $data = $hospital->hospitalAll();
+        $data     = $hospital->hospitalAll();
 
         return $data;
     }
@@ -225,10 +223,10 @@ class HospitalController extends Controller
     {
         self::checkJson($request);
         $userInfo = $request->adminUserInfo;
-        $data = $request->put();
+        $data     = $request->put();
 
         $validate = new HospitalValidate();
-        if (!$validate->scene('edit')->check($data)) {
+        if ( !$validate->scene('edit')->check($data)) {
 
             self::returnMsg(999, [], $validate->getError());
         }
@@ -241,15 +239,15 @@ class HospitalController extends Controller
 
         if ($checkId['name'] != $data['name']) {
             $checkName = HospitalModel::where(["name" => $data['name']])->find();
-            if (!empty($checkName)) {
+            if ( !empty($checkName)) {
 
                 self::returnMsg(999, [], '医院信息已存在');
             }
         }
 
-        $param = CommonUtil::camelCaseToLine($data);
+        $param              = CommonUtil::camelCaseToLine($data);
         $param['update_by'] = $userInfo['userId'];
-        $hospitalModel = new HospitalModel();
+        $hospitalModel      = new HospitalModel();
         $hospitalModel->update($param, ["id" => $param['id']]);
 
         self::returnMsg(200, [], '修改医院成功!');
@@ -286,9 +284,9 @@ class HospitalController extends Controller
         $hospital = new HospitalModel();
         $hospital->update(
             [
-                'update_by' => $userInfo['userId'],
-                'update_time' => date('Y-m-d H:i:s', time()),
-                'op_status' => 1,
+                'update_by'      => $userInfo['userId'],
+                'update_time'    => date('Y-m-d H:i:s', time()),
+                'op_status'      => 1,
                 'op_update_time' => date('Y-m-d H:i:s', time()),
             ],
             [
@@ -310,9 +308,9 @@ class HospitalController extends Controller
      */
     public function selectOutpatient(Request $request)
     {
-        $data = $request->param();
+        $data            = $request->param();
         $outpatientModel = new OutpatientModel();
-        $result =
+        $result          =
             $outpatientModel->outpatientList([], AdminConstant::PAGE_MIN, AdminConstant::PAGE_SIZE_MAX)->toArray();
 
         $hospitalOutpatient = HospitalOutpatientModel::where(
@@ -321,21 +319,22 @@ class HospitalController extends Controller
             ]
         )->select()->toArray();
 
-        $resultData = array();
+        $resultData = [];
         // 1. 循环门诊 表  2. 循环中间表  匹配上
 
-        if (!empty($result)) {
+        if ( !empty($result)) {
             $outpatient = $result['data'];
             for ($i = 0; $i < count($outpatient); $i++) {
                 $data = [
-                    'id' => $outpatient[$i]['id'],
-                    'outpatient_name' => $outpatient[$i]['outpatient_name'],
+                    'id'               => $outpatient[$i]['id'],
+                    'outpatient_name'  => $outpatient[$i]['outpatient_name'],
                     'outpatient_level' => $outpatient[$i]['outpatient_level'],
-                    'checked' => 0
+                    'checked'          => 0,
+                    'address'          => ''
                 ];
                 if (empty($hospitalOutpatient)) {
-                    $data['checked'] = 0;
-                    $data['hospitalOutpatientId'] = null;
+                    $data['checked']              = 0;
+                    $data['hospitalOutpatientId'] = NULL;
                 } else {
                     for ($j = 0; $j < count($hospitalOutpatient); $j++) {
                         if ($outpatient[$i]['id'] == $hospitalOutpatient[$j]['outpatient_id']) {
@@ -345,6 +344,7 @@ class HospitalController extends Controller
                                 $data['checked'] = 1;
                             }
 
+                            $data['address']              = $hospitalOutpatient[$j]['address'];
                             $data['hospitalOutpatientId'] = $hospitalOutpatient[$j]['id'];
                         }
                     }
@@ -355,9 +355,9 @@ class HospitalController extends Controller
         }
 
         $pageResult = [
-            'page' => AdminConstant::PAGE_MIN,
-            'pageSize' => AdminConstant::PAGE_SIZE_MAX,
-            'total' => $result['total'],
+            'page'      => AdminConstant::PAGE_MIN,
+            'pageSize'  => AdminConstant::PAGE_SIZE_MAX,
+            'total'     => $result['total'],
             'totalPage' => AdminConstant::PAGE_MIN,
         ];
 
@@ -406,9 +406,9 @@ class HospitalController extends Controller
         $outpatientIds = explode(",", $data['outpatientIds']);
 
         //新增数组
-        $addArray = array();
+        $addArray = [];
         //去除数组
-        $removeArray = array();
+        $removeArray = [];
         //新增
         if (empty($hospitalOutpatient)) {
             array_push($addArray, explode(",", $data['outpatientIds']));
@@ -422,8 +422,8 @@ class HospitalController extends Controller
             }
         }
 
-        $outpatientIdsArray = array();
-        if (!empty($alreadyHospitalOutpatients)) {
+        $outpatientIdsArray = [];
+        if ( !empty($alreadyHospitalOutpatients)) {
             for ($i = 0; $i < count($alreadyHospitalOutpatients); $i++) {
                 array_push($outpatientIdsArray, $alreadyHospitalOutpatients[$i]['outpatient_id']);
             }
@@ -431,21 +431,21 @@ class HospitalController extends Controller
 
         print_r($outpatientIdsArray);
         die;
-        if (!empty($outpatientIdsArray)) {
+        if ( !empty($outpatientIdsArray)) {
             array_pop($outpatientIdsArray, $outpatientIds);
         }
 
         print_r($outpatientIdsArray);
         die;
 
-        if (!empty($data['outpatientIds']) && !empty($data['outpatientIds'])) {
+        if ( !empty($data['outpatientIds']) && !empty($data['outpatientIds'])) {
 
             for ($i = 1; $i < count($outpatientIds); $i++) {
                 $hospitalOutpatientModel = new HospitalOutpatientModel();
                 $hospitalOutpatientModel->save(
                     [
-                        'hospital_id' => $data['hospitalId'],
-                        'outpatient_id' => $outpatientIds[$i],
+                        'hospital_id'    => $data['hospitalId'],
+                        'outpatient_id'  => $outpatientIds[$i],
                         'create_user_id' => $userInfo['userId'],
                     ]
                 );
@@ -470,7 +470,7 @@ class HospitalController extends Controller
     {
         $data = $request->param();
 
-        $userInfo = $request->adminUserInfo;
+        $userInfo           = $request->adminUserInfo;
         $hospitalOutpatient = HospitalOutpatientModel::where(
             [
                 ['hospital_id', '=', $data['hospitalId']],
@@ -479,17 +479,17 @@ class HospitalController extends Controller
         )->find();
 
         $hospitalOutpatientModel = new HospitalOutpatientModel();
-        if (!empty($hospitalOutpatient)) {
+        if ( !empty($hospitalOutpatient)) {
             if ($hospitalOutpatient['is_delete'] == 1) {
                 self::returnMsg(999, [], '门诊信息已删除，不能激活');
             }
 
             $hospitalOutpatientModel->update(
                 [
-                    'hospital_id' => $data['hospitalId'],
-                    'outpatient_id' => $data['outpatientId'],
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
                     'create_user_id' => $userInfo['userId'],
-                    'op_status' => 0,
+                    'op_status'      => 0,
                     'op_update_time' => date('Y-m-d H:i:s', time())
                 ],
                 [
@@ -499,8 +499,8 @@ class HospitalController extends Controller
         } else {
             $hospitalOutpatientModel->insert(
                 [
-                    'hospital_id' => $data['hospitalId'],
-                    'outpatient_id' => $data['outpatientId'],
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
                     'create_user_id' => $userInfo['userId'],
                 ]
             );
@@ -523,7 +523,7 @@ class HospitalController extends Controller
     {
         $data = $request->param();
 
-        $userInfo = $request->adminUserInfo;
+        $userInfo           = $request->adminUserInfo;
         $hospitalOutpatient = HospitalOutpatientModel::where(
             [
                 ['hospital_id', '=', $data['hospitalId']],
@@ -532,7 +532,7 @@ class HospitalController extends Controller
         )->find();
 
         $hospitalOutpatientModel = new HospitalOutpatientModel();
-        if (!empty($hospitalOutpatient)) {
+        if ( !empty($hospitalOutpatient)) {
             if ($hospitalOutpatient['is_delete'] == 1) {
                 self::returnMsg(999, [], '门诊信息已删除，不能激活');
             }
@@ -543,11 +543,11 @@ class HospitalController extends Controller
 
             $hospitalOutpatientModel->update(
                 [
-                    'hospital_id' => $data['hospitalId'],
-                    'outpatient_id' => $data['outpatientId'],
+                    'hospital_id'    => $data['hospitalId'],
+                    'outpatient_id'  => $data['outpatientId'],
                     'update_user_id' => $userInfo['userId'],
-                    'update_time' => date('Y-m-d H:i:s', time()),
-                    'op_status' => 1,
+                    'update_time'    => date('Y-m-d H:i:s', time()),
+                    'op_status'      => 1,
                     'op_update_time' => date('Y-m-d H:i:s', time())
                 ],
                 [
@@ -562,13 +562,38 @@ class HospitalController extends Controller
     }
 
     /**
+     * 更新门诊地址
+     */
+    public function setOutpatientAddress(Request $request)
+    {
+        $param = $request->param();
+
+        if ( !empty($param['address']) && strlen($param['address']) > 100) self::returnMsg(810001, [], '地址长度不能超过100个字符');
+
+        $where = [
+            'hospital_id'   => $param['hospitalId'],
+            'outpatient_id' => $param['outpatientId'],
+            'is_delete'     => 0
+        ];
+
+        $hospitalOutpatient = HospitalOutpatientModel::where($where)->find();
+
+        if (empty($hospitalOutpatient)) self::returnMsg(810001, [], '请先激活门诊');
+
+        $hospitalOutpatientModel = new HospitalOutpatientModel();
+        $hospitalOutpatientModel->update(['address' => $param['address']], $where);
+
+        self::returnMsg(200, []);
+    }
+
+    /**
      * 方法描述 查询列权限列表树
      *
-     * @author   zhd
-     * @date 2020-09-08 15:23:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2020-09-08 15:23:30
      */
     public function getColumnPermissionsTree(Request $request)
     {
@@ -578,8 +603,8 @@ class HospitalController extends Controller
         ];
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_admin_column_permissions', $where, 'id, parent_id pId, model_name name');
-        $resList = CommonUtil::camelCase($res);
+        $res             = $bloodSugarModel->selectCommon('t_admin_column_permissions', $where, 'id, parent_id pId, model_name name');
+        $resList         = CommonUtil::camelCase($res);
 
         self::returnMsg(200, $resList);
     }
@@ -587,18 +612,18 @@ class HospitalController extends Controller
     /**
      * 方法描述 删除权限节点
      *
-     * @author   zhd
-     * @date 2020-09-09 11:14:30
      * @param
      * @name time
      * @return array
+     * @author   zhd
+     * @date 2020-09-09 11:14:30
      */
     public function updateColumnPermissions(Request $request)
     {
 
         $userInfo = $request->adminUserInfo;
 
-        $creteBy = $userInfo['userId'];
+        $creteBy       = $userInfo['userId'];
         $permissionsId = $request->put("permissionsId", '');
 
         if ($permissionsId == '') {
@@ -614,17 +639,17 @@ class HospitalController extends Controller
     /**
      * 方法描述 新增列权限管理
      *
+     * @param Request $request
+     * @param Request $request
      * @author   zhd
      * @date     2020-07-27 10:36:30
-     * @param    Request $request
-     * @param Request $request
      */
     public function insertColumnPermissions(Request $request)
     {
         $userInfo = $request->adminUserInfo;
 
         $creteBy = $userInfo['userId'];
-        $data = $request->post();
+        $data    = $request->post();
         /*$permissionsValidate = new PermissionsValidate();
 
         if (!$permissionsValidate->scene('add')->check($data)) {
@@ -632,8 +657,8 @@ class HospitalController extends Controller
         }*/
 
         $weiXin = new Weixin();
-        $count = $weiXin->queryCommon('t_admin_column_permissions', ['model_code' => $data['modelCode'], 'is_delete' => 0], 'id');
-        if (!empty($count) && $count['id'] != null) {
+        $count  = $weiXin->queryCommon('t_admin_column_permissions', ['model_code' => $data['modelCode'], 'is_delete' => 0], 'id');
+        if ( !empty($count) && $count['id'] != NULL) {
             self::returnMsg(4400, [], '模块Code已存在!');
         }
 
@@ -641,9 +666,9 @@ class HospitalController extends Controller
             [
                 'model_code' => $data['modelCode'],
                 'model_name' => $data['modelName'],
-                'create_by' => $creteBy,
-                'parent_id' => $data['parentId'],
-                'res_order' => $data['resOrder'],
+                'create_by'  => $creteBy,
+                'parent_id'  => $data['parentId'],
+                'res_order'  => $data['resOrder'],
             ]);
 
         self::returnMsg();
@@ -652,22 +677,22 @@ class HospitalController extends Controller
     /**
      * 方法描述 查询列权限列表
      *
-     * @author   zhd
-     * @date     2020-07-27 10:36:30
      * @param $request
      * @name time
      * @return array
+     * @author   zhd
+     * @date     2020-07-27 10:36:30
      */
     public function getColumnPermissionsList(Request $request)
     {
 
-        $page = $request->get("page", 1);
+        $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-        $resId = $request->get("resId", '');
+        $resId    = $request->get("resId", '');
         $parentId = $request->get("parentId", '');
 
         $weiXin = new Weixin();
-        $where = [
+        $where  = [
             ['is_delete', '=', 0],
 
         ];
@@ -687,10 +712,10 @@ class HospitalController extends Controller
     /**
      * 方法描述 查询医院权限
      *
-     * @author   zhd
-     * @date     2020-07-27 19:48:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-07-27 19:48:30
      */
     public function selectHospitalPermissionsList(Request $request)
     {
@@ -706,29 +731,29 @@ class HospitalController extends Controller
         $data = $bloodSugarModel->selectCommon('t_column_hospital_permissions', ['hospital_id' => $hospitalId, 'is_delete' => 0], 'permissions_id, hospital_id');
 
         $array = [];
-        if (!empty($data)) {
+        if ( !empty($data)) {
             foreach ($data as $i => $v) {
                 $array[$v['permissions_id']] = $v;
             }
         }
 
         // 查询所有的权限
-        $list = $bloodSugarModel->selectCommon('t_admin_column_permissions', ['is_delete' => 0], 'id, parent_id, model_name');
+        $list       = $bloodSugarModel->selectCommon('t_admin_column_permissions', ['is_delete' => 0], 'id, parent_id, model_name');
         $resultData = [];
-        if (!empty($list)) {
+        if ( !empty($list)) {
             foreach ($list as $item => $value) {
                 $data = [
-                    'open' => true,
-                    'id' => $value['id'],
-                    'pId' => $value['parent_id'],
-                    'name' => $value['model_name'],
-                    'nocheck' => false,
+                    'open'    => TRUE,
+                    'id'      => $value['id'],
+                    'pId'     => $value['parent_id'],
+                    'name'    => $value['model_name'],
+                    'nocheck' => FALSE,
                 ];
 
-                if (!empty($array) && isset($array[$value['id']])) {
-                    $data['checked'] = true;
+                if ( !empty($array) && isset($array[$value['id']])) {
+                    $data['checked'] = TRUE;
                 } else {
-                    $data['checked'] = false;
+                    $data['checked'] = FALSE;
                 }
 
                 if (0 == $value['parent_id']) {
@@ -749,10 +774,10 @@ class HospitalController extends Controller
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     2020-07-28 11:07:30
      * @param    $request
      * @name time
+     * @author   zhd
+     * @date     2020-07-28 11:07:30
      */
     public function setHospitalRole(Request $request)
     {
@@ -763,14 +788,14 @@ class HospitalController extends Controller
         $createBy = $userInfo['userId'];
 
         $hospitalValidate = new HospitalValidate();
-        if (!$hospitalValidate->scene('setHospitalRole')->check($data)) {
+        if ( !$hospitalValidate->scene('setHospitalRole')->check($data)) {
             self::returnMsg(4400);
         }
 
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], 'id');
+        $res    = $weiXin->queryCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], 'id');
 
-        if (!empty($res) && $res['id'] != null) {
+        if ( !empty($res) && $res['id'] != NULL) {
             $weiXin->updateCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], ['role_id' => $data['roleId'], 'create_by' => $createBy]);
         } else {
             $weiXin->insertCommon('t_hospital_role', ['hospital_id' => $data['hospitalId'], 'role_id' => $data['roleId'], 'create_by' => $createBy]);
@@ -783,10 +808,10 @@ class HospitalController extends Controller
     /**
      * 方法描述 为医院分配权限
      *
-     * @author   zhd
-     * @date     2020-07-27 13:54:30
      * @param    $request
      * @name          time
+     * @author   zhd
+     * @date     2020-07-27 13:54:30
      */
     public function assignHospitalPermissions(Request $request)
     {
@@ -801,9 +826,9 @@ class HospitalController extends Controller
 
         $creteBy = $userInfo['userId'];
 
-        $weiXin = new Weixin();
+        $weiXin         = new Weixin();
         $permissionsIds = explode(',', rtrim($data['resIds'], ','));
-        if (!empty($permissionsIds)) {
+        if ( !empty($permissionsIds)) {
             // 删除所有的权限
             $weiXin->updateCommon('t_column_hospital_permissions', ['hospital_id' => $data['hospitalId'], 'is_delete' => 0], ['is_delete' => 1]);
             foreach ($permissionsIds as $item => $value) {
@@ -817,21 +842,21 @@ class HospitalController extends Controller
     /**
      * 方法描述 查询限时列表
      *
-     * @author   zhd
-     * @date 2020-12-03 16:13:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-12-03 16:13:30
      */
     public function getTimeLimitList(Request $request)
     {
 
-        $item = $request->get('item');
+        $item  = $request->get('item');
         $where = [
             'di.item_value2' => 1
         ];
 
         $hospitalModel = new HospitalModel();
-        $data = $hospitalModel->queryDataDict($item, $where);
+        $data          = $hospitalModel->queryDataDict($item, $where);
 
         self::returnMsg(200, $data);
     }
@@ -839,10 +864,10 @@ class HospitalController extends Controller
     /**
      * 方法描述 操作健康中心限时表
      *
-     * @author   zhd
-     * @date 2020-12-03 16:42:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date 2020-12-03 16:42:30
      */
     public function centerPermissionLimit(Request $request)
     {
@@ -853,24 +878,24 @@ class HospitalController extends Controller
         }
 
         $weiXin = new Weixin();
-        $info = $weiXin->queryCommon('t_center_permission_limit',
+        $info   = $weiXin->queryCommon('t_center_permission_limit',
             [
-                'hospital_id' => $param['hospitalId'],
+                'hospital_id'  => $param['hospitalId'],
                 'center_value' => $param['centerValue']
             ], 'id');
 
         if (empty($info)) {
             $weiXin->insertCommon('t_center_permission_limit',
                 [
-                    'hospital_id' => $param['hospitalId'],
+                    'hospital_id'  => $param['hospitalId'],
                     'center_value' => $param['centerValue'],
-                    'time_limit' => $param['timeLimit'] - 1
+                    'time_limit'   => $param['timeLimit'] - 1
                 ]
             );
         } else {
             $weiXin->updateCommon('t_center_permission_limit',
                 [
-                    'hospital_id' => $param['hospitalId'],
+                    'hospital_id'  => $param['hospitalId'],
                     'center_value' => $param['centerValue'],
                 ],
                 [
@@ -885,19 +910,19 @@ class HospitalController extends Controller
     /**
      * 方法描述 获取医院限时信息
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-03 17:22:30
      * @name time
-     * @param Request $request
      */
     public function getPermissionLimit(Request $request)
     {
 
         $hospitalId = $request->get("hospitalId");
-        $item = $request->get('item');
+        $item       = $request->get('item');
 
         $hospitalModel = new HospitalModel();
-        $data = $hospitalModel->getPermissionLimit($item, ['limit.hospital_id' => $hospitalId]);
+        $data          = $hospitalModel->getPermissionLimit($item, ['limit.hospital_id' => $hospitalId]);
 
         self::returnMsg(200, $data);
     }
@@ -906,7 +931,7 @@ class HospitalController extends Controller
     {
 
         $hospitalId = $request->put('hospitalId', '');
-        $type = $request->put('type', '');
+        $type       = $request->put('type', '');
 
         if ($hospitalId == '' || $type === '') {
             self::returnMsg(4400);
@@ -921,8 +946,8 @@ class HospitalController extends Controller
             $hospitalModel->updateBatchPermission($hospitalId);
         } else {
             $interventionModel = new InterventionModel();
-            $data = $interventionModel->queryDataDict('auto_health_center');
-            if (!empty($data)) {
+            $data              = $interventionModel->queryDataDict('auto_health_center');
+            if ( !empty($data)) {
                 foreach ($data as $item => $value) {
                     $hospitalModel->insertBatchPermission($hospitalId, $value['item_value']);
                 }
@@ -932,26 +957,27 @@ class HospitalController extends Controller
     }
 
 
-
-
     /**
      * 添加医院付费套餐
      */
-    public function addHospitalCombo(){
+    public function addHospitalCombo()
+    {
 
     }
 
     /**
      * 更新医院付费套餐
      */
-    public function updateHospitalCombo(){
+    public function updateHospitalCombo()
+    {
 
     }
 
     /**
      * 删除医院付费套餐
-    */
-    public function delHospitalCombo(){
+     */
+    public function delHospitalCombo()
+    {
 
     }
 }

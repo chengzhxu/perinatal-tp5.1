@@ -29,6 +29,7 @@ use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use think\Request;
@@ -241,8 +242,11 @@ class QuestionnaireController extends UserInfoController
                 $data['is_send'] = 1;
                 $data['sender'] = $this->userInfo['id'];
                 $array = [
-                    'keyword1' => $consumerInfo['realName'],
-                    'keyword2' => date('Y-m-d H:i', time()),
+                    'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的孕期营养评估报告已生成",
+                    'keyword1' => $this->userInfo['hospitalName'],
+                    'keyword2' => '食物频数法调查报告',
+                    'keyword3' => $this->userInfo['outpatientName'] . '医生',
+                    'keyword4' => date('Y-m-d H:i', time()),
                 ];
                 $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::DIETARY_TEMPLATE, $param['consumerId'], sprintf(Constant::NUTRITION_URL, $questionnaire['operation_token']));
 

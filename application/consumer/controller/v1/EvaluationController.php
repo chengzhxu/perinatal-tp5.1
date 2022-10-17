@@ -22,11 +22,13 @@ use app\common\service\RiskScreeningService;
 use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Controller;
+use think\facade\Cache;
 use think\Request;
 use app\consumer\model\EvaluationModel;
 
@@ -39,18 +41,18 @@ class EvaluationController extends Controller
     /**
      * 测评问卷
      *
-     * @author   Dylan
-     * @datetime 2019-07-31 10:53
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
-     * @param  WeightService $weightService
-     * @param  PushService $pushService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
+     * @param PushService $pushService
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2019-07-31 10:53
+     *
      */
     public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
@@ -105,7 +107,40 @@ class EvaluationController extends Controller
 
         /** 发送自定义消息 */
         // TODO
-        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
+        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
+
+        // 发送模板消息
+        $colorArr = [];
+        $keyword2 = $groupItem ? WxConsumerInfoModel::GROUP_LABELS[$groupItem] : '低危组';
+        switch ($groupItem) {
+            case WxConsumerInfoModel::HIGH_RISK_GROUP:      //高危 - 红色
+                $keyword2             = '妊娠期糖尿病高危人群';
+                $colorArr['keyword2'] = '#d71345';
+                break;
+            case WxConsumerInfoModel::LOW_RISK_GROUP:      //低危 - 绿色
+                $keyword2             = '妊娠期糖尿病低危人群';
+                $colorArr['keyword2'] = '#45b97c';
+                break;
+            case WxConsumerInfoModel::DISEASE_GROUP:      //疾病组 - 黄色
+                $keyword2             = '妊娠期糖尿病疾病组';
+                $colorArr['keyword2'] = '#ffd400';
+                break;
+            case WxConsumerInfoModel::OTHER_DISEASE_GROUP:      //疾病组 - 黄色
+                $keyword2             = '其他疾病组';
+                break;
+        }
+        $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
+        $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
+        $array       = [
+            'keyword1' => 'GDM',
+            'keyword2' => $keyword2,
+            'keyword3' => date('Y-m-d H:i'),
+            'keyword4' => '待出报告',
+            'remark'   => $message
+        ];
+        $url = Constant::CONSUMER_MY_REPORT_URL;
+        BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
+        Cache::store('redis')->rm($redisMsgKey);
 
         (new ReportAnalyzeService())->handle($consumerId, $consumer->pregnancy_state, 'gdm');
 
@@ -122,18 +157,18 @@ class EvaluationController extends Controller
 
         // 2.获取答案列表
         $flagArr = [0, 1, 2];
-        foreach ($flagArr as $flag){
+        foreach ($flagArr as $flag) {
             $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
-            if($answers) break;
+            if ($answers) break;
         }
 
         //妊娠胎数
-        $questionCodeArr = array_column($answers, 'questionCode');
+        $questionCodeArr    = array_column($answers, 'questionCode');
         $birthsQuestionCode = [4101, 4102, 4103];
-        if( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']){
+        if ( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']) {
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
-                'answer' => "1"
+                'answer'       => "1"
             ];
         }
 
@@ -147,14 +182,14 @@ class EvaluationController extends Controller
     /**
      * 测评结果
      *
-     * @author   Dylan
-     * @datetime 2019-08-16 19:42
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-16 19:42
+     *
      */
     public function indexResult(Request $request, EvaluationService $evaluationService)
     {
@@ -186,10 +221,10 @@ class EvaluationController extends Controller
     /**
      * 方法描述 查询测评拒绝缘由
      *
-     * @author   zhd
-     * @date     2020-1-14 13:37:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date     2020-1-14 13:37:30
      */
     public function queryRejectedReason(Request $request)
     {
@@ -205,10 +240,10 @@ class EvaluationController extends Controller
     /**
      * 方法描述 删除用户相关的测评信息
      *
-     * @author   zhd
-     * @date     2020-1-13 16:29:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-1-13 16:29:30
      */
     private function deleteEvaluationInfo($consumerId)
     {
@@ -236,4 +271,3 @@ class EvaluationController extends Controller
 
     }
 }
-

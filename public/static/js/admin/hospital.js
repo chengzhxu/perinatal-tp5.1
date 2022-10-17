@@ -265,7 +265,7 @@ layui.use(['form', 'layer', 'laydate', 'table', 'laytpl', 'jquery'], function ()
                 title: '门诊选择'
                 , template: '/admin/hospital/outpatientList'
                 , tableObj: tableObj
-                , width: 800
+                , width: 900
                 , height: 600
                 , htmlData: data,
                 btn:['取消'],

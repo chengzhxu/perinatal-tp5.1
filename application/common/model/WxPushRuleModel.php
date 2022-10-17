@@ -19,4 +19,7 @@ class WxPushRuleModel extends Model
 {
 
     protected $table = 't_wx_push_rule';
+
+    const PUSH_TYPE_SUBSCRIBE = 10;             //关注
+
 }
