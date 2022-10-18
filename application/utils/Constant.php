@@ -741,6 +741,10 @@ class Constant
         'motion_record'      => 'sport_monitor',
     ];
 
+    //生化指标
+    const BIOCHEMICAL_HEMOGLOBIN_CODE = 'blood_egg';
+    const BIOCHEMICAL_ULTRASONIC_CODE = 'ultrasonic_test';
+
     //妈妈端随访欢迎语
     const VISIT_CONSUMER_DEFAULT_MESSAGE = '暂未收到医院随访通知，及时记录各项数据有助于医生了解你的健康状态，接收医生的健康随访信息';
 

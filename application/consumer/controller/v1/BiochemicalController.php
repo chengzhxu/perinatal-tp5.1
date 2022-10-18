@@ -19,6 +19,7 @@ use app\common\service\BioChemicalService;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Exception;
@@ -245,10 +246,19 @@ class BiochemicalController
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
+        $gestationAge = week($userInfo['last_menstrual'], '', 1);
+
+        $where = [
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        //超声只允许 ≥ 24孕周用户使用
+        if($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+
         $weiXin = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
-            ['is_delete' => 0, 'op_status' => 0],
+            $where,
             'report_name reportName,report_type reportType,report_code reportCode,thumb_url thumbUrl',
             $page,
             $pageSize,
