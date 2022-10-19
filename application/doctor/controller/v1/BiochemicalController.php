@@ -22,6 +22,7 @@ use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
+use think\Db;
 use think\Request;
 
 /**
@@ -283,9 +284,9 @@ class BiochemicalController extends UserInfoController
         }
 
         /** 添加生化指标信息 */
-        BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id']);
+        $result = BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id']);
 
-        self::returnMsg();
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**
@@ -320,26 +321,44 @@ class BiochemicalController extends UserInfoController
      */
     public function updateBiochemicalInfo(Request $request)
     {
+        Db::startTrans();
+        try {
+            $data = $request->put();
 
-        $data = $request->put();
+            if ($data['reportDate'] == NULL || !isset($data['indicatorList'])) {
+                self::returnMsg(4400);
+            }
 
-        if ($data['reportDate'] == NULL || !isset($data['indicatorList'])) {
-            self::returnMsg(4400);
-        }
+            $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
+            $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
 
-        $weiXin = new Weixin();
-        foreach ($data['indicatorList'] as $item => $value) {
-            $weiXin->updateCommon(
-                't_biochemical_results',
-                [
-                    'consumer_id'    => $data['consumerId'],
-                    'indicator_code' => $value['indicatorCode'],
-                    'report_date'    => $data['reportDate'],
-                    'is_delete'      => 0,
-                    'op_status'      => 0,
-                ],
-                ['user_result_value' => $value['value'], 'value_unit' => $value['valueUnit']]
-            );
+            $weiXin = new Weixin();
+            foreach ($data['indicatorList'] as $item => $value) {
+                $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
+                if ($scope) {
+                    if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']){
+                        self::returnMsg(6205, [], '请输入正确的【' . $scope['name'] . '】值');
+                    }
+                }
+
+                $weiXin->updateCommon(
+                    't_biochemical_results',
+                    [
+                        'consumer_id'    => $data['consumerId'],
+                        'indicator_code' => $value['indicatorCode'],
+                        'report_date'    => $data['reportDate'],
+                        'is_delete'      => 0,
+                        'op_status'      => 0,
+                    ],
+                    ['user_result_value' => $value['value'], 'value_unit' => $value['valueUnit']]
+                );
+            }
+
+            Db::commit();
+        }catch (\Exception $e){
+            Db::rollback();
+
+            self::returnMsg($e->getCode(), [], $e->getMessage());
         }
 
         self::returnMsg();
