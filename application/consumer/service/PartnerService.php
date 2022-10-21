@@ -95,13 +95,14 @@ class PartnerService
         return $item['id'];
     }
 
-    public function createUserToken($userId, $userType = 1)
+    public function createUserToken($userId, $userType = 1, $expireTimes = 0)
     {
+        if ( !$expireTimes) $expireTimes = 3600 * 4;
         $token = str_replace('-', '', uuid());
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_CONSUMER_TOKEN, $token),
             $userId,
-            3600 * 4
+            $expireTimes
         );
 
         (new Weixin())->insertCommon('t_log_token',

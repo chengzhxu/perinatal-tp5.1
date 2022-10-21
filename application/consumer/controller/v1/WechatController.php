@@ -2,6 +2,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\service\WechatService;
@@ -245,6 +246,57 @@ class WechatController extends Controller
         Cookie::set('mpOpenid', $data['openid'], 86000);
 
         self::returnMsg(200, ['openid' => $data['openid']]);
+    }
+
+
+    /**
+     * 获取用户 token
+     */
+    public function consumerToken(Request $request)
+    {
+        try {
+            $isRefresh      = $request->post('isRefresh');
+            $token          = $request->header('token');
+            $newToken       = '';
+            $expirationTime = '';
+            $status         = 1;            //状态 - 1：无效；2：有效期低于三天；3：有效期超过三天
+
+            if ($token) {
+                $redis    = RedisManager::getRedisConn();
+                $redisKey = sprintf(Constant::REDIS_CONSUMER_TOKEN, $token);
+
+                $openid = $redis->get($redisKey);
+                if ($openid) {
+                    $userInfo = model('Weixin')->selectConInfo($openid);
+                    if ($userInfo) {
+                        $ttl            = $redis->ttl($redisKey);              //有效剩余时长（秒）
+                        $consumer       = $userInfo[0];
+                        $diffTimes      = 3 * 24 * 60 * 60;                  //有效期小于3天刷新
+                        $expirationTime = date('Y-m-d H:i:s', time() + $ttl);
+                        if ($ttl < $diffTimes) {
+                            $status = 2;
+                            if ($isRefresh) {
+                                $parService     = new PartnerService();
+                                $liveTimes      = $diffTimes * 10;           //有效期30天
+                                $newToken       = $parService->createUserToken($consumer['openid'], 1, $liveTimes);
+                                $expirationTime = date('Y-m-d H:i:s', time() + $liveTimes);
+                            }
+                        } else {
+                            $status = 3;
+                        }
+                    }
+                }
+            }
+
+            $result = [
+                'status'         => $status,
+                'token'          => $newToken ? $newToken : $token,
+                'expirationTime' => $expirationTime
+            ];
+            self::returnMsg(200, $result);
+        } catch (\Exception $e) {
+            self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
     }
 
 

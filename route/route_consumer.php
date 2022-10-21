@@ -213,6 +213,9 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/auth', 'consumer/:version.wechat/wechatAuth', 'get');
     Route::rule('/callback', 'consumer/:version.wechat/wechatAuthCallback', 'get');
 
+
+    Route::rule('/token', 'consumer/:version.wechat/consumerToken', 'post');
+
 })->middleware('log');
 
 Route::group(':version/consumer/wechat', function () {
