@@ -271,7 +271,7 @@ class PayService
                     'consumer_id'  => $consumerId,
                     'hospital_id'  => $hospitalId,
                     'pay_time'     => date('Y-m-d H:i:s'),
-                    'service_time' => time() + $comboTimes
+                    'service_time' => date('Y-m-d H:i:s', time() + $comboTimes)
                 ];
                 $model->insertCommon($table, $data);
             } else {
