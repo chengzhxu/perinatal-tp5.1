@@ -217,21 +217,8 @@ class PayService
                         }
                         if ($consumer && $combo) {
                             //计算用户套餐服务时长
-//                            $vipExpireTimes = strtotime($consumer['vip_expire_time']);
-                            $comboDays      = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
-                            $comboTimes     = $comboDays * 24 * 60 * 60;
-//                            if ($vipExpireTimes > time()) {                   //累加服务时长
-//                                $expireTime = date('Y-m-d H:i:s', $vipExpireTimes + $comboTimes);
-//                            } else {
-//                                $expireTime = date('Y-m-d H:i:s', time() + $comboTimes);
-//                            }
-
-                            //更新用户付费信息
-//                            $consumerSet = [
-//                                'is_vip'          => 1,
-//                                'vip_expire_time' => $expireTime
-//                            ];
-//                            $model->updateCommon('t_wx_consumer_info', $consumerWhere, $consumerSet);
+                            $comboDays  = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
+                            $comboTimes = $comboDays * 24 * 60 * 60;
                             $this->insertConsumerVipLog($order['consumer_id'], $combo['hospital_id'], $comboTimes);
                         }
                     }
