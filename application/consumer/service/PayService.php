@@ -273,7 +273,7 @@ class PayService
                     'pay_time'     => date('Y-m-d H:i:s'),
                     'service_time' => time() + $comboTimes
                 ];
-                $model->insertCommon($data);
+                $model->insertCommon($table, $data);
             } else {
                 $set['pay_time'] = date('Y-m-d H:i:s');
                 if (strtotime($res['service_time']) < time()) {
