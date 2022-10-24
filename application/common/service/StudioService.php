@@ -89,15 +89,15 @@ class StudioService
     /**
      * 用户筛查列表
      */
-    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType)
+    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType, $isVip)
     {
         $dictList = $this->getCenterList($consumerId, $userInfo);
 
         $consumerServiceFlag = 1;       //付费用户权限标识
         $isDidDict           = 0;             //是否做过筛查
 
-        if ($hospitalVersionType == HospitalModel::VERSION_TYPE_CONSUMER_PAY) {           //用户付费版本
-            if ( !$userInfo['is_vip'] || strtotime($userInfo['vip_expire_time']) < time()) $consumerServiceFlag = 0;
+        if ($hospitalVersionType == HospitalModel::VERSION_TYPE_CONSUMER_PAY && !$isVip) {           //用户付费版本
+            $consumerServiceFlag = 0;
         }
 
         if (Constant::PREGNANCY_STATE[1] == $userInfo['pregnancy_state']) {               //孕期内推荐

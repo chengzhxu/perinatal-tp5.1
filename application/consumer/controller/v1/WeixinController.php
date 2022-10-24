@@ -559,8 +559,6 @@ class WeixinController
             $count       = $weiXin->countCommon('t_attention', $arr);
             $isClose     = 0;
             $isCheck     = 0;
-            $isVip       = 0;
-            $serviceTime = '';
             if ($count == 0) {
                 $weiXin->insertCommon('t_attention', $arr);
 
@@ -582,21 +580,9 @@ class WeixinController
                 if ($comboFlag) $isClose = 1;            //患者人数套餐且已达到人数上线, 关闭用户
             }
 
-            //check 该医院是否有付费记录
-            $payWhere = [
-                'consumer_id' => $attention_user,
-                'hospital_id' => $this->hospitalId
-            ];
-            $payRes   = $weiXin->queryCommon('t_consumer_pay_log', $payWhere, 'id, service_time');
-            if ( !empty($payRes) && strtotime($payRes['service_time']) > time()) {
-                $isVip       = 1;
-                $serviceTime = $payRes['service_time'];
+            if ($consumerClose != $isClose) {
+                $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
             }
-
-            $consumerSet = ['is_vip' => $isVip, 'vip_expire_time' => $serviceTime];
-            if ($consumerClose != $isClose) $consumerSet['is_close'] = $isClose;
-
-            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], $consumerSet);
         }
     }
 

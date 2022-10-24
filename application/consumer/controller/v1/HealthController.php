@@ -21,6 +21,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
 use app\common\service\StudioService;
+use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\model\EvaluationModel;
 use app\consumer\model\MyModel;
 use app\consumer\model\QuestionnaireModel;
@@ -59,7 +60,7 @@ class HealthController extends Controller
         $consumerId = $userInfo['id'];
 
         //用户关闭 - 医院患者人数套餐
-        if($userInfo['is_close'] == 1) self::returnMsg(10000, []);
+        if ($userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
@@ -69,8 +70,9 @@ class HealthController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name, hospital.version_type'];
-        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        $field          = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital       = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
 
         //付费用户权限标识
         $consumerServiceFlag = 1;
@@ -80,7 +82,7 @@ class HealthController extends Controller
                 self::returnMsg(10000, []);
                 break;
             case HospitalModel::VERSION_TYPE_CONSUMER_PAY:      //用户付费版本
-                if ( !$consumer->is_vip || strtotime($consumer->vip_expire_time) < time()) $consumerServiceFlag = 0;
+                if ( !$vipServiceTime) $consumerServiceFlag = 0;
                 break;
         }
 
@@ -143,9 +145,9 @@ class HealthController extends Controller
 
         //家医小程序入口标识
         $fmMiniProgramFlag = 0;
-        $config = config('family_doctor_config');
-        $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
-        if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
+        $config            = config('family_doctor_config');
+        $hospitalIdArr     = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
+        if ($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
         //是否有未读消息
         $is_remind = 0;
@@ -153,7 +155,7 @@ class HealthController extends Controller
         if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
         //会员到期时间
-        $vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
+        //$vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
 
         $data = [
             'baseInfo' => [
@@ -161,8 +163,8 @@ class HealthController extends Controller
                 'real_name'       => $realName,
                 'gestational_age' => $gestationalAge,
                 'group_label_key' => $consumer->group_label,
-                'isVip'           => $consumer->is_vip,
-                'vipExpireTime'   => $vipExpireTime,
+                'isVip'           => $vipServiceTime ? 1 : 0,
+                'vipExpireTime'   => $vipServiceTime,
                 'group_label'     => $groupLabel,
                 'is_group_change' => $isGroupChange,
                 'pregnancyState'  => $userInfo['pregnancy_state'],
@@ -181,7 +183,7 @@ class HealthController extends Controller
                 'recordDate'   => $weightDate,
                 'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
             ],
-            'fmMiniProgramFlag' => $fmMiniProgramFlag
+            'fmMiniProgramFlag'   => $fmMiniProgramFlag
         ];
 
         self::returnMsg(200, $data);
@@ -202,17 +204,21 @@ class HealthController extends Controller
         $consumerId = $userInfo['id'];
 
         //判断用户状态
-        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+        if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* 5.医院信息 */
         $field    = ['hospital.id, hospital.name, hospital.version_type'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
         if ($hospital['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
-        $studioService = new StudioService();
-        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type']);
+        $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
+        $isVip = $vipServiceTime ? 1 : 0;
 
-        $data['isVip'] = $userInfo['is_vip'];
+        $studioService  = new StudioService();
+        $data           = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $isVip);
+
+
+        $data['isVip'] = $isVip;
 
         self::returnMsg(200, $data);
     }
@@ -305,9 +311,9 @@ class HealthController extends Controller
         $userInfo = $request->userInfo;
 
         //判断用户状态
-        if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
+        if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
-        $date     = $request->get("date", date('Y-m-d', time()));
+        $date = $request->get("date", date('Y-m-d', time()));
 
         $params = [
             'consumerId' => $userInfo['id'],

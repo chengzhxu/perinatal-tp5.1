@@ -27,6 +27,7 @@ use app\common\service\RiskScreeningService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\model\ConsumerPayLogModel;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\InterventionModel;
@@ -186,9 +187,6 @@ class StudioController extends UserInfoController
             $base[] = ['consumerInfo.is_audit', '=', $auditStatus];
         }
 
-        //是否付费用户
-        if ($isVip !== '') $base[] = ['consumerInfo.is_vip', '=', $isVip];
-
         $raw = '1 = 1 ';
         if ($screeningType != '') {
             switch ($screeningType) {
@@ -247,6 +245,18 @@ class StudioController extends UserInfoController
             $raw .= ' and consumerInfo.id in ( ' . $sql . ' ) ';
 
             $base[] = ['tags.is_effective', '=', 1];
+        }
+
+        //VIP
+        $vipRes = (new ConsumerPayLogModel())->fetchHospitalVip($this->userInfo['hospital_id']);
+
+        //是否付费用户
+        if ($vipRes) {
+            if ($isVip == 1) {
+                $base[] = ['consumerInfo.id', 'in', $vipRes];
+            } else if ($isVip === 0) {
+                $base[] = ['consumerInfo.id', 'not in', $vipRes];
+            }
         }
 
         if ($pregnancyPhase != '') {
@@ -333,6 +343,8 @@ class StudioController extends UserInfoController
                 } else {
                     $data[$item]['groupLabelString'] = '';
                 }
+
+                $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
             }
 
         }
@@ -349,7 +361,7 @@ class StudioController extends UserInfoController
         $consumerComboTtzCount = 0;            //剩余有效数量
         if ($combo) {
             $ttzNum = intval($combo['total_count']) - intval($combo['use_count']);
-            if($ttzNum <= $ttzCount){
+            if ($ttzNum <= $ttzCount) {
                 $isConsumerComboTtz    = 1;
                 $consumerComboTtzCount = $ttzNum >= 0 ? $ttzNum : 0;
             }
@@ -1696,7 +1708,7 @@ class StudioController extends UserInfoController
                 'is_delete'   => 0
             ], 'id, illness_list, group_label');
         $advancedAge   = FALSE;
-        $lessAge   = FALSE;
+        $lessAge       = FALSE;
         $isRisk        = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
         if ( !$isRisk) {
             return;
