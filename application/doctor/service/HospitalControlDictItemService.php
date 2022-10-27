@@ -120,20 +120,30 @@ class HospitalControlDictItemService
         try {
             if ( !$hospitalId || !$consumerId) return [];
 
-            //医院控制项
-            $hospitalDictList = $this->getHospitalConsumerControlList($hospitalId);
+            $hospitalDictList = $this->getHospitalConsumerControlList($hospitalId);     //医院控制项
+            $consumerDictArr  = [];             //用户控制项
 
-            //用户控制项
-            $model            = new ConsumerControlDictModel();
-            $where            = ['hospital_id' => $hospitalId, 'consumer_id' => $consumerId];
-            $consumerDictList = $model->fetchRows($where, 'item_key');
-            $consumerDictArr  = array_column($consumerDictList, 'item_key');
-
-            foreach ($hospitalDictList as &$row) {
+            if ($hospitalDictList) {
+                $model            = new ConsumerControlDictModel();
+                $where            = ['hospital_id' => $hospitalId, 'consumer_id' => $consumerId];
+                $consumerDictList = $model->fetchRows($where, 'item_key');
+                $consumerDictArr  = array_column($consumerDictList, 'item_key');
+            }
+            
+            $reportArr = ['consumer_progestation_report', 'consumer_health_center'];
+            $reportRes = [];
+            $toolRes   = [];
+            foreach ($hospitalDictList as $row) {
                 $row['isCheck'] = in_array($row['itemValue'], $consumerDictArr) ? 1 : 0;
+
+                if (in_array($row['code'], $reportArr)) {
+                    $reportRes[] = $row;
+                } else {
+                    $toolRes[] = $row;
+                }
             }
 
-            return $hospitalDictList;
+            return ['reportRes' => $reportRes, 'toolRes' => $toolRes];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -225,7 +235,7 @@ class HospitalControlDictItemService
             ->where($where)
             ->group('itemValue')
             ->order('sort', 'asc')
-            ->field('di.item_key itemKey,di.item_value itemValue')
+            ->field('di.item_key itemKey,di.item_value itemValue,dn.code')
             ->select();
 
         return $sub;
