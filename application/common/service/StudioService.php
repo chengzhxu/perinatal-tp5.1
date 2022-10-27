@@ -565,7 +565,7 @@ class StudioService
         if ( !$toolType || !$consumerInfo) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $result = [];
+        $result = NULL;
 
         switch ($toolType) {
             case 'weight_tool':         //体重
@@ -583,11 +583,11 @@ class StudioService
             case 'blood_pressure_tool':         //血压
                 $bpWhere             = ['consumer_id' => $consumerInfo['id'], 'date' => $date];
                 $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
-                $result              = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
+                $result              = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : NULL;
                 break;
         }
 
-        return $result;
+        return $result ? $result : NULL;
     }
 
 
