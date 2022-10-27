@@ -309,8 +309,10 @@ class HospitalModel extends Model
             ->select();
     }
 
-    public function queryDataDict($queryType, $where, $sort = 'asc')
+    public function queryDataDict($queryType, $where, $sort = 'asc', $field = '')
     {
+        if ( !$field) $field = 'di.item_key,di.item_value,di.item_value1,di.item_value2';
+
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
@@ -321,11 +323,32 @@ class HospitalModel extends Model
             ->where('dn.op_status', 0)
             ->where($where)
             ->order('sort', $sort)
-            ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
+            ->field($field)
             ->select();
 
         return $subSql;
     }
+
+
+    public function queryDataDictArr($where, $sort = 'asc')
+    {
+        if ( !$where) return [];
+
+        $subSql = Db::name('t_sys_dict_item')
+            ->alias('di')
+            ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
+            ->where('di.is_delete', 0)
+            ->where('dn.is_delete', 0)
+            ->where('di.op_status', 0)
+            ->where('dn.op_status', 0)
+            ->where($where)
+            ->order('sort', $sort)
+            ->field('di.item_key itemKey,di.item_value itemValue,dn.code')
+            ->select();
+
+        return $subSql;
+    }
+
 
     public function getPermissionLimit($queryType, $where, $sort = 'asc')
     {
@@ -388,14 +411,36 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
 
 
     //获取门诊所属医院
-    public function findHospitalByRelOutpatient($relOutpatientId = 0, $field = ['*']){
-        if( !$relOutpatientId) return [];
+    public function findHospitalByRelOutpatient($relOutpatientId = 0, $field = ['*'])
+    {
+        if ( !$relOutpatientId) return [];
 
         return Db::name('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->where(['hospitalOutpatient.id' => $relOutpatientId])
             ->field($field)
             ->find();
+    }
+
+    //获取医院所有门诊
+    public function getOutpatientsByHospital($hospitalId = 0, $field = ['*'])
+    {
+        if ( !$hospitalId) return [];
+
+        $where = [
+            'hospital.id'                  => $hospitalId,
+            'outpatient.is_delete'         => 0,
+            'outpatient.op_status'         => 0,
+            'hospitalOutpatient.is_delete' => 0,
+            'hospitalOutpatient.op_status' => 0,
+        ];
+
+        return Db::name('t_outpatient')->alias('outpatient')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.outpatient_id = outpatient.id')
+            ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
+            ->where($where)
+            ->field($field)
+            ->select();
     }
 
 }

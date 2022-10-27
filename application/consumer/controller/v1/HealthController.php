@@ -146,9 +146,9 @@ class HealthController extends Controller
 
         //家医小程序入口标识
         $fmMiniProgramFlag = 0;
-        $config = config('family_doctor_config');
-        $hospitalIdArr = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
-        if($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
+        $config            = config('family_doctor_config');
+        $hospitalIdArr     = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
+        if ($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
         //是否有未读消息
         $is_remind = 0;
@@ -327,6 +327,17 @@ class HealthController extends Controller
             'userInfo'   => $userInfo
         ];
         $result = (new StudioService())->getConsumerRecordByDate($params);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+    /**
+     * 获取工具列表
+     */
+    public function getToolList(Request $request)
+    {
+        $result = (new StudioService())->getConsumerToolList($request->userInfo);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);

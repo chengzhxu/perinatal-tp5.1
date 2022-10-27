@@ -150,6 +150,10 @@ Route::group(
         Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get|options');
         // 工作室列表 pc
         Route::rule('/motherListAdmin', 'doctor/:version.studio/motherListAdmin', 'get|options');
+        //医院用户（筛查/工具）权限控制项
+        Route::rule('/consumerDictControl', 'doctor/:version.studio/getConsumerDictControl', 'get|options');
+        //更新医院用户（筛查/工具）权限控制项
+        Route::rule('/makeConsumerDictControl', 'doctor/:version.studio/makeConsumerDictControl', 'post|options');
         //count组人数
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
@@ -664,4 +668,10 @@ Route::group(['name' => ':version/doctor/blood/pressure'], function () {
     Route::rule('charts', 'doctor/:version.bloodPressure/getChartsData', 'get|options');     //折线图
     Route::rule('records', 'doctor/:version.bloodPressure/getRecords', 'get|options');     //日志
     Route::rule('del', 'doctor/:version.bloodPressure/delItem', 'post|options');     //删除
+})->middleware(['log']);
+
+//医院模块（筛查/工具）权限控制
+Route::group(['name' => ':version/doctor/dict/control'], function () {
+    Route::rule('lists', 'doctor/:version.hospitalDict/getControlItemList', 'get|options');     //模块权限列表
+    Route::rule('make', 'doctor/:version.hospitalDict/makeControlItem', 'post|options');     //模块权限控制
 })->middleware(['log']);

@@ -18,11 +18,15 @@ use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\EvaluationModel;
 use app\consumer\service\BloodPressureService;
+use app\doctor\model\dict\ConsumerControlDictModel;
+use app\doctor\model\dict\HospitalControlDictItemModel;
+use app\doctor\model\dict\HospitalControlDictItemRemindModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitRecordModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
+use PHPUnit\Runner\Filter\IncludeGroupFilterIterator;
 use think\facade\Cache;
 use think\facade\Log;
 
@@ -467,6 +471,94 @@ class StudioService
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+    }
+
+    /**
+     * 获取用户记录工具列表
+     */
+    public function getConsumerToolList($consumerInfo)
+    {
+        try {
+            if ( !$consumerInfo) return ['code' => 610001, 'msg' => '用户信息获取失败'];
+
+            $consumerId     = $consumerInfo['id'];
+            $pregnancyState = !empty($consumerInfo['pregnancy_state']) ? $consumerInfo['pregnancy_state'] : Constant::PREGNANCY_STATE[1];
+
+            $hospitalModel = new HospitalModel();
+            $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerId, ['hospital.id, outpatient.id outpatientId']);
+            if ( !$hospital) return ['code' => 610002, 'msg' => '用户所属医院信息获取失败'];
+
+            $toolType = !empty(Constant::CONSUMER_TOOLS[$pregnancyState])
+                ? Constant::CONSUMER_TOOLS[$pregnancyState] : Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]];
+
+            //孕育阶段所有工具
+            $field    = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
+            $dictList = $hospitalModel->queryDataDict($toolType, [], 'asc', $field);
+
+            //医院控制工具（关闭）
+            $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
+            $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+
+            //医院门诊提醒文案
+            $rWhere = [
+                ['hospital_id', '=', $hospital['id']],
+                ['outpatient_id', 'in', [0, $hospital['outpatientId']]]
+            ];
+            $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
+
+            //用户控制工具（打开）
+            $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerId];
+            $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
+            $consumerItemKey  = array_column($consumerDictList, 'item_key');
+
+            foreach ($dictList as &$row) {
+                $isClose = 0;
+                if (in_array($row['itemValue'], $hospitalItemKey) && !in_array($row['itemValue'], $consumerItemKey)) {
+                    $isClose = 1;
+                }
+                $row['isClose'] = $isClose;
+                $row['record']  = $this->getConsumerToolData($row['itemValue'], $consumerInfo);
+            }
+
+            $result = ['result' => $dictList, 'remindText' => $remind ? $remind['text'] : ''];
+
+            return ['code' => 200, 'data' => $result, 'msg' => ''];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    private function getConsumerToolData($toolType = '', $consumerInfo, $date = '')
+    {
+        if ( !$toolType || !$consumerInfo) return [];
+        if ( !$date) $date = date('Y-m-d', time());
+
+        $result = [];
+
+        switch ($toolType) {
+            case 'weight_tool':         //体重
+                $result = $this->getConsumerWeightRecordByDate($consumerInfo['id'], $date);
+                break;
+            case 'dietary_tool':         //膳食
+                $result = $this->getKcalRecordByDate($consumerInfo['id'], $date, $consumerInfo);
+                break;
+            case 'blood_sugar_tool':         //血糖
+                $result = $this->getConsumerBloodRecordByDate($consumerInfo['id'], $date);
+                break;
+            case 'sports_tool':         //运动
+                $result = $this->getConsumerSportsRecordByDate($consumerInfo['id'], $date);
+                break;
+            case 'blood_pressure_tool':         //血压
+                $bpWhere             = ['consumer_id' => $consumerInfo['id'], 'date' => $date];
+                $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
+                $result              = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
+                break;
+        }
+
+        return $result;
     }
 
 

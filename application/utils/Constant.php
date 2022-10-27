@@ -13,7 +13,6 @@
 
 namespace app\utils;
 
-
 class Constant
 {
     /** 检验手机号正则 */
@@ -553,6 +552,12 @@ class Constant
 
         // 孕期
         'pregnant',
+    ];
+
+    //用户工具
+    const CONSUMER_TOOLS = [
+        'progestation' => 'pregnancy_tools',                //孕前工具
+        'pregnant'     => 'gestation_tools'                 //孕期工具
     ];
 
     const SIGH_LIST = [
