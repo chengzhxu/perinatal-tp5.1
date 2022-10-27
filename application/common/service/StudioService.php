@@ -94,7 +94,7 @@ class StudioService
     /**
      * 用户筛查列表
      */
-    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType)
+    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType, $outpatientId)
     {
         $dictList = $this->getCenterList($consumerId, $userInfo);
 
@@ -152,10 +152,37 @@ class StudioService
             }
         }
 
+        //医院控制项
+        $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospitalId, 'item_key');
+        $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+
+        $remind          = [];              //医院门诊提醒文案
+        $consumerItemKey = [];              //用户控制项（打开）
+        if ($hospitalItemKey) {
+            $rWhere = [
+                ['hospital_id', '=', $hospitalId],
+                ['outpatient_id', 'in', [0, $outpatientId]]
+            ];
+            $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
+
+            $cWhere           = ['hospital_id' => $hospitalId, 'consumer_id' => $consumerId];
+            $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
+            $consumerItemKey  = array_column($consumerDictList, 'item_key');
+        }
+
+        foreach ($dictList as &$row) {
+            $isClose = 0;
+            if (in_array($row['item_value'], $hospitalItemKey) && !in_array($row['item_value'], $consumerItemKey)) {
+                $isClose = 1;
+            }
+            $row['isClose'] = $isClose;
+        }
+
         return [
             'dictList'            => $dictList,
             'consumerServiceFlag' => $consumerServiceFlag,
-            'isDidDict'           => $isDidDict
+            'isDidDict'           => $isDidDict,
+            'controlRemindText'   => $remind ? $remind['text'] : ''
         ];
     }
 
@@ -499,17 +526,19 @@ class StudioService
             $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
             $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
 
-            //医院门诊提醒文案
-            $rWhere = [
-                ['hospital_id', '=', $hospital['id']],
-                ['outpatient_id', 'in', [0, $hospital['outpatientId']]]
-            ];
-            $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
+            $remind          = [];              //医院门诊提醒文案
+            $consumerItemKey = [];              //用户控制工具（打开）
+            if($hospitalItemKey){
+                $rWhere = [
+                    ['hospital_id', '=', $hospital['id']],
+                    ['outpatient_id', 'in', [0, $hospital['outpatientId']]]
+                ];
+                $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
 
-            //用户控制工具（打开）
-            $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerId];
-            $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
-            $consumerItemKey  = array_column($consumerDictList, 'item_key');
+                $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerId];
+                $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
+                $consumerItemKey  = array_column($consumerDictList, 'item_key');
+            }
 
             foreach ($dictList as &$row) {
                 $isClose = 0;

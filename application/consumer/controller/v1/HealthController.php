@@ -217,12 +217,12 @@ class HealthController extends Controller
         if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name, hospital.version_type'];
+        $field    = ['hospital.id, hospital.name, hospital.version_type, outpatient.id outpatientId'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
         if ($hospital['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
         $studioService = new StudioService();
-        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type']);
+        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $hospital['outpatientId']);
 
         $data['isVip'] = $userInfo['is_vip'];
 
