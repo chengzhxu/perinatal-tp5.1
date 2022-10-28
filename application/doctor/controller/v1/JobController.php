@@ -13,6 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -282,10 +283,13 @@ class JobController
 
         if ( !empty($list)) {
             foreach ($list as $item => $value) {
+                $hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
+
                 $array = [
                     'first'    => $value['realName'],
-                    'keyword2' => date('Y-m-d H:i', time()),
-                    'keyword3' => $value['realName'],
+                    'keyword1'    => $hospital ? $hospital['name'] : '围产营养',
+                    'keyword2' => $value['realName'],
+                    'keyword3' => '健康宣教',
                 ];
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
