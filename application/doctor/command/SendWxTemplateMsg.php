@@ -12,16 +12,18 @@
 
 namespace app\doctor\command;
 
-
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\repo\PermissionsRepo;
 use app\common\service\MessageService;
+use app\consumer\service\PushControlService;
 use app\doctor\model\SendModel;
+use app\utils\BaseUtil;
 use app\utils\Constant;
 use think\facade\Log;
 
 ini_set('memory_limit', '8192M');
+
 class SendWxTemplateMsg
 {
     /*protected function configure()
@@ -40,14 +42,12 @@ class SendWxTemplateMsg
 
         // $userType = $input->getOption('userType');
 
-
-        if (!in_array($userType, [0, 1])) {
+        if ( !in_array($userType, [0, 1])) {
             // $output->writeln('userType参数错误');
             return;
         }
 
         $this->send($userType);
-
 
         // $output->writeln('推送成功');
         return;
@@ -61,33 +61,38 @@ class SendWxTemplateMsg
         ];
 
         $pushTime = date('Y-m-d', time());
-        $send = new SendModel();
+        $send     = new SendModel();
 
-        $count = 0;
+        $count     = 0;
         $startTime = time();
 
         if ($date['userType'] == 1) {
-            $config = Weixin::getInstance()->queryCommon(
-                't_wx_config',
-                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
-                '*'
-            );
-            $weChat = new WechatUtilNew($config);
-            $accessToken = $weChat->getAccessToken();
-            $result = $send->selectSendConsumerList($pushTime);
-            if (!empty($result)) {
+//            $config      = Weixin::getInstance()->queryCommon(
+//                't_wx_config',
+//                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
+//                '*'
+//            );
+//            $weChat      = new WechatUtilNew($config);
+//            $accessToken = $weChat->getAccessToken();
+            $result      = $send->selectSendConsumerList($pushTime);
+            if ( !empty($result)) {
 
                 $idList = [];
                 foreach ($result as $item => $value) {
-                    if (!in_array($value['consumerId'], $idList)) {
+                    if ( !in_array($value['consumerId'], $idList)) {
                         array_push($idList, $value['consumerId']);
                     }
                 }
                 $permissionsList = PermissionsRepo::getUserPermissions($idList, ['visit_remind', 'track_weight_record', 'pregnancy_news']);
-                $userList = [];
+                $userList        = [];
                 foreach ($permissionsList as $item => $value) {
                     $userList[$value['consumerId']][$value['modelCode']] = $value['modelCode'];
                 }
+
+                //用户推送开关控制（关闭的用户）
+                $controlPushRes   = (new PushControlService())->getControlConsumer(['weight', 'health']);
+                $weightControlRes = !empty($controlPushRes['weight']) ? $controlPushRes['weight'] : [];     //体重
+                $healthControlRes = !empty($controlPushRes['health']) ? $controlPushRes['health'] : [];     //健康指导
 
                 foreach ($result as $item => $value) {
 
@@ -96,17 +101,17 @@ class SendWxTemplateMsg
                     $message = Constant::TEMPLATE_MAPPER_TITLE[$value['tempId']];
 
                     if ($value['tempId'] == Constant::VISIT_TEMPLATE) {
-                        if (!isset($userList[$value['consumerId']]['visit_remind'])) {
+                        if ( !isset($userList[$value['consumerId']]['visit_remind'])) {
                             continue;
                         }
-                        $templateMsg = json_decode($value['templateMsg'], true);
+                        $templateMsg             = json_decode($value['templateMsg'], TRUE);
                         $templateMsg['keyword2'] =
                             str_replace('{keyword2}', $value['doctorRealName'], $templateMsg['keyword2']);
                         $templateMsg['keyword3'] =
-                            str_replace('{keyword3}', $value['appointmentDate'] . ' ' .Constant::WEEK_ARRAY[date("w",strtotime($value['appointmentDate']))], $templateMsg['keyword3']);
+                            str_replace('{keyword3}', $value['appointmentDate'] . ' ' . Constant::WEEK_ARRAY[date("w", strtotime($value['appointmentDate']))], $templateMsg['keyword3']);
                         $templateMsg['keyword1'] =
                             str_replace('{keyword1}', $value['remark'], $templateMsg['keyword1']);
-                        $templateMsg['first'] =
+                        $templateMsg['first']    =
                             str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
 
                         $message['content'] = sprintf($message['content'], $templateMsg['keyword3']);
@@ -114,11 +119,11 @@ class SendWxTemplateMsg
 
                     if ($value['tempId'] == Constant::WEIGHT_TEMPLATE) {
 
-                        if (!isset($userList[$value['consumerId']]['track_weight_record'])) {
-                            continue;
-                        }
-                        $templateMsg = json_decode($value['templateMsg'], true);
-                        $templateMsg['first'] =
+                        if ( !isset($userList[$value['consumerId']]['track_weight_record'])) continue;
+                        if (in_array($value['consumerId'], $weightControlRes)) continue;
+
+                        $templateMsg             = json_decode($value['templateMsg'], TRUE);
+                        $templateMsg['first']    =
                             str_replace('{first}', $value['consumerRealName'], $templateMsg['first']);
                         $templateMsg['keyword2'] =
                             str_replace('{keyword2}', $value['weightLastTime'], $templateMsg['keyword2']);
@@ -127,16 +132,15 @@ class SendWxTemplateMsg
                     }
 
                     if ($value['tempId'] == Constant::AUTO_VISIT_TEMPLATE && $value['pushText'] != '') {
-                        if (!isset($userList[$value['consumerId']]['pregnancy_news'])) {
-                            continue;
-                        }
+                        if ( !isset($userList[$value['consumerId']]['pregnancy_news'])) continue;
+                        if (in_array($value['consumerId'], $healthControlRes)) continue;
 
-                        $templateMsg = json_decode($value['templateMsg'], true);
+                        $templateMsg             = json_decode($value['templateMsg'], TRUE);
                         $templateMsg['keyword1'] =
-                            str_replace('{keyword1}', '孕期体检', $templateMsg['keyword1']);
+                            str_replace('{keyword1}', '孕期健康指导提醒', $templateMsg['keyword1']);
                         $templateMsg['keyword2'] =
                             str_replace('{keyword2}', sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
-                        $templateMsg['remark'] =
+                        $templateMsg['remark']   =
                             str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
 
                         $message['content'] = sprintf($message['content'], $templateMsg['remark']);
@@ -144,9 +148,11 @@ class SendWxTemplateMsg
 
                     if (isset($templateMsg)) {
 
-                        $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
-                        $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
-                        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". "accessToken:".$accessToken.";param:".json_encode($param).";return:".$return,'log');
+                        BaseUtil::sendInterventionInfo($templateMsg, $value['openid'], 1, $value['tempId'], $value['consumerId']);
+//                        $param = $this->jsonTemplate($value['openid'], $templateMsg, $value['templateId']);
+//
+//                        $return = httpRequest(sprintf(\app\utils\WxUrlConstant::SEND_TEMPLATE_MESSAGE, $accessToken), 'POST', json_encode($param));
+//                        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "accessToken:" . $accessToken . ";param:" . json_encode($param) . ";return:" . $return, 'log');
                         $count++;
 
                         MessageService::insertMessageCenter($value['consumerId'], $value['tempId'], $message['title'], $message['content']);
@@ -155,15 +161,13 @@ class SendWxTemplateMsg
             }
 
             $endTime = time();
-            trace(date('Y-m-d H:i:s', time()).'：发送模板数量 = '.$count.' ；共耗时：'.($endTime - $startTime));
+            trace(date('Y-m-d H:i:s', time()) . '：发送模板数量 = ' . $count . ' ；共耗时：' . ($endTime - $startTime));
         }
     }
 
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     ${DATE} ${TIME}
      * @param    * @param $openid
      * @param $tplId  微信模板id
      * @name  time
@@ -171,15 +175,17 @@ class SendWxTemplateMsg
      * @param $data
      * @param $url    点击跳转的url
      * @return array
+     * @author   zhd
+     * @date     ${DATE} ${TIME}
      */
     private function jsonTemplate($openid, $data, $tplId)
     {
-        $template = array(
+        $template = [
             'touser'      => $openid,
             'template_id' => $tplId,
             //'url'         => $url,
             'data'        => $this->commonData($data),
-        );
+        ];
 
         return $template;
     }
@@ -187,12 +193,12 @@ class SendWxTemplateMsg
     /**
      * 方法描述 重组拼数组
      *
-     * @author   zhd
-     * @date     2019-08-12 14:04:30
      * @param    * @param $rawDataArr
      * @name  time
      * @param $rawDataArr
      * @return array
+     * @author   zhd
+     * @date     2019-08-12 14:04:30
      */
     private function commonData($rawDataArr)
     {

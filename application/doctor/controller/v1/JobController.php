@@ -23,6 +23,7 @@ use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\command\WeightPushDataCommand;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\PushControlService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
@@ -86,8 +87,15 @@ class JobController
             $jobModel = new JobModel();
             $ogttList = $jobModel->getSendOgttList();
             if ( !empty($ogttList)) {
+                //关闭推送用户
+                $controlKey         = 'ogtt';
+                $controlRes         = (new PushControlService())->getControlConsumer($controlKey);
+                $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
+
                 $weiXin = new Weixin();
                 foreach ($ogttList as $i => $v) {
+                    if (in_array($v['consumerId'], $controlConsumerRes)) continue;
+
                     //subSendCustomMsg($v['openid'], $content, 1);
                     BaseUtil::sendInterventionInfo([], $v['openid'], 1, 'detection_start_reminder', $v['consumerId']);
 
@@ -365,8 +373,15 @@ class JobController
 
                         $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
                         if ( !empty($dataLatest)) {
+                            $controlKey         = 'blood_sugar';
+                            $controlRes         = (new PushControlService())->getControlConsumer($controlKey);    //关闭用户
+                            $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
                             foreach ($dataLatest as $i => $v) {
-                                if (in_array($v['consumerId'], $sendConsumerIdArr)) continue;           //已推送
+                                //已推送 or 关闭推送
+                                if (in_array($v['consumerId'], $sendConsumerIdArr) || in_array($v['consumerId'], $controlConsumerRes)) {
+                                    continue;
+                                }
+
                                 $sendConsumerIdArr[] = $v['consumerId'];
 
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
@@ -401,9 +416,19 @@ class JobController
                         $extra = 'motion_record';
 
                     default :
+                        $controlKey = '';
                         if ($extra == Constant::WEIGHT_RECORD_TEMPLATE) {             //体重
+                            $controlKey = 'weight';
                             $dataLatest = $jobModel->selectWeightPeople($value['hospitalId'], $lapse);
                         } else {
+                            switch ($extra) {
+                                case "motion_record":
+                                    $controlKey = 'sports';
+                                    break;
+                                case "meals_record_plus":
+                                    $controlKey = 'dietary';
+                                    break;
+                            }
                             $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
                         }
 
@@ -411,8 +436,14 @@ class JobController
                             $sendMsg = !empty(Constant::VARIOUS_MONITOR_MSG_ARR[$extra]) ? Constant::VARIOUS_MONITOR_MSG_ARR[$extra] : '';
                             if ( !$sendMsg) $sendMsg = '你好，医生监测到你已经连续%s天没有记录数据了，请配合进行健康管理，减少孕产期不良后果。';
 
+                            $controlRes         = $controlKey ? (new PushControlService())->getControlConsumer($controlKey) : [];    //关闭用户
+                            $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
+
                             foreach ($dataLatest as $i => $v) {
-                                if (in_array($v['consumerId'], $sendConsumerIdArr)) continue;           //已推送
+                                //已推送 or 关闭推送
+                                if (in_array($v['consumerId'], $sendConsumerIdArr) || in_array($v['consumerId'], $controlConsumerRes)) {
+                                    continue;
+                                }
                                 $sendConsumerIdArr[] = $v['consumerId'];
 
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
