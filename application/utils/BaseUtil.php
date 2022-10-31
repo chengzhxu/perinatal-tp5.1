@@ -159,7 +159,7 @@ class BaseUtil
         }
 
         $appid = config('app.miniProgramAppId');
-        if ( !empty($appid) && !empty($data['url'])) {
+        if ( !empty($appid) && !empty($data['url']) && $flag == 1) {
             $jumpUrl     = $data['url'];
             $redisMsgKey = sprintf(Constant::SUBSCRIBE_TEMPLATE_MES_JUMP_URL, $consumerId);
             $customUrl   = Cache::store('redis')->get($redisMsgKey);
