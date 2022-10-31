@@ -230,7 +230,7 @@ class WechatController extends Controller
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mpUser:" . json_encode($mpUser), 'log');
         if ($mpUser) {
             Cookie::set('mpOpenid', $mpUser['openid'], 86000);
-            self::returnMsg(200, ['openid' => $mpUser['openid']]);
+            self::returnMsg(200, ['openid' => $mpUser['openid'], 'unionid' => $mpUser['unionid']]);
         }
 
         $data = $this->GetMpUserInfoByCode($code);
@@ -245,7 +245,7 @@ class WechatController extends Controller
 
         Cookie::set('mpOpenid', $data['openid'], 86000);
 
-        self::returnMsg(200, ['openid' => $data['openid']]);
+        self::returnMsg(200, ['openid' => $data['openid'], 'unionid' => $data['unionid']]);
     }
 
 
