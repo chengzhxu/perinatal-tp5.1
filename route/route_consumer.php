@@ -83,6 +83,8 @@ Route::group(':version/consumer', function () {
         Route::rule('/getRecordByDate', 'consumer/:version.health/getRecordByDate', 'get|options');
         //获取用户工具列表
         Route::rule('/tools', 'consumer/:version.health/getToolList', 'get|options');
+        //获取用户记录列表
+        Route::rule('/records', 'consumer/:version.health/getConsumerRecords', 'get|options');
         //设置所有通知为已读
         Route::rule('/readAllMsg', 'consumer/:version.health/readAllMsg', 'post|options');
     });

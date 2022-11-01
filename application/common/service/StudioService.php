@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\EvaluationModel;
+use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\service\BloodPressureService;
 use app\doctor\model\dict\ConsumerControlDictModel;
 use app\doctor\model\dict\HospitalControlDictItemModel;
@@ -528,7 +529,7 @@ class StudioService
 
             $remind          = [];              //医院门诊提醒文案
             $consumerItemKey = [];              //用户控制工具（打开）
-            if($hospitalItemKey){
+            if ($hospitalItemKey) {
                 $rWhere = [
                     ['hospital_id', '=', $hospital['id']],
                     ['outpatient_id', 'in', [0, $hospital['outpatientId']]]
@@ -588,6 +589,171 @@ class StudioService
         }
 
         return $result ? $result : NULL;
+    }
+
+
+    /**
+     * 获取用户记录列表数据（我的记录）
+     */
+    public function getRecordsByConsumer($consumerInfo)
+    {
+        try {
+            if ( !$consumerInfo) return [];
+
+            $hospitalModel = new HospitalModel();
+            $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);
+            if ( !$hospital) return [];
+
+            //孕育阶段所有工具
+            $pregnancyState = !empty($consumerInfo['pregnancy_state']) ? $consumerInfo['pregnancy_state'] : Constant::PREGNANCY_STATE[1];
+            $toolType       = !empty(Constant::CONSUMER_TOOLS[$pregnancyState])
+                ? Constant::CONSUMER_TOOLS[$pregnancyState] : Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]];
+            $field          = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
+            $dictList       = $hospitalModel->queryDataDict($toolType, [], 'asc', $field);
+
+            //医院控制工具（关闭）
+            $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
+            $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+
+            $remind          = [];              //医院门诊提醒文案
+            $consumerItemKey = [];              //用户控制工具（打开）
+            if ($hospitalItemKey) {
+                $rWhere = [
+                    ['hospital_id', '=', $hospital['id']],
+                    ['outpatient_id', 'in', [0, $hospital['outpatientId']]]
+                ];
+                $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
+
+                $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerInfo['id']];
+                $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
+                $consumerItemKey  = array_column($consumerDictList, 'item_key');
+            }
+
+            foreach ($dictList as &$row) {
+                $isClose = 0;
+                if (in_array($row['itemValue'], $hospitalItemKey) && !in_array($row['itemValue'], $consumerItemKey)) {
+                    $isClose = 1;
+                }
+                $row['isClose'] = $isClose;
+                $row['record']  = $this->getConsumerRecord($row['itemValue'], $consumerInfo);
+            }
+
+            //追加用药记录
+            $dictList[] = [
+                'itemKey'   => '用药记录',
+                'itemValue' => 'medicine',
+                'isClose'   => 0,
+                'itemIcon'  => Constant::CONSUMER_MEDICINE_RECORD_ICON,
+                'record'    => $this->getLastMedicineByConsumer($consumerInfo['id'])
+            ];
+
+            return ['result' => $dictList, 'remindText' => $remind ? $remind['text'] : ''];;
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    private function getConsumerRecord($toolType, $userInfo)
+    {
+        if ( !$toolType || !$userInfo) return [];
+
+        $result = NULL;
+
+        switch ($toolType) {
+            case 'weight_tool':         //体重
+                $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id']);
+                $weights     = array_column($weightArray, 'weight');
+                $result      = [
+                    'weight'       => isset($weights[0]) ? $weights[0] : '',
+                    'list'         => array_column($weightArray, 'weight'),
+                    'recordDate'   => isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '',
+                    'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
+                ];
+                break;
+            case 'dietary_tool':         //膳食
+                $sql = "select result.record_date recordDate, food.food_name foodName, result.record_value recordValue, 
+                        indicator.indicator_name indicatorName, dict.item_value2 valueUtil 
+                        from t_user_record_result result 
+                        inner join t_user_indicator indicator on result.record_type = indicator.indicator_code 
+                        inner join t_standard_food food on food.id = result.record_key 
+                        inner join t_sys_dict_item dict on dict.id = result.value_unit 
+                        where indicator.report_code in ('meals_record', 'meals_record_plus')  
+                        and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                        and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . "
+                        order by result.record_date desc, indicator.sort desc LIMIT 1";
+                $res = (new Weixin())->queryBySql($sql);
+                if ($res) $result = $res[0];
+                break;
+            case 'blood_sugar_tool':         //血糖
+                $sql    = "select result.record_date recordDate, indicator.indicator_name indicatorName, 
+                        result.record_value recordValue, result.value_unit valueUnit, '毫摩尔/升' zhValueUnit
+                        from t_user_record_result result 
+                        inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
+                        where indicator.report_code = 'blood_sugar_record' 
+                        and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                        and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
+                        and result.record_value != '' and result.record_date = (
+                            select max(result.record_date) from t_user_record_result result  
+                            inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
+                            where indicator.report_code = 'blood_sugar_record' 
+                            and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                            and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
+                            and result.record_value != ''
+                        )
+                        order by result.record_date desc";
+                $result = (new Weixin())->queryBySql($sql);
+                break;
+            case 'sports_tool':         //运动
+                $sql = "select result.record_date recordDate, result.record_key recordKey, 
+                            result.record_value recordValue, result.value_unit valueUnit
+                            from t_user_record_result result 
+                            inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
+                            where indicator.report_code = 'motion_record' 
+                            and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                            and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
+                            order by result.record_date desc limit 1";
+                $res = (new Weixin())->queryBySql($sql);
+                if ($res) $result = $res[0];
+                break;
+            case 'blood_pressure_tool':         //血压
+                $field  = 'record_date recordDate, high_pressure highVal, low_pressure lowVal';
+                $where  = ['consumer_id' => $userInfo['id'], 'is_delete' => 0];
+                $order  = 'record_time desc';
+                $result = (new Weixin())->queryCommonOrder('t_consumer_blood_pressure_record', $where, $field, $order);
+                break;
+        }
+
+        return $result;
+    }
+
+    /**
+     * 获取最近的用药记录
+     */
+    public function getLastMedicineByConsumer($consumerId)
+    {
+        if ( !$consumerId) return [];
+
+        $sql = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
+                        result.record_value recordValue, result.value_unit valueUnit, result.extra_type extraType
+                        from t_user_record_result result 
+                        inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
+												inner join t_medicine_list medicine on medicine.id = result.record_key 
+                        where indicator.report_code = 'use_medicine_record' 
+                        and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                        and indicator.op_status = 0 and result.consumer_id = " . $consumerId . "
+                        and result.record_value != '' and result.record_date = (
+                            select max(result.record_date) from t_user_record_result result  
+                            inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
+                            where indicator.report_code = 'use_medicine_record' 
+                            and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
+                            and indicator.op_status = 0 and result.consumer_id = " . $consumerId . "
+                            and result.record_value != ''
+                        )
+                        order by result.create_time desc";
+
+        return (new Weixin())->queryBySql($sql);
     }
 
 

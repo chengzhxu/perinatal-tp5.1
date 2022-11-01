@@ -344,6 +344,16 @@ class HealthController extends Controller
     }
 
     /**
+     * 获取用户记录列表（我的记录）
+     */
+    public function getConsumerRecords(Request $request)
+    {
+        $result = (new StudioService())->getRecordsByConsumer($request->userInfo);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
      * 用户已读所有通知
      */
     public function readAllMsg(Request $request)

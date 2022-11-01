@@ -764,4 +764,6 @@ class Constant
     const MINI_PROGRAM_PREFIX_STR = 'pages/index/index?inUrl=';
 
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
+
+    const CONSUMER_MEDICINE_RECORD_ICON = '';                   //用户端用药记录ICON
 }
