@@ -86,7 +86,6 @@ class Weixin
     }
 
 
-
     //通用id查询方法
     public function selectInfoById($tableName, $where, $method, $order = 'sort asc')
     {
@@ -186,7 +185,7 @@ class Weixin
         if ($type == 9) {
             //微信事件推送，这时候要判断是否存在log
             $startTime = $wxcreatetime - 3;
-            $endTime = $wxcreatetime + 3;
+            $endTime   = $wxcreatetime + 3;
 
             $sql = "SELECT id FROM t_log_push WHERE type = $type AND params = '" . $params
                 . "' AND (wxmsg_createtime BETWEEN $startTime AND $endTime)";
@@ -271,9 +270,9 @@ WHERE doctorInfo.is_delete = 0
               AND userInfo.is_delete = 0 
               AND userInfo.user_type = 1 ";
 
-        if(is_numeric($openid)){
+        if (is_numeric($openid)) {
             $sql .= " and consumerInfo.id = '{$openid}'";
-        }else{
+        } else {
             $sql .= " and userInfo.openid = '{$openid}'";
         }
 
@@ -323,9 +322,24 @@ WHERE doctorInfo.is_delete = 0
     }
 
 
-    public function queryBySql($sql = ''){
-        if( !$sql) return [];
+    public function queryBySql($sql = '')
+    {
+        if ( !$sql) return [];
 
         return Db::name('config')->query($sql);
+    }
+
+    public function findConsumerByUnionid($unionid, $field = '*')
+    {
+        if ( !$unionid) return [];
+
+        $sql = "select {$field} from t_wx_consumer_info consumer 
+                inner join t_wx_user_info wx on wx.id = consumer.user_id 
+                where consumer.is_delete = 0 and wx.user_type = 1 and wx.is_delete = 0 
+                and wx.unionid = '{$unionid}' limit 1";
+
+        $res = $this->queryBySql($sql);
+
+        return $res ? $res[0] : [];
     }
 }

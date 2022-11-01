@@ -221,7 +221,7 @@ Route::group(':version/consumer/wechat', function () {
 Route::group(':version/consumer/wechat', function () {
     //获取小程序授权userInfo
     Route::rule('/getWxMpUserInfo/:code', 'consumer/:version.wechat/getWxMpUserInfo', 'get');
-})->middleware(['log', 'token']);
+})->middleware(['log']);
 
 // permissions
 Route::group(':version/consumer/permissions', function () {

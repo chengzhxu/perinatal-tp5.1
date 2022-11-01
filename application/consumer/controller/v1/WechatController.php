@@ -211,7 +211,6 @@ class WechatController extends Controller
     {
         $mpToken = $request->param('type');
         if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
-        $userInfo = $request->userInfo;
 
         $model = new Weixin();
 
@@ -222,21 +221,29 @@ class WechatController extends Controller
         $this->mp_config = $model->queryCommon('t_wx_mp_config', $mpConWhere, '*');
         if ( !$this->mp_config) self::returnMsg(400, [], '小程序配置异常，请联系管理员');
 
+        $data = $this->GetMpUserInfoByCode($code);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";data:" . json_encode($data), 'log');
+
+        if (isset($data['errcode'])) self::returnMsg(400, [], $data['errmsg']);
+
+        $consumer = $model->findConsumerByUnionid($data['unionid'], 'consumer.id, wx.openid');
+        if ( !$consumer) self::returnMsg(400, [], '请先关注公众号');
+
+        //记录 token
+        $parService = new PartnerService();
+        $liveTimes  = 30 * 24 * 60 * 60;           //有效期30天
+        $token      = $parService->createUserToken($consumer['openid'], 1, $liveTimes);
+
         $mpUserWhere = [
-            'consumer_id' => $userInfo['id'],
+            'consumer_id' => $consumer['id'],
             'mp_id'       => $this->mp_config['id']
         ];
         $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mpUser:" . json_encode($mpUser), 'log');
         if ($mpUser) {
             Cookie::set('mpOpenid', $mpUser['openid'], 86000);
-            self::returnMsg(200, ['openid' => $mpUser['openid'], 'unionid' => $mpUser['unionid']]);
+            self::returnMsg(200, ['openid' => $mpUser['openid'], 'unionid' => $mpUser['unionid'], 'token' => $token]);
         }
-
-        $data = $this->GetMpUserInfoByCode($code);
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";data:" . json_encode($data), 'log');
-
-        if (isset($data['errcode'])) self::returnMsg(400, [], $data['errmsg']);
 
         $mpUserWhere['openid'] = $data['openid'];
         if ( !empty($data['unionid'])) $mpUserWhere['unionid'] = $data['unionid'];
@@ -245,7 +252,7 @@ class WechatController extends Controller
 
         Cookie::set('mpOpenid', $data['openid'], 86000);
 
-        self::returnMsg(200, ['openid' => $data['openid'], 'unionid' => $data['unionid']]);
+        self::returnMsg(200, ['openid' => $data['openid'], 'unionid' => $data['unionid'], 'token' => $token]);
     }
 
 
