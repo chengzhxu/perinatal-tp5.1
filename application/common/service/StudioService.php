@@ -605,11 +605,8 @@ class StudioService
             if ( !$hospital) return [];
 
             //孕育阶段所有工具
-            $pregnancyState = !empty($consumerInfo['pregnancy_state']) ? $consumerInfo['pregnancy_state'] : Constant::PREGNANCY_STATE[1];
-            $toolType       = !empty(Constant::CONSUMER_TOOLS[$pregnancyState])
-                ? Constant::CONSUMER_TOOLS[$pregnancyState] : Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]];
             $field          = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
-            $dictList       = $hospitalModel->queryDataDict($toolType, [], 'asc', $field);
+            $dictList       = $hospitalModel->queryDataDict(Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]], [], 'asc', $field);
 
             //医院控制工具（关闭）
             $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
