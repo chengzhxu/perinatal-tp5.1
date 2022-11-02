@@ -13,7 +13,6 @@
 
 namespace app\utils;
 
-
 class Constant
 {
     /** 检验手机号正则 */
@@ -555,6 +554,12 @@ class Constant
         'pregnant',
     ];
 
+    //用户工具
+    const CONSUMER_TOOLS = [
+        'progestation' => 'pregnancy_tools',                //孕前工具
+        'pregnant'     => 'gestation_tools'                 //孕期工具
+    ];
+
     const SIGH_LIST = [
         1 => 'pregnancyEvaluation',
         2 => 'pregnancyFfq',
@@ -759,4 +764,6 @@ class Constant
     const MINI_PROGRAM_PREFIX_STR = 'pages/index/index?inUrl=';
 
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
+
+    const CONSUMER_MEDICINE_RECORD_ICON = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/drugToolIcon.png';     //用户端用药记录ICON
 }

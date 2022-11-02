@@ -219,16 +219,15 @@ class HealthController extends Controller
         if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* 5.医院信息 */
-        $field    = ['hospital.id, hospital.name, hospital.version_type'];
+        $field    = ['hospital.id, hospital.name, hospital.version_type, outpatient.id outpatientId'];
         $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
         if ($hospital['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
 
         $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
-        $isVip = $vipServiceTime ? 1 : 0;
+        $isVip          = $vipServiceTime ? 1 : 0;
 
-        $studioService  = new StudioService();
-        $data           = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $isVip);
-
+        $studioService = new StudioService();
+        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $isVip, $hospital['outpatientId']);
 
         $data['isVip'] = $isVip;
 
@@ -336,6 +335,27 @@ class HealthController extends Controller
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+    /**
+     * 获取工具列表
+     */
+    public function getToolList(Request $request)
+    {
+        $result = (new StudioService())->getConsumerToolList($request->userInfo);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
+    /**
+     * 获取用户记录列表（我的记录）
+     */
+    public function getConsumerRecords(Request $request)
+    {
+        $result = (new StudioService())->getRecordsByConsumer($request->userInfo);
+
+        self::returnMsg(200, $result);
     }
 
     /**

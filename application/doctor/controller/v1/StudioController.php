@@ -30,11 +30,13 @@ use app\consumer\model\BloodSugarModel;
 use app\consumer\model\ConsumerPayLogModel;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\ClinicalModel;
+use app\doctor\model\dict\HospitalControlDictItemModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitModel;
 use app\doctor\model\WeightModel;
 use app\doctor\repo\WxConsumerInfoRepo;
+use app\doctor\service\HospitalControlDictItemService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -372,8 +374,49 @@ class StudioController extends UserInfoController
             'consumerComboTtzCount' => $consumerComboTtzCount
         ];
 
+        //（筛查/工具）模块权限控制
+        $isDictControl = 0;
+        if ((new HospitalControlDictItemModel())->fetchRow(['hospital_id' => $this->userInfo['hospital_id']])) {
+            $isDictControl = 1;
+        }
+
         // 返回结果
-        self::returnMsg(200, ['page' => $page, 'data' => $data, 'hospitalConsumerComboRes' => $hospitalConsumerComboRes]);
+        $result = [
+            'page'                     => $page,
+            'data'                     => $data,
+            'hospitalConsumerComboRes' => $hospitalConsumerComboRes,
+            'isDictControl'            => $isDictControl
+        ];
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取医院用户（筛查/工具）模块权限控制项
+     */
+    public function getConsumerDictControl()
+    {
+        $consumerId = input("consumerId");
+
+        $result = (new HospitalControlDictItemService())->getHospitalConsumerDictControl($this->userInfo['hospital_id'], $consumerId);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 更新医院用户（筛查/工具）模块权限控制项
+     */
+    public function makeConsumerDictControl()
+    {
+        $data               = [
+            'consumerId'   => input('consumerId'),
+            'itemValueArr' => input('itemValueArr')
+        ];
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
+
+        $result = (new HospitalControlDictItemService())->makeHospitalConsumerDictControl($data);
+
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**
