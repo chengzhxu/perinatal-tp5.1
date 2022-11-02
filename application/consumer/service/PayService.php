@@ -217,21 +217,9 @@ class PayService
                         }
                         if ($consumer && $combo) {
                             //计算用户套餐服务时长
-                            $vipExpireTimes = strtotime($consumer['vip_expire_time']);
-                            $comboDays      = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
-                            $comboTimes     = $comboDays * 24 * 60 * 60;
-                            if ($vipExpireTimes > time()) {                   //累加服务时长
-                                $expireTime = date('Y-m-d H:i:s', $vipExpireTimes + $comboTimes);
-                            } else {
-                                $expireTime = date('Y-m-d H:i:s', time() + $comboTimes);
-                            }
-
-                            //更新用户付费信息
-                            $consumerSet = [
-                                'is_vip'          => 1,
-                                'vip_expire_time' => $expireTime
-                            ];
-                            $model->updateCommon('t_wx_consumer_info', $consumerWhere, $consumerSet);
+                            $comboDays  = $this->getComboDays($combo['pack_type'], $combo['pack_val']);
+                            $comboTimes = $comboDays * 24 * 60 * 60;
+                            $this->insertConsumerVipLog($order['consumer_id'], $combo['hospital_id'], $comboTimes);
                         }
                     }
                 }
@@ -246,6 +234,49 @@ class PayService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+
+    /**
+     * 记录用户 vip 信息
+     */
+    private function insertConsumerVipLog($consumerId = 0, $hospitalId = 0, $comboTimes = 0)
+    {
+        try {
+            if ( !$consumerId || !$hospitalId || !$comboTimes) return FALSE;
+
+            $table = 't_consumer_pay_log';
+            $model = new Weixin();
+
+            $where = [
+                'consumer_id' => $consumerId,
+                'hospital_id' => $hospitalId
+            ];
+            $res   = $model->queryCommon($table, $where, 'id, service_time');
+            if (empty($res)) {
+                $data = [
+                    'consumer_id'  => $consumerId,
+                    'hospital_id'  => $hospitalId,
+                    'pay_time'     => date('Y-m-d H:i:s'),
+                    'service_time' => date('Y-m-d H:i:s', time() + $comboTimes)
+                ];
+                $model->insertCommon($table, $data);
+            } else {
+                $set['pay_time'] = date('Y-m-d H:i:s');
+                if (strtotime($res['service_time']) < time()) {
+                    $set['service_time'] = date('Y-m-d H:i:s', time() + $comboTimes);
+                } else {
+                    $set['service_time'] = date('Y-m-d H:i:s', strtotime($res['service_time']) + $comboTimes);
+                }
+                $model->updateCommon($table, $where, $set);
+            }
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return FALSE;
+        }
+
+        return TRUE;
     }
 
 

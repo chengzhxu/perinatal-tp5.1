@@ -16,6 +16,7 @@ use app\admin\model\HospitalModel;
 use app\common\model\AttentionModel;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\WeightService;
+use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
@@ -112,7 +113,8 @@ class MyController extends Controller
         $hospital      = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
         $isConsumerPay = $hospital['version_type'] == HospitalModel::VERSION_TYPE_CONSUMER_PAY ? 1 : 0;
         //会员到期时间
-        $vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
+        $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
+        //$vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
 
         $data = [
             'info' => [
@@ -127,8 +129,8 @@ class MyController extends Controller
                 'profession'        => $userInfo['profession'],
                 'height'            => round($userInfo['height']),
                 'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
-                'isVip'             => $userInfo['is_vip'],
-                'vipExpireTime'     => $vipExpireTime,
+                'isVip'             => $vipServiceTime ? 1 : 0,
+                'vipExpireTime'     => $vipServiceTime,
                 'isConsumerPay'     => $isConsumerPay
             ],
         ];
