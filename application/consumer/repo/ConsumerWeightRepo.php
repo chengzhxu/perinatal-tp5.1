@@ -14,9 +14,17 @@ namespace app\consumer\repo;
 
 use app\common\model\ConsumerWeightModel;
 use app\common\model\DoctorOperateWeightLogModel;
+use app\common\model\PregnantWeightAdviceModel;
+use app\common\model\PregnantWeightReferenceModel;
+use app\common\model\Weixin;
 use app\common\repo\ConsumerWeightRepo as base;
+use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\WeightService;
 use app\doctor\model\ConsumerPregnancyWeightModel;
+use app\utils\CalculatUtil;
+use app\utils\Constant;
+use think\Db;
+use think\facade\Log;
 
 class ConsumerWeightRepo extends base
 {
@@ -144,6 +152,370 @@ class ConsumerWeightRepo extends base
             return ['code' => 200, 'msg' => ''];
         } catch (\Exception $e) {
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
+
+    /**
+     * 检查用户当前孕育阶段是否有记录数据
+     */
+    public function checkGestateRecord(array $consumer)
+    {
+        try {
+            if (empty($consumer)) return [];
+
+            $model          = new Weixin();
+            $isRecord       = 0;                                            //是否有记录
+            $pregnancyState = $consumer['pregnancy_state'];                 //孕育阶段
+            $lastMenstrual  = $consumer['last_menstrual'];                  //末次月经时间
+
+            $where = [];
+            if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {            //孕前
+                if ( !empty($consumer['height']) && !empty('now_weight')) {
+                    if ( !$lastMenstrual) $lastMenstrual = date('Y-m-d');
+                    $where = [
+                        ['consumer_id', '=', $consumer['id']],
+                        ['record_date', '<', $lastMenstrual],
+                        ['is_delete', '=', 0]
+                    ];
+                }
+                $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
+            } else {                                                            //孕期
+                if ( !empty($consumer['height']) && !empty('now_weight') && !empty($consumer['pregnancy_weight'])) {
+                    $where = [
+                        ['consumer_id', '=', $consumer['id']],
+                        ['record_date', '>=', $lastMenstrual],
+                        ['is_delete', '=', 0]
+                    ];
+                }
+                $age = !empty($consumer['last_menstrual']) ? gestationalWeek($consumer['last_menstrual']) : '';
+            }
+
+            if ($where && $model->queryCommon('t_consumer_weight', $where, 'id')) $isRecord = 1;
+
+            return [
+                'id'              => $consumer['id'],
+                'realName'        => $consumer['real_name'],
+                'pregnancyState'  => $pregnancyState,
+                'age'             => $age,
+                'height'          => $consumer['height'],
+                'pregnancyWeight' => $consumer['pregnancy_weight'],
+                'nowWeight'       => $consumer['now_weight'],
+                'isRecord'        => $isRecord
+            ];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 更新用户身高体重信息
+     */
+    public function updateWeight(array $params)
+    {
+        try {
+            if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息获取失败'];
+
+            $set = [];
+            !empty($params['height']) && $set['height'] = $params['height'];
+            !empty($params['pregnancyWeight']) && $set['pregnancy_weight'] = $params['pregnancyWeight'];
+
+            if ( !empty($params['nowWeight'])) {
+                $set['now_weight'] = $params['nowWeight'];
+
+                $consumer = WxConsumerInfoRepo::getConsumerBy($params['consumerId']);
+                (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight']);
+            }
+
+            if ($set) (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+    /**
+     * 获取指定日期增重情况
+     */
+    public function getRecordByDate(array $consumer, $date = '')
+    {
+        try {
+            if ( !$consumer) return [];
+
+            if ( !$date) $date = date('Y-m-d');
+
+            $model          = new Weixin();
+            $pregnancyState = $consumer['pregnancy_state'];
+
+            $addWeight       = '';                 //增重值
+            $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
+            $referenceMinVal = '';                 //正常范围最小值
+            $referenceMaxVal = '';                 //正常范围最大值
+            $advice          = NULL;                //增重建议
+            $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
+
+            $where      = [
+                'consumer_id' => $consumer['id'],
+                'record_date' => $date,
+                'is_delete'   => 0
+            ];
+            $weightInfo = $model->queryCommon('t_consumer_weight', $where, 'weight');
+            if ($weightInfo && $consumer['pregnancy_weight']) $addWeight = $weightInfo['weight'] - $consumer['pregnancy_weight'];
+
+            if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
+                $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
+
+                //todo 获取增重正常范围 & 增重建议
+            } else {                                                                        //孕期
+                list($weeks, $days) = !empty($consumer['last_menstrual']) ? gestationalWeek($consumer['last_menstrual'], '', FALSE) : ''; //孕周
+                $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks, $bmi);          //增重范围=
+                if ($reference) {
+                    $referenceMinVal = $reference['min_val'];
+                    $referenceMaxVal = $reference['max_val'];
+                    if ($addWeight) {
+                        $addStatus = 1;
+                        if ($addWeight < $referenceMinVal) $addStatus = 3;
+                        if ($addWeight > $referenceMaxVal) $addStatus = 2;
+
+                        $adviceField = 'diet_advice dietAdvice, sport_advice sportAdvice, summary_advice summaryAdvice';
+                        $advice      = (new PregnantWeightAdviceModel())->fetchRow($age, $addStatus, $adviceField);  //增重建议
+                    }
+                }
+
+            }
+
+            return [
+                'realName'        => $consumer['real_name'],
+                'age'             => $age,
+                'bmi'             => $bmi,
+                'addWeight'       => round($addWeight, 2),
+                'addStatus'       => $addStatus,
+                'referenceMinVal' => $referenceMinVal,
+                'referenceMaxVal' => $referenceMaxVal,
+                'advice'          => $advice
+            ];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 获取体重图表数据
+     */
+    public function getChartData($consumer, $date = '')
+    {
+        try {
+            if ( !$consumer) return [];
+
+            if ( !$date) $date = date('Y-m-d');
+            $pregnancyWeight = $consumer['pregnancy_weight'];
+            $pregnancyState  = $consumer['pregnancy_state'];
+            $lastMenstrual   = $consumer['last_menstrual'];
+            $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
+            if ($bmi > 999) $bmi = 999;
+            $model    = new Weixin();
+            $dateArr  = [];
+            $chartArr = [];
+
+            if ($date == date('Y-m-d')) {             //当天取最近 60 天数据
+                $startDate = date("Y-m-d", strtotime("-60 day"));
+                $endDate   = $date;
+            } else {                                        //取前后各30天
+                $diffTimes = 30 * 24 * 3600;                //30天
+                $startDate = date("Y-m-d", strtotime($date) - $diffTimes);
+                $endTimes  = strtotime($date) + $diffTimes;
+                if ($endTimes > time()) $endTimes = time();
+                $endDate = date('Y-m-d', $endTimes);
+            }
+
+            //体重记录
+            $where        = [
+                ['consumer_id', '=', $consumer['id']],
+                ['is_delete', '=', 0],
+                ['record_date', '>=', $startDate],
+                ['record_date', '<=', $endDate]
+            ];
+            $field        = 'weight, record_date';
+            $weightRes    = $model->queryCommonsOrder('t_consumer_weight', $where, $field, 'record_date');
+            $weightResult = [];
+            foreach ($weightRes as $row) {
+                $weightResult[$row['record_date']] = $row['weight'];
+            }
+
+            //获取增重范围
+            $referenceWhere  = [
+                ['min_bmi', '<=', $bmi],
+                ['max_bmi', '>', $bmi]
+            ];
+            $referenceField  = ['weeks', 'min_val', 'max_val'];
+            $referenceRes    = PregnantWeightReferenceModel::where($referenceWhere)->field($referenceField)->select();
+            $referenceResult = [];
+            foreach ($referenceRes as $row) {
+                $referenceResult[$row['weeks']]['minVal'] = $row['min_val'];
+                $referenceResult[$row['weeks']]['maxVal'] = $row['max_val'];
+            }
+
+            $currentDate = $startDate;
+            while ($currentDate <= $endDate) {
+                $currentWeight = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
+
+                //todo 获取孕前增重上下限
+                $maxWeight = 0;
+                $minWeight = 0;
+                if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
+                    list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
+                    $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                    $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
+                    if ($reference) {
+                        $minWeight = $reference['minVal'] + $pregnancyWeight;
+                        $maxWeight = $reference['maxVal'] + $pregnancyWeight;
+                    }
+                } else {
+                    $age = !empty($consumer['birth_date']) ? birthday($currentDate, '-') : '';   //年龄
+                }
+                $item = [
+                    'age'       => $age,               //年龄 / 月龄
+                    'weight'    => '',                 //当前体重
+                    'minWeight' => round($minWeight, 2),         //体重下限
+                    'maxWeight' => round($maxWeight, 2),         //体重上限
+                    'status'    => ''                  //增重状态
+                ];
+                if ($currentWeight) {                //当日有体重记录
+                    $item['weight'] = $currentWeight;
+                    $status         = '正常';
+                    if ($minWeight && $currentWeight < $minWeight) $status = '偏瘦';
+                    if ($maxWeight && $currentWeight > $maxWeight) $status = '偏重';
+                    $item['status'] = $status;
+                }
+                $chartArr[]  = $item;
+                $dateArr[]   = $currentDate;
+                $currentDate = date('Y-m-d', strtotime($currentDate) + 24 * 3600);
+            }
+
+            return [
+                'dateArr'  => $dateArr,
+                'chartArr' => $chartArr
+            ];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 获取用户体重记录历史
+     */
+    public function getRecords(array $consumer, $date)
+    {
+        try {
+            if ( !$consumer) return [];
+
+            if ( !$date) $date = date("Y-m-d", strtotime("+1 day"));
+            $pregnancyWeight = $consumer['pregnancy_weight'];
+            $pregnancyState  = $consumer['pregnancy_state'];
+            $lastMenstrual   = !empty($consumer['last_menstrual']) ? $consumer['last_menstrual'] : date('Y-m-d');
+            $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
+
+            $model    = new Weixin();
+            $table    = 't_consumer_weight';
+            $pageSize = 20;
+            $whereSql = " consumer_id = " . $consumer['id'] . " and is_delete = 0 ";
+            $field    = " id, weight, record_date recordDate ";
+            $lists    = [];
+            $result   = [];
+
+            //获取增重范围
+            $referenceWhere  = [
+                ['min_bmi', '<=', $bmi],
+                ['max_bmi', '>', $bmi]
+            ];
+            $referenceField  = ['weeks', 'min_val', 'max_val'];
+            $referenceRes    = PregnantWeightReferenceModel::where($referenceWhere)->field($referenceField)->select();
+            $referenceResult = [];
+            foreach ($referenceRes as $row) {
+                $referenceResult[$row['weeks']]['minVal'] = $row['min_val'];
+                $referenceResult[$row['weeks']]['maxVal'] = $row['max_val'];
+            }
+
+            if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $date < $lastMenstrual) {            //孕前 - 按天返回
+                $sql   = "select {$field} from {$table} 
+                        where record_date < '{$date}' and {$whereSql}
+                        order by record_date desc, create_time desc limit {$pageSize}";
+                $lists = $model->queryBySql($sql);
+            } else {          //孕期
+                //根据日期分页，防止同一孕周数据分两页
+                $dateSql = "select {$field} from  {$table} 
+                        where record_date < '{$date}' and {$whereSql} 
+                        order by record_date desc, create_time desc limit {$pageSize}";
+                $dateRes = $model->queryBySql($dateSql);
+                if ($dateRes) {
+                    $last = $dateRes[count($dateRes) - 1];
+                    if ($last['recordDate'] > $lastMenstrual) {
+                        list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($last['recordDate']), FALSE);
+                        if ($days != 0) {
+                            $gapTimes = strtotime($last['recordDate']) - $days * 24 * 3600;
+                            $gapDate  = date('Y-m-d', $gapTimes);
+                            $sql      = "select {$field} from {$table} where record_date < '{$date}' 
+                                        and record_date >= '{$gapDate}' and {$whereSql} 
+                                        order by record_date desc";
+                            $lists = $model->queryBySql($sql);
+                        }
+                    } else {
+                        $lists = $dateRes;
+                    }
+                }
+            }
+
+            $pDate = '';
+            if ($lists) {
+                foreach ($lists as $row) {
+                    if ($row['recordDate'] < $lastMenstrual) {            //天
+                        //todo 获取增重范围
+                        $row['type']         = 1;
+                        $row['weightStatus'] = '增重正常？';
+                        $result[]            = $row;
+                    } else {                //孕周
+                        list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['recordDate']), FALSE);
+                        $reference    = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
+                        $weightStatus = '增重正常';
+                        if ($reference) {
+                            $addweight = $row['weight'] - $pregnancyWeight;
+                            if ($addweight < $reference['minVal']) $weightStatus = '增重不足';
+                            if ($addweight > $reference['maxVal']) $weightStatus = '增重过多';
+                        }
+                        if ( !isset($result[$weeks])) {
+                            $result[$weeks] = [
+                                'weeks'        => $weeks,
+                                'weightStatus' => $weightStatus,
+                                'items'        => [$row],
+                                'type'         => 2
+                            ];
+                        } else {
+                            $result[$weeks]['items'][] = $row;
+                        }
+                    }
+                    $pDate = $row['recordDate'];
+                }
+            }
+
+            return [
+                'list' => array_values($result),
+                'bmi'  => $bmi,
+                'date' => $pDate
+            ];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
         }
     }
 }
