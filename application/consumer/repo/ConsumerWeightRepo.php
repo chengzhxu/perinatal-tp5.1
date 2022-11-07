@@ -386,7 +386,7 @@ class ConsumerWeightRepo extends base
                     'weight'    => '',                 //当前体重
                     'minWeight' => round($minWeight, 2),         //体重下限
                     'maxWeight' => round($maxWeight, 2),         //体重上限
-                    'addStatus'    => ''                  //增重状态
+                    'addStatus' => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
                     $item['weight'] = $currentWeight;
@@ -458,7 +458,8 @@ class ConsumerWeightRepo extends base
                         order by record_date desc, create_time desc limit {$pageSize}";
                 $dateRes = $model->queryBySql($dateSql);
                 if ($dateRes) {
-                    $last = $dateRes[count($dateRes) - 1];
+                    $last  = $dateRes[count($dateRes) - 1];
+                    $lists = $dateRes;
                     if ($last['recordDate'] > $lastMenstrual) {
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($last['recordDate']), FALSE);
                         if ($days != 0) {
@@ -467,10 +468,8 @@ class ConsumerWeightRepo extends base
                             $sql      = "select {$field} from {$table} where record_date < '{$date}' 
                                         and record_date >= '{$gapDate}' and {$whereSql} 
                                         order by record_date desc";
-                            $lists = $model->queryBySql($sql);
+                            $lists    = $model->queryBySql($sql);
                         }
-                    } else {
-                        $lists = $dateRes;
                     }
                 }
             }
@@ -480,12 +479,12 @@ class ConsumerWeightRepo extends base
                 foreach ($lists as $row) {
                     if ($row['recordDate'] < $lastMenstrual) {            //天
                         //todo 获取增重范围
-                        $row['type']         = 1;
+                        $row['type']      = 1;
                         $row['addStatus'] = '增重正常？';
-                        $result[]            = $row;
+                        $result[]         = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['recordDate']), FALSE);
-                        $reference    = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
+                        $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
                         $addStatus = '增重正常';
                         if ($reference) {
                             $addweight = $row['weight'] - $pregnancyWeight;
@@ -494,10 +493,10 @@ class ConsumerWeightRepo extends base
                         }
                         if ( !isset($result[$weeks])) {
                             $result[$weeks] = [
-                                'weeks'        => $weeks,
+                                'weeks'     => $weeks,
                                 'addStatus' => $addStatus,
-                                'items'        => [$row],
-                                'type'         => 2
+                                'items'     => [$row],
+                                'type'      => 2
                             ];
                         } else {
                             $result[$weeks]['items'][] = $row;
