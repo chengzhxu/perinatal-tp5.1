@@ -315,7 +315,7 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumer) return [];
 
-            if ( !$date) $date = date('Y-m-d');
+            if ( !$date || strtotime($date) > time()) $date = date('Y-m-d');
             $pregnancyWeight = $consumer['pregnancy_weight'];
             $pregnancyState  = $consumer['pregnancy_state'];
             $lastMenstrual   = $consumer['last_menstrual'];
@@ -386,14 +386,14 @@ class ConsumerWeightRepo extends base
                     'weight'    => '',                 //当前体重
                     'minWeight' => round($minWeight, 2),         //体重下限
                     'maxWeight' => round($maxWeight, 2),         //体重上限
-                    'status'    => ''                  //增重状态
+                    'addStatus'    => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
                     $item['weight'] = $currentWeight;
                     $status         = '正常';
                     if ($minWeight && $currentWeight < $minWeight) $status = '偏瘦';
                     if ($maxWeight && $currentWeight > $maxWeight) $status = '偏重';
-                    $item['status'] = $status;
+                    $item['addStatus'] = $status;
                 }
                 $chartArr[]  = $item;
                 $dateArr[]   = $currentDate;
@@ -481,21 +481,21 @@ class ConsumerWeightRepo extends base
                     if ($row['recordDate'] < $lastMenstrual) {            //天
                         //todo 获取增重范围
                         $row['type']         = 1;
-                        $row['weightStatus'] = '增重正常？';
+                        $row['addStatus'] = '增重正常？';
                         $result[]            = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['recordDate']), FALSE);
                         $reference    = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
-                        $weightStatus = '增重正常';
+                        $addStatus = '增重正常';
                         if ($reference) {
                             $addweight = $row['weight'] - $pregnancyWeight;
-                            if ($addweight < $reference['minVal']) $weightStatus = '增重不足';
-                            if ($addweight > $reference['maxVal']) $weightStatus = '增重过多';
+                            if ($addweight < $reference['minVal']) $addStatus = '增重不足';
+                            if ($addweight > $reference['maxVal']) $addStatus = '增重过多';
                         }
                         if ( !isset($result[$weeks])) {
                             $result[$weeks] = [
                                 'weeks'        => $weeks,
-                                'weightStatus' => $weightStatus,
+                                'addStatus' => $addStatus,
                                 'items'        => [$row],
                                 'type'         => 2
                             ];
