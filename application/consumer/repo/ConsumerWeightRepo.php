@@ -196,7 +196,9 @@ class ConsumerWeightRepo extends base
             return [
                 'id'              => $consumer['id'],
                 'realName'        => $consumer['real_name'],
+                'headImg'         => $consumer['head_img_url'],
                 'pregnancyState'  => $pregnancyState,
+                'bmi'             => round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2),
                 'age'             => $age,
                 'height'          => $consumer['height'],
                 'pregnancyWeight' => $consumer['pregnancy_weight'],
@@ -287,13 +289,18 @@ class ConsumerWeightRepo extends base
                         $advice      = (new PregnantWeightAdviceModel())->fetchRow($age, $addStatus, $adviceField);  //增重建议
                     }
                 }
-
             }
+
+            //最早记录日期
+            $firstRecord = $model->queryCommonOrder('t_consumer_weight',
+                ['consumer_id' => $consumer['id'], 'is_delete' => 0], 'record_date', 'record_date');
 
             return [
                 'realName'        => $consumer['real_name'],
+                'headImg'         => $consumer['head_img_url'],
                 'age'             => $age,
                 'bmi'             => $bmi,
+                'firstRecordDate' => $firstRecord ? $firstRecord['record_date'] : '',
                 'addWeight'       => round($addWeight, 2),
                 'addStatus'       => $addStatus,
                 'referenceMinVal' => $referenceMinVal,
