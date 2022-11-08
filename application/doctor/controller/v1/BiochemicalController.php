@@ -337,7 +337,7 @@ class BiochemicalController extends UserInfoController
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
                     if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']){
-                        self::returnMsg(6205, [], '请输入正确的【' . $scope['name'] . '】值');
+                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】');
                     }
                 }
 
