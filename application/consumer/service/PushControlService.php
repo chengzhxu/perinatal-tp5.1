@@ -47,18 +47,20 @@ class PushControlService
             if (empty($params['controlId'])) return ['code' => 610001, 'msg' => '控制项传入失败'];
             $isClose = !empty($params['isClose']) ? $params['isClose'] : 0;
 
+            $model  = new Weixin();
             $filter = ['consumer_id' => $params['consumerId'], 'control_id' => $params['controlId']];
+            $item   = $model->queryCommon($this->cTable, $filter, 'id');
+            $set    = [];
             if ($isClose == 1) {              //关闭
-                $model = new Weixin();
-                $item  = $model->queryCommon($this->cTable, $filter, 'id');
-                if ($item) {
-                    $model->updateCommon($this->cTable, $filter, ['is_close' => 1]);
-                } else {
-                    $filter['is_close'] = 1;
-                    $model->insertCommon($this->cTable, $filter);
-                }
+                $item ? $set = ['is_close' => 1] : $filter['is_close'] = 1;
             } else {                            //开启
-                Db::name($this->cTable)->where($filter)->delete();
+                $item ? $set = ['is_close' => 0] : $filter['is_close'] = 0;
+            }
+            if ($set) {
+                $set['update_time'] = date('Y-m-d H:i:s');
+                $model->updateCommon($this->cTable, $filter, $set);
+            } else {
+                $model->insertCommon($this->cTable, $filter);
             }
 
             Db::commit();

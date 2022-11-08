@@ -18,6 +18,7 @@ use app\common\abstracts\AbstractWarning;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\PushControlService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -303,15 +304,17 @@ class BloodSugarService extends AbstractWarning
         if ($flag !== FALSE) {
             $template = $flag == 'low' ? Constant::BLOOD_SUGAR_LOW : Constant::BLOOD_SUGAR_WARNING;
             if ($template != '') {
-                $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumer['id'], 'hospital.name');
+                if ( !(new PushControlService())->getControlConsumer('blood_sugar', $consumer['id'])) {
+                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumer['id'], 'hospital.name');
 
-                $array = [
-                    'first'    => $consumer['real_name'],
-                    'keyword1' => $hospital ? $hospital['name'] : '围产营养',
-                    'keyword2' => $consumer['real_name'],
-                    'keyword3' => '健康宣教',
-                ];
-                BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
+                    $array = [
+                        'first'    => $consumer['real_name'],
+                        'keyword1' => $hospital ? $hospital['name'] : '围产营养',
+                        'keyword2' => $consumer['real_name'],
+                        'keyword3' => '健康宣教',
+                    ];
+                    BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
+                }
             }
         }
 
