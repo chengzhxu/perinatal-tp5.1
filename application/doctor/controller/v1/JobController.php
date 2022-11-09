@@ -383,7 +383,7 @@ class JobController
 
                         $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
                         if ( !empty($dataLatest)) {
-                            $controlKey         = 'blood_sugar';
+                            $controlKey         = 'dietary';
                             $controlRes         = (new PushControlService())->getControlConsumer($controlKey);    //关闭用户
                             $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
                             foreach ($dataLatest as $i => $v) {
@@ -437,6 +437,9 @@ class JobController
                                     break;
                                 case "meals_record_plus":
                                     $controlKey = 'dietary';
+                                    break;
+                                case "blood_sugar_record":
+                                    $controlKey = 'blood_sugar';
                                     break;
                             }
                             $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
