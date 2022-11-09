@@ -62,7 +62,7 @@ class HospitalStoreService
     /**
      * 记录商城点击日志
      */
-    public function logs($consumerId, $storeId, $storeType)
+    public function logs($consumerId, $storeId, $storeType, $pageType = '', $pregnancyState = '')
     {
         if ( !$consumerId || !$storeId || !$storeType) return FALSE;
 
@@ -92,6 +92,15 @@ class HospitalStoreService
                 break;
         }
 
-        if ($log) (new Weixin())->insertCommon($this->logTable, $log);
+        if ($log) {
+            $model            = new Weixin();
+            $log['page_type'] = $pageType;
+            if ( !$pregnancyState) {
+                $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
+                if ($consumer) $pregnancyState = $consumer['pregnancy_state'];
+            }
+            $log['pregnancy_state'] = $pregnancyState;
+            $model->insertCommon($this->logTable, $log);
+        }
     }
 }
