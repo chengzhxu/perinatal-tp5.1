@@ -154,7 +154,7 @@ class HealthController extends Controller
         if ($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
         //商城标识
-        $store = (new HospitalStoreService())->findHomeStoreByHospital($hospital['id']);
+        $store = (new HospitalStoreService())->findStoreByHospital($hospital['id']);
 
         //是否有未读消息
         $is_remind = 0;

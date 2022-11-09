@@ -20,12 +20,14 @@ class HospitalStoreService
     /**
      * 获取首页商城配置
      */
-    public function findHomeStoreByHospital($hospitalId)
+    public function findStoreByHospital($hospitalId, $page = '')
     {
         if ( !$hospitalId) return NULL;
 
+        if ( !$page) $page = 'home';
         $where = [
             'hospital_id' => $hospitalId,
+            'page'        => $page,
             'is_enable'   => 1
         ];
         $store = (new Weixin())->queryCommon($this->table, $where, 'id storeId, store_url storeUrl');
