@@ -845,7 +845,7 @@ class WeightService
         return ['warning' => $warningType, 'result' => $array, 'warningString' => $warningString];
     }
 
-    public function getWeightReportInfo($consumerId, $reportId)
+    public function getWeightReportInfo($consumerId, $reportId, $isStore = FALSE)
     {
 
         /** 查询妈妈相关信息 */
@@ -909,14 +909,19 @@ class WeightService
         $weightDate            = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], 0, splitWeek($res['currentGestationalWeek']));
         $report['weightInfo']  = $weightDate;
 
-        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, ['hospital.id']);
-        $store    = [];
-        if ($hospital) {
-            $itemVal = $res['weightFlag'] == 1 ? 'fat' : ($res['weightFlag'] == 2 ? 'thin' : 'normal');
-            $store   = (new HospitalStoreService())->findStoreItemByHospital($hospital['id'], 'weight', $itemVal);
+        $result = ['userInfo' => $consumerInfo, 'weight' => $report];
+
+        if ($isStore) {         //医院商城配置
+            $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, ['hospital.id']);
+            $store    = [];
+            if ($hospital) {
+                $itemVal = $res['weightFlag'] == 1 ? 'fat' : ($res['weightFlag'] == 2 ? 'thin' : 'normal');
+                $store   = (new HospitalStoreService())->findStoreItemByHospital($hospital['id'], 'weight', $itemVal);
+            }
+            $result['store'] = $store;
         }
 
-        return ['userInfo' => $consumerInfo, 'weight' => $report, 'store' => $store];
+        return $result;
     }
 
 }

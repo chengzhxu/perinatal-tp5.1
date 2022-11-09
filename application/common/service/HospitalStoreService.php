@@ -22,7 +22,7 @@ class HospitalStoreService
      */
     public function findHomeStoreByHospital($hospitalId)
     {
-        if ( !$hospitalId) return [];
+        if ( !$hospitalId) return NULL;
 
         $where = [
             'hospital_id' => $hospitalId,
@@ -30,7 +30,7 @@ class HospitalStoreService
         ];
         $store = (new Weixin())->queryCommon($this->table, $where, 'id storeId, store_url storeUrl');
 
-        if ( !$store || empty($store['storeUrl'])) return [];
+        if ( !$store || empty($store['storeUrl'])) return NULL;
 
         $store['storeType'] = self::HOME_STORE_KEY;
 
@@ -42,7 +42,7 @@ class HospitalStoreService
      */
     public function findStoreItemByHospital($hospitalId, $itemKey, $itemVal)
     {
-        if ( !$hospitalId || !$itemKey || !$itemVal) return [];
+        if ( !$hospitalId || !$itemKey || !$itemVal) return NULL;
 
         $where = [
             'hospital_id' => $hospitalId,
@@ -52,7 +52,7 @@ class HospitalStoreService
         ];
         $store = (new Weixin())->queryCommon($this->itemTable, $where, 'id storeId, store_url storeUrl');
 
-        if ( !$store || empty($store['storeUrl'])) return [];
+        if ( !$store || empty($store['storeUrl'])) return NULL;
 
         $store['storeType'] = self::ITEM_STORE_KEY;
 
