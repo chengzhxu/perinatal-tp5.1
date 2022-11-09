@@ -272,6 +272,8 @@ class JobController
         $jobModel = new JobModel();
         $list     = $jobModel->highBloodVisitTemp();
 
+        print_r($list);exit();
+
         if ( !empty($list)) {
             foreach ($list as $item => $value) {
                 $array = [

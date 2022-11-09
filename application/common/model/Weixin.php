@@ -299,7 +299,7 @@ WHERE doctorInfo.is_delete = 0
                     'outpatient.is_delete' => 0,
                 ]
             )
-            ->field('hosOut.id hosOutId, hospital.name hospitalName, outpatient.outpatient_name outpatientName')
+            ->field('hosOut.id hosOutId, hospital.id hospitalId, hospital.name hospitalName, outpatient.outpatient_name outpatientName')
             ->find();
     }
 
