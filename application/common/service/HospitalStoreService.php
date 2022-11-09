@@ -42,15 +42,16 @@ class HospitalStoreService
     /**
      * 获取医院商城明细配置
      */
-    public function findStoreItemByHospital($hospitalId, $itemKey, $itemVal)
+    public function findStoreItemByHospital($hospitalId, $itemKey, $itemVal, $pregnancyState = '')
     {
         if ( !$hospitalId || !$itemKey || !$itemVal) return NULL;
 
         $where = [
-            'hospital_id' => $hospitalId,
-            'item_key'    => $itemKey,
-            'item_val'    => $itemVal,
-            'is_enable'   => 1
+            'hospital_id'     => $hospitalId,
+            'item_key'        => $itemKey,
+            'item_val'        => $itemVal,
+            'pregnancy_state' => $pregnancyState,
+            'is_enable'       => 1
         ];
         $store = (new Weixin())->queryCommon($this->itemTable, $where, 'id storeId, store_url storeUrl');
 

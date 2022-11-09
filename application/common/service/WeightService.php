@@ -916,7 +916,7 @@ class WeightService
             $store    = [];
             if ($hospital) {
                 $itemVal = $res['weightFlag'] == 1 ? 'fat' : ($res['weightFlag'] == 2 ? 'thin' : 'normal');
-                $store   = (new HospitalStoreService())->findStoreItemByHospital($hospital['id'], 'weight', $itemVal);
+                $store   = (new HospitalStoreService())->findStoreItemByHospital($hospital['id'], 'weight', $itemVal, 'pregnant');
             }
             $result['store'] = $store;
         }
