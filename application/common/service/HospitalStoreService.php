@@ -20,18 +20,18 @@ class HospitalStoreService
     {
         if ( !$hospitalId || !$itemKey) return NULL;
 
-        $where = [
-            'hospital_id'     => $hospitalId,
-            'item_key'        => $itemKey,
-            'item_val'        => $itemVal,
-            'pregnancy_state' => $pregnancyState,
-            'is_enable'       => 1
-        ];
-        $store = (new Weixin())->queryCommon($this->table, $where, 'id storeId, store_url storeUrl');
+        $sql = "select id storeId, store_url storeUrl from {$this->table} 
+                where hospital_id = {$hospitalId} and item_key = '{$itemKey}' 
+                and is_enable = 1 and store_url <> '' and store_url is not null ";
 
-        if ( !$store || empty($store['storeUrl'])) return NULL;
+        $sql .= $itemVal ? " and item_val = '{$itemVal}' " : " and (item_val = '' or item_val is null)";
+        $sql .= $pregnancyState ? " and pregnancy_state = '{$pregnancyState}' " : " and (pregnancy_state = '' or pregnancy_state is null)";
 
-        return $store;
+        $store = (new Weixin())->queryBySql($sql);
+
+        if ( !$store) return NULL;
+
+        return $store[0];
     }
 
     /**
@@ -41,7 +41,7 @@ class HospitalStoreService
     {
         if ( !$consumerId || !$storeId) return FALSE;
 
-        $log = [];
+        $log   = [];
         $store = (new Weixin())->queryCommon($this->table, ['id' => $storeId], '*');
         if ($store) {
             $log = [
