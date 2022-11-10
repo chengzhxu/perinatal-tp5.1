@@ -301,7 +301,7 @@ class ConsumerWeightRepo extends base
                 'age'             => $age,
                 'bmi'             => $bmi,
                 'firstRecordDate' => $firstRecord ? $firstRecord['record_date'] : '',
-                'addWeight'       => round($addWeight, 2),
+                'addWeight'       => is_numeric($addWeight) ? round($addWeight, 2) : $addWeight,
                 'addStatus'       => $addStatus,
                 'referenceMinVal' => $referenceMinVal,
                 'referenceMaxVal' => $referenceMaxVal,
