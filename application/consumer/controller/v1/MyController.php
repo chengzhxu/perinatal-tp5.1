@@ -20,6 +20,7 @@ use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\model\MyModel;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\repo\WxUserInfoRepo;
+use app\consumer\service\PushControlService;
 use app\consumer\service\ScreeningStatistics;
 use app\consumer\service\UserService;
 use app\doctor\model\InterventionModel;
@@ -131,7 +132,8 @@ class MyController extends Controller
                 'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
                 'isVip'             => $vipServiceTime ? 1 : 0,
                 'vipExpireTime'     => $vipServiceTime,
-                'isConsumerPay'     => $isConsumerPay
+                'isConsumerPay'     => $isConsumerPay,
+                'hospitalName'      => $hospital['name']
             ],
         ];
 
@@ -298,5 +300,40 @@ class MyController extends Controller
         $baseInfo['realName']           = $userInfo['real_name'];
 
         self::returnMsg(200, $baseInfo);
+    }
+
+
+    /**
+     * 获取推送开关控制
+     */
+    public function getPushControl(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        $result = (new PushControlService())->getConsumerPushControl($userInfo['id']);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 设置用户推送开关控制
+     */
+    public function setPushControl(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->post();
+        $rule     = [
+            'controlId' => 'require',
+        ];
+
+        $validate = $this->validate($params, $rule);
+        if ($validate !== TRUE) {
+            self::returnMsg(71004, [], $validate);
+        }
+
+        $params['consumerId'] = $userInfo['id'];
+        $result               = (new PushControlService())->setConsumerPushControl($params);
+
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 }

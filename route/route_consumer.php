@@ -119,6 +119,10 @@ Route::group(':version/consumer', function () {
         Route::rule('reportIsReady', 'consumer/:version.my/reportIsReady', 'get');
         Route::rule('saveBaseInfo', 'consumer/:version.my/saveBaseInfo', 'post');
         Route::rule('baseInfo', 'consumer/:version.my/getBaseInfo', 'get');
+
+        //推送开关控制
+        Route::rule('pushControl', 'consumer/:version.my/getPushControl', 'get|options');
+        Route::rule('setPushControl', 'consumer/:version.my/setPushControl', 'post|options');
     });
 
     //微信jssdk
