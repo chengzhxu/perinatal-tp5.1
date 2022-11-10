@@ -29,9 +29,7 @@ class HospitalStoreService
 
         $store = (new Weixin())->queryBySql($sql);
 
-        if ( !$store) return NULL;
-
-        return $store[0];
+        return $store ? $store[0] : NULL;
     }
 
     /**
