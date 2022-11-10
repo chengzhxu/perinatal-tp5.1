@@ -282,13 +282,7 @@ class JobController
         $list     = $jobModel->highBloodVisitTemp();
 
         if ( !empty($list)) {
-            //关闭推送用户
-            $controlKey         = 'blood_sugar';
-            $controlRes         = (new PushControlService())->getControlConsumer($controlKey);
-            $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
             foreach ($list as $item => $value) {
-                if (in_array($value['consumerId'], $controlConsumerRes)) continue;
-
                 $hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
 
                 $array = [
