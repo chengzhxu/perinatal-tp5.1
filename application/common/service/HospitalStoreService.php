@@ -11,40 +11,14 @@ class HospitalStoreService
      */
 
     protected $table = 't_hospital_store_config';
-    protected $itemTable = 't_hospital_store_item_config';
     protected $logTable = 't_hospital_store_click_log';
-
-    const HOME_STORE_KEY = 1;           //商城首页
-    const ITEM_STORE_KEY = 2;           //商城子页
-
-    /**
-     * 获取首页商城配置
-     */
-    public function findStoreByHospital($hospitalId, $page = '')
-    {
-        if ( !$hospitalId) return NULL;
-
-        if ( !$page) $page = 'home';
-        $where = [
-            'hospital_id' => $hospitalId,
-            'page'        => $page,
-            'is_enable'   => 1
-        ];
-        $store = (new Weixin())->queryCommon($this->table, $where, 'id storeId, store_url storeUrl');
-
-        if ( !$store || empty($store['storeUrl'])) return NULL;
-
-        $store['storeType'] = self::HOME_STORE_KEY;
-
-        return $store;
-    }
 
     /**
      * 获取医院商城明细配置
      */
-    public function findStoreItemByHospital($hospitalId, $itemKey, $itemVal, $pregnancyState = '')
+    public function findStoreByHospital($hospitalId, $itemKey, $itemVal = '', $pregnancyState = '')
     {
-        if ( !$hospitalId || !$itemKey || !$itemVal) return NULL;
+        if ( !$hospitalId || !$itemKey) return NULL;
 
         $where = [
             'hospital_id'     => $hospitalId,
@@ -53,11 +27,9 @@ class HospitalStoreService
             'pregnancy_state' => $pregnancyState,
             'is_enable'       => 1
         ];
-        $store = (new Weixin())->queryCommon($this->itemTable, $where, 'id storeId, store_url storeUrl');
+        $store = (new Weixin())->queryCommon($this->table, $where, 'id storeId, store_url storeUrl');
 
         if ( !$store || empty($store['storeUrl'])) return NULL;
-
-        $store['storeType'] = self::ITEM_STORE_KEY;
 
         return $store;
     }
@@ -65,34 +37,20 @@ class HospitalStoreService
     /**
      * 记录商城点击日志
      */
-    public function logs($consumerId, $storeId, $storeType, $pageType = '', $pregnancyState = '')
+    public function logs($consumerId, $storeId, $pageType = '', $pregnancyState = '')
     {
-        if ( !$consumerId || !$storeId || !$storeType) return FALSE;
+        if ( !$consumerId || !$storeId) return FALSE;
 
         $log = [];
-        switch ($storeType) {
-            case self::HOME_STORE_KEY:
-                $store = (new Weixin())->queryCommon($this->table, ['id' => $storeId], '*');
-                if ($store) {
-                    $log = [
-                        'hospital_id' => $store['hospital_id'],
-                        'consumer_id' => $consumerId,
-                        'store_url'   => $store['store_url']
-                    ];
-                }
-                break;
-            case self::ITEM_STORE_KEY:
-                $store = (new Weixin())->queryCommon($this->itemTable, ['id' => $storeId], '*');
-                if ($store) {
-                    $log = [
-                        'hospital_id' => $store['hospital_id'],
-                        'consumer_id' => $consumerId,
-                        'store_url'   => $store['store_url'],
-                        'item_key'    => $store['item_key'],
-                        'item_val'    => $store['item_val'],
-                    ];
-                }
-                break;
+        $store = (new Weixin())->queryCommon($this->table, ['id' => $storeId], '*');
+        if ($store) {
+            $log = [
+                'hospital_id' => $store['hospital_id'],
+                'consumer_id' => $consumerId,
+                'store_url'   => $store['store_url'],
+                'item_key'    => $store['item_key'],
+                'item_val'    => $store['item_val'],
+            ];
         }
 
         if ($log) {

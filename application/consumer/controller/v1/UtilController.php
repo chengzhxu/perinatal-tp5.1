@@ -20,10 +20,9 @@ class UtilController extends Controller
     {
         $userInfo  = $request->userInfo;
         $storeId   = $request->param('storeId');
-        $storeType = $request->param('storeType');
         $pageType  = $request->param('pageType');
 
-        (new HospitalStoreService())->logs($userInfo['id'], $storeId, $storeType, $pageType, $userInfo['pregnancy_state']);
+        (new HospitalStoreService())->logs($userInfo['id'], $storeId, $pageType, $userInfo['pregnancy_state']);
 
         self::returnMsg(200, []);
     }

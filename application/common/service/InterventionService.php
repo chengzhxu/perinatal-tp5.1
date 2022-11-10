@@ -109,7 +109,7 @@ class InterventionService
         $result = $this->getGroupHandle($data, $consumerInfo);
 
         //医院商城配置
-        if ($isStore) $result['store'] = (new HospitalStoreService())->findStoreItemByHospital($hospitalInfo['hospitalId'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
+        if ($isStore) $result['store'] = (new HospitalStoreService())->findStoreByHospital($hospitalInfo['hospitalId'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
 
         return $result;
     }
