@@ -256,8 +256,8 @@ class ConsumerWeightRepo extends base
 
             $addWeight       = '';                 //增重值
             $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
-            $referenceMinVal = '';                 //正常范围最小值
-            $referenceMaxVal = '';                 //正常范围最大值
+            $referenceMinVal = '';                 //正常范围最小增重值
+            $referenceMaxVal = '';                 //正常范围最大增重值
             $advice          = NULL;                //增重建议
             $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
 
@@ -305,7 +305,10 @@ class ConsumerWeightRepo extends base
                 'addStatus'       => $addStatus,
                 'referenceMinVal' => $referenceMinVal,
                 'referenceMaxVal' => $referenceMaxVal,
-                'advice'          => $advice
+                'advice'          => $advice,
+                'currentWeight'   => $weightInfo ? $weightInfo['weight'] : '',
+                'weightMaxVal'    => $referenceMaxVal ? round($referenceMaxVal + $consumer['pregnancy_weight'], 2) : '',
+                'weightMinVal'    => $referenceMinVal ? round($referenceMinVal + $consumer['pregnancy_weight'], 2) : '',
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
