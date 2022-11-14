@@ -258,8 +258,10 @@ class ConsumerWeightRepo extends base
             $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
             $referenceMinVal = '';                 //正常范围最小增重值
             $referenceMaxVal = '';                 //正常范围最大增重值
+            $weightMaxVal    = '';                  //正常体重范围最小值
+            $weightMinVal    = '';                  //正常体重范围最大值
             $advice          = NULL;                //增重建议
-            $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
+            $bmi             = $cBmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
 
             $where      = [
                 'consumer_id' => $consumer['id'],
@@ -267,26 +269,32 @@ class ConsumerWeightRepo extends base
                 'is_delete'   => 0
             ];
             $weightInfo = $model->queryCommon('t_consumer_weight', $where, 'weight');
-            if ($weightInfo && $consumer['pregnancy_weight']) $addWeight = $weightInfo['weight'] - $consumer['pregnancy_weight'];
+            if ($weightInfo && $consumer['pregnancy_weight']) {
+                $addWeight = $weightInfo['weight'] - $consumer['pregnancy_weight'];
+                $cBmi      = round(CalculatUtil::bmi($consumer['height'] / 100, $weightInfo['weight']), 2);
+            }
 
-            if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
-                $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
-
-                //todo 获取增重正常范围 & 增重建议
+            $adviceField = 'diet_advice dietAdvice, sport_advice sportAdvice, summary_advice summaryAdvice';
+            if (1) {             //孕前
+                $age       = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
+                $addStatus = $cBmi < 18.5 ? 3 : ($cBmi >= 24 ? 2 : 1);
+                list($weightMinVal, $weightMaxVal) = $this->getWeightByHeight($consumer['height']);
+                $advice = (new PregnantWeightAdviceModel())->fetchBeforeRow($cBmi, $adviceField);  //体重建议
             } else {                                                                        //孕期
                 list($weeks, $days) = !empty($consumer['last_menstrual']) ? gestationalWeek($consumer['last_menstrual'], '', FALSE) : ''; //孕周
                 $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
-                $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks, $bmi);          //增重范围=
+                $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks, $bmi);          //增重范围
                 if ($reference) {
                     $referenceMinVal = $reference['min_val'];
                     $referenceMaxVal = $reference['max_val'];
+                    $weightMaxVal    = $referenceMaxVal + $consumer['pregnancy_weight'];
+                    $weightMinVal    = $referenceMinVal + $consumer['pregnancy_weight'];
                     if ($addWeight) {
                         $addStatus = 1;
                         if ($addWeight < $referenceMinVal) $addStatus = 3;
                         if ($addWeight > $referenceMaxVal) $addStatus = 2;
 
-                        $adviceField = 'diet_advice dietAdvice, sport_advice sportAdvice, summary_advice summaryAdvice';
-                        $advice      = (new PregnantWeightAdviceModel())->fetchRow($age, $addStatus, $adviceField);  //增重建议
+                        $advice = (new PregnantWeightAdviceModel())->fetchRow($age, $addStatus, $adviceField);  //增重建议
                     }
                 }
             }
@@ -307,8 +315,8 @@ class ConsumerWeightRepo extends base
                 'referenceMaxVal' => $referenceMaxVal,
                 'advice'          => $advice,
                 'currentWeight'   => $weightInfo ? $weightInfo['weight'] : '',
-                'weightMaxVal'    => $referenceMaxVal ? round($referenceMaxVal + $consumer['pregnancy_weight'], 2) : '',
-                'weightMinVal'    => $referenceMinVal ? round($referenceMinVal + $consumer['pregnancy_weight'], 2) : '',
+                'weightMaxVal'    => round($weightMaxVal, 2),
+                'weightMinVal'    => round($weightMinVal, 2),
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -376,10 +384,9 @@ class ConsumerWeightRepo extends base
             $currentDate = $startDate;
             while ($currentDate <= $endDate) {
                 $currentWeight = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
-
-                //todo 获取孕前增重上下限
-                $maxWeight = 0;
-                $minWeight = 0;
+                $maxWeight     = 0;
+                $minWeight     = 0;
+                $status        = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
                     $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
@@ -389,7 +396,8 @@ class ConsumerWeightRepo extends base
                         $maxWeight = $reference['maxVal'] + $pregnancyWeight;
                     }
                 } else {
-                    $age = !empty($consumer['birth_date']) ? birthday($currentDate, '-') : '';   //年龄
+                    $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-', strtotime($currentDate)) : '';   //年龄
+                    list($minWeight, $maxWeight) = $this->getWeightByHeight($consumer['height']);
                 }
                 $item = [
                     'age'       => $age,               //年龄 / 月龄
@@ -400,7 +408,6 @@ class ConsumerWeightRepo extends base
                 ];
                 if ($currentWeight) {                //当日有体重记录
                     $item['weight'] = $currentWeight;
-                    $status         = '正常';
                     if ($minWeight && $currentWeight < $minWeight) $status = '偏瘦';
                     if ($maxWeight && $currentWeight > $maxWeight) $status = '偏重';
                     $item['addStatus'] = $status;
@@ -487,19 +494,20 @@ class ConsumerWeightRepo extends base
             $pDate = '';
             if ($lists) {
                 foreach ($lists as $row) {
+                    $pDate             = $row['recordDate'];
+                    $row['recordDate'] = date('Y.m.d', strtotime($row['recordDate']));
                     if ($row['recordDate'] < $lastMenstrual) {            //天
-                        //todo 获取增重范围
                         $row['type']      = 1;
-                        $row['addStatus'] = '增重正常？';
+                        $row['addStatus'] = $bmi < 18.5 ? '低体重' : ($bmi >= 28 ? '肥胖' : ($bmi >= 24 ? '超重' : '正常体重'));
                         $result[]         = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['recordDate']), FALSE);
                         $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
-                        $addStatus = '增重正常';
+                        $addStatus = '体重正常';
                         if ($reference) {
                             $addweight = $row['weight'] - $pregnancyWeight;
-                            if ($addweight < $reference['minVal']) $addStatus = '增重不足';
-                            if ($addweight > $reference['maxVal']) $addStatus = '增重过多';
+                            if ($addweight < $reference['minVal']) $addStatus = '体重偏低';
+                            if ($addweight > $reference['maxVal']) $addStatus = '体重偏高';
                         }
                         if ( !isset($result[$weeks])) {
                             $result[$weeks] = [
@@ -512,7 +520,6 @@ class ConsumerWeightRepo extends base
                             $result[$weeks]['items'][] = $row;
                         }
                     }
-                    $pDate = $row['recordDate'];
                 }
             }
 
@@ -526,5 +533,20 @@ class ConsumerWeightRepo extends base
 
             return [];
         }
+    }
+
+    /**
+     * 获取正常的体重范围
+     */
+    private function getWeightByHeight($height)
+    {
+        if ( !$height) return ['', ''];
+
+        $height = $height > 100 ? $height / 100 : $height;
+
+        $minWeight = round($height * $height * 18.5, 2);
+        $maxWeight = round($height * $height * 24, 2);
+
+        return [$minWeight, $maxWeight];
     }
 }

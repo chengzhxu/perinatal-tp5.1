@@ -411,15 +411,23 @@ function getPage($page, $pageSize, $total)
  * @author   zhd
  * @date     2019-07-24 10:16:30
  */
-function birthday($birthday, $symbol = '-')
+function birthday($birthday, $symbol = '-', $currentTime = '')
 {
     $unixTime = strtotime($birthday);
     if ( !$unixTime) return '';
 
     list($by, $bm, $bd) = explode($symbol, $birthday);
-    $cm  = date('n');
-    $cd  = date('j');
-    $age = date('Y') - $by - 1;
+
+    if ($currentTime) {
+        $cm  = date('n', $currentTime);
+        $cd  = date('j', $currentTime);
+        $age = date('Y', $currentTime) - $by - 1;
+    } else {
+        $cm  = date('n');
+        $cd  = date('j');
+        $age = date('Y') - $by - 1;
+    }
+
     if ($cm > $bm || $cm == $bm && $cd > $bd) {
         $age++;
     }

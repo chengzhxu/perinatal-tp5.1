@@ -8,6 +8,11 @@ class PregnantWeightAdviceModel
 {
     protected $table = 't_pregnant_weight_advice';
 
+    protected $beforeTable = 't_pregnancy_weight_advice';
+
+    /**
+     * 孕期建议
+     */
     public function fetchRow($week, $type, $field = '*')
     {
         if ( !$week || !$type) return [];
@@ -22,4 +27,21 @@ class PregnantWeightAdviceModel
 
         return Db::name($this->table)->where($where)->field($field)->find();
     }
+
+    /**
+     * 孕前建议
+     */
+    public function fetchBeforeRow($bmi, $field = '*')
+    {
+        if ( !$bmi) $bmi = 20;
+        if ($bmi > 999) $bmi = 999;
+
+        $where = [
+            ['min_bmi', '<=', $bmi],
+            ['max_bmi', '>', $bmi]
+        ];
+
+        return Db::table($this->beforeTable)->where($where)->field($field)->find();
+    }
+
 }
