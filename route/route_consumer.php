@@ -115,6 +115,8 @@ Route::group(':version/consumer', function () {
         Route::rule('getChartData', 'consumer/:version.weight/getChartData', 'get|options');
         //获取增重记录
         Route::rule('getRecords', 'consumer/:version.weight/getRecords', 'get|options');
+        //删除体重记录
+        Route::rule('del', 'consumer/:version.weight/delRecord', 'post|options');
     });
 
     // my

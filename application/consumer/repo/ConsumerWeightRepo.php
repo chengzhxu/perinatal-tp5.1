@@ -549,4 +549,26 @@ class ConsumerWeightRepo extends base
 
         return [$minWeight, $maxWeight];
     }
+
+    /**
+     * 删除体重记录
+     */
+    public function delRecord($consumerId, $date)
+    {
+        try {
+            if ( !$consumerId || !$date) return FALSE;
+            $where = [
+                'consumer_id' => $consumerId,
+                'record_date' => $date,
+                'is_delete'   => 0
+            ];
+            (new Weixin())->updateCommon('t_consumer_weight', $where, ['is_delete' => 1]);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return FALSE;
+        }
+
+        return TRUE;
+    }
 }

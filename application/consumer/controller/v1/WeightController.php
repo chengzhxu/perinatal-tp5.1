@@ -256,4 +256,17 @@ class WeightController extends Controller
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 获取增重记录
+     */
+    public function delRecord(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $date     = $request->param('date');
+
+        (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date);
+
+        self::returnMsg(200);
+    }
 }
