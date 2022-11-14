@@ -496,12 +496,12 @@ class ConsumerWeightRepo extends base
                 foreach ($lists as $row) {
                     $pDate             = $row['recordDate'];
                     $row['recordDate'] = date('Y.m.d', strtotime($row['recordDate']));
-                    if ($row['recordDate'] < $lastMenstrual) {            //天
+                    if ($pDate < $lastMenstrual) {            //天
                         $row['type']      = 1;
                         $row['addStatus'] = $bmi < 18.5 ? '低体重' : ($bmi >= 28 ? '肥胖' : ($bmi >= 24 ? '超重' : '正常体重'));
                         $result[]         = $row;
                     } else {                //孕周
-                        list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['recordDate']), FALSE);
+                        list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($pDate), FALSE);
                         $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
                         $addStatus = '体重正常';
                         if ($reference) {
