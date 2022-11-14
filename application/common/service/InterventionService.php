@@ -12,6 +12,7 @@
 
 namespace app\common\service;
 
+use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
 use app\doctor\model\InterventionModel;
@@ -109,7 +110,10 @@ class InterventionService
         $result = $this->getGroupHandle($data, $consumerInfo);
 
         //医院商城配置
-        if ($isStore) $result['store'] = (new HospitalStoreService())->findStoreByHospital($hospitalInfo['hospitalId'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
+        if ($isStore) {
+            $cHospital = (new HospitalModel())->findConsumerHospitalIfo($consumerInfo['consumerId'], 'hospital.id');
+            if ($cHospital) $result['store'] = (new HospitalStoreService())->findStoreByHospital($cHospital['id'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
+        }
 
         return $result;
     }
