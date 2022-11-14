@@ -342,6 +342,7 @@ class ConsumerWeightRepo extends base
             $model    = new Weixin();
             $dateArr  = [];
             $chartArr = [];
+            $gapIndex = -1;             //孕前/孕期分界线
 
             if ($date == date('Y-m-d')) {             //当天取最近 60 天数据
                 $startDate = date("Y-m-d", strtotime("-60 day"));
@@ -381,12 +382,15 @@ class ConsumerWeightRepo extends base
                 $referenceResult[$row['weeks']]['maxVal'] = $row['max_val'];
             }
 
+            $i           = 0;
             $currentDate = $startDate;
             while ($currentDate <= $endDate) {
-                $currentWeight = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
-                $maxWeight     = 0;
-                $minWeight     = 0;
-                $status        = '正常';
+                $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
+                $maxWeight          = 0;
+                $minWeight          = 0;
+                $pregnancyMaxWeight = 0;            //孕前体重上线
+                $pregnancyMinWeight = 0;            //孕前体重下限
+                $status             = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
                     $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
@@ -397,29 +401,35 @@ class ConsumerWeightRepo extends base
                     }
                 } else {
                     $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-', strtotime($currentDate)) : '';   //年龄
-                    list($minWeight, $maxWeight) = $this->getWeightByHeight($consumer['height']);
+                    list($pregnancyMinWeight, $pregnancyMaxWeight) = $this->getWeightByHeight($consumer['height']);
                 }
                 $item = [
-                    'age'       => $age,               //年龄 / 月龄
-                    'weight'    => '',                 //当前体重
-                    'minWeight' => round($minWeight, 2),         //体重下限
-                    'maxWeight' => round($maxWeight, 2),         //体重上限
-                    'addStatus' => ''                  //增重状态
+                    'age'                => $age,               //年龄 / 月龄
+                    'weight'             => '',                 //当前体重
+                    'minWeight'          => round($minWeight, 2),                                //孕期体重下限
+                    'maxWeight'          => round($maxWeight, 2),                                //孕期体重上限
+                    'pregnancyMinWeight' => round($pregnancyMinWeight, 2),              //孕期体重下限
+                    'pregnancyMaxWeight' => round($pregnancyMaxWeight, 2),              //孕前体重上限
+                    'addStatus'          => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
-                    $item['weight'] = $currentWeight;
+                    $item['weight'] = $currentWeight ? floatval($currentWeight) : 0;
                     if ($minWeight && $currentWeight < $minWeight) $status = '偏瘦';
                     if ($maxWeight && $currentWeight > $maxWeight) $status = '偏重';
                     $item['addStatus'] = $status;
                 }
-                $chartArr[]  = $item;
-                $dateArr[]   = $currentDate;
+                $chartArr[] = $item;
+                $dateArr[]  = $currentDate;
+                if ($currentDate == $lastMenstrual) $gapIndex = $i;
+                $i++;
                 $currentDate = date('Y-m-d', strtotime($currentDate) + 24 * 3600);
             }
 
             return [
-                'dateArr'  => $dateArr,
-                'chartArr' => $chartArr
+                'dateArr'       => $dateArr,
+                'chartArr'      => $chartArr,
+                'lastMenstrual' => $lastMenstrual,
+                'gapIndex'      => $gapIndex
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
