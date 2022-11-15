@@ -406,10 +406,10 @@ class ConsumerWeightRepo extends base
                 $item = [
                     'age'                => $age,               //年龄 / 月龄
                     'weight'             => '',                 //当前体重
-                    'minWeight'          => $minWeight ? round($minWeight, 2) : '',     //孕期体重下限
-                    'maxWeight'          => $maxWeight ? round($maxWeight, 2) : '',     //孕期体重上限
-                    'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 2) : '',   //孕期体重下限
-                    'pregnancyMaxWeight' => $pregnancyMaxWeight ? round($pregnancyMaxWeight, 2) : '',   //孕前体重上限
+                    'minWeight'          => $minWeight ? round($minWeight, 2) : NULL,     //孕期体重下限
+                    'maxWeight'          => $maxWeight ? round($maxWeight, 2) : NULL,     //孕期体重上限
+                    'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 2) : NULL,   //孕期体重下限
+                    'pregnancyMaxWeight' => $pregnancyMaxWeight ? round($pregnancyMaxWeight, 2) : NULL,   //孕前体重上限
                     'addStatus'          => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
