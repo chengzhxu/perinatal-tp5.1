@@ -20,6 +20,7 @@ use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
 use app\common\service\EvaluationService;
+use app\common\service\HospitalStoreService;
 use app\common\service\StudioService;
 use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\model\EvaluationModel;
@@ -152,6 +153,9 @@ class HealthController extends Controller
         $hospitalIdArr     = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
         if ($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
 
+        //商城标识
+        $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
+
         //是否有未读消息
         $is_remind = 0;
         $msgWhere  = ['consumer_id' => $consumerId, 'is_review' => 0, 'is_delete' => 0];
@@ -186,7 +190,8 @@ class HealthController extends Controller
                 'recordDate'   => $weightDate,
                 'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
             ],
-            'fmMiniProgramFlag'   => $fmMiniProgramFlag
+            'fmMiniProgramFlag'   => $fmMiniProgramFlag,
+            'store'               => $store
         ];
 
         $logArr = [

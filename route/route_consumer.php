@@ -125,6 +125,12 @@ Route::group(':version/consumer', function () {
         Route::rule('setPushControl', 'consumer/:version.my/setPushControl', 'post|options');
     });
 
+    // util
+    Route::group(['name' => 'util'], function () {
+        // 商城日志
+        Route::rule('store/log', 'consumer/:version.util/storeLog', 'post|options');
+    });
+
     //微信jssdk
     Route::group(['name' => 'jsjdk'], function () {
         //微信jssdk
