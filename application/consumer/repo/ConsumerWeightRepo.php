@@ -386,10 +386,10 @@ class ConsumerWeightRepo extends base
             $currentDate = $startDate;
             while ($currentDate <= $endDate) {
                 $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
-                $maxWeight          = '';
-                $minWeight          = '';
-                $pregnancyMaxWeight = '';            //孕前体重上线
-                $pregnancyMinWeight = '';            //孕前体重下限
+                $maxWeight          = NULL;
+                $minWeight          = NULL;
+                $pregnancyMaxWeight = NULL;            //孕前体重上线
+                $pregnancyMinWeight = NULL;            //孕前体重下限
                 $status             = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
