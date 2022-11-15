@@ -386,10 +386,10 @@ class ConsumerWeightRepo extends base
             $currentDate = $startDate;
             while ($currentDate <= $endDate) {
                 $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
-                $maxWeight          = 0;
-                $minWeight          = 0;
-                $pregnancyMaxWeight = 0;            //孕前体重上线
-                $pregnancyMinWeight = 0;            //孕前体重下限
+                $maxWeight          = '';
+                $minWeight          = '';
+                $pregnancyMaxWeight = '';            //孕前体重上线
+                $pregnancyMinWeight = '';            //孕前体重下限
                 $status             = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
@@ -406,14 +406,14 @@ class ConsumerWeightRepo extends base
                 $item = [
                     'age'                => $age,               //年龄 / 月龄
                     'weight'             => '',                 //当前体重
-                    'minWeight'          => round($minWeight, 2),                                //孕期体重下限
-                    'maxWeight'          => round($maxWeight, 2),                                //孕期体重上限
-                    'pregnancyMinWeight' => round($pregnancyMinWeight, 2),              //孕期体重下限
-                    'pregnancyMaxWeight' => round($pregnancyMaxWeight, 2),              //孕前体重上限
+                    'minWeight'          => $minWeight ? round($minWeight, 2) : '',     //孕期体重下限
+                    'maxWeight'          => $maxWeight ? round($maxWeight, 2) : '',     //孕期体重上限
+                    'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 2) : '',   //孕期体重下限
+                    'pregnancyMaxWeight' => $pregnancyMaxWeight ? round($pregnancyMaxWeight, 2) : '',   //孕前体重上限
                     'addStatus'          => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
-                    $item['weight'] = $currentWeight ? floatval($currentWeight) : 0;
+                    $item['weight'] = floatval($currentWeight);
                     if ($minWeight && $currentWeight < $minWeight) $status = '偏瘦';
                     if ($maxWeight && $currentWeight > $maxWeight) $status = '偏重';
                     $item['addStatus'] = $status;
