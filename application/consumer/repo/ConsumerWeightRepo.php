@@ -385,7 +385,7 @@ class ConsumerWeightRepo extends base
             $i           = 0;
             $currentDate = $startDate;
             while ($currentDate <= $endDate) {
-                $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : '';
+                $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : NULL;
                 $maxWeight          = NULL;
                 $minWeight          = NULL;
                 $pregnancyMaxWeight = NULL;            //孕前体重上线
@@ -405,7 +405,7 @@ class ConsumerWeightRepo extends base
                 }
                 $item = [
                     'age'                => $age,               //年龄 / 月龄
-                    'weight'             => '',                 //当前体重
+                    'weight'             => NULL,                 //当前体重
                     'minWeight'          => $minWeight ? round($minWeight, 2) : NULL,     //孕期体重下限
                     'maxWeight'          => $maxWeight ? round($maxWeight, 2) : NULL,     //孕期体重上限
                     'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 2) : NULL,   //孕期体重下限
