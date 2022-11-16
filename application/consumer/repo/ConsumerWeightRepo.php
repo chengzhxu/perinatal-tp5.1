@@ -318,7 +318,7 @@ class ConsumerWeightRepo extends base
                 'referenceMinVal' => $referenceMinVal,
                 'referenceMaxVal' => $referenceMaxVal,
                 'advice'          => $advice,
-                'currentWeight'   => $weightInfo ? $weightInfo['weight'] : '',
+                'currentWeight'   => $weightInfo ? $weightInfo['weight'] : NULL,
                 'weightMaxVal'    => round($weightMaxVal, 2),
                 'weightMinVal'    => round($weightMinVal, 2),
             ];
