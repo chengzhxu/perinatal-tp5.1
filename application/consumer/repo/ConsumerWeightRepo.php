@@ -249,7 +249,11 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumer) return [];
 
-            if ( !$date) $date = date('Y-m-d');
+            if ( !$date) {
+                $date = date('Y-m-d');
+            } else if (strpos($date, '.')) {
+                $date = str_replace('.', '-', $date);
+            }
 
             $model          = new Weixin();
             $pregnancyState = $consumer['pregnancy_state'];
@@ -275,7 +279,7 @@ class ConsumerWeightRepo extends base
             }
 
             $adviceField = 'diet_advice dietAdvice, sport_advice sportAdvice, summary_advice summaryAdvice';
-            if (1) {             //孕前
+            if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
                 $age       = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
                 $addStatus = $cBmi < 18.5 ? 3 : ($cBmi >= 24 ? 2 : 1);
                 list($weightMinVal, $weightMaxVal) = $this->getWeightByHeight($consumer['height']);
@@ -333,6 +337,7 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumer) return [];
 
+            if ($date && strpos($date, '.')) $date = str_replace('.', '-', $date);
             if ( !$date || strtotime($date) > time()) $date = date('Y-m-d');
             $pregnancyWeight = $consumer['pregnancy_weight'];
             $pregnancyState  = $consumer['pregnancy_state'];

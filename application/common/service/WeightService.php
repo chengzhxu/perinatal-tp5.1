@@ -113,6 +113,7 @@ class WeightService
     public function day($consumer, $date, $weight, $remark = '')
     {
         $consumerId = $consumer->id;
+        if (strpos($date, '.')) $date = str_replace('.', '-', $date);
 
         $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
