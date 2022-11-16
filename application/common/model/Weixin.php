@@ -336,7 +336,7 @@ WHERE doctorInfo.is_delete = 0
         $sql = "select {$field} from t_wx_consumer_info consumer 
                 inner join t_wx_user_info wx on wx.id = consumer.user_id 
                 where consumer.is_delete = 0 and wx.user_type = 1 and wx.is_delete = 0 
-                and wx.unionid = '{$unionid}' limit 1 and wx.subscribe_status = 1 order by wx.subscribe_time desc";
+                and wx.unionid = '{$unionid}' and wx.subscribe_status = 1 order by wx.subscribe_time desc limit 1 ";
 
         $res = $this->queryBySql($sql);
 
