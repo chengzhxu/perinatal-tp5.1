@@ -658,26 +658,26 @@ class JobController
             switch ($type) {
                 case "weight":          //体重
                     $table = 't_weight_report';
-                    $field .= ', record_date';
+                    $field .= ', record_date, is_print ';
                     break;
                 case "risk":
                     $table = 't_risk_screening_result';
                     break;
                 case "ffq":
                     $table = 't_ffq_questionnaire_result';
-                    $field .= ', pregnancy_state';
+                    $field .= ', pregnancy_state, is_print';
                     break;
                 case "gdm":
                     $table = 't_log_intervention';
-                    $field .= ', pregnancy_state, extra_type';
+                    $field .= ', pregnancy_state, extra_type, is_print';
                     break;
                 case "blood":
                     $table = 't_blood_report';
-                    $field .= ', record_date';
+                    $field .= ', record_date, is_print';
                     break;
                 case "accurate":
                     $table = 't_food_accurate';
-                    $field .= ', channel_type';
+                    $field .= ', channel_type, is_print';
                     break;
             }
 
@@ -720,6 +720,7 @@ class JobController
                         'report_date' => !empty($r['report_date']) ? $r['report_date'] : date('Y-m-d', strtotime($r['create_time'])),
                         'type'        => $type,
                         'is_send'     => $r['is_send'],
+                        'is_print'    => isset($r['is_print']) ? $r['is_print'] : 0,
                         'is_delete'   => !empty($r['is_delete']) ? $r['is_delete'] : 0,
                         'create_time' => $r['create_time']
                     ];
