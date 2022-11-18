@@ -370,7 +370,7 @@ class Constant
     const CHECK_DICT_ONLY = 'check_dict_only';
 
     /** 默认图片 */
-    const DEFAULT_IMAGE = 'http://101onlinetest.doctopia.com.cn/1595384905046SzXUdQGmOtAGcpgonV4TeP34.png';
+    const DEFAULT_IMAGE = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/wholemeal-icon.png';
 
     /** 克 */
     const G = '克';
@@ -761,7 +761,7 @@ class Constant
 
     const CONSUMER_MP_CARD_MESSAGE_TITLE = '欢迎您来到围产营养管理中心，请先建立电子档案完成注册...';
 
-    const MINI_PROGRAM_PREFIX_STR = 'pages/index/index?inUrl=';
+    const MINI_PROGRAM_PREFIX_STR = 'pages/launch/index?inUrl=';
 
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 
