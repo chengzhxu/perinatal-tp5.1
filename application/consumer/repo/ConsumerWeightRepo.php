@@ -293,7 +293,7 @@ class ConsumerWeightRepo extends base
                     $referenceMaxVal = $reference['max_val'];
                     $weightMaxVal    = $referenceMaxVal + $consumer['pregnancy_weight'];
                     $weightMinVal    = $referenceMinVal + $consumer['pregnancy_weight'];
-                    if ($addWeight) {
+                    if ($addWeight !== '') {
                         $addStatus = 1;
                         if ($addWeight < $referenceMinVal) $addStatus = 3;
                         if ($addWeight > $referenceMaxVal) $addStatus = 2;
