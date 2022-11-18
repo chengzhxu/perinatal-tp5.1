@@ -37,6 +37,8 @@ use think\Db;
 use think\facade\Log;
 use think\Request;
 
+ini_set('memory_limit', '8192M');
+
 class JobController
 {
 
@@ -622,5 +624,124 @@ class JobController
         }
 
         return $flag;
+    }
+
+
+    /**
+     * 用户报告汇总
+     */
+    public function collectConsumerReport(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+            $type       = $request->get('type', '');
+            if ( !$type) {
+                print_r('type is empty!');
+                exit();
+            }
+
+            $model    = new Weixin();
+            $limit    = 500;
+            $tSql     = " is_delete = 0 ";
+            $repTab   = 't_common_consumer_report';
+            $repWhere = ['type' => $type];
+            if ($consumerId) {
+                $repWhere['consumer_id'] = $consumerId;
+                $tSql                    .= " and consumer_id = " . $consumerId;
+            }
+            $repRow = $model->queryCommonOrder($repTab, $repWhere, 'report_id', 'report_id desc');
+            $lastId = $repRow ? $repRow['report_id'] : 0;
+
+            $isMore = TRUE;
+            $table  = '';
+            $field  = 'id, consumer_id, is_send, create_time';
+            switch ($type) {
+                case "weight":          //体重
+                    $table = 't_weight_report';
+                    $field .= ', record_date';
+                    break;
+                case "risk":
+                    $table = 't_risk_screening_result';
+                    break;
+                case "ffq":
+                    $table = 't_ffq_questionnaire_result';
+                    $field .= ', pregnancy_state';
+                    break;
+                case "gdm":
+                    $table = 't_log_intervention';
+                    $field .= ', pregnancy_state, extra_type';
+                    break;
+                case "blood":
+                    $table = 't_blood_report';
+                    $field .= ', record_date';
+                    break;
+                case "accurate":
+                    $table = 't_food_accurate';
+                    $field .= ', channel_type';
+                    break;
+            }
+
+            if ( !$table) {
+                print_r('type is invalid!');
+                exit();
+            }
+
+            while ($isMore) {
+                $sql = "select " . $field . " from " . $table . " 
+                where id > " . $lastId . " and " . $tSql . " order by id limit " . $limit;
+                $res = $model->queryBySql($sql);
+                if (count($res) < $limit) $isMore = FALSE;
+
+                foreach ($res as $r) {
+                    if ( !empty($r['pregnancy_state'])) {
+                        if (isset($r['extra_type'])) {
+                            if ($r['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+                                if ($r['extra_type'] == 0) {
+                                    $type = 'gdm';
+                                } else {
+                                    $type = 'dietary';
+                                }
+                            } else {
+                                $type = 'pregnancy_evaluation';
+                            }
+                        } else {
+                            if ($r['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+                                $type = 'ffq';
+                            } else {
+                                $type = 'pregnancy_ffq';
+                            }
+                        }
+                    }
+                    if (isset($r['channel_type']) && $r['channel_type'] == 1) $type = 'gdm_accurate';
+
+                    $item       = [
+                        'consumer_id' => $r['consumer_id'],
+                        'report_id'   => $r['id'],
+                        'report_date' => !empty($r['report_date']) ? $r['report_date'] : date('Y-m-d', strtotime($r['create_time'])),
+                        'type'        => $type,
+                        'is_send'     => $r['is_send'],
+                        'is_delete'   => !empty($r['is_delete']) ? $r['is_delete'] : 0,
+                        'create_time' => $r['create_time']
+                    ];
+                    $existWhere = [
+                        'consumer_id' => $r['consumer_id'],
+                        'report_id'   => $r['id'],
+                        'type'        => $type
+                    ];
+                    if ($model->queryCommon($repTab, $existWhere, 'id')) {
+                        continue;
+                    }
+
+                    $model->insertCommon($repTab, $item);
+                    $lastId = $r['id'];
+                }
+                sleep(3);
+            }
+
+            print_r('success: ' . $lastId);
+            exit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
     }
 }

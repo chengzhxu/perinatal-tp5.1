@@ -402,6 +402,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('variousMonitor', 'doctor/:version.job/variousMonitor', 'get|options');
 
     Route::rule('hospitalServiceExpireRemind', 'doctor/:version.job/hospitalServiceExpireRemind', 'get|options');
+
+    //汇总用户报告
+    Route::rule('collectReport', 'doctor/:version.job/collectConsumerReport', 'get|options');
 })->middleware('log');
 
 // permissions
