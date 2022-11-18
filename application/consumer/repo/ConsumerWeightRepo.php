@@ -179,7 +179,7 @@ class ConsumerWeightRepo extends base
                         ['is_delete', '=', 0]
                     ];
                 }
-                $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
+                $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') . '岁' : '';   //年龄
             } else {                                                            //孕期
                 if ( !empty($consumer['height']) && !empty('now_weight') && !empty($consumer['pregnancy_weight'])) {
                     $where = [
@@ -280,7 +280,7 @@ class ConsumerWeightRepo extends base
 
             $adviceField = 'diet_advice dietAdvice, sport_advice sportAdvice, summary_advice summaryAdvice';
             if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
-                $age       = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') : '';   //年龄
+                $age       = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-') . '岁' : '';   //年龄
                 $addStatus = $cBmi < 18.5 ? 3 : ($cBmi >= 24 ? 2 : 1);
                 list($weightMinVal, $weightMaxVal) = $this->getWeightByHeight($consumer['height']);
                 $advice = (new PregnantWeightAdviceModel())->fetchBeforeRow($cBmi, $adviceField);  //体重建议
@@ -298,7 +298,7 @@ class ConsumerWeightRepo extends base
                         if ($addWeight < $referenceMinVal) $addStatus = 3;
                         if ($addWeight > $referenceMaxVal) $addStatus = 2;
 
-                        $advice = (new PregnantWeightAdviceModel())->fetchRow($age, $addStatus, $adviceField);  //增重建议
+                        $advice = (new PregnantWeightAdviceModel())->fetchRow($weeks, $addStatus, $adviceField);  //增重建议
                     }
                 }
             }
@@ -405,7 +405,7 @@ class ConsumerWeightRepo extends base
                         $maxWeight = $reference['maxVal'] + $pregnancyWeight;
                     }
                 } else {
-                    $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-', strtotime($currentDate)) : '';   //年龄
+                    $age = !empty($consumer['birth_date']) ? birthday($consumer['birth_date'], '-', strtotime($currentDate)) . '岁' : '';   //年龄
                     list($pregnancyMinWeight, $pregnancyMaxWeight) = $this->getWeightByHeight($consumer['height']);
                 }
                 $item = [
