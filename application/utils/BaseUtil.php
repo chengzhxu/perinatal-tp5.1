@@ -168,6 +168,9 @@ class BaseUtil
                 Cache::store('redis')->rm($redisMsgKey);
             }
 
+            //防止参数丢失
+            if (stripos($jumpUrl, 'https') !== FALSE) $jumpUrl = Constant::MINI_PROGRAM_MIDDLE_STR . urlencode($jumpUrl);
+
             $pagepath            = Constant::MINI_PROGRAM_PREFIX_STR . urlencode($jumpUrl);
             $data['miniprogram'] = [
                 'appid'    => $appid,

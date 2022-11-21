@@ -762,6 +762,7 @@ class Constant
     const CONSUMER_MP_CARD_MESSAGE_TITLE = '欢迎您来到围产营养管理中心，请先建立电子档案完成注册...';
 
     const MINI_PROGRAM_PREFIX_STR = 'pages/launch/index?inUrl=';
+    const MINI_PROGRAM_MIDDLE_STR = '/pages/index/index?inUrl=';
 
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 
