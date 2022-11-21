@@ -472,12 +472,12 @@ function birthdayAccurate($birthday, $targetDate, $symbol = '-')
 function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
 {
     if ($lastMenstrual == '') {
-        return '0' . Constant::WEEK_DAY . '0' . Constant::DAY;
+        return $isStr ? '0' . Constant::WEEK_DAY . '0' . Constant::DAY : [0, 0];
     }
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
     if ($last == $curr) {
-        return '0' . Constant::WEEK_DAY . '1' . Constant::DAY;
+        return $isStr ? '0' . Constant::WEEK_DAY . '1' . Constant::DAY : [0, 0];
     }
     $time   = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17

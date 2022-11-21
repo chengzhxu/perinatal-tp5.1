@@ -287,7 +287,7 @@ class ConsumerWeightRepo extends base
             } else {                                                                        //孕期
                 list($weeks, $days) = !empty($consumer['last_menstrual']) ? gestationalWeek($consumer['last_menstrual'], '', FALSE) : ''; //孕周
                 $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
-                $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks, $bmi);          //增重范围
+                $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks + 1, $bmi);          //增重范围
                 if ($reference) {
                     $referenceMinVal = $reference['min_val'];
                     $referenceMaxVal = $reference['max_val'];
@@ -399,6 +399,7 @@ class ConsumerWeightRepo extends base
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
                     $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                    $weeks++;
                     $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
                     if ($reference) {
                         $minWeight = $reference['minVal'] + $pregnancyWeight;
@@ -517,6 +518,7 @@ class ConsumerWeightRepo extends base
                         $result[]         = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($pDate), FALSE);
+                        $weeks++;
                         $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
                         $addStatus = '体重正常';
                         if ($reference) {
