@@ -255,8 +255,9 @@ class ConsumerWeightRepo extends base
                 $date = str_replace('.', '-', $date);
             }
 
-            $model          = new Weixin();
-            $pregnancyState = $consumer['pregnancy_state'];
+            $model           = new Weixin();
+            $pregnancyState  = $consumer['pregnancy_state'];
+            $pregnancyWeight = $pregnancyState == Constant::PREGNANCY_STATE[0] ? $consumer['now_weight'] : $consumer['pregnancy_weight'];
 
             $addWeight       = '';                 //增重值
             $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
@@ -265,7 +266,8 @@ class ConsumerWeightRepo extends base
             $weightMaxVal    = '';                  //正常体重范围最小值
             $weightMinVal    = '';                  //正常体重范围最大值
             $advice          = NULL;                //增重建议
-            $bmi             = $cBmi = round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2);
+
+            $bmi = $cBmi = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
 
             $where      = [
                 'consumer_id' => $consumer['id'],
@@ -273,8 +275,8 @@ class ConsumerWeightRepo extends base
                 'is_delete'   => 0
             ];
             $weightInfo = $model->queryCommon('t_consumer_weight', $where, 'weight');
-            if ($weightInfo && $consumer['pregnancy_weight']) {
-                $addWeight = $weightInfo['weight'] - $consumer['pregnancy_weight'];
+            if ($weightInfo) {
+                $addWeight = $weightInfo['weight'] - $pregnancyWeight;
                 $cBmi      = round(CalculatUtil::bmi($consumer['height'] / 100, $weightInfo['weight']), 2);
             }
 
@@ -339,9 +341,9 @@ class ConsumerWeightRepo extends base
 
             if ($date && strpos($date, '.')) $date = str_replace('.', '-', $date);
             if ( !$date || strtotime($date) > time()) $date = date('Y-m-d');
-            $pregnancyWeight = $consumer['pregnancy_weight'];
             $pregnancyState  = $consumer['pregnancy_state'];
             $lastMenstrual   = $consumer['last_menstrual'];
+            $pregnancyWeight = $pregnancyState == Constant::PREGNANCY_STATE[0] ? $consumer['now_weight'] : $consumer['pregnancy_weight'];
             $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
             if ($bmi > 999) $bmi = 999;
             $model    = new Weixin();
