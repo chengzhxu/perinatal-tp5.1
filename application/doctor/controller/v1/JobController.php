@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 use app\admin\model\HospitalModel;
+use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -33,6 +34,7 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
+use Firebase\JWT\JWT;
 use think\Db;
 use think\facade\Log;
 use think\Request;
@@ -740,6 +742,150 @@ class JobController
             }
 
             print_r('success: ' . $lastId);
+            exit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+
+    /**
+     * 初始化用户胎次数据
+     */
+    public function initConsumerBirth(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            $model         = new Weixin();
+            $consumerTable = 't_wx_consumer_info';
+            $deliveryTable = 't_delivery_result';
+            $babyTable     = 't_delivery_baby_info';
+
+            $redis    = RedisManager::getRedisConn();
+            $redisKey = 'consumer:init:birth:index';
+            $gapId    = $redis->get($redisKey) ?? 0;
+
+            $consumerArr   = [];
+            $consumerField = 'id, last_menstrual, pregnancy_state';
+            if ($consumerId) {
+                $consumer = $model->queryCommon($consumerTable, ['id' => $consumerId], $consumerField);
+                if ( !$consumer) return FALSE;
+
+                $consumerArr[] = $consumer;
+            } else {
+                $where       = [
+                    ['id', '>', $gapId],
+                    ['is_delete', '=', 0]
+                ];
+                $consumerArr = $model->queryCommonsOrder($consumerTable, $where, $consumerField, 'id');
+            }
+
+            foreach ($consumerArr as $row) {
+                $deliveryWhere    = [
+                    'consumer_id' => $row['id'],
+                    'is_delete'   => 0
+                ];
+                $lastDeliveryDate = '';
+                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
+                foreach ($deliveryRes as $d) {
+                    $this->rewriteConsumerData($row['id'], $d['id'], $d['delivery_time']);
+
+                    if ( !$lastDeliveryDate) $lastDeliveryDate = $d['delivery_time'];
+                }
+
+                if ($row['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {              //孕期
+                    if ( !$lastDeliveryDate) {             //添加新的胎次记录
+                        $deItem     = [
+                            'consumer_id'    => $row['id'],
+                            'is_born'        => 0,
+                            'pregnancy_date' => $row['last_menstrual'],
+                            'delivery_total' => 1
+                        ];
+                        $deliveryId = $model->insertCommon($deliveryTable, $deItem);
+                        if ($deliveryId) $this->rewriteConsumerData($row['id'], $deliveryId, $row['last_menstrual']);
+                    }else{                          //拆分胎次记录
+
+                    }
+                }
+
+                if ( !$consumerId) $gapId = $row['id'];
+            }
+
+            $redis->set($redisKey, $gapId);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * 更新用户数据表（按胎次）
+     */
+    private function rewriteConsumerData($consumerId = 0, $birthId = 0, $gapDate = '')
+    {
+        try {
+            if ( !$consumerId || $birthId || $gapDate) return FALSE;
+
+            $tabArr = [
+                ['tab' => 't_answer', 'gapCol' => ''],
+                ['tab' => 't_answer_log', 'gapCol' => ''],
+                ['tab' => 't_biochemical_results', 'gapCol' => ''],
+                ['tab' => 't_blood_report', 'gapCol' => ''],
+                ['tab' => 't_blood_report_detail', 'gapCol' => ''],
+                ['tab' => 't_blood_sugar_statistic', 'gapCol' => ''],
+                ['tab' => 't_clinical_diagnose', 'gapCol' => ''],
+                ['tab' => 't_consumer_blood_pressure_record', 'gapCol' => ''],
+                ['tab' => 't_consumer_evaluation_result', 'gapCol' => ''],
+                ['tab' => 't_consumer_illness', 'gapCol' => ''],
+                ['tab' => 't_consumer_pregnancy_weight', 'gapCol' => ''],
+                ['tab' => 't_consumer_report_analyze', 'gapCol' => ''],
+                ['tab' => 't_consumer_report_record', 'gapCol' => ''],
+                ['tab' => 't_consumer_warning', 'gapCol' => ''],
+                ['tab' => 't_consumer_weight', 'gapCol' => ''],
+                ['tab' => 't_doctor_operation_record', 'gapCol' => ''],
+                ['tab' => 't_ffq_questionnaire_answer', 'gapCol' => ''],
+                ['tab' => 't_ffq_questionnaire_result', 'gapCol' => ''],
+                ['tab' => 't_food_accurate', 'gapCol' => ''],
+                ['tab' => 't_hospital_store_click_log', 'gapCol' => ''],
+                ['tab' => 't_log_accurate', 'gapCol' => ''],
+                ['tab' => 't_log_blood_sugar', 'gapCol' => ''],
+                ['tab' => 't_log_choose_food', 'gapCol' => ''],
+                ['tab' => 't_log_choose_medicine', 'gapCol' => ''],
+                ['tab' => 't_log_consumer_warning', 'gapCol' => ''],
+                ['tab' => 't_log_evaluation_reject', 'gapCol' => ''],
+                ['tab' => 't_log_group', 'gapCol' => ''],
+                ['tab' => 't_log_intervention', 'gapCol' => ''],
+                ['tab' => 't_log_print', 'gapCol' => ''],
+                ['tab' => 't_log_warning_push', 'gapCol' => ''],
+                ['tab' => 't_log_weight_doctor_operate', 'gapCol' => ''],
+                ['tab' => 't_log_weight_method', 'gapCol' => ''],
+                ['tab' => 't_message_center', 'gapCol' => ''],
+                ['tab' => 't_pregnancy_screening_result', 'gapCol' => ''],
+                ['tab' => 't_record_category_time', 'gapCol' => ''],
+                ['tab' => 't_risk_screening_answer', 'gapCol' => ''],
+                ['tab' => 't_risk_screening_illness', 'gapCol' => ''],
+                ['tab' => 't_risk_screening_result', 'gapCol' => ''],
+                ['tab' => 't_screening_standard_record', 'gapCol' => ''],
+                ['tab' => 't_standard_record', 'gapCol' => ''],
+                ['tab' => 't_standard_record_info', 'gapCol' => ''],
+                ['tab' => 't_user_kcal_summary', 'gapCol' => ''],
+                ['tab' => 't_user_record_result', 'gapCol' => ''],
+                ['tab' => 't_weight_report', 'gapCol' => ''],
+                ['tab' => 't_consumer_visit', 'gapCol' => ''],
+                ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
+            ];
+
+            $model = new Weixin();
+            $where = [
+                ['consumer_id', '=', $consumerId],
+                ['create_time', '<=', $gapDate]
+            ];
+            $set   = ['delivery_id' => $birthId];
+            foreach ($tabArr as $row) {
+                $model->updateCommon($row['tab'], $where, $set);
+            }
+
+            print_r('success');
             exit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
