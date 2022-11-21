@@ -400,9 +400,8 @@ class ConsumerWeightRepo extends base
                 $status             = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
-                    $age = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
-                    $weeks++;
-                    $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
+                    $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                    $reference = !empty($referenceResult[$weeks + 1]) ? $referenceResult[$weeks + 1] : [];
                     if ($reference) {
                         $minWeight = $reference['minVal'] + $pregnancyWeight;
                         $maxWeight = $reference['maxVal'] + $pregnancyWeight;
@@ -414,10 +413,10 @@ class ConsumerWeightRepo extends base
                 $item = [
                     'age'                => $age,               //年龄 / 月龄
                     'weight'             => NULL,                 //当前体重
-                    'minWeight'          => $minWeight ? round($minWeight, 8) : NULL,     //孕期体重下限
-                    'maxWeight'          => $maxWeight ? round($maxWeight, 8) : NULL,     //孕期体重上限
-                    'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 8) : NULL,   //孕期体重下限
-                    'pregnancyMaxWeight' => $pregnancyMaxWeight ? round($pregnancyMaxWeight, 8) : NULL,   //孕前体重上限
+                    'minWeight'          => $minWeight ? round($minWeight, 2) : NULL,     //孕期体重下限
+                    'maxWeight'          => $maxWeight ? round($maxWeight, 2) : NULL,     //孕期体重上限
+                    'pregnancyMinWeight' => $pregnancyMinWeight ? round($pregnancyMinWeight, 2) : NULL,   //孕期体重下限
+                    'pregnancyMaxWeight' => $pregnancyMaxWeight ? round($pregnancyMaxWeight, 2) : NULL,   //孕前体重上限
                     'addStatus'          => ''                  //增重状态
                 ];
                 if ($currentWeight) {                //当日有体重记录
@@ -521,8 +520,7 @@ class ConsumerWeightRepo extends base
                         $result[]         = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($pDate), FALSE);
-                        $weeks++;
-                        $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
+                        $reference = !empty($referenceResult[$weeks + 1]) ? $referenceResult[$weeks + 1] : [];
                         $addStatus = '体重正常';
                         if ($reference) {
                             $addweight = $row['weight'] - $pregnancyWeight;
