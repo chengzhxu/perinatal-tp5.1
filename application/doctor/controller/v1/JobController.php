@@ -761,70 +761,81 @@ class JobController
             $consumerTable = 't_wx_consumer_info';
             $deliveryTable = 't_delivery_result';
             $babyTable     = 't_delivery_baby_info';
+            $limit         = 500;
 
+            //REDIS记录上次更新位置，增量更新
             $redis    = RedisManager::getRedisConn();
             $redisKey = 'consumer:init:birth:index';
-            $gapId    = $redis->get($redisKey) ?? 0;
+            $gapId    = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
 
-            $consumerArr   = [];
+            $isMore        = TRUE;
             $consumerField = 'id, last_menstrual, pregnancy_state';
-            if ($consumerId) {
-                $consumer = $model->queryCommon($consumerTable, ['id' => $consumerId], $consumerField);
-                if ( !$consumer) return FALSE;
-
-                $consumerArr[] = $consumer;
-            } else {
-                $where       = [
-                    ['id', '>', $gapId],
-                    ['is_delete', '=', 0]
-                ];
-                $consumerArr = $model->queryCommonsOrder($consumerTable, $where, $consumerField, 'id');
-            }
-
-            foreach ($consumerArr as $row) {
-                $deliveryWhere    = [
-                    'consumer_id' => $row['id'],
-                    'is_delete'   => 0
-                ];
-                $lastDeliveryDate = '';
-                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
-                foreach ($deliveryRes as $d) {
-                    $this->rewriteConsumerData($row['id'], $d['id'], $d['delivery_time']);
-
-                    if ( !$lastDeliveryDate) $lastDeliveryDate = $d['delivery_time'];
+            while ($isMore) {
+                $sql = "select {$consumerField} from {$consumerTable} where is_delete = 0 ";
+                if ($consumerId) {
+                    $sql .= " and id = {$consumerId} ";
+                } else {
+                    $sql .= " and id > {$gapId} order by id limit {$limit} ";
                 }
 
-                if ($row['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {              //孕期
-                    if ( !$lastDeliveryDate) {             //添加新的胎次记录
-                        $deItem     = [
-                            'consumer_id'    => $row['id'],
-                            'is_born'        => 0,
-                            'pregnancy_date' => $row['last_menstrual'],
-                            'delivery_total' => 1
-                        ];
-                        $deliveryId = $model->insertCommon($deliveryTable, $deItem);
-                        if ($deliveryId) $this->rewriteConsumerData($row['id'], $deliveryId, $row['last_menstrual']);
-                    }else{                          //拆分胎次记录
+                $consumerArr = $model->queryBySql($sql);
 
+                foreach ($consumerArr as $row) {
+                    Db::startTrans();
+                    $deliveryWhere    = [
+                        'consumer_id' => $row['id'],
+                        'is_delete'   => 0
+                    ];
+                    $lastDeliveryDate = '';
+                    $lastDeliveryId   = 0;
+                    $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
+                    foreach ($deliveryRes as $d) {
+                        $this->rewriteConsumerData($row['id'], $d['id'], $d['delivery_time']);
+
+                        if ( !$lastDeliveryDate) {
+                            $lastDeliveryId   = $d['id'];
+                            $lastDeliveryDate = $d['delivery_time'];
+                        }
                     }
-                }
 
-                if ( !$consumerId) $gapId = $row['id'];
+                    if ($row['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {              //孕期
+                        if ( !$lastDeliveryDate || $lastDeliveryDate < $row['last_menstrual']) {             //添加新的胎次记录
+                            $deItem     = [
+                                'consumer_id'    => $row['id'],
+                                'is_born'        => 0,
+                                'pregnancy_date' => $row['last_menstrual'],
+                                'delivery_total' => 1
+                            ];
+                            $deliveryId = $model->insertCommon($deliveryTable, $deItem);
+                            if ($deliveryId) $this->rewriteConsumerData($row['id'], $deliveryId, date('Y-m-d'), TRUE);
+                        } else if ($lastDeliveryId) {                          //拆分胎次记录
+                            $this->rewriteConsumerData($row['id'], $lastDeliveryId, date('Y-m-d'), TRUE);
+                        }
+                    }
+                    Db::commit();
+                    if ( !$consumerId) $redis->set($redisKey, $row['id']);
+                    print_r($row['id'] . "\n");
+                }
+                sleep(3);
+                if (count($consumerArr) < $limit) $isMore = FALSE;
             }
 
-            $redis->set($redisKey, $gapId);
+            print_r('success');
+            exit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            Db::rollback();
+            print_r($e->getMessage());
         }
     }
 
     /**
      * 更新用户数据表（按胎次）
      */
-    private function rewriteConsumerData($consumerId = 0, $birthId = 0, $gapDate = '')
+    private function rewriteConsumerData($consumerId = 0, $birthId = 0, $gapDate = '', $isZero = FALSE)
     {
         try {
-            if ( !$consumerId || $birthId || $gapDate) return FALSE;
+            if ( !$consumerId || !$birthId || !$gapDate) return FALSE;
 
             $tabArr = [
                 ['tab' => 't_answer', 'gapCol' => ''],
@@ -880,7 +891,8 @@ class JobController
                 ['consumer_id', '=', $consumerId],
                 ['create_time', '<=', $gapDate]
             ];
-            $set   = ['delivery_id' => $birthId];
+            if ($isZero) $where[] = ['delivery_id', '=', 0];
+            $set = ['delivery_id' => $birthId];
             foreach ($tabArr as $row) {
                 $model->updateCommon($row['tab'], $where, $set);
             }
