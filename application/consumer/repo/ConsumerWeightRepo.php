@@ -398,7 +398,7 @@ class ConsumerWeightRepo extends base
                 $status             = '正常';
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1] && $currentDate >= $lastMenstrual) {          //孕期
                     list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($currentDate), FALSE); //孕周
-                    $age       = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                    $age = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
                     $weeks++;
                     $reference = !empty($referenceResult[$weeks]) ? $referenceResult[$weeks] : [];
                     if ($reference) {
@@ -453,9 +453,9 @@ class ConsumerWeightRepo extends base
             if ( !$consumer) return [];
 
             if ( !$date) $date = date("Y-m-d", strtotime("+1 day"));
-            $pregnancyWeight = $consumer['pregnancy_weight'];
             $pregnancyState  = $consumer['pregnancy_state'];
-            $lastMenstrual   = !empty($consumer['last_menstrual']) ? $consumer['last_menstrual'] : date('Y-m-d');
+            $lastMenstrual   = $consumer['last_menstrual'];
+            $pregnancyWeight = $pregnancyState == Constant::PREGNANCY_STATE[0] ? $consumer['now_weight'] : $consumer['pregnancy_weight'];
             $bmi             = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
 
             $model    = new Weixin();
@@ -479,7 +479,7 @@ class ConsumerWeightRepo extends base
                 $referenceResult[$row['weeks']]['maxVal'] = $row['max_val'];
             }
 
-            if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $date < $lastMenstrual) {            //孕前 - 按天返回
+            if ($pregnancyState == Constant::PREGNANCY_STATE[0] || ($lastMenstrual && $date < $lastMenstrual)) {            //孕前 - 按天返回
                 $sql   = "select {$field} from {$table} 
                         where record_date < '{$date}' and {$whereSql}
                         order by record_date desc, create_time desc limit {$pageSize}";
@@ -510,11 +510,12 @@ class ConsumerWeightRepo extends base
             $pDate = '';
             if ($lists) {
                 foreach ($lists as $row) {
+                    $cbmi              = round(CalculatUtil::bmi($consumer['height'] / 100, $row['weight']), 2);
                     $pDate             = $row['recordDate'];
                     $row['recordDate'] = date('Y.m.d', strtotime($row['recordDate']));
-                    if ($pDate < $lastMenstrual) {            //天
+                    if ( !$lastMenstrual || $pDate < $lastMenstrual) {            //天
                         $row['type']      = 1;
-                        $row['addStatus'] = $bmi < 18.5 ? '低体重' : ($bmi >= 28 ? '肥胖' : ($bmi >= 24 ? '超重' : '正常体重'));
+                        $row['addStatus'] = $cbmi < 18.5 ? '低体重' : ($cbmi >= 28 ? '肥胖' : ($cbmi >= 24 ? '超重' : '正常体重'));
                         $result[]         = $row;
                     } else {                //孕周
                         list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($pDate), FALSE);
