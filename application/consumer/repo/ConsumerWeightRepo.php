@@ -172,10 +172,8 @@ class ConsumerWeightRepo extends base
             $where = [];
             if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {            //孕前
                 if ( !empty($consumer['height']) && !empty('now_weight')) {
-                    if ( !$lastMenstrual) $lastMenstrual = date('Y-m-d');
                     $where = [
                         ['consumer_id', '=', $consumer['id']],
-                        ['record_date', '<', $lastMenstrual],
                         ['is_delete', '=', 0]
                     ];
                 }
