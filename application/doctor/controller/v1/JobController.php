@@ -667,11 +667,11 @@ class JobController
                     break;
                 case "ffq":
                     $table = 't_ffq_questionnaire_result';
-                    $field .= ', pregnancy_state, is_print';
+                    $field .= ', is_print';
                     break;
                 case "gdm":
                     $table = 't_log_intervention';
-                    $field .= ', pregnancy_state, extra_type, is_print';
+                    $field .= ', is_print';
                     break;
                 case "blood":
                     $table = 't_blood_report';
@@ -679,7 +679,7 @@ class JobController
                     break;
                 case "accurate":
                     $table = 't_food_accurate';
-                    $field .= ', channel_type, is_print';
+                    $field .= ', is_print';
                     break;
             }
 
@@ -695,27 +695,6 @@ class JobController
                 if (count($res) < $limit) $isMore = FALSE;
 
                 foreach ($res as $r) {
-                    if ( !empty($r['pregnancy_state'])) {
-                        if (isset($r['extra_type'])) {
-                            if ($r['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-                                if ($r['extra_type'] == 0) {
-                                    $type = 'gdm';
-                                } else {
-                                    $type = 'dietary';
-                                }
-                            } else {
-                                $type = 'pregnancy_evaluation';
-                            }
-                        } else {
-                            if ($r['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-                                $type = 'ffq';
-                            } else {
-                                $type = 'pregnancy_ffq';
-                            }
-                        }
-                    }
-                    if (isset($r['channel_type']) && $r['channel_type'] == 1) $type = 'gdm_accurate';
-
                     $item       = [
                         'consumer_id' => $r['consumer_id'],
                         'report_id'   => $r['id'],

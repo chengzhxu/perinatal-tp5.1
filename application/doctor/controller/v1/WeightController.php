@@ -20,6 +20,7 @@ use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\WeightModel;
 use app\utils\BaseUtil;
@@ -258,12 +259,14 @@ class WeightController extends UserInfoController
                     'weight_flag'              => $param['weightFlag']
                 ]
             );
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight');
         }
 
         switch ($param['type']) {
             // 打印报告
             case 2 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 0, 1);
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
@@ -276,8 +279,9 @@ class WeightController extends UserInfoController
             // 发送报告
             case 3 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 1);
                 $array = [
-                    'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的增重指导报告已生成",
+                    'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的增重指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
                     'keyword2' => '增重指导报告',
                     'keyword3' => $this->userInfo['outpatientName'] . '医生',

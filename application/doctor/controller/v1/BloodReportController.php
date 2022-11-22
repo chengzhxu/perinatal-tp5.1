@@ -18,6 +18,7 @@ use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
 use app\common\service\SignService;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\doctor\validate\BloodReportValidate;
 use app\utils\BaseUtil;
@@ -120,6 +121,9 @@ class BloodReportController extends UserInfoController
         }
 
         $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
+        $isSend = isset($update['is_send']) ? $update['is_send'] : 0;
+        $isPrint = isset($update['is_print']) ? $update['is_print'] : 0;
+        (new ReportCollectService())->syncReport($param['consumerId'], $param['reportId'], 'blood', $isSend, $isPrint);
 
         self::returnMsg();
     }

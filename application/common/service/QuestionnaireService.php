@@ -15,6 +15,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\QuestionnaireModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -697,6 +698,7 @@ class QuestionnaireService
             $reportId = $report['id'];
         } else {
             $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq');
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));

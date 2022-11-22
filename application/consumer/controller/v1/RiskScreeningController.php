@@ -23,6 +23,7 @@ use app\common\service\RiskScreeningService;
 use app\common\service\SendService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\ReportCollectService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\doctor\repo\AnswerRepo;
@@ -111,6 +112,7 @@ class RiskScreeningController
                     'illness_list' => json_encode($illnesses, JSON_UNESCAPED_UNICODE)
                 ]
             );
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
         } else {
             $reportId = $risk['id'];
             $weiXin->updateCommon('t_risk_screening_result',
@@ -125,6 +127,7 @@ class RiskScreeningController
                     'is_audio'     => 0
                 ]
             );
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
         }
 
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);

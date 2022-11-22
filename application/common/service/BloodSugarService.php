@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\service\PushControlService;
+use app\consumer\service\ReportCollectService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -492,6 +493,7 @@ class BloodSugarService extends AbstractWarning
         ];
 
         $reportId = $this->weiXin->insertCommon('t_blood_report', $report);
+        (new ReportCollectService())->syncReport($userInfo['consumerId'], $reportId, 'blood', $report['is_send']);
         if ($auto == 1) {
             $this->sendBloodReportMessage($userInfo['realName'], $reportId, $userInfo['consumerId'], $userInfo['openid']);
         }

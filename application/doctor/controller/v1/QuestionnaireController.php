@@ -24,6 +24,7 @@ use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\QuestionnaireModel;
+use app\consumer\service\ReportCollectService;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\StudioModel;
@@ -258,14 +259,19 @@ class QuestionnaireController extends UserInfoController
                 }
             }
 
-            $weiXin->updateCommon('t_ffq_questionnaire_result',
+            $report = $weiXin->queryCommon('t_ffq_questionnaire_result',
                 [
                     'operation_token' => $param['operationToken'],
                     'consumer_id' => $param['consumerId'],
                     'is_delete' => 0,
-                ],
-                $data
-            );
+                ], 'id');
+            if($report && $data) {
+                $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $report['id']], $data);
+                $isSend = isset($data['is_send']) ? $data['is_send'] : 0;
+                $isPrint = isset($data['is_print']) ? $data['is_print'] : 0;
+                (new ReportCollectService())->syncReport($param['consumerId'], $report['id'], 'ffq', $isSend, $isPrint);
+            }
+
             (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);
 
             DoctorOperationService::doctorOperation(
