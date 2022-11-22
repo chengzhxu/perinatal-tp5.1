@@ -468,7 +468,7 @@ class WeixinController
             // 不存在记录，新增
             switch ($operateType) {
                 case 0:
-                    $params = [
+                    $params                 = [
                         'openid'              => $infoArr['openid'],
                         'unionid'             => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
                         'sex'                 => $infoArr['sex'],
@@ -488,7 +488,7 @@ class WeixinController
                         'tagid_list'          => $infoArr['tagid_list'],
                         'user_type'           => 1,
                     ];
-                    if ( !empty($infoArr['headimgurl'])) $params['head_img_url'] = $infoArr['headimgurl'];
+                    $params['head_img_url'] = !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR;
 
                     trace($params);
                     $params['user_type'] = 1;

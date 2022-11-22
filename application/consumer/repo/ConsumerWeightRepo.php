@@ -196,7 +196,7 @@ class ConsumerWeightRepo extends base
             return [
                 'id'              => $consumer['id'],
                 'realName'        => $consumer['real_name'],
-                'headImg'         => $consumer['head_img_url'],
+                'headImg'         => ($consumer['head_img_url'] && $consumer['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $consumer['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'pregnancyState'  => $pregnancyState,
                 'bmi'             => round(CalculatUtil::bmi($consumer['height'] / 100, $consumer['pregnancy_weight']), 2),
                 'age'             => $age,
@@ -311,7 +311,7 @@ class ConsumerWeightRepo extends base
 
             return [
                 'realName'        => $consumer['real_name'],
-                'headImg'         => $consumer['head_img_url'],
+                'headImg'         => ($consumer['head_img_url'] && $consumer['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $consumer['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'age'             => $age,
                 'bmi'             => $bmi,
                 'firstRecordDate' => $firstRecord ? $firstRecord['record_date'] : '',
