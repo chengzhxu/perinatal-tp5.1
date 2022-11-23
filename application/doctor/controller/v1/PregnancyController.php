@@ -20,6 +20,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\EvaluationService;
 use app\common\service\RiskScreeningService;
 use app\common\service\WeightService;
+use app\consumer\service\BirthService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\PregnancyModel;
@@ -75,6 +76,8 @@ class PregnancyController extends UserInfoController
                 array_push($ids, $value['consumerId']);
             }
             $weightModel = new WeightModel();
+            $birthService = new BirthService();
+            $model = new Weixin();
             $weight = $weightModel->selectLastWeightRecode($ids);
 
             foreach ($data as $item => $value) {
@@ -87,6 +90,8 @@ class PregnancyController extends UserInfoController
 
                 $data[$item]['bmi'] = $bmi;
                 $data[$item]['age'] = birthday($value['birthDate']);
+
+                $birthService->initConsumerBirth($value['consumerId'], Constant::PREGNANCY_STATE[0], $value['lastMenstrual'], $model);
             }
         }
 

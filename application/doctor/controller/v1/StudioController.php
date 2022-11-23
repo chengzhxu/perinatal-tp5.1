@@ -28,6 +28,7 @@ use app\common\service\StudioService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\ConsumerPayLogModel;
+use app\consumer\service\BirthService;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\dict\HospitalControlDictItemModel;
@@ -287,8 +288,10 @@ class StudioController extends UserInfoController
         $resArray = $result->toArray();
         $data     = $resArray['data'];
 
+        $model = new Weixin();
         if ( !empty($data)) {
-            $idList = [];
+            $idList       = [];
+            $birthService = new BirthService();
             foreach ($data as $item => $value) {
                 array_push($idList, $value['consumerId']);
             }
@@ -347,6 +350,8 @@ class StudioController extends UserInfoController
                 }
 
                 $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
+
+                $birthService->initConsumerBirth($value['consumerId'], $value['pregnancyState'], $value['lastMenstrual'], $model);
             }
 
         }
@@ -355,7 +360,7 @@ class StudioController extends UserInfoController
         $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
         if ( !$ttzCount) $ttzCount = 30;
         $comboWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
-        $combo      = (new Weixin())->queryCommon('t_pay_hospital_consumer_combo',
+        $combo      = $model->queryCommon('t_pay_hospital_consumer_combo',
             $comboWhere,
             'total_count, use_count');
 

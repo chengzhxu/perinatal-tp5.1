@@ -20,6 +20,7 @@ use app\common\service\RiskScreeningService;
 use app\common\service\SignService;
 use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\BirthService;
 use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\RiskScreeningModel;
@@ -81,12 +82,16 @@ class RiskScreeningController extends UserInfoController
         $page  = getPage($array['current_page'], $array['per_page'], $total[0]['total']);
 
         if ( !empty($res)) {
+            $birthService = new BirthService();
+            $model = new Weixin();
             foreach ($res as $item => $value) {
                 $res[$item]['age'] = birthday($value['birthDate'], '-');
                 // 根据末次生理期算出孕周，预产期
                 $gestationalWeek               = gestationalWeek($value['lastMenstrual']);
                 $res[$item]['gestationalWeek'] = $gestationalWeek;
                 $res[$item]['bmi']             = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+
+                $birthService->initConsumerBirth($value['consumerId'], $value['pregnancyState'], $value['lastMenstrual'], $model);
             }
         }
 

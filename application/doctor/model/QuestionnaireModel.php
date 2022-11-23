@@ -52,6 +52,7 @@ class QuestionnaireModel
             ->field('consumerInfo.id consumerId,
   consumerInfo.birth_date birthDate,
   consumerInfo.last_menstrual lastMenstrual,
+  consumerInfo.pregnancy_state pregnancyState,
   consumerInfo.real_name realName,
   COUNT(DISTINCT result.id) screening,
   DATE_FORMAT(MAX(IFNULL(result.create_time, accurate.`operate_time`)),"%Y-%m-%d") screeningTime,

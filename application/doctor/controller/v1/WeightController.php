@@ -20,6 +20,7 @@ use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
+use app\consumer\service\BirthService;
 use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\WeightModel;
@@ -107,6 +108,9 @@ class WeightController extends UserInfoController
                 $pregnancy[$value['consumerId']] = $value;
             }
 
+            $birthService = new BirthService();
+            $model = new Weixin();
+
             foreach ($data as $item => $value) {
                 $data[$item]['age']             = $value['birthDate'] != NULL ? birthday($value['birthDate'], '-') : NULL;
                 $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
@@ -132,6 +136,8 @@ class WeightController extends UserInfoController
                 } else {
                     $data[$item]['groupLabelString'] = '';
                 }
+
+                $birthService->initConsumerBirth($value['consumerId'], Constant::PREGNANCY_STATE[1], $value['lastMenstrual'], $model);
             }
         }
 
