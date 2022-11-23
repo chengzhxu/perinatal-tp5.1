@@ -75,7 +75,7 @@ class MenuController
                         if ($buttonType == 'miniprogram') {
                             $item['url']      = $mpUrl;
                             $item['appid']    = $appId;
-                            $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($value['value']));
+                            $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($v['value']));
                         }
 
                         $local[] = $item;
