@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 
@@ -26,19 +25,19 @@ class DeliveryService
     public function __construct()
     {
         $this->macrosomia = 4000;
-        $this->premature = 37;
-        $this->infant = 2500;
+        $this->premature  = 37;
+        $this->infant     = 2500;
     }
 
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date 2021-08-19 17:38:30
-     * @name time
      * @param $param
      * @param $consumerId
      * @param $lastMenstrual
+     * @author   zhd
+     * @date 2021-08-19 17:38:30
+     * @name time
      */
     public function operationDelivery($param, $consumerId, $lastMenstrual)
     {
@@ -46,12 +45,12 @@ class DeliveryService
         $weiXin = new Weixin();
 
         $data = [
-            'consumer_id' => $consumerId,
-            'delivery_method' => $param['deliveryMethod'],
+            'consumer_id'            => $consumerId,
+            'delivery_method'        => $param['deliveryMethod'],
             'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
             'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
             'two_hour_blood_glucose' => $param['twoHourBloodGlucose'],
-            'delivery_time' => $param['deliveryTime'],
+            'delivery_time'          => $param['deliveryTime'],
         ];
 
         $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
@@ -64,8 +63,8 @@ class DeliveryService
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']],
                 [
-                    'delivery_total' => $deliveryTotal,
-                    'macrosomia_num' => $macrosomiaNum,
+                    'delivery_total'      => $deliveryTotal,
+                    'macrosomia_num'      => $macrosomiaNum,
                     'premature_or_infant' => $prematureOrInfant,
                 ]);
         } else {
@@ -74,8 +73,8 @@ class DeliveryService
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
             $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId],
                 [
-                    'delivery_total' => $deliveryTotal,
-                    'macrosomia_num' => $macrosomiaNum,
+                    'delivery_total'      => $deliveryTotal,
+                    'macrosomia_num'      => $macrosomiaNum,
                     'premature_or_infant' => $prematureOrInfant,
                 ]);
         }
@@ -83,21 +82,21 @@ class DeliveryService
 
     private function babyInfo($baby, $deliveryId, $week)
     {
-        $babyInfo = [];
-        $deliveryTotal = 0;
-        $macrosomiaNum = 0;
+        $babyInfo          = [];
+        $deliveryTotal     = 0;
+        $macrosomiaNum     = 0;
         $prematureOrInfant = 0;
 
-        if (!empty($baby)) {
+        if ( !empty($baby)) {
             $deliveryTotal = count($baby);
             foreach ($baby as $item => $value) {
                 $local = [
-                    'delivery_id' => $deliveryId,
-                    'gender' => $value['gender'],
-                    'born_weight' => $value['bornWeight'],
+                    'delivery_id'   => $deliveryId,
+                    'gender'        => $value['gender'],
+                    'born_weight'   => $value['bornWeight'],
                     'is_macrosomia' => $value['bornWeight'] > $this->macrosomia ? 1 : 0,
-                    'is_premature' => $week < $this->premature ? 1 : 0,
-                    'is_infant' => $value['bornWeight'] < $this->infant ? 1 : 0,
+                    'is_premature'  => $week < $this->premature ? 1 : 0,
+                    'is_infant'     => $value['bornWeight'] < $this->infant ? 1 : 0,
                 ];
                 if ($local['is_macrosomia'] == 1) {
                     $macrosomiaNum++;
@@ -116,7 +115,7 @@ class DeliveryService
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $result = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
+        $result          = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
         case delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethodString,
@@ -129,11 +128,11 @@ class DeliveryService
 
         $data = [];
 
-        if (!empty($result)) {
+        if ( !empty($result)) {
             $ids = [];
             foreach ($result as $item => $value) {
                 array_push($ids, $value['deliveryId']);
-                $data[$value['deliveryId']] = $value;
+                $data[$value['deliveryId']]             = $value;
                 $data[$value['deliveryId']]['babyInfo'] = [];
             }
 
@@ -160,5 +159,20 @@ class DeliveryService
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId, 'consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
         $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $deliveryId, 'is_delete' => 0], ['is_delete' => 1]);
+    }
+
+
+    public function findLastBirth($consumerId, $field = '*', $isLive = TRUE)
+    {
+        if ( !$consumerId) return [];
+
+        $where = [
+            ['consumer_id', '=', $consumerId],
+            ['is_delete', '=', 0],
+        ];
+        if ($isLive) $where[] = ['delivery_result', '<', 4];
+        $order = 'is_born asc, pregnancy_date desc, delivery_time desc';
+
+        return (new Weixin())->queryCommonOrder('t_delivery_result', $where, $field, $order);
     }
 }

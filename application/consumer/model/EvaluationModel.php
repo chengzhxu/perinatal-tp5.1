@@ -29,12 +29,14 @@ class EvaluationModel extends Model
 
     public function queryRejectedReason($userInfo, $type)
     {
+        $birthId = findConsumerLastDeliveryId($userInfo['id']);
         $reject = Db::name('t_log_evaluation_reject')
             ->alias('reject')
             ->join('t_sys_dict_item item', 'reject.reason_type = item.item_key')
             ->where(
                 [
                     'reject.consumer_id' => $userInfo['id'],
+                    'reject.delivery_id' => $birthId,
                     'reject.op_status'   => 0,
                     'reject.is_delete'   => 0,
                     'item.is_delete'     => 0,

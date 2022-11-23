@@ -47,11 +47,12 @@ class QuestionnaireModel
             ->where(
                 [
                     'consumer_id' => $consumerId,
+                    'delivery_id' => findConsumerLastDeliveryId($consumerId),
                     'is_delete' => 0
                 ]
             )
             ->where($where)
-            ->group('consumer_id, pregnancy_state')
+            ->group('delivery_id, pregnancy_state')
             ->field('pregnancy_state pregnancyState, COUNT(1) num')
             ->select();
 

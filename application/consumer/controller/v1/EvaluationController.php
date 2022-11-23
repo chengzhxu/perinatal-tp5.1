@@ -70,7 +70,7 @@ class EvaluationController extends Controller
         }
 
         // 删除相关表信息
-        $this->deleteEvaluationInfo($consumerId);
+        $this->deleteEvaluationInfo($consumerId, $userInfo['birthId']);
 
         $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
@@ -89,7 +89,8 @@ class EvaluationController extends Controller
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt, 'lastMenstrual' => $consumer->last_menstrual]
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
+             'lastMenstrual' => $consumer->last_menstrual, 'birthId' => $userInfo['birthId']]
         );
 
         // 4.插入测评答案数据
@@ -245,18 +246,18 @@ class EvaluationController extends Controller
      * @author   zhd
      * @date     2020-1-13 16:29:30
      */
-    private function deleteEvaluationInfo($consumerId)
+    private function deleteEvaluationInfo($consumerId, $birthId)
     {
         $weiXin = new Weixin();
-        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($count > 0) {
             // 删除 t_answer 问卷答案表数据
-            $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
 
             // 删除 t_consumer_illness 测评问卷结论表
             $weiXin->updateCommon(
                 't_consumer_illness',
-                ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
                 ['op_status' => 1]
             );
 

@@ -22,6 +22,7 @@ use app\common\service\WeightService;
 use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\BirthService;
 use app\consumer\service\PayService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
@@ -288,6 +289,9 @@ class AuthController extends Controller
             'pregnancy_state'   => $userInfo['pregnancy_state'],
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
+
+        //todo init consumer birth
+        (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
 
         $logArr = [
             'route'      => $request->url(),

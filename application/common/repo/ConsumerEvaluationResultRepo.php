@@ -35,6 +35,7 @@ class ConsumerEvaluationResultRepo
     {
         return ConsumerEvaluationResultModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
+            ->where('delivery_id', findConsumerLastDeliveryId($consumerId))
             ->order(['id' => 'DESC'])
             ->find();
     }
@@ -54,6 +55,7 @@ class ConsumerEvaluationResultRepo
     {
         $model = new ConsumerEvaluationResultModel;
         $model->consumer_id = $consumerId;
+        $model->delivery_id = findConsumerLastDeliveryId($consumerId);
         $model->evaluation_txt = $txt;
         count($keyword) > 0 && $model->evaluation_keyword = $keyword;
 

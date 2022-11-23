@@ -48,6 +48,7 @@ class AnswerRepo
         }
 
         $query->where('is_delete', 0);
+        $query->where('delivery_id', findConsumerLastDeliveryId($consumerId));
 
         $answers = $query->select();
 

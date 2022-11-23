@@ -130,6 +130,9 @@ class Constant
     /** redis consumer token */
     const REDIS_CONSUMER_TOKEN = 'token:consumer:%s';
 
+    /** redis consumer last delivery id*/
+    const REDIS_CONSUMER_LAST_BIRTH_ID = 'delivery:consumer:last:id:%s';
+
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN = 'token:doctor:%s';
 
@@ -766,4 +769,21 @@ class Constant
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 
     const CONSUMER_MEDICINE_RECORD_ICON = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/drugToolIcon.png';     //用户端用药记录ICON
+
+    //分娩方式枚举
+    const CONSUMER_DELIVERY_METHOD_ENUM = [
+        '0' => '阴道分娩',
+        '1' => '刨宫产',
+    ];
+
+    //分娩结局枚举
+    const CONSUMER_DELIVERY_RESULT_ENUM = [
+        '1' => '足月分娩',
+        '2' => '早产',
+        '3' => '过期产',
+        '4' => '异位妊娠',
+        '5' => '流产',
+        '6' => '引产',
+        '7' => '死胎',
+    ];
 }

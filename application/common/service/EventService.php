@@ -58,7 +58,7 @@ class EventService
             // 检查是否24未完成OGTT
             case 'check_ogtt' :
 
-                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual']);
+                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual'], $data['birthId']);
                 break;
 
             // 检查目标随访日是否已经预约人数已满
@@ -406,11 +406,12 @@ class EventService
 
     }
 
-    private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual)
+    private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual, $birthId)
     {
         if ($isSendOgtt == 0) {
             $weiXin = new Weixin();
-            $res    = $weiXin->queryCommon('t_biochemical_results', ['consumer_id' => $consumerId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
+            $res    = $weiXin->queryCommon('t_biochemical_results',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
             if (empty($res)) {
                 $week = week($lastMenstrual, '', 1);
                 if ($week >= 24) {
