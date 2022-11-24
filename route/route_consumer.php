@@ -241,12 +241,15 @@ Route::group(':version/consumer/wechat', function () {
     Route::rule('/auth', 'consumer/:version.wechat/wechatAuth', 'get');
     Route::rule('/callback', 'consumer/:version.wechat/wechatAuthCallback', 'get');
 
+
+    Route::rule('/token', 'consumer/:version.wechat/consumerToken', 'post');
+
 })->middleware('log');
 
 Route::group(':version/consumer/wechat', function () {
     //获取小程序授权userInfo
     Route::rule('/getWxMpUserInfo/:code', 'consumer/:version.wechat/getWxMpUserInfo', 'get');
-})->middleware(['log', 'token']);
+})->middleware(['log']);
 
 // permissions
 Route::group(':version/consumer/permissions', function () {
