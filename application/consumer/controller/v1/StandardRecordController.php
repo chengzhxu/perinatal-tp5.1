@@ -54,9 +54,9 @@ class StandardRecordController
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
         $uuid = str_replace('-', '', uuid());
 
-        StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 1, 2, $uuid);
+        StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 1, 2, $uuid, '', $userInfo['birthId']);
 
-        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid, $userInfo['group_label']);
+        StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', null, 2, 2, $uuid, $userInfo['group_label'], $userInfo['birthId']);
 
         self::returnMsg();
     }
@@ -75,7 +75,8 @@ class StandardRecordController
         $userInfo = $request->userInfo;
 
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $res = $weiXin->queryCommon('t_standard_record',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
         $flag = empty($res) ? 0 : 1;
 
         self::returnMsg(200, ['standardFlag' => $flag]);

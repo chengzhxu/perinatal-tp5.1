@@ -12,7 +12,6 @@
 
 namespace app\common\repo;
 
-
 use app\common\model\ConsumerWeightModel;
 
 class ConsumerWeightRepo
@@ -21,16 +20,16 @@ class ConsumerWeightRepo
     /**
      * 所得孕妇孕周所有的数据
      *
-     * @author   Dylan
-     * @datetime 2019-08-15 17:10
-     *
      * @param $consumerId
-     * @param  array  $where
-     * @param  array  $orderBy
+     * @param array $where
+     * @param array $orderBy
      * @return \think\db\Query
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-15 17:10
+     *
      */
     public static function getConsumerWeight($consumerId, $where = [], $orderBy = [])
     {
@@ -39,12 +38,13 @@ class ConsumerWeightRepo
         } else {
             $where['is_delete'] = 0;
         }
+        $where['delivery_id'] = findConsumerLastDeliveryId($consumerId);
 
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->field(['record_date', 'weight'])
             ->where($where);
 
-        if (!empty($orderBy)) {
+        if ( !empty($orderBy)) {
             $query->order($orderBy);
         }
 
@@ -54,26 +54,28 @@ class ConsumerWeightRepo
     /**
      * 所得孕妇孕周所有的数据
      *
-     * @author   Dylan
-     * @datetime 2019-08-15 17:10
-     *
      * @param $consumerId
-     * @param  array  $where
-     * @param  array  $orderBy
+     * @param array $where
+     * @param array $orderBy
      * @return array
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-15 17:10
+     *
      */
-    public static function getConsumerWeights($consumerId, $where = [], $orderBy = [])
+    public static function getConsumerWeights($consumerId, $where = [], $orderBy = [], $birthId = 0)
     {
         $where[] = ['is_delete', '=', 0];
 
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
+            ->where('delivery_id', '=', $birthId)
             ->field(['record_date', 'weight'])
             ->where($where);
 
-        if (!empty($orderBy)) {
+        if ( !empty($orderBy)) {
             $query->order($orderBy);
         }
 

@@ -323,8 +323,9 @@ class AccurateMethodService
         return $nutrient;
     }
 
-    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate)
+    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 计算两个日期之前相差的天数
         $difference = 1;
@@ -334,7 +335,7 @@ class AccurateMethodService
 
         if (!empty($otherArray) && !isset(current($otherArray)['nutrientValue'])) {
             $bloodSugarModel = new BloodSugarModel();
-            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate, $birthId);
             foreach ($other as $item => $value) {
                 $otherArray[$item]['nutrientValue'] = sprintf("%.1f", $value / $difference);
             }

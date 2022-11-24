@@ -16,6 +16,10 @@ class BloodSugarModel
 
     public function queryBloodSugarInfo($where, $flag, $order = '')
     {
+        if ( !isset($where['result.delivery_id'])) {
+            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
+        }
+
         $field = 'result.id resultId, result.record_date recordDate, 
         case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, 
         result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
@@ -55,6 +59,10 @@ class BloodSugarModel
 
     public function querySpecifiedInfo($where, $field)
     {
+        if ( !isset($where['result.delivery_id'])) {
+            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
+        }
+
         $res = Db::name('t_user_record_result')
             ->alias('result')
             ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
@@ -82,13 +90,16 @@ class BloodSugarModel
     /**
      * 方法描述 查询月每天热量摄入状态
      *
-     * @author   zhd
-     * @date     2020-07-08 11:43:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-07-08 11:43:30
      */
     public function getMonthStatus($date, $where)
     {
+        if ( !isset($where['delivery_id'])) {
+            $where['delivery_id'] = findConsumerLastDeliveryId($where['consumer_id']);
+        }
 
         return Db::name('t_user_kcal_summary')
             ->whereRaw("DATE_FORMAT(record_date, '%Y-%m') = :data", ['data' => $date])
@@ -109,23 +120,26 @@ class BloodSugarModel
     /**
      * 方法描述 查询指定日期的数据
      *
-     * @author   zhd
-     * @date     2020-07-08 18:01:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-07-08 18:01:30
      */
-    public function getDateRecordByFood($date, $consumerId)
+    public function getDateRecordByFood($date, $consumerId, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.is_delete' => 0,
+                    'result.is_delete'    => 0,
                     'indicator.is_delete' => 0,
-                    'result.op_status' => 0,
-                    'result.record_date' => $date,
-                    'result.consumer_id' => $consumerId,
+                    'result.op_status'    => 0,
+                    'result.record_date'  => $date,
+                    'result.consumer_id'  => $consumerId,
+                    'result.delivery_id'  => $birthId,
                 ]
             )
             ->whereRaw("indicator.report_code IN ('meals_record', 'meals_record_plus')")
@@ -136,23 +150,26 @@ class BloodSugarModel
     /**
      * 方法描述 查询指定日期的数据
      *
-     * @author   zhd
-     * @date     2020-07-08 18:01:30
      * @param
      * @name time
      * @return array
+     * @author   zhd
+     * @date     2020-07-08 18:01:30
      */
-    public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode)
+    public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.is_delete' => 0,
-                    'indicator.is_delete' => 0,
-                    'result.op_status' => 0,
-                    'result.consumer_id' => $consumerId,
+                    'result.is_delete'      => 0,
+                    'indicator.is_delete'   => 0,
+                    'result.op_status'      => 0,
+                    'result.consumer_id'    => $consumerId,
+                    'result.delivery_id'    => $birthId,
                     'indicator.report_code' => $reportCode,
                 ]
             )
@@ -166,19 +183,22 @@ class BloodSugarModel
             ->select();
     }
 
-    public function getMaxRecordTime($consumerId)
+    public function getMaxRecordTime($consumerId, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_user_record_result')
             ->alias('result')
             ->join('t_user_indicator indicator', 'result.record_type = indicator.indicator_code')
             ->whereRaw('indicator.report_code in ("meals_record", "meals_record_plus")')
             ->where(
                 [
-                    'result.is_delete' => 0,
-                    'result.op_status' => 0,
+                    'result.is_delete'    => 0,
+                    'result.op_status'    => 0,
                     'indicator.is_delete' => 0,
                     'indicator.op_status' => 0,
-                    'result.consumer_id' => $consumerId,
+                    'result.consumer_id'  => $consumerId,
+                    'result.delivery_id'  => $birthId,
                 ]
             )
             ->field('max(result.record_date) maxDate')
@@ -187,6 +207,10 @@ class BloodSugarModel
 
     public function selectStandardFoodForPlus($where)
     {
+        if ( !isset($where['result.delivery_id'])) {
+            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
+        }
+
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
@@ -213,6 +237,10 @@ class BloodSugarModel
 
     public function selectNutritionAgentForPlus($where)
     {
+        if ( !isset($where['result.delivery_id'])) {
+            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
+        }
+
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
@@ -257,16 +285,17 @@ class BloodSugarModel
     /**
      * 方法描述 查询某天三大营养摄入值
      *
-     * @author   zhd
-     * @date
      * @param $consumerId
      * @param $startDate
      * @param $endDate
      * @name time
      * @return array
+     * @author   zhd
+     * @date
      */
-    public function queryDayNutrientIntake($consumerId, $startDate, $endDate)
+    public function queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -280,6 +309,7 @@ class BloodSugarModel
                     ['result.record_type', '<>', 3007],
                     ['indicator.report_code', '=', 'meals_record_plus'],
                     ['result.consumer_id', '=', $consumerId],
+                    ['result.delivery_id', '=', $birthId],
                     ['result.is_delete', '=', 0],
                     ['result.op_status', '=', 0],
                 ]
@@ -311,16 +341,17 @@ class BloodSugarModel
     /**
      * 方法描述 查询某天三大营养摄入值
      *
-     * @author   zhd
-     * @date
      * @param $consumerId
      * @param $startDate
      * @param $endDate
      * @name time
      * @return array
+     * @author   zhd
+     * @date
      */
-    public function queryOtherNutrition($consumerId, $startDate, $endDate)
+    public function queryOtherNutrition($consumerId, $startDate, $endDate, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -334,6 +365,7 @@ class BloodSugarModel
                     ['result.record_type', '=', 3007],
                     ['indicator.report_code', '=', 'meals_record_plus'],
                     ['result.consumer_id', '=', $consumerId],
+                    ['result.delivery_id', '=', $birthId],
                     ['result.is_delete', '=', 0],
                     ['result.op_status', '=', 0],
                 ]
@@ -360,12 +392,15 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate)
+    public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_user_kcal_summary')
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['is_delete', '=', 0],
                     ['record_date', '>=', $startDate],
                     ['record_date', '<=', $endDate],
@@ -377,12 +412,15 @@ class BloodSugarModel
             ->select();
     }
 
-    public function getKcalByDateBefore($consumerId, $date)
+    public function getKcalByDateBefore($consumerId, $date, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_log_intervention')
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['create_time', '<=', $date],
                     ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]]
                 ]
@@ -393,12 +431,15 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getKcalByDateAfter($consumerId, $date)
+    public function getKcalByDateAfter($consumerId, $date, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_log_intervention')
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['create_time', '>', $date],
                     ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]]
                 ]
@@ -422,20 +463,24 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize)
+    public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name($table)
             ->alias('food')
-            ->join('t_log_choose_food choose', "food.`id` = choose.`food_id` AND choose.`consumer_id` = $consumerId AND choose.`type` = $type", 'left')
+            ->join('t_log_choose_food choose', "food.`id` = choose.`food_id` 
+            AND choose.`consumer_id` = $consumerId AND choose.`delivery_id` = $birthId AND choose.`type` = $type", 'left')
             ->field($field)
             ->whereRaw($where)
             ->order('choose.choose_count desc, food.id asc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
     }
 
-    public function firstBloodSugarInfo($consumerId)
+    public function firstBloodSugarInfo($consumerId, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_indicator')
             ->alias('indicator')
@@ -443,11 +488,12 @@ class BloodSugarModel
             ->where(
                 [
                     'indicator.report_code' => 'blood_sugar_record',
-                    'indicator.is_delete' => 0,
-                    'indicator.op_status' => 0,
-                    'result.op_status' => 0,
-                    'result.is_delete' => 0,
-                    'result.consumer_id' => $consumerId,
+                    'indicator.is_delete'   => 0,
+                    'indicator.op_status'   => 0,
+                    'result.op_status'      => 0,
+                    'result.is_delete'      => 0,
+                    'result.consumer_id'    => $consumerId,
+                    'result.delivery_id'    => $birthId,
                 ]
             )
             ->order('result.record_date asc')
@@ -455,18 +501,20 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getMealType($consumerId, $date)
+    public function getMealType($consumerId, $date, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_record_result')
             ->alias('result')
             ->join('t_user_indicator indicator', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.consumer_id' => $consumerId,
-                    'result.record_date' => $date,
-                    'result.is_delete' => 0,
-                    'result.op_status' => 0,
+                    'result.consumer_id'    => $consumerId,
+                    'result.delivery_id'    => $birthId,
+                    'result.record_date'    => $date,
+                    'result.is_delete'      => 0,
+                    'result.op_status'      => 0,
                     'indicator.report_code' => 'meals_record_plus',
                 ]
             )
@@ -474,10 +522,12 @@ class BloodSugarModel
             ->select();
     }
 
-    public function bloodSugarList($consumerId, $type, $page, $pageSize)
+    public function bloodSugarList($consumerId, $type, $page, $pageSize, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $signType = 8;
+
         return Db::table('t_blood_report')
             ->alias('report')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.sender', 'left')
@@ -485,26 +535,30 @@ class BloodSugarModel
             ->where(
                 [
                     'report.consumer_id' => $consumerId,
-                    'report.is_delete' => 0
+                    'report.delivery_id' => $birthId,
+                    'report.is_delete'   => 0
                 ]
             )
             ->where($type)
             ->field('report.id reportId, report.real_name realName, report.create_time createTime, doctorInfo.real_name doctorRealName, report.hospital_name hospitalName, report.outpatient_name outpatientName, report.is_send isSend, report.is_print isPrint, sign.id signId, sign.is_sign isSign')
             ->order('report.id desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function getMaxRecodeTime($consumerId, $recordCode)
+    public function getMaxRecodeTime($consumerId, $recordCode, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::table('t_user_indicator')
             ->join('indicator')
             ->join('t_user_record_result result', 'indicator.indicator_code = result.record_type')
             ->where(
                 [
                     'indicator.report_code' => $recordCode,
-                    'indicator.is_delete' => 0,
-                    'result.is_delete' => 0,
-                    'result.consumer_id' => $consumerId
+                    'indicator.is_delete'   => 0,
+                    'result.is_delete'      => 0,
+                    'result.consumer_id'    => $consumerId,
+                    'result.delivery_id'    => $birthId
                 ]
             )
             ->field('max(record_date) recordDate')

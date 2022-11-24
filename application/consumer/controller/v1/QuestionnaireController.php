@@ -88,7 +88,7 @@ class QuestionnaireController
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         $questionnaireModel = new QuestionnaireModel();
-        $result = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize);
+        $result = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize, $userInfo['birthId']);
 
         self::returnMsg(200, $result);
     }
@@ -112,6 +112,7 @@ class QuestionnaireController
         $weiXin = new Weixin();
         $where = [
             'consumer_id' => $userInfo['id'],
+            'delivery_id' => $userInfo['birthId'],
             'is_delete'   => 0,
             'pregnancy_state' => $pregnancyState,
         ];
@@ -159,21 +160,21 @@ class QuestionnaireController
         ];
         switch ($type) {
             case 1 :
-                $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
-                $report = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
+                $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $userInfo['birthId']);
+                $report = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
                 $result['report']['recordDate'] = $report['recordDate'];
                 $result['report']['nutritionFlag'] = $report['nutritionFlag'];
                 $reportId = $report['id'];
                 break;
             case 2 :
-                $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $userInfo['birthId']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
                 $reportId = $result['report']['id'];
                 break;
             case 3 :
-                $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
-                $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
+                $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $userInfo['birthId']);
+                $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
                 $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 $reportId = $result['report']['id'];
@@ -183,12 +184,14 @@ class QuestionnaireController
         $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
-        $lifeAndSport = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id']);
+        $lifeAndSport = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id'], $userInfo['birthId']);
         $result['lifeList'] = $lifeAndSport['life'];
         $result['sportList'] = $lifeAndSport['sport']['sportList'];
 
         $weiXin = new Weixin();
-        $reason = $weiXin->queryCommonOrder('t_log_evaluation_reject', ['report_id' => $reportId, 'is_delete' => 0, 'type' => 2, 'consumer_id' => $userInfo['id']], 'reason', 'id desc');
+        $reason = $weiXin->queryCommonOrder('t_log_evaluation_reject',
+            ['report_id' => $reportId, 'is_delete' => 0, 'type' => 2, 'consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId']],
+            'reason', 'id desc');
 
         $result['reason'] = $reason['reason'];
 
@@ -221,8 +224,8 @@ class QuestionnaireController
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
 
-        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
-        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $userInfo['birthId']);
+        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
 
         $result = [
             'userInfo' => [
@@ -252,7 +255,7 @@ class QuestionnaireController
         $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
 
         // 1.3 生活方式及身体活动评估报告
-        $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id']);
+        $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id'], $userInfo['birthId']);
 
         //3.1 加入体重模块信息
         $consumer->births = $ffqInfo['currentBirths'];

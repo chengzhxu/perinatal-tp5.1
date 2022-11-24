@@ -35,8 +35,10 @@ class ConsumerWeightRepo extends base
      */
     public static function get7DayWeight($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $weights = ConsumerWeightModel::where('consumer_id', '=', $consumerId)
             ->where('is_delete', '=', 0)
+            ->where('delivery_id', '=', $birthId)
             ->order('record_date', 'DESC')
             ->limit(7)
             ->select()
@@ -59,7 +61,7 @@ class ConsumerWeightRepo extends base
      * @datetime 2019-08-13 14:34
      *
      */
-    public static function getMonthWeight($consumerId, $yearMonth = NULL)
+    public static function getMonthWeight($consumerId, $yearMonth = NULL, $birthId = 0)
     {
         if (empty($yearMonth)) { // 默认当月
             $startDate = date('Y-m-01');
@@ -68,12 +70,14 @@ class ConsumerWeightRepo extends base
         }
 
         $endDate = date('Y-m-01', strtotime($startDate . ' +1 month'));
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weights = ConsumerWeightModel::where('consumer_id', '=', $consumerId)
             ->field(['record_date' => 'date', 'weight'])
             ->where('is_delete', '=', 0)
             ->where('record_date', '>=', $startDate)
             ->where('record_date', '<', $endDate)
+            ->where('delivery_id', '=', $birthId)
             ->whereNotNull('weight')
             ->order('record_date', 'ASC')
             ->select()
@@ -85,8 +89,11 @@ class ConsumerWeightRepo extends base
 
     public static function selectConsumerPregnancyWeight($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
+
         return ConsumerPregnancyWeightModel::where('consumer_id', '=', $consumerId)
             ->where('is_delete = 0')
+            ->where('delivery_id', '=', $birthId)
             ->where('weight_change IS NOT NULL')
             ->where('gestation_age >= 13')
             ->order('gestation_age DESC')
@@ -116,8 +123,10 @@ class ConsumerWeightRepo extends base
             $consumer = WxConsumerInfoRepo::getConsumerBy($params['consumerId']);
             if ( !$consumer) return ['code' => 5103, 'msg' => '用户获取失败'];
 
+            $birthId        = findConsumerLastDeliveryId($params['consumerId']);
             $consumerWeight = ConsumerWeightModel::where('record_date', $params['date'])
                 ->where('consumer_id', $params['consumerId'])
+                ->where('delivery_id', $birthId)
                 ->where('is_delete', 0)
                 ->find();
 
@@ -133,6 +142,7 @@ class ConsumerWeightRepo extends base
             //记录log
             $log = [
                 'consumer_id' => $params['consumerId'],
+                'delivery_id' => $birthId,
                 'doctor_id'   => $params['doctorId'],
                 'record_id'   => $consumerWeight->id,
                 'weight'      => $params['weight'],

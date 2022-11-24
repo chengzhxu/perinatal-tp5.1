@@ -38,8 +38,10 @@ class BioChemicalService
         Db::startTrans();
         try {
             $biochemicalModel = new BiochemicalModel();
+            $birthId = findConsumerLastDeliveryId($consumerId);
             $where            = [
                 'results.consumer_id' => $consumerId,
+                'results.delivery_id' => $birthId,
                 'results.report_date' => $data['reportDate'],
                 'report.report_code'  => $data['reportCode'],
                 'report.is_delete'    => 0,
@@ -75,6 +77,7 @@ class BioChemicalService
                     't_biochemical_results',
                     [
                         'consumer_id'       => $consumerId,
+                        'delivery_id'       => $birthId,
                         'indicator_code'    => $value['indicatorCode'],
                         'report_date'       => $data['reportDate'],
                         'user_result_value' => $value['value'],
@@ -129,8 +132,10 @@ class BioChemicalService
      */
     public static function deleteBiochemical($data, $consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
             'results.consumer_id' => $consumerId,
+            'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
             'report.is_delete'    => 0,
@@ -150,6 +155,7 @@ class BioChemicalService
                 't_biochemical_results',
                 [
                     'consumer_id'    => $consumerId,
+                    'delivery_id'    => $birthId,
                     'indicator_code' => $value['indicatorCode'],
                     'report_date'    => $data['reportDate'],
                     'is_delete'      => 0,

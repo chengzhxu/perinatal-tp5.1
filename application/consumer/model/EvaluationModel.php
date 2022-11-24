@@ -10,7 +10,8 @@
  * @since       Version 1.0.0
  */
 
-namespace app\consumer\model;;
+namespace app\consumer\model;
+;
 
 use think\Db;
 use think\Model;
@@ -30,7 +31,7 @@ class EvaluationModel extends Model
     public function queryRejectedReason($userInfo, $type)
     {
         $birthId = findConsumerLastDeliveryId($userInfo['id']);
-        $reject = Db::name('t_log_evaluation_reject')
+        $reject  = Db::name('t_log_evaluation_reject')
             ->alias('reject')
             ->join('t_sys_dict_item item', 'reject.reason_type = item.item_key')
             ->where(
@@ -54,12 +55,14 @@ class EvaluationModel extends Model
 
     public function getVisitList($consumerId, $isOne = FALSE)
     {
-        $db = Db::table('t_consumer_visit visit')
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $db      = Db::table('t_consumer_visit visit')
             ->join('t_hospital_outpatient hospitalOutpatient', 'visit.rel_outpatient_id = hospitalOutpatient.id')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
             ->where(
                 [
                     ['visit.consumer_id', '=', $consumerId],
+                    ['visit.delivery_id', '=', $birthId],
                     ['visit.is_delete', '=', 0],
                     ['visit.op_status', '=', 0],
                     ['visit.appointment_date', '>=', date('Y-m-d')],
@@ -75,7 +78,7 @@ class EvaluationModel extends Model
   visit.appointment_date appointmentDate,
   visit.remark ');
 
-        if($isOne) return $db->find();
+        if ($isOne) return $db->find();
 
         return $db->select();
     }

@@ -146,6 +146,7 @@ class InterventionModel
         $where = [
             'doctorInfo.is_delete'     => 0,
             'intervention.consumer_id' => $data['consumerId'],
+            'intervention.delivery_id' => $data['birthId'],
             'intervention.is_delete'   => 0,
             'intervention.pregnancy_state' => $data['pregnancyState'],
             'intervention.extra_type' => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,

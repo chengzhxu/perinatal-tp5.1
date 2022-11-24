@@ -605,8 +605,8 @@ class StudioService
             if ( !$hospital) return [];
 
             //孕育阶段所有工具
-            $field          = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
-            $dictList       = $hospitalModel->queryDataDict(Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]], [], 'asc', $field);
+            $field    = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
+            $dictList = $hospitalModel->queryDataDict(Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]], [], 'asc', $field);
 
             //医院控制工具（关闭）
             $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
@@ -656,7 +656,8 @@ class StudioService
     {
         if ( !$toolType || !$userInfo) return [];
 
-        $result = NULL;
+        $result  = NULL;
+        $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         switch ($toolType) {
             case 'weight_tool':         //体重
@@ -679,6 +680,7 @@ class StudioService
                         where indicator.report_code in ('meals_record', 'meals_record_plus')  
                         and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
                         and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . "
+                        and result.delivery_id = " . $birthId . "
                         order by result.record_date desc, indicator.sort desc LIMIT 1";
                 $res = (new Weixin())->queryBySql($sql);
                 if ($res) $result = $res[0];
@@ -697,7 +699,7 @@ class StudioService
                             where indicator.report_code = 'blood_sugar_record' 
                             and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
                             and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
-                            and result.record_value != ''
+                            and result.delivery_id = " . $birthId . " and result.record_value != ''
                         )
                         order by result.record_date desc";
                 $result = (new Weixin())->queryBySql($sql);
@@ -710,13 +712,13 @@ class StudioService
                             where indicator.report_code = 'motion_record' 
                             and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
                             and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
-                            order by result.record_date desc limit 1";
+                            and result.delivery_id = " . $birthId . " order by result.record_date desc limit 1";
                 $res = (new Weixin())->queryBySql($sql);
                 if ($res) $result = $res[0];
                 break;
             case 'blood_pressure_tool':         //血压
                 $field  = 'record_date recordDate, high_pressure highVal, low_pressure lowVal';
-                $where  = ['consumer_id' => $userInfo['id'], 'is_delete' => 0];
+                $where  = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0];
                 $order  = 'record_time desc';
                 $result = (new Weixin())->queryCommonOrder('t_consumer_blood_pressure_record', $where, $field, $order);
                 break;
@@ -732,21 +734,22 @@ class StudioService
     {
         if ( !$consumerId) return [];
 
-        $sql = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $sql     = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
                         result.record_value recordValue, result.value_unit valueUnit, result.extra_type extraType
                         from t_user_record_result result 
                         inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
 												inner join t_medicine_list medicine on medicine.id = result.record_key 
                         where indicator.report_code = 'use_medicine_record' 
                         and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
-                        and indicator.op_status = 0 and result.consumer_id = " . $consumerId . "
-                        and result.record_value != '' and result.record_date = (
+                        and indicator.op_status = 0 and result.consumer_id = {$consumerId} 
+                        and result.delivery_id = {$birthId} and result.record_value != '' and result.record_date = (
                             select max(result.record_date) from t_user_record_result result  
                             inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
                             where indicator.report_code = 'use_medicine_record' 
                             and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
-                            and indicator.op_status = 0 and result.consumer_id = " . $consumerId . "
-                            and result.record_value != ''
+                            and indicator.op_status = 0 and result.consumer_id = {$consumerId} 
+                            and result.delivery_id = {$birthId} and result.record_value != ''
                         )
                         order by result.create_time desc";
 
@@ -766,12 +769,13 @@ class StudioService
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
+        $birthId  = findConsumerLastDeliveryId($consumerId);
         $bloodSql = "select r.record_value, r.value_unit, i.indicator_name 
                             from t_user_record_result r 
                             inner join t_user_indicator i on i.indicator_code = r.record_type 
                             where i.report_code = 'blood_sugar_record' 
                             and r.record_date = '" . $date . "' and r.record_value is not null 
-                            and consumer_id = " . $consumerId . " and r.is_delete = 0 
+                            and consumer_id = " . $consumerId . " and delivery_id = " . $birthId . " and r.is_delete = 0 
                             order by i.sort desc limit 1";
         $bloodRes = (new Weixin())->queryBySql($bloodSql);
         if ($bloodRes) {
@@ -797,9 +801,10 @@ class StudioService
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $sql = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
-                    and is_delete = 0 order by record_date desc limit 2";
-        $res = (new Weixin())->queryBySql($sql);
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $sql     = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
+                   and delivery_id = {$birthId} and is_delete = 0 order by record_date desc limit 2";
+        $res     = (new Weixin())->queryBySql($sql);
         if ($res) {
             if ($res[0]['record_date'] != $date) return [];
 
@@ -834,11 +839,13 @@ class StudioService
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $sql = "select sum(r.record_value) recordValue from t_user_record_result r 
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $sql     = "select sum(r.record_value) recordValue from t_user_record_result r 
                 inner join t_user_indicator i on i.indicator_code = r.record_type 
             where i.report_code = 'motion_record' and r.record_date = '" . $date . "'
-            and consumer_id = " . $consumerId . " and r.is_delete = 0 and r.op_status = 0";
-        $res = (new Weixin())->queryBySql($sql);
+            and consumer_id = " . $consumerId . " and delivery_id = " . $birthId . " 
+            and r.is_delete = 0 and r.op_status = 0";
+        $res     = (new Weixin())->queryBySql($sql);
         if ($res && !empty($res[0]['recordValue'])) {
             return [
                 'value' => $res[0]['recordValue'],
@@ -857,12 +864,14 @@ class StudioService
         if ( !$consumerId || !$userInfo) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $model = new Weixin();
-        $group = $userInfo['group_label'];
+        $model   = new Weixin();
+        $group   = $userInfo['group_label'];
+        $birthId = $this->findConsumerNextVisit($consumerId);
         // 查询用户热卡记录表
         $userKcalSummary = $model->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
                 'record_date' => $date,
                 'is_delete'   => 0,
             ],
@@ -876,6 +885,7 @@ class StudioService
         $res                   = $model->queryCommonOrder('t_log_intervention',
             [
                 'consumer_id'     => $consumerId,
+                'delivery_id'     => $birthId,
                 'is_delete'       => 0, 'op_status' => 0,
                 'pregnancy_state' => Constant::PREGNANCY_STATE[1]
             ],

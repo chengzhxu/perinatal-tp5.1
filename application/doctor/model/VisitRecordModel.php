@@ -2,7 +2,6 @@
 
 namespace app\doctor\model;
 
-
 use app\utils\Constant;
 use think\Db;
 use think\Model;
@@ -17,7 +16,7 @@ class VisitRecordModel extends Model
 
     static function getInstance()
     {
-        if (false == (self::$instance instanceof self)) {
+        if (FALSE == (self::$instance instanceof self)) {
             self::$instance = new self();
         }
 
@@ -27,13 +26,16 @@ class VisitRecordModel extends Model
 
     /**
      * GDM
-    */
-    public function getInterventionList(array $params){
-        $where = [
+     */
+    public function getInterventionList(array $params)
+    {
+        $where    = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0
+            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'is_delete'   => 0
         ];
         $gdmField = ["id", "create_time as createTime", "current_group as groupLabel", "extra_type as extraType", "is_send as isSend"];
+
         return Db::name('t_log_intervention')
             ->where($where)->field($gdmField)
             ->order('id desc')
@@ -43,15 +45,18 @@ class VisitRecordModel extends Model
 
     /**
      * 高危筛查
-    */
-    public function getRiskList(array $params){
+     */
+    public function getRiskList(array $params)
+    {
         $where = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0,
-            'is_audio' => 0
+            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'is_delete'   => 0,
+            'is_audio'    => 0
         ];
 
         $riskField = ["id", "create_time as createTime", "group_label as groupLabel", "is_send as isSend"];
+
         return Db::name('t_risk_screening_result')
             ->where($where)->field($riskField)
             ->order('id desc')
@@ -61,13 +66,16 @@ class VisitRecordModel extends Model
     /**
      * FFQ
      */
-    public function getFfqList(array $params){
+    public function getFfqList(array $params)
+    {
         $where = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0,
+            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'is_delete'   => 0,
         ];
 
         $riskField = ["id", "create_time as createTime", "operation_token as operationToken", "is_send as isSend"];
+
         return Db::name('t_ffq_questionnaire_result')
             ->where($where)->field($riskField)
             ->select();
@@ -77,13 +85,16 @@ class VisitRecordModel extends Model
     /**
      * 膳食
      */
-    public function getFoodList(array $params){
+    public function getFoodList(array $params)
+    {
         $where = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0,
+            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'is_delete'   => 0,
         ];
 
         $riskField = ["id", "create_time as createTime", "channel_type as channelType", "is_send as isSend"];
+
         return Db::name('t_food_accurate')
             ->where($where)->field($riskField)
             ->select();
@@ -92,14 +103,17 @@ class VisitRecordModel extends Model
 
     /**
      * 体重
-    */
-    public function getWeightList(array $params){
+     */
+    public function getWeightList(array $params)
+    {
         $where = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0,
+            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'is_delete'   => 0,
         ];
 
         $riskField = ["id", "record_date as recordDate", "create_time as createTime", "is_send as isSend"];
+
         return Db::name('t_weight_report')
             ->where($where)->field($riskField)
             ->select();
@@ -108,14 +122,16 @@ class VisitRecordModel extends Model
 
     /**
      * 血糖预防报告
-    */
-    public function getBloodList(array $params){
+     */
+    public function getBloodList(array $params)
+    {
         $where = [
             'consumer_id' => $params['consumerId'],
-            'is_delete' => 0,
+            'is_delete'   => 0,
         ];
 
         $riskField = ["id", "record_date as recordDate", "create_time as createTime", "is_send as isSend"];
+
         return Db::name('t_blood_report')
             ->where($where)->field($riskField)
             ->select();
@@ -129,7 +145,7 @@ class VisitRecordModel extends Model
             ['is_delete', '=', 0],
             ['visit_time', 'like', $date . '%']
         ];
-        $res = Db::table($this->table)->where($where)->field('count(DISTINCT(consumer_id)) num')->find();
+        $res   = Db::table($this->table)->where($where)->field('count(DISTINCT(consumer_id)) num')->find();
 
         return $res ? $res['num'] : 0;
     }
@@ -146,9 +162,9 @@ class VisitRecordModel extends Model
             ->field('consumer_id')
             ->group('consumer_id')
             ->select();
-        $visitIdArr = array_column($consumerArr, 'consumer_id');
+        $visitIdArr  = array_column($consumerArr, 'consumer_id');
 
-        if( !$visitIdArr) return 0;
+        if ( !$visitIdArr) return 0;
 
         $visitWhere[] = ['consumer_id', 'in', $visitIdArr];
 

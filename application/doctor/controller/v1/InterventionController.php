@@ -1009,6 +1009,7 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $data['birthId']    = findConsumerLastDeliveryId($data['consumerId']);
         $data['hospitalId'] = $this->userInfo['hospital_id'];
         $data['doctorId']   = $this->userInfo['id'];
         $data['page']       = $data['page'] == NULL ? 1 : $data['page'];

@@ -284,6 +284,7 @@ class MedicineController
             'result.is_delete'      => 0,
             'result.op_status'      => 0,
             'result.consumer_id'    => $userInfo['id'],
+            'result.delivery_id'    => $userInfo['birthId'],
             'indicator.report_code' => $recordCode,
             'indicator.is_delete'   => 0,
             'indicator.op_status'   => 0,

@@ -12,7 +12,6 @@
 
 namespace app\common\repo;
 
-
 use app\common\model\ConsumerPregnancyWeightModel;
 use think\Db;
 
@@ -23,16 +22,16 @@ class ConsumerPregnancyWeightRepo
     /**
      * 所得孕妇孕周所有的数据
      *
-     * @author   Dylan
-     * @datetime 2019-08-15 17:10
-     *
      * @param $consumerId
-     * @param  array  $where
-     * @param  array  $orderBy
+     * @param array $where
+     * @param array $orderBy
      * @return \think\db\Query
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-15 17:10
+     *
      */
     public static function getConsumerPregnancyWeight($consumerId, $where = [], $orderBy = [])
     {
@@ -41,7 +40,7 @@ class ConsumerPregnancyWeightRepo
         $query = ConsumerPregnancyWeightModel::where('consumer_id', $consumerId)
             ->where($where);
 
-        if (!empty($orderBy)) {
+        if ( !empty($orderBy)) {
             $query->order($orderBy);
         }
 
@@ -51,14 +50,14 @@ class ConsumerPregnancyWeightRepo
     /**
      * 更新孕妇体重数据
      *
-     * @author   Dylan
-     * @datetime 2019-08-16 16:23
-     *
      * @param $data
      * @param $where
      * @return int|string
      * @throws \think\Exception
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2019-08-16 16:23
+     *
      */
     public static function updateData($data, $where)
     {
@@ -83,7 +82,7 @@ class ConsumerPregnancyWeightRepo
      * @datetime 2019/8/1 17:23
      *
      */
-    public static function weightCurve($consumerId)
+    public static function weightCurve($consumerId, $birthId)
     {
         $res = Db::name("t_consumer_pregnancy_weight")
             ->field("
@@ -96,6 +95,7 @@ class ConsumerPregnancyWeightRepo
             )
             ->whereRaw("is_delete = 0")
             ->where("consumer_id", $consumerId)
+            ->where("delivery_id", $birthId)
             ->order("gestation_age", 'asc')
             ->limit(41)
             ->select();
@@ -114,7 +114,7 @@ class ConsumerPregnancyWeightRepo
      * @author   rule
      * @datetime 2019/8/3 11:21
      */
-    public static function lastCurveWeight($consumerId)
+    public static function lastCurveWeight($consumerId, $birthId)
     {
         $res = Db::name("t_wx_consumer_info")
             ->field("	round(w.weight_change, 2) weightChange,w.gestation_age gestationAge,w.id wid, w.weight_low_limit AS lowLimit, w.weight_upper_limit AS upperLimit, weight_midline_limit AS midlineLimit")
@@ -122,14 +122,15 @@ class ConsumerPregnancyWeightRepo
             ->join("t_consumer_pregnancy_weight w", "t.id = w.consumer_id ")
             ->where("w.weight_change IS NOT NULL AND w.is_delete = 0 ")
             ->where("w.consumer_id", $consumerId)
+            ->where("w.delivery_id", $birthId)
             ->order("w.gestation_age", "desc")
             ->limit(1)
             ->find();
 
         //去除小数末尾的0
-        if($res){
-            $res['lowLimit'] = floatval($res['lowLimit']);
-            $res['upperLimit'] = floatval($res['upperLimit']);
+        if ($res) {
+            $res['lowLimit']     = floatval($res['lowLimit']);
+            $res['upperLimit']   = floatval($res['upperLimit']);
             $res['midlineLimit'] = floatval($res['midlineLimit']);
         }
 
@@ -139,17 +140,23 @@ class ConsumerPregnancyWeightRepo
     /**
      * 删除体重曲线
      *
-     * @author   Dylan
-     * @datetime 2020/4/7 14:54
-     *
      * @param $consumerId
      * @return int
      * @throws \think\Exception
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2020/4/7 14:54
+     *
      */
     public static function delCurveWeight($consumerId)
     {
-        return Db::name('t_consumer_pregnancy_weight')->where('consumer_id','=', $consumerId)->delete();
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $where   = [
+            'consumer_id' => $consumerId,
+            'delivery_id' => $birthId
+        ];
+
+        return Db::name('t_consumer_pregnancy_weight')->where($where)->delete();
     }
 
 }

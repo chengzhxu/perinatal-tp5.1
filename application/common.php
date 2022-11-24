@@ -11,6 +11,8 @@
 
 // 应用公共文件
 use app\common\logic\wechat\WechatUtilNew;
+use app\consumer\service\BirthService;
+use app\common\service\DeliveryService;
 use app\utils\Constant;
 use phpmailer\PHPMailer;
 use think\facade\Cache;
@@ -871,6 +873,13 @@ if ( !function_exists('get_client_ip')) {
     {
         if ( !$consumerId) return FALSE;
 
-        return Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
+        $birthId = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
+        if ( !$birthId) {
+            (new BirthService())->initConsumerBirth($consumerId);
+            $birth   = (new DeliveryService())->findLastBirth($consumerId, 'id');
+            $birthId = $birth ? $birth['id'] : 0;
+        }
+
+        return $birthId;
     }
 }

@@ -56,6 +56,7 @@ class BiochemicalController
 
         $data = [
             'results.consumer_id' => $userInfo['id'],
+            'results.delivery_id' => $userInfo['birthId'],
             'report.is_delete'    => 0,
             'report.op_status'    => 0,
             'results.is_delete'   => 0,
@@ -120,6 +121,7 @@ class BiochemicalController
         }
         $where         = [
             'results.consumer_id' => $userInfo['id'],
+            'results.delivery_id' => $userInfo['birthId'],
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
             'report.is_delete'    => 0,
@@ -178,6 +180,7 @@ class BiochemicalController
                     't_biochemical_results',
                     [
                         'consumer_id'    => $userInfo['id'],
+                        'delivery_id'    => $userInfo['birthId'],
                         'indicator_code' => $value['indicatorCode'],
                         'report_date'    => $data['reportDate'],
                         'is_delete'      => 0,

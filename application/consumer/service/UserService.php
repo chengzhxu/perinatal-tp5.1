@@ -85,7 +85,7 @@ class UserService
         }
     }
 
-    public function saveUserInfo(array $params, array $filter)
+    public function saveUserInfo(array $params, array $filter, $birthId)
     {
         if (empty($params) || empty($filter)) {
             return FALSE;
@@ -144,7 +144,8 @@ class UserService
             $consumer->id = $user['id'];
 
             if ($bmi && ($user['height'] != $params['height'] || $user['pregnancy_weight'] != $params['pregnancyWeight'])) {
-                $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $user['id'], 'is_delete' => 0, 'op_status' => 0]);
+                $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight',
+                    ['consumer_id' => $user['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0]);
                 if ($count == 0) {
                     $weightService->resetCurve($user['id'], $bmi);
                 } else {

@@ -19,8 +19,10 @@ class BloodPressureService
     {
         if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-        $where = [
+        $birthId = findConsumerLastDeliveryId($params['consumer_id']);
+        $where   = [
             'consumer_id' => $params['consumer_id'],
+            'delivery_id' => $birthId,
             'is_delete'   => 0
         ];
         if ( !empty($params['date'])) $where['record_date'] = $params['date'];
@@ -192,15 +194,15 @@ class BloodPressureService
      * 检查血压值是否在正常范围内
      *
      * @return int  - 0:正常； 1：过高； 2：过低
-    */
+     */
     private function checkBloodPressureVal($highVal = 0, $lowVal = 0, $flag = 'all')
     {
         if ($flag == 'high') {         //高压
-            if($highVal >= $this->bloodPressureHighArr[1]) return 1;
-            if($highVal < $this->bloodPressureHighArr[0]) return 2;
+            if ($highVal >= $this->bloodPressureHighArr[1]) return 1;
+            if ($highVal < $this->bloodPressureHighArr[0]) return 2;
         } else if ($flag == 'low') {
-            if($lowVal >= $this->bloodPressureLowArr[1]) return 1;
-            if($lowVal < $this->bloodPressureLowArr[0]) return 2;
+            if ($lowVal >= $this->bloodPressureLowArr[1]) return 1;
+            if ($lowVal < $this->bloodPressureLowArr[0]) return 2;
         } else {
             if ($highVal < $this->bloodPressureHighArr[0] || $highVal >= $this->bloodPressureHighArr[1] ||
                 $lowVal < $this->bloodPressureLowArr[0] || $lowVal >= $this->bloodPressureLowArr[1]) {
@@ -227,7 +229,7 @@ class BloodPressureService
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
 
-            $model = new Weixin();
+            $model  = new Weixin();
             $sql    = "select record_time, high_pressure, low_pressure from " . $this->table . " 
                 where consumer_id = " . $params['consumer_id'] . " and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time";

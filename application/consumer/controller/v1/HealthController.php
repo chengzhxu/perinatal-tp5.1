@@ -268,7 +268,8 @@ class HealthController extends Controller
         $rejectFfqStatus    = isset($rejectFfq[Constant::PREGNANCY_STATE[1]]) ? $rejectFfq[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
         $rejectPregnancyFfq = isset($rejectFfq[Constant::PREGNANCY_STATE[0]]) ? $rejectFfq[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
-        $riskCount = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $riskWhere = ['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => findConsumerLastDeliveryId($consumerId)];
+        $riskCount = $weiXin->countCommon('t_risk_screening_result', $riskWhere);
 
         $risk = $riskCount == 0 ? 0 : 1;
 
@@ -370,7 +371,8 @@ class HealthController extends Controller
     {
         $userInfo = $request->userInfo;
 
-        $where = ['consumer_id' => $userInfo['id'], 'is_delete' => 0];
+        $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        $where   = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0];
         (new Weixin())->updateCommon('t_message_center', $where, ['is_review' => 1]);
 
         self::returnMsg(200, []);

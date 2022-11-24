@@ -335,13 +335,15 @@ class EventService
         return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
     }
 
-    private function kcalCalculate($data)
+    private function kcalCalculate($data, $birthId = 0)
     {
         $weiXin = new Weixin();
 
         // 1. 查询该条记录的信息
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $queryWhere = [
             'consumer_id' => $data['consumerId'],
+            'delivery_id' => $birthId,
             'record_date' => $data['recordDate'],
             'record_type' => $data['recordType'],
             'record_key'  => $data['recordKey'],
@@ -372,8 +374,9 @@ class EventService
         // 1.3 查询用户今日热卡记录汇总表
         $summary = $weiXin->queryCommon('t_user_kcal_summary', [
             'consumer_id' => $data['consumerId'],
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
-            'record_date' => $data['recordDate']
+            'record_date' => $data['recordDate'],
         ], '*');
 
         // 查询食物热卡
@@ -387,6 +390,7 @@ class EventService
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $data['consumerId'],
+                    'delivery_id' => $birthId,
                     'record_date' => $data['recordDate']
                 ],
                 [
@@ -398,6 +402,7 @@ class EventService
 
             $weiXin->insertCommon('t_user_kcal_summary', [
                 'consumer_id' => $data['consumerId'],
+                'delivery_id' => $birthId,
                 'record_date' => $data['recordDate'],
                 'total_kcal'  => $summary['total_kcal'] - $minus + $plus,
                 $field        => $summary[$field] - $minus + $plus,

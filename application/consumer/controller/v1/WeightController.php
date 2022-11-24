@@ -12,7 +12,6 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -38,33 +37,34 @@ class WeightController extends Controller
     /**
      * 体重首页
      *
-     * @author   Dylan
-     * @datetime 2019-08-06 20:48
-     *
-     * @param  Request  $request
+     * @param Request $request
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-06 20:48
+     *
      */
     public function index(Request $request)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId    = findConsumerLastDeliveryId($consumerId);
 
         $params = $request->param();
         // TODO 校验参数
-        isset($params['date']) || $params['date'] = null;
+        isset($params['date']) || $params['date'] = NULL;
 
-        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $params['date']);
+        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $params['date'], $birthId);
 
         $data = [
             'list' => $list
         ];
 
         /** 查询记体重方式 */
-        $weiXin = new Weixin();
+        $weiXin       = new Weixin();
         $weightMethod = $weiXin->queryCommon('t_log_weight_method', ['consumer_id' => $consumerId], 'weight_method');
-        if (!empty($weightMethod)) {
+        if ( !empty($weightMethod)) {
             $data['weightMethod'] = $weightMethod['weight_method'];
         } else {
             $weiXin->insertCommon('t_log_weight_method', ['consumer_id' => $consumerId]);
@@ -77,30 +77,29 @@ class WeightController extends Controller
     /**
      * 编辑体重
      *
-     * @author   Dylan
-     * @datetime 2019-08-06 20:49
-     *
-     * @param  Request  $request
-     * @param  WeightService  $weightService
+     * @param Request $request
+     * @param WeightService $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      * @throws \think\Exception
+     * @author   Dylan
+     * @datetime 2019-08-06 20:49
+     *
      */
     public function day(Request $request, WeightService $weightService)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $params = $request->param();
 
         $validate = new ConsumerWeightValidate;
-        if (!$validate->scene('day')->check($params)) {
+        if ( !$validate->scene('day')->check($params)) {
             self::returnMsg(6100, [], $validate->getError());
         }
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-
 
         $remark = isset($params['remark']) ? $params['remark'] : '';
 
@@ -108,8 +107,8 @@ class WeightController extends Controller
 
         if (isset($params['weightMethod'])) {
             $weiXin = new Weixin();
-            $flag = 0;
-            if ($params['weightMethod'] == true) {
+            $flag   = 0;
+            if ($params['weightMethod'] == TRUE) {
                 $flag = 1;
             }
             $weiXin->updateCommon('t_log_weight_method', ['consumer_id' => $consumerId], ['weight_method' => $flag]);
@@ -121,18 +120,18 @@ class WeightController extends Controller
     /**
      * 体重曲线
      *
-     * @author   Dylan
-     * @datetime 2019-08-06 20:50
-     *
-     * @param  Request  $request
-     * @param  \app\common\service\WeightService  $weightService
+     * @param Request $request
+     * @param \app\common\service\WeightService $weightService
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-06 20:50
+     *
      */
     public function curve(Request $request, \app\common\service\WeightService $weightService)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $date = $request->get('date', date('Y-m-d', time()));
@@ -148,19 +147,24 @@ class WeightController extends Controller
     /**
      * 方法描述 获取体重记录列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-10 16:21:30
      * @name time
-     * @param Request $request
      */
     public function getWeightReportList(Request $request)
     {
         $userInfo = $request->userInfo;
-        $page = $request->get("page", 1);
+        $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
 
         $WeightModel = new WeightModel();
-        $data = $WeightModel->getWeightReportList(['report.consumer_id' => $userInfo['id'], 'report.is_send' => 1], $page, $pageSize);
+        $where       = [
+            'report.consumer_id' => $userInfo['id'],
+            'report.delivery_id' => $userInfo['birthId'],
+            'report.is_send'     => 1
+        ];
+        $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);
 
         self::returnMsg(200, $data);
     }
@@ -168,10 +172,10 @@ class WeightController extends Controller
     /**
      * 方法描述 查询体重报告详情
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-12-10 16:51:30
      * @name time
-     * @param Request $request
      */
     public function getWeightReportInfo(Request $request)
     {
@@ -184,7 +188,7 @@ class WeightController extends Controller
         }
 
         $weightService = new WeightService();
-        $result = $weightService->getWeightReportInfo($userInfo['id'], $reportId, TRUE);
+        $result        = $weightService->getWeightReportInfo($userInfo['id'], $reportId, TRUE);
 
         if (isset($result['weight']['weightInfo']['currentWeight'])) {
             $result['weight']['currentWeight'] = $result['weight']['weightInfo']['currentWeight'];

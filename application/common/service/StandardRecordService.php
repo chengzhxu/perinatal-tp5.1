@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\StandardRecordModel;
@@ -23,57 +22,61 @@ use app\utils\Constant;
 class StandardRecordService
 {
 
-    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid, $groupLabel = '')
+    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid, $groupLabel = '', $birthId = 0)
     {
 
         $weiXin = new Weixin();
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $insert = [
-            'report_id' => $reportId,
-            'record_type' => $recordType,
+            'report_id'       => $reportId,
+            'record_type'     => $recordType,
             'operation_token' => $uuid,
-            'report_type' => $reportType,
-            'consumer_id' => $consumerId,
-            'pregnancy' => $pregnancy,
+            'report_type'     => $reportType,
+            'consumer_id'     => $consumerId,
+            'delivery_id'     => $birthId,
+            'pregnancy'       => $pregnancy,
         ];
 
         if ($recordType == 2) {
-            $result = StandardRecordService::conclusion($answerList, $pregnancy, $consumerId, $groupLabel);
+            $result               = StandardRecordService::conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId);
             $insert['conclusion'] = $result['conclusion'];
-            $insert['advice'] = json_encode($result, JSON_UNESCAPED_UNICODE);
+            $insert['advice']     = json_encode($result, JSON_UNESCAPED_UNICODE);
         }
 
         $weiXin->insertCommon("t_standard_record", $insert);
 
         foreach ($answerList as $item => $value) {
 
-            $advice = '';
+            $advice     = '';
             $conclusion = '';
             if ($recordType == 1 && $value['answer'] != '') {
-                $advice = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'];
+                $advice     = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'];
                 $conclusion = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['conclusion'];
             }
             $weiXin->insertCommon("t_standard_record_info",
                 [
-                    'report_id' => $reportId,
-                    'record_type' => $recordType,
+                    'report_id'       => $reportId,
+                    'record_type'     => $recordType,
                     'operation_token' => $uuid,
-                    'consumer_id' => $consumerId,
-                    'question_code' => $value['code'],
-                    'answer' => $value['answer'],
-                    'advice' => $advice,
-                    'conclusion' => $conclusion,
+                    'consumer_id'     => $consumerId,
+                    'delivery_id'     => $birthId,
+                    'question_code'   => $value['code'],
+                    'answer'          => $value['answer'],
+                    'advice'          => $advice,
+                    'conclusion'      => $conclusion,
                 ]
             );
         }
     }
 
-    public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel)
+    public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId = 0)
     {
 
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if (empty($answerList)) {
             return [];
         }
-        $array = [];
+        $array  = [];
         $result = [];
 
         $countC = 0;
@@ -94,18 +97,18 @@ class StandardRecordService
 
         if ($array[1] == 'c' && ($array[2] == 'b' || $array[2] == 'c')) {
             $flag = 1;
-        } elseif ($array[1] == 'a' && ($countC >= 1 || $countB >= 2)) {
+        } else if ($array[1] == 'a' && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
-        } elseif ($array[1] == 'b' && ($array[2] == 'a' || $array[2] == 'b' || $array[2] == 'c') && ($countC >= 1 || $countB >= 2)) {
+        } else if ($array[1] == 'b' && ($array[2] == 'a' || $array[2] == 'b' || $array[2] == 'c') && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
-        } elseif ($array[1] == 'c' && $array[2] == 'a' && ($countC >= 1 || $countB >= 2)) {
+        } else if ($array[1] == 'c' && $array[2] == 'a' && ($countC >= 1 || $countB >= 2)) {
             $flag = 1;
         }
 
         if ($groupLabel == Constant::OTHER_DISEASE_GROUP) {
             // 查询疾病标签
-            $ill = (new StandardRecordModel())->getIllness($consumerId, $groupLabel);
-            if (!empty($ill)) {
+            $ill = (new StandardRecordModel())->getIllness($consumerId, $groupLabel, $birthId);
+            if ( !empty($ill)) {
                 $illArray = [];
                 foreach ($ill as $item => $value) {
                     array_push($illArray, $value['illnessLabel']);
@@ -126,8 +129,8 @@ class StandardRecordService
                         $result['advice'] = config('standard.sport')['other'][1]['common'];
                     }
                     if ($illFlag == 2) {
-                        $str = $flag == 1 ? 'yes' : 'no';
-                        $result['advice'] = config('standard.sport')['other'][2][$pregnancy][$str];
+                        $str                  = $flag == 1 ? 'yes' : 'no';
+                        $result['advice']     = config('standard.sport')['other'][2][$pregnancy][$str];
                         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
                     }
 
@@ -143,10 +146,10 @@ class StandardRecordService
         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
         if ($flag == 1) {
             $result['conclusion'] = '<strong>身体活动达标</strong>';
-            $result['advice'] = config('standard.sport')[$pregnancy]['yes'];
+            $result['advice']     = config('standard.sport')[$pregnancy]['yes'];
         } else {
             $result['conclusion'] = '<strong>身体活动不达标</strong>';
-            $result['advice'] = config('standard.sport')[$pregnancy]['no'];
+            $result['advice']     = config('standard.sport')[$pregnancy]['no'];
         }
 
         /*if ($pregnancy == 'middleLate') {
@@ -157,57 +160,67 @@ class StandardRecordService
         return $result;
     }
 
-    public function getStandardInfoResult($reportId, $consumerId, $type)
+    public function getStandardInfoResult($reportId, $consumerId, $type, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
             $bloodSugarModel = new BloodSugarModel();
+
             return $bloodSugarModel->selectCommon('t_standard_record_info',
                 [
-                    'report_id' => $reportId,
+                    'report_id'   => $reportId,
                     'consumer_id' => $consumerId,
-                    'is_delete' => 0,
-                    'record_type' => 1
-                ],
-            'question_code questionCode, answer, advice, conclusion'
-            );
-        } else {
-            $weiXin = new Weixin();
-            return $weiXin->queryCommon('t_standard_record',
-                [
-                    'report_id' => $reportId,
-                    'consumer_id' => $consumerId,
-                    'record_type' => 2,
-                    'is_delete' => 0,
-                ],
-                'pregnancy, conclusion, advice');
-        }
-    }
-
-    public function getStandardInfoResultByOp($operationToken, $consumerId, $type)
-    {
-
-        // 查询生活方式的结论
-        if ($type == 1) {
-            $bloodSugarModel = new BloodSugarModel();
-            return $bloodSugarModel->selectCommon('t_standard_record_info',
-                [
-                    'operation_token' => $operationToken,
-                    'consumer_id' => $consumerId,
-                    'is_delete' => 0,
+                    'delivery_id' => $birthId,
+                    'is_delete'   => 0,
                     'record_type' => 1
                 ],
                 'question_code questionCode, answer, advice, conclusion'
             );
         } else {
             $weiXin = new Weixin();
+
+            return $weiXin->queryCommon('t_standard_record',
+                [
+                    'report_id'   => $reportId,
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'record_type' => 2,
+                    'is_delete'   => 0,
+                ],
+                'pregnancy, conclusion, advice');
+        }
+    }
+
+    public function getStandardInfoResultByOp($operationToken, $consumerId, $type, $birthId = 0)
+    {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        // 查询生活方式的结论
+        if ($type == 1) {
+            $bloodSugarModel = new BloodSugarModel();
+
+            return $bloodSugarModel->selectCommon('t_standard_record_info',
+                [
+                    'operation_token' => $operationToken,
+                    'consumer_id'     => $consumerId,
+                    'delivery_id'     => $birthId,
+                    'is_delete'       => 0,
+                    'record_type'     => 1
+                ],
+                'question_code questionCode, answer, advice, conclusion'
+            );
+        } else {
+            $weiXin = new Weixin();
+
             return $weiXin->queryCommon('t_standard_record',
                 [
                     'operation_token' => $operationToken,
-                    'consumer_id' => $consumerId,
-                    'record_type' => 2,
-                    'is_delete' => 0,
+                    'consumer_id'     => $consumerId,
+                    'delivery_id'     => $birthId,
+                    'record_type'     => 2,
+                    'is_delete'       => 0,
                 ],
                 'pregnancy, conclusion, advice');
         }
@@ -216,26 +229,28 @@ class StandardRecordService
     /**
      * 方法描述 生活方式及身体活动评估报告
      *
-     * @author   zhd
-     * @date 2020-11-26 15:52:30
-     * @name time
      * @param $ffqId
      * @param $consumerId
      * @return array
+     * @author   zhd
+     * @date 2020-11-26 15:52:30
+     * @name time
      */
-    public function lifeAndSport($ffqId, $consumerId)
+    public function lifeAndSport($ffqId, $consumerId, $birthId = 0)
     {
-        $lifeList = [];
+        $lifeList  = [];
         $sportList = [];
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
-        $standard = $bloodSugarModel->selectCommon('t_standard_record_info', ['report_id' => $ffqId, 'consumer_id' => $consumerId, 'is_delete' => 0], 'question_code code, answer, record_type recordType');
+        $standard        = $bloodSugarModel->selectCommon('t_standard_record_info', ['report_id' => $ffqId, 'consumer_id' => $consumerId, 'is_delete' => 0], 'question_code code, answer, record_type recordType');
         if (empty($standard)) {
-            $standard = $this->getLastLifeAndSport($consumerId);
+            $standard = $this->getLastLifeAndSport($consumerId, $birthId);
+
             return $standard;
         }
 
-        if (!empty($standard)) {
+        if ( !empty($standard)) {
             foreach ($standard as $item => $value) {
 
                 if ($value['recordType'] == 1) {
@@ -255,13 +270,14 @@ class StandardRecordService
         return ['life' => $lifeList, 'sport' => ['sportList' => $sportList]];
     }
 
-    public function getLastLifeAndSport($consumerId)
+    public function getLastLifeAndSport($consumerId, $birthId = 0)
     {
         $accurateMethodModel = new AccurateMethodModel();
-        $standard = $accurateMethodModel->getLastLifeSport($consumerId);
-        $lifeList = [];
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        $standard  = $accurateMethodModel->getLastLifeSport($consumerId, $birthId);
+        $lifeList  = [];
         $sportList = [];
-        if (!empty($standard)) {
+        if ( !empty($standard)) {
             foreach ($standard as $item => $value) {
 
                 if ($value['recordType'] == 1) {
@@ -280,23 +296,23 @@ class StandardRecordService
     /**
      * 方法描述 体重模块
      *
-     * @author   zhd
-     * @date 2020-11-26 15:55:30
      * @param $consumerId
      * @param $bmi
      * @name time
      * @param $flag
      * @param $week
      * @return
+     * @author   zhd
+     * @date 2020-11-26 15:55:30
      */
     public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0, $week = '')
     {
         $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate, $week);
 
         //3.2 检查是否体重异常
-        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+        $exception                = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
         $weightDate['weightFlag'] = $exception['type'];
-        $weightDate['message'] = $consumer->births > 1 ? [] : $exception['message'];
+        $weightDate['message']    = $consumer->births > 1 ? [] : $exception['message'];
 
         // flag = 1标识需要删除体重文案中的建议文案
         if ($flag == 1) {
@@ -313,20 +329,20 @@ class StandardRecordService
     /**
      * 方法描述 获取风险评估结果 或 高危因素筛查结果
      *
-     * @author   zhd
-     * @date 2020:11:26 16:03:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020:11:26 16:03:30
      */
     public function resultTxt($consumerInfo, $consumer)
     {
 
-        $txt = '';
+        $txt     = '';
         $keyword = [];
-        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
-            $evaluationResult  = (new EvaluationService())->getResult($consumer);
-            if (!empty($evaluationResult)) {
-                $txt = $evaluationResult->evaluation_txt;
+        if ( !($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
+            $evaluationResult = (new EvaluationService())->getResult($consumer);
+            if ( !empty($evaluationResult)) {
+                $txt     = $evaluationResult->evaluation_txt;
                 $keyword = $evaluationResult->evaluation_keyword ?: [];
             }
         }

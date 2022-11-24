@@ -26,10 +26,11 @@ class QuestionnaireService
 
     private $ffqConfig;
 
-    public static function getScreeningRecordInfo($type, $operationToken, $consumerId)
+    public static function getScreeningRecordInfo($type, $operationToken, $consumerId, $birthId = 0)
     {
         $bloodSugarModel = new BloodSugarModel();
 
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = [];
         switch ($type) {
             case 1 :
@@ -37,6 +38,7 @@ class QuestionnaireService
                     [
                         'operation_token' => $operationToken,
                         'consumer_id'     => $consumerId,
+                        'delivery_id'     => $birthId,
                         'is_delete'       => 0
                     ],
                     'question_id questionId, use_count useCount, use_type useType, per_use perUse, food_type foodType, exchange_use exchangeUse, use_count count, use_type type, per_use value');
@@ -85,6 +87,7 @@ class QuestionnaireService
                     [
                         'operation_token' => $operationToken,
                         'consumer_id'     => $consumerId,
+                        'delivery_id'     => $birthId,
                         'is_delete'       => 0
                     ], 'id, record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(whole_grain, 0) wholeGrain, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
@@ -396,9 +399,10 @@ class QuestionnaireService
      */
     public function operationFfqReport($param, $userInfo)
     {
+        $birthId = !empty($userInfo['birthId']) ? $userInfo['birthId'] : findConsumerLastDeliveryId($userInfo['id']);
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
-            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
+            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id'], $birthId);
             if (empty($report)) {
                 return [FALSE, '报告未找到'];
             }
@@ -714,12 +718,12 @@ class QuestionnaireService
         $uuid = uuid();
         // 加入生活方式的记录
         if (isset($param['lifeList']) && $param['lifeList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid);
+            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid, '', $userInfo['birthId']);
         }
 
         // 加入运动方式的记录
         if (isset($param['sportList']) && $param['sportList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label'], $userInfo['birthId']);
         }
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $userInfo['pregnancy_state'], 'ffq', $reportId);

@@ -19,8 +19,9 @@ use think\Db;
 class QuestionnaireModel
 {
 
-    public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize)
+    public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $signType = $pregnancyState == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
         return Db::name('t_ffq_questionnaire_result')
@@ -31,6 +32,7 @@ class QuestionnaireModel
             ->where(
                 [
                     'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
                     'result.is_delete'   => 0,
                     'result.pregnancy_state' => $pregnancyState,
                 ]
@@ -40,13 +42,15 @@ class QuestionnaireModel
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function getGroupFfq($consumerId, $where = [])
+    public function getGroupFfq($consumerId, $where = [], $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $table = Db::table('t_ffq_questionnaire_result')
             ->where(
                 [
                     'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
                     'delivery_id' => findConsumerLastDeliveryId($consumerId),
                     'is_delete' => 0
                 ]

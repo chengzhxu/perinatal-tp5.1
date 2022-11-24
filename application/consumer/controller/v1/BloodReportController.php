@@ -43,7 +43,7 @@ class BloodReportController
         $pageSize = $request->get('pageSize', 10);
 
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], ['report.is_save' => 1], $page, $pageSize);
+        $list = $bloodSugarModel->bloodSugarList($userInfo['id'], ['report.is_save' => 1], $page, $pageSize, $userInfo['birthId']);
 
         self::returnMsg(200, $list);
     }

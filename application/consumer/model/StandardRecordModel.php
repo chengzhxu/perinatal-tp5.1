@@ -12,22 +12,24 @@
 
 namespace app\consumer\model;
 
-
 use think\Db;
 
 class StandardRecordModel
 {
 
-    public function getIllness($consumerId, $groupLabel)
+    public function getIllness($consumerId, $groupLabel, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::table('t_consumer_illness')
             ->alias('illness')
             ->join("t_sys_dict_item item", "illness.`illness_label` = item.`item_key` AND item.is_delete = 0 AND item.item_value1 = '$groupLabel'")
             ->where(
                 [
                     'illness.consumer_id' => $consumerId,
-                    'illness.op_status' => 0,
-                    'illness.is_delete' => 0,
+                    'illness.delivery_id' => $birthId,
+                    'illness.op_status'   => 0,
+                    'illness.is_delete'   => 0,
                 ]
             )
             ->field(' DISTINCT illness.illness_label illnessLabel')

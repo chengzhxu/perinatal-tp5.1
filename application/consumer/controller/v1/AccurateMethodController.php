@@ -60,7 +60,7 @@ class AccurateMethodController
 
         $accurateMethodModel = new AccurateMethodModel();
         $prefix = '24/72h膳食回顾报告';
-        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, $where, $page, $pageSize);
+        $result = $accurateMethodModel->getAccurateReportList($userInfo['id'], $prefix, $where, $page, $pageSize, $userInfo['birthId']);
 
         self::returnMsg(200, $result);
     }
@@ -109,7 +109,8 @@ class AccurateMethodController
 
         // 报告信息
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_food_accurate', ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $consumerId], '*');
+        $res = $weiXin->queryCommon('t_food_accurate',
+            ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $consumerId, 'delivery_id' => $userInfo['birthId']], '*');
 
         if (empty($res)) {
             self::returnMsg(4400, [], '报告信息不存在');
@@ -160,6 +161,7 @@ class AccurateMethodController
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],
             ['result.consumer_id' ,'=', $consumerId],
+            ['result.delivery_id' ,'=', $userInfo['birthId']],
             ['indicator.report_code' ,'=', 'meals_record_plus'],
             ['indicator.is_delete' ,'=', 0],
             ['indicator.op_status' ,'=', 0],
@@ -174,6 +176,7 @@ class AccurateMethodController
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],
             ['result.consumer_id' ,'=', $consumerId],
+            ['result.delivery_id' ,'=', $userInfo['birthId']],
             ['indicator.report_code' ,'=', 'meals_record_plus'],
             ['indicator.is_delete' ,'=', 0],
             ['indicator.op_status' ,'=', 0],
@@ -194,6 +197,7 @@ class AccurateMethodController
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $userInfo['id']],
+                ['delivery_id', '=', $userInfo['birthId']],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $res['report_start_date']],
                 ['record_date', '<=', $res['report_end_date']],
@@ -235,7 +239,8 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_food_accurate', ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $userInfo['id']], '*');
+        $res = $weiXin->queryCommon('t_food_accurate',
+            ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId']], '*');
 
         $startDate = $res['report_start_date'];
         $endDate = $res['report_end_date'];
@@ -263,7 +268,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         // 加入报告信息
         $otherArray = json_decode($res['other_nutrients'], true);
-        $report['otherNutrients'] = (new AccurateMethodService())->addNutrientValue($otherArray, $userInfo['id'], $startDate, $endDate);
+        $report['otherNutrients'] = (new AccurateMethodService())->addNutrientValue($otherArray, $userInfo['id'], $startDate, $endDate, $userInfo['birthId']);
 
         $report['currentIntake'] = ['cho' => $res['current_intake_cho'], 'protein' => $res['current_intake_protein'], 'fat' => $res['current_intake_fat']];
         $report['dayNutrientIntake'] = ['cho' => $res['d_cho'], 'protein' => $res['d_protein'], 'fat' => $res['d_fat']];
@@ -290,6 +295,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],
             ['result.consumer_id' ,'=', $userInfo['id']],
+            ['result.delivery_id' ,'=', $userInfo['birthId']],
             ['indicator.report_code' ,'=', 'meals_record_plus'],
             ['indicator.is_delete' ,'=', 0],
             ['indicator.op_status' ,'=', 0],
@@ -304,6 +310,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['result.is_delete' ,'=', 0],
             ['result.op_status' ,'=', 0],
             ['result.consumer_id' ,'=', $userInfo['id']],
+            ['result.delivery_id' ,'=', $userInfo['birthId']],
             ['indicator.report_code' ,'=', 'meals_record_plus'],
             ['indicator.is_delete' ,'=', 0],
             ['indicator.op_status' ,'=', 0],
@@ -317,6 +324,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['record_date', '>=', $startDate],
             ['record_date', '<=', $endDate],
             ['consumer_id', '=', $userInfo['id']],
+            ['delivery_id', '=', $userInfo['birthId']],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
             ['extra_type', '=', 1]
@@ -342,6 +350,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $userInfo['id']],
+                ['delivery_id', '=', $userInfo['birthId']],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
@@ -392,7 +401,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         $sportAdvice = json_decode($res['sport_advice'], true);
 
         if ($res['standard_record'] == '') {
-            $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($userInfo['id']);
+            $result['lifeAndSport'] = $standardRecordService->getLastLifeAndSport($userInfo['id'], $userInfo['birthId']);
             $result['lifeAndSport']['sport']['reach'] = $sportAdvice['reach'];
 
             $weiXin->updateCommon('t_food_accurate', ['id' => $reportId], ['standard_record' => json_encode($result['lifeAndSport'], JSON_UNESCAPED_UNICODE)]);
@@ -475,7 +484,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
 
         $accurateMethodModel = new AccurateMethodModel();
         // 查询饮食记录的日期
-        $dateList = $accurateMethodModel->queryRecordDateMonth($consumerId, $date);
+        $dateList = $accurateMethodModel->queryRecordDateMonth($consumerId, $date, $userInfo['birthId']);
 
         $foodRecord = [];
         if (!empty($dateList)) {
@@ -485,7 +494,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
         }
 
         // 先查询记录六餐记录的日期
-        $continuousDate = $accurateMethodModel->queryContinuousDate($consumerId, $date);
+        $continuousDate = $accurateMethodModel->queryContinuousDate($consumerId, $date, $userInfo['birthId']);
         if (!empty($continuousDate)) {
             foreach ($continuousDate as $item => $value) {
                 $foodRecord[$value['recordDate']] = 1;

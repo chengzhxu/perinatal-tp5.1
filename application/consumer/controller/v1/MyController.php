@@ -167,6 +167,7 @@ class MyController extends Controller
         $interventionList = $intervention->selectInterventionList(
             [
                 'consumerId'     => $consumerId,
+                'birthId'        => $userInfo['birthId'],
                 'page'           => $request->get('page', 1),
                 'is_send'        => 1,
                 'pageSize'       => $request->get('pageSize', 15),
@@ -185,7 +186,7 @@ class MyController extends Controller
         $consumerId = $userInfo['id'];
 
         $my     = new MyModel();
-        $result = $my->reportState($consumerId);
+        $result = $my->reportState($consumerId, $userInfo['birthId']);
 
         self::returnMsg(200, $result[0]);
     }
@@ -219,7 +220,7 @@ class MyController extends Controller
             ['attention_user' => $consumerId, 'source_type' => 3])->order('id', 'desc'
         )->find();
 
-        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source']);
+        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source'], $userInfo['birthId']);
 
         self::returnMsg(200, $result);
     }
@@ -243,7 +244,7 @@ class MyController extends Controller
             self::returnMsg(71004, [], $validate);
         }
 
-        (new UserService())->saveUserInfo($params, ['id' => $userInfo['id']]);
+        (new UserService())->saveUserInfo($params, ['id' => $userInfo['id']], $userInfo['birthId']);
 
         self::returnMsg();
     }

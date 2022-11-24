@@ -12,14 +12,14 @@
 
 namespace app\doctor\model;
 
-
 use think\Db;
 
 class AccurateMethodModel
 {
 
-    public function getAccurateReportList($consumerId, $prefix, $where,$page, $pageSize)
+    public function getAccurateReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_food_accurate')
             ->alias('accurate')
@@ -31,21 +31,24 @@ class AccurateMethodModel
             accurate.is_send isSend, accurate.is_save isSave, accurate.is_print isPrint, edition_record editionRecord, sign.is_sign isSign, sign.id signId")
             ->where(
                 [
-                    'consumerInfo.id' => $consumerId
+                    'consumerInfo.id'      => $consumerId,
+                    'accurate.delivery_id' => $birthId
                 ]
             )
             ->where($where)
             ->order('accurate.id desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function queryContinuousDate($consumerId, $date)
+    public function queryContinuousDate($consumerId, $date, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_kcal_summary')
             ->where(
                 [
-                    'consumer_id' => $consumerId
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId
                 ]
             )
             ->whereRaw('((breakfast_kcal IS NOT NULL AND lunch_kcal IS NOT NULL) OR (breakfast_kcal IS NOT NULL AND dinner_kcal IS NOT NULL) OR (lunch_kcal IS NOT NULL AND dinner_kcal IS NOT NULL))')
@@ -55,8 +58,10 @@ class AccurateMethodModel
             ->select();
     }
 
-    public function queryRecordDate($consumerId)
+    public function queryRecordDate($consumerId, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::query("
         
         SELECT DISTINCT 
@@ -71,6 +76,7 @@ FROM
       AND total_kcal != 0
     ) 
     AND consumer_id = $consumerId 
+    AND delivery_id = $birthId 
     AND is_delete = 0 
   UNION
   ALL 
@@ -80,6 +86,7 @@ FROM
     t_user_record_result 
   WHERE `record_type` = 3007 
     AND consumer_id = $consumerId 
+    AND delivery_id = $birthId 
     AND is_delete = 0 
     AND op_status = 0) a 
     
@@ -89,8 +96,9 @@ FROM
         ");
     }
 
-    public function queryRecordDateMonth($consumerId, $recordDate)
+    public function queryRecordDateMonth($consumerId, $recordDate, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         return Db::query("
         
         SELECT DISTINCT 
@@ -106,6 +114,7 @@ FROM
     ) 
     AND DATE_FORMAT(record_date, '%Y-%m') = '$recordDate' 
     AND consumer_id = $consumerId 
+    AND delivery_id = $birthId 
     AND is_delete = 0 
   UNION
   ALL 
@@ -115,6 +124,7 @@ FROM
     t_user_record_result 
   WHERE `record_type` = 3007 
     AND consumer_id = $consumerId 
+    AND delivery_id = $birthId 
     AND DATE_FORMAT(record_date, '%Y-%m') = '$recordDate' 
     AND is_delete = 0 
     AND op_status = 0) a 
@@ -134,9 +144,9 @@ FROM
             ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")
             ->where(
                 [
-                    'attention.source_type'        => 3,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
+                    'attention.source_type'  => 3,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete'    => 0,
                 ]
             )
             ->where($where)
@@ -153,10 +163,11 @@ FROM
             ->order("operateTime desc")
             ->group("consumerInfo.`real_name`, consumerInfo.`birth_date`, consumerInfo.`last_menstrual`, consumerInfo.`id`, consumerInfo.height, consumerInfo.pregnancy_weight")
             ->buildSql();
+
         return Db::table($sql)
             ->alias('res')
             ->where($row)
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function countAccurateList($hospitalId, $outpatientId, $where, $row)
@@ -168,15 +179,16 @@ FROM
             ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")
             ->where(
                 [
-                    'attention.source_type'        => 3,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
+                    'attention.source_type'  => 3,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete'    => 0,
                 ]
             )
             ->where($where)
             ->field('consumerInfo.`id`, MAX(accurate.`operate_time`) operateTime')
             ->group('consumerInfo.`id`')
             ->buildSql();
+
         return Db::table($sql)
             ->alias('res')
             ->where($row)
@@ -186,11 +198,12 @@ FROM
             ->select();
     }
 
-    public function getLastLifeSport($consumerId)
+    public function getLastLifeSport($consumerId, $birthId)
     {
 
         return Db::table('t_standard_record_info')
-            ->whereRaw("operation_token = (SELECT operation_token FROM t_standard_record WHERE consumer_id = $consumerId AND is_delete = 0 ORDER BY id desc LIMIT 1)")
+            ->whereRaw("operation_token = (SELECT operation_token FROM t_standard_record 
+            WHERE consumer_id = $consumerId AND delivery_id = $birthId AND is_delete = 0 ORDER BY id desc LIMIT 1)")
             ->where(
                 [
                     'is_delete' => 0
