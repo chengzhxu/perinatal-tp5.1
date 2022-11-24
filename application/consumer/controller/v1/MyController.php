@@ -117,6 +117,12 @@ class MyController extends Controller
         $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
         //$vipExpireTime = strtotime($userInfo['vip_expire_time']) > 0 ? date('Y-m-d', strtotime($userInfo['vip_expire_time'])) : '';
 
+        //孕周
+        $gestationalWeek = '';
+        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+            $gestationalWeek = gestationalWeek($userInfo['last_menstrual']);
+        }
+
         $data = [
             'info' => [
                 'avatar'            => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
@@ -133,7 +139,8 @@ class MyController extends Controller
                 'isVip'             => $vipServiceTime ? 1 : 0,
                 'vipExpireTime'     => $vipServiceTime,
                 'isConsumerPay'     => $isConsumerPay,
-                'hospitalName'      => $hospital['name']
+                'hospitalName'      => $hospital['name'],
+                'gestationalWeek'   => $gestationalWeek
             ],
         ];
 

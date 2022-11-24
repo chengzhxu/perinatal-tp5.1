@@ -108,7 +108,8 @@ class BloodSugarController
                     ['record_date' => $date, 'consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0, 'extra_type' => 1], "record_type recordType, id resultId");
                 if ( !empty($noRecord)) {
                     foreach ($noRecord as $i => $v) {
-                        $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
+                        $recordKey = $v['recordType'] == 3007 ? '未食用营养补充剂' : '未食用任何食物';
+                        $enter     = ['recordKey' => $recordKey, 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
                         isset($end[$v['recordType']]) && array_push($end[$v['recordType']], $enter);
                     }
                 }
@@ -600,31 +601,31 @@ class BloodSugarController
             $result = $bloodSugarModel->queryBloodSugarInfo($where, 0);
         }
 
-        if($recordCode == 'motion_record'){             //运动
+        if ($recordCode == 'motion_record') {             //运动
             $totalSportsCount = count($result);
 
-            $sportsWays  = (new BloodSugarModel())->selectCommon(
+            $sportsWays = (new BloodSugarModel())->selectCommon(
                 't_consumer_sport_way',
                 ['is_enable' => 1],
                 'name, icon',
                 'use_count desc');
-            $sportsRes = [];
-            foreach ($sportsWays as $row){
+            $sportsRes  = [];
+            foreach ($sportsWays as $row) {
                 $sportsRes[$row['name']] = $row['icon'];
             }
 
             $totalSportsMin = 0;                    //运动总时长
-            foreach ($result as &$row){
+            foreach ($result as &$row) {
                 //todo 运动ICON
-                $row['icon'] = !empty($sportsRes[$row['recordKey']]) ? $sportsRes[$row['recordKey']] : Constant::CONSUMER_SPORTS_DEFAULT_ICON;
+                $row['icon']    = !empty($sportsRes[$row['recordKey']]) ? $sportsRes[$row['recordKey']] : Constant::CONSUMER_SPORTS_DEFAULT_ICON;
                 $totalSportsMin += floatval($row['value']);
             }
             $resArray = $this->resentFiled($result, $recordCode);
 
             $result = [
-                'res' => $resArray,
+                'res'              => $resArray,
                 'totalSportsCount' => $totalSportsCount,            //运动总次数
-                'totalSportsMin' => $totalSportsMin
+                'totalSportsMin'   => $totalSportsMin
             ];
 
             self::returnMsg(200, $result);
@@ -910,7 +911,7 @@ class BloodSugarController
                     ]
                 );
             } else {
-                $res = null;
+                $res = NULL;
                 if ($item['indicatorCode'] != 4001) {
                     // 查询数据是否存在
                     $queryWhere = [
@@ -946,7 +947,7 @@ class BloodSugarController
                         $this->chooseMedicineRecord($userInfo['id'], $recordKey);
                     }
 
-                    $newResultId = $weiXin->insertCommon(
+                    $newResultId          = $weiXin->insertCommon(
                         't_user_record_result',
                         [
                             'record_key'         => $recordKey,
@@ -1817,7 +1818,7 @@ class BloodSugarController
             $params['choose_count'] = $res['choose_count'] + 1;
         }
 
-        Log::record('[ '.date('Y-m-d H:i:s')." ][ ".__METHOD__." ]". ";params:".json_encode($params),'log');
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";params:" . json_encode($params), 'log');
     }
 
     /**
