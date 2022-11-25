@@ -197,4 +197,82 @@ class WeightController extends Controller
 
         self::returnMsg(200, $result);
     }
+
+
+    /**
+     * check 用户当前孕育阶段是否记录 & 获取当前体重管理建议
+     */
+    public function checkGestateRecord(Request $request)
+    {
+        $result = (new ConsumerWeightRepo())->checkGestateRecord($request->userInfo);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 更新用户身高/体重信息
+     */
+    public function updateWeight(Request $request)
+    {
+        $userInfo = $request->userInfo;
+
+        $params               = $request->param();
+        $params['consumerId'] = $userInfo['id'];
+
+        $result = (new ConsumerWeightRepo())->updateWeight($params);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
+    /**
+     * 获取指定日期增重情况
+     */
+    public function getRecordByDate(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $date     = $request->param('date');
+
+        $result = (new ConsumerWeightRepo())->getRecordByDate($userInfo, $date);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取增重折线图数据
+     */
+    public function getChartData(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $date     = $request->param('date');
+
+        $result = (new ConsumerWeightRepo())->getChartData($userInfo, $date);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取增重记录
+     */
+    public function getRecords(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $date     = $request->param('date');
+
+        $result = (new ConsumerWeightRepo())->getRecords($userInfo, $date);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取增重记录
+     */
+    public function delRecord(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $date     = $request->param('date');
+
+        (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date);
+
+        self::returnMsg(200);
+    }
 }

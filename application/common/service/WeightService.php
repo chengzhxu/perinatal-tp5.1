@@ -117,6 +117,7 @@ class WeightService
     {
         $consumerId = $consumer->id;
         $birthId    = findConsumerLastDeliveryId($consumerId);
+        if (strpos($date, '.')) $date = str_replace('.', '-', $date);
 
         $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
@@ -134,6 +135,20 @@ class WeightService
         $consumerWeight->weight      = $weight;
         !empty($remark) && $consumerWeight->record_remark = $remark;
         $consumerWeight->save();
+
+        //如果是孕前 - 更新用户当前体重信息
+        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
+            $model   = new Weixin();
+            $where   = [
+                ['consumer_id', '=', $consumerId],
+                ['is_delete', '=', 0],
+                ['record_date', '<', $consumer->last_menstrual]
+            ];
+            $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
+            if ( !$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
+                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['now_weight' => $weight]);
+            }
+        }
 
         // TODO 更改孕妇体重表
         // 判断是孕几周

@@ -255,6 +255,7 @@ class AccurateMethodService
         }
 
         // 计算三大供热比
+        $difference = 1;
         if ($nutrient['totalKcal'] != 0) {
             $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
@@ -271,7 +272,6 @@ class AccurateMethodService
             ];
 
             // 计算两个日期之前相差的天数
-            $difference = 1;
             if ($startDate != $endDate) {
                 $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
             }
@@ -308,7 +308,7 @@ class AccurateMethodService
                 $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
             }
 
-            $intake = sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference);
+            $intake = sprintf("%.1f", ($value + $nutrientIntake[$item]) / $difference);
             $nutrient['otherNutrients'][$item] = [
                 'intake' => $intake,
                 'recommended' => $recommend,
@@ -316,7 +316,7 @@ class AccurateMethodService
                 'chineseName' => config('nutrition.' . $item)['chinese_name'],
                 'unit' => config('nutrition.' . $item)['unit'],
                 'recommendedValue' => $recommendValue,
-                'nutrientValue' => sprintf("%.1f", $other[$item] / $difference)
+                'nutrientValue' => sprintf("%.1f", $value / $difference)
             ];
         }
 

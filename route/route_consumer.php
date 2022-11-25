@@ -103,6 +103,20 @@ Route::group(':version/consumer', function () {
 
         // 查询体重报告详情
         Route::rule('getWeightReportInfo', 'consumer/:version.weight/getWeightReportInfo', 'get|options');
+
+        //体重优化 2.0
+        //检查当前孕育阶段是否有数据记录
+        Route::rule('checkGestateRecord', 'consumer/:version.weight/checkGestateRecord', 'post|options');
+        //更新用户身高/体重信息
+        Route::rule('updateWeight', 'consumer/:version.weight/updateWeight', 'post|options');
+        //获取指定日期增重情况
+        Route::rule('getRecordByDate', 'consumer/:version.weight/getRecordByDate', 'get|options');
+        //获取增重折线图数据
+        Route::rule('getChartData', 'consumer/:version.weight/getChartData', 'get|options');
+        //获取增重记录
+        Route::rule('getRecords', 'consumer/:version.weight/getRecords', 'get|options');
+        //删除体重记录
+        Route::rule('del', 'consumer/:version.weight/delRecord', 'post|options');
     });
 
     // my

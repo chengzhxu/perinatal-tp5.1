@@ -113,7 +113,8 @@ class BloodSugarController
                     "record_type recordType, id resultId");
                 if ( !empty($noRecord)) {
                     foreach ($noRecord as $i => $v) {
-                        $enter = ['recordKey' => '未食用任何食物', 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
+                        $recordKey = $v['recordType'] == 3007 ? '未食用营养补充剂' : '未食用任何食物';
+                        $enter     = ['recordKey' => $recordKey, 'resultId' => $v['resultId'], 'recordDate' => $date, 'extraType' => 1, 'imageUrl' => $image];
                         isset($end[$v['recordType']]) && array_push($end[$v['recordType']], $enter);
                     }
                 }

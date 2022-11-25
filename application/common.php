@@ -414,15 +414,23 @@ function getPage($page, $pageSize, $total)
  * @author   zhd
  * @date     2019-07-24 10:16:30
  */
-function birthday($birthday, $symbol = '-')
+function birthday($birthday, $symbol = '-', $currentTime = '')
 {
     $unixTime = strtotime($birthday);
     if ( !$unixTime) return '';
 
     list($by, $bm, $bd) = explode($symbol, $birthday);
-    $cm  = date('n');
-    $cd  = date('j');
-    $age = date('Y') - $by - 1;
+
+    if ($currentTime) {
+        $cm  = date('n', $currentTime);
+        $cd  = date('j', $currentTime);
+        $age = date('Y', $currentTime) - $by - 1;
+    } else {
+        $cm  = date('n');
+        $cd  = date('j');
+        $age = date('Y') - $by - 1;
+    }
+
     if ($cm > $bm || $cm == $bm && $cd > $bd) {
         $age++;
     }
@@ -464,15 +472,15 @@ function birthdayAccurate($birthday, $targetDate, $symbol = '-')
  * @author   zhd
  * @date     2019-07-24 13:45:30
  */
-function gestationalWeek($lastMenstrual, $currTime = '')
+function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
 {
     if ($lastMenstrual == '') {
-        return '0' . Constant::WEEK_DAY . '0' . Constant::DAY;
+        return $isStr ? '0' . Constant::WEEK_DAY . '0' . Constant::DAY : [0, 0];
     }
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
     $last = strtotime($lastMenstrual);
     if ($last == $curr) {
-        return '0' . Constant::WEEK_DAY . '1' . Constant::DAY;
+        return $isStr ? '0' . Constant::WEEK_DAY . '1' . Constant::DAY : [0, 0];
     }
     $time   = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17
@@ -492,7 +500,9 @@ function gestationalWeek($lastMenstrual, $currTime = '')
         $day  = 0;
     }
 
-    return $week . Constant::WEEK_DAY . $day . Constant::DAY;
+    if ($isStr) return $week . Constant::WEEK_DAY . $day . Constant::DAY;
+
+    return [$week, $day];
 }
 
 function week($lastMenstrual, $currTime = '', $flag = 0)

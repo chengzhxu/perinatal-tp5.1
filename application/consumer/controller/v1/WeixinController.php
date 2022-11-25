@@ -421,7 +421,8 @@ class WeixinController
      * */
     public function operateUserInfo(array $infoArr, $operateType = 0)
     {
-        $queryRes = (new WxUserInfoModel())->item(['openid' => $infoArr['openid']], 'id');
+        $where = ['openid' => $infoArr['openid'], 'is_delete' => 0];
+        $queryRes = (new WxUserInfoModel())->item($where, 'id');
 
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
             switch ($operateType) {
@@ -459,7 +460,7 @@ class WeixinController
             trace($params);
             model('Weixin')->updateCommon(
                 't_wx_user_info',
-                ['openid' => $infoArr['openid'], 'is_delete' => 0],
+                $where,
                 $params
             );
 
@@ -468,7 +469,7 @@ class WeixinController
             // 不存在记录，新增
             switch ($operateType) {
                 case 0:
-                    $params = [
+                    $params                 = [
                         'openid'              => $infoArr['openid'],
                         'unionid'             => isset($infoArr['unionid']) ? $infoArr['unionid'] : "",
                         'sex'                 => $infoArr['sex'],
@@ -488,7 +489,7 @@ class WeixinController
                         'tagid_list'          => $infoArr['tagid_list'],
                         'user_type'           => 1,
                     ];
-                    if ( !empty($infoArr['headimgurl'])) $params['head_img_url'] = $infoArr['headimgurl'];
+                    $params['head_img_url'] = !empty($infoArr['headimgurl']) ? $infoArr['headimgurl'] : Constant::CONSUMER_DEFAULT_AVATAR;
 
                     trace($params);
                     $params['user_type'] = 1;
@@ -528,7 +529,7 @@ class WeixinController
                     ];
                     model('Weixin')->updateCommon(
                         't_wx_user_info',
-                        ['openid' => $infoArr['openid'], 'is_delete' => 0],
+                        $where,
                         $params
                     );
                     break;

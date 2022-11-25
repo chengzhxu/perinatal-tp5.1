@@ -260,6 +260,7 @@ WHERE doctorInfo.is_delete = 0
               userInfo.subscribe_time, 
               userInfo.unsubscribe_time, 
               userInfo.is_delete, 
+              userInfo.head_img_url, 
               ifnull(warning.weight_warning, 0) weightWarning,
               warning.remark remark 
             FROM 

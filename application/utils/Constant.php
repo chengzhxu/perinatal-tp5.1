@@ -286,7 +286,7 @@ class Constant
     /** 围产在线营养管理工具医护端头像 */
     const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
 
-    const NO_MEALS_RECORD_IMAGE = 'https://101file.doctopia.com.cn/b6455427ab0042558cdb5cc8308ee6e4';
+    const NO_MEALS_RECORD_IMAGE = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/food_no_icon.png';
 
     /** 测评驳回原因 其他原因 */
     const REJECTED_OTHER_REASONS = 'other_reasons';
@@ -373,7 +373,7 @@ class Constant
     const CHECK_DICT_ONLY = 'check_dict_only';
 
     /** 默认图片 */
-    const DEFAULT_IMAGE = 'http://101onlinetest.doctopia.com.cn/1595384905046SzXUdQGmOtAGcpgonV4TeP34.png';
+    const DEFAULT_IMAGE = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/wholemeal-icon.png';
 
     /** 克 */
     const G = '克';
@@ -764,7 +764,8 @@ class Constant
 
     const CONSUMER_MP_CARD_MESSAGE_TITLE = '欢迎您来到围产营养管理中心，请先建立电子档案完成注册...';
 
-    const MINI_PROGRAM_PREFIX_STR = 'pages/index/index?inUrl=';
+    const MINI_PROGRAM_PREFIX_STR = 'pages/launch/index?inUrl=';
+    const MINI_PROGRAM_MIDDLE_STR = '/pages/index/index?inUrl=';
 
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 

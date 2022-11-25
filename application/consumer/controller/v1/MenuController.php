@@ -14,6 +14,7 @@
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\utils\Constant;
 use app\utils\Send;
 
 class MenuController
@@ -31,7 +32,8 @@ class MenuController
         ];
         $mpUrl       = 'http://mp.weixin.qq.com';
         $appId       = config('app.miniProgramAppId');
-        $mpPrefixStr = 'pages/index/index?inUrl=';
+        $mpPrefixStr = Constant::MINI_PROGRAM_PREFIX_STR;
+        $mpMiddleStr = Constant::MINI_PROGRAM_MIDDLE_STR;
         $res         = [];
         if ( !empty($result)) {
 
@@ -56,7 +58,7 @@ class MenuController
                     if ($buttonType == 'miniprogram') {
                         $item['url']      = $mpUrl;
                         $item['appid']    = $appId;
-                        $item['pagepath'] = $mpPrefixStr . urlencode($value['value']);
+                        $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($value['value']));
                     }
 
                     $array['button'][] = $item;
@@ -73,7 +75,7 @@ class MenuController
                         if ($buttonType == 'miniprogram') {
                             $item['url']      = $mpUrl;
                             $item['appid']    = $appId;
-                            $item['pagepath'] = $mpPrefixStr . urlencode($v['value']);
+                            $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($v['value']));
                         }
 
                         $local[] = $item;
