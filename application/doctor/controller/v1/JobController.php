@@ -226,15 +226,22 @@ class JobController
         if ( !empty($data)) {
             foreach ($data as $datum => $value) {
                 $week = week($value['lastMenstrual'], '', 1);
+                $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
-                $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_delete' => 0], 'id');
+                $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                    ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], 'id');
+                $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['consumerId'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
 
                 if (empty($warningPush)) {
-                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_push' => 1]);
+                    $weiXin->insertCommon('t_log_warning_push',
+                        ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1]);
                 } else {
-                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                    $weiXin->updateCommon('t_log_warning_push',
+                        ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                 }
             }
         }
@@ -636,6 +643,8 @@ class JobController
     public function collectConsumerReport(Request $request)
     {
         try {
+            return FALSE;
+
             $consumerId = $request->get('consumerId', 0);
             $type       = $request->get('type', '');
             if ( !$type) {
@@ -741,7 +750,7 @@ class JobController
             $model         = new Weixin();
             $birthService  = new BirthService();
             $consumerTable = 't_wx_consumer_info';
-            $limit         = 500;
+            $limit         = 300;
 
             //REDIS记录上次更新位置，增量更新
             $redis    = RedisManager::getRedisConn();
@@ -782,9 +791,14 @@ class JobController
         try {
             $consumerId = $request->get('consumerId', 0);
 
-            (new BirthService())->emptyConsumerBirths($consumerId);
+            $return = (new BirthService())->emptyConsumerBirths($consumerId);
+
+            print_r($return);
+            exit();
 
         } catch (\Exception $e) {
+            print_r($e);
+            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
     }

@@ -223,6 +223,7 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
+        $birthId    = findConsumerLastDeliveryId($consumerId);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -231,6 +232,7 @@ class VisitController extends UserInfoController
         $consumerVisitModel = new ConsumerVisitModel();
         $where              = [
             ['consumer_id', '=', $consumerId],
+            ['delivery_id', '=', $birthId],
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
@@ -238,7 +240,9 @@ class VisitController extends UserInfoController
         // 总数量
         $total = $consumerVisitModel->countHistoryTotal($where);
 
-        $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        $where1 = ['consumer_id'       => $consumerId, 'delivery_id' => $birthId,
+                   'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1
+        ];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
         $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
@@ -250,6 +254,7 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
+        $birthId    = findConsumerLastDeliveryId($consumerId);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -258,6 +263,7 @@ class VisitController extends UserInfoController
         $consumerVisitModel = new ConsumerVisitModel();
         $where              = [
             ['consumer_id', '=', $consumerId],
+            ['delivery_id', '=', $birthId],
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
@@ -265,7 +271,9 @@ class VisitController extends UserInfoController
         // 总数量
         $total = $consumerVisitModel->countAllVisitTotal($where);
 
-        $where1 = ['consumer_id' => $consumerId, 'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        $where1 = ['consumer_id'       => $consumerId, 'delivery_id' => $birthId,
+                   'rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1
+        ];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
         $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
@@ -323,12 +331,14 @@ class VisitController extends UserInfoController
             $input['visitType'] = 0;
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
+            $birthId = findConsumerLastDeliveryId($param['consumer_id']);
             //驼峰转下划线
             $param                   = CommonUtil::camelCaseToLine($input);
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
             $param['outpatient_id']     = $this->userInfo['relOutpatientId'];
+            $param['delivery_id']       = $birthId;
 
             $intervention = new InterventionModel();
             $consumerInfo = $intervention->selectConsumerInfo($param['consumer_id']);
@@ -340,7 +350,8 @@ class VisitController extends UserInfoController
                 $param['consumer_id'],
                 $input['createBy'],
                 $param['appointment_date'],
-                $param['rel_outpatient_id']
+                $param['rel_outpatient_id'],
+                $birthId
             );
             $param['is_sign'] = 0;
 
@@ -672,13 +683,15 @@ class VisitController extends UserInfoController
         }
     }
 
-    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate, $outpatientId)
+    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate, $outpatientId, $birthId = 0)
     {
 
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($conusmerId);
         $result = ConsumerVisitModel::where(
             [
                 "appointment_date"  => $appointmentDate,
                 "consumer_id"       => $conusmerId,
+                "delivery_id"       => $birthId,
                 "create_by"         => $docId,
                 "is_delete"         => 0,
                 "op_status"         => 0,

@@ -88,10 +88,12 @@ GROUP BY a.consumer_id ');
                 Cache::store('redis')->set($redis, $list, 1800);
             }
             ConsumerPregnancyWeightRepo::delCurveWeight($value['id']);
+            $birthId = findConsumerLastDeliveryId($value['id']);
             $weights = [];
             foreach ($list as &$weight) {
                 $weights[] = [
                     'consumer_id'          => $value['id'],
+                    'delivery_id'          => $birthId,
                     'pregnancy_weight'     => 0,
                     'gestation_age'        => $weight['week'],
                     'weight_low_limit'     => $weight['lowestweight'],
@@ -156,6 +158,7 @@ GROUP BY a.consumer_id ');
         $warningType = '';
         $warningString = '';
         $resultArray = [];
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -215,18 +218,24 @@ GROUP BY a.consumer_id ');
 
         if ($warningType != '') {
             if ($warningId == null) {
-                $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'weight_warning' => 1, 'remark' => $warningString]);
+                $weiXin->insertCommon('t_consumer_warning',
+                    ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($weightWarning != 1) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 1, 'remark' => $warningString]);
                 }
             }
 
-            $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumerId, 'remark' => $warningType, 'warning_type' => 'weight']);
+            $weiXin->insertCommon('t_log_consumer_warning',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
             if ($warningId != null && $weightWarning == 1) {
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
     }
@@ -237,6 +246,7 @@ GROUP BY a.consumer_id ');
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerWeights)) {
             return false;
@@ -255,18 +265,21 @@ GROUP BY a.consumer_id ');
         // 重置孕妇孕周体重数据
         ConsumerPregnancyWeightRepo::updateData(
             ['pregnancy_weight' => 0.00, 'weight_change' => null],
-            [['consumer_id', '=', $consumerId], ['gestation_age', '<>', 0]]
+            [['consumer_id', '=', $consumerId], ['delivery_id', '=', $birthId], ['gestation_age', '<>', 0]]
         );
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_consumer_pregnancy_weight', [['consumer_id', '=', $consumerId], ['gestation_age', '=', 0]], ['weight_change' => 0]);
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $weiXin->updateCommon('t_consumer_pregnancy_weight',
+            [['consumer_id', '=', $consumerId], ['delivery_id', '=', $birthId], ['gestation_age', '=', 0]],
+            ['weight_change' => 0]);
 
         // 重新赋值新的数据
         foreach ($weekWeights as $week => $value) {
             $weightChange = $value - $pregnancyWeight;
             ConsumerPregnancyWeightRepo::updateData(
                 ['pregnancy_weight' => $value, 'weight_change' => $weightChange],
-                ['consumer_id' => $consumerId, 'gestation_age' => $week]
+                ['consumer_id' => $consumerId, ['delivery_id', '=', $birthId], 'gestation_age' => $week]
             );
         }
 
@@ -304,18 +317,24 @@ WHERE warning.consumer_id IN
 
         foreach ($data as $item => $value) {
             $week = week($value['lastMenstrual'], '', 1);
+            $birthId = findConsumerLastDeliveryId($value['id']);
 
-            $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_delete' => 0], '*');
+            $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], '*');
 
             if ($operationType == 1) {
 
                 if ($value['weightWarning'] != 0) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['id'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
 
                     if (empty($warningPush)) {
-                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$value['id'], 'gestational_week' => $week, 'is_push' => 1]);
+                        $weiXin->insertCommon('t_log_warning_push',
+                            ['consumer_id' =>$value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1]);
                     } else {
-                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                        $weiXin->updateCommon('t_log_warning_push',
+                            ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                     }
                 }
             } else {
@@ -326,12 +345,16 @@ WHERE warning.consumer_id IN
                     $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi]);
                     $remark = switchWeightException($exception['type']);
 
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['id'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType]);
 
                     if (empty($warningPush)) {
-                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' =>$value['id'], 'gestational_week' => $week]);
+                        $weiXin->insertCommon('t_log_warning_push',
+                            ['consumer_id' =>$value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week]);
                     } else {
-                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['id'], 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
+                        $weiXin->updateCommon('t_log_warning_push',
+                            ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
                     }
 
                 }
@@ -402,8 +425,9 @@ WHERE warning.consumer_id IN
                 list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness(new WxConsumerInfoModel(), $value['answerList'], $bmi, $age);
 
                 $insert = [];
+                $birthId = findConsumerLastDeliveryId($value['consumerId']);
                 foreach ($feature as $it => $iv) {
-                    array_push($insert, ['consumer_id' => $value['consumerId'], 'illness' => $iv]);
+                    array_push($insert, ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'illness' => $iv]);
                 }
 
                 $weiXin->insertAllCommon('t_risk_screening_illness', $insert);

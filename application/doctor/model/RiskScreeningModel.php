@@ -76,15 +76,17 @@ class RiskScreeningModel
             ->select();
     }
 
-    public function getRiskScreeningBirths($consumerId)
+    public function getRiskScreeningBirths($consumerId, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $data = Db::table('t_risk_screening_answer')
             ->whereIn('question_code', [4101, 4102, 4103])
             ->where(
                 [
                     'is_delete' => 0,
-                    'consumer_id' => $consumerId
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId
                 ]
             )
             ->field('question_code questionCode, answer')

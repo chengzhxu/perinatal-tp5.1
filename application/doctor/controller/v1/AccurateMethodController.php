@@ -58,6 +58,7 @@ class AccurateMethodController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
@@ -120,6 +121,7 @@ class AccurateMethodController extends UserInfoController
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
@@ -226,6 +228,7 @@ class AccurateMethodController extends UserInfoController
         }
 
         $weiXin = new Weixin();
+        $birthId = findConsumerLastDeliveryId($param['consumerId']);
 
         if (!isset($param['reportId']) || $param['reportId'] == null) {
 
@@ -247,6 +250,7 @@ class AccurateMethodController extends UserInfoController
 
             $save = [
                 'consumer_id' => $param['consumerId'],
+                'delivery_id' => $birthId,
                 'report_start_date' => $param['reportStartDate'],
                 'report_end_date' => $param['reportEndDate'],
                 'total_kcal' => $res['totalKcal'],
@@ -330,6 +334,7 @@ class AccurateMethodController extends UserInfoController
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
+                        'delivery_id' => $birthId,
                         'doctor_id' => $this->userInfo['id'],
                         'report_type' => Constant::ACCURATE,
                         'report_id' => $reportId,
@@ -394,6 +399,7 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $result = [];
 
         // 取医生的医院信息，科室信息返回数据
@@ -509,6 +515,7 @@ class AccurateMethodController extends UserInfoController
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $res['report_start_date']],
                 ['record_date', '<=', $res['report_end_date']],
@@ -573,9 +580,11 @@ class AccurateMethodController extends UserInfoController
         $bloodSugarModel = new BloodSugarModel();
 
         if ($summary == []) {
+            $birthId = findConsumerLastDeliveryId($consumerId);
             $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary',
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['is_delete', '=', 0],
                     ['record_date', '>=', $startDate],
                     ['record_date', '<=', $endDate],
@@ -777,6 +786,7 @@ class AccurateMethodController extends UserInfoController
 
         // 计算最近的饮食的开始时间和结束时间
         $accurateMethodModel = new AccurateMethodModel();
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
 
         if ($reportId != '') {
@@ -850,6 +860,7 @@ class AccurateMethodController extends UserInfoController
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
@@ -932,6 +943,7 @@ round(dinner_kcal) dinnerKcal, round(dinner_plus_kcal) dinnerPlusKcal, round(tot
             ['record_date', '>=', $startDate],
             ['record_date', '<=', $endDate],
             ['consumer_id', '=', $consumerId],
+            ['delivery_id', '=', $birthId],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
             ['extra_type', '=', 1]

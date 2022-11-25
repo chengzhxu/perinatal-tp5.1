@@ -150,12 +150,14 @@ class QuestionnaireController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
+        $birthId = findConsumerLastDeliveryId($param['consumerId']);
 
         $weiXin        = new Weixin();
         $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',
             [
                 'operation_token' => $param['operationToken'],
                 'consumer_id'     => $param['consumerId'],
+                'delivery_id'     => $birthId,
                 'is_delete'       => 0,
             ], '*');
 
@@ -232,6 +234,7 @@ class QuestionnaireController extends UserInfoController
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
+                        'delivery_id' => $birthId,
                         'doctor_id'   => $this->userInfo['id'],
                         'report_type' => Constant::DIETARY,
                         'report_id'   => $questionnaire['id'],
@@ -263,6 +266,7 @@ class QuestionnaireController extends UserInfoController
                 [
                     'operation_token' => $param['operationToken'],
                     'consumer_id'     => $param['consumerId'],
+                    'delivery_id' => $birthId,
                     'is_delete'       => 0,
                 ], 'id');
             if ($report && $data) {
@@ -610,6 +614,7 @@ class QuestionnaireController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($ffq['consumerId']);
+        $birthId = findConsumerLastDeliveryId($ffq['consumerId']);
 
         if (empty($consumerInfo)) {
             self::returnMsg(6601);
@@ -628,6 +633,7 @@ class QuestionnaireController extends UserInfoController
 
         $reject = [
             'consumer_id' => $ffq['consumerId'],
+            'delivery_id' => $birthId,
             'reason'      => $reason,
             'doctor_id'   => $this->userInfo['id'],
             'type'        => 2,

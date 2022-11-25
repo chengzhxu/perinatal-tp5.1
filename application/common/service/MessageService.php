@@ -25,9 +25,11 @@ class MessageService
     public static function insertMessageCenter($consumerId, $messageType, $messageTitle, $messageContent, $messageUrl = null)
     {
 
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
         return $weiXin->insertCommon('t_message_center', [
             'consumer_id' => $consumerId,
+            'delivery_id' => $birthId,
             'message_type' => $messageType,
             'message_title' => $messageTitle,
             'message_content' => $messageContent,

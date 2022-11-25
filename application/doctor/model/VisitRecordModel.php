@@ -27,11 +27,12 @@ class VisitRecordModel extends Model
     /**
      * GDM
      */
-    public function getInterventionList(array $params)
+    public function getInterventionList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where    = [
             'consumer_id' => $params['consumerId'],
-            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'delivery_id' => $birthId,
             'is_delete'   => 0
         ];
         $gdmField = ["id", "create_time as createTime", "current_group as groupLabel", "extra_type as extraType", "is_send as isSend"];
@@ -46,11 +47,12 @@ class VisitRecordModel extends Model
     /**
      * 高危筛查
      */
-    public function getRiskList(array $params)
+    public function getRiskList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
-            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
             'is_audio'    => 0
         ];
@@ -66,11 +68,12 @@ class VisitRecordModel extends Model
     /**
      * FFQ
      */
-    public function getFfqList(array $params)
+    public function getFfqList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
-            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
         ];
 
@@ -85,11 +88,12 @@ class VisitRecordModel extends Model
     /**
      * 膳食
      */
-    public function getFoodList(array $params)
+    public function getFoodList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
-            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
         ];
 
@@ -104,11 +108,12 @@ class VisitRecordModel extends Model
     /**
      * 体重
      */
-    public function getWeightList(array $params)
+    public function getWeightList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
-            'delivery_id' => findConsumerLastDeliveryId($params['consumerId']),
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
         ];
 
@@ -123,10 +128,12 @@ class VisitRecordModel extends Model
     /**
      * 血糖预防报告
      */
-    public function getBloodList(array $params)
+    public function getBloodList(array $params, $birthId = 0)
     {
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
         ];
 

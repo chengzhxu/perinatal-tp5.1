@@ -89,6 +89,7 @@ class EventService
 
         $weightService = new WeightService();
         $curveWeight   = $weightService->lastCurveWeight($consumer->id);
+        $birthId = findConsumerLastDeliveryId($consumer->id);
         $isLast        = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
             $isLast = 1;
@@ -105,7 +106,9 @@ class EventService
         $update        = 1;
 
         $weiXin  = new Weixin();
-        $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
+        $warning = $weiXin->queryCommon('t_consumer_warning',
+            ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+            'id, weight_warning weightWarning');
 
         if ($isLast == 0) {
 
@@ -214,19 +217,25 @@ class EventService
 
             // 新增或者修改 用户预警表信息
             if (empty($warning)) {
-                $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'weight_warning' => 1, 'remark' => $warningString]);
+                $weiXin->insertCommon('t_consumer_warning',
+                    ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($warning['weightWarning'] != 1) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 1, 'remark' => $warningString]);
                 }
             }
 
             // 新增用户预警记录表
-            $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumer->id, 'remark' => $warningType, 'warning_type' => 'weight']);
+            $weiXin->insertCommon('t_log_consumer_warning',
+                ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
             if ( !empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
 

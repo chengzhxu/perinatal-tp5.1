@@ -12,7 +12,6 @@
 
 namespace app\doctor\repo;
 
-
 use app\common\model\AnswerModel;
 use app\common\model\PregnancyScreeningResultModel;
 use app\common\model\RiskScreeningAnswerModel;
@@ -23,22 +22,22 @@ class AnswerRepo
     /**
      * 获取消费者的答案
      *
-     * @author   Dylan
-     * @datetime 2019-08-14 15:11
-     *
      * @param $consumerId
-     * @param  array  $field
+     * @param array $field
      * @return array|\PDOStatement|string|\think\Model|null
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-14 15:11
+     *
      */
     public static function getConsumerAnswers($consumerId, $field = [], $flag = 0, $birthId = 0)
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($flag == 1) {
             $query = RiskScreeningAnswerModel::where('consumer_id', $consumerId);
-        } elseif ($flag == 2) {
+        } else if ($flag == 2) {
             $query = PregnancyScreeningResultModel::where('consumer_id', $consumerId);
         } else {
             $query = AnswerModel::where('consumer_id', $consumerId);

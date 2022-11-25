@@ -279,7 +279,8 @@ class AuthController extends Controller
         $userInfo   = $request->userInfo;
 
         $weiXin    = new Weixin();
-        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
 
         $data = [
             'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册

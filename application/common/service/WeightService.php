@@ -141,6 +141,7 @@ class WeightService
             $model   = new Weixin();
             $where   = [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '<', $consumer->last_menstrual]
             ];

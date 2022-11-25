@@ -121,10 +121,12 @@ class InterventionModel
         return $subSql;
     }
 
-    public function queryConsumerLastWeight($consumerId)
+    public function queryConsumerLastWeight($consumerId, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+
         $result = Db::name('t_consumer_weight')
-            ->where(['consumer_id' => $consumerId, 'is_delete' => 0])
+            ->where(['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => $birthId])
             ->order('record_date desc')
             ->order('update_time desc')
             ->field('weight')
@@ -245,7 +247,7 @@ class InterventionModel
 
     public function getLastOgtt($consumerId, $indicatorCode)
     {
-
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
             'indicator.op_status'   => 0,
             'indicator.is_delete'   => 0,
@@ -253,6 +255,7 @@ class InterventionModel
             'result.is_delete'      => 0,
             'indicator.report_code' => $indicatorCode,
             'result.consumer_id'    => $consumerId,
+            'result.delivery_id'    => $birthId,
         ];
 
         $sql = Db::name('t_biochemical_results')
@@ -302,11 +305,13 @@ class InterventionModel
 
     public function getDistributionList($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_log_intervention')
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['is_delete', '=', 0],
                     ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]],
                 ]

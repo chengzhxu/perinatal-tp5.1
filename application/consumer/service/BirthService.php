@@ -99,6 +99,8 @@ class BirthService
             foreach ($tabArr as $row) {
                 $model->updateCommon($row['tab'], $where, $set);
             }
+
+            (new ReportCollectService())->collectReportByConsumer($consumerId);
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
@@ -110,17 +112,25 @@ class BirthService
      */
     public function emptyConsumerBirths($consumerId = 0)
     {
-        $tabArr = $this->choseTable();
-        $model  = new Weixin();
+        try {
+            $tabArr = $this->choseTable();
+            $model  = new Weixin();
 
-        foreach ($tabArr as $row) {
-            $tabName = $row['tab'];
+            foreach ($tabArr as $row) {
+                $tabName = $row['tab'];
 
-            $sql = " update {$tabName} set delivery_id = 0 where delivery_id > 0 ";
-            if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
+                $sql = " update {$tabName} set delivery_id = 0 where id > 0 ";
+                if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
 
-            $model->queryBySql($sql);
+                $model->queryBySql($sql);
+            }
+        }catch (\Exception $e){
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return $e->getMessage();
         }
+
+        return 'success';
     }
 
     private function choseTable()

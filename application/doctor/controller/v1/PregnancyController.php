@@ -125,6 +125,7 @@ class PregnancyController extends UserInfoController
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 3.更新数据
         $consumerInfo = [
@@ -145,11 +146,13 @@ class PregnancyController extends UserInfoController
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerInfo);
 
         // 插入测评答案数据
-        $answerCount = $weiXin->countCommon('t_pregnancy_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $answerCount = $weiXin->countCommon('t_pregnancy_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($answerCount == 0) {
             $evaluationService->answer($consumerId, $questions, 2);
         } else {
-            $weiXin->updateCommon('t_pregnancy_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_pregnancy_screening_result',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
             $evaluationService->answer($consumerId, $questions, 2);
         }
 
@@ -186,6 +189,7 @@ class PregnancyController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
@@ -211,6 +215,7 @@ class PregnancyController extends UserInfoController
         // 将驳回结果插入到 测评驳回表中
         $reject = [
             'consumer_id' => $consumerId,
+            'delivery_id' => $birthId,
             'reason_type' => $reasonType,
             'reason'      => $reason,
             'doctor_id'   => $this->userInfo['id'],

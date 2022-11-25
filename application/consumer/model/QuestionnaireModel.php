@@ -51,7 +51,6 @@ class QuestionnaireModel
                 [
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
-                    'delivery_id' => findConsumerLastDeliveryId($consumerId),
                     'is_delete' => 0
                 ]
             )

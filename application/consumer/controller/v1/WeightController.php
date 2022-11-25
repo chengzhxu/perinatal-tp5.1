@@ -271,7 +271,7 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $date     = $request->param('date');
 
-        (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date);
+        (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date, $userInfo['birthId']);
 
         self::returnMsg(200);
     }

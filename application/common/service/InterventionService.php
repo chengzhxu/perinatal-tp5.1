@@ -179,7 +179,10 @@ class InterventionService
                 unset($distribution['consumerInfo']['ogtt']);
 
                 // 加入ogtt的原始分组
-                $groupLog                           = $this->weiXin->queryCommonOrder('t_log_group', ['consumer_id' => $consumerInfo['consumerId'], 'is_delete' => 0, 'is_ogtt' => 1,], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
+                $birthId                            = findConsumerLastDeliveryId($consumerInfo['consumerId']);
+                $groupLog                           = $this->weiXin->queryCommonOrder('t_log_group',
+                    ['consumer_id' => $consumerInfo['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'is_ogtt' => 1,],
+                    'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
                 $distribution['originalGroupLabel'] = empty($groupLog) ? '' : $groupLog['originalGroupLabel'];
 
                 /** 查询食物交换表模板 */

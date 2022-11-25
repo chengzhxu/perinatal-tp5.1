@@ -504,6 +504,7 @@ class BloodSugarController extends UserInfoController
 
         // 查询用户信息
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601, [], '该用户不存在');
@@ -514,6 +515,7 @@ class BloodSugarController extends UserInfoController
         $summary = $weiXin->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
                 'record_date' => $date
             ], 'if(breakfast_kcal = 0.0, null, ROUND(breakfast_kcal)) breakfastKcal, 
             if(breakfast_plus_kcal = 0.0, null, ROUND(breakfast_plus_kcal)) breakfastPlusKcal,
@@ -835,6 +837,7 @@ class BloodSugarController extends UserInfoController
 
         $bloodSugarModel = new BloodSugarModel();
 
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $startDate = date('Y-m-d', strtotime($startDate));
         $endDate   = date('Y-m-d', strtotime($endDate));
 
@@ -875,6 +878,7 @@ class BloodSugarController extends UserInfoController
         $kcalInfo = $bloodSugarModel->selectCommon('t_user_kcal_summary',
             [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
@@ -929,6 +933,7 @@ class BloodSugarController extends UserInfoController
         $weight = $bloodSugarModel->selectCommon('t_consumer_weight',
             [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate],
@@ -1095,6 +1100,7 @@ class BloodSugarController extends UserInfoController
             ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
             'indicator_code indicatorCode, one_day_only oneDayOnly'
         );
+        $birthId  =findConsumerLastDeliveryId($consumerId);
 
         $template = [];
         if (empty($res)) {
@@ -1127,6 +1133,7 @@ class BloodSugarController extends UserInfoController
             $bloodSugarModel = new BloodSugarModel();
             $where           = [
                 ['consumer_id', '=', $consumerId],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate]
@@ -1318,9 +1325,11 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'is_delete' => 0, 'is_sign' => 1], ['is_sign' => 0]);
+        $weiXin->updateCommon('t_log_blood_sugar',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'is_sign' => 1], ['is_sign' => 0]);
 
         self::returnMsg();
     }

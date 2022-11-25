@@ -35,7 +35,9 @@ class ConsumerPregnancyWeightRepo
      */
     public static function getConsumerPregnancyWeight($consumerId, $where = [], $orderBy = [])
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $where[] = ['is_delete', '=', 0];
+        $where[] = ['delivery_id', '=', $birthId];
 
         $query = ConsumerPregnancyWeightModel::where('consumer_id', $consumerId)
             ->where($where);

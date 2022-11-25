@@ -30,7 +30,7 @@ class QuestionnaireService
     {
         $bloodSugarModel = new BloodSugarModel();
 
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = [];
         switch ($type) {
             case 1 :
@@ -424,6 +424,7 @@ class QuestionnaireService
 
         $result = [
             'consumerId'        => $userInfo['id'],
+            'delivery_id'       => $birthId,
             'lastMenstrual'     => $lastMenstrual,
             'recordDate'        => date('Y-m-d', time()),
             'valleyPotato'      => 0,
@@ -663,6 +664,7 @@ class QuestionnaireService
 
             $insert = [
                 'consumer_id'     => $userInfo['id'],
+                'delivery_id'     => $birthId,
                 'operation_token' => $chars,
                 'question_id'     => $value['questionId'],
                 'use_count'       => isset($value['count']) ? $value['count'] : 0,
@@ -693,9 +695,13 @@ class QuestionnaireService
             $weiXin->updateCommon('t_ffq_nutrition_record', ['report_id' => $report['id'], 'is_delete' => 0], ['is_delete' => 1]);
 
             // 删除运动和生活方式的记录
-            $weiXin->updateCommon('t_standard_record', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record',
+                ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id'], 'delivery_id' => $birthId],
+                ['is_delete' => 1]);
 
-            $weiXin->updateCommon('t_standard_record_info', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record_info',
+                ['report_id' => $report['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'consumer_id' => $userInfo['id']],
+                ['is_delete' => 1]);
 
             $result['state'] = 1;
             $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $param['operationToken'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));

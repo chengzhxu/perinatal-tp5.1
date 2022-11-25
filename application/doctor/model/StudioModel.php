@@ -416,6 +416,7 @@ GROUP BY consumerInfo.`group_label` ',
      */
     public function selectConsumerInfo($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         return Db::name('config')->query(
             "
 SELECT 
@@ -443,7 +444,7 @@ SELECT
 FROM 
   `t_wx_consumer_info` consumerInfo 
   LEFT JOIN `t_sys_dict_item` item1 ON consumerInfo.`group_label` = item1.`item_key` AND item1.is_delete = 0 
-  LEFT JOIN t_consumer_illness illness ON illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0 
+  LEFT JOIN t_consumer_illness illness ON illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0 AND delivery_id = {$birthId} 
   LEFT JOIN `t_sys_dict_item` item ON illness.`illness_label` = item.`item_key` AND item.is_delete = 0 AND item.item_value1 = consumerInfo.group_label 
   join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id 
   LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
@@ -933,8 +934,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
-    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize)
+    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')
@@ -945,7 +947,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken, edition_record editionRecord")
             ->where(
                 [
-                    'consumerInfo.id' => $consumerId
+                    'consumerInfo.id' => $consumerId,
+                    'result.delivery_id' => $birthId
                 ]
             )
             ->where($where)

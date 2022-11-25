@@ -301,11 +301,13 @@ class StudioService
             if ($timePoint == 'pm') {
                 $visitTime = date('Y-m-d H:i', strtotime($visitTime) + 12 * 3600);
             }
+            $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $visitModel = new VisitRecordModel();
 
             $visitData = [
                 'consumer_id' => $params['consumerId'],
+                'delivery_id' => $birthId,
                 'visit_time'  => $visitTime
             ];
             if ( !$visitModel->where($visitData)->find()) {
@@ -332,20 +334,22 @@ class StudioService
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
 
+            $birthId = findConsumerLastDeliveryId($params['consumerId']);
             $visitModel = new VisitRecordModel();
 
             $visitWhere   = [
                 'consumer_id' => $params['consumerId'],
+                'delivery_id' => $birthId,
                 'is_delete'   => 0
             ];
             $visitDateRes = $visitModel->where($visitWhere)->select()->toArray();
 
-            $gdmList    = $visitModel->getInterventionList($params);       //GDM
-            $riskList   = $visitModel->getRiskList($params);              //高危筛查
-            $ffqList    = $visitModel->getFfqList($params);                //FFQ
-            $foodList   = $visitModel->getFoodList($params);              //24小时膳食
-            $weightList = $visitModel->getWeightList($params);              //孕期体重
-            $bloodList  = $visitModel->getBloodList($params);              //血糖预防报告
+            $gdmList    = $visitModel->getInterventionList($params, $birthId);       //GDM
+            $riskList   = $visitModel->getRiskList($params, $birthId);              //高危筛查
+            $ffqList    = $visitModel->getFfqList($params, $birthId);                //FFQ
+            $foodList   = $visitModel->getFoodList($params, $birthId);              //24小时膳食
+            $weightList = $visitModel->getWeightList($params, $birthId);              //孕期体重
+            $bloodList  = $visitModel->getBloodList($params, $birthId);              //血糖预防报告
 
             $visitRes = [];
 
@@ -693,13 +697,13 @@ class StudioService
                         where indicator.report_code = 'blood_sugar_record' 
                         and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
                         and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
-                        and result.record_value != '' and result.record_date = (
+                        and result.delivery_id = {$birthId} and result.record_value != '' and result.record_date = (
                             select max(result.record_date) from t_user_record_result result  
                             inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
                             where indicator.report_code = 'blood_sugar_record' 
                             and result.is_delete = 0 and result.op_status = 0 and indicator.is_delete = 0 
                             and indicator.op_status = 0 and result.consumer_id = " . $userInfo['id'] . " 
-                            and result.delivery_id = " . $birthId . " and result.record_value != ''
+                            and result.delivery_id = {$birthId} and result.record_value != ''
                         )
                         order by result.record_date desc";
                 $result = (new Weixin())->queryBySql($sql);

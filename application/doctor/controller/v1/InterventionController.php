@@ -58,6 +58,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
+        $birthId = findConsumerLastDeliveryId($data['consumerId']);
 
         $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
@@ -79,7 +80,9 @@ class InterventionController extends UserInfoController
 
                     if ($consumerInfo['isEvaluation'] == 0 || (isset($data['extraType']) && $data['extraType'] == 1)) {
                         // 查询高危筛查信息
-                        $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        $screening = $weiXin->queryCommon('t_risk_screening_result',
+                            ['consumer_id' => $data['consumerId'], 'delivery_id' => $birthId],
+                            'group_label groupLabel, illness_list illnessList');
                         if (empty($screening)) {
                             self::returnMsg(6004);
                         } else {
@@ -141,6 +144,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
+        $birthId = findConsumerLastDeliveryId($data['consumerId']);
 
         // 2020-10-12 开启其他疾病组的干预指导权限 注释此判断
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
@@ -152,7 +156,9 @@ class InterventionController extends UserInfoController
             if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 if ($consumerInfo['isEvaluation'] == 0) {
                     // 查询高危筛查信息
-                    $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                    $screening = $weiXin->queryCommon('t_risk_screening_result',
+                        ['consumer_id' => $data['consumerId'], 'delivery_id' => $birthId],
+                        'group_label groupLabel, illness_list illnessList');
                     if (empty($screening)) {
                         self::returnMsg(6004);
                     } else {
@@ -461,6 +467,7 @@ class InterventionController extends UserInfoController
         $groupLog = $weiXin->queryCommonOrder('t_log_group',
             [
                 'consumer_id' => $data['consumerId'],
+                'delivery_id' => $birthId,
                 'is_delete'   => 0,
                 'is_ogtt'     => 1,
             ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
@@ -561,6 +568,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
+        $birthId = findConsumerLastDeliveryId($data['consumer_id']);
 
         if ($data['type'] == NULL || $data['type'] == '') {
             $data['type'] = 0;
@@ -627,6 +635,7 @@ class InterventionController extends UserInfoController
             $weiXin->insertCommon('t_log_print',
                 [
                     'consumer_id' => $consumer,
+                    'delivery_id' => $birthId,
                     'doctor_id'   => $this->userInfo['id'],
                     'report_type' => Constant::INTERVENTION,
                     'report_id'   => $data['interventionId'],
@@ -698,6 +707,7 @@ class InterventionController extends UserInfoController
         $interventionData = [
             'doctor_id'               => $this->userInfo['id'],
             'consumer_id'             => $data['consumer_id'],
+            'delivery_id'             => $birthId,
             'physical_activity_level' => $data['physical_activity_level'],
             'fasting_plasma_glucose'  => $data['fasting_plasma_glucose'],
             'one_hour_blood_glucose'  => $data['one_hour_blood_glucose'],
@@ -773,6 +783,7 @@ class InterventionController extends UserInfoController
                 $groupLog = $weiXin->queryCommonOrder('t_log_group',
                     [
                         'consumer_id' => $data['consumer_id'],
+                        'delivery_id' => $birthId,
                         'is_delete'   => 0,
                         'is_ogtt'     => 1,
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
@@ -1168,10 +1179,12 @@ class InterventionController extends UserInfoController
 
     private function addOgttException($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
         $ogtt   = $weiXin->queryCommon('t_consumer_illness',
             [
                 'consumer_id'   => $consumerId,
+                'delivery_id'   => $birthId,
                 'is_delete'     => 0,
                 'op_status'     => 0,
                 'illness_label' => Constant::OGTT_EXCEPTION,
@@ -1179,16 +1192,19 @@ class InterventionController extends UserInfoController
 
         // 如果没有ogtt异常标签 则新增该标签
         if (empty($ogtt)) {
-            $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $consumerId, 'illness_label' => Constant::OGTT_EXCEPTION]);
+            $weiXin->insertCommon('t_consumer_illness',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'illness_label' => Constant::OGTT_EXCEPTION]);
         }
     }
 
     private function fixKcalSummary($consumerId, $current_group)
     {
         $weiXin          = new Weixin();
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
                 'record_date' => date('Y-m-d', time()),
                 'is_delete'   => 0,
             ],
@@ -1199,6 +1215,7 @@ class InterventionController extends UserInfoController
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
                     'record_date' => date('Y-m-d', time())
                 ], ['current_group' => $current_group]);
         }
@@ -1209,6 +1226,7 @@ class InterventionController extends UserInfoController
         $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
         $key            = array_search(Constant::DISEASE_GROUP, $groupLabelKeys);
         $keyOld         = array_search($groupLabelOld, $groupLabelKeys);
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $consumer              = new WxConsumerInfoModel();
         $consumer->id          = $consumerId;
@@ -1229,6 +1247,7 @@ class InterventionController extends UserInfoController
                 'group_label'          => $groupLabel,
                 'original_group_label' => $groupLabelOld,
                 'consumer_id'          => $consumerId,
+                'delivery_id'          => $birthId,
                 'create_by'            => $this->userInfo['id'],
                 'is_group_change'      => $key > $keyOld ? 1 : 0,
                 'is_ogtt'              => 1,

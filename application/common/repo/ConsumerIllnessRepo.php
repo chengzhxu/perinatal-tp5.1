@@ -49,7 +49,9 @@ class ConsumerIllnessRepo
      */
     public static function deleteIllness($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
         return ConsumerIllnessModel::where('consumer_id', $consumerId)
+            ->where('delivery_id', $birthId)
             ->where('is_delete', 0)
             ->update(['op_status' => 1]);
     }

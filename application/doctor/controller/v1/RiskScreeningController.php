@@ -114,9 +114,11 @@ class RiskScreeningController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
-        $count  = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($count == 0) {
             self::returnMsg(5602, [], '该患者未完成高危筛查报告');
         }
@@ -162,7 +164,9 @@ class RiskScreeningController extends UserInfoController
         $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
 
         $bloodSugarModel = new BloodSugarModel();
-        $standard        = $bloodSugarModel->selectCommon('t_screening_standard_record', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
+        $standard        = $bloodSugarModel->selectCommon('t_screening_standard_record',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0],
+            'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose');
         $standardList    = [];
         if ( !empty($standard)) {
             foreach ($standard as $item => $value) {
@@ -172,7 +176,9 @@ class RiskScreeningController extends UserInfoController
         }
 
         // 查询报告结果信息
-        $res                = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend, update_time updateTime');
+        $res                = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0],
+            'group_label groupLabel, illness_list illnessList, is_send isSend, update_time updateTime');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $isEarlyOverWeight        = $riskScreeningService->earlyOverWeight($baseInfo['lastMenstrual'], $nowWeight, $baseInfo['pregnancyWeight']);
@@ -215,9 +221,11 @@ class RiskScreeningController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
-        $report = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'id');
+        $report = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
         if ($report) {
             $weiXin->updateCommon('t_risk_screening_result', ['id' => $report['id']], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
             (new ReportCollectService())->syncReport($consumerId, 0, $report['id'], 'risk', 1);

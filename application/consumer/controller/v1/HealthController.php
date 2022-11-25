@@ -158,7 +158,7 @@ class HealthController extends Controller
 
         //是否有未读消息
         $is_remind = 0;
-        $msgWhere  = ['consumer_id' => $consumerId, 'is_review' => 0, 'is_delete' => 0];
+        $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $userInfo['birthId'], 'is_review' => 0, 'is_delete' => 0];
         if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
         //会员到期时间

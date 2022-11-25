@@ -109,7 +109,7 @@ class WeightController extends UserInfoController
             }
 
             $birthService = new BirthService();
-            $model = new Weixin();
+            $model        = new Weixin();
 
             foreach ($data as $item => $value) {
                 $data[$item]['age']             = $value['birthDate'] != NULL ? birthday($value['birthDate'], '-') : NULL;
@@ -231,6 +231,7 @@ class WeightController extends UserInfoController
             self::returnMsg(4411);
         }
 
+        $birthId         = findConsumerLastDeliveryId($param['consumerId']);
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $week            = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $week            = $week == 'mid' ? 'middle' : $week;
@@ -248,6 +249,7 @@ class WeightController extends UserInfoController
             $reportId = $weiXin->insertCommon('t_weight_report',
                 [
                     'consumer_id'              => $param['consumerId'],
+                    'delivery_id'              => $birthId,
                     'record_date'              => date('Y-m-d', time()),
                     'last_menstrual'           => $consumerInfo['lastMenstrual'],
                     'current_group'            => $consumerInfo['groupLabel'],
@@ -276,6 +278,7 @@ class WeightController extends UserInfoController
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
+                        'delivery_id' => $birthId,
                         'doctor_id'   => $this->userInfo['id'],
                         'report_type' => Constant::WEIGHT,
                         'report_id'   => $reportId,
@@ -331,9 +334,11 @@ class WeightController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $WeightModel = new WeightModel();
-        $data        = $WeightModel->getWeightReportList(['report.consumer_id' => $consumerId], $page, $pageSize);
+        $where = ['report.consumer_id' => $consumerId, 'report.delivery_id' => $birthId];
+        $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);
 
         self::returnMsg(200, $data);
     }

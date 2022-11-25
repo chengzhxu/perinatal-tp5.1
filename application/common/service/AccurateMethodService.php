@@ -196,9 +196,11 @@ class AccurateMethodService
         $bloodSugarModel = new BloodSugarModel();
 
         if ($summary == []) {
+            $birthId = findConsumerLastDeliveryId($consumerId);
             $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary',
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['is_delete', '=', 0],
                     ['record_date', '>=', $startDate],
                     ['record_date', '<=', $endDate],

@@ -285,6 +285,7 @@ class EvaluationController extends UserInfoController
         $userInfo = $this->userInfo;
 
         $date = $request->get("date", date('Y-m-d', time()));
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -296,7 +297,9 @@ class EvaluationController extends UserInfoController
 
         // 加入体重预警标识
         $weiXIn  = new Weixin();
-        $warning = $weiXIn->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
+        $warning = $weiXIn->queryCommon('t_consumer_warning',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+            'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
 
         $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
         // 检查是否体重异常
@@ -327,12 +330,15 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
         foreach ($data as $index => $consumerId) {
             // operationType == 1 未处理
-            $res = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'weight_warning weightWarning');
+            $res = $weiXin->queryCommon('t_consumer_warning',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                'weight_warning weightWarning');
 
             if (empty($res)) {
                 self::returnMsg(444);
@@ -347,17 +353,22 @@ class EvaluationController extends UserInfoController
 
             $week = week($consumerInfo['last_menstrual'], '', 1);
 
-            $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_delete' => 0], '*');
+            $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], '*');
 
             if ($operationType == 1) {
 
                 if ($res['weightWarning'] != 0) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                     if (empty($warningPush)) {
-                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 1]);
+                        $weiXin->insertCommon('t_log_warning_push',
+                            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1]);
                     } else {
-                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                        $weiXin->updateCommon('t_log_warning_push',
+                            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                     }
                 }
             } else {
@@ -368,12 +379,16 @@ class EvaluationController extends UserInfoController
                 $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
                 $remark    = switchWeightException($exception['type']);
 
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                 if (empty($warningPush)) {
-                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week]);
+                    $weiXin->insertCommon('t_log_warning_push',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week]);
                 } else {
-                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
+                    $weiXin->updateCommon('t_log_warning_push',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
                 }
 
             }

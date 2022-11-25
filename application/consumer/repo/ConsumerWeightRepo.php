@@ -174,6 +174,7 @@ class ConsumerWeightRepo extends base
         try {
             if (empty($consumer)) return [];
 
+            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
             $model          = new Weixin();
             $isRecord       = 0;                                            //是否有记录
             $pregnancyState = $consumer['pregnancy_state'];                 //孕育阶段
@@ -184,6 +185,7 @@ class ConsumerWeightRepo extends base
                 if ( !empty($consumer['height']) && !empty('now_weight')) {
                     $where = [
                         ['consumer_id', '=', $consumer['id']],
+                        ['delivery_id', '=', $birthId],
                         ['is_delete', '=', 0]
                     ];
                 }
@@ -192,6 +194,7 @@ class ConsumerWeightRepo extends base
                 if ( !empty($consumer['height']) && !empty('now_weight') && !empty($consumer['pregnancy_weight'])) {
                     $where = [
                         ['consumer_id', '=', $consumer['id']],
+                        ['delivery_id', '=', $birthId],
                         ['record_date', '>=', $lastMenstrual],
                         ['is_delete', '=', 0]
                     ];
@@ -266,6 +269,7 @@ class ConsumerWeightRepo extends base
             $model           = new Weixin();
             $pregnancyState  = $consumer['pregnancy_state'];
             $pregnancyWeight = $pregnancyState == Constant::PREGNANCY_STATE[0] ? $consumer['now_weight'] : $consumer['pregnancy_weight'];
+            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
 
             $addWeight       = '';                 //增重值
             $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
@@ -279,6 +283,7 @@ class ConsumerWeightRepo extends base
 
             $where      = [
                 'consumer_id' => $consumer['id'],
+                'delivery_id' => $birthId,
                 'record_date' => $date,
                 'is_delete'   => 0
             ];
@@ -315,7 +320,8 @@ class ConsumerWeightRepo extends base
 
             //最早记录日期
             $firstRecord = $model->queryCommonOrder('t_consumer_weight',
-                ['consumer_id' => $consumer['id'], 'is_delete' => 0], 'record_date', 'record_date');
+                ['consumer_id' => $consumer['id'], 'delivery_id' => $birthId, 'is_delete' => 0],
+                'record_date', 'record_date');
 
             return [
                 'realName'        => $consumer['real_name'],
@@ -347,6 +353,7 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumer) return [];
 
+            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
             if ($date && strpos($date, '.')) $date = str_replace('.', '-', $date);
             if ( !$date || strtotime($date) > time()) $date = date('Y-m-d');
             $pregnancyState  = $consumer['pregnancy_state'];
@@ -373,6 +380,7 @@ class ConsumerWeightRepo extends base
             //体重记录
             $where        = [
                 ['consumer_id', '=', $consumer['id']],
+                ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '>=', $startDate],
                 ['record_date', '<=', $endDate]
@@ -462,6 +470,7 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumer) return [];
 
+            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
             if ( !$date) $date = date("Y-m-d", strtotime("+1 day"));
             $pregnancyState  = $consumer['pregnancy_state'];
             $lastMenstrual   = $consumer['last_menstrual'];
@@ -471,7 +480,7 @@ class ConsumerWeightRepo extends base
             $model    = new Weixin();
             $table    = 't_consumer_weight';
             $pageSize = 20;
-            $whereSql = " consumer_id = " . $consumer['id'] . " and is_delete = 0 ";
+            $whereSql = " consumer_id = " . $consumer['id'] . " and delivery_id = {$birthId} and is_delete = 0 ";
             $field    = " id, weight, record_date recordDate ";
             $lists    = [];
             $result   = [];
@@ -580,12 +589,15 @@ class ConsumerWeightRepo extends base
     /**
      * 删除体重记录
      */
-    public function delRecord($consumerId, $date)
+    public function delRecord($consumerId, $date, $birthId = 0)
     {
         try {
             if ( !$consumerId || !$date) return FALSE;
+
+            if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
             $where = [
                 'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
                 'record_date' => $date,
                 'is_delete'   => 0
             ];

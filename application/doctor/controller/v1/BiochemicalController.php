@@ -62,11 +62,13 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
 
         $data = [
             'results.consumer_id' => $consumerId,
+            'results.delivery_id' => $birthId,
             'report.is_delete'    => 0,
             'report.op_status'    => 0,
             'results.is_delete'   => 0,
@@ -141,10 +143,12 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
         $where            = [
             'results.consumer_id' => $consumerId,
+            'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
             'report.is_delete'    => 0,
@@ -178,13 +182,13 @@ class BiochemicalController extends UserInfoController
      */
     public function selectReportList(Request $request)
     {
-        $page     = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 99);
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 99);
         $consumerId = $request->get('consumerId');
 
         if ($consumerId == NULL) self::returnMsg(4400);
 
-        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+        $consumer     = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
         $gestationAge = $consumer ? week($consumer['last_menstrual'], '', 1) : 0;
 
         $where = [
@@ -192,7 +196,7 @@ class BiochemicalController extends UserInfoController
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        if ($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
 
         $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
@@ -225,10 +229,12 @@ class BiochemicalController extends UserInfoController
         }
 
         $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+        $birthId  = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
         $where            = [
             'results.consumer_id' => $consumerId,
+            'results.delivery_id' => $birthId,
             #'results.report_date' => $data['reportDate'],
             'report.report_code'  => $reportCode,
             'report.is_delete'    => 0,
@@ -331,20 +337,23 @@ class BiochemicalController extends UserInfoController
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
             $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
+            $birthId = findConsumerLastDeliveryId($data['consumerId']);
 
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
-                    if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']){
-                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】');
+                    if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
+                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
                 }
+
 
                 $weiXin->updateCommon(
                     't_biochemical_results',
                     [
                         'consumer_id'    => $data['consumerId'],
+                        'delivery_id'    => $birthId,
                         'indicator_code' => $value['indicatorCode'],
                         'report_date'    => $data['reportDate'],
                         'is_delete'      => 0,
@@ -355,7 +364,7 @@ class BiochemicalController extends UserInfoController
             }
 
             Db::commit();
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             Db::rollback();
 
             self::returnMsg($e->getCode(), [], $e->getMessage());
