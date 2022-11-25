@@ -407,6 +407,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('collectReport', 'doctor/:version.job/collectConsumerReport', 'get|options');
     //初始化用户胎次数据
     Route::rule('initBirth', 'doctor/:version.job/initConsumerBirth', 'get|options');
+    Route::rule('emptyBirth', 'doctor/:version.job/emptyConsumerBirth', 'post|options');
 })->middleware('log');
 
 // permissions

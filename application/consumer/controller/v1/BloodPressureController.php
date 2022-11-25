@@ -28,6 +28,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->get();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->getLastItem($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -44,6 +45,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->post();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->addItem($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -60,6 +62,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->get();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->findItemById($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -76,6 +79,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->post();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->editItem($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -108,6 +112,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->get();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->getCountByDate($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -124,6 +129,7 @@ class BloodPressureController extends Controller
         $params   = $this->request->get();
 
         $params['consumer_id'] = $userInfo['id'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->getChartsData($params);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -141,6 +147,7 @@ class BloodPressureController extends Controller
 
         $params['consumer_id']    = $userInfo['id'];
         $params['last_menstrual'] = $userInfo['last_menstrual'];
+        $params['delivery_id'] = $userInfo['birthId'];
 
         $result = (new BloodPressureService())->getRecords($params);
         $data   = !empty($result['data']) ? $result['data'] : [];

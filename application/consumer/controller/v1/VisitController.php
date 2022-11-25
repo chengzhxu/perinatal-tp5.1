@@ -72,13 +72,14 @@ class VisitController
         $param['visitType'] = 0;
         (new VisitService())->checkVisitLimit($param['createBy'], $param['appointmentDate'], $param['visitType']);
 
-        $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['createBy']);
+        $this->checkConsumerVisitIsExist($userInfo['id'], $param['appointmentDate'], $param['createBy'], $userInfo['birthId']);
 
         $param['is_sign'] = 0;
 
         $weiXin    = new Weixin();
         $visitData = [
             'consumer_id'       => $userInfo['id'],
+            'delivery_id'       => $userInfo['birthId'],
             'appointment_date'  => $param['appointmentDate'],
             'remark'            => $param['remark'],
             'is_sign'           => 0,
@@ -120,7 +121,7 @@ class VisitController
             $outpatientName    = '预约门诊';
             $outpatientAddress = '';
             $field             = 'hospital.name hospitalName, outpatient.outpatient_name outpatientName, hospitalOutpatient.address';
-            $outpatientId = !empty($param['outpatientId']) ? $param['outpatientId'] : $param['createBy'];
+            $outpatientId      = !empty($param['outpatientId']) ? $param['outpatientId'] : $param['createBy'];
             if ($outpatientId) {
                 $outpatient = (new HospitalOutpatientModel())->findOutpatient($outpatientId, $field);
             } else {
@@ -193,7 +194,8 @@ class VisitController
             self::checkConsumerVisitIsExist(
                 $userInfo['id'],
                 $param['appointmentDate'],
-                $checkResult['rel_outpatient_id']
+                $checkResult['rel_outpatient_id'],
+                $userInfo['birthId']
             );
         }
 
@@ -293,7 +295,8 @@ class VisitController
             1,
             $pageSize,
             $pages,
-            'asc'
+            'asc',
+            $userInfo['birthId']
         );
 
         self::returnMsg(200, $result);
@@ -324,7 +327,8 @@ class VisitController
             2,
             $pageSize,
             $pages,
-            'desc'
+            'desc',
+            $userInfo['birthId']
         );
 
         self::returnMsg(200, $result);
@@ -469,13 +473,15 @@ class VisitController
         $consumerVisitModel = new \app\doctor\model\ConsumerVisitModel();
         $where              = [
             ['consumer_id', '=', $userInfo['id']],
+            ['delivery_id', '=', $userInfo['birthId']],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
         ];
         // 总数量
         $total = $consumerVisitModel->countHistoryTotal($where);
 
-        $where1 = ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+        $where1 = ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'],
+                   'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
         $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');
@@ -483,14 +489,15 @@ class VisitController
         self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
 
-    private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId)
+    private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId, $birthId = 0)
     {
-
         $weiXin = new Weixin();
-        $count  = $weiXin->countCommon('t_consumer_visit',
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        $count = $weiXin->countCommon('t_consumer_visit',
             [
                 "appointment_date"  => $appointmentDate,
                 "consumer_id"       => $consumerId,
+                "delivery_id"       => $birthId,
                 "is_delete"         => 0,
                 "op_status"         => 0,
                 "rel_outpatient_id" => $outpatientId,

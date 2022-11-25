@@ -702,7 +702,7 @@ class QuestionnaireService
             $reportId = $report['id'];
         } else {
             $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
-            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq');
+            (new ReportCollectService())->syncReport($userInfo['id'], $birthId, $reportId, 'ffq');
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));

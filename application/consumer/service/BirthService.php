@@ -87,54 +87,7 @@ class BirthService
         try {
             if ( !$consumerId || !$birthId || !$gapDate) return FALSE;
 
-            $tabArr = [
-                ['tab' => 't_answer', 'gapCol' => ''],
-                ['tab' => 't_answer_log', 'gapCol' => ''],
-                ['tab' => 't_biochemical_results', 'gapCol' => ''],
-                ['tab' => 't_blood_report', 'gapCol' => ''],
-                ['tab' => 't_blood_report_detail', 'gapCol' => ''],
-                ['tab' => 't_blood_sugar_statistic', 'gapCol' => ''],
-                ['tab' => 't_clinical_diagnose', 'gapCol' => ''],
-                ['tab' => 't_consumer_blood_pressure_record', 'gapCol' => ''],
-                ['tab' => 't_consumer_evaluation_result', 'gapCol' => ''],
-                ['tab' => 't_consumer_illness', 'gapCol' => ''],
-                ['tab' => 't_consumer_pregnancy_weight', 'gapCol' => ''],
-                ['tab' => 't_consumer_report_analyze', 'gapCol' => ''],
-                ['tab' => 't_consumer_report_record', 'gapCol' => ''],
-                ['tab' => 't_consumer_warning', 'gapCol' => ''],
-                ['tab' => 't_consumer_weight', 'gapCol' => ''],
-                ['tab' => 't_doctor_operation_record', 'gapCol' => ''],
-                ['tab' => 't_ffq_questionnaire_answer', 'gapCol' => ''],
-                ['tab' => 't_ffq_questionnaire_result', 'gapCol' => ''],
-                ['tab' => 't_food_accurate', 'gapCol' => ''],
-                ['tab' => 't_hospital_store_click_log', 'gapCol' => ''],
-                ['tab' => 't_log_accurate', 'gapCol' => ''],
-                ['tab' => 't_log_blood_sugar', 'gapCol' => ''],
-                ['tab' => 't_log_choose_food', 'gapCol' => ''],
-                ['tab' => 't_log_choose_medicine', 'gapCol' => ''],
-                ['tab' => 't_log_consumer_warning', 'gapCol' => ''],
-                ['tab' => 't_log_evaluation_reject', 'gapCol' => ''],
-                ['tab' => 't_log_group', 'gapCol' => ''],
-                ['tab' => 't_log_intervention', 'gapCol' => ''],
-                ['tab' => 't_log_print', 'gapCol' => ''],
-                ['tab' => 't_log_warning_push', 'gapCol' => ''],
-                ['tab' => 't_log_weight_doctor_operate', 'gapCol' => ''],
-                ['tab' => 't_log_weight_method', 'gapCol' => ''],
-                ['tab' => 't_message_center', 'gapCol' => ''],
-                ['tab' => 't_pregnancy_screening_result', 'gapCol' => ''],
-                ['tab' => 't_record_category_time', 'gapCol' => ''],
-                ['tab' => 't_risk_screening_answer', 'gapCol' => ''],
-                ['tab' => 't_risk_screening_illness', 'gapCol' => ''],
-                ['tab' => 't_risk_screening_result', 'gapCol' => ''],
-                ['tab' => 't_screening_standard_record', 'gapCol' => ''],
-                ['tab' => 't_standard_record', 'gapCol' => ''],
-                ['tab' => 't_standard_record_info', 'gapCol' => ''],
-                ['tab' => 't_user_kcal_summary', 'gapCol' => ''],
-                ['tab' => 't_user_record_result', 'gapCol' => ''],
-                ['tab' => 't_weight_report', 'gapCol' => ''],
-                ['tab' => 't_consumer_visit', 'gapCol' => ''],
-                ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
-            ];
+            $tabArr = $this->choseTable();
 
             $model = new Weixin();
             $where = [
@@ -149,5 +102,75 @@ class BirthService
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
+    }
+
+
+    /**
+     * 清空胎次数据
+     */
+    public function emptyConsumerBirths($consumerId = 0)
+    {
+        $tabArr = $this->choseTable();
+        $model  = new Weixin();
+
+        foreach ($tabArr as $row) {
+            $tabName = $row['tab'];
+
+            $sql = " update {$tabName} set delivery_id = 0 where delivery_id > 0 ";
+            if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
+
+            $model->queryBySql($sql);
+        }
+    }
+
+    private function choseTable()
+    {
+        return [
+            ['tab' => 't_answer', 'gapCol' => ''],
+            ['tab' => 't_answer_log', 'gapCol' => ''],
+            ['tab' => 't_biochemical_results', 'gapCol' => ''],
+            ['tab' => 't_blood_report', 'gapCol' => ''],
+            ['tab' => 't_blood_report_detail', 'gapCol' => ''],
+            ['tab' => 't_blood_sugar_statistic', 'gapCol' => ''],
+            ['tab' => 't_clinical_diagnose', 'gapCol' => ''],
+            ['tab' => 't_consumer_blood_pressure_record', 'gapCol' => ''],
+            ['tab' => 't_consumer_evaluation_result', 'gapCol' => ''],
+            ['tab' => 't_consumer_illness', 'gapCol' => ''],
+            ['tab' => 't_consumer_pregnancy_weight', 'gapCol' => ''],
+            ['tab' => 't_consumer_report_analyze', 'gapCol' => ''],
+            ['tab' => 't_consumer_report_record', 'gapCol' => ''],
+            ['tab' => 't_consumer_warning', 'gapCol' => ''],
+            ['tab' => 't_consumer_weight', 'gapCol' => ''],
+            ['tab' => 't_doctor_operation_record', 'gapCol' => ''],
+            ['tab' => 't_ffq_questionnaire_answer', 'gapCol' => ''],
+            ['tab' => 't_ffq_questionnaire_result', 'gapCol' => ''],
+            ['tab' => 't_food_accurate', 'gapCol' => ''],
+            ['tab' => 't_hospital_store_click_log', 'gapCol' => ''],
+            ['tab' => 't_log_accurate', 'gapCol' => ''],
+            ['tab' => 't_log_blood_sugar', 'gapCol' => ''],
+            ['tab' => 't_log_choose_food', 'gapCol' => ''],
+            ['tab' => 't_log_choose_medicine', 'gapCol' => ''],
+            ['tab' => 't_log_consumer_warning', 'gapCol' => ''],
+            ['tab' => 't_log_evaluation_reject', 'gapCol' => ''],
+            ['tab' => 't_log_group', 'gapCol' => ''],
+            ['tab' => 't_log_intervention', 'gapCol' => ''],
+            ['tab' => 't_log_print', 'gapCol' => ''],
+            ['tab' => 't_log_warning_push', 'gapCol' => ''],
+            ['tab' => 't_log_weight_doctor_operate', 'gapCol' => ''],
+            ['tab' => 't_message_center', 'gapCol' => ''],
+            ['tab' => 't_pregnancy_screening_result', 'gapCol' => ''],
+            ['tab' => 't_record_category_time', 'gapCol' => ''],
+            ['tab' => 't_risk_screening_answer', 'gapCol' => ''],
+            ['tab' => 't_risk_screening_illness', 'gapCol' => ''],
+            ['tab' => 't_risk_screening_result', 'gapCol' => ''],
+            ['tab' => 't_screening_standard_record', 'gapCol' => ''],
+            ['tab' => 't_standard_record', 'gapCol' => ''],
+            ['tab' => 't_standard_record_info', 'gapCol' => ''],
+            ['tab' => 't_user_kcal_summary', 'gapCol' => ''],
+            ['tab' => 't_user_record_result', 'gapCol' => ''],
+            ['tab' => 't_weight_report', 'gapCol' => ''],
+            ['tab' => 't_consumer_visit', 'gapCol' => ''],
+            ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
+        ];
     }
 }

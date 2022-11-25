@@ -265,14 +265,14 @@ class WeightController extends UserInfoController
                     'weight_flag'              => $param['weightFlag']
                 ]
             );
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight');
+            (new ReportCollectService())->syncReport($param['consumerId'], 0, $reportId, 'weight');
         }
 
         switch ($param['type']) {
             // 打印报告
             case 2 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 0, 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], 0, $reportId, 'weight', 0, 1);
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
@@ -285,7 +285,7 @@ class WeightController extends UserInfoController
             // 发送报告
             case 3 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], 0, $reportId, 'weight', 1);
                 $array = [
                     'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的增重指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],

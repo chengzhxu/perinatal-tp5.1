@@ -24,13 +24,13 @@ class RiskScreeningService
      * @author   zhd
      * @date 2021-04-03 19:43:30
      */
-    public function getAnswerList($consumerId, $flag = 0)
+    public function getAnswerList($consumerId, $flag = 0, $birthId = 0)
     {
-        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag);
+        $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag, $birthId);
 
         if (empty($answers)) {
             $answers = AnswerRepo::getConsumerAnswers($consumerId,
-                ['question_code' => 'questionCode', 'answer'], 1);
+                ['question_code' => 'questionCode', 'answer'], 1, $birthId);
         }
 
         $questionCodes = QuestionRepo::getQuestionCodes();

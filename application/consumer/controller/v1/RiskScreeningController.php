@@ -205,9 +205,10 @@ class RiskScreeningController
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId = $userInfo['birthId'];
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
@@ -217,14 +218,14 @@ class RiskScreeningController
         // 2.获取答案列表
         $flagArr = [1, 2, 0];
         foreach ($flagArr as $flag) {
-            $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
+            $answers = $riskScreeningService->getAnswerList($consumerId, $flag, $birthId);
             if ($answers) break;
         }
 
         $bloodSugarModel = new BloodSugarModel();
         $standard        = $bloodSugarModel->selectCommon(
             't_screening_standard_record',
-            ['consumer_id' => $consumerId, 'is_delete' => 0],
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0],
             'question_code code, answer, value_1 brand, value_2 timeLong, value_3 dose'
         );
 
@@ -237,7 +238,9 @@ class RiskScreeningController
         }
 
         // 查询报告结果信息
-        $res                = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
+        $res                = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0],
+            'group_label groupLabel, illness_list illnessList, is_send isSend');
         $res['illnessList'] = json_decode($res['illnessList'], TRUE);
 
         $isEarlyOverWeight        = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $nowWeight, $userInfo['pregnancy_weight']);
@@ -271,7 +274,9 @@ class RiskScreeningController
         $userInfo = $request->userInfo;
 
         $weiXin = new Weixin();
-        $risk   = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'group_label groupLabel, illness_list illnessList, is_send isSend');
+        $risk   = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0],
+            'group_label groupLabel, illness_list illnessList, is_send isSend');
 
         $result = [
             'groupLabel'     => '',
@@ -302,7 +307,7 @@ class RiskScreeningController
         }
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($userInfo['id']);
+        $lastWeight = $weightService->lastWeight($userInfo['id'], $userInfo['birthId']);
         $nowWeight  = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         $isEarlyOverWeight           = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $nowWeight, $userInfo['pregnancy_weight']);

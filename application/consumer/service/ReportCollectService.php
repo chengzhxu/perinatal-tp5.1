@@ -14,8 +14,9 @@ class ReportCollectService
 
     public function syncReport($consumerId, $birthId, $reportId, $type, $isSend = 0, $isPrint = 0, $isDelete = 0, $reportDate = NULL)
     {
-        if ( !$consumerId || !$birthId || !$reportId || !$type) return FALSE;
+        if ( !$consumerId || !$reportId || !$type) return FALSE;
         if ( !$reportDate) $reportDate = date('Y-m-d');
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $model = new Weixin();
 
@@ -31,6 +32,7 @@ class ReportCollectService
             if ($isSend) $set['is_send'] = $isSend;
             if ($isPrint) $set['is_print'] = $isPrint;
             if ($isDelete) $set['is_delete'] = $isDelete;
+            if ($birthId !== $rep['delivery_id']) $set['delivery_id'] = $birthId;
 
             return $set ? $model->updateCommon($this->table, ['id' => $rep['id']], $set) : FALSE;
         }

@@ -227,7 +227,7 @@ class WeightService
      * @datetime 2019-08-17 15:00
      *
      */
-    public function resetCurve($consumerId, $bmi, $isUpdate = FALSE)
+    public function resetCurve($consumerId, $bmi, $isUpdate = FALSE, $birthId = 0)
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
@@ -235,7 +235,7 @@ class WeightService
         if (empty($consumerId) || empty($weights)) {
             return FALSE;
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
 //        $where = ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0];
 //        $item = ConsumerPregnancyWeightModel::where($where)->find();
@@ -456,11 +456,11 @@ class WeightService
      * @datetime 2019-09-17
      *
      */
-    public function lastWeight($consumerId)
+    public function lastWeight($consumerId, $birthId = 0)
     {
         $orderBy = ['record_date' => 'DESC'];
 
-        return ConsumerWeightRepo::getConsumerWeight($consumerId, [], $orderBy);
+        return ConsumerWeightRepo::getConsumerWeight($consumerId, [], $orderBy, $birthId);
     }
 
     /**

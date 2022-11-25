@@ -657,7 +657,7 @@ class JobController
 
             $isMore = TRUE;
             $table  = '';
-            $field  = 'id, consumer_id, is_send, create_time';
+            $field  = 'id, consumer_id, delivery_id, is_send, create_time';
             switch ($type) {
                 case "weight":          //体重
                     $table = 't_weight_report';
@@ -698,6 +698,7 @@ class JobController
                 foreach ($res as $r) {
                     $item       = [
                         'consumer_id' => $r['consumer_id'],
+                        'delivery_id' => $r['delivery_id'],
                         'report_id'   => $r['id'],
                         'report_date' => !empty($r['report_date']) ? $r['report_date'] : date('Y-m-d', strtotime($r['create_time'])),
                         'type'        => $type,
@@ -773,6 +774,18 @@ class JobController
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
             print_r($e->getMessage());
+        }
+    }
+
+    public function emptyConsumerBirth(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            (new BirthService())->emptyConsumerBirths($consumerId);
+
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
     }
 

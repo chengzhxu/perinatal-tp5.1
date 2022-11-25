@@ -19,8 +19,9 @@ class BloodPressureService
     {
         if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-        $birthId = findConsumerLastDeliveryId($params['consumer_id']);
-        $where   = [
+        $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+
+        $where = [
             'consumer_id' => $params['consumer_id'],
             'delivery_id' => $birthId,
             'is_delete'   => 0
@@ -46,11 +47,17 @@ class BloodPressureService
             if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             $vRes = $this->validateParams($params);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
+
+            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+
             $vRes['consumer_id'] = $params['consumer_id'];
+            $vRes['delivery_id'] = $birthId;
 
             $model = new Weixin();
 
-            $where = ['consumer_id' => $params['consumer_id'], 'is_delete' => 0, 'record_time' => $vRes['record_time']];
+            $where = ['consumer_id' => $params['consumer_id'], 'delivery_id' => $birthId,
+                      'is_delete'   => 0, 'record_time' => $vRes['record_time']
+            ];
             $item  = $model->queryCommon($this->table, $where, 'id');
             if ($item) {                //已存在相同时间点的记录,覆盖
                 $model->updateCommon($this->table, ['id' => $item['id']], $vRes);
@@ -98,7 +105,9 @@ class BloodPressureService
             if (empty($params['id'])) return ['code' => 710001, 'msg' => 'ID传入失败'];
             if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-            $where = ['id' => $params['id'], 'consumer_id' => $params['consumer_id'], 'is_delete' => 0];
+            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+
+            $where = ['id' => $params['id'], 'consumer_id' => $params['consumer_id'], 'delivery_id' => $birthId, 'is_delete' => 0];
             $field = 'id, record_date recordDate, record_time recordTime, high_pressure highPressure, low_pressure lowPressure';
             $item  = (new Weixin())->queryCommon($this->table, $where, $field);
             if ( !$item) return ['code' => 710002, 'msg' => '未找到对应的记录信息'];
@@ -122,11 +131,14 @@ class BloodPressureService
             if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             $vRes = $this->validateParams($params, TRUE);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
+            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+
             $vRes['consumer_id'] = $params['consumer_id'];
+            $vRes['delivery_id'] = $birthId;
 
             $model = new Weixin();
 
-            $where = ['id' => $params['id'], 'consumer_id' => $params['consumer_id'], 'is_delete' => 0];
+            $where = ['id' => $params['id'], 'consumer_id' => $params['consumer_id'], 'delivery_id' => $birthId, 'is_delete' => 0];
             $item  = $model->queryCommon($this->table, $where, 'id');
             if ( !$item) return ['code' => 710002, 'msg' => '未找到对应的记录信息'];
 
@@ -165,13 +177,15 @@ class BloodPressureService
     public function getCountByDate(array $params)
     {
         if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
-        $date = !empty($params['date']) ? $params['date'] : date('Y-m-d');
+        $date    = !empty($params['date']) ? $params['date'] : date('Y-m-d');
+        $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
         $totalCount  = 0;            //总次数
         $normalCount = 0;            //正常次数
 
         $sql    = "select high_pressure, low_pressure from " . $this->table . " 
-                where consumer_id = " . $params['consumer_id'] . " and record_date = '{$date}' and is_delete = 0";
+                where consumer_id = " . $params['consumer_id'] . " and delivery_id = {$birthId} 
+                and record_date = '{$date}' and is_delete = 0";
         $result = (new Weixin())->queryBySql($sql);
         foreach ($result as $row) {
             if ($this->checkBloodPressureVal($row['high_pressure'], $row['low_pressure']) == 0) $normalCount++;
@@ -228,10 +242,12 @@ class BloodPressureService
             $dateArr    = [];               //记录时间
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
+            $birthId    = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
             $model  = new Weixin();
             $sql    = "select record_time, high_pressure, low_pressure from " . $this->table . " 
-                where consumer_id = " . $params['consumer_id'] . " and record_date >= '" . $params['startDate'] . "' 
+                where consumer_id = " . $params['consumer_id'] . " and delivery_id = {$birthId} 
+                and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time";
             $result = $model->queryBySql($sql);
             foreach ($result as $row) {
@@ -242,7 +258,7 @@ class BloodPressureService
 
             $isPrevious  = FALSE;
             $previousSql = "select id from " . $this->table . " where consumer_id = " . $params['consumer_id'] . " 
-                            and is_delete = 0 and record_date < '" . $params['startDate'] . "'";
+                             and delivery_id = {$birthId} and is_delete = 0 and record_date < '" . $params['startDate'] . "'";
             if ($model->queryBySql($previousSql)) $isPrevious = TRUE;
 
             return [
@@ -274,11 +290,13 @@ class BloodPressureService
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
 
-            $res    = [];
-            $sql    = "select id, record_time, high_pressure, low_pressure from " . $this->table . " 
-                where consumer_id = " . $params['consumer_id'] . " and record_date >= '" . $params['startDate'] . "' 
+            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $res     = [];
+            $sql     = "select id, record_time, high_pressure, low_pressure from " . $this->table . " 
+                where consumer_id = " . $params['consumer_id'] . " and delivery_id = {$birthId} 
+                and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time desc";
-            $result = (new Weixin())->queryBySql($sql);
+            $result  = (new Weixin())->queryBySql($sql);
             foreach ($result as $row) {
                 $times = strtotime($row['record_time']);
                 $date  = date('Y-m-d', $times);

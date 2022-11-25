@@ -37,8 +37,9 @@ class ConsumerVisitModel
      * @param $orderColumn
      * @return \think\Paginator
      */
-    public function getVisitList($consumerId, $flag, $pageSize = '', $page = '', $order)
+    public function getVisitList($consumerId, $flag, $pageSize = '', $page = '', $order, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
 
@@ -47,6 +48,7 @@ class ConsumerVisitModel
         $data = Db::table("t_consumer_visit")
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType, rel_outpatient_id createBy")
             ->where("consumer_id", $consumerId)
+            ->where("delivery_id", $birthId)
             ->whereRaw($where, ['date1' => $date])
             ->whereRaw('op_status = 0 and  is_delete = 0')
             ->order('appointment_date', $order)

@@ -31,14 +31,15 @@ class ConsumerWeightRepo
      * @datetime 2019-08-15 17:10
      *
      */
-    public static function getConsumerWeight($consumerId, $where = [], $orderBy = [])
+    public static function getConsumerWeight($consumerId, $where = [], $orderBy = [], $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if (isset($where[0])) {
             $where[] = ['is_delete', '=', 0];
         } else {
             $where['is_delete'] = 0;
         }
-        $where['delivery_id'] = findConsumerLastDeliveryId($consumerId);
+        $where['delivery_id'] = $birthId;
 
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->field(['record_date', 'weight'])

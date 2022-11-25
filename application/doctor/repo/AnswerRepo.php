@@ -33,8 +33,9 @@ class AnswerRepo
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function getConsumerAnswers($consumerId, $field = [], $flag = 0)
+    public static function getConsumerAnswers($consumerId, $field = [], $flag = 0, $birthId = 0)
     {
+        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($flag == 1) {
             $query = RiskScreeningAnswerModel::where('consumer_id', $consumerId);
         } elseif ($flag == 2) {
@@ -48,7 +49,7 @@ class AnswerRepo
         }
 
         $query->where('is_delete', 0);
-        $query->where('delivery_id', findConsumerLastDeliveryId($consumerId));
+        $query->where('delivery_id', $birthId);
 
         $answers = $query->select();
 

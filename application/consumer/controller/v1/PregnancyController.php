@@ -54,6 +54,7 @@ class PregnancyController
     {
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId = $userInfo['birthId'];
 
         $data = $request->param();
 
@@ -89,18 +90,20 @@ class PregnancyController
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
 
         // 插入测评答案数据
-        $answerCount = $weiXin->countCommon('t_pregnancy_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
+        $answerCount = $weiXin->countCommon('t_pregnancy_screening_result',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($answerCount == 0) {
-            $evaluationService->answer($consumerId, $questions, 2);
+            $evaluationService->answer($consumerId, $questions, 2, $birthId);
         } else {
-            $weiXin->updateCommon('t_pregnancy_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], ['is_delete' => 1]);
-            $evaluationService->answer($consumerId, $questions, 2);
+            $weiXin->updateCommon('t_pregnancy_screening_result',
+                ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
+            $evaluationService->answer($consumerId, $questions, 2, $birthId);
         }
 
         // 问卷中的当前体重当作当天记体重的值
         $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
 
-        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm');
+        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm', NULL, $birthId);
 
         // 发送自定义的消息
         (new SendService())->message($userInfo['id'], 'gdm', Constant::PREGNANCY_STATE[0], []);
@@ -172,12 +175,13 @@ class PregnancyController
         $consumer = new WxConsumerInfoModel();
         $consumer->id = $userInfo['id'];
 
-        $count = $weiXin->countCommon('t_consumer_pregnancy_weight', ['consumer_id' => $userInfo['id'], 'is_delete' => 0, 'op_status' => 0]);
+        $count = $weiXin->countCommon('t_consumer_pregnancy_weight',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0, 'op_status' => 0]);
 
         if ($count == 0) {
-            $weightService->resetCurve($userInfo['id'], $bmi);
+            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $userInfo['birthId']);
         } else {
-            $weightService->resetCurve($userInfo['id'], $bmi, true);
+            $weightService->resetCurve($userInfo['id'], $bmi, true, $userInfo['birthId']);
         }
 
         // 重置每周体重
@@ -208,7 +212,7 @@ class PregnancyController
         if(isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $userInfo['birthId']);
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
@@ -234,7 +238,7 @@ class PregnancyController
         $baseInfo['realName'] = $userInfo['real_name'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2, $userInfo['birthId']);
 
         $data = [
             'baseInfo' => $baseInfo,
