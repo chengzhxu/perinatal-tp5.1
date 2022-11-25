@@ -76,6 +76,7 @@ class RiskScreeningController
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId = $userInfo['birthId'];
 
         $data = $request->param();
 
@@ -94,30 +95,35 @@ class RiskScreeningController
         $weiXin = new Weixin();
 
         // 4.插入测评答案数据
-        $answerCount = $weiXin->countCommon('t_risk_screening_answer', ['consumer_id' => $userInfo['id'], 'is_delete' => 0]);
+        $answerCount = $weiXin->countCommon('t_risk_screening_answer',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($answerCount == 0) {
-            $evaluationService->answer($consumerId, $questions, 1);
+            $evaluationService->answer($consumerId, $questions, 1, $birthId);
         } else {
-            $weiXin->updateCommon('t_risk_screening_answer', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], ['is_delete' => 1]);
-            $evaluationService->answer($consumerId, $questions, 1);
+            $weiXin->updateCommon('t_risk_screening_answer',
+                ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
+            $evaluationService->answer($consumerId, $questions, 1, $birthId);
         }
 
         // 5.筛查结果
-        $risk = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $risk = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
         if (empty($risk)) {
             $reportId = $weiXin->insertCommon('t_risk_screening_result',
                 [
                     'consumer_id'  => $userInfo['id'],
+                    'delivery_id'  => $birthId,
                     'group_label'  => $groupItem,
                     'illness_list' => json_encode($illnesses, JSON_UNESCAPED_UNICODE)
                 ]
             );
-            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
+            (new ReportCollectService())->syncReport($userInfo['id'], $birthId, $reportId, 'risk');
         } else {
             $reportId = $risk['id'];
             $weiXin->updateCommon('t_risk_screening_result',
                 [
                     'consumer_id' => $userInfo['id'],
+                    'delivery_id' => $birthId,
                     'is_delete'   => 0
                 ],
                 [
@@ -127,7 +133,7 @@ class RiskScreeningController
                     'is_audio'     => 0
                 ]
             );
-            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
+            (new ReportCollectService())->syncReport($userInfo['id'], $birthId, $reportId, 'risk');
         }
 
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
@@ -152,6 +158,7 @@ class RiskScreeningController
             foreach ($data['standardList'] as $item => $value) {
                 $standard[] = [
                     'consumer_id'   => $userInfo['id'],
+                    'delivery_id'   => $birthId,
                     'report_id'     => $reportId,
                     'question_code' => $value['code'],
                     'answer'        => $value['answer'],
@@ -164,15 +171,15 @@ class RiskScreeningController
             $weiXin->insertAllCommon('t_screening_standard_record', $standard);
         }
 
-        (new ReportAnalyzeService())->cancel($userInfo['id'], $consumer['pregnancy_state'], 'risk');
-        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'risk');
+        (new ReportAnalyzeService())->cancel($userInfo['id'], $consumer['pregnancy_state'], 'risk', NULL, $birthId);
+        (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'risk', NULL, $birthId);
 
         $isEarlyOverWeight = $riskScreeningService->earlyOverWeight($userInfo['last_menstrual'], $userInfo['now_weight'], $userInfo['pregnancy_weight']);
         if ($isEarlyOverWeight == 1) {
             array_push($feature, 'early_over_weight');
         }
 
-        $riskScreeningService->insertRiskIllness($userInfo['id'], $feature);
+        $riskScreeningService->insertRiskIllness($userInfo['id'], $feature, $birthId);
 
         WxConsumerInfoModel::where(['id' => $userInfo['id']])->update(
             [

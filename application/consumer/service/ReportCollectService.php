@@ -12,9 +12,9 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $reportId, $type, $isSend = 0, $isPrint = 0, $isDelete = 0, $reportDate = NULL)
+    public function syncReport($consumerId, $birthId, $reportId, $type, $isSend = 0, $isPrint = 0, $isDelete = 0, $reportDate = NULL)
     {
-        if ( !$consumerId || !$reportId || !$type) return FALSE;
+        if ( !$consumerId || !$birthId || !$reportId || !$type) return FALSE;
         if ( !$reportDate) $reportDate = date('Y-m-d');
 
         $model = new Weixin();
@@ -24,7 +24,7 @@ class ReportCollectService
             'report_id'   => $reportId,
             'type'        => $type
         ];
-        $rep   = $model->queryCommon($this->table, $where, 'id');
+        $rep   = $model->queryCommon($this->table, $where, 'id, delivery_id');
         if ($rep) {
             $set = [];
 
@@ -37,6 +37,7 @@ class ReportCollectService
 
         $data = [
             'consumer_id' => $consumerId,
+            'delivery_id' => $birthId,
             'report_id'   => $reportId,
             'type'        => $type,
             'report_date' => $reportDate,
