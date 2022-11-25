@@ -264,6 +264,7 @@ class ConsumerWeightRepo extends base
             $weightMaxVal    = '';                  //正常体重范围最小值
             $weightMinVal    = '';                  //正常体重范围最大值
             $advice          = NULL;                //增重建议
+            $recordAge       = NULL;                //当前日期用户孕周/年龄
 
             $bmi = $cBmi = round(CalculatUtil::bmi($consumer['height'] / 100, $pregnancyWeight), 2);
 
@@ -307,6 +308,14 @@ class ConsumerWeightRepo extends base
             $firstRecord = $model->queryCommonOrder('t_consumer_weight',
                 ['consumer_id' => $consumer['id'], 'is_delete' => 0], 'record_date', 'record_date');
 
+            if ($consumer['last_menstrual']) {
+                if (strtotime($date) > strtotime($consumer['last_menstrual'])) {                //孕期
+                    $recordAge = gestationalWeek($consumer['last_menstrual'], strtotime($date));
+                } else {
+                    $recordAge = birthday($consumer['birth_date'], '-', strtotime($date));
+                }
+            }
+
             return [
                 'realName'        => $consumer['real_name'],
                 'headImg'         => ($consumer['head_img_url'] && $consumer['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $consumer['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
@@ -321,6 +330,7 @@ class ConsumerWeightRepo extends base
                 'currentWeight'   => $weightInfo ? $weightInfo['weight'] : NULL,
                 'weightMaxVal'    => round($weightMaxVal, 2),
                 'weightMinVal'    => round($weightMinVal, 2),
+                'recordAge'       => $recordAge
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -389,7 +399,7 @@ class ConsumerWeightRepo extends base
 
             $i           = 0;
             $currentDate = $startDate;
-            $rand = 0.0013141592;
+            $rand        = 0.0013141592;
             while ($currentDate <= $endDate) {
                 $currentWeight      = !empty($weightResult[$currentDate]) ? $weightResult[$currentDate] : NULL;
                 $maxWeight          = NULL;
