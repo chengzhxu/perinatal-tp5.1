@@ -308,12 +308,8 @@ class ConsumerWeightRepo extends base
             $firstRecord = $model->queryCommonOrder('t_consumer_weight',
                 ['consumer_id' => $consumer['id'], 'is_delete' => 0], 'record_date', 'record_date');
 
-            if ($consumer['last_menstrual']) {
-                if (strtotime($date) > strtotime($consumer['last_menstrual'])) {                //孕期
-                    $recordAge = gestationalWeek($consumer['last_menstrual'], strtotime($date));
-                } else {
-                    $recordAge = birthday($consumer['birth_date'], '-', strtotime($date));
-                }
+            if ($consumer['last_menstrual'] && strtotime($date) > strtotime($consumer['last_menstrual'])) {
+                $recordAge = gestationalWeek($consumer['last_menstrual'], strtotime($date));        //孕期
             }
 
             return [
