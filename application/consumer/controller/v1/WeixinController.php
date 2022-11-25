@@ -421,7 +421,8 @@ class WeixinController
      * */
     public function operateUserInfo(array $infoArr, $operateType = 0)
     {
-        $queryRes = (new WxUserInfoModel())->item(['openid' => $infoArr['openid']], 'id');
+        $where = ['openid' => $infoArr['openid'], 'is_delete' => 0];
+        $queryRes = (new WxUserInfoModel())->item($where, 'id');
 
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
             switch ($operateType) {
@@ -459,7 +460,7 @@ class WeixinController
             trace($params);
             model('Weixin')->updateCommon(
                 't_wx_user_info',
-                ['openid' => $infoArr['openid'], 'is_delete' => 0],
+                $where,
                 $params
             );
 
@@ -528,7 +529,7 @@ class WeixinController
                     ];
                     model('Weixin')->updateCommon(
                         't_wx_user_info',
-                        ['openid' => $infoArr['openid'], 'is_delete' => 0],
+                        $where,
                         $params
                     );
                     break;
