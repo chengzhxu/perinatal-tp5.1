@@ -116,11 +116,18 @@ class DeliveryService
         return [$babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant];
     }
 
-    public function deliveryList($where)
+    public function deliveryList($consumerId = 0, $deliveryId = 0, $isBaby = TRUE, $isLabel = FALSE)
     {
+        if ( !$consumerId) return [];
 
-        $bloodSugarModel = new BloodSugarModel();
-        $result          = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
+        $where = [
+            'consumer_id' => $consumerId,
+            'is_delete'   => 0
+        ];
+        if ($deliveryId) $where['id'] = $deliveryId;
+
+        $model  = new Weixin();
+        $result = $model->queryCommonsOrder('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
         delivery_method deliveryMethod,
@@ -129,6 +136,7 @@ class DeliveryService
         fasting_plasma_glucose fastingPlasmaGlucose,
         one_hour_blood_glucose oneHourBloodGlucose,
         two_hour_blood_glucose twoHourBloodGlucose,
+        macrosomia_num macrosomiaNum,
         delivery_time deliveryTime
         ', 'id desc');
 
@@ -136,29 +144,47 @@ class DeliveryService
 
         if ( !empty($result)) {
             $ids = [];
-            foreach ($result as &$value) {
+            foreach ($result as $value) {
                 array_push($ids, $value['deliveryId']);
+
+                $deliveryResultString = '';
+                $deliveryMethodString = '';
+                if ($value['isBorn'] == 1) {
+                    if ( !empty($value['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+                    if ( !empty($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+                }
+
+                if ($isLabel) {
+                    $labelRes = $this->fetchDeliveryLabel($where['consumer_id'], $value['deliveryId']);
+
+                    if ($deliveryResultString) $labelRes[] = $deliveryResultString;
+                    if ($deliveryMethodString) $labelRes[] = $deliveryMethodString;
+                    if ($value['macrosomiaNum'] > 0) $labelRes[] = '巨大儿';
+
+                    $value['labelRes'] = $labelRes;
+                }
+
+                $value['deliveryResultString'] = $deliveryResultString;
+                $value['deliveryMethodString'] = $deliveryMethodString;
+
                 $data[$value['deliveryId']]             = $value;
                 $data[$value['deliveryId']]['babyInfo'] = [];
-                $value['deliveryMethodString'] = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
-                $value['deliveryResultString'] = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
             }
+            if($isBaby){
+                $babyInfo = $model->queryCommonsOrder('t_delivery_baby_info',
+                    [['delivery_id', 'in', $ids], ['is_delete', '=', 0]],
+                    'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
+                gender,
+                born_weight bornWeight, 
+                is_macrosomia isMacrosomia, 
+                is_premature isPremature, 
+                is_infant isInfant,
+                delivery_id deliveryId', 'delivery_id desc');
 
-            $babyInfo = $bloodSugarModel->selectCommon('t_delivery_baby_info', [['delivery_id', 'in', $ids], ['is_delete', '=', 0]], '
-            case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
-            gender,
-            born_weight bornWeight, 
-            is_macrosomia isMacrosomia, 
-            is_premature isPremature, 
-            is_infant isInfant,
-            delivery_id deliveryId
-            ');
-
-            foreach ($babyInfo as $item => $value) {
-                array_push($data[$value['deliveryId']]['babyInfo'], $value);
+                foreach ($babyInfo as $item => $value) {
+                    array_push($data[$value['deliveryId']]['babyInfo'], $value);
+                }
             }
-
-            //标签
         }
 
         return array_values($data);
@@ -194,7 +220,9 @@ class DeliveryService
         Db::startTrans();
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
-            if (empty($params['lastMenstrual'])) return ['code' => 710001, 'msg' => '末次月经时间传入失败'];
+            if (empty($params['lastMenstrual']) || strtotime($params['lastMenstrual']) > time()) {
+                return ['code' => 710001, 'msg' => '末次月经时间传入失败'];
+            }
             if (empty($params['pregnancyWeight'])) return ['code' => 710001, 'msg' => '孕前体重传入失败'];
             if (empty($params['births'])) return ['code' => 710001, 'msg' => '胎次传入失败'];
 
@@ -228,5 +256,57 @@ class DeliveryService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+
+    /**
+     * 获取胎次记录标签
+     */
+    private function fetchDeliveryLabel($consumerId = 0, $deliveryId = 0)
+    {
+        if ( !$consumerId || !$deliveryId) return [];
+
+        $model        = new Weixin();
+        $initLabelArr = "('high_blood_pressure', 'diabetes')";
+        $tsql         = " where consumer_id = {$consumerId} and delivery_id = {$deliveryId} and is_delete = 0 ";
+
+        //高危
+        $riskSql = "select group_concat(illness) illnessStr, max(create_time) create_time, 1 type 
+                    from t_risk_screening_illness " . $tsql . " 
+                    and illness in {$initLabelArr} ";
+        $riskRes = $model->queryBySql($riskSql);
+        if ($riskRes) $riskRes = $riskRes[0];
+
+        //gdm
+        $gdmSql = "select illness_label, create_time, current_group, 2 type from  t_log_intervention " . $tsql . " 
+                   and source_type = 'gdm' and op_status = 0 order by create_time desc limit 1";
+        $gdmRes = $model->queryBySql($gdmSql);
+        if ($gdmRes) $gdmRes = $gdmRes[0];
+
+        if ($riskRes && $gdmRes) {
+            $result = $riskRes['create_time'] > $gdmRes['create_time'] ? $riskRes : $gdmRes;
+        } else {
+            $result = $riskRes ?? $gdmRes;
+        }
+
+        $labelRes = [];
+        if ($result) {
+            if ($result['type'] == 1 && !empty($result['illnessStr'])) {
+                $labelArr = explode(',', $result['illnessStr']);
+                foreach ($labelArr as $row) {
+                    if ($row == 'high_blood_pressure') $labelRes[] = '高血压';
+                    if ($row == 'diabetes') $labelRes[] = '糖尿病';
+                }
+            } else {
+                $labelArr = json_decode($result['illness_label'], TRUE);
+                foreach ($labelArr as $row) {
+                    if (strrpos($row, '高血压')) $labelRes[] = '高血压';
+                    if (strrpos($row, '糖尿病')) $labelRes[] = '糖尿病';
+                }
+                if ( !empty($result['current_group'])) $labelRes[] = 'GDM' . Constant::GROUP_LIST[$result['current_group']];
+            }
+        }
+
+        return array_unique($labelRes);
     }
 }

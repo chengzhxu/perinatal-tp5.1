@@ -137,6 +137,9 @@ Route::group(':version/consumer', function () {
         //推送开关控制
         Route::rule('pushControl', 'consumer/:version.my/getPushControl', 'get|options');
         Route::rule('setPushControl', 'consumer/:version.my/setPushControl', 'post|options');
+
+        //更新为孕期状态
+        Route::rule('pregnancy', 'consumer/:version.my/pregnancy', 'post|options');
     });
 
     // util

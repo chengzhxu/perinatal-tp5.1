@@ -62,18 +62,16 @@ class DeliveryController
     public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
         $userInfo = $request->userInfo;
-        $deliveryId = $request->get('deliveryId', '');
+        $deliveryId = $request->get('deliveryId', 0);
 
         $where = [
-            'consumer_id' => $request->userInfo['id'],
+            'consumer_id' => $userInfo['id'],
             'is_delete' => 0
         ];
 
-        if ($deliveryId != '') {
-            $where['id'] = $deliveryId;
-        }
+        if ($deliveryId) $where['id'] = $deliveryId;
 
-        $result = $deliveryService->deliveryList($where);
+        $result = $deliveryService->deliveryList($userInfo['id'], $deliveryId, 0, 1);
 
         self::returnMsg(200, $result);
     }
