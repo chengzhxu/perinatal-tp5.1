@@ -54,7 +54,9 @@ class BirthService
             }
 
             if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
-                if ( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) {             //添加新的胎次记录
+                $deliveryWhere['is_born'] = 0;
+                $deliveryBron             = $model->queryCommon('$deliveryTable', $deliveryWhere, 'id');
+                if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
                     $deItem     = [
                         'consumer_id'    => $consumerId,
                         'is_born'        => 0,
@@ -124,7 +126,7 @@ class BirthService
 
                 $model->queryBySql($sql);
             }
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             return $e->getMessage();

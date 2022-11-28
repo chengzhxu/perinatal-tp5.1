@@ -36,10 +36,11 @@ class ConsumerWeightRepo
         if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if (isset($where[0])) {
             $where[] = ['is_delete', '=', 0];
+            $where[] = ['delivery_id', '=', $birthId];
         } else {
             $where['is_delete'] = 0;
+            $where['delivery_id'] = $birthId;
         }
-        $where['delivery_id'] = $birthId;
 
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->field(['record_date', 'weight'])

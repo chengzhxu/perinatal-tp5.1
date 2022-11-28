@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\admin\model\HospitalModel;
 use app\common\model\AttentionModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\DeliveryService;
 use app\common\service\WeightService;
 use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\model\MyModel;
@@ -125,22 +126,25 @@ class MyController extends Controller
 
         $data = [
             'info' => [
-                'avatar'            => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
-                'real_name'         => $userInfo['real_name'],
-                'birth_date'        => $userInfo['birth_date'],
-                'mobile'            => CommonUtil::hideMobile($userInfo['mobile']),
-                'educational_level' => $userInfo['educational_level'],
-                'sex'               => $userInfo['sex'],
-                'lastMenstrual'     => $userInfo['last_menstrual'],
-                'isEvaluation'      => $userInfo['is_evaluation'],
-                'profession'        => $userInfo['profession'],
-                'height'            => round($userInfo['height']),
-                'pregnancyWeight'   => round($userInfo['pregnancy_weight']),
-                'isVip'             => $vipServiceTime ? 1 : 0,
-                'vipExpireTime'     => $vipServiceTime,
-                'isConsumerPay'     => $isConsumerPay,
-                'hospitalName'      => $hospital['name'],
-                'gestationalWeek'   => $gestationalWeek
+                'avatar'             => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
+                'real_name'          => $userInfo['real_name'],
+                'birth_date'         => $userInfo['birth_date'],
+                'mobile'             => CommonUtil::hideMobile($userInfo['mobile']),
+                'educational_level'  => $userInfo['educational_level'],
+                'sex'                => $userInfo['sex'],
+                'pregnancyState'     => $userInfo['pregnancy_state'],
+                'registrationNumber' => $userInfo['registration_number'],
+                'nowWeight'          => $userInfo['now_weight'],
+                'lastMenstrual'      => $userInfo['last_menstrual'],
+                'isEvaluation'       => $userInfo['is_evaluation'],
+                'profession'         => $userInfo['profession'],
+                'height'             => round($userInfo['height']),
+                'pregnancyWeight'    => round($userInfo['pregnancy_weight']),
+                'isVip'              => $vipServiceTime ? 1 : 0,
+                'vipExpireTime'      => $vipServiceTime,
+                'isConsumerPay'      => $isConsumerPay,
+                'hospitalName'       => $hospital['name'],
+                'gestationalWeek'    => $gestationalWeek
             ],
         ];
 
@@ -154,6 +158,32 @@ class MyController extends Controller
         RequestUtil::log($logArr);
 
         self::returnMsg(200, $data);
+    }
+
+    /**
+     * 更新为怀孕状态
+     */
+    public function pregnancy(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->post();
+        $rule     = [
+            'registrationNumber' => 'require',
+            'lastMenstrual'      => 'require',
+            'births'             => 'require',
+            'pregnancyWeight'    => 'require',
+        ];
+        $validate = $this->validate($params, $rule);
+
+        if ($validate !== TRUE) self::returnMsg(71001, [], $validate);
+        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+            self::returnMsg(71001, [], '您当前已经是孕期状态了');
+        }
+
+        $params['consumerId'] = $userInfo['id'];
+        $result               = (new DeliveryService())->pregnancy($params);
+
+        self::returnMsg($request['code'], [], $result['msg']);
     }
 
     /**

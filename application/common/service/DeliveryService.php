@@ -14,6 +14,9 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
+use app\utils\Constant;
+use think\Db;
+use think\facade\Log;
 
 class DeliveryService
 {
@@ -41,25 +44,32 @@ class DeliveryService
      */
     public function operationDelivery($param, $consumerId, $lastMenstrual)
     {
+        Db::startTrans();
+        try {
+            $weiXin = new Weixin();
 
-        $weiXin = new Weixin();
+            $data = [
+                'consumer_id'            => $consumerId,
+                'delivery_method'        => $param['deliveryMethod'],
+                'delivery_result'        => $param['deliveryResult'],
+                'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
+                'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
+                'two_hour_blood_glucose' => $param['twoHourBloodGlucose'],
+                'delivery_time'          => $param['deliveryTime'],
+                'is_born'                => 1
+            ];
 
-        $data = [
-            'consumer_id'            => $consumerId,
-            'delivery_method'        => $param['deliveryMethod'],
-            'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
-            'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
-            'two_hour_blood_glucose' => $param['twoHourBloodGlucose'],
-            'delivery_time'          => $param['deliveryTime'],
-        ];
+            $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
 
-        $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
+            if (isset($param['deliveryId']) && $param['deliveryId'] != '') {
 
-        if (isset($param['deliveryId']) && $param['deliveryId'] != '') {
-
-            $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
-            $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
-            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
+                $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
+                $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
+                list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
+            } else {
+                $deliveryId = $weiXin->insertCommon('t_delivery_result', $data);
+                list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
+            }
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']],
                 [
@@ -67,16 +77,11 @@ class DeliveryService
                     'macrosomia_num'      => $macrosomiaNum,
                     'premature_or_infant' => $prematureOrInfant,
                 ]);
-        } else {
-            $deliveryId = $weiXin->insertCommon('t_delivery_result', $data);
-            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
-            $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
-            $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId],
-                [
-                    'delivery_total'      => $deliveryTotal,
-                    'macrosomia_num'      => $macrosomiaNum,
-                    'premature_or_infant' => $prematureOrInfant,
-                ]);
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            Db::rollback();
         }
     }
 
@@ -118,8 +123,9 @@ class DeliveryService
         $result          = $bloodSugarModel->selectCommon('t_delivery_result', $where, '
         id deliveryId, 
         consumer_id consumerId, 
-        case delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethodString,
         delivery_method deliveryMethod,
+        delivery_result deliveryResult,
+        is_born isBorn,
         fasting_plasma_glucose fastingPlasmaGlucose,
         one_hour_blood_glucose oneHourBloodGlucose,
         two_hour_blood_glucose twoHourBloodGlucose,
@@ -130,10 +136,12 @@ class DeliveryService
 
         if ( !empty($result)) {
             $ids = [];
-            foreach ($result as $item => $value) {
+            foreach ($result as &$value) {
                 array_push($ids, $value['deliveryId']);
                 $data[$value['deliveryId']]             = $value;
                 $data[$value['deliveryId']]['babyInfo'] = [];
+                $value['deliveryMethodString'] = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+                $value['deliveryResultString'] = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
             }
 
             $babyInfo = $bloodSugarModel->selectCommon('t_delivery_baby_info', [['delivery_id', 'in', $ids], ['is_delete', '=', 0]], '
@@ -149,6 +157,8 @@ class DeliveryService
             foreach ($babyInfo as $item => $value) {
                 array_push($data[$value['deliveryId']]['babyInfo'], $value);
             }
+
+            //标签
         }
 
         return array_values($data);
@@ -171,8 +181,52 @@ class DeliveryService
             ['is_delete', '=', 0],
         ];
         if ($isLive) $where[] = ['delivery_result', '<', 4];
-        $order = 'is_born asc, pregnancy_date desc, delivery_time desc';
+        $order = 'is_born asc, pregnancy_date desc, delivery_time desc, id desc';
 
         return (new Weixin())->queryCommonOrder('t_delivery_result', $where, $field, $order);
+    }
+
+    /**
+     * 更新为怀孕
+     */
+    public function pregnancy(array $params)
+    {
+        Db::startTrans();
+        try {
+            if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
+            if (empty($params['lastMenstrual'])) return ['code' => 710001, 'msg' => '末次月经时间传入失败'];
+            if (empty($params['pregnancyWeight'])) return ['code' => 710001, 'msg' => '孕前体重传入失败'];
+            if (empty($params['births'])) return ['code' => 710001, 'msg' => '胎次传入失败'];
+
+            $model = new Weixin();
+            $set   = [
+                'last_menstrual'   => $params['lastMenstrual'],
+                'pregnancy_weight' => $params['pregnancyWeight'],
+                'births'           => $params['births'],
+                'is_evaluation'    => 0,
+                'is_send_ogtt'     => 0,
+                'pregnancy_state'  => Constant::PREGNANCY_STATE[1],
+            ];
+            if ( !empty($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
+            $model->updateCommon('t_wx_consumer_info', $set, ['id' => $params['consumerId']]);
+
+            //添加胎次记录
+            $delivery = [
+                'consumer_id'    => $params['consumerId'],
+                'is_born'        => 0,
+                'pregnancy_date' => $params['lastMenstrual'],
+                'delivery_total' => $params['births'],
+            ];
+            $model->insertCommon('t_delivery_result', $delivery);
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            Db::rollback();
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
     }
 }
