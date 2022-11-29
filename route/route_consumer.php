@@ -391,6 +391,13 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
+
+    // 指定胎次筛查报告
+    Route::rule('reports', 'consumer/:version.delivery/reports', 'get|options');
+    // 指定胎次工具记录
+    Route::rule('records', 'consumer/:version.delivery/records', 'get|options');
+    // 指定胎次工具记录
+    Route::rule('info', 'consumer/:version.delivery/info', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/bloodReport'], function () {

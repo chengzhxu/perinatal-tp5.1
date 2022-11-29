@@ -12,7 +12,6 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\service\DeliveryService;
 use app\utils\Checkout;
@@ -29,16 +28,16 @@ class DeliveryController
     /**
      * 方法描述 保存/修改分娩结局信息
      *
+     * @param Request $request
+     * @param DeliveryService $deliveryService
      * @author   zhd
      * @date 2021-08-19 18:52:30
      * @name time
-     * @param Request $request
-     * @param DeliveryService $deliveryService
      */
     public function operationDelivery(Request $request, DeliveryService $deliveryService)
     {
 
-        $param = $request->post();
+        $param    = $request->post();
         $userInfo = $request->userInfo;
 
         if ($userInfo['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) {
@@ -53,20 +52,20 @@ class DeliveryController
     /**
      * 方法描述 分娩结局信息列表
      *
+     * @param Request $request
+     * @param DeliveryService $deliveryService
      * @author   zhd
      * @date 2021-08-19 18:53:30
      * @name time
-     * @param Request $request
-     * @param DeliveryService $deliveryService
      */
     public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $deliveryId = $request->get('deliveryId', 0);
 
         $where = [
             'consumer_id' => $userInfo['id'],
-            'is_delete' => 0
+            'is_delete'   => 0
         ];
 
         if ($deliveryId) $where['id'] = $deliveryId;
@@ -79,16 +78,16 @@ class DeliveryController
     /**
      * 方法描述 删除分娩结局
      *
-     * @author   zhd
-     * @date 2021-09-18 16:12:30
      * @param Request $request
      * @param DeliveryService $deliveryService
      * @name time
+     * @author   zhd
+     * @date 2021-09-18 16:12:30
      */
     public function deleteDeliver(Request $request, DeliveryService $deliveryService)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo   = $request->userInfo;
         $deliveryId = $request->put('deliverId', '');
 
         if ($deliveryId == '') {
@@ -98,5 +97,51 @@ class DeliveryController
         $deliveryService->deleteDeliver($deliveryId, $userInfo['id']);
 
         self::returnMsg();
+    }
+
+
+    /**
+     * 胎次筛查报告
+     */
+    public function reports(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->param();
+
+        $params['consumerId'] = $userInfo['id'];
+        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+
+        $data = (new DeliveryService())->getReportListByDelivery($params);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 胎次工具记录
+     */
+    public function records(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->param();
+
+        $params['consumerId'] = $userInfo['id'];
+        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+
+        $data = (new DeliveryService())->getRecordsByDelivery($params);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 指定胎次详情
+     */
+    public function info(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $deliveryId = $request->get('deliveryId', $userInfo['birthId']);
+
+        $data = (new DeliveryService())->findDelivery($deliveryId);
+
+        self::returnMsg(200, $data);
     }
 }

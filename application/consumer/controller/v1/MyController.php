@@ -124,6 +124,10 @@ class MyController extends Controller
             $gestationalWeek = gestationalWeek($userInfo['last_menstrual']);
         }
 
+        //最近分娩日期
+        $lastBirth        = (new DeliveryService())->findLastBirth($consumerId, 'delivery_time');
+        $lastDeliveryTime = $lastBirth ? $lastBirth['delivery_time'] : '';
+
         $data = [
             'info' => [
                 'avatar'             => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
@@ -144,7 +148,8 @@ class MyController extends Controller
                 'vipExpireTime'      => $vipServiceTime,
                 'isConsumerPay'      => $isConsumerPay,
                 'hospitalName'       => $hospital['name'],
-                'gestationalWeek'    => $gestationalWeek
+                'gestationalWeek'    => $gestationalWeek,
+                'lastDeliveryTime'   => $lastDeliveryTime
             ],
         ];
 
@@ -181,6 +186,7 @@ class MyController extends Controller
         }
 
         $params['consumerId'] = $userInfo['id'];
+        $params['height']     = $userInfo['height'];
         $result               = (new DeliveryService())->pregnancy($params);
 
         self::returnMsg($request['code'], [], $result['msg']);

@@ -169,10 +169,10 @@ class WeightService
      * @author   Dylan
      * @datetime 2019-08-14 20:55
      */
-    public function resetWeight(WxConsumerInfoModel $consumer)
+    public function resetWeight(WxConsumerInfoModel $consumer, $birthId = 0)
     {
         $consumerId = $consumer->id;
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
@@ -198,7 +198,7 @@ class WeightService
         );
 
         $weiXin = new Weixin();
-        $where = ['consumer_id'=> $consumerId, 'delivery_id' => $birthId, 'gestation_age' => 0];
+        $where  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestation_age' => 0];
         $weiXin->updateCommon('t_consumer_pregnancy_weight', $where, ['weight_change' => 0]);
 
         // 重新赋值新的数据
@@ -251,7 +251,7 @@ class WeightService
         if (empty($consumerId) || empty($weights)) {
             return FALSE;
         }
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
 //        $where = ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0];
 //        $item = ConsumerPregnancyWeightModel::where($where)->find();

@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\consumer\model\BloodSugarModel;
 
 class AccurateMethodService
@@ -27,12 +26,12 @@ class AccurateMethodService
         // 分析三大营养素摄入比例情况
         $this->nutritionIntakeContext($dayNutrientIntake, $channelType, $result);
 
-        if(!$otherNutrients) return $result;
+        if ( !$otherNutrients) return $result;
 
         // 分析其他营养素
         $other = [];
         if ($otherNutrients['dietFiber'] < 25) {
-            $other['dietFiber'] = ['result' => '您的膳食纤维摄入不足', ];
+            $other['dietFiber'] = ['result' => '您的膳食纤维摄入不足',];
         }
 
         // 膳食纤维
@@ -73,10 +72,11 @@ class AccurateMethodService
         }
 
         $set['otherLow'] = empty($list1) ? [] : ['advice' => config('nutrition.analysis.other.common')[1]['advice'],
-                                                 'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))];
+                                                 'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))
+        ];
 
         $template2 = ['vitE', 'b12', 'vitC', 'zn', 'se', 'choline'];
-        $list2 = [];
+        $list2     = [];
         foreach ($template2 as $item => $value) {
             if ($otherNutrients[$value]['intake'] > config('nutrition.' . $value)['max_intake']) {
                 array_push($list2, config('nutrition.' . $value)['chinese_name']);
@@ -84,10 +84,11 @@ class AccurateMethodService
         }
 
         $set['otherHigh'] = empty($list2) ? [] : ['advice' => config('nutrition.analysis.other.common')[2]['advice'],
-                                                  'result' => sprintf(config('nutrition.analysis.other.common')[2]['result'], join('、', $list2))];
+                                                  'result' => sprintf(config('nutrition.analysis.other.common')[2]['result'], join('、', $list2))
+        ];
 
         $result['set']['value'] = $set;
-        $result['set']['name'] = $name;
+        $result['set']['name']  = $name;
 
         // 2.
         return $result;
@@ -96,16 +97,16 @@ class AccurateMethodService
     private function nutritionContext($currentIntake, &$result)
     {
         if (isset($currentIntake['cho']) && $currentIntake['cho'] < 130) {
-            $array1 = config('nutrition.analysis.nutrients')['value']['cho']['no'];
+            $array1                         = config('nutrition.analysis.nutrients')['value']['cho']['no'];
             $result['nutrients']['value'][] = ['result' => $array1[0], 'advice' => $array1[1]];
         }
         if (isset($currentIntake['protein']) && $currentIntake['protein'] < 70) {
-            $array2 = config('nutrition.analysis.nutrients')['value']['protein']['no'];
+            $array2                         = config('nutrition.analysis.nutrients')['value']['protein']['no'];
             $result['nutrients']['value'][] = ['result' => $array2[0], 'advice' => $array2[1]];
         }
 
-        if(isset($currentIntake['protein']) && isset($currentIntake['cho'])){
-            if($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
+        if (isset($currentIntake['protein']) && isset($currentIntake['cho'])) {
+            if ($currentIntake['protein'] >= 70 && $currentIntake['cho'] >= 130) {
                 $result['nutrients']['value'][] = ['result' => config('nutrition.analysis.nutrients')['value']['yes'][0], 'advice' => ''];
             }
         }
@@ -134,17 +135,17 @@ class AccurateMethodService
                     $result['nutrients']['proportion'][] = ['result' => $array1['fat']['yes'][0], 'advice' => $array1['fat']['yes'][1]];
                 }
                 if (empty($result['nutrients']['proportion'])) {
-                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $yes                                 = config('nutrition.analysis.nutrients')['proportion']['yes'];
                     $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
                 }
                 break;
 
             default :
-                if ((isset($dayNutrientIntake['cho']) && isset($dayNutrientIntake['fat'])) && ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 ||  $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30)) {
-                    $no = config('nutrition.analysis.nutrients')['proportion']['no'];
+                if ((isset($dayNutrientIntake['cho']) && isset($dayNutrientIntake['fat'])) && ($dayNutrientIntake['cho'] < 50 || $dayNutrientIntake['cho'] > 65 || $dayNutrientIntake['fat'] < 20 || $dayNutrientIntake['fat'] > 30)) {
+                    $no                                  = config('nutrition.analysis.nutrients')['proportion']['no'];
                     $result['nutrients']['proportion'][] = ['result' => $no[0], 'advice' => $no[1]];
                 } else {
-                    $yes = config('nutrition.analysis.nutrients')['proportion']['yes'];
+                    $yes                                 = config('nutrition.analysis.nutrients')['proportion']['yes'];
                     $result['nutrients']['proportion'][] = ['result' => $yes[0], 'advice' => $yes[1]];
                 }
                 break;
@@ -191,12 +192,12 @@ class AccurateMethodService
         return [];
     }
 
-    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [])
+    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [], $birthId = 0)
     {
         $bloodSugarModel = new BloodSugarModel();
 
         if ($summary == []) {
-            $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
             $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary',
                 [
                     ['consumer_id', '=', $consumerId],
@@ -211,36 +212,36 @@ class AccurateMethodService
         }
 
         $nutrient = [
-            'totalKcal' => 0,
-            'targetKcal' => 0,
+            'totalKcal'         => 0,
+            'targetKcal'        => 0,
             'dayNutrientIntake' => [],
-            'recommended' => [],
-            'currentIntake' => [],
+            'recommended'       => [],
+            'currentIntake'     => [],
             'recommendedIntake' => [],
-            'otherNutrients' => [],
-            'isComplete' => 1,
-            'dateComplete' => [],
+            'otherNutrients'    => [],
+            'isComplete'        => 1,
+            'dateComplete'      => [],
         ];
-        if (!empty($summary)) {
+        if ( !empty($summary)) {
 
             // 计算平均热卡
-            $totalKcal = 0;
+            $totalKcal  = 0;
             $targetKcal = 0;
             foreach ($summary as $item => $value) {
-                $totalKcal += $value['totalKcal'];
+                $totalKcal  += $value['totalKcal'];
                 $targetKcal += $value['targetKcal'];
             }
 
-            $nutrient['totalKcal'] = round($totalKcal / count($summary));
+            $nutrient['totalKcal']  = round($totalKcal / count($summary));
             $nutrient['targetKcal'] = round($targetKcal / count($summary));
 
             // 判断所选天中数据是否全部齐全
             $flag = 0;
             foreach ($summary as $item => $value) {
-                if (($value['breakfastKcal'] == null && $value['lunchKcal'] == null) || ($value['breakfastKcal'] == null && $value['dinnerKcal'] == null)
-                    || ($value['lunchKcal'] == null && $value['dinnerKcal'] == null)) {
+                if (($value['breakfastKcal'] == NULL && $value['lunchKcal'] == NULL) || ($value['breakfastKcal'] == NULL && $value['dinnerKcal'] == NULL)
+                    || ($value['lunchKcal'] == NULL && $value['dinnerKcal'] == NULL)) {
 
-                    $flag = 1;
+                    $flag                                           = 1;
                     $nutrient['dateComplete'][$value['recordDate']] = 0;
                 } else {
                     $nutrient['dateComplete'][$value['recordDate']] = 1;
@@ -249,6 +250,7 @@ class AccurateMethodService
 
             if ($flag == 1) {
                 $nutrient['isComplete'] = 0;
+
                 return $nutrient;
             }
 
@@ -261,16 +263,16 @@ class AccurateMethodService
         if ($nutrient['totalKcal'] != 0) {
             $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
-            $totalKcal = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
-            $dayNutrientIntake['cho'] = $totalKcal ? round(($dayNutrient['cho'] * 4) / $totalKcal * 100) : 0;
-            $dayNutrientIntake['protein'] = $totalKcal ? round(($dayNutrient['protein'] * 4) / $totalKcal * 100) : 0;
-            $dayNutrientIntake['fat'] = $totalKcal ? round(($dayNutrient['fat'] * 9) / $totalKcal * 100) : 0;
+            $totalKcal                     = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
+            $dayNutrientIntake['cho']      = $totalKcal ? round(($dayNutrient['cho'] * 4) / $totalKcal * 100) : 0;
+            $dayNutrientIntake['protein']  = $totalKcal ? round(($dayNutrient['protein'] * 4) / $totalKcal * 100) : 0;
+            $dayNutrientIntake['fat']      = $totalKcal ? round(($dayNutrient['fat'] * 9) / $totalKcal * 100) : 0;
             $nutrient['dayNutrientIntake'] = $dayNutrientIntake;
 
             $nutrient['recommended'] = [
-                'cho' => config('nutrition.recommended')['cho'],
+                'cho'     => config('nutrition.recommended')['cho'],
                 'protein' => config('nutrition.recommended')['protein'],
-                'fat' => config('nutrition.recommended')['fat']
+                'fat'     => config('nutrition.recommended')['fat']
             ];
 
             // 计算两个日期之前相差的天数
@@ -280,45 +282,45 @@ class AccurateMethodService
 
             // 当前摄入值
             $nutrient['currentIntake'] = [
-                'cho' => sprintf("%.1f", $dayNutrient['cho'] / $difference) . 'g',
+                'cho'     => sprintf("%.1f", $dayNutrient['cho'] / $difference) . 'g',
                 'protein' => sprintf("%.1f", $dayNutrient['protein'] / $difference) . 'g',
-                'fat' => sprintf("%.1f", $dayNutrient['fat'] / $difference) . 'g'
+                'fat'     => sprintf("%.1f", $dayNutrient['fat'] / $difference) . 'g'
             ];
 
             $gestationalWeek = getGestationalWeek($lastMenstrual, date('Y-m-d', time()));
             // 推荐摄入值
             $nutrient['recommendedIntake'] = [
-                'cho' => config('nutrition.recommendedIntake')['cho'],
+                'cho'     => config('nutrition.recommendedIntake')['cho'],
                 'protein' => config('nutrition.recommendedIntake')['protein'][$gestationalWeek],
-                'fat' => config('nutrition.recommendedIntake')['fat'],
+                'fat'     => config('nutrition.recommendedIntake')['fat'],
             ];
         }
 
         // 其他营养元素摄入
-        $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
+        $other          = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
         $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
 
         $startGestationalWeek = getGestationalWeek($lastMenstrual, $startDate);
-        $endGestationalWeek = getGestationalWeek($lastMenstrual, $endDate);
+        $endGestationalWeek   = getGestationalWeek($lastMenstrual, $endDate);
 
         foreach ($other as $item => $value) {
             if ($startGestationalWeek != $endGestationalWeek) {
-                $recommend = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
+                $recommend      = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
                 $recommendValue = (config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek] + config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek]) / 2;
             } else {
-                $recommend = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
+                $recommend      = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
                 $recommendValue = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
             }
 
-            $intake = sprintf("%.1f", ($value + $nutrientIntake[$item]) / $difference);
+            $intake                            = sprintf("%.1f", ($value + $nutrientIntake[$item]) / $difference);
             $nutrient['otherNutrients'][$item] = [
-                'intake' => $intake,
-                'recommended' => $recommend,
-                'maxIntake' => config('nutrition.' . $item)['max_intake'],
-                'chineseName' => config('nutrition.' . $item)['chinese_name'],
-                'unit' => config('nutrition.' . $item)['unit'],
+                'intake'           => $intake,
+                'recommended'      => $recommend,
+                'maxIntake'        => config('nutrition.' . $item)['max_intake'],
+                'chineseName'      => config('nutrition.' . $item)['chinese_name'],
+                'unit'             => config('nutrition.' . $item)['unit'],
                 'recommendedValue' => $recommendValue,
-                'nutrientValue' => sprintf("%.1f", $value / $difference)
+                'nutrientValue'    => sprintf("%.1f", $value / $difference)
             ];
         }
 
@@ -327,7 +329,7 @@ class AccurateMethodService
 
     public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate, $birthId = 0)
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 计算两个日期之前相差的天数
         $difference = 1;
@@ -335,9 +337,9 @@ class AccurateMethodService
             $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
         }
 
-        if (!empty($otherArray) && !isset(current($otherArray)['nutrientValue'])) {
+        if ( !empty($otherArray) && !isset(current($otherArray)['nutrientValue'])) {
             $bloodSugarModel = new BloodSugarModel();
-            $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate, $birthId);
+            $other           = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate, $birthId);
             foreach ($other as $item => $value) {
                 $otherArray[$item]['nutrientValue'] = sprintf("%.1f", $value / $difference);
             }
@@ -353,9 +355,12 @@ class AccurateMethodService
             return 1;
         }
         switch ($intake) {
-            case $intake >= $start && $intake <= $end : return 0;
-            case $intake < $start : return 1;
-            case $intake > $end : return 2;
+            case $intake >= $start && $intake <= $end :
+                return 0;
+            case $intake < $start :
+                return 1;
+            case $intake > $end :
+                return 2;
         }
 
         return 0;

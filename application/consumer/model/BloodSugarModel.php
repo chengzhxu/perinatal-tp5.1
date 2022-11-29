@@ -16,10 +16,6 @@ class BloodSugarModel
 
     public function queryBloodSugarInfo($where, $flag, $order = '')
     {
-        if ( !isset($where['result.delivery_id'])) {
-            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
-        }
-
         $field = 'result.id resultId, result.record_date recordDate, 
         case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, 
         result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
@@ -59,10 +55,6 @@ class BloodSugarModel
 
     public function querySpecifiedInfo($where, $field)
     {
-        if ( !isset($where['result.delivery_id'])) {
-            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
-        }
-
         $res = Db::name('t_user_record_result')
             ->alias('result')
             ->join('t_user_indicator indicator', 'indicator.indicator_code = result.record_type')
@@ -97,10 +89,6 @@ class BloodSugarModel
      */
     public function getMonthStatus($date, $where)
     {
-        if ( !isset($where['delivery_id'])) {
-            $where['delivery_id'] = findConsumerLastDeliveryId($where['consumer_id']);
-        }
-
         return Db::name('t_user_kcal_summary')
             ->whereRaw("DATE_FORMAT(record_date, '%Y-%m') = :data", ['data' => $date])
             ->where($where)
@@ -207,10 +195,6 @@ class BloodSugarModel
 
     public function selectStandardFoodForPlus($where)
     {
-        if ( !isset($where['result.delivery_id'])) {
-            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
-        }
-
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
@@ -237,10 +221,6 @@ class BloodSugarModel
 
     public function selectNutritionAgentForPlus($where)
     {
-        if ( !isset($where['result.delivery_id'])) {
-            $where['result.delivery_id'] = findConsumerLastDeliveryId($where['result.consumer_id']);
-        }
-
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')

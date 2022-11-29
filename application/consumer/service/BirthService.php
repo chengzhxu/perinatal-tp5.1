@@ -185,4 +185,21 @@ class BirthService
             ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
         ];
     }
+
+    /**
+     * 怀孕 - 更新为孕期
+     */
+    public function toPregnancy($consumerId, $deliveryId)
+    {
+        if ( !$consumerId || !$deliveryId) return FALSE;
+
+        $model  = new Weixin();
+        $tabArr = $this->choseTable();
+        foreach ($tabArr as $row) {
+            $where = ['consumer_id' => $consumerId, 'delivery_id' => 0];
+            $set   = ['delivery_id' => $deliveryId];
+
+            $model->updateCommon($row['tab'], $where, $set);
+        }
+    }
 }

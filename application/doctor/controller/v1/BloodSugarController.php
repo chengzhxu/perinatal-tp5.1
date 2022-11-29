@@ -47,6 +47,7 @@ class BloodSugarController extends UserInfoController
         }
 
         $date = $request->get("date", '');
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -54,6 +55,7 @@ class BloodSugarController extends UserInfoController
             'result.is_delete'    => 0,
             'result.op_status'    => 0,
             'result.consumer_id'  => $consumerId,
+            'result.delivery_id'  => $birthId,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
@@ -61,7 +63,7 @@ class BloodSugarController extends UserInfoController
         // 若日期不为空
         // 若date为空 则查询最后的记录时间
         if ($date == '') {
-            $max = $bloodSugarModel->getMaxRecordTime($consumerId);
+            $max = $bloodSugarModel->getMaxRecordTime($consumerId, $birthId);
             if ( !empty($max)) {
                 $date = $max['maxDate'];
             } else {
@@ -71,7 +73,7 @@ class BloodSugarController extends UserInfoController
 
         $where['result.record_date'] = $date;
 
-        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId);
+        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId, $birthId);
         if ( !empty($info)) {
 
             if ($info[0]['report_code'] == "meals_record") {
@@ -87,6 +89,7 @@ class BloodSugarController extends UserInfoController
                     'indicator.op_status'   => 0,
                     'result.record_date'    => $date,
                     'result.consumer_id'    => $consumerId,
+                    'result.delivery_id'    => $birthId,
                     'indicator.report_code' => 'meals_record_plus',
                     'dict.code'             => 'standard_food_unit',
                 ];
@@ -124,6 +127,7 @@ class BloodSugarController extends UserInfoController
 
         $endDate   = date('Y-m-d', time());
         $startDate = date('Y-m-d', strtotime('-' . $type . ' day', strtotime($endDate)));
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -136,6 +140,7 @@ class BloodSugarController extends UserInfoController
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['dict.code', '=', 'standard_food_unit'],
         ];
         // 查询标准食物信息
@@ -151,10 +156,12 @@ class BloodSugarController extends UserInfoController
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['dict.code', '=', 'nutrition_agent_unit'],
         ];
         $nutritionAgent = $bloodSugarModel->selectNutritionAgentForPlus($where1);
-        $res            = $this->resentFiledList(array_merge($standardFood, $nutritionAgent), "meals_record_plus", $startDate, $endDate, $consumerId);
+        $res            = $this->resentFiledList(array_merge($standardFood, $nutritionAgent),
+            "meals_record_plus", $startDate, $endDate, $consumerId, $birthId);
 
         krsort($res);
         self::returnMsg(200, $res);
@@ -181,10 +188,8 @@ class BloodSugarController extends UserInfoController
         /** 用户id */
         $consumerId = $request->get('consumerId', '');
 
-        if ($consumerId == NULL) {
-
-            self::returnMsg(4400, [], '用户id不能为空');
-        }
+        if ($consumerId == NULL) self::returnMsg(4400, [], '用户id不能为空');
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($recordCode == '') {
 
@@ -195,6 +200,7 @@ class BloodSugarController extends UserInfoController
             'result.is_delete'      => 0,
             'result.op_status'      => 0,
             'result.consumer_id'    => $consumerId,
+            'result.delivery_id'    => $birthId,
             'indicator.report_code' => $recordCode,
             'indicator.is_delete'   => 0,
             'indicator.op_status'   => 0,
@@ -246,6 +252,7 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $recordCode = $request->get('recordCode', '');
         if ($recordCode == '') {
@@ -267,6 +274,7 @@ class BloodSugarController extends UserInfoController
                 'result.is_delete'      => 0,
                 'result.op_status'      => 0,
                 'result.consumer_id'    => $consumerId,
+                'result.delivery_id'    => $birthId,
                 'indicator.report_code' => $recordCode,
                 'indicator.is_delete'   => 0,
                 'indicator.op_status'   => 0,
@@ -300,6 +308,7 @@ class BloodSugarController extends UserInfoController
                 ['result.is_delete', '=', 0],
                 ['result.op_status', '=', 0],
                 ['result.consumer_id', '=', $consumerId],
+                ['result.delivery_id', '=', $birthId],
                 ['result.record_date', '>=', $target['startDate']],
                 ['result.record_date', '<=', $target['endDate']],
                 ['indicator.report_code', '=', $recordCode],
@@ -373,6 +382,7 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -391,6 +401,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['result.record_date', '>=', $startDate],
             ['indicator.report_code', '=', $recordCode],
             ['indicator.is_delete', '=', 0],
@@ -445,11 +456,13 @@ class BloodSugarController extends UserInfoController
         }
 
         $collection = [];
+        $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         $where = [
             'result.is_delete'      => 0,
             'result.op_status'      => 0,
             'result.consumer_id'    => $userInfo['id'],
+            'result.delivery_id'    => $birthId,
             'indicator.report_code' => $recordCode,
             'indicator.is_delete'   => 0,
             'indicator.op_status'   => 0,
@@ -539,7 +552,7 @@ class BloodSugarController extends UserInfoController
         if ($summary['totalKcal'] == '') {
             $dayNutrientIntake = [];
         } else {
-            $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
+            $dayNutrient = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date, $birthId);
 
             $totalKcal                    = ($dayNutrient['cho'] * 4) + ($dayNutrient['protein'] * 4) + ($dayNutrient['fat'] * 9);
             $dayNutrientIntake['cho']     = round(($dayNutrient['cho'] * 4) / $totalKcal * 100);
@@ -574,11 +587,11 @@ class BloodSugarController extends UserInfoController
         $result['otherNutrition'] = [];
 
         // 判断是否展示其他营养素
-        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId);
+        $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId, $birthId);
         if ( !empty($info) && $info[0]['report_code'] == "meals_record_plus") {
             $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $date);
-            $other           = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date);
-            $nutrientIntake  = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date);
+            $other           = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date, $birthId);
+            $nutrientIntake  = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date, $birthId);
 
             $elementList = ['ca', 'fe', 'i', 'vitA', 'vitD', 'thiamin', 'folate', 'dietFiber'];
             $otherDate   = [];
@@ -620,6 +633,7 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $birthId = findConsumerLastDeliveryId($consumerId);
         $dateList = [
             date('Y-m', strtotime('-1 month', strtotime($date))),
             $date,
@@ -629,7 +643,8 @@ class BloodSugarController extends UserInfoController
 
         $bloodSugarModel = new BloodSugarModel();
         foreach ($dateList as $item1 => $value1) {
-            $res = $bloodSugarModel->getMonthStatus($value1, ['consumer_id' => $consumerId, 'is_delete' => 0]);
+            $res = $bloodSugarModel->getMonthStatus($value1,
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
 
             if ( !empty($res)) {
                 foreach ($res as $item => $value) {
@@ -662,6 +677,7 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
@@ -673,8 +689,8 @@ class BloodSugarController extends UserInfoController
         }
 
         $bloodSugarModel = new BloodSugarModel();
-        $other           = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate);
-        $nutrientIntake  = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate);
+        $other           = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate, $birthId);
+        $nutrientIntake  = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId);
 
         $startGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
         $endGestationalWeek   = getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
@@ -735,12 +751,13 @@ class BloodSugarController extends UserInfoController
 
         $weiXin       = new Weixin();
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'register_status' => 1], 'last_menstrual');
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo) || $consumerInfo['last_menstrual'] == NULL) {
             self::returnMsg(4400);
         }
 
-        self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $consumerId, $consumerInfo['last_menstrual']));
+        self::returnMsg(200, (new BloodSugarService())->getMonthStatus($date, $consumerId, $consumerInfo['last_menstrual'], $birthId));
     }
 
     /**
@@ -768,12 +785,13 @@ class BloodSugarController extends UserInfoController
 
         // 获取记录的最大时间
         $maxRecodeDate = date('Y-m-d', strtotime('-1 day', time()));
+        $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 获取开始时间
         $startTime = date('Y-m-d', strtotime('-29 day', strtotime($maxRecodeDate)));
 
         $bloodSugarModel = new BloodSugarModel();
-        $userKcalSummary = $bloodSugarModel->getUserRecodeKcalCurve($consumerId, $startTime, $maxRecodeDate);
+        $userKcalSummary = $bloodSugarModel->getUserRecodeKcalCurve($consumerId, $startTime, $maxRecodeDate, $birthId);
 
         if (empty($userKcalSummary)) {
             self::returnMsg();
@@ -792,7 +810,7 @@ class BloodSugarController extends UserInfoController
                 $array = [
                     'recordDate' => $maxRecodeDate,
                     'totalKcal'  => 0,
-                    'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $maxRecodeDate),
+                    'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $maxRecodeDate, $birthId),
                 ];
                 // 获取推荐热卡值
                 $result[$maxRecodeDate] = $array;
@@ -806,7 +824,7 @@ class BloodSugarController extends UserInfoController
             $result[$startTime] = [
                 'recordDate' => $startTime,
                 'totalKcal'  => 0,
-                'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $startTime),
+                'targetKcal' => (new BloodSugarService())->getKcalByDate($consumerId, $startTime, $birthId),
             ];
         }
 
@@ -860,6 +878,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['indicator.report_code', '=', 'blood_sugar_record'],
             ['indicator.is_delete', '=', 0],
             ['indicator.op_status', '=', 0],
@@ -899,6 +918,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['indicator.report_code', '=', 'meals_record_plus'],
             ['indicator.is_delete', '=', 0],
             ['indicator.op_status', '=', 0],
@@ -913,6 +933,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['indicator.report_code', '=', 'meals_record_plus'],
             ['indicator.is_delete', '=', 0],
             ['indicator.op_status', '=', 0],
@@ -950,6 +971,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['indicator.report_code', '=', 'motion_record'],
@@ -970,6 +992,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $consumerId],
+            ['result.delivery_id', '=', $birthId],
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['indicator.report_code', '=', 'use_medicine_record'],
@@ -994,7 +1017,7 @@ class BloodSugarController extends UserInfoController
         }
 
         //血压记录
-        $bpWhere = ['consumerId' => $consumerId, 'startDate' => $startDate, 'endDate' => $endDate];
+        $bpWhere = ['consumerId' => $consumerId, 'delivery_id' => $birthId, 'startDate' => $startDate, 'endDate' => $endDate];
         $bpRes   = (new BloodPressureService())->getLastItemGroupDate($bpWhere);
         foreach ($bpRes as $row) {
             $result[$row['record_date']]['highPressure'] = $row['high_pressure'];
@@ -1091,7 +1114,7 @@ class BloodSugarController extends UserInfoController
         }
     }
 
-    private function resentFiledList($result, $reportCode, $startDate, $endDate, $consumerId)
+    private function resentFiledList($result, $reportCode, $startDate, $endDate, $consumerId, $birthId = 0)
     {
 
         $bloodSugarModel = new BloodSugarModel();
@@ -1100,7 +1123,7 @@ class BloodSugarController extends UserInfoController
             ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
             'indicator_code indicatorCode, one_day_only oneDayOnly'
         );
-        $birthId  =findConsumerLastDeliveryId($consumerId);
+        if(!$birthId) $birthId  =findConsumerLastDeliveryId($consumerId);
 
         $template = [];
         if (empty($res)) {
@@ -1382,6 +1405,7 @@ class BloodSugarController extends UserInfoController
         // 查询
         $bloodSugarModel = new BloodSugarModel();
         $recordDate      = $bloodSugarModel->querySpecifiedInfo($where, 'max(record_date) recordDateMax');
+        $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         // 如果为空 则直接将空结果集放入结果集合中
         if (empty($recordDate) || $recordDate[0]['recordDateMax'] == NULL) {
@@ -1398,6 +1422,7 @@ class BloodSugarController extends UserInfoController
             ['result.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['result.consumer_id', '=', $userInfo['id']],
+            ['result.delivery_id', '=', $birthId],
             ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $recordDate[0]['recordDateMax']],
             ['indicator.report_code', '=', $recordCode],

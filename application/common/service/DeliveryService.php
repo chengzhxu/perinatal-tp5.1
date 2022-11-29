@@ -13,7 +13,10 @@
 namespace app\common\service;
 
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\BirthService;
+use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\Db;
 use think\facade\Log;
@@ -77,6 +80,15 @@ class DeliveryService
                     'macrosomia_num'      => $macrosomiaNum,
                     'premature_or_infant' => $prematureOrInfant,
                 ]);
+
+            $consumerSet = [
+                'pregnancy_weight' => NULL,
+                'born_weight'      => NULL,
+                'last_menstrual'   => NULL,
+                'due_date'         => NULL,
+                'pregnancy_state'  => Constant::PREGNANCY_STATE[0]
+            ];
+            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
 
             Db::commit();
         } catch (\Exception $e) {
@@ -143,7 +155,8 @@ class DeliveryService
         $data = [];
 
         if ( !empty($result)) {
-            $ids = [];
+            $ids           = [];
+            $recordDateRes = $this->fetchDeliveryRecordDate($consumerId);
             foreach ($result as $value) {
                 array_push($ids, $value['deliveryId']);
 
@@ -151,7 +164,7 @@ class DeliveryService
                 $deliveryMethodString = '';
                 if ($value['isBorn'] == 1) {
                     if ( !empty($value['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
-                    if ( !empty($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+                    if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 }
 
                 if ($isLabel) {
@@ -167,10 +180,12 @@ class DeliveryService
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
 
+                $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
+
                 $data[$value['deliveryId']]             = $value;
                 $data[$value['deliveryId']]['babyInfo'] = [];
             }
-            if($isBaby){
+            if ($isBaby) {
                 $babyInfo = $model->queryCommonsOrder('t_delivery_baby_info',
                     [['delivery_id', 'in', $ids], ['is_delete', '=', 0]],
                     'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
@@ -207,7 +222,7 @@ class DeliveryService
             ['is_delete', '=', 0],
         ];
         if ($isLive) $where[] = ['delivery_result', '<', 4];
-        $order = 'is_born asc, pregnancy_date desc, delivery_time desc, id desc';
+        $order = 'is_born asc, delivery_time desc, pregnancy_date desc, id desc';
 
         return (new Weixin())->queryCommonOrder('t_delivery_result', $where, $field, $order);
     }
@@ -234,18 +249,39 @@ class DeliveryService
                 'is_evaluation'    => 0,
                 'is_send_ogtt'     => 0,
                 'pregnancy_state'  => Constant::PREGNANCY_STATE[1],
+                'due_date'         => dueDate($params['lastMenstrual'])
             ];
+            if ( !empty($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
             if ( !empty($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
             $model->updateCommon('t_wx_consumer_info', $set, ['id' => $params['consumerId']]);
 
             //添加胎次记录
-            $delivery = [
+            $delivery   = [
                 'consumer_id'    => $params['consumerId'],
                 'is_born'        => 0,
                 'pregnancy_date' => $params['lastMenstrual'],
                 'delivery_total' => $params['births'],
             ];
-            $model->insertCommon('t_delivery_result', $delivery);
+            $deliveryId = $model->insertCommon('t_delivery_result', $delivery);
+
+            (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
+
+            $count         = $model->countCommon('t_consumer_pregnancy_weight',
+                ['consumer_id' => $params['consumerId'], 'delivery_id' => $deliveryId, 'is_delete' => 0, 'op_status' => 0]);
+            $bmi           = CalculatUtil::bmi($params['height'] / 100, $params['pregnancyWeight']);
+            $weightService = new WeightService();
+            if ($count == 0) {
+                $weightService->resetCurve($params['consumerId'], $bmi);
+            } else {
+                $weightService->resetCurve($params['consumerId'], $bmi, TRUE);
+            }
+
+            // 重置每周体重
+            $consumer                   = new WxConsumerInfoModel();
+            $consumer->id               = $params['consumerId'];
+            $consumer->last_menstrual   = $params['lastMenstrual'];
+            $consumer->pregnancy_weight = $params['pregnancyWeight'];
+            $weightService->resetWeight($consumer, $deliveryId);
 
             Db::commit();
         } catch (\Exception $e) {
@@ -256,6 +292,52 @@ class DeliveryService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+
+    /**
+     * 获取胎次工具记录日期
+     */
+    private function fetchDeliveryRecordDate($consumerId)
+    {
+        if ( !$consumerId) return [];
+
+        $model  = new Weixin();
+        $result = [];
+        $tsql   = " where r.consumer_id = {$consumerId} and r.is_delete = 0";
+        $field  = " r.record_date, r.delivery_id ";
+
+        //体重
+        $weightSql = "select {$field} from t_consumer_weight r " . $tsql;
+        $dateRes   = $model->queryBySql($weightSql);
+
+        //膳食
+        $dSql    = "select {$field} from t_user_kcal_summary r " . $tsql;
+        $dRes    = $model->queryBySql($dSql);
+        $dateRes = array_merge($dateRes, $dRes);
+
+        //运动 & 血糖
+        $urSql   = "select {$field} from t_user_record_result r 
+                    inner join t_user_indicator i on i.indicator_code = r.record_type " . $tsql . " 
+                    and i.report_code in ('motion_record', 'blood_sugar_record') and r.op_status = 0 ";
+        $urRes   = $model->queryBySql($urSql);
+        $dateRes = array_merge($dateRes, $urRes);
+
+        //血压
+        $bpSql   = "select {$field} from t_consumer_blood_pressure_record r " . $tsql . " order by record_time";
+        $bpRes   = $model->queryBySql($bpSql);
+        $dateRes = array_merge($dateRes, $bpRes);
+
+        $edit = array_column($dateRes, 'record_date');
+        array_multisort($edit, SORT_ASC, $dateRes);
+
+        foreach ($dateRes as $row) {
+            if (empty($result[$row['delivery_id']]) || !in_array($row['record_date'], $result[$row['delivery_id']])) {
+                $result[$row['delivery_id']][] = $row['record_date'];
+            }
+        }
+
+        return $result;
     }
 
 
@@ -308,5 +390,129 @@ class DeliveryService
         }
 
         return array_unique($labelRes);
+    }
+
+    /**
+     * 获取指定胎次筛查报告
+     */
+    public function getReportListByDelivery(array $params)
+    {
+        try {
+            if (empty($params['deliveryId']) || empty($params['consumerId'])) return [];
+
+            $page     = !empty($params['page']) ? $params['page'] : 1;
+            $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 20;
+
+            $where = [
+                'consumer_id' => $params['consumerId'],
+                'delivery_id' => $params['deliveryId'],
+                'is_delete'   => 0
+            ];
+            $field = 'report_id reportId, report_date reportDate, type, is_send isSend, is_print isPrint';
+            $order = 'report_date desc, create_time desc';
+
+            return (new Weixin())->selectCommon(
+                't_common_consumer_report',
+                $where, $field, $page, $pageSize, $order);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 获取指定胎次工具记录数据
+     */
+    public function getRecordsByDelivery(array $params)
+    {
+        try {
+            if (empty($params['deliveryId']) || empty($params['consumerId'])) return [];
+
+            $date = !empty($params['date']) ? $params['date'] : date('Y-m-d');
+
+            return $this->fetchRecordsByDelivery($params['consumerId'], $params['deliveryId'], $date);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 指定胎次详情
+     */
+    public function findDelivery($deliveryId)
+    {
+        if ( !$deliveryId) return [];
+
+        $model = new Weixin();
+
+        $where        = ['id' => $deliveryId, 'is_delete' => 0];
+        $field        = 'id deliveryId, delivery_method deliveryMethod, delivery_result deliveryResult, 
+                        fasting_plasma_glucose fastingPlasmaGlucose, one_hour_blood_glucose oneHourBloodGlucose, 
+                        two_hour_blood_glucose twoHourBloodGlucose, is_born isBorn, pregnancy_date pregnancyDate, 
+                        delivery_time deliveryTime';
+        $deliveryInfo = $model->queryCommon('t_delivery_result', $where, $field);
+        if ( !$deliveryInfo) return [];
+
+        $deliveryResultString = '';
+        $deliveryMethodString = '';
+        if ($deliveryInfo['isBorn'] == 1) {
+            if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
+            if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
+        }
+        $deliveryInfo['deliveryMethodString'] = $deliveryMethodString;
+        $deliveryInfo['deliveryResultString'] = $deliveryResultString;
+
+        $babyWhere                = ['delivery_id' => $deliveryId, 'is_delete' => 0];
+        $babyField                = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
+                                        gender, born_weight bornWeight';
+        $deliveryInfo['babyList'] = $model->queryCommon('t_delivery_baby_info', $babyWhere, $babyField);
+
+        return $deliveryInfo;
+    }
+
+    //工具记录
+    private function fetchRecordsByDelivery($consumerId, $deliveryId, $date)
+    {
+        $result = [];
+
+        $model = new Weixin();
+        $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} 
+                    and r.record_date = '{$date}' and r.is_delete = 0";
+
+        //体重
+        $weightSql = "select weight from t_consumer_weight r " . $tsql;
+        $weightRes = $model->queryBySql($weightSql);
+        if ($weightRes) $result[] = ['type' => 'weight', 'data' => $weightRes];
+
+        //膳食
+        $dSql = "select total_kcal totalKcal, target_kcal targetKcal from t_user_kcal_summary r " . $tsql;
+        $dRes = $model->queryBySql($dSql);
+        if ($dRes) $result[] = ['type' => 'kacl', 'data' => $dRes];
+
+        //运动
+        $sportSql = "select r.record_key recordKey, r.record_value recordValue from t_user_record_result r 
+                    inner join t_user_indicator i on i.indicator_code = r.record_type " . $tsql . " 
+                    and i.report_code = 'motion_record' and r.op_status = 0 order by r.create_time ";
+        $sportRes = $model->queryBySql($sportSql);
+        if ($sportRes) $result[] = ['type' => 'sport', 'data' => $sportRes];
+
+        //血糖
+        $bsSql = "select r.record_value, r.value_unit, i.indicator_name from t_user_record_result r 
+                            inner join t_user_indicator i on i.indicator_code = r.record_type  " . $tsql . "
+                            and i.report_code = 'blood_sugar_record' and r.record_value is not null 
+                            order by i.sort desc,  r.create_time";
+        $bsRes = $model->queryBySql($bsSql);
+        if ($bsRes) $result[] = ['type' => 'bloodSugar', 'data' => $bsRes];
+
+        //血压
+        $bpSql = "select record_time time, high_pressure highPressure, low_pressure lowPressure  
+                    from t_consumer_blood_pressure_record r " . $tsql . " order by record_time";
+        $bpRes = $model->queryBySql($bpSql);
+        if ($bpRes) $result[] = ['type' => 'bloodPressure', 'data' => $bpRes];
+
+        return $result;
     }
 }
