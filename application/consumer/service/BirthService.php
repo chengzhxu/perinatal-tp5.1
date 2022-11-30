@@ -14,9 +14,9 @@ class BirthService
      */
     public function initConsumerBirth($consumerId, $pregnancyState = NULL, $lastMenstrual = NULL, $model = NULL)
     {
-        Db::startTrans();
+        if ( !$consumerId) return FALSE;
         try {
-            if ( !$consumerId) return FALSE;
+            Db::startTrans();
 
             if ( !$model) $model = new Weixin();
             $consumerTable = 't_wx_consumer_info';
@@ -27,46 +27,44 @@ class BirthService
                 ['consumer_id', '=', $consumerId],
                 ['delivery_id', '>', 0]
             ];
-            if ($model->queryCommon('t_answer', $checkWhere, 'id')) return TRUE;
-
-            if ( !$pregnancyState || !$lastMenstrual) {
-                $consumer = $model->queryCommon($consumerTable, ['id' => $consumerId], 'id, last_menstrual, pregnancy_state');
-                if ( !$consumer) return FALSE;
-
-                $pregnancyState = $consumer['pregnancy_state'];
-                $lastMenstrual  = $consumer['last_menstrual'];
-            }
-
-            $deliveryWhere    = [
-                'consumer_id' => $consumerId,
-                'is_delete'   => 0
-            ];
-            $lastDeliveryDate = '';
-            $lastDeliveryId   = 0;
-            $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
-            foreach ($deliveryRes as $d) {
-                $this->rewriteConsumerData($consumerId, $d['id'], $d['delivery_time']);
-
-                if ( !$lastDeliveryDate) {
-                    $lastDeliveryId   = $d['id'];
-                    $lastDeliveryDate = $d['delivery_time'];
+            if ( !$model->queryCommon('t_answer', $checkWhere, 'id')) {
+                if ( !$pregnancyState || !$lastMenstrual) {
+                    $consumer       = $model->queryCommon($consumerTable, ['id' => $consumerId], 'id, last_menstrual, pregnancy_state');
+                    $pregnancyState = $consumer['pregnancy_state'];
+                    $lastMenstrual  = $consumer['last_menstrual'];
                 }
-            }
 
-            if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
-                $deliveryWhere['is_born'] = 0;
-                $deliveryBron             = $model->queryCommon('$deliveryTable', $deliveryWhere, 'id');
-                if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
-                    $deItem     = [
-                        'consumer_id'    => $consumerId,
-                        'is_born'        => 0,
-                        'pregnancy_date' => $lastMenstrual,
-                        'delivery_total' => 1
-                    ];
-                    $deliveryId = $model->insertCommon($deliveryTable, $deItem);
-                    if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d'), TRUE);
-                } else if ($lastDeliveryId) {                          //拆分胎次记录
-                    $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d'), TRUE);
+                $deliveryWhere    = [
+                    'consumer_id' => $consumerId,
+                    'is_delete'   => 0
+                ];
+                $lastDeliveryDate = '';
+                $lastDeliveryId   = 0;
+                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
+                foreach ($deliveryRes as $d) {
+                    $this->rewriteConsumerData($consumerId, $d['id'], $d['delivery_time']);
+
+                    if ( !$lastDeliveryDate) {
+                        $lastDeliveryId   = $d['id'];
+                        $lastDeliveryDate = $d['delivery_time'];
+                    }
+                }
+
+                if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
+                    $deliveryWhere['is_born'] = 0;
+                    $deliveryBron             = $model->queryCommon('$deliveryTable', $deliveryWhere, 'id');
+                    if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
+                        $deItem     = [
+                            'consumer_id'    => $consumerId,
+                            'is_born'        => 0,
+                            'pregnancy_date' => $lastMenstrual,
+                            'delivery_total' => 1
+                        ];
+                        $deliveryId = $model->insertCommon($deliveryTable, $deItem);
+                        if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d'), TRUE);
+                    } else if ($lastDeliveryId) {                          //拆分胎次记录
+                        $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d'), TRUE);
+                    }
                 }
             }
 

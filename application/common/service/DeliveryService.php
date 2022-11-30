@@ -86,7 +86,8 @@ class DeliveryService
                 'born_weight'      => NULL,
                 'last_menstrual'   => NULL,
                 'due_date'         => NULL,
-                'pregnancy_state'  => Constant::PREGNANCY_STATE[0]
+                'is_evaluation'    => 0,
+                'pregnancy_state'  => Constant::PREGNANCY_STATE[0],
             ];
             $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
 
@@ -150,7 +151,7 @@ class DeliveryService
         two_hour_blood_glucose twoHourBloodGlucose,
         macrosomia_num macrosomiaNum,
         delivery_time deliveryTime
-        ', 'id desc');
+        ', 'is_born desc, delivery_time asc');
 
         $data = [];
 

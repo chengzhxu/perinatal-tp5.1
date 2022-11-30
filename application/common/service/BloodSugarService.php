@@ -214,7 +214,7 @@ class BloodSugarService extends AbstractWarning
                     'highNum'    => 0,
                     'recordNum'  => 0,
                     'consumerId' => $consumerId,
-                    'delivery_id' => $birthId,
+                    'deliveryId' => $birthId,
                 ];
 
                 $weiXin->insertCommon('t_blood_sugar_statistic', CommonUtil::camelCaseToLine($statistic));

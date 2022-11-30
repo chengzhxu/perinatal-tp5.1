@@ -220,6 +220,9 @@ Route::group(
 
         //获取用户标签
         Route::rule('/consumerTags', 'doctor/:version.tags/findTagsByConsumer', 'get|options');
+
+        //更新为孕期状态
+        Route::rule('pregnancy', 'doctor/:version.studio/pregnancy', 'post|options');
     }
 )->middleware('log');
 

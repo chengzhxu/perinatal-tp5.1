@@ -189,7 +189,7 @@ class MyController extends Controller
         $params['height']     = $userInfo['height'];
         $result               = (new DeliveryService())->pregnancy($params);
 
-        self::returnMsg($request['code'], [], $result['msg']);
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**

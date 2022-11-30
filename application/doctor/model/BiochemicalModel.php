@@ -58,7 +58,6 @@ class BiochemicalModel
      */
     public function selectBiochemicalIndicator($data)
     {
-
         return Db::name('t_biochemical_results')
             ->alias('results')
             ->join('t_biochemical_indicator indicator', 'results.indicator_code = indicator.indicator_code')
@@ -66,16 +65,12 @@ class BiochemicalModel
             ->where($data)
             ->field(
                 'results.user_result_value userResultValue,
-  results.value_unit valueUnit,
-  results.report_date reportDate,
-  indicator.indicator_code indicatorCode,
-  indicator.high_standard highStandard,
-  indicator.low_standard lowStandard,
-  indicator.target_unit targetUnit,
-  report.report_name reportName,
-  report.report_type reportType,
-  indicator.reference_value referenceValue,
-  indicator.indicator_name indicatorName'
+                      results.value_unit valueUnit,
+                      results.report_date reportDate,
+                      indicator.indicator_code indicatorCode,
+                      indicator.target_unit targetUnit,
+                      report.report_name reportName,
+                      indicator.indicator_name indicatorName, report.report_code reportCode'
             )
             ->order('results.report_date desc')
             ->select();

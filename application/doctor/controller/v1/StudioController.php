@@ -19,6 +19,7 @@ use app\common\model\LogGroupModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
+use app\common\service\DeliveryService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\PermissionsService;
@@ -1938,6 +1939,36 @@ class StudioController extends UserInfoController
         }
 
         $result = (new StudioService())->revocationVisit($data);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
+    /**
+     * 切换为妊娠状态
+     */
+    public function pregnancy()
+    {
+        $params   = [
+            'consumerId'         => input('consumerId'),
+            'registrationNumber' => input('registrationNumber'),
+            'lastMenstrual'      => input('lastMenstrual'),
+            'births'             => input('births'),
+            'pregnancyWeight'    => input('pregnancyWeight'),
+            'nowWeight'          => input('nowWeight'),
+        ];
+        $validate = new Validate(
+            [
+                'consumerId' => 'require',
+            ]
+        );
+        if ( !$validate->check($params)) self::returnMsg(4400);
+
+        $interventionModel = new InterventionModel();
+        $consumerInfo      = $interventionModel->selectConsumerInfo($params['consumerId']);
+        if (empty($consumerInfo)) self::returnMsg(5601);
+
+        $params['height'] = $consumerInfo['height'];
+        $result           = (new DeliveryService())->pregnancy($params);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

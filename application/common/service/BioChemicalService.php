@@ -35,7 +35,6 @@ class BioChemicalService
      */
     public static function insertBiochemical($data, $consumerId, $doctorId = NULL)
     {
-        Db::startTrans();
         try {
             $biochemicalModel = new BiochemicalModel();
             $birthId = findConsumerLastDeliveryId($consumerId);
@@ -65,6 +64,24 @@ class BioChemicalService
             $indicatorScope   = self::getBiochemicalScope($indicatorCodeArr);
 
             $weiXin = new Weixin();
+
+            $item  = [
+                'consumer_id'       => $consumerId,
+                'delivery_id'       => $birthId,
+//                'indicator_code'    => 9001,
+//                'report_date'       => '2022-11-30',
+//                'user_result_value' => 23,
+//                'value_unit'        => 'nmol/L',
+//                'doctor_id'         => $doctorId
+            ];
+            $id= $weiXin->insertCommon('t_biochemical_results', $item);
+
+            print_r($id);
+//            Db::commit();
+            exit();
+
+
+
             foreach ($indicatorList as $item => $value) {
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
@@ -72,6 +89,17 @@ class BioChemicalService
                         return ['code' => 6205, 'msg' => $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】'];
                     }
                 }
+
+                $item  = [
+                    'consumer_id'       => $consumerId,
+                    'delivery_id'       => $birthId,
+                    'indicator_code'    => $value['indicatorCode'],
+                    'report_date'       => $data['reportDate'],
+                    'user_result_value' => $value['value'],
+                    'value_unit'        => $value['valueUnit'],
+                    'doctor_id'         => $doctorId
+                ];
+                print_r($item);exit();
 
                 $weiXin->insertCommon(
                     't_biochemical_results',
@@ -86,10 +114,10 @@ class BioChemicalService
                     ]
                 );
             }
-            Db::commit();
+//            Db::commit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
-            Db::rollback();
+//            Db::rollback();
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }

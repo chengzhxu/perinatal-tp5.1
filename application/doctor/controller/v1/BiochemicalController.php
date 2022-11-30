@@ -221,22 +221,19 @@ class BiochemicalController extends UserInfoController
      */
     public function getBiochemicalList(Request $request)
     {
-
         $consumerId = $request->get('consumerId', '');
         $reportCode = $request->get('reportCode', '');
-        if ($consumerId == '' || $reportCode == '') {
+        $birthId    = $request->get('deliveryId', '');
+        if ($consumerId == '' || $birthId == '') {
             self::returnMsg(4400);
         }
-
-        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
-        $birthId  = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
         $where            = [
             'results.consumer_id' => $consumerId,
             'results.delivery_id' => $birthId,
-            #'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $reportCode,
+//            'results.report_date' => $data['reportDate'],
+//            'report.report_code'  => $reportCode,
             'report.is_delete'    => 0,
             'report.op_status'    => 0,
             'results.is_delete'   => 0,
@@ -244,11 +241,13 @@ class BiochemicalController extends UserInfoController
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
-        $indicatorInfo    = $biochemicalModel->selectBiochemicalIndicator($where);
+        if ($reportCode) $where['report.report_code'] = $reportCode;
+        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicator($where);
 
         $result = [];
+        $return = [];
         if ( !empty($indicatorInfo)) {
-            foreach ($indicatorInfo as $item => $value) {
+            foreach ($indicatorInfo as $value) {
                 if (substr($value['userResultValue'], -2) == '00') {
 
                     $value['userResultValue'] = round($value['userResultValue']);
@@ -257,16 +256,37 @@ class BiochemicalController extends UserInfoController
                 if (substr($value['userResultValue'], -1) == '0' && substr($value['userResultValue'], -2) != '00') {
                     $value['userResultValue'] = round($value['userResultValue'], 1);
                 }
-                $result[$value['reportDate']][$value['indicatorCode']] = $value;
+
+                $item = [
+                    'userResultValue' => $value['userResultValue'],
+                    'valueUnit'       => $value['valueUnit'],
+                    'indicatorCode'   => $value['indicatorCode'],
+                    'indicatorName'   => $value['indicatorName'],
+                ];
+
+                if (empty($result[$value['reportDate']][$value['reportCode']])) {
+                    $row                                                = [
+                        'reportCode' => $value['reportCode'],
+                        'reportName' => $value['reportName'],
+                        'reportDate' => $value['reportDate'],
+                    ];
+                    $result[$value['reportDate']][$value['reportCode']] = $row;
+                }
+
+                $result[$value['reportDate']][$value['reportCode']]['item'][] = $item;
 
                 //超声检测 显示孕周
-                if ($reportCode == Constant::BIOCHEMICAL_ULTRASONIC_CODE && !empty($consumer['last_menstrual']) && empty($result[$value['reportDate']]['gestationAge'])) {
-                    $result[$value['reportDate']]['gestationAge'] = gestationalWeek($consumer['last_menstrual'], strtotime($value['reportDate']));
-                }
+//                if ($reportCode == Constant::BIOCHEMICAL_ULTRASONIC_CODE && !empty($consumer['last_menstrual']) && empty($result[$value['reportDate']]['gestationAge'])) {
+//                    $result[$value['reportDate']]['gestationAge'] = gestationalWeek($consumer['last_menstrual'], strtotime($value['reportDate']));
+//                }
+            }
+
+            foreach ($result as &$row) {
+                $return = array_merge($return, array_values($row));
             }
         }
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200, $return);
     }
 
     /**
@@ -337,7 +357,7 @@ class BiochemicalController extends UserInfoController
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
             $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
-            $birthId = findConsumerLastDeliveryId($data['consumerId']);
+            $birthId          = findConsumerLastDeliveryId($data['consumerId']);
 
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {
@@ -347,7 +367,6 @@ class BiochemicalController extends UserInfoController
                         self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
                 }
-
 
                 $weiXin->updateCommon(
                     't_biochemical_results',

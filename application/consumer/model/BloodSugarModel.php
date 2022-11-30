@@ -213,6 +213,9 @@ class BloodSugarModel
                           item.item_value2 valueUnit,
                           food.food_name recordKey,
                           round(result.record_value * item.item_value1 * food.energy_kcal / 100) as kcal,
+                          round(result.record_value * item.item_value1 * food.cho / 100) as cho,
+                          round(result.record_value * item.item_value1 * food.protein / 100) as protein,
+                          round(result.record_value * item.item_value1 * food.fat / 100) as fat,
                           food.image_url imageUrl,
                            food.id foodId,
                            food.gi_type giType')
