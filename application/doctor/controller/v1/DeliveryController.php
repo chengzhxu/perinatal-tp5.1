@@ -14,6 +14,7 @@ namespace app\doctor\controller\v1;
 
 use app\common\model\WxUserInfoModel;
 use app\common\service\DeliveryService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
@@ -88,5 +89,17 @@ class DeliveryController extends UserInfoController
         $deliveryService->deleteDeliver($deliveryId, $consumerId);
 
         self::returnMsg();
+    }
+
+    /**
+     * 报告列表
+     */
+    public function reports(Request $request)
+    {
+        $params = $request->param();
+
+        $result = (new ReportCollectService())->fetchReportListByDelivery($params);
+
+        self::returnMsg(200, $result);
     }
 }

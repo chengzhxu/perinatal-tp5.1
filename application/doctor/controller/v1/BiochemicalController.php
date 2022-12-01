@@ -224,9 +224,9 @@ class BiochemicalController extends UserInfoController
         $consumerId = $request->get('consumerId', '');
         $reportCode = $request->get('reportCode', '');
         $birthId    = $request->get('deliveryId', '');
-        if ($consumerId == '' || $birthId == '') {
-            self::returnMsg(4400);
-        }
+        if ( !$consumerId) self::returnMsg(4400);
+
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
         $where            = [
@@ -266,9 +266,12 @@ class BiochemicalController extends UserInfoController
 
                 if (empty($result[$value['reportDate']][$value['reportCode']])) {
                     $row                                                = [
-                        'reportCode' => $value['reportCode'],
-                        'reportName' => $value['reportName'],
-                        'reportDate' => $value['reportDate'],
+                        'reportCode'     => $value['reportCode'],
+                        'reportName'     => $value['reportName'],
+                        'reportDate'     => $value['reportDate'],
+                        'referenceValue' => $value['referenceValue'],
+                        'highStandard'   => $value['highStandard'],
+                        'lowStandard'    => $value['lowStandard'],
                     ];
                     $result[$value['reportDate']][$value['reportCode']] = $row;
                 }

@@ -846,15 +846,16 @@ class BloodSugarController extends UserInfoController
     {
 
         $consumerId = $request->get('consumerId', '');
-        $birthId    = $request->get('deliveryId', '');
         $startDate  = $request->get('startDate', '');
         $endDate    = $request->get('endDate', '');
         $type       = $request->get('type', 'all');
+        $birthId    = $request->get('deliveryId', '');
 
-        if ($consumerId == '' || $startDate == '' || $endDate == '' || !$birthId) {
+        if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
         $types = $type == 'all' ? $type : explode(',', $type);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 

@@ -4,6 +4,7 @@ namespace app\consumer\service;
 
 use app\common\model\Weixin;
 use app\utils\Constant;
+use think\Db;
 use think\facade\Log;
 
 class ReportCollectService
@@ -61,37 +62,82 @@ class ReportCollectService
         try {
             if ( !$consumerId) return FALSE;
 
-            $model  = new Weixin();
-            $field  = 'id, consumer_id, delivery_id, is_send, create_time ';
+            $model     = new Weixin();
+            $pregnancy = Constant::PREGNANCY_STATE;
+            $field     = 'id, consumer_id, delivery_id, is_send, create_time ';
+            $whereSql  = " where consumer_id = {$consumerId} and is_delete = 0 ";
+
             $tabArr = [
-                ['tab' => 't_weight_report', 'col' => ', record_date, is_print', 'type' => 'weight'],
-                ['tab' => 't_risk_screening_result', 'col' => '', 'type' => 'risk'],
-                ['tab' => 't_ffq_questionnaire_result', 'col' => ', is_print', 'type' => 'ffq'],
-                ['tab' => 't_log_intervention', 'col' => ', is_print', 'type' => 'gdm'],
-                ['tab' => 't_blood_report', 'col' => ', record_date, is_print', 'type' => 'blood'],
-                ['tab' => 't_food_accurate', 'col' => ', is_print', 'type' => 'accurate'],
+                [
+                    'tab'       => 't_weight_report',
+                    'col'       => ', record_date, is_print, sender, current_gestational_week, current_group',
+                    'type'      => 'weight',
+                    'extension' => ['current_group', 'current_gestational_week']
+                ],
+                [
+                    'tab'       => 't_risk_screening_result',
+                    'col'       => ', sender, group_label',
+                    'type'      => 'risk',
+                    'extension' => ['group_label']
+                ],
+                [
+                    'tab'       => 't_ffq_questionnaire_result',
+                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state',
+                    'type'      => 'ffq',
+                    'extension' => ['current_gestational_week', 'pregnancy_state']
+                ],
+                [
+                    'tab'       => 't_log_intervention',
+                    'col'       => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state',
+                    'type'      => 'gdm',
+                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
+                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state']
+                ],
+                [
+                    'tab'       => 't_blood_report',
+                    'col'       => ', record_date, is_print, sender, pregnancy_state, current_gestational_week',
+                    'type'      => 'blood',
+                    'extension' => ['current_gestational_week', 'pregnancy_state']
+                ],
+                [
+                    'tab'       => 't_food_accurate',
+                    'col'       => ', is_print, sender, current_gestational_week, current_group, channel_type',
+                    'type'      => 'accurate',
+                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
+                ],
             ];
 
             foreach ($tabArr as $row) {
-                $tabName = $row['tab'];
-                $clos    = $field . $row['col'];
-                $type    = $row['type'];
+                $tabName   = $row['tab'];
+                $clos      = $field . $row['col'];
+                $type      = $row['type'];
+                $extension = !empty($row['extension']) ? $row['extension'] : [];
 
-                $reportWhere = [
-                    'consumer_id' => $consumerId,
-                    'is_delete'   => 0
-                ];
-                $reportRes   = $model->queryCommonsOrder($tabName, $reportWhere, $clos, 'id asc');
+                $newWhere = $whereSql;
+                if ( !empty($row['where'])) $newWhere .= $row['where'];
+
+                $sql       = "select {$clos} from {$tabName} {$newWhere} order by id desc";
+                $reportRes = $model->queryBySql($sql);
                 foreach ($reportRes as $report) {
                     $cpWhere = [
                         'consumer_id' => $consumerId,
                         'report_id'   => $report['id'],
                         'type'        => $type
                     ];
-                    $cpRes   = $model->queryCommon($this->table, $cpWhere, 'id, delivery_id');
-                    if ($cpRes && $cpRes['delivery_id'] !== $report['delivery_id']) {
-                        $model->updateCommon($this->table, ['id' => $cpRes['id']], ['delivery_id' => $report['delivery_id']]);
+
+                    $cpRes = $model->queryCommon($this->table, $cpWhere, 'id, delivery_id');
+                    if ($cpRes) {
+                        if ($cpRes['delivery_id'] !== $report['delivery_id']) {
+                            $model->updateCommon($this->table, ['id' => $cpRes['id']], ['delivery_id' => $report['delivery_id']]);
+                        }
                     } else {
+                        $ext = [];
+                        if ($extension) {
+                            foreach ($report as $k => $v) {
+                                if (in_array($k, $extension)) $ext[$k] = $v;
+                            }
+                        }
+
                         $cpData = [
                             'consumer_id' => $consumerId,
                             'delivery_id' => $report['delivery_id'],
@@ -99,9 +145,11 @@ class ReportCollectService
                             'type'        => $type,
                             'report_date' => !empty($report['report_date']) ? $report['report_date'] : date('Y-m-d', strtotime($report['create_time'])),
                             'is_send'     => $report['is_send'],
+                            'doctor_id'   => $report['sender'],
                             'is_print'    => isset($report['is_print']) ? $report['is_print'] : 0,
                             'is_delete'   => !empty($report['is_delete']) ? $report['is_delete'] : 0,
-                            'create_time' => $report['create_time']
+                            'create_time' => $report['create_time'],
+                            'extension'   => json_encode($ext, JSON_UNESCAPED_UNICODE)
                         ];
                         $model->insertCommon($this->table, $cpData);
                     }
@@ -109,6 +157,51 @@ class ReportCollectService
             }
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+
+    /**
+     * 获取指定胎次报告
+     */
+    public function fetchReportListByDelivery(array $params, $isSend = TRUE)
+    {
+        try {
+            if (empty($params['consumerId'])) return [];
+
+            $deliveryId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+            $page       = !empty($params['page']) ? $params['page'] : 1;
+            $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 20;
+
+            $field = "report.report_id reportId, report.type reportType, report.report_date reportDate, report.is_send isSend,
+                    report.is_print isPrint, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorName,
+                    case report.type when 'weight' then '孕期体重增重干预报告' 
+                    when 'risk' then '营养高危因素筛查报告' 
+                    when 'gdm' then 'GDM筛查及管理报告' 
+                    when 'ffq' then '孕期营养及生活方式快速评估（FFQ等）报告' 
+                    when 'blood' then '血糖报告' 
+                    when 'accurate' then '孕期营养及生活方式评估（24小时膳食回顾法等）' 
+                    else '' end as reportTypeName";
+            $where = [
+                'report.consumer_id' => $params['consumerId'],
+                'report.delivery_id' => $deliveryId,
+                'report.is_delete'   => 0,
+            ];
+            if ( !$isSend) $where['report.is_send'] = 0;
+            if ( !empty($params['type'])) $where['report.type'] = $params['type'];
+
+            return Db::name('t_common_consumer_report')
+                ->alias('report')
+                ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.doctor_id', 'left')
+                ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
+                ->where($where)
+                ->field($field)
+                ->order('report.report_date desc, report.create_time desc')
+                ->paginate($pageSize, FALSE, ['page' => $page]);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
         }
     }
 }

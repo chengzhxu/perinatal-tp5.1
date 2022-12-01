@@ -573,6 +573,7 @@ class JobController
                 $pushedArr = [];
                 foreach ($result as $row) {
                     $expireTimes = strtotime($row['expireTime']);
+                    $expireTimes = strtotime($row['expireTime']);
                     if ( !empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)) {
                         $pushedArr[] = $row['openid'];
                         $array       = [
@@ -755,6 +756,7 @@ class JobController
             //REDIS记录上次更新位置，增量更新
             $redis    = RedisManager::getRedisConn();
             $redisKey = 'consumer:init:birth:index';
+            $redis->set($redisKey, 0);
             $gapId    = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
 
             $isMore        = TRUE;
@@ -781,7 +783,6 @@ class JobController
             exit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
-            Db::rollback();
             print_r($e->getMessage());
         }
     }

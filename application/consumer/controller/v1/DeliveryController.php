@@ -14,6 +14,7 @@ namespace app\consumer\controller\v1;
 
 use app\common\model\Weixin;
 use app\common\service\DeliveryService;
+use app\consumer\service\ReportCollectService;
 use app\utils\Checkout;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
@@ -111,7 +112,7 @@ class DeliveryController
         $params['consumerId'] = $userInfo['id'];
         if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
 
-        $data = (new DeliveryService())->getReportListByDelivery($params);
+        $data = (new ReportCollectService())->fetchReportListByDelivery($params, FALSE);
 
         self::returnMsg(200, $data);
     }

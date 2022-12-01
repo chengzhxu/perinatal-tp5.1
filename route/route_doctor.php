@@ -622,6 +622,9 @@ Route::group(['name' => ':version/doctor/delivery'], function () {
     // 删除分娩结局
     Route::rule('deleteDeliver', 'doctor/:version.delivery/deleteDeliverByDoctor', 'put|options');
 
+    //报告列表
+    Route::rule('reports', 'doctor/:version.delivery/reports', 'get|options');
+
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/outpatient'], function () {

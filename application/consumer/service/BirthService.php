@@ -52,7 +52,7 @@ class BirthService
 
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
                     $deliveryWhere['is_born'] = 0;
-                    $deliveryBron             = $model->queryCommon('$deliveryTable', $deliveryWhere, 'id');
+                    $deliveryBron             = $model->queryCommon($deliveryTable, $deliveryWhere, 'id');
                     if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
                         $deItem     = [
                             'consumer_id'    => $consumerId,
