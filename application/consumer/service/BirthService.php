@@ -40,10 +40,14 @@ class BirthService
                 ];
                 $lastDeliveryDate = '';
                 $lastDeliveryId   = 0;
-                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere, 'id, delivery_time', 'delivery_time desc');
+                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere,
+                    'id, delivery_time, is_born, delivery_result', 'delivery_time desc');
                 foreach ($deliveryRes as $d) {
                     $this->rewriteConsumerData($consumerId, $d['id'], $d['delivery_time']);
 
+                    if ($d['is_born'] && !$d['delivery_result']) {
+                        $model->updateCommon($deliveryTable, ['id' => $d['id']], ['delivery_result' => 1]);
+                    }
                     if ( !$lastDeliveryDate) {
                         $lastDeliveryId   = $d['id'];
                         $lastDeliveryDate = $d['delivery_time'];

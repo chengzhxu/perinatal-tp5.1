@@ -165,7 +165,8 @@ class DeliveryService
                 $deliveryResultString = '';
                 $deliveryMethodString = '';
                 if ($value['isBorn'] == 1) {
-                    if ( !empty($value['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+                    if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
+                    $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 }
 
@@ -186,8 +187,8 @@ class DeliveryService
                     $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
                 }
 
-                $data[$value['deliveryId']]             = $value;
-                if($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
+                $data[$value['deliveryId']] = $value;
+                if ($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
             }
             if ($isBaby) {
                 $babyInfo = $model->queryCommonsOrder('t_delivery_baby_info',
