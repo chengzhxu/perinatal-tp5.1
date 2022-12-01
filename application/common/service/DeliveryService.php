@@ -150,6 +150,7 @@ class DeliveryService
         one_hour_blood_glucose oneHourBloodGlucose,
         two_hour_blood_glucose twoHourBloodGlucose,
         macrosomia_num macrosomiaNum,
+        pregnancy_date pregnancyDate,
         delivery_time deliveryTime
         ', 'is_born desc, delivery_time asc');
 
