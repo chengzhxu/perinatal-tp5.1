@@ -262,16 +262,16 @@ class BiochemicalController extends UserInfoController
                     'valueUnit'       => $value['valueUnit'],
                     'indicatorCode'   => $value['indicatorCode'],
                     'indicatorName'   => $value['indicatorName'],
+                    'referenceValue'  => $value['referenceValue'],
+                    'highStandard'    => $value['highStandard'],
+                    'lowStandard'     => $value['lowStandard'],
                 ];
 
                 if (empty($result[$value['reportDate']][$value['reportCode']])) {
                     $row                                                = [
-                        'reportCode'     => $value['reportCode'],
-                        'reportName'     => $value['reportName'],
-                        'reportDate'     => $value['reportDate'],
-                        'referenceValue' => $value['referenceValue'],
-                        'highStandard'   => $value['highStandard'],
-                        'lowStandard'    => $value['lowStandard'],
+                        'reportCode' => $value['reportCode'],
+                        'reportName' => $value['reportName'],
+                        'reportDate' => $value['reportDate'],
                     ];
                     $result[$value['reportDate']][$value['reportCode']] = $row;
                 }
