@@ -71,7 +71,7 @@ class DeliveryController
 
         if ($deliveryId) $where['id'] = $deliveryId;
 
-        $result = $deliveryService->deliveryList($userInfo['id'], $deliveryId, 0, 1);
+        $result = $deliveryService->deliveryList($userInfo['id'], $deliveryId, 0, 1, TRUE);
 
         self::returnMsg(200, $result);
     }

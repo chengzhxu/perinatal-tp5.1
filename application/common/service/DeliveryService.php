@@ -129,7 +129,7 @@ class DeliveryService
         return [$babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant];
     }
 
-    public function deliveryList($consumerId = 0, $deliveryId = 0, $isBaby = TRUE, $isLabel = FALSE)
+    public function deliveryList($consumerId = 0, $deliveryId = 0, $isBaby = TRUE, $isLabel = FALSE, $isRecordDate = FALSE)
     {
         if ( !$consumerId) return [];
 
@@ -181,10 +181,12 @@ class DeliveryService
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
 
-                $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
+                if ($isRecordDate) {
+                    $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
+                }
 
                 $data[$value['deliveryId']]             = $value;
-                $data[$value['deliveryId']]['babyInfo'] = [];
+                if($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
             }
             if ($isBaby) {
                 $babyInfo = $model->queryCommonsOrder('t_delivery_baby_info',
