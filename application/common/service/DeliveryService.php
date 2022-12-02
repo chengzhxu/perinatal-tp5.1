@@ -51,6 +51,10 @@ class DeliveryService
         try {
             $weiXin = new Weixin();
 
+            if (empty($param['deliveryId'])) return FALSE;
+            $deliveryWhere = ['id' => $param['deliveryId'], 'is_delete' => 0, 'consumer_id' => $consumerId];
+            if ( !$weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'id')) return FALSE;
+
             $data = [
                 'consumer_id'            => $consumerId,
                 'delivery_method'        => $param['deliveryMethod'],
@@ -64,15 +68,10 @@ class DeliveryService
 
             $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
 
-            if (isset($param['deliveryId']) && $param['deliveryId'] != '') {
+            $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
+            $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
+            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
 
-                $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
-                $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
-                list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
-            } else {
-                $deliveryId = $weiXin->insertCommon('t_delivery_result', $data);
-                list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $deliveryId, $week);
-            }
             $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']],
                 [
@@ -507,19 +506,19 @@ class DeliveryService
         //体重
         $weightSql = "select weight from t_consumer_weight r " . $tsql;
         $weightRes = $model->queryBySql($weightSql);
-        if ($weightRes) $result[] = ['type' => 'weight', 'data' => $weightRes];
+        if ($weightRes) $result[] = ['type' => 'weight', 'data' => $weightRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['weight']];
 
         //膳食
         $dSql = "select total_kcal totalKcal, target_kcal targetKcal from t_user_kcal_summary r " . $tsql;
         $dRes = $model->queryBySql($dSql);
-        if ($dRes) $result[] = ['type' => 'kacl', 'data' => $dRes];
+        if ($dRes) $result[] = ['type' => 'kacl', 'data' => $dRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['kacl']];
 
         //运动
         $sportSql = "select r.record_key recordKey, r.record_value recordValue from t_user_record_result r 
                     inner join t_user_indicator i on i.indicator_code = r.record_type " . $tsql . " 
                     and i.report_code = 'motion_record' and r.op_status = 0 order by r.create_time ";
         $sportRes = $model->queryBySql($sportSql);
-        if ($sportRes) $result[] = ['type' => 'sport', 'data' => $sportRes];
+        if ($sportRes) $result[] = ['type' => 'sport', 'data' => $sportRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['sport']];
 
         //血糖
         $bsSql = "select r.record_value, r.value_unit, i.indicator_name from t_user_record_result r 
@@ -527,13 +526,13 @@ class DeliveryService
                             and i.report_code = 'blood_sugar_record' and r.record_value is not null 
                             order by i.sort desc,  r.create_time";
         $bsRes = $model->queryBySql($bsSql);
-        if ($bsRes) $result[] = ['type' => 'bloodSugar', 'data' => $bsRes];
+        if ($bsRes) $result[] = ['type' => 'bloodSugar', 'data' => $bsRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['bloodSugar']];
 
         //血压
         $bpSql = "select record_time time, high_pressure highPressure, low_pressure lowPressure  
                     from t_consumer_blood_pressure_record r " . $tsql . " order by record_time";
         $bpRes = $model->queryBySql($bpSql);
-        if ($bpRes) $result[] = ['type' => 'bloodPressure', 'data' => $bpRes];
+        if ($bpRes) $result[] = ['type' => 'bloodPressure', 'data' => $bpRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['bloodPressure']];
 
         return $result;
     }

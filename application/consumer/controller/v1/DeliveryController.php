@@ -44,6 +44,7 @@ class DeliveryController
         if ($userInfo['pregnancy_state'] != Constant::PREGNANCY_STATE[1]) {
             self::returnMsg(4400, [], '非孕期不可添加分娩结局');
         }
+        if (empty($param['deliveryId'])) $param['deliveryId'] = $userInfo['birthId'];
 
         $deliveryService->operationDelivery($param, $userInfo['id'], $userInfo['last_menstrual']);
 

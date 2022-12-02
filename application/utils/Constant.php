@@ -789,4 +789,13 @@ class Constant
     ];
 
     const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+    //胎次记录Icon
+    const CONSUMER_DELIVERY_RECORD_ICON = [
+        'weight'        => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/weightToolIcon.png',
+        'kacl'          => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/foodToolIcon.png',
+        'sport'         => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/sportToolIcon.png',
+        'bloodSugar'    => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/bloodToolIcon.png',
+        'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
+    ];
 }
