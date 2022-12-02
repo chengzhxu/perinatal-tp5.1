@@ -258,7 +258,7 @@ class DeliveryService
             ];
             if ( !empty($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
             if ( !empty($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
-            $model->updateCommon('t_wx_consumer_info', $set, ['id' => $params['consumerId']]);
+            $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
 
             //添加胎次记录
             $delivery   = [
