@@ -71,7 +71,7 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $result = $deliveryService->deliveryList($consumerId, $deliveryId, FALSE);
+        $result = $deliveryService->deliveryList($consumerId, $deliveryId);
 
         self::returnMsg(200, $result);
     }

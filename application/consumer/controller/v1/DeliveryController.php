@@ -71,7 +71,7 @@ class DeliveryController
 
         if ($deliveryId) $where['id'] = $deliveryId;
 
-        $result = $deliveryService->deliveryList($userInfo['id'], $deliveryId, FALSE, TRUE, TRUE);
+        $result = $deliveryService->deliveryList($userInfo['id'], $deliveryId, TRUE);
 
         self::returnMsg(200, $result);
     }
@@ -113,6 +113,22 @@ class DeliveryController
         if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
 
         $data = (new ReportCollectService())->fetchReportListByDelivery($params, FALSE);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 获取胎次工具记录日期
+     */
+    public function recordsDate(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->param();
+
+        $params['consumerId'] = $userInfo['id'];
+        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+
+        $data = (new DeliveryService())->getRecordsDateByDelivery($params);
 
         self::returnMsg(200, $data);
     }

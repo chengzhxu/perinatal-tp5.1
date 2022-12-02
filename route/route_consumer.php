@@ -392,6 +392,8 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
     // 删除分娩结局
     Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
 
+    //获取用户记录列表
+    Route::rule('/recordsDate', 'consumer/:version.delivery/recordsDate', 'get|options');
     // 指定胎次筛查报告
     Route::rule('reports', 'consumer/:version.delivery/reports', 'get|options');
     // 指定胎次工具记录

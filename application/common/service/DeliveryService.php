@@ -129,7 +129,7 @@ class DeliveryService
         return [$babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant];
     }
 
-    public function deliveryList($consumerId = 0, $deliveryId = 0, $isBaby = TRUE, $isLabel = FALSE, $isRecordDate = FALSE)
+    public function deliveryList($consumerId = 0, $deliveryId = 0, $isLabel = FALSE, $isBaby = FALSE)
     {
         if ( !$consumerId) return [];
 
@@ -138,6 +138,7 @@ class DeliveryService
             'is_delete'   => 0
         ];
         if ($deliveryId) $where['id'] = $deliveryId;
+        if ($isLabel) $where['is_born'] = 1;                    //妈妈端 - 只展示已出生
 
         $model  = new Weixin();
         $result = $model->queryCommonsOrder('t_delivery_result', $where, '
@@ -154,9 +155,8 @@ class DeliveryService
         $data = [];
 
         if ( !empty($result)) {
-            $ids           = [];
-            $recordDateRes = $this->fetchDeliveryRecordDate($consumerId);
-            $deliveryNum   = count($result);
+            $ids         = [];
+            $deliveryNum = count($result);
             foreach ($result as $key => $value) {
                 if ($key > 9) break;
                 array_push($ids, $value['deliveryId']);
@@ -181,11 +181,7 @@ class DeliveryService
 
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
-
-                if ($isRecordDate) {
-                    $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
-                }
-                $value['deliveryCnNum'] = Constant::CN_NUM[$deliveryNum];
+                $value['deliveryCnNum']        = Constant::CN_NUM[$deliveryNum];
                 $deliveryNum--;
 
                 $data[$value['deliveryId']] = $value;
@@ -314,14 +310,13 @@ class DeliveryService
     /**
      * 获取胎次工具记录日期
      */
-    private function fetchDeliveryRecordDate($consumerId)
+    private function fetchDeliveryRecordDate($consumerId, $deliveryId = 0)
     {
-        if ( !$consumerId) return [];
+        if ( !$consumerId || !$deliveryId) return [];
 
-        $model  = new Weixin();
-        $result = [];
-        $tsql   = " where r.consumer_id = {$consumerId} and r.is_delete = 0";
-        $field  = " r.record_date, r.delivery_id ";
+        $model = new Weixin();
+        $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0";
+        $field = " r.record_date, r.delivery_id ";
 
         //体重
         $weightSql = "select {$field} from t_consumer_weight r " . $tsql;
@@ -344,16 +339,11 @@ class DeliveryService
         $bpRes   = $model->queryBySql($bpSql);
         $dateRes = array_merge($dateRes, $bpRes);
 
-        $edit = array_column($dateRes, 'record_date');
-        array_multisort($edit, SORT_ASC, $dateRes);
+        $recordDateArr = array_column($dateRes, 'record_date');
+        $recordDateArr = array_unique($recordDateArr);
+        sort($recordDateArr);
 
-        foreach ($dateRes as $row) {
-            if (empty($result[$row['delivery_id']]) || !in_array($row['record_date'], $result[$row['delivery_id']])) {
-                $result[$row['delivery_id']][] = $row['record_date'];
-            }
-        }
-
-        return $result;
+        return ['dateArr' => $recordDateArr];
     }
 
 
@@ -432,6 +422,20 @@ class DeliveryService
             return (new Weixin())->selectCommon(
                 't_common_consumer_report',
                 $where, $field, $page, $pageSize, $order);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    public function getRecordsDateByDelivery(array $params)
+    {
+        try {
+            if (empty($params['deliveryId']) || empty($params['consumerId'])) return [];
+
+            return $this->fetchDeliveryRecordDate($params['consumerId'], $params['deliveryId']);
+
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
