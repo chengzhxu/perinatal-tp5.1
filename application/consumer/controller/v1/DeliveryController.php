@@ -46,9 +46,9 @@ class DeliveryController
         }
         if (empty($param['deliveryId'])) $param['deliveryId'] = $userInfo['birthId'];
 
-        $deliveryService->operationDelivery($param, $userInfo['id'], $userInfo['last_menstrual']);
+        $result = $deliveryService->operationDelivery($param, $userInfo['id'], $userInfo['last_menstrual']);
 
-        self::returnMsg();
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**

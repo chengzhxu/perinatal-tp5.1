@@ -51,9 +51,12 @@ class DeliveryService
         try {
             $weiXin = new Weixin();
 
-            if (empty($param['deliveryId'])) return FALSE;
+            if (empty($param['deliveryId'])) return ['code' => 710001, 'msg' => '胎次获取失败'];
+
             $deliveryWhere = ['id' => $param['deliveryId'], 'is_delete' => 0, 'consumer_id' => $consumerId];
-            if ( !$weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'id')) return FALSE;
+            $deliveryInfo  = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born');
+            if ( !$deliveryInfo) return ['code' => 710001, 'msg' => '未找到对应的胎次信息'];
+            if ($deliveryInfo['is_born'] != 0) return ['code' => 710001, 'msg' => '当前胎次已分娩'];
 
             $data = [
                 'consumer_id'            => $consumerId,
@@ -94,7 +97,11 @@ class DeliveryService
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
+
+        return ['code' => 200, 'msg' => ''];
     }
 
     private function babyInfo($baby, $deliveryId, $week)
