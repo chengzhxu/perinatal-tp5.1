@@ -1967,6 +1967,10 @@ class StudioController extends UserInfoController
         $consumerInfo      = $interventionModel->selectConsumerInfo($params['consumerId']);
         if (empty($consumerInfo)) self::returnMsg(5601);
 
+        if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            self::returnMsg(71001, [], '您当前已经是孕期状态了');
+        }
+
         $params['height'] = $consumerInfo['height'];
         $result           = (new DeliveryService())->pregnancy($params);
 

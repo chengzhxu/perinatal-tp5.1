@@ -146,9 +146,6 @@ class DeliveryService
         delivery_method deliveryMethod,
         delivery_result deliveryResult,
         is_born isBorn,
-        fasting_plasma_glucose fastingPlasmaGlucose,
-        one_hour_blood_glucose oneHourBloodGlucose,
-        two_hour_blood_glucose twoHourBloodGlucose,
         macrosomia_num macrosomiaNum,
         pregnancy_date pregnancyDate,
         delivery_time deliveryTime
@@ -159,7 +156,9 @@ class DeliveryService
         if ( !empty($result)) {
             $ids           = [];
             $recordDateRes = $this->fetchDeliveryRecordDate($consumerId);
-            foreach ($result as $value) {
+            $deliveryNum   = count($result);
+            foreach ($result as $key => $value) {
+                if ($key > 9) break;
                 array_push($ids, $value['deliveryId']);
 
                 $deliveryResultString = '';
@@ -186,6 +185,8 @@ class DeliveryService
                 if ($isRecordDate) {
                     $value['recordDateArr'] = !empty($recordDateRes[$value['deliveryId']]) ? $recordDateRes[$value['deliveryId']] : [];
                 }
+                $value['deliveryCnNum'] = Constant::CN_NUM[$deliveryNum];
+                $deliveryNum--;
 
                 $data[$value['deliveryId']] = $value;
                 if ($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
@@ -247,7 +248,17 @@ class DeliveryService
             if (empty($params['births'])) return ['code' => 710001, 'msg' => '胎次传入失败'];
 
             $model = new Weixin();
-            $set   = [
+
+            $vWhere = ['consumer_id' => $params['consumerId'], 'is_delete' => 0];
+            if ($model->countCommon('t_delivery_result', $vWhere) > 8) {
+                return ['code' => 710002, 'msg' => '您的胎次已达到上限，无法新增'];
+            }
+            $vWhere['is_born'] = 0;
+            if ($model->queryCommon('t_delivery_result', $vWhere, 'id')) {
+                return ['code' => 710002, 'msg' => '您有胎次未分娩，请分娩后操作'];
+            }
+
+            $set = [
                 'last_menstrual'   => $params['lastMenstrual'],
                 'pregnancy_weight' => $params['pregnancyWeight'],
                 'births'           => $params['births'],
@@ -358,31 +369,33 @@ class DeliveryService
         $tsql         = " where consumer_id = {$consumerId} and delivery_id = {$deliveryId} and is_delete = 0 ";
 
         //高危
-        $riskSql = "select group_concat(illness) illnessStr, max(create_time) create_time, 1 type 
+        $riskSql    = "select group_concat(illness) illnessStr, max(create_time) create_time, 1 type 
                     from t_risk_screening_illness " . $tsql . " 
                     and illness in {$initLabelArr} ";
-        $riskRes = $model->queryBySql($riskSql);
-        if ($riskRes) $riskRes = $riskRes[0];
+        $riskRes    = $model->queryBySql($riskSql);
+        $riskResult = ($riskRes && $riskRes[0]['illnessStr']) ? $riskRes[0] : [];
 
         //gdm
-        $gdmSql = "select illness_label, create_time, current_group, 2 type from  t_log_intervention " . $tsql . " 
+        $gdmSql    = "select illness_label, create_time, current_group, 2 type from  t_log_intervention " . $tsql . " 
                    and source_type = 'gdm' and op_status = 0 order by create_time desc limit 1";
-        $gdmRes = $model->queryBySql($gdmSql);
-        if ($gdmRes) $gdmRes = $gdmRes[0];
+        $gdmRes    = $model->queryBySql($gdmSql);
+        $gdmResult = ($gdmRes && $gdmRes[0]['illness_label']) ? $gdmRes[0] : [];
 
-        if ($riskRes && $gdmRes) {
-            $result = $riskRes['create_time'] > $gdmRes['create_time'] ? $riskRes : $gdmRes;
+        if ($riskResult && $gdmResult) {
+            $result = $riskResult['create_time'] > $gdmResult['create_time'] ? $riskResult : $gdmResult;
         } else {
-            $result = $riskRes ?? $gdmRes;
+            $result = $riskResult ? $riskResult : $gdmResult;
         }
 
         $labelRes = [];
         if ($result) {
-            if ($result['type'] == 1 && !empty($result['illnessStr'])) {
-                $labelArr = explode(',', $result['illnessStr']);
-                foreach ($labelArr as $row) {
-                    if ($row == 'high_blood_pressure') $labelRes[] = '高血压';
-                    if ($row == 'diabetes') $labelRes[] = '糖尿病';
+            if ($result['type'] == 1) {
+                if ( !empty($result['illnessStr'])) {
+                    $labelArr = explode(',', $result['illnessStr']);
+                    foreach ($labelArr as $row) {
+                        if ($row == 'high_blood_pressure') $labelRes[] = '高血压';
+                        if ($row == 'diabetes') $labelRes[] = '糖尿病';
+                    }
                 }
             } else {
                 $labelArr = json_decode($result['illness_label'], TRUE);
@@ -390,7 +403,7 @@ class DeliveryService
                     if (strrpos($row, '高血压')) $labelRes[] = '高血压';
                     if (strrpos($row, '糖尿病')) $labelRes[] = '糖尿病';
                 }
-                if ( !empty($result['current_group'])) $labelRes[] = 'GDM' . Constant::GROUP_LIST[$result['current_group']];
+                if ( !empty($result['current_group'])) $labelRes[] = Constant::GROUP_LIST[$result['current_group']];
             }
         }
 
