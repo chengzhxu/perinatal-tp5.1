@@ -223,7 +223,7 @@ class BiochemicalController
         }
 
         /** 添加生化指标信息 */
-        $result = BioChemicalService::insertBiochemical($data, $userInfo['id']);
+        $result = BioChemicalService::insertBiochemical($data, $userInfo['id'], NULL, $userInfo['birthId']);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

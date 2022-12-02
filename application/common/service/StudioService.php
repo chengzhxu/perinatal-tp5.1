@@ -15,6 +15,7 @@ namespace app\common\service;
 use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\consumer\controller\v1\BloodSugarController;
+use app\consumer\model\BiochemicalModel;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\EvaluationModel;
 use app\consumer\repo\ConsumerWeightRepo;
@@ -334,7 +335,7 @@ class StudioService
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
 
-            $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            $birthId    = findConsumerLastDeliveryId($params['consumerId']);
             $visitModel = new VisitRecordModel();
 
             $visitWhere   = [
@@ -604,6 +605,8 @@ class StudioService
         try {
             if ( !$consumerInfo) return [];
 
+            $birthId = $consumerInfo['birthId'];
+
             $hospitalModel = new HospitalModel();
             $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);
             if ( !$hospital) return [];
@@ -636,7 +639,7 @@ class StudioService
                     $isClose = 1;
                 }
                 $row['isClose'] = $isClose;
-                $row['record']  = $this->getConsumerRecord($row['itemValue'], $consumerInfo);
+                $row['record']  = $this->getConsumerRecord($row['itemValue'], $consumerInfo, $birthId);
             }
 
             //追加用药记录
@@ -645,10 +648,24 @@ class StudioService
                 'itemValue' => 'medicine',
                 'isClose'   => 0,
                 'itemIcon'  => Constant::CONSUMER_MEDICINE_RECORD_ICON,
-                'record'    => $this->getLastMedicineByConsumer($consumerInfo['id'])
+                'record'    => $this->getLastMedicineByConsumer($consumerInfo['id'], $birthId)
             ];
 
-            return ['result' => $dictList, 'remindText' => $remind ? $remind['text'] : ''];;
+            //追加生化记录
+
+            $dictList[] = [
+                'itemKey'   => '生化指标',
+                'itemValue' => 'biochemical',
+                'isClose'   => 0,
+                'itemIcon'  => Constant::CONSUMER_MEDICINE_RECORD_ICON,
+                'record'    => $this->getLastBiochemical($consumerInfo['id'], $birthId)
+            ];
+
+            return [
+                'result'         => $dictList,
+                'remindText'     => $remind ? $remind['text'] : '',
+                'pregnancyState' => $consumerInfo['pregnancy_state']
+            ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -656,12 +673,12 @@ class StudioService
         }
     }
 
-    private function getConsumerRecord($toolType, $userInfo)
+    private function getConsumerRecord($toolType, $userInfo, $birthId = 0)
     {
         if ( !$toolType || !$userInfo) return [];
 
-        $result  = NULL;
-        $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        $result = NULL;
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         switch ($toolType) {
             case 'weight_tool':         //体重
@@ -734,12 +751,12 @@ class StudioService
     /**
      * 获取最近的用药记录
      */
-    public function getLastMedicineByConsumer($consumerId)
+    public function getLastMedicineByConsumer($consumerId, $birthId = 0)
     {
         if ( !$consumerId) return [];
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
-        $sql     = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        $sql = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
                         result.record_value recordValue, result.value_unit valueUnit, result.extra_type extraType
                         from t_user_record_result result 
                         inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
@@ -758,6 +775,36 @@ class StudioService
                         order by result.create_time desc";
 
         return (new Weixin())->queryBySql($sql);
+    }
+
+
+    /**
+     * 获取最近的生化记录
+     */
+    public function getLastBiochemical($consumerId = 0, $deliveryId = 0)
+    {
+        if ( !$consumerId || !$deliveryId) return [];
+
+        $result = (new BiochemicalModel())->selectLastBiochemical($consumerId, $deliveryId);
+        $res    = [];
+        foreach ($result as $r) {
+            if (empty($res[$r['reportCode']])) {
+                $res[$r['reportCode']] = [
+                    'reportName' => $r['reportName'],
+                    'reportCode' => $r['reportCode'],
+                    'reportDate' => $r['reportDate'],
+                ];
+            }
+
+            $res[$r['reportCode']]['item'][] = [
+                'indicatorCode'   => $r['indicatorCode'],
+                'userResultValue' => $r['userResultValue'],
+                'valueUnit'       => $r['valueUnit'],
+                'indicatorName'   => $r['indicatorName'],
+            ];
+        }
+
+        return array_values($res);
     }
 
 
