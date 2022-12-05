@@ -424,7 +424,7 @@ class QuestionnaireService
 
         $result = [
             'consumerId'        => $userInfo['id'],
-            'delivery_id'       => $birthId,
+            'deliveryId'       => $birthId,
             'lastMenstrual'     => $lastMenstrual,
             'recordDate'        => date('Y-m-d', time()),
             'valleyPotato'      => 0,
