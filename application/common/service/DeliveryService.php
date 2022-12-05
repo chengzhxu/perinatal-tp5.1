@@ -73,9 +73,10 @@ class DeliveryService
 
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
             $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
-            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($param['babyInfo'], $param['deliveryId'], $week);
 
-            $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
+            $paramBabyInfo = !empty($param['babyInfo']) ? $param['babyInfo'] : [];
+            list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($paramBabyInfo, $param['deliveryId'], $week);
+            if ($babyInfo) $weiXin->insertAllCommon('t_delivery_baby_info', $babyInfo);
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']],
                 [
                     'delivery_total'      => $deliveryTotal,
