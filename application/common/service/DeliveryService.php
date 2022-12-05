@@ -194,15 +194,7 @@ class DeliveryService
                 if ($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
             }
             if ($isBaby) {
-                $babyInfo = $model->queryCommonsOrder('t_delivery_baby_info',
-                    [['delivery_id', 'in', $ids], ['is_delete', '=', 0]],
-                    'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
-                gender,
-                born_weight bornWeight, 
-                is_macrosomia isMacrosomia, 
-                is_premature isPremature, 
-                is_infant isInfant,
-                delivery_id deliveryId', 'delivery_id desc');
+                $babyInfo = $this->fetchBabyListByDelivery($ids);
 
                 foreach ($babyInfo as $item => $value) {
                     array_push($data[$value['deliveryId']]['babyInfo'], $value);
@@ -211,6 +203,33 @@ class DeliveryService
         }
 
         return array_values($data);
+    }
+
+
+    private function fetchBabyListByDelivery($deliveryIds = NULL, $field = '')
+    {
+        if ( !$deliveryIds) return [];
+
+        $where = [['is_delete', '=', 0]];
+        if (is_array($deliveryIds)) {
+            $where[] = ['delivery_id', 'in', implode(',', $deliveryIds)];
+        } else if (is_numeric($deliveryIds)) {
+            $where[] = ['delivery_id', '=', $deliveryIds];
+        } else {
+            $where[] = ['delivery_id', 'in', $deliveryIds];
+        }
+
+        if ( !$field) {
+            $field = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
+                gender,
+                born_weight bornWeight, 
+                is_macrosomia isMacrosomia, 
+                is_premature isPremature, 
+                is_infant isInfant,
+                delivery_id deliveryId';
+        }
+
+        return (new Weixin())->queryCommonsOrder('t_delivery_baby_info', $where, $field, 'delivery_id desc');
     }
 
     public function deleteDeliver($deliveryId, $consumerId)
@@ -482,6 +501,7 @@ class DeliveryService
                         two_hour_blood_glucose twoHourBloodGlucose, is_born isBorn, pregnancy_date pregnancyDate, 
                         delivery_time deliveryTime';
         $deliveryInfo = $model->queryCommon('t_delivery_result', $where, $field);
+
         if ( !$deliveryInfo) return [];
 
         $deliveryResultString = '';
@@ -493,10 +513,9 @@ class DeliveryService
         $deliveryInfo['deliveryMethodString'] = $deliveryMethodString;
         $deliveryInfo['deliveryResultString'] = $deliveryResultString;
 
-        $babyWhere                = ['delivery_id' => $deliveryId, 'is_delete' => 0];
         $babyField                = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
                                         gender, born_weight bornWeight';
-        $deliveryInfo['babyList'] = $model->queryCommon('t_delivery_baby_info', $babyWhere, $babyField);
+        $deliveryInfo['babyList'] = $this->fetchBabyListByDelivery($deliveryId, $babyField);
 
         return $deliveryInfo;
     }

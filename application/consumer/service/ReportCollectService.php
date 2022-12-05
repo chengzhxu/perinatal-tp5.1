@@ -82,7 +82,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'       => 't_ffq_questionnaire_result',
-                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token',
+                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
                     'type'      => 'ffq',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
@@ -101,7 +101,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'       => 't_food_accurate',
-                    'col'       => ', is_print, sender, current_gestational_week, current_group, channel_type',
+                    'col'       => ', is_print, sender, current_gestational_week, current_group, channel_type, edition_record',
                     'type'      => 'accurate',
 //                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
                 ],
