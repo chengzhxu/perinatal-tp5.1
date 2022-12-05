@@ -585,7 +585,7 @@ class InterventionController extends UserInfoController
             && $interventionInfo != NULL
         ) {
             $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_send' => 1]);
-            (new ReportCollectService())->syncReport($consumer, 0, $data['interventionId'], 'gdm', 1);
+            (new ReportCollectService())->syncReport($consumer, $data['interventionId'], 'gdm', 1);
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
                 $url .= sprintf(
@@ -630,7 +630,7 @@ class InterventionController extends UserInfoController
         // 如果已存在报告，并选择打印
         if ($data['interventionId'] != NULL && $data['isPrint'] == 1 && isset($interventionInfo) && $interventionInfo != NULL) {
             $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_print' => 1]);
-            (new ReportCollectService())->syncReport($consumer, 0, $data['interventionId'], 'gdm', 0, 1);
+            (new ReportCollectService())->syncReport($consumer, $data['interventionId'], 'gdm', -1, 1);
 
             $weiXin->insertCommon('t_log_print',
                 [
@@ -747,7 +747,7 @@ class InterventionController extends UserInfoController
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
-        (new ReportCollectService())->syncReport($data['consumer_id'], 0, $interventionId, 'gdm', $data['type'], $data['isPrint']);
+        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', $data['type'], $data['isPrint']);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {

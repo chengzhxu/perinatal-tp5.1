@@ -43,15 +43,15 @@ class RiskScreeningController
     use Send;
     use Checkout;
 
-
     /**
      * 获取高危筛查问题信息
-    */
-    public function getRiskQuestionList(Request $request){
+     */
+    public function getRiskQuestionList(Request $request)
+    {
         $params = $request->param();
 
         $result = (new EvaluationService())->getRiskQuestionList($params);
-        $data = !empty($result['data']) ? $result['data'] : [];
+        $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
     }
@@ -76,7 +76,7 @@ class RiskScreeningController
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
-        $birthId = $userInfo['birthId'];
+        $birthId    = $userInfo['birthId'];
 
         $data = $request->param();
 
@@ -117,7 +117,7 @@ class RiskScreeningController
                     'illness_list' => json_encode($illnesses, JSON_UNESCAPED_UNICODE)
                 ]
             );
-            (new ReportCollectService())->syncReport($userInfo['id'], $birthId, $reportId, 'risk');
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
         } else {
             $reportId = $risk['id'];
             $weiXin->updateCommon('t_risk_screening_result',
@@ -133,7 +133,7 @@ class RiskScreeningController
                     'is_audio'     => 0
                 ]
             );
-            (new ReportCollectService())->syncReport($userInfo['id'], $birthId, $reportId, 'risk');
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'risk');
         }
 
         (new SendService())->message($userInfo['id'], 'risk', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
@@ -150,7 +150,7 @@ class RiskScreeningController
             'keyword4' => '待出报告',
             'remark'   => $message
         ];
-        $url = Constant::SCREENING_HIGH_REPORT_URL;
+        $url      = Constant::SCREENING_HIGH_REPORT_URL;
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url);
 
         if (isset($data['standardList'])) {
@@ -205,7 +205,7 @@ class RiskScreeningController
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
-        $birthId = $userInfo['birthId'];
+        $birthId    = $request->get('deliveryId', $userInfo['birthId']);
 
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId, $birthId);

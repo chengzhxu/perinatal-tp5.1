@@ -90,6 +90,7 @@ class QuestionnaireController extends UserInfoController
     {
         $operationToken = $request->get('operationToken', '');
         $consumerId     = $request->get('consumerId', '');
+        $birthId        = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
@@ -116,8 +117,8 @@ class QuestionnaireController extends UserInfoController
                 'births'             => $consumerInfo['births'],
                 'registrationNumber' => $consumerInfo['registrationNumber']
             ],
-            'record'   => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
-            'report'   => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
+            'record'   => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId, $birthId),
+            'report'   => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId, $birthId),
         ];
 
         $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
@@ -266,14 +267,14 @@ class QuestionnaireController extends UserInfoController
                 [
                     'operation_token' => $param['operationToken'],
                     'consumer_id'     => $param['consumerId'],
-                    'delivery_id' => $birthId,
+                    'delivery_id'     => $birthId,
                     'is_delete'       => 0,
                 ], 'id');
             if ($report && $data) {
                 $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $report['id']], $data);
                 $isSend  = isset($data['is_send']) ? $data['is_send'] : 0;
                 $isPrint = isset($data['is_print']) ? $data['is_print'] : 0;
-                (new ReportCollectService())->syncReport($param['consumerId'], 0, $report['id'], 'ffq', $isSend, $isPrint);
+                (new ReportCollectService())->syncReport($param['consumerId'], $report['id'], 'ffq', $isSend, $isPrint);
             }
 
             (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);
@@ -411,6 +412,7 @@ class QuestionnaireController extends UserInfoController
 
         $operationToken = $request->get('operationToken', '');
         $consumerId     = $request->get('consumerId', '');
+        $deliveryId     = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
@@ -440,8 +442,8 @@ class QuestionnaireController extends UserInfoController
             ],
         ];
 
-        $ffqRecord                    = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
-        $ffqInfo                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
+        $ffqRecord                    = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId, $deliveryId);
+        $ffqInfo                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId, $deliveryId);
         $result['userInfo']['births'] = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
         $result['userInfo']['age']    = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
@@ -614,7 +616,7 @@ class QuestionnaireController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($ffq['consumerId']);
-        $birthId = findConsumerLastDeliveryId($ffq['consumerId']);
+        $birthId           = $request->put('deliveryId', findConsumerLastDeliveryId($ffq['consumerId']));
 
         if (empty($consumerInfo)) {
             self::returnMsg(6601);

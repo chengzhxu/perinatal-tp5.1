@@ -60,7 +60,6 @@ class DeliveryService
 
             $data = [
                 'consumer_id'            => $consumerId,
-                'delivery_method'        => $param['deliveryMethod'],
                 'delivery_result'        => $param['deliveryResult'],
                 'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
                 'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
@@ -68,6 +67,7 @@ class DeliveryService
                 'delivery_time'          => $param['deliveryTime'],
                 'is_born'                => 1
             ];
+            if (isset($param['deliveryMethod'])) $data['delivery_method'] = $param['deliveryMethod'];
 
             $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
 

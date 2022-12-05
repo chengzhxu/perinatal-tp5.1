@@ -14,50 +14,16 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $birthId, $reportId, $type, $isSend = 0, $isPrint = 0, $isDelete = 0, $reportDate = NULL)
+    public function syncReport($consumerId, $reportId, $type, $isSend = -1, $isPrint = -1, $isDelete = -1)
     {
-        if ( !$consumerId || !$reportId || !$type) return FALSE;
-        if ( !$reportDate) $reportDate = date('Y-m-d');
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
-
-        $model = new Weixin();
-
-        $where = [
-            'consumer_id' => $consumerId,
-            'report_id'   => $reportId,
-            'type'        => $type
-        ];
-        $rep   = $model->queryCommon($this->table, $where, 'id, delivery_id');
-        if ($rep) {
-            $set = [];
-
-            if ($isSend) $set['is_send'] = $isSend;
-            if ($isPrint) $set['is_print'] = $isPrint;
-            if ($isDelete) $set['is_delete'] = $isDelete;
-            if ($birthId !== $rep['delivery_id']) $set['delivery_id'] = $birthId;
-
-            return $set ? $model->updateCommon($this->table, ['id' => $rep['id']], $set) : FALSE;
-        }
-
-        $data = [
-            'consumer_id' => $consumerId,
-            'delivery_id' => $birthId,
-            'report_id'   => $reportId,
-            'type'        => $type,
-            'report_date' => $reportDate,
-            'is_send'     => $isSend,
-            'is_print'    => $isPrint,
-            'is_delete'   => $isDelete
-        ];
-
-        return $model->insertCommon($this->table, $data);
+        $this->collectReportByConsumer($consumerId, $type, $reportId, $isSend, $isPrint, $isDelete);
     }
 
 
     /**
      * 汇总用户报表
      */
-    public function collectReportByConsumer($consumerId = 0)
+    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $isSend = -1, $isPrint = -1, $isDelete = -1)
     {
         try {
             if ( !$consumerId) return FALSE;
@@ -69,51 +35,59 @@ class ReportCollectService
 
             $tabArr = [
                 [
-                    'tab'       => 't_weight_report',
-                    'col'       => ', record_date, is_print, sender, current_gestational_week, current_group',
-                    'type'      => 'weight',
+                    'tab'  => 't_weight_report',
+                    'col'  => ', record_date, is_print, sender, current_gestational_week, current_group',
+                    'type' => 'weight',
 //                    'extension' => ['current_group', 'current_gestational_week']
                 ],
                 [
-                    'tab'       => 't_risk_screening_result',
-                    'col'       => ', sender, group_label',
-                    'type'      => 'risk',
+                    'tab'  => 't_risk_screening_result',
+                    'col'  => ', sender, group_label',
+                    'type' => 'risk',
 //                    'extension' => ['group_label']
                 ],
                 [
-                    'tab'       => 't_ffq_questionnaire_result',
-                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
-                    'type'      => 'ffq',
+                    'tab'  => 't_ffq_questionnaire_result',
+                    'col'  => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
+                    'type' => 'ffq',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
                 [
-                    'tab'       => 't_log_intervention',
-                    'col'       => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
-                    'type'      => 'gdm',
+                    'tab'  => 't_log_intervention',
+                    'col'  => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
+                    'type' => 'gdm',
 //                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
 //                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state', 'extra_type']
                 ],
                 [
-                    'tab'       => 't_blood_report',
-                    'col'       => ', record_date, is_print, sender, pregnancy_state, current_gestational_week',
-                    'type'      => 'blood',
+                    'tab'  => 't_blood_report',
+                    'col'  => ', record_date, is_print, sender, pregnancy_state, current_gestational_week',
+                    'type' => 'blood',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state']
                 ],
                 [
-                    'tab'       => 't_food_accurate',
-                    'col'       => ', is_print, sender, current_gestational_week, current_group, channel_type, edition_record',
-                    'type'      => 'accurate',
+                    'tab'  => 't_food_accurate',
+                    'col'  => ', is_print, sender, current_gestational_week, current_group, channel_type, edition_record',
+                    'type' => 'accurate',
 //                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
                 ],
             ];
 
             foreach ($tabArr as $row) {
-                $tabName   = $row['tab'];
-                $clos      = $field . $row['col'];
-                $type      = $row['type'];
+                $tabName = $row['tab'];
+                $clos    = $field . $row['col'];
+                $type    = $row['type'];
+
+                if ($reportType && $reportType != $type) continue;
 //                $extension = !empty($row['extension']) ? $row['extension'] : [];
 
                 $newWhere = $whereSql;
+
+                if ($reportType && $reportId) {
+                    if ($reportType != $type) continue;
+                    $newWhere .= " and id = " . $reportId;
+                }
+
                 if ( !empty($row['where'])) $newWhere .= $row['where'];
 
                 $sql       = "select {$clos} from {$tabName} {$newWhere} order by id desc";
@@ -148,11 +122,15 @@ class ReportCollectService
                         'type'        => $type
                     ];
 
-                    $cpRes = $model->queryCommon($this->table, $cpWhere, 'id, delivery_id');
+                    $cpRes = $model->queryCommon($this->table, $cpWhere, '*');
                     if ($cpRes) {
-                        if ($cpRes['delivery_id'] !== $report['delivery_id']) {
-                            $model->updateCommon($this->table, ['id' => $cpRes['id']], ['delivery_id' => $report['delivery_id']]);
-                        }
+                        $cpSet = [];
+                        if ($cpRes['delivery_id'] !== $report['delivery_id']) $cpSet['delivery_id'] = $report['delivery_id'];
+                        if ($isSend >= 0 && $cpRes['is_send'] !== $isSend) $cpSet['is_send'] = $isSend;
+                        if ($isPrint >= 0 && $cpRes['is_print'] !== $isPrint) $cpSet['is_print'] = $isPrint;
+                        if ($isDelete >= 0 && $cpRes['is_delete'] !== $isDelete) $cpSet['is_delete'] = $isDelete;
+
+                        if ($cpSet) $model->updateCommon($this->table, ['id' => $cpRes['id']], $cpSet);
                     } else {
 //                        $ext = [];
 //                        if ($extension) {

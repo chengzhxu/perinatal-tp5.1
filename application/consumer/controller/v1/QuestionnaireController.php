@@ -12,7 +12,6 @@
 
 namespace app\consumer\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\service\EventService;
 use app\common\service\SendService;
@@ -42,10 +41,10 @@ class QuestionnaireController
     /**
      * 方法描述 营养膳食问卷
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-08-20 17:19:30
      * @name time
-     * @param Request $request
      */
     public function ffqQuestionnaire(Request $request)
     {
@@ -59,7 +58,7 @@ class QuestionnaireController
         $param = $request->post();
 
         list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);
-        if (!$flag) {
+        if ( !$flag) {
             self::returnMsg(4400, [], $result);
         }
 
@@ -73,22 +72,22 @@ class QuestionnaireController
     /**
      * 方法描述 获取筛查报告列表
      *
-     * @author   zhd
-     * @date 2020-08-26 11:12:30
      * @param $request
      * @return array
      * @name time
+     * @author   zhd
+     * @date 2020-08-26 11:12:30
      */
     public function getScreeningReportList(Request $request)
     {
 
-        $userInfo = $request->userInfo;
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 15);
+        $userInfo       = $request->userInfo;
+        $page           = $request->get('page', 1);
+        $pageSize       = $request->get('pageSize', 15);
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         $questionnaireModel = new QuestionnaireModel();
-        $result = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize, $userInfo['birthId']);
+        $result             = $questionnaireModel->getScreeningReport($userInfo['id'], $pregnancyState, $page, $pageSize, $userInfo['birthId']);
 
         self::returnMsg(200, $result);
     }
@@ -96,24 +95,24 @@ class QuestionnaireController
     /**
      * 方法描述 获取筛查记录列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2020-08-26 11:27:30
      * @name time
-     * @param Request $request
      */
     public function getScreeningRecordList(Request $request)
     {
 
-        $userInfo = $request->userInfo;
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 15);
+        $userInfo       = $request->userInfo;
+        $page           = $request->get('page', 1);
+        $pageSize       = $request->get('pageSize', 15);
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
         $weiXin = new Weixin();
-        $where = [
-            'consumer_id' => $userInfo['id'],
-            'delivery_id' => $userInfo['birthId'],
-            'is_delete'   => 0,
+        $where  = [
+            'consumer_id'     => $userInfo['id'],
+            'delivery_id'     => $userInfo['birthId'],
+            'is_delete'       => 0,
             'pregnancy_state' => $pregnancyState,
         ];
         $prefix = '食物频数法（FFQ）记录';
@@ -125,10 +124,10 @@ class QuestionnaireController
     /**
      * 方法描述 获取膳食筛查详情
      *
-     * @author   zhd
-     * @date 2020-08-26 11:27:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date 2020-08-26 11:27:30
      */
     public function getScreeningRecordInfo(Request $request)
     {
@@ -136,61 +135,62 @@ class QuestionnaireController
         $userInfo = $request->userInfo;
 
         $operationToken = $request->get('operationToken', '');
-        $type = $request->get('type', '');
+        $type           = $request->get('type', '');
+        $birthId        = $request->get('deliveryId', $userInfo['birthId']);
 
         if ($operationToken == '' || $type == '') {
             self::returnMsg(4400);
         }
 
         $result = [
-            'userInfo' => [
-                'realName'        => $userInfo['real_name'],
+            'userInfo'    => [
+                'realName'           => $userInfo['real_name'],
                 // 'age'             => birthday($userInfo['birth_date']),
-                'gestationalWeek' => gestationalWeek($userInfo['last_menstrual']),
-                'profession'      => $userInfo['profession'],
-                'height'          => round($userInfo['height']),
-                'pregnancyWeight' => round($userInfo['pregnancy_weight']),
-                'bmi'             => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1),
-                'births'          => $userInfo['births'],
+                'gestationalWeek'    => gestationalWeek($userInfo['last_menstrual']),
+                'profession'         => $userInfo['profession'],
+                'height'             => round($userInfo['height']),
+                'pregnancyWeight'    => round($userInfo['pregnancy_weight']),
+                'bmi'                => round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 1),
+                'births'             => $userInfo['births'],
                 'registrationNumber' => $userInfo['registration_number']
             ],
-            'record' => [],
-            'report' => [],
+            'record'      => [],
+            'report'      => [],
             'recommended' => [],
         ];
         switch ($type) {
             case 1 :
-                $result['record'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $userInfo['birthId']);
-                $report = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
-                $result['report']['recordDate'] = $report['recordDate'];
+                $result['record']                  = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $birthId);
+                $report                            = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+                $result['report']['recordDate']    = $report['recordDate'];
                 $result['report']['nutritionFlag'] = $report['nutritionFlag'];
-                $reportId = $report['id'];
+                $reportId                          = $report['id'];
                 break;
             case 2 :
-                $result['report'] = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $userInfo['birthId']);
-                $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
+                $result['report']                      = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $birthId);
+                $result['recommended']                 = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
-                $reportId = $result['report']['id'];
+                $reportId                              = $result['report']['id'];
                 break;
             case 3 :
-                $result['record'] = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $userInfo['birthId']);
-                $result['report'] = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
-                $result['recommended'] = config('questionnaire.' . $result['report']['duringPregnancy']);
+                $result['record']                      = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $birthId);
+                $result['report']                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+                $result['recommended']                 = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
-                $reportId = $result['report']['id'];
+                $reportId                              = $result['report']['id'];
                 break;
         }
 
         $result['userInfo']['age'] = birthdayAccurate($userInfo['birth_date'], $result['report']['recordDate']);
 
         // 加入生活方式和运动的数据
-        $lifeAndSport = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id'], $userInfo['birthId']);
-        $result['lifeList'] = $lifeAndSport['life'];
+        $lifeAndSport        = (new StandardRecordService())->lifeAndSport($reportId, $userInfo['id'], $birthId);
+        $result['lifeList']  = $lifeAndSport['life'];
         $result['sportList'] = $lifeAndSport['sport']['sportList'];
 
         $weiXin = new Weixin();
         $reason = $weiXin->queryCommonOrder('t_log_evaluation_reject',
-            ['report_id' => $reportId, 'is_delete' => 0, 'type' => 2, 'consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId']],
+            ['report_id' => $reportId, 'is_delete' => 0, 'type' => 2, 'consumer_id' => $userInfo['id'], 'delivery_id' => $birthId],
             'reason', 'id desc');
 
         $result['reason'] = $reason['reason'];
@@ -201,16 +201,17 @@ class QuestionnaireController
     /**
      * 方法描述 ffq打印报告详情
      *
-     * @author   zhd
-     * @date 2020-11-18 17:15:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-11-18 17:15:30
      */
     public function getFfqReportInfo(Request $request)
     {
 
-        $userInfo = $request->userInfo;
+        $userInfo       = $request->userInfo;
         $operationToken = $request->get('operationToken', '');
+        $birthId        = $request->get('deliveryId', $userInfo['birthId']);
 
         if ($operationToken == '') {
             self::returnMsg(4400);
@@ -218,33 +219,35 @@ class QuestionnaireController
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($userInfo['id']);
 
         $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
 
-        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $userInfo['birthId']);
-        $ffqInfo = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $userInfo['birthId']);
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $birthId);
+        $ffqInfo   = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+
+        if ( !$ffqInfo) self::returnMsg(4410, [], '未找到对应的报告信息');
 
         $result = [
             'userInfo' => [
-                'realName' => $consumerInfo['realName'],
-                'age'      => birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']),
-                'profession'      => $consumerInfo['profession'],
-                'height'          => $consumerInfo['height'],
-                'pregnancyWeight' => $consumerInfo['pregnancyWeight'],
-                'bmi'             => $bmi,
+                'realName'           => $consumerInfo['realName'],
+                'age'                => birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']),
+                'profession'         => $consumerInfo['profession'],
+                'height'             => $consumerInfo['height'],
+                'pregnancyWeight'    => $consumerInfo['pregnancyWeight'],
+                'bmi'                => $bmi,
                 'registrationNumber' => $consumerInfo['registrationNumber'],
-                'groupLabel' => $ffqInfo['currentGroup'],
-                'pregnancy' => $week,
-                'gestationalWeek' => $ffqInfo['currentGestationalWeek'],
-                'births' => $ffqInfo['currentBirths']
+                'groupLabel'         => $ffqInfo['currentGroup'],
+                'pregnancy'          => $week,
+                'gestationalWeek'    => $ffqInfo['currentGestationalWeek'],
+                'births'             => $ffqInfo['currentBirths']
             ],
         ];
 
         // 1.1 分析ffq
-        $resultAndAdvice = json_decode($ffqInfo['resultAdvice'], true);
+        $resultAndAdvice         = json_decode($ffqInfo['resultAdvice'], TRUE);
         $ffqInfo['resultAdvice'] = '';
 
         //1.2 孕期快速评估报告
@@ -258,7 +261,7 @@ class QuestionnaireController
         $result['lifeAndSport'] = $standardRecordService->lifeAndSport($ffqInfo['id'], $userInfo['id'], $userInfo['birthId']);
 
         //3.1 加入体重模块信息
-        $consumer->births = $ffqInfo['currentBirths'];
+        $consumer->births       = $ffqInfo['currentBirths'];
         $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1, splitWeek($ffqInfo['currentGestationalWeek']));
 
         //4.1 问卷结果
@@ -268,24 +271,24 @@ class QuestionnaireController
         $healthGuide = [];
 
         //5.2 获取风险评估结果 或 高危因素筛查结果
-        $consumerInfo['groupLabel'] = $ffqInfo['currentGroup'];
+        $consumerInfo['groupLabel']    = $ffqInfo['currentGroup'];
         $healthGuide['evaluateResult'] = $standardRecordService->resultTxt($consumerInfo, $consumer);
 
         // 5.3 加入孕期营养建议
-        $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], true);
-        $ffqInfo['nutritionAdvice'] = '';
+        $healthGuide['nutritionAdvice'] = json_decode($ffqInfo['nutritionAdvice'], TRUE);
+        $ffqInfo['nutritionAdvice']     = '';
 
         //5.4 生活方式
-        $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], true);
-        $ffqInfo['lifeAdvice'] = '';
+        $healthGuide['lifeAdvice'] = json_decode($ffqInfo['lifeAdvice'], TRUE);
+        $ffqInfo['lifeAdvice']     = '';
 
         //5.5 运动方式
-        $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], true);
-        $ffqInfo['sportAdvice'] = '';
+        $healthGuide['sportAdvice'] = json_decode($ffqInfo['sportAdvice'], TRUE);
+        $ffqInfo['sportAdvice']     = '';
 
         //5.6 体重管理建议
-        $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], true);
-        $ffqInfo['weightAdvice'] = '';
+        $healthGuide['weightAdvice'] = json_decode($ffqInfo['weightAdvice'], TRUE);
+        $ffqInfo['weightAdvice']     = '';
 
         // 5.7 医嘱
         $healthGuide['doctorAdvice'] = $ffqInfo['doctorAdvice'];
@@ -303,11 +306,11 @@ class QuestionnaireController
                     ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'recipe_kcal' => $kcal]);
 
                 $result['quickAssessmentReport']['recipe'] = $recipe;
-                $result['quickAssessmentReport']['kcal'] = $kcal;
+                $result['quickAssessmentReport']['kcal']   = $kcal;
             } else {
-                $localRecipe = json_decode($ffqInfo['recipe'], true);
+                $localRecipe                               = json_decode($ffqInfo['recipe'], TRUE);
                 $result['quickAssessmentReport']['recipe'] = !empty($localRecipe) && is_array($localRecipe) && isset($localRecipe[0]) ? $localRecipe[0] : $localRecipe;
-                $result['quickAssessmentReport']['kcal'] = $ffqInfo['recipeKcal'];
+                $result['quickAssessmentReport']['kcal']   = $ffqInfo['recipeKcal'];
             }
         }
 
@@ -359,6 +362,6 @@ class QuestionnaireController
     private function ffqNutrition($type, $value)
     {
 
-        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => isset($value['nutritionName']) ? $value['nutritionName'] : null];
+        return ['nutrition_type' => $type, 'brand' => $value['brand'], 'time_long' => $value['timeLong'], 'dose' => $value['dose'], 'nutrition_name' => isset($value['nutritionName']) ? $value['nutritionName'] : NULL];
     }
 }
