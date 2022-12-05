@@ -321,7 +321,7 @@ class DeliveryService
         if ( !$consumerId || !$deliveryId) return [];
 
         $model = new Weixin();
-        $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0";
+        $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0 and r.record_date != '0000-00-00' ";
         $field = " r.record_date, r.delivery_id ";
 
         //体重

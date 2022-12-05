@@ -88,10 +88,10 @@ class ReportCollectService
                 ],
                 [
                     'tab'       => 't_log_intervention',
-                    'col'       => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state',
+                    'col'       => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
                     'type'      => 'gdm',
-                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
-                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state']
+//                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
+                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state', 'extra_type']
                 ],
                 [
                     'tab'       => 't_blood_report',
@@ -119,6 +119,29 @@ class ReportCollectService
                 $sql       = "select {$clos} from {$tabName} {$newWhere} order by id desc";
                 $reportRes = $model->queryBySql($sql);
                 foreach ($reportRes as $report) {
+                    if ($type == 'gdm') {
+                        $type = '';
+                        if ($report['pregnancy_state'] == $pregnancy[1]) {
+                            if ($report['extra_type'] === 0) $type = 'gdm';
+                            if ($report['extra_type'] === 1) $type = 'dietaryGuidanceReport';
+                        }
+                        if ($report['pregnancy_state'] == $pregnancy[0]) $type = 'pregnancyEvaluation';
+                    }
+                    if ($type == 'ffq') {
+                        $type = '';
+                        if ($report['pregnancy_state'] == $pregnancy[0]) $type = 'pregnancyFfq';
+                        if ($report['pregnancy_state'] == $pregnancy[1]) $type = 'ffq';
+                    }
+                    if ($type == 'accurate') {
+                        $type = '';
+                        if ($report['channel_type'] == 0) $type = 'accurate';
+                        if ($report['channel_type'] == 1) $type = 'gdmAccurate';
+                    }
+                    if ( !$type) {
+                        $type = $row['type'];
+                        continue;
+                    }
+
                     $cpWhere = [
                         'consumer_id' => $consumerId,
                         'report_id'   => $report['id'],
@@ -153,6 +176,8 @@ class ReportCollectService
                         ];
                         $model->insertCommon($this->table, $cpData);
                     }
+
+                    $type = $row['type'];
                 }
             }
         } catch (\Exception $e) {
@@ -175,12 +200,18 @@ class ReportCollectService
 
             $field = "report.report_id reportId, report.type reportType, report.report_date reportDate, report.is_send isSend,
                     report.is_print isPrint, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorName,
-                    case report.type when 'weight' then '孕期体重增重干预报告' 
+                    report.extension, 
+                    case report.type 
+                    when 'weight' then '孕期体重增长干预报告' 
                     when 'risk' then '营养高危因素筛查报告' 
+                    when 'pregnancyEvaluation' then '孕前营养高危因素筛查' 
                     when 'gdm' then 'GDM筛查及管理报告' 
                     when 'ffq' then '孕期营养及生活方式快速评估（FFQ等）报告' 
-                    when 'blood' then '血糖报告' 
-                    when 'accurate' then '孕期营养及生活方式评估（24小时膳食回顾法等）' 
+                    when 'pregnancyFfq' then '孕前营养评估' 
+                    when 'blood' then '血糖预防报告' 
+                    when 'accurate' then '孕期营养及生活方式评估（24小时膳食回顾法等）报告' 
+                    when 'gdmAccurate' then 'GDM孕期营养评估报告（24小时膳食回顾法）' 
+                    when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportTypeName";
             $where = [
                 'report.consumer_id' => $params['consumerId'],

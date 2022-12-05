@@ -225,12 +225,12 @@ class JobController
 
         if ( !empty($data)) {
             foreach ($data as $datum => $value) {
-                $week = week($value['lastMenstrual'], '', 1);
+                $week    = week($value['lastMenstrual'], '', 1);
                 $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
                 $warningPush = $weiXin->queryCommon('t_log_warning_push',
                     ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], 'id');
-                $birthId = findConsumerLastDeliveryId($value['consumerId']);
+                $birthId     = findConsumerLastDeliveryId($value['consumerId']);
 
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
@@ -757,7 +757,7 @@ class JobController
             $redis    = RedisManager::getRedisConn();
             $redisKey = 'consumer:init:birth:index';
             $redis->set($redisKey, 0);
-            $gapId    = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
+            $gapId = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
 
             $isMore        = TRUE;
             $consumerField = 'id, last_menstrual, pregnancy_state';
@@ -771,9 +771,9 @@ class JobController
                 $consumerArr = $model->queryBySql($sql);
 
                 foreach ($consumerArr as $row) {
-                    $birthService->initConsumerBirth($row['id'], $row['pregnancy_state'], $row['last_menstrual'], $model);
+                    $res = $birthService->initConsumerBirth($row['id'], $row['pregnancy_state'], $row['last_menstrual'], $model);
 
-                    if ( !$consumerId) $redis->set($redisKey, $row['id']);
+                    if ($res && !$consumerId) $redis->set($redisKey, $row['id']);
                 }
                 sleep(3);
                 if (count($consumerArr) < $limit) $isMore = FALSE;
