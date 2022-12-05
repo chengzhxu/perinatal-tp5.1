@@ -72,38 +72,38 @@ class ReportCollectService
                     'tab'       => 't_weight_report',
                     'col'       => ', record_date, is_print, sender, current_gestational_week, current_group',
                     'type'      => 'weight',
-                    'extension' => ['current_group', 'current_gestational_week']
+//                    'extension' => ['current_group', 'current_gestational_week']
                 ],
                 [
                     'tab'       => 't_risk_screening_result',
                     'col'       => ', sender, group_label',
                     'type'      => 'risk',
-                    'extension' => ['group_label']
+//                    'extension' => ['group_label']
                 ],
                 [
                     'tab'       => 't_ffq_questionnaire_result',
-                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state',
+                    'col'       => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token',
                     'type'      => 'ffq',
-                    'extension' => ['current_gestational_week', 'pregnancy_state']
+//                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
                 [
                     'tab'       => 't_log_intervention',
                     'col'       => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
                     'type'      => 'gdm',
 //                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
-                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state', 'extra_type']
+//                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state', 'extra_type']
                 ],
                 [
                     'tab'       => 't_blood_report',
                     'col'       => ', record_date, is_print, sender, pregnancy_state, current_gestational_week',
                     'type'      => 'blood',
-                    'extension' => ['current_gestational_week', 'pregnancy_state']
+//                    'extension' => ['current_gestational_week', 'pregnancy_state']
                 ],
                 [
                     'tab'       => 't_food_accurate',
                     'col'       => ', is_print, sender, current_gestational_week, current_group, channel_type',
                     'type'      => 'accurate',
-                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
+//                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
                 ],
             ];
 
@@ -111,7 +111,7 @@ class ReportCollectService
                 $tabName   = $row['tab'];
                 $clos      = $field . $row['col'];
                 $type      = $row['type'];
-                $extension = !empty($row['extension']) ? $row['extension'] : [];
+//                $extension = !empty($row['extension']) ? $row['extension'] : [];
 
                 $newWhere = $whereSql;
                 if ( !empty($row['where'])) $newWhere .= $row['where'];
@@ -154,12 +154,12 @@ class ReportCollectService
                             $model->updateCommon($this->table, ['id' => $cpRes['id']], ['delivery_id' => $report['delivery_id']]);
                         }
                     } else {
-                        $ext = [];
-                        if ($extension) {
-                            foreach ($report as $k => $v) {
-                                if (in_array($k, $extension)) $ext[$k] = $v;
-                            }
-                        }
+//                        $ext = [];
+//                        if ($extension) {
+//                            foreach ($report as $k => $v) {
+//                                if (in_array($k, $extension)) $ext[$k] = $v;
+//                            }
+//                        }
 
                         $cpData = [
                             'consumer_id' => $consumerId,
@@ -172,7 +172,7 @@ class ReportCollectService
                             'is_print'    => isset($report['is_print']) ? $report['is_print'] : 0,
                             'is_delete'   => !empty($report['is_delete']) ? $report['is_delete'] : 0,
                             'create_time' => $report['create_time'],
-                            'extension'   => json_encode($ext, JSON_UNESCAPED_UNICODE)
+                            'extension'   => json_encode($report, JSON_UNESCAPED_UNICODE)
                         ];
                         $model->insertCommon($this->table, $cpData);
                     }

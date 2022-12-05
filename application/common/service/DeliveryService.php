@@ -528,7 +528,8 @@ class DeliveryService
         if ($sportRes) $result[] = ['type' => 'sport', 'data' => $sportRes, 'icon' => Constant::CONSUMER_DELIVERY_RECORD_ICON['sport']];
 
         //血糖
-        $bsSql = "select r.record_value, r.value_unit, i.indicator_name from t_user_record_result r 
+        $bsSql = "select r.record_value recordValue, r.value_unit valueUnit, i.indicator_name indicatorName, '毫摩尔/升' zhValueUnit 
+                            from t_user_record_result r 
                             inner join t_user_indicator i on i.indicator_code = r.record_type  " . $tsql . "
                             and i.report_code = 'blood_sugar_record' and r.record_value is not null 
                             order by i.sort desc,  r.create_time";
