@@ -798,4 +798,6 @@ class Constant
         'bloodSugar'    => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/bloodToolIcon.png',
         'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
     ];
+
+    const CONSUMER_BIRTHS_ENUM = ['单胎', '双胎', '三胎及以上'];
 }

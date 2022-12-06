@@ -613,13 +613,15 @@ Route::group(['name' => ':version/doctor/pregnancy'], function () {
 
 Route::group(['name' => ':version/doctor/delivery'], function () {
 
-    // 保存/修改分娩结局信息
+    // 添加分娩信息
     Route::rule('operationDelivery', 'doctor/:version.delivery/operationDeliveryByDoctor', 'post|options');
 
     // 分娩结局信息列表
     Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
     // 指定胎次信息
     Route::rule('info', 'doctor/:version.delivery/info', 'get|options');
+    // 更新指定胎次信息
+    Route::rule('update', 'doctor/:version.delivery/update', 'post|options');
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'doctor/:version.delivery/deleteDeliverByDoctor', 'put|options');

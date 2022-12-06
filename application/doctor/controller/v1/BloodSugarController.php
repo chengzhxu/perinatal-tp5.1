@@ -973,19 +973,19 @@ class BloodSugarController extends UserInfoController
                     if ( !empty($result[$value['recordDate']]['food']['cho'])) $cho = $result[$value['recordDate']]['food']['cho'];
                     $chos                                               = $cho + $value['value'] / 100 * $value['cho'];
                     $result[$value['recordDate']]['food']['cho']        = $chos;
-                    $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? $chos / $totalValue * 100 : 0;
+                    $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? round($chos / $totalValue * 100, 2) : 0;
                     //蛋白质 & 摄入百分比
                     $protein = 0;
                     if ( !empty($result[$value['recordDate']]['food']['protein'])) $protein = $result[$value['recordDate']]['food']['protein'];
                     $proteins                                               = $protein + $value['value'] / 100 * $value['protein'];
                     $result[$value['recordDate']]['food']['protein']        = $proteins;
-                    $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? $proteins / $totalValue * 100 : 0;
+                    $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? round($proteins / $totalValue * 100, 2) : 0;
                     //脂肪 & 摄入百分比
                     $fat = 0;
                     if ( !empty($result[$value['recordDate']]['food']['fat'])) $fat = $result[$value['recordDate']]['food']['fat'];
                     $fats                                               = $fat + $value['value'] / 100 * $value['fat'];
                     $result[$value['recordDate']]['food']['fat']        = $fats;
-                    $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? $fats / $totalValue * 100 : 0;
+                    $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? round($fats / $totalValue * 100, 2) : 0;
 
                 }
             }
@@ -1028,8 +1028,11 @@ class BloodSugarController extends UserInfoController
             $motion = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
             if ( !empty($motion)) {
                 foreach ($motion as $item => $value) {
-                    $result[$value['recordDate']]['motion'][] = $value['recordKey'] . '：' . $value['value'];
-                    $result[$value['recordDate']]['date']     = $value['recordDate'];
+                    $totalValue = 0;
+                    if (isset($result[$value['recordDate']]['motion']['totalValue'])) $totalValue = $result[$value['recordDate']]['motion']['totalValue'];
+                    $result[$value['recordDate']]['motion']['records'][]  = $value['recordKey'] . '：' . $value['value'];
+                    $result[$value['recordDate']]['motion']['totalValue'] = $totalValue + $value['value'];
+                    $result[$value['recordDate']]['date']                 = $value['recordDate'];
                 }
             }
         }
@@ -1071,9 +1074,12 @@ class BloodSugarController extends UserInfoController
             $bpWhere = ['consumerId' => $consumerId, 'delivery_id' => $birthId, 'startDate' => $startDate, 'endDate' => $endDate];
             $bpRes   = (new BloodPressureService())->getLastItemGroupDate($bpWhere);
             foreach ($bpRes as $row) {
-                $result[$row['record_date']]['highPressure'] = $row['high_pressure'];
-                $result[$row['record_date']]['lowPressure']  = $row['low_pressure'];
-                $result[$row['record_date']]['date']         = $row['record_date'];
+                $result[$row['record_date']]['bloodPressure'][] = [
+                    'time'         => date('H:i', strtotime($row['record_time'])),
+                    'highPressure' => $row['high_pressure'],
+                    'lowPressure'  => $row['high_pressure'],
+                ];
+                $result[$row['record_date']]['date']      = $row['record_date'];
             }
         }
 

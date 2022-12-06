@@ -166,12 +166,17 @@ class DeliveryService
                 $deliveryResultString = '';
                 $deliveryMethodString = '';
                 $gestationalWeek      = '';
+                $dueDate              = '';
                 if ($value['isBorn'] == 1) {
                     if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
                     $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
+                    if ( !empty($deliveryInfo['pregnancyDate'])) {
+                        $times   = strtotime($value['pregnancyDate']) + 60 * 60 * 24 * 7 * 40;
+                        $dueDate = date('Y-m-d', $times);
+                    }
                 }
 
                 if ($isLabel) {
@@ -186,6 +191,7 @@ class DeliveryService
 
                 $value['groupLabelStr']        = !empty($value['groupLabel']) ? Constant::GROUP_LIST[$value['groupLabel']] : '';
                 $value['gestationalWeek']      = $gestationalWeek;
+                $value['dueDate']              = $dueDate;
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
                 $value['deliveryCnNum']        = Constant::CN_NUM[$deliveryNum];
@@ -493,11 +499,15 @@ class DeliveryService
     /**
      * 指定胎次详情
      */
-    public function findDelivery($deliveryId)
+    public function findDelivery($consumerId, $deliveryId)
     {
-        if ( !$deliveryId) return [];
+        if ( !$consumerId || !$deliveryId) return [];
 
         $model = new Weixin();
+
+        $consumerWhere = ['id' => $consumerId, 'is_delete' => 0];
+        $consumer      = $model->queryCommon('t_wx_consumer_info', $consumerWhere, 'height, pregnancy_weight');
+        if ( !$consumer) return [];
 
         $where        = ['id' => $deliveryId, 'is_delete' => 0];
         $field        = 'id deliveryId, delivery_method deliveryMethod, delivery_result deliveryResult, 
@@ -509,25 +519,93 @@ class DeliveryService
 
         if ( !$deliveryInfo) return [];
 
+        $pregnancyWeight               = !empty($deliveryInfo['pregnancyWeight']) ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
         $deliveryInfo['groupLabelStr'] = !empty($deliveryInfo['groupLabel']) ? Constant::GROUP_LIST[$deliveryInfo['groupLabel']] : '';
+        $deliveryInfo['birthStr']      = !empty($deliveryInfo['births']) ? Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']] : '';
         $deliveryResultString          = '';
         $deliveryMethodString          = '';
         $gestationalWeek               = '';
+        $dueDate                       = '';
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
         } else {
             $gestationalWeek = gestationalWeek($deliveryInfo['pregnancyDate']);
+            if ( !empty($deliveryInfo['pregnancyDate'])) {
+                $times   = strtotime($deliveryInfo['pregnancyDate']) + 60 * 60 * 24 * 7 * 40;
+                $dueDate = date('Y-m-d', $times);
+            }
         }
         $deliveryInfo['deliveryMethodString'] = $deliveryMethodString;
         $deliveryInfo['deliveryResultString'] = $deliveryResultString;
         $deliveryInfo['gestationalWeek']      = $gestationalWeek;
+        $deliveryInfo['dueDate']              = $dueDate;
+        $deliveryInfo['bmi']                  = CalculatUtil::bmi($consumer['height'], $pregnancyWeight);
 
         $babyField                = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
                                         gender, born_weight bornWeight';
         $deliveryInfo['babyList'] = $this->fetchBabyListByDelivery($deliveryId, $babyField);
 
         return $deliveryInfo;
+    }
+
+    /**
+     * 更新指定胎次信息
+     */
+    public function updateDelivery(array $params)
+    {
+        Db::startTrans();
+        try {
+            if (empty($params['deliveryId'])) return ['code' => 710001, 'msg' => '胎次信息传入失败'];
+
+            $model    = new Weixin();
+            $where    = [
+                'id'        => $params['deliveryId'],
+                'is_delete' => 0
+            ];
+            $delivery = $model->queryCommon('t_delivery_result', $where, '*');
+            if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
+
+            $set = [];
+            if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
+            if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
+            if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
+            if (isset($params['oneHourBloodGlucose'])) $set['one_hour_blood_glucose'] = $params['oneHourBloodGlucose'];
+            if (isset($params['twoHourBloodGlucose'])) $set['two_hour_blood_glucose'] = $params['twoHourBloodGlucose'];
+            if (isset($params['pregnancyDate'])) $set['pregnancy_date'] = $params['pregnancyDate'];
+            if (isset($params['deliveryTime'])) $set['delivery_time'] = $params['deliveryTime'];
+            if (isset($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
+            if (isset($params['pregnancyWeight'])) $set['pregnancy_weight'] = $params['pregnancyWeight'];
+            if (isset($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
+            if (isset($params['births'])) $set['births'] = $params['births'];
+
+            if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
+
+            if (isset($params['babyInfo'])) {
+                $lastMenstrual = isset($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
+                $deliveryTime  = isset($params['deliveryTime']) ? $params['deliveryTime'] : $delivery['delivery_time'];
+
+                $week = week($lastMenstrual, strtotime(date('Y-m-d', $deliveryTime)));
+                $model->updateCommon('t_delivery_baby_info', ['delivery_id' => $params['deliveryId']], ['is_delete' => 1]);
+                list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($params['babyInfo'], $params['deliveryId'], $week);
+                if ($babyInfo) $model->insertAllCommon('t_delivery_baby_info', $babyInfo);
+                $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']],
+                    [
+                        'delivery_total'      => $deliveryTotal,
+                        'macrosomia_num'      => $macrosomiaNum,
+                        'premature_or_infant' => $prematureOrInfant,
+                    ]);
+            }
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            Db::rollback();
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
     }
 
     //工具记录

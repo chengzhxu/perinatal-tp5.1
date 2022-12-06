@@ -336,7 +336,7 @@ class StudioController extends UserInfoController
 
                 if (isset($pregnancy[$value['consumerId']])) {
                     if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
-                        $data[$item]['weightWarningString'] = Constant::NA;
+                        $data[$item]['weightWarningString'] = '当前孕周未记录';//Constant::NA;
                     }
                 }
 
