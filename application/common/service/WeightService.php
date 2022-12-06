@@ -148,6 +148,7 @@ class WeightService
             $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
             if ( !$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
                 $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['now_weight' => $weight]);
+                $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $weight]);
             }
         }
 

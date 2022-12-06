@@ -281,25 +281,28 @@ class DeliveryService
             }
 
             $set = [
-                'last_menstrual'   => $params['lastMenstrual'],
-                'pregnancy_weight' => $params['pregnancyWeight'],
-                'births'           => $params['births'],
-                'is_evaluation'    => 0,
-                'is_send_ogtt'     => 0,
-                'pregnancy_state'  => Constant::PREGNANCY_STATE[1],
-                'due_date'         => dueDate($params['lastMenstrual'])
+                'registrationNumber' => $params['registrationNumber'],
+                'last_menstrual'     => $params['lastMenstrual'],
+                'pregnancy_weight'   => $params['pregnancyWeight'],
+                'births'             => $params['births'],
+                'is_evaluation'      => 0,
+                'is_send_ogtt'       => 0,
+                'pregnancy_state'    => Constant::PREGNANCY_STATE[1],
+                'due_date'           => dueDate($params['lastMenstrual'])
             ];
             if ( !empty($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
-            if ( !empty($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
             $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
 
             //添加胎次记录
-            $delivery   = [
-                'consumer_id'    => $params['consumerId'],
-                'is_born'        => 0,
-                'pregnancy_date' => $params['lastMenstrual'],
-                'delivery_total' => $params['births'],
+            $delivery = [
+                'consumer_id'         => $params['consumerId'],
+                'is_born'             => 0,
+                'pregnancy_date'      => $params['lastMenstrual'],
+                'births'              => $params['births'],
+                'registration_number' => $params['registrationNumber'],
+                'pregnancy_weight'    => $params['pregnancyWeight'],
             ];
+            if ( !empty($params['nowWeight'])) $delivery['now_weight'] = $params['nowWeight'];
             $deliveryId = $model->insertCommon('t_delivery_result', $delivery);
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
@@ -500,7 +503,8 @@ class DeliveryService
         $field        = 'id deliveryId, delivery_method deliveryMethod, delivery_result deliveryResult, 
                         fasting_plasma_glucose fastingPlasmaGlucose, one_hour_blood_glucose oneHourBloodGlucose, 
                         two_hour_blood_glucose twoHourBloodGlucose, is_born isBorn, pregnancy_date pregnancyDate, 
-                        delivery_time deliveryTime';
+                        delivery_time deliveryTime, group_label groupLabel, registration_number registrationNumber, 
+                        pregnancy_weight pregnancyWeight, now_weight nowWeight, births';
         $deliveryInfo = $model->queryCommon('t_delivery_result', $where, $field);
 
         if ( !$deliveryInfo) return [];

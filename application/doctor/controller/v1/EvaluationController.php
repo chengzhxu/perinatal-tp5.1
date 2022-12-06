@@ -182,6 +182,8 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5601);
         }
 
+        $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+
         $userInfo = $this->userInfo;
 
         $oldConsumer = clone $consumer;
@@ -222,6 +224,14 @@ class EvaluationController extends UserInfoController
                 'household_income'    => $baseInfo['householdIncome'],
                 'registration_number' => $baseInfo['registrationNumber']
             ]);
+
+        //更新胎次组别
+        $deliverySet = [
+            'group_label' => $groupItem,
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'pregnancy_date' => $baseInfo['lastMenstrual']
+        ];
+        $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',

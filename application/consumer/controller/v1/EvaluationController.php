@@ -84,14 +84,17 @@ class EvaluationController extends Controller
         $consumer->group_label   = $groupItem;
         $consumer->is_evaluation = 1;
         $consumer->is_audit      = 0;
-
         $consumer->save();
+
+        //更新胎次组别
+        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], ['group_label' => $groupItem])
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
-             'lastMenstrual' => $consumer->last_menstrual, 'birthId' => $userInfo['birthId']]
-        );
+                ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
+                 'lastMenstrual' => $consumer->last_menstrual, 'birthId' => $userInfo['birthId']
+                ]
+            );
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
@@ -127,7 +130,7 @@ class EvaluationController extends Controller
                 $colorArr['keyword2'] = '#ffd400';
                 break;
             case WxConsumerInfoModel::OTHER_DISEASE_GROUP:      //疾病组 - 黄色
-                $keyword2             = '其他疾病组';
+                $keyword2 = '其他疾病组';
                 break;
         }
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
@@ -139,7 +142,7 @@ class EvaluationController extends Controller
             'keyword4' => '待出报告',
             'remark'   => $message
         ];
-        $url = Constant::CONSUMER_MY_REPORT_URL;
+        $url         = Constant::CONSUMER_MY_REPORT_URL;
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
         Cache::store('redis')->rm($redisMsgKey);
 

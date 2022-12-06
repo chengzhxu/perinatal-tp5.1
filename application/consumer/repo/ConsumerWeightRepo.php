@@ -174,7 +174,7 @@ class ConsumerWeightRepo extends base
         try {
             if (empty($consumer)) return [];
 
-            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
+            $birthId        = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
             $model          = new Weixin();
             $isRecord       = 0;                                            //是否有记录
             $pregnancyState = $consumer['pregnancy_state'];                 //孕育阶段
@@ -230,6 +230,7 @@ class ConsumerWeightRepo extends base
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息获取失败'];
+            $birthId = !empty($params['birthId']) ? $params['birthId'] : findConsumerLastDeliveryId($params['consumerId']);
 
             $set = [];
             !empty($params['height']) && $set['height'] = $params['height'];
@@ -242,7 +243,13 @@ class ConsumerWeightRepo extends base
                 (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight']);
             }
 
-            if ($set) (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
+            if ($set) {
+                $model = new Weixin();
+                $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
+                if ( !empty($set['now_weight']) && $birthId) {
+                    $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $set['now_weight']]);
+                }
+            }
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -269,7 +276,7 @@ class ConsumerWeightRepo extends base
             $model           = new Weixin();
             $pregnancyState  = $consumer['pregnancy_state'];
             $pregnancyWeight = $pregnancyState == Constant::PREGNANCY_STATE[0] ? $consumer['now_weight'] : $consumer['pregnancy_weight'];
-            $birthId = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
+            $birthId         = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumer['id']);
 
             $addWeight       = '';                 //增重值
             $addStatus       = 0;                  //增重状态 - 1: 正常; 2: 偏重;3:偏瘦
@@ -600,7 +607,7 @@ class ConsumerWeightRepo extends base
         try {
             if ( !$consumerId || !$date) return FALSE;
 
-            if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
             $where = [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,

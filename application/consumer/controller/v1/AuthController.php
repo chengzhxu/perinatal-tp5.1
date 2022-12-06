@@ -17,6 +17,7 @@ use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\DeliveryService;
 use app\common\service\MiddleService;
 use app\common\service\WeightService;
 use app\common\service\PushService;
@@ -235,11 +236,21 @@ class AuthController extends Controller
             $data['attending_group'] = $param['attendingGroup'];
         }
 
+        //初始胎次信息
+        $deliveryData = [];
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['last_menstrual']   = $param['lastMenstrual'];
             $data['births']           = $param['births'];
             $data['due_date']         = dueDate($param['lastMenstrual']);
+
+            $deliveryData = [
+                'consumerId'         => $userInfo['id'],
+                'lastMenstrual'      => $param['lastMenstrual'],
+                'pregnancyWeight'    => $param['pregnancyWeight'],
+                'births'             => $param['births'],
+                'registrationNumber' => $param['registrationNumber'],
+            ];
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
@@ -257,6 +268,9 @@ class AuthController extends Controller
             $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
             $weightService->resetCurve($userInfo['id'], $bmi);
         }
+        //添加胎次信息
+        if ($deliveryData) (new DeliveryService())->pregnancy($deliveryData);
+
         // 完善信息后给用户推送客服信息
         if ($pushTitle = (new PushService)->getEvaluationResultPushTitle(9)) {
             subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);

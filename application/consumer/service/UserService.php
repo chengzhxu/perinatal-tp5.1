@@ -136,6 +136,9 @@ class UserService
         }
 
         WxConsumerInfoModel::where($filter)->limit(1)->update($data);
+        $deliverySet = ['now_weight' => $params['nowWeight']];
+        isset($params['pregnancyWeight']) && $deliverySet['pregnancy_weight'] = $params['pregnancyWeight'];
+        (new Weixin())->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         $weightService = new WeightService();
 

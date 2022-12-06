@@ -12,7 +12,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\ConsumerWeightModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -37,19 +36,19 @@ class PregnancyController extends UserInfoController
     /**
      * 方法描述 孕前孕妇列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-05-12 16:38:30
      * @name time
-     * @param Request $request
      */
     public function pregnancyList(Request $request)
     {
 
         $startTime = $request->get("startTime", "");
-        $endTime = $request->get("endTime", "");
-        $page = $request->get("page", 1);
-        $pageSize = $request->get("pageSize", 15);
-        $search = $request->get("search", "");
+        $endTime   = $request->get("endTime", "");
+        $page      = $request->get("page", 1);
+        $pageSize  = $request->get("pageSize", 15);
+        $search    = $request->get("search", "");
 
         $str = '1 = 1';
         if ($search != '') {
@@ -66,24 +65,24 @@ class PregnancyController extends UserInfoController
         }
 
         $pregnancyModel = new PregnancyModel();
-        $result = $pregnancyModel->pregnancyList($where, $str, $this->userInfo['relOutpatientId'], $page, $pageSize);
-        $total = $pregnancyModel->countPregnancyList($where, $str, $this->userInfo['relOutpatientId']);
-        $resArray = $result->toArray();
-        $data = $resArray['data'];
-        if (!empty($data)) {
+        $result         = $pregnancyModel->pregnancyList($where, $str, $this->userInfo['relOutpatientId'], $page, $pageSize);
+        $total          = $pregnancyModel->countPregnancyList($where, $str, $this->userInfo['relOutpatientId']);
+        $resArray       = $result->toArray();
+        $data           = $resArray['data'];
+        if ( !empty($data)) {
             $ids = [];
             foreach ($data as $item => $value) {
                 array_push($ids, $value['consumerId']);
             }
-            $weightModel = new WeightModel();
+            $weightModel  = new WeightModel();
             $birthService = new BirthService();
-            $model = new Weixin();
-            $weight = $weightModel->selectLastWeightRecode($ids);
+            $model        = new Weixin();
+            $weight       = $weightModel->selectLastWeightRecode($ids);
 
             foreach ($data as $item => $value) {
 
                 if (isset($weight[$value['consumerId']])) {
-                    $bmi = round(CalculatUtil::bmi($value['height']  / 100, $weight[$value['consumerId']]), 2);
+                    $bmi = round(CalculatUtil::bmi($value['height'] / 100, $weight[$value['consumerId']]), 2);
                 } else {
                     $bmi = 0;
                 }
@@ -101,12 +100,12 @@ class PregnancyController extends UserInfoController
     /**
      * 方法描述 保存孕前测评信息
      *
-     * @author   zhd
-     * @date 2021-05-11 15:56:30
      * @param EvaluationService $evaluationService
      * @param WeightService $weightService
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-05-11 15:56:30
      */
     public function savePregnancyScreeningByDoctor(Request $request, EvaluationService $evaluationService, WeightService $weightService)
     {
@@ -125,25 +124,26 @@ class PregnancyController extends UserInfoController
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId  = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         // 3.更新数据
         $consumerInfo = [
-            'birth_date' => $baseInfo['birthDate'],
-            'height' => $baseInfo['height'],
-            'now_weight' => $baseInfo['nowWeight'],
-            'born_weight' => $baseInfo['bornWeight'],
-            'profession' => $baseInfo['profession'],
-            'educational_level' => $baseInfo['educationalLevel'],
+            'birth_date'          => $baseInfo['birthDate'],
+            'height'              => $baseInfo['height'],
+            'now_weight'          => $baseInfo['nowWeight'],
+            'born_weight'         => $baseInfo['bornWeight'],
+            'profession'          => $baseInfo['profession'],
+            'educational_level'   => $baseInfo['educationalLevel'],
             'registration_number' => $baseInfo['registrationNumber'],
-            'husband_birthday' => $baseInfo['husbandBirthday'],
-            'husband_height' => $baseInfo['husbandHeight'],
-            'husband_weight' => $baseInfo['husbandWeight'],
-            'attending_group' => $baseInfo['attendingGroup']
+            'husband_birthday'    => $baseInfo['husbandBirthday'],
+            'husband_height'      => $baseInfo['husbandHeight'],
+            'husband_weight'      => $baseInfo['husbandWeight'],
+            'attending_group'     => $baseInfo['attendingGroup']
         ];
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerInfo);
+        $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $baseInfo['nowWeight']]);
 
         // 插入测评答案数据
         $answerCount = $weiXin->countCommon('t_pregnancy_screening_result',
@@ -165,31 +165,31 @@ class PregnancyController extends UserInfoController
     /**
      * 方法描述 驳回孕前筛查
      *
-     * @author   zhd
-     * @date     2020-1-13 16:15:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-1-13 16:15:30
      */
     public function rejectedPregnancy(Request $request)
     {
 
         $consumerId = $request->put("consumerId", '');
         $reasonType = $request->put("reasonType", '');
-        $reason = $request->put("reason", '');
+        $reason     = $request->put("reason", '');
 
-        if ($reasonType == null || $consumerId == null) {
+        if ($reasonType == NULL || $consumerId == NULL) {
             self::returnMsg(4400);
         }
 
-        if ($reasonType == Constant::REJECTED_OTHER_REASONS && $reason == null) {
+        if ($reasonType == Constant::REJECTED_OTHER_REASONS && $reason == NULL) {
             self::returnMsg(4400, [], '测评驳回原因必填');
         }
 
         $weiXin = new Weixin();
 
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $birthId           = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
@@ -233,12 +233,12 @@ class PregnancyController extends UserInfoController
     /**
      * 方法描述 获取孕前筛查信息
      *
-     * @author   zhd
-     * @date 2021-05-14 14:28:30
      * @param Request $request
      * @param WeightService $weightService
      * @param RiskScreeningService $riskScreeningService
      * @name time
+     * @author   zhd
+     * @date 2021-05-14 14:28:30
      */
     public function getPregnancyScreeningInfoByDoctor(Request $request, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
@@ -253,7 +253,7 @@ class PregnancyController extends UserInfoController
             self::returnMsg(6132);
         }
 
-        $weiXin = new Weixin();
+        $weiXin   = new Weixin();
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         /* @var ConsumerWeightModel $lastWeight */
@@ -261,34 +261,34 @@ class PregnancyController extends UserInfoController
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
 
-        $baseInfo['height'] = floatval($userInfo['height']);
-        $baseInfo['pregnancyWeight'] = floatval($userInfo['pregnancy_weight']);
-        $baseInfo['nowWeight'] = $nowWeight;
-        $baseInfo['bornWeight'] = floatval($userInfo['born_weight']);
-        $baseInfo['householdIncome'] = floatval($userInfo['household_income']);
-        $baseInfo['birthDate'] = $userInfo['birth_date'];
-        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'];
-        $baseInfo['profession'] = $userInfo['profession'];
+        $baseInfo['height']           = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight']  = floatval($userInfo['pregnancy_weight']);
+        $baseInfo['nowWeight']        = $nowWeight;
+        $baseInfo['bornWeight']       = floatval($userInfo['born_weight']);
+        $baseInfo['householdIncome']  = floatval($userInfo['household_income']);
+        $baseInfo['birthDate']        = $userInfo['birth_date'];
+        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'];
+        $baseInfo['profession']       = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
 
-        $baseInfo['age'] = birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek'] = gestationalWeek($userInfo['last_menstrual']);
-        $bmi = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
-        $baseInfo['bmi'] = round($bmi, 2);
+        $baseInfo['age']                = birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek']    = gestationalWeek($userInfo['last_menstrual']);
+        $bmi                            = CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']);
+        $baseInfo['bmi']                = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
-        $baseInfo['husbandBirthday'] = $userInfo['husband_birthday'];
-        $baseInfo['husbandHeight'] = $userInfo['husband_height'];
-        $baseInfo['husbandWeight'] = $userInfo['husband_weight'];
-        $baseInfo['attendingGroup'] = $userInfo['attending_group'];
-        $baseInfo['realName'] = $userInfo['real_name'];
-        $baseInfo['hospitalName'] = $hospital['name'];
-        $baseInfo['outpatientName'] = $this->userInfo['outpatientName'];
+        $baseInfo['husbandBirthday']    = $userInfo['husband_birthday'];
+        $baseInfo['husbandHeight']      = $userInfo['husband_height'];
+        $baseInfo['husbandWeight']      = $userInfo['husband_weight'];
+        $baseInfo['attendingGroup']     = $userInfo['attending_group'];
+        $baseInfo['realName']           = $userInfo['real_name'];
+        $baseInfo['hospitalName']       = $hospital['name'];
+        $baseInfo['outpatientName']     = $this->userInfo['outpatientName'];
 
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2);
 
         $data = [
-            'baseInfo' => $baseInfo,
+            'baseInfo'     => $baseInfo,
             'questionList' => $answers,
         ];
 
