@@ -76,6 +76,22 @@ class DeliveryController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
+    /**
+     * 获取指定胎次详情
+     */
+    public function info(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+
+        if ($consumerId == '') self::returnMsg(4400);
+
+        $deliveryId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+
+        $result = (new DeliveryService())->findDelivery($deliveryId);
+
+        self::returnMsg(200, $result);
+    }
+
     public function deleteDeliverByDoctor(Request $request, DeliveryService $deliveryService)
     {
 

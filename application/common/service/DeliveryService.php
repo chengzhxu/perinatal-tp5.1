@@ -149,15 +149,10 @@ class DeliveryService
 
         $model  = new Weixin();
         $result = $model->queryCommonsOrder('t_delivery_result', $where, '
-        id deliveryId, 
-        consumer_id consumerId, 
-        delivery_method deliveryMethod,
-        delivery_result deliveryResult,
-        is_born isBorn,
-        macrosomia_num macrosomiaNum,
-        pregnancy_date pregnancyDate,
-        delivery_time deliveryTime
-        ', 'is_born desc, delivery_time asc');
+        id deliveryId, consumer_id consumerId, delivery_method deliveryMethod, delivery_result deliveryResult,
+        is_born isBorn, macrosomia_num macrosomiaNum, pregnancy_date pregnancyDate, delivery_time deliveryTime, 
+        group_label groupLabel, registration_number registrationNumber, pregnancy_weight pregnancyWeight, 
+        now_weight nowWeight, births', 'is_born desc, delivery_time asc');
 
         $data = [];
 
@@ -170,10 +165,13 @@ class DeliveryService
 
                 $deliveryResultString = '';
                 $deliveryMethodString = '';
+                $gestationalWeek      = '';
                 if ($value['isBorn'] == 1) {
                     if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
                     $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+                } else {
+                    $gestationalWeek = gestationalWeek($value['pregnancyDate']);
                 }
 
                 if ($isLabel) {
@@ -186,6 +184,8 @@ class DeliveryService
                     $value['labelRes'] = $labelRes;
                 }
 
+                $value['groupLabelStr']        = !empty($value['groupLabel']) ? Constant::GROUP_LIST[$value['groupLabel']] : '';
+                $value['gestationalWeek']      = $gestationalWeek;
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
                 $value['deliveryCnNum']        = Constant::CN_NUM[$deliveryNum];
@@ -509,14 +509,19 @@ class DeliveryService
 
         if ( !$deliveryInfo) return [];
 
-        $deliveryResultString = '';
-        $deliveryMethodString = '';
+        $deliveryInfo['groupLabelStr'] = !empty($deliveryInfo['groupLabel']) ? Constant::GROUP_LIST[$deliveryInfo['groupLabel']] : '';
+        $deliveryResultString          = '';
+        $deliveryMethodString          = '';
+        $gestationalWeek               = '';
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
+        } else {
+            $gestationalWeek = gestationalWeek($deliveryInfo['pregnancyDate']);
         }
         $deliveryInfo['deliveryMethodString'] = $deliveryMethodString;
         $deliveryInfo['deliveryResultString'] = $deliveryResultString;
+        $deliveryInfo['gestationalWeek']      = $gestationalWeek;
 
         $babyField                = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
                                         gender, born_weight bornWeight';

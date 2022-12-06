@@ -618,6 +618,8 @@ Route::group(['name' => ':version/doctor/delivery'], function () {
 
     // 分娩结局信息列表
     Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
+    // 指定胎次信息
+    Route::rule('info', 'doctor/:version.delivery/info', 'get|options');
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'doctor/:version.delivery/deleteDeliverByDoctor', 'put|options');
