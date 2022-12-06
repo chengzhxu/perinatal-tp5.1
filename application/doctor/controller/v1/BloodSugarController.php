@@ -1079,7 +1079,7 @@ class BloodSugarController extends UserInfoController
 
         foreach ($dateList as $item => $value) {
             if ( !isset($result[$value])) {
-                $result[$value] = [];
+                $result[$value] = ['date' => $value];
             }
         }
         krsort($result);
