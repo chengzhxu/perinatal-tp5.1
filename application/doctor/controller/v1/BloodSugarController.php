@@ -895,6 +895,7 @@ class BloodSugarController extends UserInfoController
             if ( !empty($bloodSugarModel)) {
                 foreach ($bloodSugarResult as $item => $value) {
                     $result[$value['recordDate']]['bloodSugar'][$value['indicatorCode']] = $value['value'];
+                    $result[$value['recordDate']]['date']                                = $value['recordDate'];
                 }
             }
         }
@@ -916,6 +917,7 @@ class BloodSugarController extends UserInfoController
             if ( !empty($kcalInfo)) {
                 foreach ($kcalInfo as $item => $value) {
                     $result[$value['recordDate']]['kcalInfo'] = $value;
+                    $result[$value['recordDate']]['date']     = $value['recordDate'];
                 }
             }
         }
@@ -956,6 +958,7 @@ class BloodSugarController extends UserInfoController
                 foreach ($foodRecord as $item => $value) {
 //                    print_r($value);exit();
                     $result[$value['recordDate']]['food'][$value['indicatorCode']]['food'][] = $value['recordKey'] . '/' . $value['value'] . $value['valueUnit'];
+                    $result[$value['recordDate']]['date']                                    = $value['recordDate'];
                     $kcal                                                                    = 0;
                     if ( !empty($result[$value['recordDate']]['food'][$value['indicatorCode']]['kcal'])) {
                         $kcal = $result[$value['recordDate']]['food'][$value['indicatorCode']]['kcal'];
@@ -1002,6 +1005,7 @@ class BloodSugarController extends UserInfoController
             if ( !empty($weight)) {
                 foreach ($weight as $item => $value) {
                     $result[$value['recordDate']]['weight'] = $value['weight'];
+                    $result[$value['recordDate']]['date']   = $value['recordDate'];
                 }
             }
         }
@@ -1025,6 +1029,7 @@ class BloodSugarController extends UserInfoController
             if ( !empty($motion)) {
                 foreach ($motion as $item => $value) {
                     $result[$value['recordDate']]['motion'][] = $value['recordKey'] . '：' . $value['value'];
+                    $result[$value['recordDate']]['date']     = $value['recordDate'];
                 }
             }
         }
@@ -1057,6 +1062,7 @@ class BloodSugarController extends UserInfoController
                 $value['recordKey']        = $medicineList[$value['recordKey']]['medicineName'];
 
                 $result[$value['recordDate']]['medicine'][] = $value;
+                $result[$value['recordDate']]['date']       = $value['recordDate'];
             }
         }
 
@@ -1067,6 +1073,7 @@ class BloodSugarController extends UserInfoController
             foreach ($bpRes as $row) {
                 $result[$row['record_date']]['highPressure'] = $row['high_pressure'];
                 $result[$row['record_date']]['lowPressure']  = $row['low_pressure'];
+                $result[$row['record_date']]['date']         = $row['record_date'];
             }
         }
 
@@ -1077,7 +1084,7 @@ class BloodSugarController extends UserInfoController
         }
         krsort($result);
 
-        self::returnMsg(200, $result);
+        self::returnMsg(200, array_values($result));
     }
 
     /**
