@@ -335,7 +335,7 @@ class StudioService
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
 
-            $birthId    = findConsumerLastDeliveryId($params['consumerId']);
+            $birthId    = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
             $visitModel = new VisitRecordModel();
 
             $visitWhere   = [
