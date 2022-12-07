@@ -1077,7 +1077,7 @@ class BloodSugarController extends UserInfoController
                 $result[$row['record_date']]['bloodPressure'][] = [
                     'time'         => date('H:i', strtotime($row['record_time'])),
                     'highPressure' => $row['high_pressure'],
-                    'lowPressure'  => $row['high_pressure'],
+                    'lowPressure'  => $row['low_pressure'],
                 ];
                 $result[$row['record_date']]['date']      = $row['record_date'];
             }

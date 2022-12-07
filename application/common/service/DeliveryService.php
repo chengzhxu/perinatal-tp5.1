@@ -59,14 +59,14 @@ class DeliveryService
             if ($deliveryInfo['is_born'] != 0) return ['code' => 710001, 'msg' => '当前胎次已分娩'];
 
             $data = [
-                'consumer_id'            => $consumerId,
-                'delivery_result'        => $param['deliveryResult'],
-                'fasting_plasma_glucose' => $param['fastingPlasmaGlucose'],
-                'one_hour_blood_glucose' => $param['oneHourBloodGlucose'],
-                'two_hour_blood_glucose' => $param['twoHourBloodGlucose'],
-                'delivery_time'          => $param['deliveryTime'],
-                'is_born'                => 1
+                'consumer_id'     => $consumerId,
+                'delivery_result' => $param['deliveryResult'],
+                'delivery_time'   => date('Y-m-d', strtotime($param['deliveryTime'])),
+                'is_born'         => 1
             ];
+            if (isset($param['fastingPlasmaGlucose'])) $data['fasting_plasma_glucose'] = $param['fastingPlasmaGlucose'];
+            if (isset($param['oneHourBloodGlucose'])) $data['one_hour_blood_glucose'] = $param['oneHourBloodGlucose'];
+            if (isset($param['twoHourBloodGlucose'])) $data['two_hour_blood_glucose'] = $param['twoHourBloodGlucose'];
             if (isset($param['deliveryMethod'])) $data['delivery_method'] = $param['deliveryMethod'];
 
             $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
@@ -171,6 +171,7 @@ class DeliveryService
                     if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
                     $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+                    if ($value['deliveryResult'] > 3) $value['deliveryTime'] = date('Y-m', strtotime($value['deliveryTime']));
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
                     if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
@@ -285,13 +286,13 @@ class DeliveryService
 
             $set = [
                 'registration_number' => $params['registrationNumber'],
-                'last_menstrual'     => $params['lastMenstrual'],
-                'pregnancy_weight'   => $params['pregnancyWeight'],
-                'births'             => $params['births'],
-                'is_evaluation'      => 0,
-                'is_send_ogtt'       => 0,
-                'pregnancy_state'    => Constant::PREGNANCY_STATE[1],
-                'due_date'           => dueDate($params['lastMenstrual'])
+                'last_menstrual'      => $params['lastMenstrual'],
+                'pregnancy_weight'    => $params['pregnancyWeight'],
+                'births'              => $params['births'],
+                'is_evaluation'       => 0,
+                'is_send_ogtt'        => 0,
+                'pregnancy_state'     => Constant::PREGNANCY_STATE[1],
+                'due_date'            => dueDate($params['lastMenstrual'])
             ];
             if ( !empty($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
             $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
@@ -526,6 +527,7 @@ class DeliveryService
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
+            if ($deliveryInfo['deliveryResult'] > 3) $deliveryInfo['deliveryTime'] = date('Y-m', strtotime($deliveryInfo['deliveryTime']));
         } else {
             $gestationalWeek = gestationalWeek($deliveryInfo['pregnancyDate']);
             if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
