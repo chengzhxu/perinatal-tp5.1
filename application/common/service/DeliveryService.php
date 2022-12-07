@@ -152,7 +152,7 @@ class DeliveryService
         id deliveryId, consumer_id consumerId, delivery_method deliveryMethod, delivery_result deliveryResult,
         is_born isBorn, macrosomia_num macrosomiaNum, pregnancy_date pregnancyDate, delivery_time deliveryTime, 
         group_label groupLabel, registration_number registrationNumber, pregnancy_weight pregnancyWeight, 
-        now_weight nowWeight, births', 'is_born desc, delivery_time asc');
+        now_weight nowWeight, births', 'is_born, delivery_time desc');
 
         $data = [];
 
@@ -173,10 +173,7 @@ class DeliveryService
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
-                    if ( !empty($deliveryInfo['pregnancyDate'])) {
-                        $times   = strtotime($value['pregnancyDate']) + 60 * 60 * 24 * 7 * 40;
-                        $dueDate = date('Y-m-d', $times);
-                    }
+                    if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
                 }
 
                 if ($isLabel) {
@@ -287,7 +284,7 @@ class DeliveryService
             }
 
             $set = [
-                'registrationNumber' => $params['registrationNumber'],
+                'registration_number' => $params['registrationNumber'],
                 'last_menstrual'     => $params['lastMenstrual'],
                 'pregnancy_weight'   => $params['pregnancyWeight'],
                 'births'             => $params['births'],
@@ -531,10 +528,7 @@ class DeliveryService
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
         } else {
             $gestationalWeek = gestationalWeek($deliveryInfo['pregnancyDate']);
-            if ( !empty($deliveryInfo['pregnancyDate'])) {
-                $times   = strtotime($deliveryInfo['pregnancyDate']) + 60 * 60 * 24 * 7 * 40;
-                $dueDate = date('Y-m-d', $times);
-            }
+            if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
         }
         $deliveryInfo['deliveryMethodString'] = $deliveryMethodString;
         $deliveryInfo['deliveryResultString'] = $deliveryResultString;
