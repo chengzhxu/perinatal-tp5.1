@@ -47,7 +47,7 @@ class BloodSugarController extends UserInfoController
         }
 
         $date    = $request->get("date", '');
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -127,7 +127,7 @@ class BloodSugarController extends UserInfoController
 
         $endDate   = date('Y-m-d', time());
         $startDate = date('Y-m-d', strtotime('-' . $type . ' day', strtotime($endDate)));
-        $birthId   = findConsumerLastDeliveryId($consumerId);
+        $birthId   = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -189,7 +189,7 @@ class BloodSugarController extends UserInfoController
         $consumerId = $request->get('consumerId', '');
 
         if ($consumerId == NULL) self::returnMsg(4400, [], '用户id不能为空');
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($recordCode == '') {
 
@@ -252,7 +252,7 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $recordCode = $request->get('recordCode', '');
         if ($recordCode == '') {
@@ -382,7 +382,7 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -517,7 +517,7 @@ class BloodSugarController extends UserInfoController
 
         // 查询用户信息
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-        $birthId      = findConsumerLastDeliveryId($consumerId);
+        $birthId      = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601, [], '该用户不存在');
@@ -633,7 +633,7 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $birthId  = findConsumerLastDeliveryId($consumerId);
+        $birthId  = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
         $dateList = [
             date('Y-m', strtotime('-1 month', strtotime($date))),
             $date,
@@ -677,7 +677,7 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $weiXin = new Weixin();
 
@@ -751,7 +751,7 @@ class BloodSugarController extends UserInfoController
 
         $weiXin       = new Weixin();
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'register_status' => 1], 'last_menstrual');
-        $birthId      = findConsumerLastDeliveryId($consumerId);
+        $birthId      = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if (empty($consumerInfo) || $consumerInfo['last_menstrual'] == NULL) {
             self::returnMsg(4400);
@@ -785,7 +785,7 @@ class BloodSugarController extends UserInfoController
 
         // 获取记录的最大时间
         $maxRecodeDate = date('Y-m-d', strtotime('-1 day', time()));
-        $birthId       = findConsumerLastDeliveryId($consumerId);
+        $birthId       = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         // 获取开始时间
         $startTime = date('Y-m-d', strtotime('-29 day', strtotime($maxRecodeDate)));
@@ -849,18 +849,19 @@ class BloodSugarController extends UserInfoController
         $startDate  = $request->get('startDate', '');
         $endDate    = $request->get('endDate', '');
         $type       = $request->get('type', 'all');
-        $birthId    = $request->get('deliveryId', '');
+        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
-        $types = $type == 'all' ? $type : explode(',', $type);
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        $types        = $type == 'all' ? $type : explode(',', $type);
+        $consumerInfo = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
 
         $bloodSugarModel = new BloodSugarModel();
 
         $startDate = date('Y-m-d', strtotime($startDate));
         $endDate   = date('Y-m-d', strtotime($endDate));
+        $recommended = config('nutrition.recommendedGDM');
 
         // 构建全部时间
         $dateList = [];
@@ -956,7 +957,8 @@ class BloodSugarController extends UserInfoController
 
             if ( !empty($foodRecord)) {
                 foreach ($foodRecord as $item => $value) {
-//                    print_r($value);exit();
+                    $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $value['recordDate']);
+
                     $result[$value['recordDate']]['food'][$value['indicatorCode']]['food'][] = $value['recordKey'] . '/' . $value['value'] . $value['valueUnit'];
                     $result[$value['recordDate']]['date']                                    = $value['recordDate'];
                     $kcal                                                                    = 0;
@@ -974,19 +976,21 @@ class BloodSugarController extends UserInfoController
                     $chos                                               = $cho + $value['value'] / 100 * $value['cho'];
                     $result[$value['recordDate']]['food']['cho']        = $chos;
                     $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? round($chos / $totalValue * 100, 2) : 0;
+                    $result[$value['recordDate']]['food']['reChoPercent'] = $recommended['cho'][$gestationalWeek];
                     //蛋白质 & 摄入百分比
                     $protein = 0;
                     if ( !empty($result[$value['recordDate']]['food']['protein'])) $protein = $result[$value['recordDate']]['food']['protein'];
                     $proteins                                               = $protein + $value['value'] / 100 * $value['protein'];
                     $result[$value['recordDate']]['food']['protein']        = $proteins;
                     $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? round($proteins / $totalValue * 100, 2) : 0;
+                    $result[$value['recordDate']]['food']['reProteinPercent'] = $recommended['protein'][$gestationalWeek];
                     //脂肪 & 摄入百分比
                     $fat = 0;
                     if ( !empty($result[$value['recordDate']]['food']['fat'])) $fat = $result[$value['recordDate']]['food']['fat'];
                     $fats                                               = $fat + $value['value'] / 100 * $value['fat'];
                     $result[$value['recordDate']]['food']['fat']        = $fats;
                     $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? round($fats / $totalValue * 100, 2) : 0;
-
+                    $result[$value['recordDate']]['food']['reFatPercent'] = $recommended['fat'][$gestationalWeek];
                 }
             }
         }
@@ -1079,7 +1083,7 @@ class BloodSugarController extends UserInfoController
                     'highPressure' => $row['high_pressure'],
                     'lowPressure'  => $row['low_pressure'],
                 ];
-                $result[$row['record_date']]['date']      = $row['record_date'];
+                $result[$row['record_date']]['date']            = $row['record_date'];
             }
         }
 

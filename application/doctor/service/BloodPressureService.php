@@ -182,12 +182,10 @@ class BloodPressureService
             if (empty($params['consumerId']) || empty($params['startDate']) || empty($params['endDate'])) return [];
 
             $birthId             = findConsumerLastDeliveryId($params['consumerId']);
-            $sql = "SELECT A.* FROM (
-                    SELECT record_date, record_time, high_pressure, low_pressure FROM " . $this->table . " 
+            $sql = "SELECT record_date, record_time, high_pressure, low_pressure FROM " . $this->table . " 
                     WHERE consumer_id = " . $params['consumerId'] . " and delivery_id = {$birthId} and is_delete = 0 
                     and record_date >= '" . $params['startDate'] . "' and record_date <= '" . $params['endDate'] . "'  
-                    ORDER BY record_time DESC LIMIT 99999
-                    ) A GROUP BY A.record_date ORDER BY A.record_time DESC";
+                    ORDER BY record_time DESC ";
 
             return (new Weixin())->queryBySql($sql);
         } catch (\Exception $e) {
