@@ -54,14 +54,19 @@ class DeliveryService
             if (empty($param['deliveryId'])) return ['code' => 710001, 'msg' => '胎次获取失败'];
 
             $deliveryWhere = ['id' => $param['deliveryId'], 'is_delete' => 0, 'consumer_id' => $consumerId];
-            $deliveryInfo  = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born');
+            $deliveryInfo  = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
             if ( !$deliveryInfo) return ['code' => 710001, 'msg' => '未找到对应的胎次信息'];
             if ($deliveryInfo['is_born'] != 0) return ['code' => 710001, 'msg' => '当前胎次已分娩'];
+
+            $deliveryTimes = strtotime($param['deliveryTime']);
+            if ( !empty($deliveryInfo['pregnancy_date']) && strtotime($deliveryInfo['pregnancy_date']) >= $deliveryTimes) {
+                return ['code' => 710002, 'msg' => '分娩日期不能早于怀孕日期'];
+            }
 
             $data = [
                 'consumer_id'     => $consumerId,
                 'delivery_result' => $param['deliveryResult'],
-                'delivery_time'   => date('Y-m-d', strtotime($param['deliveryTime'])),
+                'delivery_time'   => date('Y-m-d', $deliveryTimes),
                 'is_born'         => 1
             ];
             if (isset($param['fastingPlasmaGlucose'])) $data['fasting_plasma_glucose'] = $param['fastingPlasmaGlucose'];
@@ -282,6 +287,16 @@ class DeliveryService
             $vWhere['is_born'] = 0;
             if ($model->queryCommon('t_delivery_result', $vWhere, 'id')) {
                 return ['code' => 710002, 'msg' => '您有胎次未分娩，请分娩后操作'];
+            }
+
+            $lastWhere    = [
+                ['consumer_id', '=', $params['consumerId']],
+                ['is_delete', '=', 0],
+                ['delivery_time', '<>', NULL]
+            ];
+            $lastDelivery = $model->queryCommonOrder('t_delivery_result', $lastWhere, 'delivery_time', 'delivery_time desc');
+            if ($lastDelivery && strtotime($lastDelivery['delivery_time']) >= strtotime($params['lastMenstrual'])) {
+                return ['code' => 710002, 'msg' => '该末次月经日期内已有分娩记录，请重新填写'];
             }
 
             $set = [

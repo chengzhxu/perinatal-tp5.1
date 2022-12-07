@@ -859,8 +859,8 @@ class BloodSugarController extends UserInfoController
 
         $bloodSugarModel = new BloodSugarModel();
 
-        $startDate = date('Y-m-d', strtotime($startDate));
-        $endDate   = date('Y-m-d', strtotime($endDate));
+        $startDate   = date('Y-m-d', strtotime($startDate));
+        $endDate     = date('Y-m-d', strtotime($endDate));
         $recommended = config('nutrition.recommendedGDM');
 
         // 构建全部时间
@@ -973,23 +973,23 @@ class BloodSugarController extends UserInfoController
                     //碳水 & 摄入百分比
                     $cho = 0;
                     if ( !empty($result[$value['recordDate']]['food']['cho'])) $cho = $result[$value['recordDate']]['food']['cho'];
-                    $chos                                               = !empty($value['cho']) ? $cho + $value['value'] / 100 * $value['cho'] : $cho;
-                    $result[$value['recordDate']]['food']['cho']        = round($chos);
-                    $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? round($chos / $totalValue * 100) : 0;
+                    $chos                                                 = !empty($value['cho']) ? $cho + $value['value'] / 100 * $value['cho'] : $cho;
+                    $result[$value['recordDate']]['food']['cho']          = round($chos);
+                    $result[$value['recordDate']]['food']['choPercent']   = $totalValue ? round($chos / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reChoPercent'] = $recommended['cho'][$gestationalWeek];
                     //蛋白质 & 摄入百分比
                     $protein = 0;
                     if ( !empty($result[$value['recordDate']]['food']['protein'])) $protein = $result[$value['recordDate']]['food']['protein'];
-                    $proteins                                               = !empty($value['protein']) ? $protein + $value['value'] / 100 * $value['protein'] : $protein;
-                    $result[$value['recordDate']]['food']['protein']        = round($proteins);
-                    $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? round($proteins / $totalValue * 100) : 0;
+                    $proteins                                                 = !empty($value['protein']) ? $protein + $value['value'] / 100 * $value['protein'] : $protein;
+                    $result[$value['recordDate']]['food']['protein']          = round($proteins);
+                    $result[$value['recordDate']]['food']['proteinPercent']   = $totalValue ? round($proteins / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reProteinPercent'] = $recommended['protein'][$gestationalWeek];
                     //脂肪 & 摄入百分比
                     $fat = 0;
                     if ( !empty($result[$value['recordDate']]['food']['fat'])) $fat = $result[$value['recordDate']]['food']['fat'];
-                    $fats                                               = !empty($value['fat']) ? $fat + $value['value'] / 100 * $value['fat'] : $fat;
-                    $result[$value['recordDate']]['food']['fat']        = round($fats);
-                    $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? round($fats / $totalValue * 100) : 0;
+                    $fats                                                 = !empty($value['fat']) ? $fat + $value['value'] / 100 * $value['fat'] : $fat;
+                    $result[$value['recordDate']]['food']['fat']          = round($fats);
+                    $result[$value['recordDate']]['food']['fatPercent']   = $totalValue ? round($fats / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reFatPercent'] = $recommended['fat'][$gestationalWeek];
                 }
             }
