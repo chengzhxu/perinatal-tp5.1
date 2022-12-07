@@ -974,22 +974,22 @@ class BloodSugarController extends UserInfoController
                     $cho = 0;
                     if ( !empty($result[$value['recordDate']]['food']['cho'])) $cho = $result[$value['recordDate']]['food']['cho'];
                     $chos                                               = $cho + $value['value'] / 100 * $value['cho'];
-                    $result[$value['recordDate']]['food']['cho']        = $chos;
-                    $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? round($chos / $totalValue * 100, 2) : 0;
+                    $result[$value['recordDate']]['food']['cho']        = round($chos);
+                    $result[$value['recordDate']]['food']['choPercent'] = $totalValue ? round($chos / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reChoPercent'] = $recommended['cho'][$gestationalWeek];
                     //蛋白质 & 摄入百分比
                     $protein = 0;
                     if ( !empty($result[$value['recordDate']]['food']['protein'])) $protein = $result[$value['recordDate']]['food']['protein'];
                     $proteins                                               = $protein + $value['value'] / 100 * $value['protein'];
-                    $result[$value['recordDate']]['food']['protein']        = $proteins;
-                    $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? round($proteins / $totalValue * 100, 2) : 0;
+                    $result[$value['recordDate']]['food']['protein']        = round($proteins);
+                    $result[$value['recordDate']]['food']['proteinPercent'] = $totalValue ? round($proteins / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reProteinPercent'] = $recommended['protein'][$gestationalWeek];
                     //脂肪 & 摄入百分比
                     $fat = 0;
                     if ( !empty($result[$value['recordDate']]['food']['fat'])) $fat = $result[$value['recordDate']]['food']['fat'];
                     $fats                                               = $fat + $value['value'] / 100 * $value['fat'];
-                    $result[$value['recordDate']]['food']['fat']        = $fats;
-                    $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? round($fats / $totalValue * 100, 2) : 0;
+                    $result[$value['recordDate']]['food']['fat']        = round($fats);
+                    $result[$value['recordDate']]['food']['fatPercent'] = $totalValue ? round($fats / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reFatPercent'] = $recommended['fat'][$gestationalWeek];
                 }
             }
