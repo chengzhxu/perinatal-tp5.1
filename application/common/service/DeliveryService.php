@@ -519,11 +519,15 @@ class DeliveryService
 
         $pregnancyWeight               = !empty($deliveryInfo['pregnancyWeight']) ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
         $deliveryInfo['groupLabelStr'] = !empty($deliveryInfo['groupLabel']) ? Constant::GROUP_LIST[$deliveryInfo['groupLabel']] : '';
-        $deliveryInfo['birthStr']      = !empty($deliveryInfo['births']) ? Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']] : '';
-        $deliveryResultString          = '';
-        $deliveryMethodString          = '';
-        $gestationalWeek               = '';
-        $dueDate                       = '';
+        $birthStr                      = '';
+        if ( !empty($deliveryInfo['births']) && !empty(Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']])) {
+            $birthStr = Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']];
+        }
+        $deliveryInfo['birthStr'] = $birthStr;
+        $deliveryResultString     = '';
+        $deliveryMethodString     = '';
+        $gestationalWeek          = '';
+        $dueDate                  = '';
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
