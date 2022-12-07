@@ -158,7 +158,7 @@ class DeliveryController
         $userInfo   = $request->userInfo;
         $deliveryId = $request->get('deliveryId', $userInfo['birthId']);
 
-        $data = (new DeliveryService())->findDelivery($deliveryId);
+        $data = (new DeliveryService())->findDelivery($userInfo['id'], $deliveryId);
 
         self::returnMsg(200, $data);
     }
