@@ -125,7 +125,7 @@ class MyController extends Controller
         }
 
         //最近分娩日期
-        $lastBirth        = (new DeliveryService())->findLastBirth($consumerId, 'delivery_time');
+        $lastBirth        = (new DeliveryService())->findLastBirth($consumerId, 'delivery_time', FALSE);
         $lastDeliveryTime = $lastBirth ? $lastBirth['delivery_time'] : '';
 
         $data = [
