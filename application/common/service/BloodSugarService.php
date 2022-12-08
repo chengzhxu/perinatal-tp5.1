@@ -122,7 +122,7 @@ class BloodSugarService extends AbstractWarning
         $message    = [];
         $weiXin     = new Weixin();
         $consumerId = $consumer['id'];
-        $birthId  = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId    = !empty($consumer['birthId']) ? $consumer['birthId'] : findConsumerLastDeliveryId($consumerId);
         if ($recordCode == 'blood_sugar_record') {
 
             $bloodSugarModel = new BloodSugarModel();
@@ -178,7 +178,7 @@ class BloodSugarService extends AbstractWarning
                         $weiXin->insertCommon('t_log_blood_sugar',
                             [
                                 'consumer_id'   => $consumerId,
-                                'delivery_id' => $birthId,
+                                'delivery_id'   => $birthId,
                                 'record_date'   => $recordDate,
                                 'record_type'   => $value['indicatorCode'],
                                 'record_result' => $mark,
@@ -362,10 +362,10 @@ class BloodSugarService extends AbstractWarning
         return $result;
     }
 
-    public function checkBloodAndMeal($consumerId, $date, $kcal, BloodSugarModel $bloodSugarModel)
+    public function checkBloodAndMeal($consumerId, $date, $kcal, BloodSugarModel $bloodSugarModel, $birthId = '')
     {
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $logBlood = $bloodSugarModel->selectCommon('t_log_blood_sugar', [
             ['consumer_id', '=', $consumerId],
             ['delivery_id', '=', $birthId],
@@ -485,7 +485,7 @@ class BloodSugarService extends AbstractWarning
     public function createBloodReport($userInfo, $context, $distributionList, $date, $auto)
     {
         $week      = getGestationalWeek($userInfo['lastMenstrual'], $date);
-        $birthId = findConsumerLastDeliveryId($userInfo['consumerId']);
+        $birthId   = findConsumerLastDeliveryId($userInfo['consumerId']);
         $nowWeight = $this->weiXin->queryCommonOrder('t_consumer_weight',
             ['consumer_id' => $userInfo['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0], 'weight', 'record_date desc');
         $report    = [
@@ -670,7 +670,7 @@ class BloodSugarService extends AbstractWarning
 
     private function intake($consumerId, $date, $kcal, $birthId = 0)
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $proportion = config('bloodsugar.recommend_proportion');
         $template   = [
             "breakfast"    => [],

@@ -337,10 +337,11 @@ class JobController
                     $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
                     if (count($list) != 0) {
                         foreach ($list as $i => $v) {
-                            $intervention = $interventionModel->getDistributionList($v['consumerId']);
+                            $birthId = findConsumerLastDeliveryId($v['consumerId']);
+                            $intervention = $interventionModel->getDistributionList($v['consumerId'], $birthId);
                             if ( !empty($intervention)) {
                                 if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
-                                    $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel);
+                                    $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel, $birthId);
 
                                     if ( !empty($context)) {
                                         $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date, $key);
