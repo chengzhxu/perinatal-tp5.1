@@ -160,21 +160,21 @@ class QuestionnaireController
         ];
         switch ($type) {
             case 1 :
-                $result['record']                  = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $birthId);
-                $report                            = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+                $result['record']                  = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
+                $report                            = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['report']['recordDate']    = $report['recordDate'];
                 $result['report']['nutritionFlag'] = $report['nutritionFlag'];
                 $reportId                          = $report['id'];
                 break;
             case 2 :
-                $result['report']                      = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id'], $birthId);
+                $result['report']                      = QuestionnaireService::getScreeningRecordInfo($type, $operationToken, $userInfo['id']);
                 $result['recommended']                 = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
                 $reportId                              = $result['report']['id'];
                 break;
             case 3 :
-                $result['record']                      = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $birthId);
-                $result['report']                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+                $result['record']                      = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
+                $result['report']                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
                 $result['recommended']                 = config('questionnaire.' . $result['report']['duringPregnancy']);
                 $result['userInfo']['gestationalWeek'] = $result['report']['duringPregnancy'];
                 $reportId                              = $result['report']['id'];
@@ -211,7 +211,6 @@ class QuestionnaireController
 
         $userInfo       = $request->userInfo;
         $operationToken = $request->get('operationToken', '');
-        $birthId        = $request->get('deliveryId', $userInfo['birthId']);
 
         if ($operationToken == '') {
             self::returnMsg(4400);
@@ -225,8 +224,8 @@ class QuestionnaireController
 
         $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
 
-        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id'], $birthId);
-        $ffqInfo   = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id'], $birthId);
+        $ffqRecord = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $userInfo['id']);
+        $ffqInfo   = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $userInfo['id']);
 
         if ( !$ffqInfo) self::returnMsg(4410, [], '未找到对应的报告信息');
 

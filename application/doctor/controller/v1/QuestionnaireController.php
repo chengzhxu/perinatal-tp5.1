@@ -117,8 +117,8 @@ class QuestionnaireController extends UserInfoController
                 'births'             => $consumerInfo['births'],
                 'registrationNumber' => $consumerInfo['registrationNumber']
             ],
-            'record'   => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId, $birthId),
-            'report'   => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId, $birthId),
+            'record'   => QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId),
+            'report'   => QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId),
         ];
 
         $result['userInfo']['gestationalWeek'] = $result['report']['currentGestationalWeek'];
@@ -442,8 +442,8 @@ class QuestionnaireController extends UserInfoController
             ],
         ];
 
-        $ffqRecord                    = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId, $deliveryId);
-        $ffqInfo                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId, $deliveryId);
+        $ffqRecord                    = QuestionnaireService::getScreeningRecordInfo(1, $operationToken, $consumerId);
+        $ffqInfo                      = QuestionnaireService::getScreeningRecordInfo(2, $operationToken, $consumerId);
         $result['userInfo']['births'] = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
         $result['userInfo']['age']    = birthdayAccurate($consumerInfo['birthDate'], $ffqInfo['recordDate']);
 
@@ -482,7 +482,7 @@ class QuestionnaireController extends UserInfoController
 
         //3.1 加入体重模块信息
         $consumer->births       = $ffqInfo['isSave'] == 1 ? $ffqInfo['currentBirths'] : $consumerInfo['births'];
-        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1, splitWeek($ffqInfo['currentGestationalWeek']));
+        $result['weightReport'] = $standardRecordService->weightReport($consumer, $bmi, $ffqInfo['recordDate'], 1, splitWeek($ffqInfo['currentGestationalWeek']), $deliveryId);
 
         //4.1 问卷结果
         $result['reportResult'] = [

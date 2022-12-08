@@ -380,7 +380,7 @@ class WeightService
             $data['advice']       = $advice;
 
             // 检查是否体重异常
-            $exception          = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+            $exception          = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
             $data['weightFlag'] = $exception['type'];
 
         } else {

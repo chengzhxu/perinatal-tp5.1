@@ -26,7 +26,7 @@ class StandardRecordService
     {
 
         $weiXin = new Weixin();
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $insert = [
             'report_id'       => $reportId,
             'record_type'     => $recordType,
@@ -72,7 +72,7 @@ class StandardRecordService
     public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId = 0)
     {
 
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if (empty($answerList)) {
             return [];
         }
@@ -162,7 +162,7 @@ class StandardRecordService
 
     public function getStandardInfoResult($reportId, $consumerId, $type, $birthId = 0)
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -195,7 +195,7 @@ class StandardRecordService
 
     public function getStandardInfoResultByOp($operationToken, $consumerId, $type, $birthId = 0)
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -307,12 +307,12 @@ class StandardRecordService
      * @author   zhd
      * @date 2020-11-26 15:55:30
      */
-    public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0, $week = '')
+    public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0, $week = '', $birthId = 0)
     {
         $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate, $week);
 
         //3.2 检查是否体重异常
-        $exception                = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+        $exception                = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
         $weightDate['weightFlag'] = $exception['type'];
         $weightDate['message']    = $consumer->births > 1 ? [] : $exception['message'];
 

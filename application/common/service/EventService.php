@@ -33,32 +33,32 @@ class EventService
      * @author   zhd
      * @date     2020-06-04 15:18:30
      */
-    public function sendEvent($event, $data)
+    public function sendEvent($event, $data, $birthId = 0)
     {
 
         switch ($event) {
             // 体重预警事件
             case 'weight_warning' :
 
-                return $this->weightWarning($data['consumer'], $data['weightChange'], $data['gestationAge']);
+                return $this->weightWarning($data['consumer'], $data['weightChange'], $data['gestationAge'], $birthId);
                 break;
 
             // 检查体重增长是否异常
             case 'check_weight_exception' :
 
-                return $this->checkWeightWarning($data['consumerId'], $data['bmi']);
+                return $this->checkWeightWarning($data['consumerId'], $data['bmi'], $birthId);
                 break;
 
             // 计算饮食plus热卡
             case 'calculate_plus_kcal':
 
-                $this->kcalCalculate($data);
+                $this->kcalCalculate($data, $birthId);
                 break;
 
             // 检查是否24未完成OGTT
             case 'check_ogtt' :
 
-                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual'], $data['birthId']);
+                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual'], $birthId);
                 break;
 
             // 检查目标随访日是否已经预约人数已满
@@ -83,14 +83,14 @@ class EventService
      * @author   zhd
      * @date     2020-6-1 17:56:30
      */
-    private function weightWarning($consumer, $weightChange, $gestationAge)
+    private function weightWarning($consumer, $weightChange, $gestationAge, $birthId = 0)
     {
         $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
         $curveWeight   = $weightService->lastCurveWeight($consumer->id);
-        $birthId = findConsumerLastDeliveryId($consumer->id);
-        $isLast        = 0;
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumer->id);
+        $isLast = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
             $isLast = 1;
         }
@@ -115,7 +115,7 @@ class EventService
             // 1. 判断是否是孕中晚期
             if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY) {
                 // 2. 判断最新的数据是否体重异常
-                $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+                $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
                 // 体重异常 并且原因是增重过快
                 if ($exception['warningFlag'] == 1 && $exception['type'] == 3) {
                     $warningRes    = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
@@ -252,19 +252,21 @@ class EventService
      * @date     2020-06-09 14:25:30
      * @name  time
      */
-    private function checkWeightWarning($consumerId, $bmi)
+    private function checkWeightWarning($consumerId, $bmi, $birthId = 0)
     {
         $weightService = new WeightService();
-        $curveWeight   = $weightService->lastCurveWeight($consumerId);
-
-        $gestationAge = $curveWeight['gestationAge'];
-
-        $weightChange = $curveWeight['weightChange'];
+        $curveWeight   = $weightService->lastCurveWeight($consumerId, $birthId);
 
         // 孕早期
         $warningFlag = 0;
         $type        = 0;
         $message     = [];
+
+        if ( !$curveWeight) return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
+
+        $gestationAge = $curveWeight['gestationAge'];
+        $weightChange = $curveWeight['weightChange'];
+
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
@@ -349,7 +351,7 @@ class EventService
         $weiXin = new Weixin();
 
         // 1. 查询该条记录的信息
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($data['consumerId']);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $queryWhere = [
             'consumer_id' => $data['consumerId'],
             'delivery_id' => $birthId,

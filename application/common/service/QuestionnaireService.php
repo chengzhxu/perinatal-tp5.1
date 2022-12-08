@@ -26,11 +26,10 @@ class QuestionnaireService
 
     private $ffqConfig;
 
-    public static function getScreeningRecordInfo($type, $operationToken, $consumerId, $birthId = 0)
+    public static function getScreeningRecordInfo($type, $operationToken, $consumerId)
     {
         $bloodSugarModel = new BloodSugarModel();
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = [];
         switch ($type) {
             case 1 :
@@ -38,7 +37,6 @@ class QuestionnaireService
                     [
                         'operation_token' => $operationToken,
                         'consumer_id'     => $consumerId,
-                        'delivery_id'     => $birthId,
                         'is_delete'       => 0
                     ],
                     'question_id questionId, use_count useCount, use_type useType, per_use perUse, food_type foodType, exchange_use exchangeUse, use_count count, use_type type, per_use value');
@@ -87,7 +85,6 @@ class QuestionnaireService
                     [
                         'operation_token' => $operationToken,
                         'consumer_id'     => $consumerId,
-                        'delivery_id'     => $birthId,
                         'is_delete'       => 0
                     ], 'id, record_date recordDate, during_pregnancy duringPregnancy, ifnull(oil, 0) oil, ifnull(milk, 0) milk, ifnull(bean, 0) bean, ifnull(nuts, 0) nuts,  ifnull(lean_meat, 0) leanMeat, ifnull(use_animal_blood, 0) useAnimalBlood,  ifnull(fish_shrimp, 0) fishShrimp, ifnull(egg, 0) egg, ifnull(vegetables, 0) vegetables, ifnull(use_vegetables, 0) useVegetables, ifnull(fruit, 0) fruit, ifnull(valley_potato, 0) valleyPotato, ifnull(whole_grain, 0) wholeGrain, ifnull(grains_beans, 0) grainsBeans, ifnull(potato_class, 0) potatoClass, ifnull(fried_noodles, 0) friedNoodles, ifnull(meat_egg, 0) meatEgg, 
                 ifnull(processed_meat, 0) processedMeat, ifnull(pickled_vegetables, 0) pickledVegetables, 
@@ -107,9 +104,9 @@ class QuestionnaireService
                             break;
                     }
                     $animalBlood             = trim($array['useAnimalBlood']);
-                    $array['useAnimalBlood'] = $animalBlood{strlen($animalBlood) - 1} == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
+                    $array['useAnimalBlood'] = $animalBlood[strlen($animalBlood) - 1] == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
                     $useVegetables           = trim($array['useVegetables']);
-                    $array['useVegetables']  = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
+                    $array['useVegetables']  = $useVegetables[strlen($useVegetables) - 1] == 0 ? round($array['useVegetables']) : $array['useVegetables'];
 
                     $questionnaireModel     = new QuestionnaireModel();
                     $nutrition              = $questionnaireModel->getReportNutrition($operationToken);
@@ -402,7 +399,7 @@ class QuestionnaireService
         $birthId = !empty($userInfo['birthId']) ? $userInfo['birthId'] : findConsumerLastDeliveryId($userInfo['id']);
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
-            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id'], $birthId);
+            $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
             if (empty($report)) {
                 return [FALSE, '报告未找到'];
             }
@@ -424,7 +421,7 @@ class QuestionnaireService
 
         $result = [
             'consumerId'        => $userInfo['id'],
-            'deliveryId'       => $birthId,
+            'deliveryId'        => $birthId,
             'lastMenstrual'     => $lastMenstrual,
             'recordDate'        => date('Y-m-d', time()),
             'valleyPotato'      => 0,

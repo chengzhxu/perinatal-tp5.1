@@ -235,7 +235,7 @@ class EvaluationController extends UserInfoController
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']]);
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']], $birthId);
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
@@ -316,7 +316,7 @@ class EvaluationController extends UserInfoController
 
         $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
         // 检查是否体重异常
-        $exception               = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+        $exception               = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
         $data['weightException'] = $exception['warningFlag'];
         $data['weightFlag']      = $exception['type'];
 
@@ -389,7 +389,7 @@ class EvaluationController extends UserInfoController
 
                 // 若从已处理回到未处理 则检查体重状态
                 $bmi       = $bmi = $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
-                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
                 $remark    = switchWeightException($exception['type']);
 
                 $weiXin->updateCommon('t_consumer_warning',

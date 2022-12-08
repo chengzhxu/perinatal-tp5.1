@@ -92,8 +92,8 @@ class EvaluationController extends Controller
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
                 ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
-                 'lastMenstrual' => $consumer->last_menstrual, 'birthId' => $userInfo['birthId']
-                ]
+                 'lastMenstrual' => $consumer->last_menstrual
+                ], $userInfo['birthId']
             );
 
         // 4.插入测评答案数据

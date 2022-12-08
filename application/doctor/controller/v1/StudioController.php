@@ -1392,7 +1392,7 @@ class StudioController extends UserInfoController
 
                     // 判断是否发生ogtt模板消息
                     (new EventService())->sendEvent('check_ogtt',
-                        ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
+                        ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual], $birthId);
                 }
 
                 $weiXin->updateCommon('t_answer',

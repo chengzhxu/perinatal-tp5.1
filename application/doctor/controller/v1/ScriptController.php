@@ -350,7 +350,7 @@ WHERE warning.consumer_id IN
                 if ($value['weightWarning'] == 0) {
                     // 若从已处理回到未处理 则检查体重状态
                     $bmi       = $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
-                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi]);
+                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi], $birthId);
                     $remark    = switchWeightException($exception['type']);
 
                     $weiXin->updateCommon('t_consumer_warning',
