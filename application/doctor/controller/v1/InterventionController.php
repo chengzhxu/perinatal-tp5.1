@@ -249,7 +249,7 @@ class InterventionController extends UserInfoController
             if ($screening) {
                 $consumerInfo['illness'] = $disease;
             } else {
-                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId'], $birthId);
 
                 $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
                 foreach ($illnessArray as $item => $value) {
@@ -379,7 +379,7 @@ class InterventionController extends UserInfoController
         if ($screening) {
             $distribution['illness'] = $disease;
         } else {
-            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId'], $birthId);
 
             $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
             foreach ($illnessArray as $item => $value) {
@@ -698,7 +698,7 @@ class InterventionController extends UserInfoController
         $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
         // 查询生成报告时患者所拥有的呃疾病标签
-        $res          = (new StudioModel())->selectConsumerInfo($data['consumer_id']);
+        $res          = (new StudioModel())->selectConsumerInfo($data['consumer_id'], $birthId);
         $illness      = [];
         $userInfo     = $res[0];
         $illnessArray = explode(',', $userInfo['illnessLabel']);

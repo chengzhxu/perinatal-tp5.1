@@ -893,7 +893,7 @@ if ( !function_exists('get_client_ip')) {
         if ( !$consumerId) return FALSE;
 
         $birthId = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
-        if ($birthId >= 0) return $birthId;
+        if (is_numeric($birthId) && $birthId >= 0) return $birthId;
 
         $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
         if ( !$consumer || $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) return 0;

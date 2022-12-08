@@ -566,7 +566,8 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
 
-        $res = model('StudioModel')->selectConsumerInfo($consumerId);
+        $res = (new StudioModel)->selectConsumerInfo($consumerId, $birthId);
+
         if (empty($res)) {
             self::returnMsg(4411);
         } else {
@@ -688,8 +689,8 @@ class StudioController extends UserInfoController
             $weiXin     = new Weixin();
             $num        = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
 
-            $userInfo['signButton'] = empty($num) && $num['is_sign'] === NULL ? 0 : 1;
-            $userInfo['isSign']     = $num['is_sign'];
+            $userInfo['signButton'] = !empty($num['is_sign']) ? 1 : 0;
+            $userInfo['isSign']     = !empty($num['is_sign']) ? 1 : 0;
 
             // 加入目前体重
             $interventionModel     = new InterventionModel();
@@ -725,7 +726,7 @@ class StudioController extends UserInfoController
             /* @var LogGroupModel $logGroup */
             $logGroup = LogGroupRepo::getLogGroup($consumerId);
 
-            $isGroupChange             = empty($logGroup) ? 0 : $logGroup->is_group_change ? 1 : 0;
+            $isGroupChange             = empty($logGroup) ? 0 : ($logGroup->is_group_change ? 1 : 0);
             $userInfo['isGroupChange'] = $isGroupChange;
 
             $interventionNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
