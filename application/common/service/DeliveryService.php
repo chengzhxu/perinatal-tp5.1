@@ -278,6 +278,13 @@ class DeliveryService
             if (empty($params['pregnancyWeight'])) return ['code' => 710001, 'msg' => '孕前体重传入失败'];
             if (empty($params['births'])) return ['code' => 710001, 'msg' => '胎次传入失败'];
 
+            if ($params['pregnancyWeight'] < 30 || $params['pregnancyWeight'] > 250) {
+                self::returnMsg(700001, [], '孕前体重异常，范围应在【30-250】');
+            }
+            if ( !empty($params['nowWeight']) && ($params['nowWeight'] < 30 || $params['nowWeight'] > 250)) {
+                self::returnMsg(700001, [], '体重异常，范围应在【30-250】');
+            }
+
             $model = new Weixin();
 
             $vWhere = ['consumer_id' => $params['consumerId'], 'is_delete' => 0];
@@ -614,7 +621,8 @@ class DeliveryService
 
             Db::commit();
         } catch (\Exception $e) {
-            print_r($e);exit();
+            print_r($e);
+            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
 

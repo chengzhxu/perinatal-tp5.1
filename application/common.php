@@ -11,6 +11,7 @@
 
 // 应用公共文件
 use app\common\logic\wechat\WechatUtilNew;
+use \app\common\model\Weixin;
 use app\consumer\service\BirthService;
 use app\common\service\DeliveryService;
 use app\utils\Constant;
@@ -884,12 +885,14 @@ if ( !function_exists('get_client_ip')) {
         if ( !$consumerId) return FALSE;
 
         $birthId = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
-        if ( !$birthId) {
-            (new BirthService())->initConsumerBirth($consumerId);
-            $birth   = (new DeliveryService())->findLastBirth($consumerId, 'id');
-            $birthId = $birth ? $birth['id'] : 0;
-        }
+        if ($birthId >= 0) return $birthId;
 
-        return $birthId;
+        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
+        if ( !$consumer || $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) return 0;
+
+        (new BirthService())->initConsumerBirth($consumerId);
+        $birth = (new DeliveryService())->findLastBirth($consumerId, 'id');
+
+        return $birth ? $birth['id'] : 0;
     }
 }

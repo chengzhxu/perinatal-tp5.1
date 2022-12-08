@@ -600,12 +600,12 @@ class StudioService
     /**
      * 获取用户记录列表数据（我的记录）
      */
-    public function getRecordsByConsumer($consumerInfo)
+    public function getRecordsByConsumer($consumerInfo, $birthId = 0)
     {
         try {
             if ( !$consumerInfo) return [];
 
-            $birthId = $consumerInfo['birthId'];
+            if ( !$birthId) $birthId = $consumerInfo['birthId'];
 
             $hospitalModel = new HospitalModel();
             $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);

@@ -359,7 +359,9 @@ class HealthController extends Controller
      */
     public function getConsumerRecords(Request $request)
     {
-        $result = (new StudioService())->getRecordsByConsumer($request->userInfo);
+        $consumer = $request->userInfo;
+        $birthId  = $request->param('deliveryId', $consumer['birthId']);
+        $result   = (new StudioService())->getRecordsByConsumer($consumer, $birthId);
 
         self::returnMsg(200, $result);
     }
