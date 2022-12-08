@@ -74,7 +74,7 @@ class DeliveryService
             if (isset($param['twoHourBloodGlucose'])) $data['two_hour_blood_glucose'] = $param['twoHourBloodGlucose'];
             if (isset($param['deliveryMethod'])) $data['delivery_method'] = $param['deliveryMethod'];
 
-            $week = week($lastMenstrual, strtotime(date('Y-m-d', strtotime($param['deliveryTime']))));
+            $week = week($lastMenstrual, $deliveryTimes);
 
             $weiXin->updateCommon('t_delivery_result', ['id' => $param['deliveryId']], $data);
             $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $param['deliveryId']], ['is_delete' => 1]);
@@ -600,7 +600,7 @@ class DeliveryService
                 $lastMenstrual = isset($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
                 $deliveryTime  = isset($params['deliveryTime']) ? $params['deliveryTime'] : $delivery['delivery_time'];
 
-                $week = week($lastMenstrual, strtotime(date('Y-m-d', $deliveryTime)));
+                $week = week($lastMenstrual, strtotime($deliveryTime));
                 $model->updateCommon('t_delivery_baby_info', ['delivery_id' => $params['deliveryId']], ['is_delete' => 1]);
                 list($babyInfo, $deliveryTotal, $macrosomiaNum, $prematureOrInfant) = $this->babyInfo($params['babyInfo'], $params['deliveryId'], $week);
                 if ($babyInfo) $model->insertAllCommon('t_delivery_baby_info', $babyInfo);
@@ -614,6 +614,7 @@ class DeliveryService
 
             Db::commit();
         } catch (\Exception $e) {
+            print_r($e);exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
 
