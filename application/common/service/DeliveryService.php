@@ -292,7 +292,7 @@ class DeliveryService
             $lastWhere    = [
                 ['consumer_id', '=', $params['consumerId']],
                 ['is_delete', '=', 0],
-                ['delivery_time', '<>', NULL]
+                ['delivery_time', '<>', ""]
             ];
             $lastDelivery = $model->queryCommonOrder('t_delivery_result', $lastWhere, 'delivery_time', 'delivery_time desc');
             if ($lastDelivery && strtotime($lastDelivery['delivery_time']) >= strtotime($params['lastMenstrual'])) {
