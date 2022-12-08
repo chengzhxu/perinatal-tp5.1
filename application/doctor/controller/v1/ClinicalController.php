@@ -41,7 +41,7 @@ class ClinicalController extends UserInfoController
         $weiXin = new Weixin();
         // $weiXin->updateCommon('t_clinical_diagnose', ['consumer_id' => $param['consumer_id'], 'is_delete' => 0], ['is_delete' => 1]);
         $insertAll = [];
-        $birthId   = findConsumerLastDeliveryId($param['consumerId']);
+        $birthId   = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
         foreach ($param['clinicalList'] as $item => $value) {
             $insertAll[] = [
                 'consumer_id'  => $param['consumerId'],
@@ -75,7 +75,7 @@ class ClinicalController extends UserInfoController
             self::returnMsg(4400, [], $clinicalValidate->getError());
         }
 
-        $birthId = findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
         $weiXin  = new Weixin();
         $weiXin->updateCommon('t_clinical_diagnose',
             ['consumer_id' => $param['consumerId'], 'delivery_id' => $birthId, 'clinical_tag' => $param['clinicalTag'], 'is_delete' => 0],

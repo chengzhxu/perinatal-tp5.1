@@ -114,7 +114,7 @@ Route::group(
         // 修改测评问卷
         Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
         // 医生查看妈妈体重曲线
-        Route::rule('/consumer/weightCurve/:consumerId', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
+        Route::rule('/consumer/weightCurve', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
             ['consumerId' => '\d+']
         )->middleware(['sign']);
 

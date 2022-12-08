@@ -61,16 +61,16 @@ class EvaluationController extends UserInfoController
     /**
      * 查看孕妇的测评问卷
      *
-     * @author   Dylan
-     * @datetime 2019-08-14 14:46
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
-     * @param  WeightService $weightService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
+     * @author   Dylan
+     * @datetime 2019-08-14 14:46
+     *
      */
     public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId, RiskScreeningService $riskScreeningService)
     {
@@ -149,19 +149,19 @@ class EvaluationController extends UserInfoController
     /**
      * 修改孕妇的测评问卷
      *
-     * @author   Dylan
-     * @datetime 2019-08-14 15:37
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
-     * @param  WeightService $weightService
-     * @param  PushService $pushService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
+     * @param PushService $pushService
      * @param $consumerId
      * @throws DbException
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2019-08-14 15:37
+     *
      */
     public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService, $consumerId)
     {
@@ -227,9 +227,9 @@ class EvaluationController extends UserInfoController
 
         //更新胎次组别
         $deliverySet = [
-            'group_label' => $groupItem,
+            'group_label'      => $groupItem,
             'pregnancy_weight' => $baseInfo['pregnancyWeight'],
-            'pregnancy_date' => $baseInfo['lastMenstrual']
+            'pregnancy_date'   => $baseInfo['lastMenstrual']
         ];
         $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
@@ -281,21 +281,24 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 : 妈妈体重曲线
      *
-     * @author   rule
-     * @datetime 2019/8/2 17:19
-     * @param  Request $request
-     * @param  WeightService $weightService
+     * @param Request $request
+     * @param WeightService $weightService
      * @param $consumerId : 妈妈id
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
+     * @author   rule
+     * @datetime 2019/8/2 17:19
      */
-    public function weightCurve(Request $request, WeightService $weightService, $consumerId)
+    public function weightCurve(Request $request, WeightService $weightService)
     {
         $userInfo = $this->userInfo;
 
-        $date = $request->get("date", date('Y-m-d', time()));
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $consumerId = $request->get('consumerId');
+        if ( !$consumerId) self::returnMsg(5601);
+
+        $date    = $request->get("date", date('Y-m-d', time()));
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -323,9 +326,9 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 体重预警处理
      *
+     * @param
      * @author   zhd
      * @date     2020-06-03 13:45:30
-     * @param
      */
     public function weightWarningConfirm(Request $request)
     {
@@ -340,7 +343,7 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $weiXin = new Weixin();
 
@@ -410,10 +413,10 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 审核问卷
      *
-     * @author   zhd
-     * @date 2021-01-04 14:08:30
      * @param Request
      * @name time
+     * @author   zhd
+     * @date 2021-01-04 14:08:30
      */
     public function audit(Request $request)
     {
@@ -489,10 +492,10 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 获取审核时间
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-14 14:44:30
      * @name time
-     * @param Request $request
      */
     public function getAuditNum(Request $request)
     {
@@ -512,11 +515,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 保存推送模板
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function savePushTemplate(Request $request)
     {
@@ -558,11 +561,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 操作推送模板
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function operationPushTemplate(Request $request)
     {
@@ -583,11 +586,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 获取推送模板列表
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function getPushTemplate(Request $request)
     {

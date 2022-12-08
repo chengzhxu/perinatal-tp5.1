@@ -223,7 +223,7 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -254,7 +254,7 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -331,9 +331,9 @@ class VisitController extends UserInfoController
             $input['visitType'] = 0;
             (new VisitService())->checkVisitLimit($this->userInfo['relOutpatientId'], $input['appointmentDate'], $input['visitType']);
 
-            $birthId = findConsumerLastDeliveryId($param['consumer_id']);
             //驼峰转下划线
             $param                   = CommonUtil::camelCaseToLine($input);
+            $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumer_id']);
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];

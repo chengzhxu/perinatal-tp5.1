@@ -1032,7 +1032,7 @@ class StudioController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
-        $birthId           = findConsumerLastDeliveryId($consumerId);
+        $birthId           = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
@@ -1193,7 +1193,7 @@ class StudioController extends UserInfoController
         if (empty($num)) {
             self::returnMsg(4400, [], '该用户今日没有随访预约');
         }
-        $birthId = findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         $weiXin = new Weixin();
         // 1 未就诊 -> 已就诊
@@ -1241,7 +1241,7 @@ class StudioController extends UserInfoController
 
         $param      = $request->put();
         $consumerId = $param['consumerInfoId'];
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        $birthId    = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         // 保存用户基本信息
@@ -1393,7 +1393,6 @@ class StudioController extends UserInfoController
                         ['consumerId' => $param['consumerInfoId'], 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $consumer->last_menstrual]);
                 }
 
-                $birthId = findConsumerLastDeliveryId($param['consumerInfoId']);
                 $weiXin->updateCommon('t_answer',
                     ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'question_code' => 41],
                     ['answer' => $param['births']]);
@@ -1763,7 +1762,7 @@ class StudioController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
         $now     = date('Y-m-d', time());
 
         $bloodSugarModel = new BloodSugarModel();
@@ -1793,7 +1792,7 @@ class StudioController extends UserInfoController
         $advancedAge   = FALSE;
         $lessAge       = FALSE;
         $isRisk        = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
-        $birthId       = findConsumerLastDeliveryId($consumerId);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
         if ( !$isRisk) {
             return;
         } else {

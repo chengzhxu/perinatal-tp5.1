@@ -456,7 +456,7 @@ class BloodSugarController extends UserInfoController
         }
 
         $collection = [];
-        $birthId    = findConsumerLastDeliveryId($userInfo['id']);
+        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($userInfo['id']));
 
         $where = [
             'result.is_delete'      => 0,
@@ -473,7 +473,7 @@ class BloodSugarController extends UserInfoController
             // 若没有 , 号 则直接进行查询
             if (strpos($value['indicatorCodeList'], ',') === FALSE) {
 
-                $last = $this->curveDataConversion($where, $value, $userInfo, $recordCode);
+                $last = $this->curveDataConversion($where, $value, $userInfo, $recordCode, $birthId);
 
                 $collection[$alias][$value['valueDays']][$value['indicatorAlias']] = $last;
             } else {
@@ -485,7 +485,7 @@ class BloodSugarController extends UserInfoController
                 foreach ($indicatorCodeList as $k => $v) {
 
                     $value['indicatorCodeList'] = $v;
-                    $last                       = $this->curveDataConversion($where, $value, $userInfo, $recordCode);
+                    $last                       = $this->curveDataConversion($where, $value, $userInfo, $recordCode, $birthId);
 
                     $collection[$alias][$value['valueDays']][$indicatorAlias[$k]] = $last;
                 }
@@ -1411,7 +1411,7 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_log_blood_sugar',
@@ -1460,7 +1460,7 @@ class BloodSugarController extends UserInfoController
      * @param $recordCode
      * @return array
      */
-    private function curveDataConversion($where, $value, $userInfo, $recordCode)
+    private function curveDataConversion($where, $value, $userInfo, $recordCode, $birthId = 0)
     {
 
         $where['result.record_type'] = $value['indicatorCodeList'];
@@ -1468,7 +1468,7 @@ class BloodSugarController extends UserInfoController
         // 查询
         $bloodSugarModel = new BloodSugarModel();
         $recordDate      = $bloodSugarModel->querySpecifiedInfo($where, 'max(record_date) recordDateMax');
-        $birthId         = findConsumerLastDeliveryId($userInfo['id']);
+        if ( !$birthId) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         // 如果为空 则直接将空结果集放入结果集合中
         if (empty($recordDate) || $recordDate[0]['recordDateMax'] == NULL) {

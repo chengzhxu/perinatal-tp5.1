@@ -62,7 +62,7 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -143,7 +143,7 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $biochemicalModel = new BiochemicalModel();
         $where            = [
@@ -360,7 +360,7 @@ class BiochemicalController extends UserInfoController
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
             $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
-            $birthId          = findConsumerLastDeliveryId($data['consumerId']);
+            $birthId          = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {

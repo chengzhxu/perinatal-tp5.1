@@ -114,7 +114,7 @@ class RiskScreeningController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $weiXin = new Weixin();
         $count  = $weiXin->countCommon('t_risk_screening_result',
@@ -221,7 +221,7 @@ class RiskScreeningController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $weiXin = new Weixin();
         $report = $weiXin->queryCommon('t_risk_screening_result',

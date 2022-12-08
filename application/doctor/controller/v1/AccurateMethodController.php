@@ -58,7 +58,7 @@ class AccurateMethodController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
@@ -230,7 +230,7 @@ class AccurateMethodController extends UserInfoController
         }
 
         $weiXin = new Weixin();
-        $birthId = findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         if (!isset($param['reportId']) || $param['reportId'] == null) {
 
@@ -401,7 +401,7 @@ class AccurateMethodController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
         $result = [];
 
         // 取医生的医院信息，科室信息返回数据
@@ -566,7 +566,7 @@ class AccurateMethodController extends UserInfoController
 
         $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $where = [];
         if ($channelType != '') {
@@ -728,7 +728,7 @@ class AccurateMethodController extends UserInfoController
         }
 
         $date = date('Y-m', strtotime($date));
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $accurateMethodModel = new AccurateMethodModel();
         // 查询饮食记录的日期
@@ -792,7 +792,7 @@ class AccurateMethodController extends UserInfoController
 
         // 计算最近的饮食的开始时间和结束时间
         $accurateMethodModel = new AccurateMethodModel();
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
         $weiXin = new Weixin();
 
         if ($reportId != '') {

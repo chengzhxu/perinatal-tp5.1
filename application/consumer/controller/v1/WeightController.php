@@ -49,9 +49,10 @@ class WeightController extends Controller
     {
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
-        $birthId    = findConsumerLastDeliveryId($consumerId);
 
         $params = $request->param();
+        $birthId    = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+
         // TODO 校验参数
         isset($params['date']) || $params['date'] = NULL;
 

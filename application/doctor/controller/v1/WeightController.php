@@ -231,7 +231,7 @@ class WeightController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $birthId         = findConsumerLastDeliveryId($param['consumerId']);
+        $birthId         = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $week            = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $week            = $week == 'mid' ? 'middle' : $week;
@@ -334,7 +334,7 @@ class WeightController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $WeightModel = new WeightModel();
         $where = ['report.consumer_id' => $consumerId, 'report.delivery_id' => $birthId];
