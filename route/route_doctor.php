@@ -157,7 +157,7 @@ Route::group(
         //count组人数
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
-        Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get|options');
+        Route::rule('/selectConsumerInfo', 'doctor/:version.studio/selectConsumerInfo', 'get|options');
         //查看初诊列表
         Route::rule('/selectBothManagement', 'doctor/:version.studio/selectBothManagement', 'get|options');
         //查看初诊列表

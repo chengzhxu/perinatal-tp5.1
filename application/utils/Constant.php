@@ -88,6 +88,7 @@ class Constant
 
     /**孕早期分接口*/
     const EARLY_PREGNANCY = 14;
+    const LATE_PREGNANCY = 28;
 
     /**体重增加上限*/
     const WEIGHT_UPPER = 2;
@@ -410,6 +411,7 @@ class Constant
 
     /** N/A */
     const NA = 'N/A';
+    const NO_WEEK_WEIGHT = '当前孕周未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
         'visit_template'                => [

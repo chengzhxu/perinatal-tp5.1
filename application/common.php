@@ -864,6 +864,14 @@ if ( !function_exists('get_client_ip')) {
         return [$s, $e];
     }
 
+    function pregnancyPhaseStr($weeks = 0)
+    {
+        if ($weeks < Constant::EARLY_PREGNANCY) return '孕早期';
+        if ($weeks >= Constant::LATE_PREGNANCY) return '孕晚期';
+
+        return '孕中期';
+    }
+
     function consumerState($pregnancyState, $lastMenstrual)
     {
 

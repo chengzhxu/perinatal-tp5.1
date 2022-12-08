@@ -331,12 +331,18 @@ class StudioController extends UserInfoController
 
                 $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
                 // 根据末次生理期算出孕周，预产期
-                $gestationalWeek                = gestationalWeek($value['lastMenstrual']);
-                $data[$item]['gestationalWeek'] = $gestationalWeek;
+                list($weeks, $days) = gestationalWeek($value['lastMenstrual'], '', FALSE);
+                $data[$item]['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                    $pregnancyStateStr = '孕前';
+                } else {
+                    $pregnancyStateStr = pregnancyPhaseStr($weeks);
+                }
+                $data[$item]['pregnancyStateStr'] = $pregnancyStateStr;
 
                 if (isset($pregnancy[$value['consumerId']])) {
                     if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
-                        $data[$item]['weightWarningString'] = '当前孕周未记录';//Constant::NA;
+                        $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
                     }
                 }
 
@@ -549,8 +555,13 @@ class StudioController extends UserInfoController
      * @author   zhd
      * @date     2019-07-27 15:45:30
      */
-    public function selectConsumerInfo($consumerId)
+    public function selectConsumerInfo(Request $request)
     {
+        $consumerId = $request->param('consumerId', '');
+        if ( !$consumerId) self::returnMsg(4400);
+
+        $birthId = $request->param('deliveryId', findConsumerLastDeliveryId($consumerId));
+
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
@@ -645,7 +656,6 @@ class StudioController extends UserInfoController
             $userInfo = $res[0];
             // 根据出生日期算出年龄
             $age             = birthday($userInfo['birthDate'], '-');
-            $birthId         = findConsumerLastDeliveryId($consumerId);
             $userInfo['age'] = $age;
             // 根据末次生理期算出孕周，预产期
             $gestationalWeek             = gestationalWeek($userInfo['lastMenstrual']);

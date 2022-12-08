@@ -119,7 +119,7 @@ class WeightController extends UserInfoController
                 if (isset($pregnancy[$value['consumerId']])) {
                     if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
                         $data[$item]['weightChange']        = '未记录';
-                        $data[$item]['weightWarningString'] = Constant::NA;
+                        $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
                     } else {
                         $data[$item]['weightChange'] = $pregnancy[$value['consumerId']]['weightChange'];
                     }
