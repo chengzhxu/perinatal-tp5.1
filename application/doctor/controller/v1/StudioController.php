@@ -844,6 +844,7 @@ class StudioController extends UserInfoController
         $data     = [
             'consumerId' => input('consumerId'),
             'itemKey'    => input('itemKey'),
+            'birthId'    => input('deliveryId'),
         ];
         $validate = new Validate(
             [
@@ -858,6 +859,7 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
+        $birthId = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
         /** 查询该组是否存在 */
         $itemValue =
@@ -883,7 +885,7 @@ class StudioController extends UserInfoController
             if (empty($groupLabel) || $groupLabel['group_label'] == NULL
                 || $groupLabel['group_label'] != $data['itemKey']
             ) {
-                $this->changeGroupUtil($data['consumerId'], $data['itemKey'], $groupLabel['group_label']);
+                $this->changeGroupUtil($data['consumerId'], $data['itemKey'], $groupLabel['group_label'], $birthId);
             }
 
             self::returnMsg(200, ['groupLabel' => $itemValue['item_value']]);
@@ -1354,7 +1356,7 @@ class StudioController extends UserInfoController
                     );
                     $consumer->group_label = Constant::HIGH_RISK_GROUP;
 
-                    $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label']);
+                    $this->changeGroupUtil($param['consumerInfoId'], Constant::HIGH_RISK_GROUP, $consumer['group_label'], $birthId);
                 }
 
                 // 如果ff == 1 更新测评结果结论
@@ -1460,7 +1462,7 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
-    public function changeGroupUtil($consumerId, $group, $originalGroup)
+    public function changeGroupUtil($consumerId, $group, $originalGroup, $birthId = 0)
     {
         if ($group != $originalGroup) {
             $weiXin = new Weixin();
@@ -1469,7 +1471,7 @@ class StudioController extends UserInfoController
                 ['id' => $consumerId, 'is_delete' => 0],
                 ['group_label' => $group]
             );
-            $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
             // 查询用户热卡记录表
             $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -1516,7 +1518,6 @@ class StudioController extends UserInfoController
             $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
             $key            = array_search($group, $groupLabelKeys);
             $keyOld         = array_search($originalGroup, $groupLabelKeys);
-            $birthId        = findConsumerLastDeliveryId($consumerId);
 
             // 更新文案
             $evaluationService = new EvaluationService();

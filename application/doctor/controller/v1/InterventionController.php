@@ -777,7 +777,7 @@ class InterventionController extends UserInfoController
                     // 更新文案
                     $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);*/
 
-                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel']);
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel'], $birthId);
                 }
             }
         } else {
@@ -802,7 +802,7 @@ class InterventionController extends UserInfoController
 
                     // 更新文案
                     $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);*/
-                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'], Constant::DISEASE_GROUP);
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'], Constant::DISEASE_GROUP, $birthId);
                 }
             }
         }
