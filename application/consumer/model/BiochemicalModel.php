@@ -162,7 +162,7 @@ class BiochemicalModel
      */
     public function selectLastBiochemical($consumerId = 0, $deliveryId = 0)
     {
-        if ( !$consumerId || !$deliveryId) return [];
+        if ( !$consumerId) return [];
 
         $model   = new Weixin();
         $where   = [

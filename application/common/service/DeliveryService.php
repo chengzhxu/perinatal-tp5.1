@@ -367,7 +367,7 @@ class DeliveryService
      */
     private function fetchDeliveryRecordDate($consumerId, $deliveryId = 0)
     {
-        if ( !$consumerId || !$deliveryId) return [];
+        if ( !$consumerId) return [];
 
         $model = new Weixin();
         $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0 and r.record_date != '0000-00-00' ";
@@ -407,7 +407,7 @@ class DeliveryService
      */
     private function fetchDeliveryLabel($consumerId = 0, $deliveryId = 0)
     {
-        if ( !$consumerId || !$deliveryId) return [];
+        if ( !$consumerId) return [];
 
         $model        = new Weixin();
         $initLabelArr = "('high_blood_pressure', 'diabetes')";

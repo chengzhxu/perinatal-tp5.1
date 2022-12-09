@@ -652,7 +652,6 @@ class StudioService
             ];
 
             //追加生化记录
-
             $dictList[] = [
                 'itemKey'   => '生化指标',
                 'itemValue' => 'biochemical',
@@ -783,7 +782,7 @@ class StudioService
      */
     public function getLastBiochemical($consumerId = 0, $deliveryId = 0)
     {
-        if ( !$consumerId || !$deliveryId) return [];
+        if ( !$consumerId) return [];
 
         $result = (new BiochemicalModel())->selectLastBiochemical($consumerId, $deliveryId);
         $res    = [];
