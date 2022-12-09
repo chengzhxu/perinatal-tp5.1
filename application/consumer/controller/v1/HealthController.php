@@ -232,7 +232,7 @@ class HealthController extends Controller
         $isVip          = $vipServiceTime ? 1 : 0;
 
         $studioService = new StudioService();
-        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $isVip, $hospital['outpatientId']);
+        $data          = $studioService->getConsumerDictList($consumerId, $userInfo, $hospital['id'], $hospital['version_type'], $isVip, $hospital['outpatientId'], $userInfo['birthId']);
 
         $data['isVip'] = $isVip;
 
@@ -252,11 +252,12 @@ class HealthController extends Controller
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId    = $userInfo['birthId'];
 
         $weiXin = new Weixin();
 
         $questionnaireModel = new QuestionnaireModel();
-        $pregnancy          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
+        $pregnancy          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1], $birthId);
         // 统计是否完成过孕期ffq文件
         $ffqStatus = isset($pregnancy[Constant::PREGNANCY_STATE[1]]) ? $pregnancy[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
 
@@ -264,11 +265,11 @@ class HealthController extends Controller
         $pregnancyFfqCount = isset($pregnancy[Constant::PREGNANCY_STATE[0]]) ? $pregnancy[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
         // 查看驳回的ffq问卷
-        $rejectFfq          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 2]);
+        $rejectFfq          = $questionnaireModel->getGroupFfq($consumerId, ['state' => 2], $birthId);
         $rejectFfqStatus    = isset($rejectFfq[Constant::PREGNANCY_STATE[1]]) ? $rejectFfq[Constant::PREGNANCY_STATE[1]] === 0 ? 0 : 1 : 0;
         $rejectPregnancyFfq = isset($rejectFfq[Constant::PREGNANCY_STATE[0]]) ? $rejectFfq[Constant::PREGNANCY_STATE[0]] === 0 ? 0 : 1 : 0;
 
-        $riskWhere = ['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => findConsumerLastDeliveryId($consumerId)];
+        $riskWhere = ['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => $birthId];
         $riskCount = $weiXin->countCommon('t_risk_screening_result', $riskWhere);
 
         $risk = $riskCount == 0 ? 0 : 1;
@@ -332,13 +333,14 @@ class HealthController extends Controller
 
         $date = $request->get("date", date('Y-m-d', time()));
 
-        $params = [
+        $params  = [
             'consumerId' => $userInfo['id'],
             'date'       => $date,
-            'userInfo'   => $userInfo
+            'userInfo'   => $userInfo,
         ];
-        $result = (new StudioService())->getConsumerRecordByDate($params);
-        $data   = !empty($result['data']) ? $result['data'] : [];
+        $birthId = $request->get("deliveryId", $userInfo['birthId']);
+        $result  = (new StudioService())->getConsumerRecordByDate($params, $birthId);
+        $data    = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
     }
@@ -373,7 +375,7 @@ class HealthController extends Controller
     {
         $userInfo = $request->userInfo;
 
-        $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        $birthId = $userInfo['birthId'];
         $where   = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0];
         (new Weixin())->updateCommon('t_message_center', $where, ['is_review' => 1]);
 

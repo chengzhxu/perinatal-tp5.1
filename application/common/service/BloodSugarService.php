@@ -29,10 +29,10 @@ use think\facade\Cache;
 class BloodSugarService extends AbstractWarning
 {
 
-    public function getMonthStatus($date, $consumerId, $lastMenstrual, $birthId = 0)
+    public function getMonthStatus($date, $consumerId, $lastMenstrual, $birthId = '')
     {
         $bloodSugarModel = new BloodSugarModel();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where  = [
             'consumer_id' => $consumerId,
             'is_delete'   => 0,
@@ -73,9 +73,9 @@ class BloodSugarService extends AbstractWarning
 
     }
 
-    public function getKcalByDate($consumerId, $date, $birthId = 0)
+    public function getKcalByDate($consumerId, $date, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $bloodSugarModel = new BloodSugarModel();
         $before          = $bloodSugarModel->getKcalByDateBefore($consumerId, $date, $birthId);
         if (empty($before)) {
@@ -365,7 +365,7 @@ class BloodSugarService extends AbstractWarning
     public function checkBloodAndMeal($consumerId, $date, $kcal, BloodSugarModel $bloodSugarModel, $birthId = '')
     {
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $logBlood = $bloodSugarModel->selectCommon('t_log_blood_sugar', [
             ['consumer_id', '=', $consumerId],
             ['delivery_id', '=', $birthId],
@@ -668,9 +668,9 @@ class BloodSugarService extends AbstractWarning
         }
     }
 
-    private function intake($consumerId, $date, $kcal, $birthId = 0)
+    private function intake($consumerId, $date, $kcal, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $proportion = config('bloodsugar.recommend_proportion');
         $template   = [
             "breakfast"    => [],

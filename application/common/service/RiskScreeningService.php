@@ -59,10 +59,10 @@ class RiskScreeningService
         return 0;
     }
 
-    public function insertRiskIllness($consumerId, $feature, $birthId = 0)
+    public function insertRiskIllness($consumerId, $feature, $birthId = '')
     {
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ( !empty($feature)) {
             $weiXin = new Weixin();
             $weiXin->updateCommon('t_risk_screening_illness',

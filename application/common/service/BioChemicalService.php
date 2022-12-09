@@ -33,12 +33,12 @@ class BioChemicalService
      * @date 2021-04-23 11:46:30
      * @name time
      */
-    public static function insertBiochemical($data, $consumerId, $doctorId = NULL, $birthId = 0)
+    public static function insertBiochemical($data, $consumerId, $doctorId = NULL, $birthId = '')
     {
         Db::startTrans();
         try {
             $biochemicalModel = new BiochemicalModel();
-            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $where = [
                 'results.consumer_id' => $consumerId,
                 'results.delivery_id' => $birthId,

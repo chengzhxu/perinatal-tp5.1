@@ -37,9 +37,9 @@ class ConsumerVisitModel
      * @param $orderColumn
      * @return \think\Paginator
      */
-    public function getVisitList($consumerId, $flag, $pageSize = '', $page = '', $order, $birthId = 0)
+    public function getVisitList($consumerId, $flag, $pageSize = '', $page = '', $order, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
 

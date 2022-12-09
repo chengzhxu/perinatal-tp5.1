@@ -370,7 +370,18 @@ class DeliveryService
         if ( !$consumerId) return [];
 
         $model = new Weixin();
-        $tsql  = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0 and r.record_date != '0000-00-00' ";
+
+        $deliveryDate = '';
+        if ($deliveryId) {
+            $deliveryWhere = ['id' => $deliveryId, 'is_delete' => 0];
+            $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, delivery_time');
+            if ( !$delivery) return [];
+
+            if ($delivery['is_born'] == 1 && strtotime($delivery['delivery_time']) > 0) $deliveryDate = $delivery['delivery_time'];
+        }
+
+        $tsql = " where r.consumer_id = {$consumerId} and r.delivery_id = {$deliveryId} and r.is_delete = 0 and r.record_date != '0000-00-00' ";
+        if ($deliveryDate) $tsql .= " and r.record_date <= '" . $deliveryDate . "' ";
         $field = " r.record_date, r.delivery_id ";
 
         //体重

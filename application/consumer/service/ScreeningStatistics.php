@@ -20,9 +20,9 @@ class ScreeningStatistics
 {
     protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
 
-    public static function gdm($consumerId, $outpatientId = 1, $birthId = 0)
+    public static function gdm($consumerId, $outpatientId = 1, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $result           = self::$result;
         $user             = WxConsumerInfoModel::where(['id' => $consumerId])->find();
         $result['isSave'] = $user['is_evaluation'] == 1 ? 1 : 0;
@@ -42,9 +42,9 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function ffq($consumerId, $outpatientId = 1, $birthId = 0)
+    public static function ffq($consumerId, $outpatientId = 1, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = self::$result;
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_ffq_questionnaire_result',
@@ -62,9 +62,9 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function risk($consumerId, $outpatientId = 1, $birthId = 0)
+    public static function risk($consumerId, $outpatientId = 1, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = self::$result;
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_risk_screening_result',

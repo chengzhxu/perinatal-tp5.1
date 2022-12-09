@@ -489,10 +489,10 @@ class VisitController
         self::returnMsg(200, ['total' => $total, 'seeNum' => $seeNum[0]['countNum']]);
     }
 
-    private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId, $birthId = 0)
+    private function checkConsumerVisitIsExist($consumerId, $appointmentDate, $outpatientId, $birthId = '')
     {
         $weiXin = new Weixin();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $count = $weiXin->countCommon('t_consumer_visit',
             [
                 "appointment_date"  => $appointmentDate,

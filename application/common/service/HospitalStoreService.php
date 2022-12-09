@@ -35,11 +35,11 @@ class HospitalStoreService
     /**
      * 记录商城点击日志
      */
-    public function logs($consumerId, $storeId, $pageType = '', $pregnancyState = '', $birthId)
+    public function logs($consumerId, $storeId, $pageType = '', $pregnancyState = '', $birthId = '')
     {
         if ( !$consumerId || !$storeId) return FALSE;
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $log   = [];
         $store = (new Weixin())->queryCommon($this->table, ['id' => $storeId], '*');
         if ($store) {

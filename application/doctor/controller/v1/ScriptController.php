@@ -160,13 +160,13 @@ GROUP BY a.consumer_id ');
         self::returnMsg();
     }
 
-    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, $warningId, $weightWarning, WeightService $weightService, Weixin $weiXin, $birthId = 0)
+    private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, $warningId, $weightWarning, WeightService $weightService, Weixin $weiXin, $birthId = '')
     {
 
         $warningType   = '';
         $warningString = '';
         $resultArray   = [];
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -248,13 +248,13 @@ GROUP BY a.consumer_id ');
         }
     }
 
-    public function resetWeight($consumerId, $lastMenstrual, $pregnancyWeight, $birthId = 0)
+    public function resetWeight($consumerId, $lastMenstrual, $pregnancyWeight, $birthId = '')
     {
 
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerWeights)) {
             return FALSE;

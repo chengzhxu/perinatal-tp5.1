@@ -29,7 +29,6 @@ class VisitRecordModel extends Model
      */
     public function getInterventionList(array $params, $birthId = 0)
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where    = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -49,7 +48,6 @@ class VisitRecordModel extends Model
      */
     public function getRiskList(array $params, $birthId = 0)
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -70,7 +68,6 @@ class VisitRecordModel extends Model
      */
     public function getFfqList(array $params, $birthId = 0)
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -88,9 +85,9 @@ class VisitRecordModel extends Model
     /**
      * 膳食
      */
-    public function getFoodList(array $params, $birthId = 0)
+    public function getFoodList(array $params, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -108,9 +105,9 @@ class VisitRecordModel extends Model
     /**
      * 体重
      */
-    public function getWeightList(array $params, $birthId = 0)
+    public function getWeightList(array $params, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -128,9 +125,9 @@ class VisitRecordModel extends Model
     /**
      * 血糖预防报告
      */
-    public function getBloodList(array $params, $birthId = 0)
+    public function getBloodList(array $params, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,

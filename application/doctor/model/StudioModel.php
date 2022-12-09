@@ -418,9 +418,9 @@ GROUP BY consumerInfo.`group_label` ',
      * @author   zhd
      * @date     2019-07-24 10:48:30
      */
-    public function selectConsumerInfo($consumerId, $birthId = 0)
+    public function selectConsumerInfo($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('config')->query(
             "
@@ -943,9 +943,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->count();
     }
 
-    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = 0)
+    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')

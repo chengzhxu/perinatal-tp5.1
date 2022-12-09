@@ -32,9 +32,9 @@ class AnswerRepo
      * @datetime 2019-08-14 15:11
      *
      */
-    public static function getConsumerAnswers($consumerId, $field = [], $flag = 0, $birthId = 0)
+    public static function getConsumerAnswers($consumerId, $field = [], $flag = 0, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($flag == 1) {
             $query = RiskScreeningAnswerModel::where('consumer_id', $consumerId);
         } else if ($flag == 2) {

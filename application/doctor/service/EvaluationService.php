@@ -114,9 +114,9 @@ class EvaluationService extends base
      * @datetime 2019-08-22 17:12
      *
      */
-    public function addAnswerLog($doctorId, $consumerId, $questionCode, $answer, $answerOld, $birthId = 0)
+    public function addAnswerLog($doctorId, $consumerId, $questionCode, $answer, $answerOld, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $log = [
             'doctor_id'     => $doctorId,
             'consumer_id'   => $consumerId,

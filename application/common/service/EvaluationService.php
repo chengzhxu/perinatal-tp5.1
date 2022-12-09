@@ -157,12 +157,12 @@ class EvaluationService
      * @author   Dylan
      * @datetime 2019-08-03 18:05
      */
-    public function answer($consumerId, $data, $flag = 0, $birthId = 0)
+    public function answer($consumerId, $data, $flag = 0, $birthId = '')
     {
         if (empty($consumerId)) return FALSE;
 
         if (empty($data)) return FALSE;
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $list = [];
         foreach ($data as $item) {

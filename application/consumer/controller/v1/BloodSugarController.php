@@ -1839,12 +1839,12 @@ class BloodSugarController
      * @author   zhd
      * @date     2020-07-23 19:48:30
      */
-    private function chooseFoodRecord($consumerId, $foodId, $type, $birthId = 0)
+    private function chooseFoodRecord($consumerId, $foodId, $type, $birthId = '')
     {
 
         $weiXin = new Weixin();
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $params = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'food_id' => $foodId, 'type' => $type];
         $res    = $weiXin->queryCommon('t_log_choose_food', $params, '*');
         if (empty($res)) {
@@ -1866,11 +1866,11 @@ class BloodSugarController
      * @author   zhd
      * @date     2020-07-23 19:48:30
      */
-    private function chooseMedicineRecord($consumerId, $medicineId, $birthId = 0)
+    private function chooseMedicineRecord($consumerId, $medicineId, $birthId = '')
     {
 
         $weiXin = new Weixin();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $res = $weiXin->queryCommon('t_log_choose_medicine',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'medicine_id' => $medicineId], '*');
         if (empty($res)) {

@@ -1473,7 +1473,7 @@ class StudioController extends UserInfoController
         self::returnMsg();
     }
 
-    public function changeGroupUtil($consumerId, $group, $originalGroup, $birthId = 0)
+    public function changeGroupUtil($consumerId, $group, $originalGroup, $birthId = '')
     {
         if ($group != $originalGroup) {
             $weiXin = new Weixin();
@@ -1482,7 +1482,7 @@ class StudioController extends UserInfoController
                 ['id' => $consumerId, 'is_delete' => 0],
                 ['group_label' => $group]
             );
-            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
             // 查询用户热卡记录表
             $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -1790,10 +1790,10 @@ class StudioController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function riskIllnessAge($age, $consumerId, $birthId = 0)
+    private function riskIllnessAge($age, $consumerId, $birthId = '')
     {
         $weiXin = new Weixin();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         // 进行高危疾病标签中 删除 高龄标签
         $riskIllnessId = $weiXin->queryCommon('t_risk_screening_result',
             [
@@ -1804,7 +1804,7 @@ class StudioController extends UserInfoController
         $advancedAge   = FALSE;
         $lessAge       = FALSE;
         $isRisk        = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ( !$isRisk) {
             return;
         } else {

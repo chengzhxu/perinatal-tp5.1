@@ -1177,7 +1177,7 @@ class BloodSugarController extends UserInfoController
         }
     }
 
-    private function resentFiledList($result, $reportCode, $startDate, $endDate, $consumerId, $birthId = 0)
+    private function resentFiledList($result, $reportCode, $startDate, $endDate, $consumerId, $birthId = '')
     {
 
         $bloodSugarModel = new BloodSugarModel();
@@ -1186,7 +1186,7 @@ class BloodSugarController extends UserInfoController
             ['report_code' => $reportCode, 'is_delete' => 0, 'op_status' => 0],
             'indicator_code indicatorCode, one_day_only oneDayOnly'
         );
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $template = [];
         if (empty($res)) {
@@ -1460,7 +1460,7 @@ class BloodSugarController extends UserInfoController
      * @param $recordCode
      * @return array
      */
-    private function curveDataConversion($where, $value, $userInfo, $recordCode, $birthId = 0)
+    private function curveDataConversion($where, $value, $userInfo, $recordCode, $birthId = '')
     {
 
         $where['result.record_type'] = $value['indicatorCodeList'];
@@ -1468,7 +1468,7 @@ class BloodSugarController extends UserInfoController
         // 查询
         $bloodSugarModel = new BloodSugarModel();
         $recordDate      = $bloodSugarModel->querySpecifiedInfo($where, 'max(record_date) recordDateMax');
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         // 如果为空 则直接将空结果集放入结果集合中
         if (empty($recordDate) || $recordDate[0]['recordDateMax'] == NULL) {

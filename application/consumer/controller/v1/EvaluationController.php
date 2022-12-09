@@ -87,7 +87,7 @@ class EvaluationController extends Controller
         $consumer->save();
 
         //更新胎次组别
-        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], ['group_label' => $groupItem])
+        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], ['group_label' => $groupItem]);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',

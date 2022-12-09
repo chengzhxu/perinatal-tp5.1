@@ -121,9 +121,9 @@ class InterventionModel
         return $subSql;
     }
 
-    public function queryConsumerLastWeight($consumerId, $birthId = 0)
+    public function queryConsumerLastWeight($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $result = Db::name('t_consumer_weight')
             ->where(['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => $birthId])
@@ -307,7 +307,7 @@ class InterventionModel
 
     public function getDistributionList($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_log_intervention')
             ->where(

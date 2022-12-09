@@ -96,7 +96,7 @@ class StudioService
     /**
      * 用户筛查列表
      */
-    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType, $isVip, $outpatientId)
+    public function getConsumerDictList($consumerId, $userInfo, $hospitalId, $hospitalVersionType, $isVip, $outpatientId, $birthId = '')
     {
         $dictList = $this->getCenterList($consumerId, $userInfo);
 
@@ -133,19 +133,19 @@ class StudioService
                     $visitParam = ['consumerId' => $consumerId];
                     switch ($dict['item_key']) {
                         case 'risk_screening':          //高危
-                            if ($visitModel->getRiskList($visitParam)) $isDidDict = 1;
+                            if ($visitModel->getRiskList($visitParam, $birthId)) $isDidDict = 1;
                             break;
                         case 'gdm':          //GDM
-                            if ($visitModel->getInterventionList($visitParam)) $isDidDict = 1;
+                            if ($visitModel->getInterventionList($visitParam, $birthId)) $isDidDict = 1;
                             break;
                         case 'ffq':          //FFQ
-                            if ($visitModel->getFfqList($visitParam)) $isDidDict = 1;
+                            if ($visitModel->getFfqList($visitParam, $birthId)) $isDidDict = 1;
                             break;
                         case 'accurate':          //孕期营养
-                            if ($visitModel->getFoodList($visitParam)) $isDidDict = 1;
+                            if ($visitModel->getFoodList($visitParam, $birthId)) $isDidDict = 1;
                             break;
                         case 'weight':          //体重
-                            if ($visitModel->getWeightList($visitParam)) $isDidDict = 1;
+                            if ($visitModel->getWeightList($visitParam, $birthId)) $isDidDict = 1;
                             break;
                     }
                 }
@@ -478,7 +478,7 @@ class StudioService
     /**
      * 获取用户指定日期数据记录
      */
-    public function getConsumerRecordByDate(array $params)
+    public function getConsumerRecordByDate(array $params, $birthId = 0)
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息传入失败'];
@@ -491,10 +491,10 @@ class StudioService
             $bloodPressureData   = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
 
             $result = [
-                'bloodResult'         => $this->getConsumerBloodRecordByDate($params['consumerId'], $date),
-                'weightResult'        => $this->getConsumerWeightRecordByDate($params['consumerId'], $date),
-                'sportsResult'        => $this->getConsumerSportsRecordByDate($params['consumerId'], $date),
-                'kcalResult'          => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo),
+                'bloodResult'         => $this->getConsumerBloodRecordByDate($params['consumerId'], $date, $birthId),
+                'weightResult'        => $this->getConsumerWeightRecordByDate($params['consumerId'], $date, $birthId),
+                'sportsResult'        => $this->getConsumerSportsRecordByDate($params['consumerId'], $date, $birthId),
+                'kcalResult'          => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo, $birthId),
                 'bloodPressureResult' => $bloodPressureData
             ];
 
@@ -570,24 +570,25 @@ class StudioService
     {
         if ( !$toolType || !$consumerInfo) return [];
         if ( !$date) $date = date('Y-m-d', time());
+        $birthId = $consumerInfo['birthId'];
 
         $result = NULL;
 
         switch ($toolType) {
             case 'weight_tool':         //体重
-                $result = $this->getConsumerWeightRecordByDate($consumerInfo['id'], $date);
+                $result = $this->getConsumerWeightRecordByDate($consumerInfo['id'], $date, $birthId);
                 break;
             case 'dietary_tool':         //膳食
-                $result = $this->getKcalRecordByDate($consumerInfo['id'], $date, $consumerInfo);
+                $result = $this->getKcalRecordByDate($consumerInfo['id'], $date, $consumerInfo, $birthId);
                 break;
             case 'blood_sugar_tool':         //血糖
-                $result = $this->getConsumerBloodRecordByDate($consumerInfo['id'], $date);
+                $result = $this->getConsumerBloodRecordByDate($consumerInfo['id'], $date, $birthId);
                 break;
             case 'sports_tool':         //运动
-                $result = $this->getConsumerSportsRecordByDate($consumerInfo['id'], $date);
+                $result = $this->getConsumerSportsRecordByDate($consumerInfo['id'], $date, $birthId);
                 break;
             case 'blood_pressure_tool':         //血压
-                $bpWhere             = ['consumer_id' => $consumerInfo['id'], 'date' => $date];
+                $bpWhere             = ['consumer_id' => $consumerInfo['id'], 'date' => $date, 'delivery_id' => $birthId];
                 $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
                 $result              = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : NULL;
                 break;
@@ -600,12 +601,12 @@ class StudioService
     /**
      * 获取用户记录列表数据（我的记录）
      */
-    public function getRecordsByConsumer($consumerInfo, $birthId = 0)
+    public function getRecordsByConsumer($consumerInfo, $birthId = '')
     {
         try {
             if ( !$consumerInfo) return [];
 
-            if ( !$birthId) $birthId = $consumerInfo['birthId'];
+            if ( !is_numeric($birthId)) $birthId = $consumerInfo['birthId'];
 
             $hospitalModel = new HospitalModel();
             $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);
@@ -672,12 +673,12 @@ class StudioService
         }
     }
 
-    private function getConsumerRecord($toolType, $userInfo, $birthId = 0)
+    private function getConsumerRecord($toolType, $userInfo, $birthId = '')
     {
         if ( !$toolType || !$userInfo) return [];
 
         $result = NULL;
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         switch ($toolType) {
             case 'weight_tool':         //体重
@@ -750,11 +751,11 @@ class StudioService
     /**
      * 获取最近的用药记录
      */
-    public function getLastMedicineByConsumer($consumerId, $birthId = 0)
+    public function getLastMedicineByConsumer($consumerId, $birthId = '')
     {
         if ( !$consumerId) return [];
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $sql = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
                         result.record_value recordValue, result.value_unit valueUnit, result.extra_type extraType
                         from t_user_record_result result 
@@ -814,12 +815,11 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerBloodRecordByDate($consumerId, $date)
+    private function getConsumerBloodRecordByDate($consumerId, $date, $birthId = 0)
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $birthId  = findConsumerLastDeliveryId($consumerId);
         $bloodSql = "select r.record_value, r.value_unit, i.indicator_name 
                             from t_user_record_result r 
                             inner join t_user_indicator i on i.indicator_code = r.record_type 
@@ -846,12 +846,11 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerWeightRecordByDate($consumerId, $date)
+    private function getConsumerWeightRecordByDate($consumerId, $date, $birthId = 0)
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
         $sql     = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
                    and delivery_id = {$birthId} and is_delete = 0 order by record_date desc limit 2";
         $res     = (new Weixin())->queryBySql($sql);
@@ -884,12 +883,11 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerSportsRecordByDate($consumerId, $date)
+    private function getConsumerSportsRecordByDate($consumerId, $date, $birthId = 0)
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
-        $birthId = findConsumerLastDeliveryId($consumerId);
         $sql     = "select sum(r.record_value) recordValue from t_user_record_result r 
                 inner join t_user_indicator i on i.indicator_code = r.record_type 
             where i.report_code = 'motion_record' and r.record_date = '" . $date . "'
@@ -909,14 +907,13 @@ class StudioService
     /**
      * 指定日期膳食摄入情况
      */
-    private function getKcalRecordByDate($consumerId, $date, $userInfo)
+    private function getKcalRecordByDate($consumerId, $date, $userInfo, $birthId = 0)
     {
         if ( !$consumerId || !$userInfo) return [];
         if ( !$date) $date = date('Y-m-d', time());
 
         $model   = new Weixin();
         $group   = $userInfo['group_label'];
-        $birthId = $this->findConsumerNextVisit($consumerId);
         // 查询用户热卡记录表
         $userKcalSummary = $model->queryCommon('t_user_kcal_summary',
             [

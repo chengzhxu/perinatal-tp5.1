@@ -69,7 +69,7 @@ class ConsumerWeightRepo extends base
      * @datetime 2019-08-13 14:34
      *
      */
-    public static function getMonthWeight($consumerId, $yearMonth = NULL, $birthId = 0)
+    public static function getMonthWeight($consumerId, $yearMonth = NULL, $birthId = '')
     {
         if (empty($yearMonth)) { // 默认当月
             $startDate = date('Y-m-01');
@@ -78,7 +78,7 @@ class ConsumerWeightRepo extends base
         }
 
         $endDate = date('Y-m-01', strtotime($startDate . ' +1 month'));
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weights = ConsumerWeightModel::where('consumer_id', '=', $consumerId)
             ->field(['record_date' => 'date', 'weight'])
@@ -602,12 +602,12 @@ class ConsumerWeightRepo extends base
     /**
      * 删除体重记录
      */
-    public function delRecord($consumerId, $date, $birthId = 0)
+    public function delRecord($consumerId, $date, $birthId = '')
     {
         try {
             if ( !$consumerId || !$date) return FALSE;
 
-            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $where = [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,

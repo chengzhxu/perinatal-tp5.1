@@ -192,12 +192,12 @@ class AccurateMethodService
         return [];
     }
 
-    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [], $birthId = 0)
+    public function calculate($consumerId, $startDate, $endDate, $lastMenstrual, $summary = [], $birthId = '')
     {
         $bloodSugarModel = new BloodSugarModel();
 
         if ($summary == []) {
-            if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $summary = $bloodSugarModel->selectCommon('t_user_kcal_summary',
                 [
                     ['consumer_id', '=', $consumerId],
@@ -327,9 +327,9 @@ class AccurateMethodService
         return $nutrient;
     }
 
-    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate, $birthId = 0)
+    public function addNutrientValue($otherArray, $consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 计算两个日期之前相差的天数
         $difference = 1;

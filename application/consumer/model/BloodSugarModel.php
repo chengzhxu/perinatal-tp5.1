@@ -113,9 +113,9 @@ class BloodSugarModel
      * @author   zhd
      * @date     2020-07-08 18:01:30
      */
-    public function getDateRecordByFood($date, $consumerId, $birthId = 0)
+    public function getDateRecordByFood($date, $consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -144,9 +144,9 @@ class BloodSugarModel
      * @author   zhd
      * @date     2020-07-08 18:01:30
      */
-    public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode, $birthId = 0)
+    public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -171,9 +171,9 @@ class BloodSugarModel
             ->select();
     }
 
-    public function getMaxRecordTime($consumerId, $birthId = 0)
+    public function getMaxRecordTime($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_record_result')
             ->alias('result')
@@ -276,9 +276,9 @@ class BloodSugarModel
      * @author   zhd
      * @date
      */
-    public function queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId = 0)
+    public function queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -332,9 +332,9 @@ class BloodSugarModel
      * @author   zhd
      * @date
      */
-    public function queryOtherNutrition($consumerId, $startDate, $endDate, $birthId = 0)
+    public function queryOtherNutrition($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -375,9 +375,9 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate, $birthId = 0)
+    public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_kcal_summary')
             ->where(
@@ -395,9 +395,9 @@ class BloodSugarModel
             ->select();
     }
 
-    public function getKcalByDateBefore($consumerId, $date, $birthId = 0)
+    public function getKcalByDateBefore($consumerId, $date, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_log_intervention')
             ->where(
@@ -414,9 +414,9 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getKcalByDateAfter($consumerId, $date, $birthId = 0)
+    public function getKcalByDateAfter($consumerId, $date, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_log_intervention')
             ->where(
@@ -446,9 +446,9 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize, $birthId = 0)
+    public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name($table)
             ->alias('food')
@@ -461,9 +461,9 @@ class BloodSugarModel
 
     }
 
-    public function firstBloodSugarInfo($consumerId, $birthId = 0)
+    public function firstBloodSugarInfo($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_indicator')
             ->alias('indicator')
@@ -484,9 +484,9 @@ class BloodSugarModel
             ->find();
     }
 
-    public function getMealType($consumerId, $date, $birthId = 0)
+    public function getMealType($consumerId, $date, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_record_result')
             ->alias('result')
@@ -505,9 +505,9 @@ class BloodSugarModel
             ->select();
     }
 
-    public function bloodSugarList($consumerId, $type, $page, $pageSize, $birthId = 0)
+    public function bloodSugarList($consumerId, $type, $page, $pageSize, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $signType = 8;
 
@@ -528,9 +528,9 @@ class BloodSugarModel
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function getMaxRecodeTime($consumerId, $recordCode, $birthId = 0)
+    public function getMaxRecodeTime($consumerId, $recordCode, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_indicator')
             ->join('indicator')

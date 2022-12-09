@@ -683,10 +683,10 @@ class VisitController extends UserInfoController
         }
     }
 
-    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate, $outpatientId, $birthId = 0)
+    private function checkConsumerVisitIsExist($conusmerId, $docId, $appointmentDate, $outpatientId, $birthId = '')
     {
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($conusmerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($conusmerId);
         $result = ConsumerVisitModel::where(
             [
                 "appointment_date"  => $appointmentDate,

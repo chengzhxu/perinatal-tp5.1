@@ -17,9 +17,9 @@ use think\Db;
 class StandardRecordModel
 {
 
-    public function getIllness($consumerId, $groupLabel, $birthId = 0)
+    public function getIllness($consumerId, $groupLabel, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_consumer_illness')
             ->alias('illness')

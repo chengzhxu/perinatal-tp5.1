@@ -83,13 +83,13 @@ class EventService
      * @author   zhd
      * @date     2020-6-1 17:56:30
      */
-    private function weightWarning($consumer, $weightChange, $gestationAge, $birthId = 0)
+    private function weightWarning($consumer, $weightChange, $gestationAge, $birthId = '')
     {
         $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
         $curveWeight   = $weightService->lastCurveWeight($consumer->id);
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumer->id);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $isLast = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
             $isLast = 1;
@@ -346,12 +346,12 @@ class EventService
         return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
     }
 
-    private function kcalCalculate($data, $birthId = 0)
+    private function kcalCalculate($data, $birthId = '')
     {
         $weiXin = new Weixin();
 
         // 1. 查询该条记录的信息
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($data['consumerId']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $queryWhere = [
             'consumer_id' => $data['consumerId'],
             'delivery_id' => $birthId,

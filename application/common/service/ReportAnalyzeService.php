@@ -21,14 +21,14 @@ class ReportAnalyzeService
 {
 
 
-    public function handle($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = 0)
+    public function handle($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = '')
     {
 
         $now    = date('Y-m-d', time());
         $weiXin = new Weixin();
 
         $flag = FALSE;
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         // $first 为null 则表示gdm为完成
         $where = [
             'consumer_id'     => $consumerId,
@@ -67,11 +67,11 @@ class ReportAnalyzeService
         }
     }
 
-    public function cancel($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = 0)
+    public function cancel($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = '')
     {
 
         $weiXin = new Weixin();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
             'consumer_id'     => $consumerId,
             'delivery_id'     => $birthId,

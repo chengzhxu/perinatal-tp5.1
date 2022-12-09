@@ -17,9 +17,9 @@ use think\Db;
 class AccurateMethodModel
 {
 
-    public function getAccurateReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = 0)
+    public function getAccurateReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_food_accurate')
             ->alias('accurate')
@@ -40,9 +40,9 @@ class AccurateMethodModel
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function queryContinuousDate($consumerId, $date, $birthId = 0)
+    public function queryContinuousDate($consumerId, $date, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_kcal_summary')
             ->where(
@@ -58,9 +58,9 @@ class AccurateMethodModel
             ->select();
     }
 
-    public function queryRecordDate($consumerId, $birthId = 0)
+    public function queryRecordDate($consumerId, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::query("
         
@@ -96,9 +96,9 @@ FROM
         ");
     }
 
-    public function queryRecordDateMonth($consumerId, $recordDate, $birthId = 0)
+    public function queryRecordDateMonth($consumerId, $recordDate, $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         return Db::query("
         
         SELECT DISTINCT 

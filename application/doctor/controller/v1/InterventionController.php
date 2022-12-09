@@ -1180,9 +1180,9 @@ class InterventionController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function addOgttException($consumerId, $birthId = 0)
+    private function addOgttException($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
         $ogtt   = $weiXin->queryCommon('t_consumer_illness',
             [

@@ -170,10 +170,10 @@ class WeightService
      * @author   Dylan
      * @datetime 2019-08-14 20:55
      */
-    public function resetWeight(WxConsumerInfoModel $consumer, $birthId = 0)
+    public function resetWeight(WxConsumerInfoModel $consumer, $birthId = '')
     {
         $consumerId = $consumer->id;
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
@@ -244,7 +244,7 @@ class WeightService
      * @datetime 2019-08-17 15:00
      *
      */
-    public function resetCurve($consumerId, $bmi, $isUpdate = FALSE, $birthId = 0)
+    public function resetCurve($consumerId, $bmi, $isUpdate = FALSE, $birthId = '')
     {
 //        $weights = CalculatUtil::curve($bmi);
         $weights = $this->getWeightCurve($bmi);
@@ -252,7 +252,7 @@ class WeightService
         if (empty($consumerId) || empty($weights)) {
             return FALSE;
         }
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
 //        $where = ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0];
 //        $item = ConsumerPregnancyWeightModel::where($where)->find();
@@ -492,9 +492,9 @@ class WeightService
      * @datetime 2019-08-15 15:43
      *
      */
-    public function lastCurveWeight($consumerId, $birthId = 0)
+    public function lastCurveWeight($consumerId, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return ConsumerPregnancyWeightRepo::lastCurveWeight($consumerId, $birthId);
     }

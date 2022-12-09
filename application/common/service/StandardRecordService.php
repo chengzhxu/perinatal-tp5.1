@@ -22,11 +22,11 @@ use app\utils\Constant;
 class StandardRecordService
 {
 
-    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid, $groupLabel = '', $birthId = 0)
+    public static function standardRecord($answerList, $consumerId, $pregnancy, $reportId, $recordType, $reportType, $uuid, $groupLabel = '', $birthId = '')
     {
 
         $weiXin = new Weixin();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $insert = [
             'report_id'       => $reportId,
             'record_type'     => $recordType,
@@ -69,10 +69,10 @@ class StandardRecordService
         }
     }
 
-    public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId = 0)
+    public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId = '')
     {
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if (empty($answerList)) {
             return [];
         }
@@ -160,9 +160,9 @@ class StandardRecordService
         return $result;
     }
 
-    public function getStandardInfoResult($reportId, $consumerId, $type, $birthId = 0)
+    public function getStandardInfoResult($reportId, $consumerId, $type, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -193,9 +193,9 @@ class StandardRecordService
         }
     }
 
-    public function getStandardInfoResultByOp($operationToken, $consumerId, $type, $birthId = 0)
+    public function getStandardInfoResultByOp($operationToken, $consumerId, $type, $birthId = '')
     {
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -236,11 +236,11 @@ class StandardRecordService
      * @date 2020-11-26 15:52:30
      * @name time
      */
-    public function lifeAndSport($ffqId, $consumerId, $birthId = 0)
+    public function lifeAndSport($ffqId, $consumerId, $birthId = '')
     {
         $lifeList  = [];
         $sportList = [];
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
         $standard        = $bloodSugarModel->selectCommon('t_standard_record_info',
@@ -272,10 +272,10 @@ class StandardRecordService
         return ['life' => $lifeList, 'sport' => ['sportList' => $sportList]];
     }
 
-    public function getLastLifeAndSport($consumerId, $birthId = 0)
+    public function getLastLifeAndSport($consumerId, $birthId = '')
     {
         $accurateMethodModel = new AccurateMethodModel();
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $standard  = $accurateMethodModel->getLastLifeSport($consumerId, $birthId);
         $lifeList  = [];
         $sportList = [];

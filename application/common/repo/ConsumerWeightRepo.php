@@ -31,9 +31,9 @@ class ConsumerWeightRepo
      * @datetime 2019-08-15 17:10
      *
      */
-    public static function getConsumerWeight($consumerId, $where = [], $orderBy = [], $birthId = 0)
+    public static function getConsumerWeight($consumerId, $where = [], $orderBy = [], $birthId = '')
     {
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if (isset($where[0])) {
             $where[] = ['is_delete', '=', 0];
             $where[] = ['delivery_id', '=', $birthId];
@@ -67,11 +67,11 @@ class ConsumerWeightRepo
      * @datetime 2019-08-15 17:10
      *
      */
-    public static function getConsumerWeights($consumerId, $where = [], $orderBy = [], $birthId = 0)
+    public static function getConsumerWeights($consumerId, $where = [], $orderBy = [], $birthId = '')
     {
         $where[] = ['is_delete', '=', 0];
 
-        if(!$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $query = ConsumerWeightModel::where('consumer_id', $consumerId)
             ->where('delivery_id', '=', $birthId)
             ->field(['record_date', 'weight'])
