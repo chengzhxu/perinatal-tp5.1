@@ -24,7 +24,7 @@ class RiskScreeningService
      * @author   zhd
      * @date 2021-04-03 19:43:30
      */
-    public function getAnswerList($consumerId, $flag = 0, $birthId = 0)
+    public function getAnswerList($consumerId, $flag = 0, $birthId = '')
     {
         $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag, $birthId);
 

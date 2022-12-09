@@ -322,7 +322,7 @@ class AccurateMethodController extends UserInfoController
             $save['evaluate_result'] = json_encode($resultTxt, JSON_UNESCAPED_UNICODE);
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate');
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', -1, -1, $save['is_save']);
 
         } else {
             $reportId = $param['reportId'];

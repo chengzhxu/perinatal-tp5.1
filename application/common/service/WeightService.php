@@ -473,7 +473,7 @@ class WeightService
      * @datetime 2019-09-17
      *
      */
-    public function lastWeight($consumerId, $birthId = 0)
+    public function lastWeight($consumerId, $birthId = '')
     {
         $orderBy = ['record_date' => 'DESC'];
 

@@ -110,9 +110,9 @@ Route::group(
     ':version/doctor/evaluation',
     function () {
         // 查询测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
+        Route::rule('/consumer', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
         // 修改测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
+        Route::rule('/consumer', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
         // 医生查看妈妈体重曲线
         Route::rule('/consumer/weightCurve', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
             ['consumerId' => '\d+']

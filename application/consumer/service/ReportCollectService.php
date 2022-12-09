@@ -14,16 +14,16 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $reportId, $type, $isSend = -1, $isPrint = -1, $isDelete = -1)
+    public function syncReport($consumerId, $reportId, $type, $isSend = -1, $isPrint = -1, $isDelete = -1, $isSave = -1)
     {
-        $this->collectReportByConsumer($consumerId, $type, $reportId, $isSend, $isPrint, $isDelete);
+        $this->collectReportByConsumer($consumerId, $type, $reportId, $isSend, $isPrint, $isDelete, $isSave);
     }
 
 
     /**
      * 汇总用户报表
      */
-    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $isSend = -1, $isPrint = -1, $isDelete = -1)
+    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $isSend = -1, $isPrint = -1, $isDelete = -1, $isSave = -1)
     {
         try {
             if ( !$consumerId) return FALSE;
@@ -36,7 +36,7 @@ class ReportCollectService
             $tabArr = [
                 [
                     'tab'  => 't_weight_report',
-                    'col'  => ', record_date, is_print, sender, current_gestational_week, current_group',
+                    'col'  => ', record_date, is_print, is_save, sender, current_gestational_week, current_group',
                     'type' => 'weight',
 //                    'extension' => ['current_group', 'current_gestational_week']
                 ],
@@ -48,7 +48,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_ffq_questionnaire_result',
-                    'col'  => ', is_print, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
+                    'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
                     'type' => 'ffq',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
@@ -61,13 +61,13 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_blood_report',
-                    'col'  => ', record_date, is_print, sender, pregnancy_state, current_gestational_week',
+                    'col'  => ', record_date, is_print, is_save, sender, pregnancy_state, current_gestational_week',
                     'type' => 'blood',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state']
                 ],
                 [
                     'tab'  => 't_food_accurate',
-                    'col'  => ', is_print, sender, current_gestational_week, current_group, channel_type, edition_record',
+                    'col'  => ', is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record',
                     'type' => 'accurate',
 //                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
                 ],
@@ -129,6 +129,7 @@ class ReportCollectService
                         if ($isSend >= 0 && $cpRes['is_send'] !== $isSend) $cpSet['is_send'] = $isSend;
                         if ($isPrint >= 0 && $cpRes['is_print'] !== $isPrint) $cpSet['is_print'] = $isPrint;
                         if ($isDelete >= 0 && $cpRes['is_delete'] !== $isDelete) $cpSet['is_delete'] = $isDelete;
+                        if ($isSave >= 0 && $cpRes['is_save'] !== $isSave) $cpSet['is_save'] = $isSave;
 
                         if ($cpSet) $model->updateCommon($this->table, ['id' => $cpRes['id']], $cpSet);
                     } else {
@@ -148,6 +149,7 @@ class ReportCollectService
                             'is_send'     => $report['is_send'],
                             'doctor_id'   => $report['sender'],
                             'is_print'    => isset($report['is_print']) ? $report['is_print'] : 0,
+                            'is_save'     => isset($report['is_save']) ? $report['is_save'] : -1,
                             'is_delete'   => !empty($report['is_delete']) ? $report['is_delete'] : 0,
                             'create_time' => $report['create_time'],
                             'extension'   => json_encode($report, JSON_UNESCAPED_UNICODE)

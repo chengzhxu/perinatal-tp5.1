@@ -72,9 +72,9 @@ class EvaluationController extends UserInfoController
      * @datetime 2019-08-14 14:46
      *
      */
-    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId, RiskScreeningService $riskScreeningService)
+    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
-
+        $consumerId = $request->get('consumerId');
         // 1.获取孕妇基本信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         if (empty($consumer)) {
@@ -84,12 +84,13 @@ class EvaluationController extends UserInfoController
         if ($consumer->is_evaluation == 0 && $consumer->is_audit == 0) {
             self::returnMsg(5602);
         }
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $userInfo = $this->userInfo;
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
         if ( !is_null($lastWeight)) {
             $nowWeight = $lastWeight->weight;
         } else {
@@ -111,7 +112,7 @@ class EvaluationController extends UserInfoController
         $baseInfo['bmiRange']           = $bmiRange;
         $baseInfo['registrationNumber'] = $consumer->registration_number;
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($consumerId);
+        $answers = $riskScreeningService->getAnswerList($consumerId, 0, $birthId);
 
         $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
 
@@ -163,12 +164,13 @@ class EvaluationController extends UserInfoController
      * @datetime 2019-08-14 15:37
      *
      */
-    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService, $consumerId)
+    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
         $params = $request->param();
 
-        $baseInfo  = $params['baseInfo'];
-        $questions = $params['questionList'];
+        $consumerId = $params['consumerId'];
+        $baseInfo   = $params['baseInfo'];
+        $questions  = $params['questionList'];
 
         // 1.参数校验
         $validate = new ConsumerInfoValidate();

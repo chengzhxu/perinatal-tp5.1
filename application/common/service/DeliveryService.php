@@ -350,6 +350,8 @@ class DeliveryService
             $consumer->pregnancy_weight = $params['pregnancyWeight'];
             $weightService->resetWeight($consumer, $deliveryId);
 
+            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), 0);
+
             Db::commit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -482,7 +484,7 @@ class DeliveryService
                 'delivery_id' => $params['deliveryId'],
                 'is_delete'   => 0
             ];
-            $field = 'report_id reportId, report_date reportDate, type, is_send isSend, is_print isPrint';
+            $field = 'report_id reportId, report_date reportDate, type, is_send isSend, is_print isPrint, is_save isSave';
             $order = 'report_date desc, create_time desc';
 
             return (new Weixin())->selectCommon(

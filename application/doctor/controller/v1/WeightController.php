@@ -267,7 +267,7 @@ class WeightController extends UserInfoController
                     'weight_flag'              => $param['weightFlag']
                 ]
             );
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight');
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 0, 0, 1);
         }
 
         switch ($param['type']) {

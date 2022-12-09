@@ -123,7 +123,8 @@ class BloodReportController extends UserInfoController
         $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
         $isSend = isset($update['is_send']) ? $update['is_send'] : -1;
         $isPrint = isset($update['is_print']) ? $update['is_print'] : -1;
-        (new ReportCollectService())->syncReport($param['consumerId'], $param['reportId'], 'blood', $isSend, $isPrint);
+        $isSave = isset($update['is_save']) ? $update['is_save'] : -1;
+        (new ReportCollectService())->syncReport($param['consumerId'], $param['reportId'], 'blood', $isSend, $isPrint, $isSave);
 
         self::returnMsg();
     }
