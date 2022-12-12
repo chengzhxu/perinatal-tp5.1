@@ -228,7 +228,7 @@ class RiskScreeningController extends UserInfoController
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
         if ($report) {
             $weiXin->updateCommon('t_risk_screening_result', ['id' => $report['id']], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
-            (new ReportCollectService())->syncReport($consumerId, $report['id'], 'risk', 1);
+            (new ReportCollectService())->syncReport($consumerId, $report['id'], 'risk', ['isSend' => 1, 'sender' => $this->userInfo['id']]);
         }
 
         $array = [

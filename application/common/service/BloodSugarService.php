@@ -511,7 +511,7 @@ class BloodSugarService extends AbstractWarning
         ];
 
         $reportId = $this->weiXin->insertCommon('t_blood_report', $report);
-        (new ReportCollectService())->syncReport($userInfo['consumerId'], $reportId, 'blood', $report['is_send'], $report['is_save']);
+        (new ReportCollectService())->syncReport($userInfo['consumerId'], $reportId, 'blood', ['isSend' => $report['is_send'], 'isSave' => $report['is_save']]);
         if ($auto == 1) {
             $this->sendBloodReportMessage($userInfo['realName'], $reportId, $userInfo['consumerId'], $userInfo['openid']);
         }

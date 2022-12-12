@@ -12,7 +12,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
@@ -31,18 +30,18 @@ class BloodReportController extends UserInfoController
     /**
      * 方法描述 血糖报告列表
      *
-     * @author   zhd
-     * @date 2021-11-23 13:45:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-11-23 13:45:30
      */
     public function bloodReportListByDoctor(Request $request)
     {
 
         $consumerId = $request->get('consumerId');
-        $page = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 10);
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 10);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -51,7 +50,7 @@ class BloodReportController extends UserInfoController
         $type = $request->get('type', 0);
 
         $bloodSugarModel = new BloodSugarModel();
-        $list = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize);
+        $list            = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize);
 
         self::returnMsg(200, $list);
     }
@@ -59,11 +58,11 @@ class BloodReportController extends UserInfoController
     /**
      * 方法描述 血糖报告
      *
-     * @author   zhd
-     * @date 2021-11-23 13:45:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-11-23 13:45:30
      */
     public function bloodReportDetailByDoctor(Request $request, BloodSugarService $bloodSugarService)
     {
@@ -80,17 +79,17 @@ class BloodReportController extends UserInfoController
 
     public function operationReportByDoctor(Request $request)
     {
-        $param = $request->put();
+        $param               = $request->put();
         $bloodReportValidate = new BloodReportValidate();
         // 校验 不合法添加信息
-        if (!$bloodReportValidate->scene('operationReport')->check($param)) {
+        if ( !$bloodReportValidate->scene('operationReport')->check($param)) {
 
             self::returnMsg(4400, [], $bloodReportValidate->getError());
         }
 
         $intervention = new InterventionModel();
         $consumerInfo = $intervention->selectConsumerInfo($param['consumerId']);
-        if (empty($consumerInfo) || $consumerInfo == null) {
+        if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
         $weiXin = new Weixin();
@@ -100,13 +99,15 @@ class BloodReportController extends UserInfoController
         }
 
         $update = [];
-        if ($report['hospital_name'] == null) $update['hospital_name'] = $param['hospitalName'];
-        if ($report['outpatient_name'] == null) $update['outpatient_name'] = $param['outpatientName'];
+        if ($report['hospital_name'] == NULL) $update['hospital_name'] = $param['hospitalName'];
+        if ($report['outpatient_name'] == NULL) $update['outpatient_name'] = $param['outpatientName'];
 
         switch ($param['operationType']) {
-            case 2 : $update['is_print'] = 1;break;
+            case 2 :
+                $update['is_print'] = 1;
+                break;
             case 3 :
-                if ($report['sender'] == null) $update['sender'] = $this->userInfo['id'];
+                if ($report['sender'] == NULL) $update['sender'] = $this->userInfo['id'];
                 $update['is_send'] = 1;
                 (new BloodSugarService())->sendBloodReportMessage($consumerInfo['realName'], $param['reportId'], $param['consumerId'], $param['reportId']);
                 break;
@@ -116,15 +117,18 @@ class BloodReportController extends UserInfoController
                 self::returnMsg(4400);
         }
         if ($report['is_save'] == 0) {
-            $update['is_save'] = 1;
+            $update['is_save']       = 1;
             $update['doctor_advice'] = $param['doctorAdvice'];
         }
 
         $weiXin->updateCommon('t_blood_report', ['id' => $param['reportId']], $update);
-        $isSend = isset($update['is_send']) ? $update['is_send'] : -1;
-        $isPrint = isset($update['is_print']) ? $update['is_print'] : -1;
-        $isSave = isset($update['is_save']) ? $update['is_save'] : -1;
-        (new ReportCollectService())->syncReport($param['consumerId'], $param['reportId'], 'blood', $isSend, $isPrint, $isSave);
+
+        $syncParams = [];
+        if (isset($update['is_send'])) $syncParams['isSend'] = $update['is_send'];
+        if (isset($update['is_print'])) $syncParams['isPrint'] = $update['is_print'];
+        if (isset($update['is_save'])) $syncParams['isSave'] = $update['is_save'];
+        if (isset($update['sender'])) $syncParams['sender'] = $update['sender'];
+        (new ReportCollectService())->syncReport($param['consumerId'], $param['reportId'], 'blood', $syncParams);
 
         self::returnMsg();
     }

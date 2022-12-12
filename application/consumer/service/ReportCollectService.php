@@ -14,19 +14,25 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $reportId, $type, $isSend = -1, $isPrint = -1, $isDelete = -1, $isSave = -1)
+    public function syncReport($consumerId, $reportId, $type, $params)
     {
-        $this->collectReportByConsumer($consumerId, $type, $reportId, $isSend, $isPrint, $isDelete, $isSave);
+        $this->collectReportByConsumer($consumerId, $type, $reportId, $params);
     }
 
 
     /**
      * 汇总用户报表
      */
-    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $isSend = -1, $isPrint = -1, $isDelete = -1, $isSave = -1)
+    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $opParams = [])
     {
         try {
             if ( !$consumerId) return FALSE;
+
+            $isSend   = isset($opParams['isSend']) ? $opParams['isSend'] : -1;
+            $isPrint  = isset($opParams['isPrint']) ? $opParams['isPrint'] : -1;
+            $isDelete = isset($opParams['isDelete']) ? $opParams['isDelete'] : -1;
+            $isSave   = isset($opParams['isSave']) ? $opParams['isSave'] : -1;
+            $sender   = isset($opParams['sender']) ? $opParams['sender'] : NULL;
 
             $model     = new Weixin();
             $pregnancy = Constant::PREGNANCY_STATE;
@@ -130,6 +136,7 @@ class ReportCollectService
                         if ($isPrint >= 0 && $cpRes['is_print'] !== $isPrint) $cpSet['is_print'] = $isPrint;
                         if ($isDelete >= 0 && $cpRes['is_delete'] !== $isDelete) $cpSet['is_delete'] = $isDelete;
                         if ($isSave >= 0 && $cpRes['is_save'] !== $isSave) $cpSet['is_save'] = $isSave;
+                        if ($sender && $cpRes['doctor_id'] !== $sender) $cpSet['doctor_id'] = $sender;
 
                         if ($cpSet) $model->updateCommon($this->table, ['id' => $cpRes['id']], $cpSet);
                     } else {

@@ -168,6 +168,8 @@ class RiskScreeningController
                 ];
 
             }
+            $weiXin->updateCommon('t_screening_standard_record',
+                ['report_id' => $reportId, 'is_delete' => 0], ['is_delete' => 1]);
             $weiXin->insertAllCommon('t_screening_standard_record', $standard);
         }
 

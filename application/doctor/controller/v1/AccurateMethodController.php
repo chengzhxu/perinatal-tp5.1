@@ -322,7 +322,7 @@ class AccurateMethodController extends UserInfoController
             $save['evaluate_result'] = json_encode($resultTxt, JSON_UNESCAPED_UNICODE);
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', -1, -1, $save['is_save']);
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', ['isSave' => $save['is_save']]);
 
         } else {
             $reportId = $param['reportId'];
@@ -332,7 +332,7 @@ class AccurateMethodController extends UserInfoController
             // 打印报告
             case 2:
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', -1, 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', ['isPrint' => 1]);
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
@@ -346,7 +346,7 @@ class AccurateMethodController extends UserInfoController
             // 发送报告
             case 3:
                 $weiXin->updateCommon('t_food_accurate', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', ['isSend' => 1, 'sender' => $this->userInfo['id']]);
 
                 $array = [
                     'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的膳食指导报告已生成",

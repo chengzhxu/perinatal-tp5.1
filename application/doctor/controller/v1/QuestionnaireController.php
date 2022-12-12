@@ -272,10 +272,13 @@ class QuestionnaireController extends UserInfoController
                 ], 'id');
             if ($report && $data) {
                 $weiXin->updateCommon('t_ffq_questionnaire_result', ['id' => $report['id']], $data);
-                $isSend  = isset($data['is_send']) ? $data['is_send'] : 0;
-                $isPrint = isset($data['is_print']) ? $data['is_print'] : 0;
-                $isSave = isset($data['is_save']) ? $data['is_save'] : -1;
-                (new ReportCollectService())->syncReport($param['consumerId'], $report['id'], 'ffq', $isSend, $isPrint, $isSave);
+
+                $syncParams = [];
+                if (isset($data['is_send'])) $syncParams['isSend'] = $data['is_send'];
+                if (isset($data['is_print'])) $syncParams['isPrint'] = $data['is_print'];
+                if (isset($data['is_save'])) $syncParams['isSave'] = $data['is_save'];
+                if (isset($data['sender'])) $syncParams['sender'] = $data['sender'];
+                (new ReportCollectService())->syncReport($param['consumerId'], $report['id'], 'ffq', $syncParams);
             }
 
             (new ReportAnalyzeService())->have($param['consumerId'], $consumerInfo['pregnancyState'], 'ffq', $questionnaire['id']);

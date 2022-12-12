@@ -267,14 +267,14 @@ class WeightController extends UserInfoController
                     'weight_flag'              => $param['weightFlag']
                 ]
             );
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 0, 0, 1);
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', ['isSave' => 1]);
         }
 
         switch ($param['type']) {
             // 打印报告
             case 2 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', -1, 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', ['isPrint' => 1]);
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
@@ -288,7 +288,7 @@ class WeightController extends UserInfoController
             // 发送报告
             case 3 :
                 $weiXin->updateCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
-                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', 1);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'weight', ['isSend' => 1, 'sender' => $this->userInfo['id']]);
                 $array = [
                     'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的增重指导报告已生成",
                     'keyword1' => $this->userInfo['hospitalName'],
@@ -337,7 +337,7 @@ class WeightController extends UserInfoController
         $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $WeightModel = new WeightModel();
-        $where = ['report.consumer_id' => $consumerId, 'report.delivery_id' => $birthId];
+        $where       = ['report.consumer_id' => $consumerId, 'report.delivery_id' => $birthId];
         $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);
 
         self::returnMsg(200, $data);
