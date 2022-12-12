@@ -17,6 +17,8 @@ use app\common\model\DoctorOperateWeightLogModel;
 use app\common\model\PregnantWeightAdviceModel;
 use app\common\model\PregnantWeightReferenceModel;
 use app\common\model\Weixin;
+use app\common\model\WxConsumerInfoModel;
+use app\common\repo\ConsumerPregnancyWeightRepo;
 use app\common\repo\ConsumerWeightRepo as base;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\WeightService;
@@ -580,12 +582,47 @@ class ConsumerWeightRepo extends base
     {
         try {
             if ( !$consumerId || !$date) return FALSE;
+
+            $model        = new Weixin();
+            $consumerInfo = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual, pregnancy_weight');
+            if ( !$consumerInfo) return FALSE;
+
             $where = [
                 'consumer_id' => $consumerId,
                 'record_date' => $date,
                 'is_delete'   => 0
             ];
-            (new Weixin())->updateCommon('t_consumer_weight', $where, ['is_delete' => 1]);
+            $model = new Weixin();
+
+            $weightInfo = $model->queryCommon('t_consumer_weight', $where, 'record_date');
+            if ( !$weightInfo) return FALSE;
+
+            $model->updateCommon('t_consumer_weight', $where, ['is_delete' => 1]);
+
+            if ($consumerInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+                unset($where['record_date']);
+                $lastWeight = $model->queryCommonOrder('t_consumer_weight', $where, 'weight, record_date', 'record_date desc');
+
+                $nowWeight       = '';
+                $newGestationAge = '';
+                $oldGestationAge = week($consumerInfo['last_menstrual'], strtotime($date), 1);
+                if ($lastWeight) {
+                    $nowWeight       = $lastWeight['weight'];
+                    $newGestationAge = week($consumerInfo['last_menstrual'], strtotime($lastWeight['record_date']), 1);
+                }
+                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['now_weight' => $nowWeight]);
+
+                $ageWhere = [
+                    'consumer_id'   => $consumerId,
+                    'gestation_age' => $oldGestationAge
+                ];
+                if ($newGestationAge && $newGestationAge == $oldGestationAge) {
+                    $weightChange = $lastWeight['weight'] - $consumerInfo['pregnancy_weight'];
+                    ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => $lastWeight['weight'], 'weight_change' => $weightChange], $ageWhere);
+                } else {
+                    ConsumerPregnancyWeightRepo::updateData(['pregnancy_weight' => '', 'weight_change' => ''], $ageWhere);
+                }
+            }
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
