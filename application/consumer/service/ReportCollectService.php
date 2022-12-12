@@ -215,4 +215,39 @@ class ReportCollectService
             return [];
         }
     }
+
+
+    public function syncReportAttribute($consumerId = 0)
+    {
+        try {
+            $tabArr = [
+                'weight'   => 't_weight_report',
+                'ffq'      => 't_ffq_questionnaire_result',
+                'blood'    => 't_blood_report',
+                'accurate' => 't_food_accurate',
+            ];
+
+            $model = new Weixin();
+
+            $sql = "select id, report_id, type from " . $this->table . " where type in ('weight', 'ffq', 'blood', 'accurate')";
+            if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
+            $reports = $model->queryBySql($sql);
+
+            foreach ($reports as $report) {
+                $reportId = $report['report_id'];
+
+                $tab = !empty($tabArr[$report['type']]) ? $tabArr[$report['type']] : '';
+                if ( !$tab) continue;
+
+                $item = $model->queryCommon($tab, ['id' => $reportId], 'is_save');
+                if ( !$item) continue;
+
+                $model->updateCommon($this->table, ['id' => $report['id']], ['is_save' => $item['is_save']]);
+            }
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return $e->getMessage();
+        }
+    }
 }

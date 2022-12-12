@@ -27,6 +27,7 @@ use app\consumer\command\WeightPushDataCommand;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\service\BirthService;
 use app\consumer\service\PushControlService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
@@ -337,7 +338,7 @@ class JobController
                     $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
                     if (count($list) != 0) {
                         foreach ($list as $i => $v) {
-                            $birthId = findConsumerLastDeliveryId($v['consumerId']);
+                            $birthId      = findConsumerLastDeliveryId($v['consumerId']);
                             $intervention = $interventionModel->getDistributionList($v['consumerId'], $birthId);
                             if ( !empty($intervention)) {
                                 if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
@@ -805,5 +806,19 @@ class JobController
         }
     }
 
+
+    public function syncReportAttribute(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            (new ReportCollectService())->syncReportAttribute($consumerId);
+
+        } catch (\Exception $e) {
+            print_r($e);
+            exit();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
 
 }
