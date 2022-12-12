@@ -601,18 +601,34 @@ class DeliveryService
             $delivery = $model->queryCommon('t_delivery_result', $where, '*');
             if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
 
-            $set = [];
-            if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
-            if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
-            if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
-            if (isset($params['oneHourBloodGlucose'])) $set['one_hour_blood_glucose'] = $params['oneHourBloodGlucose'];
-            if (isset($params['twoHourBloodGlucose'])) $set['two_hour_blood_glucose'] = $params['twoHourBloodGlucose'];
-            if (isset($params['pregnancyDate'])) $set['pregnancy_date'] = $params['pregnancyDate'];
+            $set         = [];
+            $consumerSet = [];
+//            if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
+//            if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
+//            if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
+//            if (isset($params['oneHourBloodGlucose'])) $set['one_hour_blood_glucose'] = $params['oneHourBloodGlucose'];
+//            if (isset($params['twoHourBloodGlucose'])) $set['two_hour_blood_glucose'] = $params['twoHourBloodGlucose'];
+            if (isset($params['pregnancyDate'])) {
+                $set['pregnancy_date']         = $params['pregnancyDate'];
+                $consumerSet['last_menstrual'] = $params['pregnancyDate'];
+            }
             if (isset($params['deliveryTime'])) $set['delivery_time'] = $params['deliveryTime'];
-            if (isset($params['registrationNumber'])) $set['registration_number'] = $params['registrationNumber'];
-            if (isset($params['pregnancyWeight'])) $set['pregnancy_weight'] = $params['pregnancyWeight'];
-            if (isset($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
-            if (isset($params['births'])) $set['births'] = $params['births'];
+            if (isset($params['registrationNumber'])) {
+                $set['registration_number']         = $params['registrationNumber'];
+                $consumerSet['registration_number'] = $params['registrationNumber'];
+            }
+            if (isset($params['pregnancyWeight'])) {
+                $set['pregnancy_weight']         = $params['pregnancyWeight'];
+                $consumerSet['pregnancy_weight'] = $params['pregnancyWeight'];
+            }
+            if (isset($params['nowWeight'])) {
+                $set['now_weight']         = $params['nowWeight'];
+                $consumerSet['now_weight'] = $params['nowWeight'];
+            }
+            if (isset($params['births'])) {
+                $set['births']         = $params['births'];
+                $consumerSet['births'] = $params['births'];
+            }
 
             if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
 
@@ -632,10 +648,12 @@ class DeliveryService
                     ]);
             }
 
+            if ($params['deliveryId'] == findConsumerLastDeliveryId($delivery['consumer_id'])) {
+                if ($consumerSet) $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id'], $consumerSet]);
+            }
+
             Db::commit();
         } catch (\Exception $e) {
-            print_r($e);
-            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
 
