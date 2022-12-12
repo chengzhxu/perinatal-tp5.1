@@ -14,7 +14,7 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $reportId, $type, $params)
+    public function syncReport($consumerId, $reportId, $type, $params = [])
     {
         $this->collectReportByConsumer($consumerId, $type, $reportId, $params);
     }
