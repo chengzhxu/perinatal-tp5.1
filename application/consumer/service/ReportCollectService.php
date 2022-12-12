@@ -180,7 +180,7 @@ class ReportCollectService
 
             $field = "report.report_id reportId, report.type reportType, report.report_date reportDate, report.is_send isSend,
                     report.is_print isPrint, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorName,
-                    report.extension, 
+                    report.extension, report.is_save isSave, 
                     case report.type 
                     when 'weight' then '孕期体重增长干预报告' 
                     when 'risk' then '营养高危因素筛查报告' 
