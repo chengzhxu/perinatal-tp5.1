@@ -267,19 +267,30 @@ class BiochemicalController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
+        $birthId  = $request->get('deliveryId', $userInfo['birthId']);
 
-        $gestationAge = week($userInfo['last_menstrual'], '', 1);
+        $weiXin = new Weixin();
+        if ($birthId) {
+            $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
+            $delivery      = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
+            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
+            $lastMenstrual  = $delivery['pregnancy_date'];
+        } else {
+            $pregnancyState = $userInfo['pregnancy_state'];
+            $lastMenstrual  = $userInfo['last_menstrual'];
+        }
+        $gestationAge = week($lastMenstrual, '', 1);
 
         $where = [
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
             $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
         }
 
-        $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
             $where,

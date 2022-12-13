@@ -188,15 +188,28 @@ class BiochemicalController extends UserInfoController
 
         if ($consumerId == NULL) self::returnMsg(4400);
 
-        $consumer     = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual');
-        $gestationAge = $consumer ? week($consumer['last_menstrual'], '', 1) : 0;
+        $model          = new Weixin();
+        $birthId        = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        if ($birthId) {
+            $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
+            $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
+            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
+            $lastMenstrual  = $delivery['pregnancy_date'];
+        } else {
+            $consumer       = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual');
+            $pregnancyState = $consumer['pregnancy_state'];
+            $lastMenstrual  = $consumer['last_menstrual'];
+        }
+
+        $gestationAge = week($lastMenstrual, '', 1);
 
         $where = [
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
             $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
         }
 
