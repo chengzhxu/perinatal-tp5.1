@@ -341,7 +341,7 @@ class BloodSugarController extends UserInfoController
                     foreach ($result as $item => $value) {
                         if ( !empty($value)) {
                             foreach ($value as $i => $v) {
-                                $result[$item][$i]['recordTargetDate'] = date('h:i', strtotime($v['recordTargetDate']));
+                                $result[$item][$i]['recordTargetDate'] = date('H:i', strtotime($v['recordTargetDate']));
                                 $result[$item][$i]['recordKey']        = $medicineList[$v['recordKey']]['medicineName'];
                                 $result[$item][$i]['valueKey']         = $medicineList[$v['recordKey']]['medicineGeneralName'];
                             }
@@ -968,8 +968,9 @@ class BloodSugarController extends UserInfoController
                     $result[$value['recordDate']]['food'][$value['indicatorCode']]['kcal'] = !empty($value['kcal']) ? $value['kcal'] + $kcal : $kcal;
 
                     //总摄入量
-                    $totalValue                                         = !empty($result[$value['recordDate']]['food']['totalValue']) ? $result[$value['recordDate']]['food']['totalValue'] : 0;
-                    $result[$value['recordDate']]['food']['totalValue'] = $totalValue + $value['value'];
+                    $totalValue = !empty($result[$value['recordDate']]['food']['totalValue']) ? $result[$value['recordDate']]['food']['totalValue'] : 0;
+                    if ( !empty($value['value'])) $totalValue += $value['value'];
+                    $result[$value['recordDate']]['food']['totalValue'] = $totalValue;
                     //碳水 & 摄入百分比
                     $cho = 0;
                     if ( !empty($result[$value['recordDate']]['food']['cho'])) $cho = $result[$value['recordDate']]['food']['cho'];
