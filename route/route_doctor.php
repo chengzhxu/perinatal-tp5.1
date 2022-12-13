@@ -409,6 +409,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
     //初始化用户胎次数据
     Route::rule('initBirth', 'doctor/:version.job/initConsumerBirth', 'get|options');
     Route::rule('emptyBirth', 'doctor/:version.job/emptyConsumerBirth', 'post|options');
+    Route::rule('syncReportAttribute', 'doctor/:version.job/syncReportAttribute', 'post|options');
 })->middleware('log');
 
 // permissions

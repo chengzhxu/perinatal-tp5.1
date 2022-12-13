@@ -14,16 +14,16 @@ class ReportCollectService
      */
     protected $table = 't_common_consumer_report';
 
-    public function syncReport($consumerId, $reportId, $type, $params = [])
+    public function syncReport($consumerId, $reportId, $type, $params = [], $extension = [])
     {
-        $this->collectReportByConsumer($consumerId, $type, $reportId, $params);
+        $this->collectReportByConsumer($consumerId, $type, $reportId, $params, $extension);
     }
 
 
     /**
      * 汇总用户报表
      */
-    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $opParams = [])
+    public function collectReportByConsumer($consumerId = 0, $reportType = '', $reportId = 0, $opParams = [], $extensionParams = [])
     {
         try {
             if ( !$consumerId) return FALSE;
@@ -48,13 +48,13 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_risk_screening_result',
-                    'col'  => ', sender, group_label',
+                    'col'  => ', sender, group_label, is_audio',
                     'type' => 'risk',
 //                    'extension' => ['group_label']
                 ],
                 [
                     'tab'  => 't_ffq_questionnaire_result',
-                    'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record',
+                    'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state',
                     'type' => 'ffq',
 //                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
@@ -85,7 +85,6 @@ class ReportCollectService
                 $type    = $row['type'];
 
                 if ($reportType && $reportType != $type) continue;
-//                $extension = !empty($row['extension']) ? $row['extension'] : [];
 
                 $newWhere = $whereSql;
 
@@ -130,13 +129,20 @@ class ReportCollectService
 
                     $cpRes = $model->queryCommon($this->table, $cpWhere, '*');
                     if ($cpRes) {
-                        $cpSet = [];
+                        $cpSet       = [];
+                        $cpExtension = !empty($cpRes['extension']) ? json_decode($cpRes['extension'], TRUE) : [];
                         if ($cpRes['delivery_id'] !== $report['delivery_id']) $cpSet['delivery_id'] = $report['delivery_id'];
                         if ($isSend >= 0 && $cpRes['is_send'] !== $isSend) $cpSet['is_send'] = $isSend;
                         if ($isPrint >= 0 && $cpRes['is_print'] !== $isPrint) $cpSet['is_print'] = $isPrint;
                         if ($isDelete >= 0 && $cpRes['is_delete'] !== $isDelete) $cpSet['is_delete'] = $isDelete;
                         if ($isSave >= 0 && $cpRes['is_save'] !== $isSave) $cpSet['is_save'] = $isSave;
                         if ($sender && $cpRes['doctor_id'] !== $sender) $cpSet['doctor_id'] = $sender;
+                        if ($extensionParams) {
+                            foreach ($extensionParams as $ek => $ev) {
+                                $cpExtension[$ek] = $ev;
+                            }
+                            $cpSet['extension'] = json_encode($cpExtension, JSON_UNESCAPED_UNICODE);
+                        }
 
                         if ($cpSet) $model->updateCommon($this->table, ['id' => $cpRes['id']], $cpSet);
                     } else {
@@ -208,7 +214,7 @@ class ReportCollectService
             if ( !$isSend) $where['report.is_send'] = 0;
             if ( !empty($params['type'])) $where['report.type'] = $params['type'];
 
-            return Db::name('t_common_consumer_report')
+            $result = Db::name('t_common_consumer_report')
                 ->alias('report')
                 ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.doctor_id', 'left')
                 ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
@@ -216,6 +222,24 @@ class ReportCollectService
                 ->field($field)
                 ->order('report.report_date desc, report.create_time desc')
                 ->paginate($pageSize, FALSE, ['page' => $page]);
+
+            $objRes = $result->toArray();
+            if ( !$objRes) return [];
+
+            $page = [
+                'page'      => $objRes['current_page'],
+                'pageSize'  => $objRes['per_page'],
+                'total'     => $objRes['total'],
+                'totalPage' => $objRes['last_page'],
+            ];
+            foreach ($objRes['data'] as &$row) {
+                if ($row['reportType'] == 'ffq' || $row['reportType'] == 'pregnancyFfq') {
+                    $extension    = !empty($row['extension']) ? json_decode($row['extension'], TRUE) : [];
+                    $row['state'] = !empty($extension['state']) ? $extension['state'] : 1;
+                }
+            }
+
+            return ['page' => $page, 'data' => $objRes['data']];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -228,15 +252,15 @@ class ReportCollectService
     {
         try {
             $tabArr = [
-                'weight'   => 't_weight_report',
-                'ffq'      => 't_ffq_questionnaire_result',
-                'blood'    => 't_blood_report',
-                'accurate' => 't_food_accurate',
+//                'weight'   => 't_weight_report',
+//                'pregnancyFfq' => 't_ffq_questionnaire_result',
+//                'blood'    => 't_blood_report',
+//                'accurate' => 't_food_accurate',
             ];
 
             $model = new Weixin();
 
-            $sql = "select id, report_id, type from " . $this->table . " where type in ('weight', 'ffq', 'blood', 'accurate')";
+            $sql = "select id, report_id, type, extension from " . $this->table . " where type = 'pregnancyFfq'";
             if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
             $reports = $model->queryBySql($sql);
 
@@ -246,10 +270,13 @@ class ReportCollectService
                 $tab = !empty($tabArr[$report['type']]) ? $tabArr[$report['type']] : '';
                 if ( !$tab) continue;
 
-                $item = $model->queryCommon($tab, ['id' => $reportId], 'is_save');
+                $item = $model->queryCommon($tab, ['id' => $reportId], 'state');
                 if ( !$item) continue;
 
-                $model->updateCommon($this->table, ['id' => $report['id']], ['is_save' => $item['is_save']]);
+                $extension          = !empty($report['extension']) ? json_decode($report['extension'], TRUE) : [];
+                $extension['state'] = $item['state'];
+
+                $model->updateCommon($this->table, ['id' => $report['id']], ['extension' => json_encode($extension, JSON_UNESCAPED_UNICODE)]);
             }
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);

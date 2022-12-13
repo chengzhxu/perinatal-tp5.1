@@ -628,6 +628,7 @@ class QuestionnaireController extends UserInfoController
 
         // 将该报告修改为驳回状态
         $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $operationToken, 'is_delete' => 0], ['state' => 2]);
+        (new ReportCollectService())->syncReport($ffq['consumerId'], $ffq['id'], 'ffq', [], ['state' => 2]);
         $weiXin->insertCommon('t_log_message',
             [
                 'doctor_id'    => $this->userInfo['id'],

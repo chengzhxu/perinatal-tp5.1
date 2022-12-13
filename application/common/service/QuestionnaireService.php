@@ -703,6 +703,7 @@ class QuestionnaireService
             $result['state'] = 1;
             $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $param['operationToken'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));
             $reportId = $report['id'];
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq', [], ['state' => 1]);
         } else {
             $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
             (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq');
