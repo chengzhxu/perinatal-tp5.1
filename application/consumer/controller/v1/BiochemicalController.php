@@ -172,7 +172,7 @@ class BiochemicalController
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
                     if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
-                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】');
+                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
                 }
 
@@ -275,7 +275,9 @@ class BiochemicalController
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        }
 
         $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(

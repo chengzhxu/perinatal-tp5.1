@@ -72,7 +72,7 @@ class BiochemicalModel
                       indicator.low_standard lowStandard, report_name reportName,
                       indicator.indicator_name indicatorName, report.report_code reportCode'
             )
-            ->order('results.report_date desc, indicator.indicator_code')
+            ->order('results.report_date desc, results.create_time desc, indicator.indicator_code')
             ->select();
     }
 }

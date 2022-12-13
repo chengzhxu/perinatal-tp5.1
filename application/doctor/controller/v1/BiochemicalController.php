@@ -188,7 +188,7 @@ class BiochemicalController extends UserInfoController
 
         if ($consumerId == NULL) self::returnMsg(4400);
 
-        $consumer     = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+        $consumer     = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual');
         $gestationAge = $consumer ? week($consumer['last_menstrual'], '', 1) : 0;
 
         $where = [
@@ -196,7 +196,9 @@ class BiochemicalController extends UserInfoController
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        }
 
         $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(

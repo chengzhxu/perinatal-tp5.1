@@ -89,15 +89,17 @@ class DeliveryService
                     'premature_or_infant' => $prematureOrInfant,
                 ]);
 
-            $consumerSet = [
-                'pregnancy_weight' => NULL,
-                'born_weight'      => NULL,
-                'last_menstrual'   => NULL,
-                'due_date'         => NULL,
-                'is_evaluation'    => 0,
-                'pregnancy_state'  => Constant::PREGNANCY_STATE[0],
-            ];
-            $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+            if ($param['deliveryId'] == findConsumerLastDeliveryId($consumerId)) {
+                $consumerSet = [
+                    'pregnancy_weight' => NULL,
+                    'born_weight'      => NULL,
+                    'last_menstrual'   => NULL,
+                    'due_date'         => NULL,
+                    'is_evaluation'    => 0,
+                    'pregnancy_state'  => Constant::PREGNANCY_STATE[0],
+                ];
+                $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+            }
 
             Db::commit();
         } catch (\Exception $e) {
@@ -649,7 +651,7 @@ class DeliveryService
             }
 
             if ($params['deliveryId'] == findConsumerLastDeliveryId($delivery['consumer_id'])) {
-                if ($consumerSet) $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id'], $consumerSet]);
+                if ($consumerSet) $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
             }
 
             Db::commit();
