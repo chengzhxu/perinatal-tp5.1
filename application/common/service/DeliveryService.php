@@ -603,11 +603,11 @@ class DeliveryService
 
             $set         = [];
             $consumerSet = [];
-//            if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
-//            if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
-//            if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
-//            if (isset($params['oneHourBloodGlucose'])) $set['one_hour_blood_glucose'] = $params['oneHourBloodGlucose'];
-//            if (isset($params['twoHourBloodGlucose'])) $set['two_hour_blood_glucose'] = $params['twoHourBloodGlucose'];
+            if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
+            if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
+            if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
+            if (isset($params['oneHourBloodGlucose'])) $set['one_hour_blood_glucose'] = $params['oneHourBloodGlucose'];
+            if (isset($params['twoHourBloodGlucose'])) $set['two_hour_blood_glucose'] = $params['twoHourBloodGlucose'];
             if (isset($params['pregnancyDate'])) {
                 $set['pregnancy_date']         = $params['pregnancyDate'];
                 $consumerSet['last_menstrual'] = $params['pregnancyDate'];

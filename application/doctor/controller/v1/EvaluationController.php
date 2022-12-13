@@ -292,7 +292,7 @@ class EvaluationController extends UserInfoController
      * @author   rule
      * @datetime 2019/8/2 17:19
      */
-    public function weightCurve(Request $request, WeightService $weightService)
+    public function weightCurve(Request $request)
     {
         $userInfo = $this->userInfo;
 
@@ -305,7 +305,8 @@ class EvaluationController extends UserInfoController
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves('doctor', $consumer, $date);
+        $weightService = new WeightService();
+        $data          = $weightService->weightCurves('doctor', $consumer, $date);
 
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
