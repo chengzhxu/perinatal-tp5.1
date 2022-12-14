@@ -394,12 +394,13 @@ class WeightController extends UserInfoController
     {
         $date       = $request->get("date", '');
         $consumerId = $request->get("consumerId", '');
+        $birthId    = $request->get("deliveryId", findConsumerLastDeliveryId($consumerId));
 
         if ($date == '') {
             self::returnMsg(4400);
         }
 
-        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $date);
+        $list = ConsumerWeightRepo::getMonthWeight($consumerId, $date, $birthId);
 
         $data = ['list' => $list];
 

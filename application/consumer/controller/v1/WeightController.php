@@ -50,8 +50,8 @@ class WeightController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $params = $request->param();
-        $birthId    = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $params  = $request->param();
+        $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         // TODO 校验参数
         isset($params['date']) || $params['date'] = NULL;
@@ -158,11 +158,12 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
+        $birthId  = $request->get("deliveryId", $userInfo['birthId']);
 
         $WeightModel = new WeightModel();
         $where       = [
             'report.consumer_id' => $userInfo['id'],
-            'report.delivery_id' => $userInfo['birthId'],
+            'report.delivery_id' => $birthId,
             'report.is_send'     => 1
         ];
         $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);
