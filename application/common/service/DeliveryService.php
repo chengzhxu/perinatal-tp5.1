@@ -632,6 +632,15 @@ class DeliveryService
                 $consumerSet['births'] = $params['births'];
             }
 
+            if (isset($set['delivery_method']) || isset($set['delivery_result'])) {
+                $set['is_born']                  = 1;
+                $consumerSet['pregnancy_weight'] = NULL;
+                $consumerSet['born_weight']      = NULL;
+                $consumerSet['last_menstrual']   = NULL;
+                $consumerSet['due_date']         = NULL;
+                $consumerSet['is_evaluation']    = 0;
+                $consumerSet['pregnancy_state']  = Constant::PREGNANCY_STATE[0];
+            }
             if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
 
             if (isset($params['babyInfo'])) {
