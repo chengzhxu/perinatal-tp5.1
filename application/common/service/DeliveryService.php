@@ -633,7 +633,13 @@ class DeliveryService
                 $consumerSet['births'] = $params['births'];
             }
 
-            if (isset($set['delivery_method']) || isset($set['delivery_result'])) {
+            if ( !empty($params['pregnancyDate']) && !empty($params['deliveryTime'])) {
+                if (strtotime($params['pregnancyDate']) > strtotime($params['deliveryTime'])) {
+                    return ['code' => 710002, 'msg' => '分娩时间必须在怀孕日期之后'];
+                }
+            }
+
+            if ( !empty($set['delivery_result'])) {
                 $set['is_born']                  = 1;
                 $consumerSet['pregnancy_weight'] = NULL;
                 $consumerSet['born_weight']      = NULL;
