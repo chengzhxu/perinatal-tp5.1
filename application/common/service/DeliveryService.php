@@ -19,6 +19,7 @@ use app\consumer\service\BirthService;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\Db;
+use think\facade\Cache;
 use think\facade\Log;
 
 class DeliveryService
@@ -352,7 +353,7 @@ class DeliveryService
             $consumer->pregnancy_weight = $params['pregnancyWeight'];
             $weightService->resetWeight($consumer, $deliveryId);
 
-            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), 0);
+            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
 
             Db::commit();
         } catch (\Exception $e) {
