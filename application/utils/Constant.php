@@ -412,6 +412,7 @@ class Constant
     /** N/A */
     const NA = 'N/A';
     const NO_WEEK_WEIGHT = '当前孕周未记录';
+    const NO_WEIGHT = '未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
         'visit_template'                => [

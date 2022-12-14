@@ -250,15 +250,17 @@ class StudioController extends UserInfoController
 
             $base[] = ['tags.is_effective', '=', 1];
         }
-
         //VIP
         $vipRes = (new ConsumerPayLogModel())->fetchHospitalVip($this->userInfo['hospital_id']);
-
         //是否付费用户
-        if ($vipRes) {
+        if (is_numeric($isVip)) {
             if ($isVip == 1) {
-                $base[] = ['consumerInfo.id', 'in', $vipRes];
-            } else if ($isVip === 0) {
+                if ( !$vipRes) {
+                    $base[] = ['consumerInfo.id', '=', 0];
+                } else {
+                    $base[] = ['consumerInfo.id', 'in', $vipRes];
+                }
+            } else if ($isVip === 0 && $vipRes) {
                 $base[] = ['consumerInfo.id', 'not in', $vipRes];
             }
         }
@@ -341,9 +343,13 @@ class StudioController extends UserInfoController
                 $data[$item]['pregnancyStateStr'] = $pregnancyStateStr;
 
                 if (isset($pregnancy[$value['consumerId']])) {
-                    if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
+                    if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                        $data[$item]['weightWarningString'] = "-";
+                    } else if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
                         $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
                     }
+                } else {
+                    $data[$item]['weightWarningString'] = Constant::NO_WEIGHT;
                 }
 
                 if (isset($clinical[$value['consumerId']])) {
