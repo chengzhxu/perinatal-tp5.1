@@ -40,7 +40,7 @@ use think\Validate;
 /**
  * 描述：干预指导
  * Class InterventionController
- *
+ *countWeightRatio
  * @package app\doctor\controller\v1
  */
 class InterventionController extends UserInfoController
@@ -1282,7 +1282,7 @@ class InterventionController extends UserInfoController
             $foodValue = substr($foodValue, 0, -1) . '0';
         }
         if ($num >= 8) {
-            $foodValue = substr($foodValue, 0, -1) + 1 . '0';
+            $foodValue = intval(substr($foodValue, 0, -1)) + 1 . '0';
         }
 
         return $foodValue;
