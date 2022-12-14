@@ -628,6 +628,9 @@ Route::group(['name' => ':version/doctor/delivery'], function () {
     //报告列表
     Route::rule('reports', 'doctor/:version.delivery/reports', 'get|options');
 
+    //操作报告 - 发送/打印
+    Route::rule('do/report', 'doctor/:version.delivery/doReport', 'post|options');
+
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/outpatient'], function () {

@@ -3,6 +3,10 @@
 namespace app\consumer\service;
 
 use app\common\model\Weixin;
+use app\common\service\BloodSugarService;
+use app\common\service\SignService;
+use app\utils\BaseUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use think\Db;
 use think\facade\Log;
@@ -44,38 +48,31 @@ class ReportCollectService
                     'tab'  => 't_weight_report',
                     'col'  => ', record_date, is_print, is_save, sender, current_gestational_week, current_group',
                     'type' => 'weight',
-//                    'extension' => ['current_group', 'current_gestational_week']
                 ],
                 [
                     'tab'  => 't_risk_screening_result',
                     'col'  => ', sender, group_label, is_audio',
                     'type' => 'risk',
-//                    'extension' => ['group_label']
                 ],
                 [
                     'tab'  => 't_ffq_questionnaire_result',
                     'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state',
                     'type' => 'ffq',
-//                    'extension' => ['current_gestational_week', 'pregnancy_state', 'operation_token']
                 ],
                 [
                     'tab'  => 't_log_intervention',
                     'col'  => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
                     'type' => 'gdm',
-//                    'where'     => " and pregnancy_state = '" . $pregnancy[1] . "' and extra_type = 0 ",
-//                    'extension' => ['current_group', 'current_gestational_week', 'pregnancy_state', 'extra_type']
                 ],
                 [
                     'tab'  => 't_blood_report',
                     'col'  => ', record_date, is_print, is_save, sender, pregnancy_state, current_gestational_week',
                     'type' => 'blood',
-//                    'extension' => ['current_gestational_week', 'pregnancy_state']
                 ],
                 [
                     'tab'  => 't_food_accurate',
                     'col'  => ', is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record',
                     'type' => 'accurate',
-//                    'extension' => ['current_gestational_week', 'current_group', 'channel_type']
                 ],
             ];
 
@@ -207,14 +204,22 @@ class ReportCollectService
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportTypeName";
             $where = [
-                'report.consumer_id' => $params['consumerId'],
-                'report.delivery_id' => $deliveryId,
-                'report.is_delete'   => 0,
+                ['report.consumer_id', '=', $params['consumerId']],
+                ['report.delivery_id', '=', $deliveryId],
+                ['report.is_delete', '=', 0],
             ];
-            if ( !$isSend) $where['report.is_send'] = 0;
+            if ( !$isSend) {            //妈妈端
+                $where['report.is_send'] = 0;
+            } else {                    //医生端 - 过滤驳回
+                $stateSql   = "select id from " . $this->table . " where delivery_id = {$deliveryId} 
+                and is_delete = 0 and JSON_CONTAINS(extension, '2','$.state')";
+                $stateRes   = Db::name('config')->query($stateSql);
+                $stateIdArr = $stateRes ? array_column($stateRes, 'id') : [];
+                if ($stateIdArr) $where[] = ['report.id', 'not in', $stateIdArr];
+            }
             if ( !empty($params['type'])) $where['report.type'] = $params['type'];
 
-            $result = Db::name('t_common_consumer_report')
+            $result = Db::name($this->table)
                 ->alias('report')
                 ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.doctor_id', 'left')
                 ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
@@ -245,6 +250,237 @@ class ReportCollectService
 
             return [];
         }
+    }
+
+
+    /**
+     * 打印或发送报告
+     */
+    public function doReport(array $params, $docInfo = [])
+    {
+        Db::startTrans();
+        try {
+            if ( !$docInfo) return ['code' => 710001, 'msg' => '医生信息获取失败'];
+            if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息传入失败'];
+            if (empty($params['reportId']) || empty($params['reportType']) || empty($params['type'])) {
+                return ['code' => 710001, 'msg' => '报告参数异常'];
+            }
+
+            $deliveryId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
+            $model = new Weixin();
+
+            $cWhere  = ['report_id' => $params['reportId'], 'type' => $params['reportType'], 'is_delete' => 0];
+            $cReport = $model->queryCommon($this->table, $cWhere, 'id');
+            if ( !$cReport) ['code' => 710002, 'msg' => '没有找到对应的报告信息'];
+
+            $sql      = "select c.real_name, u.openid, c.pregnancy_state from t_wx_consumer_info c 
+                    inner join t_wx_user_info u on c.user_id = u.id 
+                    where u.is_delete = 0 and c.id = " . $params['consumerId'];
+            $consumer = $model->queryBySql($sql);
+            if ( !$consumer) return ['code' => 710001, 'msg' => '未找到对应的用户信息'];
+            $consumer = $consumer[0];
+
+            $tab        = '';
+            $sendArr    = [];
+            $sendUrl    = '';
+            $template   = '';
+            $set        = [];
+            $cSet       = [];
+            $logPrint   = [];
+            $sign       = 0;
+            $signType   = '';
+            $signIsOnly = 0;
+
+            switch ($params['reportType']) {
+                case "weight":
+                    if ($params['type'] == 1) {              //发送
+                        $set['is_send'] = $cSet['is_send'] = 1;
+                        $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
+                        $sendArr        = [
+                            'first'    => CommonUtil::hideFirstWord($consumer['real_mame']) . "的增重指导报告已生成",
+                            'keyword1' => $docInfo['hospitalName'],
+                            'keyword2' => '增重指导报告',
+                            'keyword3' => $docInfo['outpatientName'] . '医生',
+                            'keyword4' => date('Y-m-d H:i', time()),
+                        ];
+                        $template       = Constant::WEIGHT_REPORT_TEMPLATE;
+                        $signType       = 7;
+                    } else if ($params['type'] == 2) {             //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint        = [
+                            'consumer_id' => $params['consumerId'],
+                            'delivery_id' => $deliveryId,
+                            'doctor_id'   => $docInfo['id'],
+                            'report_type' => Constant::WEIGHT,
+                            'report_id'   => $params['reportId'],
+                        ];
+                    }
+                    $tab = 't_weight_report';
+                    break;
+                case "risk":
+                    if ($params['type'] == 1) {              //发送
+                        $cSet['is_send'] = $set['is_send'] = 1;
+                        $set['sender']   = $cSet['doctor_id'] = $docInfo['id'];
+                        $sendArr         = [
+                            'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的营养高危因素筛查报告已生成",
+                            'keyword1' => $docInfo['hospitalName'],
+                            'keyword2' => '营养高危因素筛查报告',
+                            'keyword3' => $docInfo['outpatientName'] . '医生',
+                            'keyword4' => date('Y-m-d H:i', time()),
+                        ];
+                        $template        = Constant::RISK_SCREENING_TEMPLATE;
+                        $signType        = 3;
+                        $signIsOnly      = 1;
+                    } else if ($params['type'] == 2) {                //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                    }
+                    $tab = 't_risk_screening_result';
+                    break;
+                case "ffq":
+                case "pregnancyFfq":
+                    if ($params['type'] == 1) {              //发送
+                        $cSet['is_send'] = $set['is_send'] = 1;
+                        $set['sender']   = $cSet['doctor_id'] = $docInfo['id'];
+                        $sendArr         = [
+                            'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的孕期营养评估报告已生成",
+                            'keyword1' => $docInfo['hospitalName'],
+                            'keyword2' => '食物频数法调查报告',
+                            'keyword3' => $docInfo['outpatientName'] . '医生',
+                            'keyword4' => date('Y-m-d H:i', time()),
+                        ];
+                        $template        = Constant::DIETARY_TEMPLATE;
+                        $signType        = $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0] ? 2 : 5;
+                    } else if ($params['type'] == 2) {             //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint        = [
+                            'consumer_id' => $params['consumerId'],
+                            'delivery_id' => $deliveryId,
+                            'doctor_id'   => $docInfo['id'],
+                            'report_type' => Constant::DIETARY,
+                            'report_id'   => $params['reportId']
+                        ];
+                    }
+                    $tab = 't_ffq_questionnaire_result';
+                    break;
+                case "gdm":
+                case "dietaryGuidanceReport":
+                case "pregnancyEvaluation":
+                    if ($params['type'] == 1) {              //发送
+                        $gdmSendRes = $this->doGdm($params['reportId']);
+                        if ($gdmSendRes) {
+                            $cSet['is_send'] = $set['is_send'] = 1;
+                            $sendArr         = [
+                                'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的健康报告已生成",
+                                'keyword1' => $docInfo['hospitalName'],
+                                'keyword2' => $gdmSendRes['keyword2'],
+                                'keyword3' => $this->userInfo['outpatientName'] . '医生',
+                                'keyword4' => date('Y-m-d H:i', time()),
+                                'remark'   => $gdmSendRes['remark']
+                            ];
+                            $sendUrl         = $gdmSendRes['url'];
+                            $template        = Constant::HEALTH_TEMPLATE;
+                        }
+                    } else if ($params['type'] == 2) {             //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint        = [
+                            'consumer_id' => $params['consumerId'],
+                            'delivery_id' => $deliveryId,
+                            'doctor_id'   => $docInfo['id'],
+                            'report_type' => Constant::INTERVENTION,
+                            'report_id'   => $params['reportId'],
+                        ];
+                    }
+                    $tab = 't_log_intervention';
+                    break;
+                case "blood":
+                    if ($params['type'] == 1) {              //发送
+                        $set['is_send'] = $cSet['is_send'] = 1;
+                        $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
+                        (new BloodSugarService())->sendBloodReportMessage($consumer['real_name'], $params['reportId'],
+                            $params['consumerId'], $consumer['openid']);
+                        $signType = 8;
+                    }else if ($params['type'] == 2){                //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                    }
+                    $tab = 't_blood_report';
+                    break;
+                case "accurate":
+                case "gdmAccurate":
+                    if ($params['type'] == 1) {              //发送
+                        $set['is_send'] = $cSet['is_send'] = 1;
+                        $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
+                        $sendArr        = [
+                            'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的膳食指导报告已生成",
+                            'keyword1' => $docInfo['hospitalName'],
+                            'keyword2' => '24小时膳食回顾法调查报告',
+                            'keyword3' => $docInfo['outpatientName'] . '医生',
+                            'keyword4' => date('Y-m-d H:i', time()),
+                        ];
+                        $template       = Constant::ACCURATE_TEMPLATE;
+                        $signType       = 6;
+                    } else if ($params['type'] == 2) {             //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint        = [
+                            'consumer_id' => $params['consumerId'],
+                            'delivery_id' => $deliveryId,
+                            'doctor_id'   => $docInfo['id'],
+                            'report_type' => Constant::ACCURATE,
+                            'report_id'   => $params['reportId'],
+                        ];
+                    }
+                    $tab = 't_food_accurate';
+                    break;
+            }
+
+            if ($tab && $set) $model->updateCommon($tab, ['id' => $params['reportId']], $set);
+            if ($cSet) $model->updateCommon($this->table, ['id' => $cReport['id']], $cSet);
+            if ($logPrint) $model->insertCommon('t_log_print', $logPrint);
+            if ($sendArr && $template) {
+                $send = BaseUtil::sendInterventionInfo($sendArr, $consumer['openid'], 1, $template, $params['consumerId'], $sendUrl);
+                if ($signType && !empty($send) && $send['messageId'] != '') {
+                    $signService = new SignService();
+                    $signService->operationSign($params['consumerId'], $params['reportId'], $signType, $sign, $send['messageId'], $signIsOnly);
+                }
+            }
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            Db::rollback();
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+    private function doGdm($id = 0)
+    {
+        if ( !$id) return FALSE;
+
+        $report = (new Weixin())->queryCommon('t_log_intervention', ['id' => $id], 'consumer_id, current_group, extra_type');
+        if ( !$report) return FALSE;
+
+        $url = '';
+        if ($report['current_group'] == Constant::LOW_RISK_GROUP) {
+            $url .= sprintf(Constant::CONSUMER_INTERVENTION_LOWER, $report['consumer_id'], $id);
+        } else if ($report['currentGroup'] == Constant::OTHER_DISEASE_GROUP) {
+            $url .= sprintf(Constant::CONSUMER_INTERVENTION_OTHER, $report['consumer_id'], $id);
+        } else {
+            $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $report['consumer_id'], $id);
+        }
+        $keyword2 = 'GDM筛查及管理报告';
+        $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
+        if ($report['extra_type'] == 1) {
+            $url      .= '&isBeijinMaternity=1';
+            $keyword2 = '膳食指导报告';
+            $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
+        }
+
+        //TODO 发生微信模板消息
+
+        return ['url' => $url, 'remark' => $remark, 'keyword2' => $keyword2];
     }
 
 

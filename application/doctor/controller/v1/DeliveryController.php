@@ -132,4 +132,16 @@ class DeliveryController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 操作报告 - 发送/打印
+     */
+    public function doReport(Request $request)
+    {
+        $params = $request->param();
+
+        $result = (new ReportCollectService())->doReport($params, $this->userInfo);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
 }
