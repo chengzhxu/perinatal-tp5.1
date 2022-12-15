@@ -186,6 +186,7 @@ class DeliveryService
                 if ($value['isBorn'] == 1) {
                     if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
                     $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+                    $deliveryResultString = substr($deliveryResultString, 0, strrpos($deliveryResultString, "（"));
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
