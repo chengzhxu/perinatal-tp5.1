@@ -686,9 +686,11 @@ class StudioController extends UserInfoController
             $userInfo['intervention'] = $intervention;
 
             $illnessArray = explode(',', $userInfo['illnessLabel']);
+            $illnessRes   = [];
             foreach ($illnessArray as $item => $value) {
-                $userInfo['illnessArray'][$item] = $value;
+                if ($value) $illnessRes['illnessArray'][$item] = $value;
             }
+            $userInfo['illnessArray'] = $illnessRes ?? NULL;
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
@@ -701,7 +703,7 @@ class StudioController extends UserInfoController
             // 加入目前体重
             $interventionModel     = new InterventionModel();
             $lastWeight            = $interventionModel->queryConsumerLastWeight($consumerId);
-            $userInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
+            $userInfo['nowWeight'] = $lastWeight ? str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']) : '';
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
 
@@ -711,7 +713,7 @@ class StudioController extends UserInfoController
                 $weight = $weiXin->queryCommonOrder('t_consumer_weight',
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0],
                     'weight', 'record_date desc');
-                $bmi    = round(CalculatUtil::bmi($userInfo['height'] / 100, $weight['weight']), 2);
+                if ($weight) $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $weight['weight']), 2);
             }
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
