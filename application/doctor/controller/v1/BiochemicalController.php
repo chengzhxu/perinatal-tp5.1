@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BioChemicalService;
+use app\common\service\DeliveryService;
 use app\consumer\model\BiochemicalModel;
 use app\consumer\validate\BiochemicalValidate;
 use app\utils\Checkout;
@@ -188,8 +189,8 @@ class BiochemicalController extends UserInfoController
 
         if ($consumerId == NULL) self::returnMsg(4400);
 
-        $model          = new Weixin();
-        $birthId        = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $model   = new Weixin();
+        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
         if ($birthId) {
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
             $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
@@ -243,20 +244,22 @@ class BiochemicalController extends UserInfoController
 
         if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
 
+        list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
+
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
         $where            = [
-            'results.consumer_id' => $consumerId,
-            'results.delivery_id' => $birthId,
-//            'results.report_date' => $data['reportDate'],
-//            'report.report_code'  => $reportCode,
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
-            'indicator.is_delete' => 0,
-            'indicator.op_status' => 0,
+            ['results.consumer_id', '=', $consumerId],
+            ['results.delivery_id', '=', $birthId],
+            ['report.is_delete', '=', 0],
+            ['report.op_status', '=', 0],
+            ['results.is_delete', '=', 0],
+            ['results.op_status', '=', 0],
+            ['indicator.is_delete', '=', 0],
+            ['indicator.op_status', '=', 0],
         ];
-        if ($reportCode) $where['report.report_code'] = $reportCode;
+        if ($reportCode) $where[] = ['report.report_code', '=', $reportCode];
+        if ($pregnancyDate) $where[] = ['results.report_date', '>=', $pregnancyDate];
+        if ($deliveryDate) $where[] = ['results.report_date', '<=', $deliveryDate];
         $indicatorInfo = $biochemicalModel->selectBiochemicalIndicator($where);
 
         $result = [];

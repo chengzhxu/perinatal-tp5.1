@@ -11,6 +11,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxUserInfoModel;
 use app\common\service\BloodSugarService;
+use app\common\service\DeliveryService;
 use app\common\service\PushService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
@@ -851,6 +852,8 @@ class BloodSugarController extends UserInfoController
         $type       = $request->get('type', 'all');
         $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
+        list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
+
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
@@ -891,6 +894,8 @@ class BloodSugarController extends UserInfoController
                 ['result.record_date', '>=', $startDate],
                 ['result.record_date', '<=', $endDate]
             ];
+            if ($pregnancyDate) $bloodSugarRecord[] = ['result.record_date', '>=', $pregnancyDate];
+            if ($deliveryDate) $bloodSugarRecord[] = ['result.record_date', '<=', $deliveryDate];
             $bloodSugarResult = $bloodSugarModel->queryBloodSugarInfo($bloodSugarRecord, 1);
 
             if ( !empty($bloodSugarModel)) {

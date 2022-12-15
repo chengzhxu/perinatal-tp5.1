@@ -4,6 +4,7 @@ namespace app\consumer\service;
 
 use app\common\model\Weixin;
 use app\common\service\BloodSugarService;
+use app\common\service\DeliveryService;
 use app\common\service\SignService;
 use app\utils\BaseUtil;
 use app\utils\CommonUtil;
@@ -188,6 +189,8 @@ class ReportCollectService
             $page       = !empty($params['page']) ? $params['page'] : 1;
             $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 20;
 
+            list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($deliveryId);
+
             $field = "report.report_id reportId, report.type reportType, report.report_date reportDate, report.is_send isSend,
                     report.is_print isPrint, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorName,
                     report.extension, report.is_save isSave, 
@@ -241,6 +244,11 @@ class ReportCollectService
                 if ($row['reportType'] == 'ffq' || $row['reportType'] == 'pregnancyFfq') {
                     $extension    = !empty($row['extension']) ? json_decode($row['extension'], TRUE) : [];
                     $row['state'] = !empty($extension['state']) ? $extension['state'] : 1;
+
+                    $isOver = 0;
+                    if ($pregnancyDate && $row['reportDate'] < $pregnancyDate) $isOver = 1;
+                    if ($deliveryDate && $row['reportDate'] > $deliveryDate) $isOver = 1;
+                    $row['isOver'] = $isOver;
                 }
             }
 
@@ -333,7 +341,7 @@ class ReportCollectService
                         $signType        = 3;
                         $signIsOnly      = 1;
                     } else if ($params['type'] == 2) {                //打印
-                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $cSet['is_print'] = 1;
                     }
                     $tab = 't_risk_screening_result';
                     break;
@@ -400,7 +408,7 @@ class ReportCollectService
                         (new BloodSugarService())->sendBloodReportMessage($consumer['real_name'], $params['reportId'],
                             $params['consumerId'], $consumer['openid']);
                         $signType = 8;
-                    }else if ($params['type'] == 2){                //打印
+                    } else if ($params['type'] == 2) {                //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                     }
                     $tab = 't_blood_report';
