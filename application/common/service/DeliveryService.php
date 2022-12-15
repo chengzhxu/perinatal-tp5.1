@@ -54,8 +54,11 @@ class DeliveryService
 
             if (empty($param['deliveryId'])) return ['code' => 710001, 'msg' => '胎次获取失败'];
 
+            $consumer = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'height, pregnancy_weight');
+            if ( !$consumer) return ['code' => 710001, 'msg' => '用户信息获取失败'];
+
             $deliveryWhere = ['id' => $param['deliveryId'], 'is_delete' => 0, 'consumer_id' => $consumerId];
-            $deliveryInfo  = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            $deliveryInfo  = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date, pregnancy_weight');
             if ( !$deliveryInfo) return ['code' => 710001, 'msg' => '未找到对应的胎次信息'];
             if ($deliveryInfo['is_born'] != 0) return ['code' => 710001, 'msg' => '当前胎次已分娩'];
 
@@ -100,6 +103,11 @@ class DeliveryService
                     'pregnancy_state'  => Constant::PREGNANCY_STATE[0],
                 ];
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+
+                $pregnancyWeight = $deliveryInfo['pregnancy_weight'] ? $deliveryInfo['pregnancy_weight'] : $consumer['pregnancy_weight'];
+                $this->initDeliveryWeight($consumerId, 0, $consumer['height'], $pregnancyWeight);
+
+                Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId), 0);
             }
 
             Db::commit();
@@ -336,22 +344,7 @@ class DeliveryService
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
 
-            $count         = $model->countCommon('t_consumer_pregnancy_weight',
-                ['consumer_id' => $params['consumerId'], 'delivery_id' => $deliveryId, 'is_delete' => 0, 'op_status' => 0]);
-            $bmi           = CalculatUtil::bmi($params['height'] / 100, $params['pregnancyWeight']);
-            $weightService = new WeightService();
-            if ($count == 0) {
-                $weightService->resetCurve($params['consumerId'], $bmi);
-            } else {
-                $weightService->resetCurve($params['consumerId'], $bmi, TRUE);
-            }
-
-            // 重置每周体重
-            $consumer                   = new WxConsumerInfoModel();
-            $consumer->id               = $params['consumerId'];
-            $consumer->last_menstrual   = $params['lastMenstrual'];
-            $consumer->pregnancy_weight = $params['pregnancyWeight'];
-            $weightService->resetWeight($consumer, $deliveryId);
+            $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual']);
 
             Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
 
@@ -364,6 +357,31 @@ class DeliveryService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+
+    private function initDeliveryWeight($consumerId, $deliveryId = 0, $height, $pregnancyWeight, $lastMenstrual = NULL)
+    {
+        $model = new Weixin();
+
+        $count         = $model->countCommon('t_consumer_pregnancy_weight',
+            ['consumer_id' => $consumerId, 'delivery_id' => $deliveryId, 'is_delete' => 0, 'op_status' => 0]);
+        $bmi           = CalculatUtil::bmi($height / 100, $pregnancyWeight);
+        $weightService = new WeightService();
+        if ($count == 0) {
+            $weightService->resetCurve($consumerId, $bmi);
+        } else {
+            $weightService->resetCurve($consumerId, $bmi, TRUE);
+        }
+
+        // 重置每周体重
+        if ($deliveryId && $lastMenstrual) {
+            $consumer                   = new WxConsumerInfoModel();
+            $consumer->id               = $consumerId;
+            $consumer->last_menstrual   = $lastMenstrual;
+            $consumer->pregnancy_weight = $pregnancyWeight;
+            $weightService->resetWeight($consumer, $deliveryId);
+        }
     }
 
 
@@ -569,7 +587,6 @@ class DeliveryService
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
-            if ($deliveryInfo['deliveryResult'] > 3) $deliveryInfo['deliveryTime'] = date('Y-m', strtotime($deliveryInfo['deliveryTime']));
         } else {
             $gestationalWeek = gestationalWeek($deliveryInfo['pregnancyDate']);
             if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
@@ -615,7 +632,7 @@ class DeliveryService
                 $set['pregnancy_date']         = $params['pregnancyDate'];
                 $consumerSet['last_menstrual'] = $params['pregnancyDate'];
             }
-            if (isset($params['deliveryTime'])) $set['delivery_time'] = $params['deliveryTime'];
+            if (isset($params['deliveryTime'])) $set['delivery_time'] = date('Y-m-d', strtotime($params['deliveryTime']));
             if (isset($params['registrationNumber'])) {
                 $set['registration_number']         = $params['registrationNumber'];
                 $consumerSet['registration_number'] = $params['registrationNumber'];

@@ -250,6 +250,7 @@ class AuthController extends Controller
                 'pregnancyWeight'    => $param['pregnancyWeight'],
                 'births'             => $param['births'],
                 'registrationNumber' => $param['registrationNumber'],
+                'height'             => $param['height'],
             ];
         }
 
