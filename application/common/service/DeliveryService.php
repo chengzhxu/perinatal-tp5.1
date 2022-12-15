@@ -689,7 +689,12 @@ class DeliveryService
 
             $currentBirthId = findConsumerLastDeliveryId($delivery['consumer_id']);
             if ($params['deliveryId'] == $currentBirthId || $currentBirthId == 0) {
-                if ($consumerSet) $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
+                if ($consumerSet) {
+                    $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
+                    if ( !empty($consumerSet['pregnancy_state'])) {
+                        Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $delivery['consumer_id']), 0);
+                    }
+                }
             }
 
             Db::commit();
