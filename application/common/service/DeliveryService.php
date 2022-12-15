@@ -269,7 +269,8 @@ class DeliveryService
             ['consumer_id', '=', $consumerId],
             ['is_delete', '=', 0],
         ];
-        if ($isLive) $where[] = ['delivery_result', '<', 4];
+//        if ($isLive) $where[] = ['delivery_result', '<', 4];
+
         $order = 'is_born asc, delivery_time desc, pregnancy_date desc, id desc';
 
         return (new Weixin())->queryCommonOrder('t_delivery_result', $where, $field, $order);
@@ -686,7 +687,8 @@ class DeliveryService
                     ]);
             }
 
-            if ($params['deliveryId'] == findConsumerLastDeliveryId($delivery['consumer_id'])) {
+            $currentBirthId = findConsumerLastDeliveryId($delivery['consumer_id']);
+            if ($params['deliveryId'] == $currentBirthId || $currentBirthId == 0) {
                 if ($consumerSet) $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
             }
 

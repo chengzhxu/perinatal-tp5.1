@@ -212,7 +212,7 @@ class ReportCollectService
                 ['report.is_delete', '=', 0],
             ];
             if ( !$isSend) {            //妈妈端
-                $where['report.is_send'] = 0;
+                $where[] = ['report.is_send', '=', 0];
             } else {                    //医生端 - 过滤驳回
                 $stateSql   = "select id from " . $this->table . " where delivery_id = {$deliveryId} 
                 and is_delete = 0 and JSON_CONTAINS(extension, '2','$.state')";
