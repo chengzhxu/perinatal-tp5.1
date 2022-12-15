@@ -244,12 +244,11 @@ class ReportCollectService
                 if ($row['reportType'] == 'ffq' || $row['reportType'] == 'pregnancyFfq') {
                     $extension    = !empty($row['extension']) ? json_decode($row['extension'], TRUE) : [];
                     $row['state'] = !empty($extension['state']) ? $extension['state'] : 1;
-
-                    $isOver = 0;
-                    if ($pregnancyDate && $row['reportDate'] < $pregnancyDate) $isOver = 1;
-                    if ($deliveryDate && $row['reportDate'] > $deliveryDate) $isOver = 1;
-                    $row['isOver'] = $isOver;
                 }
+                $isOver = 0;
+                if ($pregnancyDate && $row['reportDate'] < $pregnancyDate) $isOver = 1;
+                if ($deliveryDate && $row['reportDate'] > $deliveryDate) $isOver = 1;
+                $row['isOver'] = $isOver;
             }
 
             return ['page' => $page, 'data' => $objRes['data']];
