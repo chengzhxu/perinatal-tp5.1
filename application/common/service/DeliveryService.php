@@ -187,7 +187,6 @@ class DeliveryService
                     if (empty($value['deliveryResult'])) $value['deliveryResult'] = 1;
                     $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
-                    if ($value['deliveryResult'] > 3) $value['deliveryTime'] = date('Y-m', strtotime($value['deliveryTime']));
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
                     if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
