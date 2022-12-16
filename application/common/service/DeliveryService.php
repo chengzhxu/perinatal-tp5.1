@@ -95,12 +95,13 @@ class DeliveryService
 
             if ($param['deliveryId'] == findConsumerLastDeliveryId($consumerId)) {
                 $consumerSet = [
-                    'pregnancy_weight' => NULL,
-                    'born_weight'      => NULL,
-                    'last_menstrual'   => NULL,
-                    'due_date'         => NULL,
-                    'is_evaluation'    => 0,
-                    'pregnancy_state'  => Constant::PREGNANCY_STATE[0],
+                    'pregnancy_weight'     => NULL,
+                    'born_weight'          => NULL,
+                    'last_menstrual'       => NULL,
+                    'due_date'             => NULL,
+                    'is_evaluation'        => 0,
+                    'pregnancy_state'      => Constant::PREGNANCY_STATE[0],
+                    'pregnancy_evaluation' => 0
                 ];
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
 

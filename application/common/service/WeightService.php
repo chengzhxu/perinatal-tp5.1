@@ -310,10 +310,10 @@ class WeightService
      * @datetime 2019-08-21 14:48
      *
      */
-    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '', $week = '')
+    public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '', $week = '', $birthId = '')
     {
         $consumerId = $consumer->id;
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);

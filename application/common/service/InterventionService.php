@@ -45,9 +45,8 @@ class InterventionService
      * @date 2021-06-04 14:58:30
      * @name time
      */
-    public function initInterventionInfo($param, $consumerInfo, $doctorInfo)
+    public function initInterventionInfo($param, $consumerInfo, $doctorInfo, $birthId = '')
     {
-
         // 查询最近的OGTT数据
         $ogttArray = $this->getLastOgtt($param['consumerId']);
 
@@ -63,7 +62,7 @@ class InterventionService
 
         $createTime = date('Y-m-d', time());
         $consumer   = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
-        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime, '', $birthId);
 
         // 进行分组处理逻辑
         $consumerInfo['bmi']             = $bmi;
@@ -81,7 +80,7 @@ class InterventionService
         return $result;
     }
 
-    public function getInterventionInfo($param, $consumerInfo, $isStore = FALSE)
+    public function getInterventionInfo($param, $consumerInfo, $isStore = FALSE, $birthId = '')
     {
         $data = $this->interventionModel->selectInterventionInfo($param['interventionId']);
 
@@ -100,7 +99,7 @@ class InterventionService
         $consumerInfo['bmi'] = $bmi;
 
         $consumer                     = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
-        $weightDate                   = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime']);
+        $weightDate                   = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime'], '', $birthId);
         $consumerInfo['weightReport'] = $weightDate;
 
         $week                       = getGestationalWeek($consumerInfo['lastMenstrual'], $data['createTime']);

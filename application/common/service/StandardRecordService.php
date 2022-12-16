@@ -307,9 +307,9 @@ class StandardRecordService
      * @author   zhd
      * @date 2020-11-26 15:55:30
      */
-    public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0, $week = '', $birthId = 0)
+    public function weightReport($consumer, $bmi, $reportDate = '', $flag = 0, $week = '', $birthId = '')
     {
-        $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate, $week);
+        $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate, $week, $birthId);
 
         //3.2 检查是否体重异常
         $exception                = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);

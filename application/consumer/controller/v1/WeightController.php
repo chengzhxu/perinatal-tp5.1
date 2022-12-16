@@ -135,12 +135,13 @@ class WeightController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $date = $request->get('date', date('Y-m-d', time()));
+        $date    = $request->get('date', date('Y-m-d', time()));
+        $birthId = $request->get('deliveryId', $userInfo['birthId']);
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves('consumer', $consumer, $date);
+        $data = $weightService->weightCurves('consumer', $consumer, $date, '', $birthId);
 
         self::returnMsg(200, $data);
     }

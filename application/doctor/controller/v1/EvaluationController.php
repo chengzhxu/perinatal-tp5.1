@@ -306,7 +306,7 @@ class EvaluationController extends UserInfoController
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         $weightService = new WeightService();
-        $data          = $weightService->weightCurves('doctor', $consumer, $date);
+        $data          = $weightService->weightCurves('doctor', $consumer, $date, '', $birthId);
 
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);

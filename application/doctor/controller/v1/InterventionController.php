@@ -96,7 +96,7 @@ class InterventionController extends UserInfoController
                     break;
             }
 
-            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
+            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo, $birthId);
 
             if (isset($result['calorie']) && $result['calorie'] != NULL) {
                 $diet   = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
@@ -233,7 +233,7 @@ class InterventionController extends UserInfoController
         }
 
         $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
-        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime, '', $birthId);
 
         if ( !isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
