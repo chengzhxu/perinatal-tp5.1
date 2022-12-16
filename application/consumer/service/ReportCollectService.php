@@ -220,7 +220,7 @@ class ReportCollectService
                 $stateIdArr = $stateRes ? array_column($stateRes, 'id') : [];
                 if ($stateIdArr) $where[] = ['report.id', 'not in', $stateIdArr];
             }
-            if ( !empty($params['type'])) $where['report.type'] = $params['type'];
+            if ( !empty($params['type'])) $where[] = ['report.type', '=', $params['type']];
 
             $result = Db::name($this->table)
                 ->alias('report')
