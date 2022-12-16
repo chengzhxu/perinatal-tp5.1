@@ -702,7 +702,7 @@ class StudioController extends UserInfoController
 
             // 加入目前体重
             $interventionModel     = new InterventionModel();
-            $lastWeight            = $interventionModel->queryConsumerLastWeight($consumerId);
+            $lastWeight            = $interventionModel->queryConsumerLastWeight($consumerId, $birthId);
             $userInfo['nowWeight'] = $lastWeight ? str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']) : '';
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
@@ -737,10 +737,10 @@ class StudioController extends UserInfoController
             $isGroupChange             = empty($logGroup) ? 0 : ($logGroup->is_group_change ? 1 : 0);
             $userInfo['isGroupChange'] = $isGroupChange;
 
-            $interventionNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1]);
+            $interventionNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1], $birthId);
             $userInfo['interventionNum'] = $interventionNum;
 
-            $pregnantNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0]);
+            $pregnantNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0], $birthId);
             $userInfo['pregnantNum'] = $pregnantNum;
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
                 $userInfo['groupLabelString'] = Constant::HIGH_RISK_GROUP;

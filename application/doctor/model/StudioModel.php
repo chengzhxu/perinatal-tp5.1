@@ -924,8 +924,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      * @author   zhd
      * @date     2020-1-14 11:17:30
      */
-    public function countIsBothManagement($hospitalId, $departmentId, $consumerId)
+    public function countIsBothManagement($hospitalId, $departmentId, $consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'intervention.doctor_id = doctorInfo.id')
@@ -934,6 +936,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'doctorInfo.hospital_id'       => $hospitalId,
                     'doctorInfo.department_id'     => $departmentId,
                     'intervention.consumer_id'     => $consumerId,
+                    'intervention.delivery_id'     => $birthId,
                     'intervention.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                     'doctorInfo.is_delete'         => 0,
                     'intervention.is_delete'       => 0,
@@ -989,8 +992,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
     }
 
-    public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState)
+    public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::table('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
@@ -1001,6 +1006,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                     'doctorInfo.department_id'     => $outpatientId,
                     'intervention.is_delete'       => 0,
                     'intervention.op_status'       => 0,
+                    'intervention.delivery_id'     => $birthId,
                     'intervention.pregnancy_state' => $pregnancyState
                 ]
             )

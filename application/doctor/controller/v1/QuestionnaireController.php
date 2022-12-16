@@ -61,6 +61,7 @@ class QuestionnaireController extends UserInfoController
 
         $page     = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
+        $birthId  = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
         $prefix      = '膳食筛查问卷（FFQ）记录';
         $studioModel = new StudioModel();
@@ -73,7 +74,7 @@ class QuestionnaireController extends UserInfoController
             $where['result.is_save'] = $type;
         }
 
-        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize);
+        $result = $studioModel->getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId);
 
         self::returnMsg(200, $result);
     }
