@@ -623,4 +623,94 @@ class JobController
 
         return $flag;
     }
+
+
+    public function initHospitalStore(Request $request)
+    {
+        try {
+            $params = $request->param();
+
+            $isUpdate   = !empty($params['isUpdate']) ? $params['isUpdate'] : 0;
+            $homePage   = !empty($params['homePage']) ? $params['homePage'] : '';
+            $gdmPage    = !empty($params['gdmPage']) ? $params['gdmPage'] : '';
+            $weightPage = !empty($params['weightPage']) ? $params['weightPage'] : '';
+
+            if ( !$homePage && !$gdmPage && !$weightPage) self::returnMsg(810001, [], '地址参数不完整');
+
+            $model = new Weixin();
+
+            $hospitalWhere = ['is_delete' => 0];
+            $hospitalRes   = $model->queryCommonsOrder('t_hospital', $hospitalWhere, 'id', 'id desc');
+            foreach ($hospitalRes as $row) {
+                $flag = TRUE;
+                $item = $model->queryCommon('t_hospital_store_config', ['hospital_id' => $row['id']], 'id');
+                if ($item) $flag = FALSE;
+                if ($isUpdate && $item) {
+                    if ($gdmPage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'gdm'],
+                            ['store_url' => $gdmPage, 'is_enable' => 1]);
+                    }
+                    if ($weightPage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'weight'],
+                            ['store_url' => $weightPage, 'is_enable' => 1]);
+                    }
+                    if ($homePage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'home'],
+                            ['store_url' => $homePage, 'is_enable' => 1]);
+                    }
+                }
+
+                if ($flag) {
+                    $data = [];
+                    if ($gdmPage) {
+                        $typeArr = ['low_risk_group', 'high_risk_group', 'disease_group', 'other_disease_group'];
+                        foreach ($typeArr as $t) {
+                            $data[] = [
+                                'hospital_id'     => $row['id'],
+                                'item_key'        => 'gdm',
+                                'item_val'        => $t,
+                                'pregnancy_state' => 'pregnant',
+                                'store_url'       => $gdmPage,
+                                'is_enable'       => 1
+                            ];
+                        }
+                    }
+                    if ($weightPage) {
+                        $typeArr = ['normal', 'thin', 'fat'];
+                        foreach ($typeArr as $t) {
+                            $data[] = [
+                                'hospital_id'     => $row['id'],
+                                'item_key'        => 'weight',
+                                'item_val'        => $t,
+                                'pregnancy_state' => 'pregnant',
+                                'store_url'       => $weightPage,
+                                'is_enable'       => 1
+                            ];
+                        }
+                    }
+                    if ($homePage) {
+                        $data[] = [
+                            'hospital_id'     => $row['id'],
+                            'item_key'        => 'home',
+                            'item_val'        => NULL,
+                            'pregnancy_state' => NULL,
+                            'store_url'       => $homePage,
+                            'is_enable'       => 1
+                        ];
+                    }
+
+                    if ($data) $model->insertAllCommon('t_hospital_store_config', $data);
+                }
+            }
+
+            self::returnMsg(200);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
+    }
 }

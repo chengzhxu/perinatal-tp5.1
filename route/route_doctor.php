@@ -402,6 +402,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('variousMonitor', 'doctor/:version.job/variousMonitor', 'get|options');
 
     Route::rule('hospitalServiceExpireRemind', 'doctor/:version.job/hospitalServiceExpireRemind', 'get|options');
+
+    Route::rule('initHospitalStore', 'doctor/:version.job/initHospitalStore', 'post|options');
 })->middleware('log');
 
 // permissions
