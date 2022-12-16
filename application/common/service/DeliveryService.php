@@ -16,6 +16,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\service\BirthService;
+use app\doctor\model\StudioModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\Db;
@@ -568,7 +569,7 @@ class DeliveryService
     /**
      * 指定胎次详情
      */
-    public function findDelivery($consumerId, $deliveryId)
+    public function findDelivery($consumerId, $deliveryId, $docInfo = [])
     {
         if ( !$consumerId || !$deliveryId) return [];
 
@@ -615,6 +616,15 @@ class DeliveryService
         $babyField                = 'case gender when 1 then "男" when 2 then "女" else "未知" end as genderString, 
                                         gender, born_weight bornWeight';
         $deliveryInfo['babyList'] = $this->fetchBabyListByDelivery($deliveryId, $babyField);
+
+        if ($docInfo) {
+            $StudioModel     = new StudioModel();
+            $interventionNum = $StudioModel->countInterventionNum($consumerId, $docInfo['hospital_id'], $docInfo['department_id'], Constant::PREGNANCY_STATE[1], $deliveryId);
+            $pregnantNum     = $StudioModel->countInterventionNum($consumerId, $docInfo['hospital_id'], $docInfo['department_id'], Constant::PREGNANCY_STATE[0], $deliveryId);
+
+            $deliveryInfo['interventionNum'] = $interventionNum;
+            $deliveryInfo['pregnantNum']     = $pregnantNum;
+        }
 
         return $deliveryInfo;
     }

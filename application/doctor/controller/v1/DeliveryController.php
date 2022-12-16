@@ -87,7 +87,7 @@ class DeliveryController extends UserInfoController
 
         $deliveryId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
 
-        $result = (new DeliveryService())->findDelivery($consumerId, $deliveryId);
+        $result = (new DeliveryService())->findDelivery($consumerId, $deliveryId, $this->userInfo);
 
         self::returnMsg(200, $result);
     }
