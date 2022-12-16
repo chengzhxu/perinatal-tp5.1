@@ -410,14 +410,15 @@ class BloodSugarController
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
 
-        $date = $request->get("date", date('Y-m-d', time()));
-        $type = $request->get("type", '');
+        $date    = $request->get("date", date('Y-m-d', time()));
+        $type    = $request->get("type", '');
+        $birthId = $request->get('deliveryId', $userInfo['birthId']);
 
         $weiXin = new Weixin();
         $res    = $weiXin->queryCommonOrder('t_log_intervention',
             [
                 'consumer_id'     => $userInfo['id'],
-                'delivery_id'     => $userInfo['birthId'],
+                'delivery_id'     => $birthId,
                 'is_delete'       => 0, 'op_status' => 0,
                 'pregnancy_state' => Constant::PREGNANCY_STATE[1]
             ],
@@ -429,7 +430,7 @@ class BloodSugarController
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $userInfo['id'],
-                'delivery_id' => $userInfo['birthId'],
+                'delivery_id' => $birthId,
                 'record_date' => $date,
                 'is_delete'   => 0,
             ],
@@ -442,7 +443,7 @@ class BloodSugarController
                 if (empty($userKcalSummary)) {
                     $kcalItem = [
                         'consumer_id'   => $userInfo['id'],
-                        'delivery_id'   => $userInfo['birthId'],
+                        'delivery_id'   => $birthId,
                         'record_date'   => $date,
                         'target_kcal'   => 0.0,
                         'current_group' => $userInfo['group_label']
@@ -490,7 +491,7 @@ class BloodSugarController
 
         // 判断当前日期是否是普通版记录 如果是普通版则返回空
         $bloodSugarModel = new BloodSugarModel();
-        $info            = $bloodSugarModel->getDateRecordByFood($date, $userInfo['id'], $userInfo['birthId']);
+        $info            = $bloodSugarModel->getDateRecordByFood($date, $userInfo['id'], $birthId);
         if ( !empty($info)) {
             if ($info[0]['report_code'] == "meals_record") {
 
@@ -523,7 +524,7 @@ class BloodSugarController
             } else {
                 if (empty($userKcalSummary)) {
 
-                    $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date, $userInfo['birthId']);
+                    $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date, $birthId);
                     if ($target == NULL) {
                         $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                     }
@@ -535,11 +536,11 @@ class BloodSugarController
 
         if (empty($userKcalSummary)) {
             $weiXin->insertCommon('t_user_kcal_summary',
-                ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
+                ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
         } else {
             if (date('Y-m-d', time()) == $date || $userKcalSummary['target_kcal'] === 0.0) {
                 $weiXin->updateCommon('t_user_kcal_summary',
-                    ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'record_date' => $date],
+                    ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date],
                     ['target_kcal' => $target, 'current_group' => $group]);
             }
         }
@@ -776,6 +777,8 @@ class BloodSugarController
         $param              = $request->post();
         $bloodSugarValidate = new BloodSugarValidate();
 
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : $userInfo['birthId'];
+
         if ( !$bloodSugarValidate->scene('checkData')->check($param)) {
             self::returnMsg(4400, []);
         }
@@ -889,11 +892,11 @@ class BloodSugarController
 
                 $filter = [
                     'record_date' => $param['recordDate'],
-                    'is_delete' => 0,
+                    'is_delete'   => 0,
                     'consumer_id' => $userInfo['id'],
-                    'delivery_id' => $userInfo['birthId']
+                    'delivery_id' => $birthId
                 ];
-                $log = $weiXin->queryCommon('t_log_accurate', $filter, 'id');
+                $log    = $weiXin->queryCommon('t_log_accurate', $filter, 'id');
                 if (empty($log)) {
                     $filter['operate_time'] = date('Y-m-d H:i:s', time());
                     $weiXin->insertCommon('t_log_accurate', $filter);
@@ -918,11 +921,11 @@ class BloodSugarController
                 // 对饮食plus进行计算热卡
                 if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                     // 修改热卡
-                    $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                    $this->sendEventPlus('calculate_plus_kcal', $event, 2, $birthId);
                 }
                 $where = [
                     'consumer_id' => $userInfo['id'],
-                    'delivery_id' => $userInfo['birthId'],
+                    'delivery_id' => $birthId,
                     'record_date' => $param['recordDate'],
                     'record_type' => $item['indicatorCode'],
                     'id'          => $item['resultId'],
@@ -942,7 +945,7 @@ class BloodSugarController
                     // 查询数据是否存在
                     $queryWhere = [
                         'consumer_id' => $userInfo['id'],
-                        'delivery_id' => $userInfo['birthId'],
+                        'delivery_id' => $birthId,
                         'record_date' => $param['recordDate'],
                         'record_type' => $item['indicatorCode'],
                         'op_status'   => 0,
@@ -957,21 +960,21 @@ class BloodSugarController
                     // 对饮食plus进行计算热卡
                     if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                         // 修改热卡
-                        $this->sendEventPlus('calculate_plus_kcal', $event, 1);
+                        $this->sendEventPlus('calculate_plus_kcal', $event, 1, $birthId);
 
                     }
                     // TODO 操作食物记录信息
                     if ($param['recordCode'] == 'meals_record_plus') {
                         if ($item['indicatorCode'] != 3007) {
-                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 0, $userInfo['birthId']);
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 0, $birthId);
                         } else {
-                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 1, $userInfo['birthId']);
+                            $this->chooseFoodRecord($userInfo['id'], $recordKey, 1, $birthId);
                         }
                     }
 
                     // TODO 操作药品记录信息
                     if ($param['recordCode'] == 'use_medicine_record') {
-                        $this->chooseMedicineRecord($userInfo['id'], $recordKey, $userInfo['birthId']);
+                        $this->chooseMedicineRecord($userInfo['id'], $recordKey, $birthId);
                     }
 
                     $newResultId          = $weiXin->insertCommon(
@@ -982,7 +985,7 @@ class BloodSugarController
                             'record_type'        => $item['indicatorCode'],
                             'record_value'       => $item['value'],
                             'consumer_id'        => $userInfo['id'],
-                            'delivery_id'        => $userInfo['birthId'],
+                            'delivery_id'        => $birthId,
                             'value_unit'         => $item['valueUnit'],
                             'start_time'         => $startTime,
                             'end_time'           => $endTime,
@@ -999,7 +1002,7 @@ class BloodSugarController
                         // 对饮食plus进行计算热卡
                         if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                             // 修改热卡
-                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2, $birthId);
                         }
 
                         // 若不唯一的数据出现重复记录 则覆盖之前的值
@@ -1020,14 +1023,14 @@ class BloodSugarController
                             // TODO 操作食物记录信息
                             if ($param['recordCode'] == 'meals_record_plus') {
                                 if ($item['indicatorCode'] != 3007) {
-                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0, $userInfo['birthId']);
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 0, $birthId);
                                 } else {
-                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1, $userInfo['birthId']);
+                                    $this->chooseFoodRecord($userInfo['id'], $recordKey, 1, $birthId);
                                 }
                             }
 
                             if ($param['recordCode'] == 'use_medicine_record') {
-                                $this->chooseMedicineRecord($userInfo['id'], $recordKey, $userInfo['birthId']);
+                                $this->chooseMedicineRecord($userInfo['id'], $recordKey, $birthId);
                             }
 
                             $weiXin->insertCommon(
@@ -1038,7 +1041,7 @@ class BloodSugarController
                                     'record_type'        => $item['indicatorCode'],
                                     'record_value'       => $item['value'],
                                     'consumer_id'        => $userInfo['id'],
-                                    'delivery_id'        => $userInfo['birthId'],
+                                    'delivery_id'        => $birthId,
                                     'value_unit'         => $item['valueUnit'],
                                     'start_time'         => $startTime,
                                     'end_time'           => $endTime,
@@ -1054,12 +1057,12 @@ class BloodSugarController
                         // 对饮食plus进行计算热卡
                         if ($param['recordCode'] == 'meals_record_plus' && $item['indicatorCode'] != 3007) {
                             // 修改热卡
-                            $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                            $this->sendEventPlus('calculate_plus_kcal', $event, 2, $birthId);
                         }
 
                         $where1 = [
                             'consumer_id' => $userInfo['id'],
-                            'delivery_id' => $userInfo['birthId'],
+                            'delivery_id' => $birthId,
                             'record_date' => $param['recordDate'],
                             'record_type' => $item['indicatorCode'],
                         ];
@@ -1164,6 +1167,7 @@ class BloodSugarController
         if ($resultIdArray == '') {
             self::returnMsg(4400);
         }
+        $birthId = $request->post('deliveryId', $userInfo['birthId']);
 
         $bloodSugarModel = new BloodSugarModel();
         $indicator       = $bloodSugarModel->selectCommon('t_user_indicator',
@@ -1194,7 +1198,7 @@ class BloodSugarController
                     'valueUnit'   => $info['value_unit'],
                 ];
 
-                $this->sendEventPlus('calculate_plus_kcal', $event, 2);
+                $this->sendEventPlus('calculate_plus_kcal', $event, 2, $birthId);
             }
 
             $weiXin->updateCommon('t_user_record_result', ['id' => $value, 'op_status' => 0], ['op_status' => 1]);
@@ -1825,10 +1829,10 @@ class BloodSugarController
         return $day;
     }
 
-    private function sendEventPlus($event, $data, $flag)
+    private function sendEventPlus($event, $data, $flag, $birthId = '')
     {
         $data['flag'] = $flag;
-        (new EventService())->sendEvent($event, $data);
+        (new EventService())->sendEvent($event, $data, $birthId);
     }
 
     /**

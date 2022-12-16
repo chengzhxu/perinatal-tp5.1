@@ -478,12 +478,13 @@ class StudioService
     /**
      * 获取用户指定日期数据记录
      */
-    public function getConsumerRecordByDate(array $params, $birthId = 0)
+    public function getConsumerRecordByDate(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息传入失败'];
             $date     = !empty($params['data']) ? $params['date'] : date('Y-m-d', time());
             $userInfo = !empty($params['userInfo']) ? $params['userInfo'] : [];
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             //血压记录
             $bpWhere             = ['consumer_id' => $params['consumerId'], 'date' => date('Y-m-d')];
@@ -815,10 +816,11 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerBloodRecordByDate($consumerId, $date, $birthId = 0)
+    private function getConsumerBloodRecordByDate($consumerId, $date, $birthId = '')
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSql = "select r.record_value, r.value_unit, i.indicator_name 
                             from t_user_record_result r 
@@ -846,14 +848,15 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerWeightRecordByDate($consumerId, $date, $birthId = 0)
+    private function getConsumerWeightRecordByDate($consumerId, $date, $birthId = '')
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $sql     = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
+        $sql = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
                    and delivery_id = {$birthId} and is_delete = 0 order by record_date desc limit 2";
-        $res     = (new Weixin())->queryBySql($sql);
+        $res = (new Weixin())->queryBySql($sql);
         if ($res) {
             if ($res[0]['record_date'] != $date) return [];
 
@@ -883,17 +886,18 @@ class StudioService
      *
      * @return array
      */
-    private function getConsumerSportsRecordByDate($consumerId, $date, $birthId = 0)
+    private function getConsumerSportsRecordByDate($consumerId, $date, $birthId = '')
     {
         if ( !$consumerId) return [];
         if ( !$date) $date = date('Y-m-d', time());
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $sql     = "select sum(r.record_value) recordValue from t_user_record_result r 
+        $sql = "select sum(r.record_value) recordValue from t_user_record_result r 
                 inner join t_user_indicator i on i.indicator_code = r.record_type 
             where i.report_code = 'motion_record' and r.record_date = '" . $date . "'
             and consumer_id = " . $consumerId . " and delivery_id = " . $birthId . " 
             and r.is_delete = 0 and r.op_status = 0";
-        $res     = (new Weixin())->queryBySql($sql);
+        $res = (new Weixin())->queryBySql($sql);
         if ($res && !empty($res[0]['recordValue'])) {
             return [
                 'value' => $res[0]['recordValue'],
@@ -907,13 +911,14 @@ class StudioService
     /**
      * 指定日期膳食摄入情况
      */
-    private function getKcalRecordByDate($consumerId, $date, $userInfo, $birthId = 0)
+    private function getKcalRecordByDate($consumerId, $date, $userInfo, $birthId = '')
     {
         if ( !$consumerId || !$userInfo) return [];
         if ( !$date) $date = date('Y-m-d', time());
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $model   = new Weixin();
-        $group   = $userInfo['group_label'];
+        $model = new Weixin();
+        $group = $userInfo['group_label'];
         // 查询用户热卡记录表
         $userKcalSummary = $model->queryCommon('t_user_kcal_summary',
             [

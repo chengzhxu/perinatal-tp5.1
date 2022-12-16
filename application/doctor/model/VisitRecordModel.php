@@ -27,8 +27,9 @@ class VisitRecordModel extends Model
     /**
      * GDM
      */
-    public function getInterventionList(array $params, $birthId = 0)
+    public function getInterventionList(array $params, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where    = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -46,8 +47,9 @@ class VisitRecordModel extends Model
     /**
      * 高危筛查
      */
-    public function getRiskList(array $params, $birthId = 0)
+    public function getRiskList(array $params, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,
@@ -66,8 +68,9 @@ class VisitRecordModel extends Model
     /**
      * FFQ
      */
-    public function getFfqList(array $params, $birthId = 0)
+    public function getFfqList(array $params, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
         $where = [
             'consumer_id' => $params['consumerId'],
             'delivery_id' => $birthId,

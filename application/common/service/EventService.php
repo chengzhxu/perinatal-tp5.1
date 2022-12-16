@@ -33,7 +33,7 @@ class EventService
      * @author   zhd
      * @date     2020-06-04 15:18:30
      */
-    public function sendEvent($event, $data, $birthId = 0)
+    public function sendEvent($event, $data, $birthId = '')
     {
 
         switch ($event) {
@@ -252,8 +252,9 @@ class EventService
      * @date     2020-06-09 14:25:30
      * @name  time
      */
-    private function checkWeightWarning($consumerId, $bmi, $birthId = 0)
+    private function checkWeightWarning($consumerId, $bmi, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weightService = new WeightService();
         $curveWeight   = $weightService->lastCurveWeight($consumerId, $birthId);
 
