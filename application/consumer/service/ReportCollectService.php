@@ -381,7 +381,7 @@ class ReportCollectService
                                 'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的健康报告已生成",
                                 'keyword1' => $docInfo['hospitalName'],
                                 'keyword2' => $gdmSendRes['keyword2'],
-                                'keyword3' => $this->userInfo['outpatientName'] . '医生',
+                                'keyword3' => $docInfo['outpatientName'] . '医生',
                                 'keyword4' => date('Y-m-d H:i', time()),
                                 'remark'   => $gdmSendRes['remark']
                             ];
