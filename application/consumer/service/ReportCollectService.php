@@ -305,7 +305,7 @@ class ReportCollectService
                         $set['is_send'] = $cSet['is_send'] = 1;
                         $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
                         $sendArr        = [
-                            'first'    => CommonUtil::hideFirstWord($consumer['real_mame']) . "的增重指导报告已生成",
+                            'first'    => CommonUtil::hideFirstWord($consumer['real_name']) . "的增重指导报告已生成",
                             'keyword1' => $docInfo['hospitalName'],
                             'keyword2' => '增重指导报告',
                             'keyword3' => $docInfo['outpatientName'] . '医生',
