@@ -258,7 +258,7 @@ class EvaluationController extends UserInfoController
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "resetCurveConsumerId:" . $consumer->id . ";BMI:" . $bmi, 'log');
-            $weightService->resetCurve($consumerId, $bmi, TRUE);
+            $weightService->resetCurve($consumerId, $bmi, TRUE, $birthId);
         }
 
         // 7.3.生理周期导致孕周变化

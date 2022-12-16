@@ -150,9 +150,9 @@ class UserService
                 $count = (new Weixin())->countCommon('t_consumer_pregnancy_weight',
                     ['consumer_id' => $user['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0]);
                 if ($count == 0) {
-                    $weightService->resetCurve($user['id'], $bmi);
+                    $weightService->resetCurve($user['id'], $bmi, FALSE, $birthId);
                 } else {
-                    $weightService->resetCurve($user['id'], $bmi, TRUE);
+                    $weightService->resetCurve($user['id'], $bmi, TRUE, $birthId);
                 }
             }
 

@@ -106,9 +106,8 @@ class DeliveryService
 
                 $pregnancyWeight = $deliveryInfo['pregnancy_weight'] ? $deliveryInfo['pregnancy_weight'] : $consumer['pregnancy_weight'];
                 $this->initDeliveryWeight($consumerId, 0, $consumer['height'], $pregnancyWeight);
-
-                Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId), 0);
             }
+            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId), 0);
 
             Db::commit();
         } catch (\Exception $e) {
@@ -342,17 +341,28 @@ class DeliveryService
             ];
             if ( !empty($params['nowWeight'])) $delivery['now_weight'] = $params['nowWeight'];
             $deliveryId = $model->insertCommon('t_delivery_result', $delivery);
+            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
 
             $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual']);
 
-            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
+            $weightWhere = ['consumer_id' => $params['consumerId'], 'delivery_id' => $deliveryId,
+                            'is_delete'   => 0, 'record_date' => date('Y-m-d')
+            ];
+            $weightInfo  = $model->queryCommon('t_consumer_weight', $weightWhere, 'id, weight');
+            if ( !$weightInfo) {
+                $weightWhere['weight'] = $params['nowWeight'];
+                $model->insertCommon('t_consumer_weight', $weightWhere);
+            } else if ($weightInfo['weight'] != $params['nowWeight']) {
+                $model->updateCommon('t_consumer_weight', ['id' => $weightInfo['id']], ['weight' => $params['nowWeight']]);
+            }
 
             Db::commit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
             Db::rollback();
+            Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), 0);
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
@@ -370,9 +380,9 @@ class DeliveryService
         $bmi           = CalculatUtil::bmi($height / 100, $pregnancyWeight);
         $weightService = new WeightService();
         if ($count == 0) {
-            $weightService->resetCurve($consumerId, $bmi);
+            $weightService->resetCurve($consumerId, $bmi, FALSE, $deliveryId);
         } else {
-            $weightService->resetCurve($consumerId, $bmi, TRUE);
+            $weightService->resetCurve($consumerId, $bmi, TRUE, $deliveryId);
         }
 
         // 重置每周体重

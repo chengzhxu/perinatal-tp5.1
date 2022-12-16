@@ -113,10 +113,10 @@ class WeightService
      * @datetime 2019/10/11 19:31
      *
      */
-    public function day($consumer, $date, $weight, $remark = '')
+    public function day($consumer, $date, $weight, $remark = '', $birthId = '')
     {
         $consumerId = $consumer->id;
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if (strpos($date, '.')) $date = str_replace('.', '-', $date);
 
         $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)

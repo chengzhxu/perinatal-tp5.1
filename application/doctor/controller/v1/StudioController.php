@@ -1400,7 +1400,7 @@ class StudioController extends UserInfoController
 
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
                     $consumer->height           = $param['height'];
-                    $weightService->resetCurve($consumerId, $bmi, TRUE);
+                    $weightService->resetCurve($consumerId, $bmi, TRUE, $birthId);
                 }
 
                 // 生理周期导致孕周变化
@@ -1423,9 +1423,9 @@ class StudioController extends UserInfoController
 
                 $bmi = CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']);
                 if ($count == 0) {
-                    $weightService->resetCurve($consumerId, $bmi);
+                    $weightService->resetCurve($consumerId, $bmi, FALSE, $birthId);
                 } else {
-                    $weightService->resetCurve($consumerId, $bmi, TRUE);
+                    $weightService->resetCurve($consumerId, $bmi, TRUE, $birthId);
                 }
 
                 // 重置每周体重

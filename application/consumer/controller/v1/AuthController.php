@@ -256,6 +256,9 @@ class AuthController extends Controller
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
 
+        //添加胎次信息
+        if ($deliveryData) (new DeliveryService())->pregnancy($deliveryData);
+
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumer                  = new WxConsumerInfoModel();
             $consumer->id              = $userInfo['id'];
@@ -269,8 +272,6 @@ class AuthController extends Controller
             $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
             $weightService->resetCurve($userInfo['id'], $bmi);
         }
-        //添加胎次信息
-        if ($deliveryData) (new DeliveryService())->pregnancy($deliveryData);
 
         // 完善信息后给用户推送客服信息
         if ($pushTitle = (new PushService)->getEvaluationResultPushTitle(9)) {

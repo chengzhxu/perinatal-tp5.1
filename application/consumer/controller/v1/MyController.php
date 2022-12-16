@@ -297,7 +297,7 @@ class MyController extends Controller
         $userInfo = $request->userInfo;
 
         $consumerId = $userInfo['id'];
-        $lastWeight = (new WeightService())->lastWeight($consumerId);
+        $lastWeight = (new WeightService())->lastWeight($consumerId, $userInfo['birthId']);
         $nowWeight  = !is_null($lastWeight) ? $lastWeight->weight : '';
 
         $baseInfo['height']           = floatval($userInfo['height']);
