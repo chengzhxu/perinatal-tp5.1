@@ -398,7 +398,8 @@ class EventService
 
         if ( !empty($summary)) {
             $field = $this->switchField($data['recordType']);
-
+            $pmVal = ($plus - $minus) * $foodBaseKcal;
+            if ($pmVal < 0) $pmVal = 0;
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $data['consumerId'],
@@ -406,18 +407,21 @@ class EventService
                     'record_date' => $data['recordDate']
                 ],
                 [
-                    'total_kcal' => $summary['total_kcal'] + ($plus - $minus) * $foodBaseKcal,
-                    $field       => $summary[$field] + ($plus - $minus) * $foodBaseKcal,
+                    'total_kcal' => $summary['total_kcal'] + $pmVal,
+                    $field       => $summary[$field] + $pmVal,
                 ]);
         } else {
             $field = $this->switchField($data['recordType']);
+
+            $totalKcal = $summary['total_kcal'] - $minus + $plus;
+            $fieldKcal = $summary[$field] - $minus + $plus;
 
             $weiXin->insertCommon('t_user_kcal_summary', [
                 'consumer_id' => $data['consumerId'],
                 'delivery_id' => $birthId,
                 'record_date' => $data['recordDate'],
-                'total_kcal'  => $summary['total_kcal'] - $minus + $plus,
-                $field        => $summary[$field] - $minus + $plus,
+                'total_kcal'  => $totalKcal > 0 ? $totalKcal : 0,
+                $field        => $fieldKcal > 0 ? $fieldKcal : 0,
             ]);
         }
 
