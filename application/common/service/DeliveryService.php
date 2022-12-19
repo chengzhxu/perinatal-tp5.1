@@ -16,6 +16,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\service\BirthService;
+use app\doctor\model\ClinicalModel;
 use app\doctor\model\StudioModel;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -624,6 +625,9 @@ class DeliveryService
 
             $deliveryInfo['interventionNum'] = $interventionNum;
             $deliveryInfo['pregnantNum']     = $pregnantNum;
+
+            //临床诊断
+            $deliveryInfo['clinicalList'] = (new ClinicalModel())->selectClinicalByDelivery($consumerId, $deliveryId);
         }
 
         return $deliveryInfo;

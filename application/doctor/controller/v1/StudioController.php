@@ -765,7 +765,7 @@ class StudioController extends UserInfoController
             }
 
             $clinicalModel            = new ClinicalModel();
-            $clinicalList             = $clinicalModel->selectClinical([$consumerId]);
+            $clinicalList             = $clinicalModel->selectClinicalByDelivery($consumerId, $birthId);
             $userInfo['clinicalList'] = $clinicalList;
 
             self::returnMsg(200, $userInfo);

@@ -12,7 +12,6 @@
 
 namespace app\doctor\model;
 
-
 use think\Db;
 
 class ClinicalModel
@@ -22,6 +21,20 @@ class ClinicalModel
     {
         return Db::table('t_clinical_diagnose')
             ->whereIn('consumer_id', $idList)
+            ->where(['is_delete' => 0])
+            ->field('consumer_id consumerId, clinical_tag clinicalTag')
+            ->select();
+    }
+
+
+    public function selectClinicalByDelivery($consumerId = 0, $deliveryId = '')
+    {
+        if ( !$consumerId) return [];
+        if ( !is_numeric($deliveryId)) $deliveryId = findConsumerLastDeliveryId($consumerId);
+
+        return Db::table('t_clinical_diagnose')
+            ->where('consumer_id', $consumerId)
+            ->where('delivery_id', $deliveryId)
             ->where(['is_delete' => 0])
             ->field('consumer_id consumerId, clinical_tag clinicalTag')
             ->select();
