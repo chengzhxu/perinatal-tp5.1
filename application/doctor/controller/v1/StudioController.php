@@ -299,10 +299,17 @@ class StudioController extends UserInfoController
                 array_push($idList, $value['consumerId']);
             }
 
+            $deliveryRes = [];
+            foreach ($idList as $cid) {
+                $deliveryRes[$cid] = findConsumerLastDeliveryId($cid);
+            }
+
             $weightModel     = new WeightModel();
             $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
             $pregnancy       = [];
             foreach ($pregnancyWeight as $item => $value) {
+                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
+
                 $pregnancy[$value['consumerId']] = $value;
             }
 
@@ -310,6 +317,8 @@ class StudioController extends UserInfoController
             $clinicalList  = $clinicalModel->selectClinical($idList);
             $clinical      = [];
             foreach ($clinicalList as $item => $value) {
+                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
+
                 if (isset($clinical[$value['consumerId']])) {
                     array_push($clinical[$value['consumerId']], $value['clinicalTag']);
                 } else {

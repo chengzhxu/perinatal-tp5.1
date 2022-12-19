@@ -192,7 +192,7 @@ class DeliveryService
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
-                    if ( !empty($deliveryInfo['pregnancyDate'])) $dueDate = dueDate($deliveryInfo['pregnancyDate']);
+                    if ( !empty($value['pregnancyDate'])) $dueDate = dueDate($value['pregnancyDate']);
                 }
 
                 if ($isLabel) {

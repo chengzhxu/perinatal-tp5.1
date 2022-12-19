@@ -22,7 +22,7 @@ class ClinicalModel
         return Db::table('t_clinical_diagnose')
             ->whereIn('consumer_id', $idList)
             ->where(['is_delete' => 0])
-            ->field('consumer_id consumerId, clinical_tag clinicalTag')
+            ->field('consumer_id consumerId, clinical_tag clinicalTag, delivery_id deliveryId')
             ->select();
     }
 

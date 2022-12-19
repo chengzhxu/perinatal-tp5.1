@@ -127,7 +127,8 @@ class WeightModel
             )
             ->whereIn('consumerInfo.id', $idList)
             ->whereRaw("weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'))")
-            ->field('consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
+            ->field('consumerInfo.id consumerId, delivery_id deliveryId, weight.weight_change weightChange, 
+                    weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
         foreach ($res as &$row){
