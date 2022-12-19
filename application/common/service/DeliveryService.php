@@ -260,6 +260,8 @@ class DeliveryService
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_delivery_result', ['id' => $deliveryId, 'consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
         $weiXin->updateCommon('t_delivery_baby_info', ['delivery_id' => $deliveryId, 'is_delete' => 0], ['is_delete' => 1]);
+
+        Cache::store('redis')->rm(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
     }
 
 
@@ -811,10 +813,11 @@ class DeliveryService
         if ($deliveryId) {
             $deliveryWhere = ['id' => $deliveryId, 'is_delete' => 0];
             $delivery      = (new Weixin())->queryCommon('t_delivery_result', $deliveryWhere, 'pregnancy_date, delivery_time');
-            if ( !$delivery) return [];
 
-            $pregnancyDate = $delivery['pregnancy_date'];
-            $deliveryDate  = $delivery['delivery_time'];
+            if ($delivery) {
+                $pregnancyDate = $delivery['pregnancy_date'];
+                $deliveryDate  = $delivery['delivery_time'];
+            }
         }
 
         return [$pregnancyDate, $deliveryDate];

@@ -189,7 +189,8 @@ class PregnancyController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
-        $birthId           = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId           = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);

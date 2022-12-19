@@ -575,7 +575,8 @@ class StudioController extends UserInfoController
         $consumerId = $request->param('consumerId', '');
         if ( !$consumerId) self::returnMsg(4400);
 
-        $birthId = $request->param('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->param('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
@@ -1062,7 +1063,8 @@ class StudioController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
-        $birthId           = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId           = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
@@ -1791,7 +1793,8 @@ class StudioController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $now     = date('Y-m-d', time());
 
         $bloodSugarModel = new BloodSugarModel();

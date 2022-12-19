@@ -136,7 +136,8 @@ class QuestionnaireController
 
         $operationToken = $request->get('operationToken', '');
         $type           = $request->get('type', '');
-        $birthId        = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId        = $request->get('deliveryId','');
+        if(!is_numeric($birthId)) $birthId  = $userInfo['birthId'];
 
         if ($operationToken == '' || $type == '') {
             self::returnMsg(4400);

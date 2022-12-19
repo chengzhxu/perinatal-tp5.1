@@ -61,7 +61,8 @@ class QuestionnaireController extends UserInfoController
 
         $page     = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
-        $birthId  = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId  = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $prefix      = '膳食筛查问卷（FFQ）记录';
         $studioModel = new StudioModel();
@@ -91,7 +92,8 @@ class QuestionnaireController extends UserInfoController
     {
         $operationToken = $request->get('operationToken', '');
         $consumerId     = $request->get('consumerId', '');
-        $birthId        = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId        = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
@@ -417,7 +419,8 @@ class QuestionnaireController extends UserInfoController
 
         $operationToken = $request->get('operationToken', '');
         $consumerId     = $request->get('consumerId', '');
-        $deliveryId     = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $deliveryId     = $request->get('deliveryId', '');
+        if ( !is_numeric($deliveryId)) $deliveryId = findConsumerLastDeliveryId($consumerId);
 
         if ($operationToken == '' || $consumerId == '') {
             self::returnMsg(4400);
@@ -621,7 +624,8 @@ class QuestionnaireController extends UserInfoController
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($ffq['consumerId']);
-        $birthId           = $request->put('deliveryId', findConsumerLastDeliveryId($ffq['consumerId']));
+        $birthId           = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($ffq['consumerId']);
 
         if (empty($consumerInfo)) {
             self::returnMsg(6601);

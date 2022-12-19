@@ -570,7 +570,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
-        $birthId = !empty($data['birthId']) ? $data['birthId'] : findConsumerLastDeliveryId($data['consumer_id']);
+        $birthId = is_numeric($data['birthId']) ? $data['birthId'] : findConsumerLastDeliveryId($data['consumer_id']);
 
         if ($data['type'] == NULL || $data['type'] == '') {
             $data['type'] = 0;

@@ -63,7 +63,8 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -144,7 +145,8 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) {
             self::returnMsg(4400);
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
         $where            = [
@@ -190,7 +192,8 @@ class BiochemicalController extends UserInfoController
         if ($consumerId == NULL) self::returnMsg(4400);
 
         $model   = new Weixin();
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($birthId) {
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
             $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
@@ -242,7 +245,7 @@ class BiochemicalController extends UserInfoController
         $birthId    = $request->get('deliveryId', '');
         if ( !$consumerId) self::returnMsg(4400);
 
-        if ( !$birthId) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
 

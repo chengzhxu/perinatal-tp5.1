@@ -207,7 +207,8 @@ class RiskScreeningController
 
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
-        $birthId    = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId    = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId, $birthId);

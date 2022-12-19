@@ -84,7 +84,8 @@ class EvaluationController extends UserInfoController
         if ($consumer->is_evaluation == 0 && $consumer->is_audit == 0) {
             self::returnMsg(5602);
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $userInfo = $this->userInfo;
 
@@ -300,7 +301,8 @@ class EvaluationController extends UserInfoController
         if ( !$consumerId) self::returnMsg(5601);
 
         $date    = $request->get("date", date('Y-m-d', time()));
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -346,7 +348,8 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
-        $birthId = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 

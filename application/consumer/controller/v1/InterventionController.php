@@ -57,7 +57,8 @@ class InterventionController extends Controller
 
         $interventionModel = new InterventionModel();
         $consumerInfo      = $interventionModel->selectConsumerInfo($userInfo['id']);
-        $birthId           = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId           = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $result = $interventionService->getInterventionInfo(['interventionId' => $interventionId, 'consumerId' => $userInfo['id']], $consumerInfo, TRUE, $birthId);
         $interventionService->nextWeightRatioAndList($interventionId, $result);
@@ -79,7 +80,8 @@ class InterventionController extends Controller
         $data     = [
             'interventionId' => input('interventionId'),
         ];
-        $birthId  = input('deliveryId', $userInfo['birthId']);
+        $birthId  = input('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin            = new Weixin();
         $interventionModel = new InterventionModel();

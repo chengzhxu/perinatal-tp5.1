@@ -267,7 +267,8 @@ class BiochemicalController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-        $birthId  = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId  = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin = new Weixin();
         if ($birthId) {

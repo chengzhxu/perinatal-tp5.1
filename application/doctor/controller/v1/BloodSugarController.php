@@ -48,7 +48,8 @@ class BloodSugarController extends UserInfoController
         }
 
         $date    = $request->get("date", '');
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -128,7 +129,8 @@ class BloodSugarController extends UserInfoController
 
         $endDate   = date('Y-m-d', time());
         $startDate = date('Y-m-d', strtotime('-' . $type . ' day', strtotime($endDate)));
-        $birthId   = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId   = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -190,7 +192,8 @@ class BloodSugarController extends UserInfoController
         $consumerId = $request->get('consumerId', '');
 
         if ($consumerId == NULL) self::returnMsg(4400, [], '用户id不能为空');
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($recordCode == '') {
 
@@ -253,7 +256,8 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $recordCode = $request->get('recordCode', '');
         if ($recordCode == '') {
@@ -383,7 +387,8 @@ class BloodSugarController extends UserInfoController
 
             self::returnMsg(4400, [], '用户id不能为空');
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
 
@@ -457,7 +462,8 @@ class BloodSugarController extends UserInfoController
         }
 
         $collection = [];
-        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($userInfo['id']));
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         $where = [
             'result.is_delete'      => 0,
@@ -518,7 +524,8 @@ class BloodSugarController extends UserInfoController
 
         // 查询用户信息
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-        $birthId      = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId      = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601, [], '该用户不存在');
@@ -634,7 +641,8 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $birthId  = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $dateList = [
             date('Y-m', strtotime('-1 month', strtotime($date))),
             $date,
@@ -678,7 +686,8 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '' || $startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
@@ -752,7 +761,8 @@ class BloodSugarController extends UserInfoController
 
         $weiXin       = new Weixin();
         $consumerInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'register_status' => 1], 'last_menstrual');
-        $birthId      = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId      = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo) || $consumerInfo['last_menstrual'] == NULL) {
             self::returnMsg(4400);
@@ -786,7 +796,8 @@ class BloodSugarController extends UserInfoController
 
         // 获取记录的最大时间
         $maxRecodeDate = date('Y-m-d', strtotime('-1 day', time()));
-        $birthId       = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId       = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 获取开始时间
         $startTime = date('Y-m-d', strtotime('-29 day', strtotime($maxRecodeDate)));
@@ -850,7 +861,8 @@ class BloodSugarController extends UserInfoController
         $startDate  = $request->get('startDate', '');
         $endDate    = $request->get('endDate', '');
         $type       = $request->get('type', 'all');
-        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
 
@@ -1417,7 +1429,8 @@ class BloodSugarController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = $request->put('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_log_blood_sugar',

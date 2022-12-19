@@ -412,7 +412,8 @@ class BloodSugarController
 
         $date    = $request->get("date", date('Y-m-d', time()));
         $type    = $request->get("type", '');
-        $birthId = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin = new Weixin();
         $res    = $weiXin->queryCommonOrder('t_log_intervention',
@@ -1167,7 +1168,8 @@ class BloodSugarController
         if ($resultIdArray == '') {
             self::returnMsg(4400);
         }
-        $birthId = $request->post('deliveryId', $userInfo['birthId']);
+        $birthId = $request->post('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $bloodSugarModel = new BloodSugarModel();
         $indicator       = $bloodSugarModel->selectCommon('t_user_indicator',

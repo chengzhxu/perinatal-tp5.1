@@ -136,7 +136,8 @@ class WeightController extends Controller
         $consumerId = $userInfo['id'];
 
         $date    = $request->get('date', date('Y-m-d', time()));
-        $birthId = $request->get('deliveryId', $userInfo['birthId']);
+        $birthId = $request->get('deliveryId', '');
+        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);

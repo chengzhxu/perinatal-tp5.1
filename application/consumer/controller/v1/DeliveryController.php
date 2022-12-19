@@ -63,7 +63,7 @@ class DeliveryController
     public function deliveryList(Request $request, DeliveryService $deliveryService)
     {
         $userInfo   = $request->userInfo;
-        $deliveryId = $request->get('deliveryId', 0);
+        $deliveryId = $request->get('deliveryId', '');
 
         $where = [
             'consumer_id' => $userInfo['id'],
@@ -156,7 +156,8 @@ class DeliveryController
     public function info(Request $request)
     {
         $userInfo   = $request->userInfo;
-        $deliveryId = $request->get('deliveryId', $userInfo['birthId']);
+        $deliveryId = $request->get('deliveryId', '');
+        if(!is_numeric($deliveryId)) $deliveryId = $userInfo['birthId'];
 
         $data = (new DeliveryService())->findDelivery($userInfo['id'], $deliveryId);
 

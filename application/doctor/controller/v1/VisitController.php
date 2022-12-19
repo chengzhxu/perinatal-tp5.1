@@ -223,7 +223,8 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
-        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -254,11 +255,12 @@ class VisitController extends UserInfoController
     {
 
         $consumerId = $request->get("consumerId", '');
-        $birthId    = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId    = $request->get('deliveryId', '');
 
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         // 查询本用户就诊和预约数量
         $consumerVisitModel = new ConsumerVisitModel();
         $where              = [

@@ -334,7 +334,8 @@ class WeightController extends UserInfoController
         if ($consumerId == '') {
             self::returnMsg(4400);
         }
-        $birthId = $request->get('deliveryId', findConsumerLastDeliveryId($consumerId));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $WeightModel = new WeightModel();
         $where       = ['report.consumer_id' => $consumerId, 'report.delivery_id' => $birthId];
