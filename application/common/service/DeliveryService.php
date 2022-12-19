@@ -628,6 +628,19 @@ class DeliveryService
 
             //临床诊断
             $deliveryInfo['clinicalList'] = (new ClinicalModel())->selectClinicalByDelivery($consumerId, $deliveryId);
+
+            $warningWhere                  = ['is_delete' => 0, 'op_status' => 0, 'delivery_id' => $deliveryId];
+            $weightWarning                 = $model->queryCommonOrder('t_consumer_warning', $warningWhere, 'weight_warning', 'create_time desc');
+            $deliveryInfo['weightWarning'] = $weightWarning ? $weightWarning['weight_warning'] : 0;
+
+            $bloodSign   = 0;
+            $permissions = (new PermissionsService())->getUserPermissions($consumerId);
+            if ($permissions['blood_suger_warning'] == 1) {
+                $logBlood                  = $model->countCommon('t_log_blood_sugar',
+                    ['consumer_id' => $consumerId, 'delivery_id' => $deliveryId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
+                $deliveryInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
+            }
+            $deliveryInfo['bloodSign'] = $bloodSign;
         }
 
         return $deliveryInfo;
@@ -649,6 +662,8 @@ class DeliveryService
             ];
             $delivery = $model->queryCommon('t_delivery_result', $where, '*');
             if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
+
+            $isBorn = !empty($params['is_born']) ? $params['is_born'] : $delivery['is_born'];
 
             $set         = [];
             $consumerSet = [];
@@ -682,6 +697,16 @@ class DeliveryService
             if ( !empty($params['pregnancyDate']) && !empty($params['deliveryTime'])) {
                 if (strtotime($params['pregnancyDate']) > strtotime($params['deliveryTime'])) {
                     return ['code' => 710002, 'msg' => '分娩时间必须在怀孕日期之后'];
+                }
+            }
+            if ( !$isBorn) {
+                $cbWhere = [
+                    ['consumer_id', '=', $delivery['consumer_id']],
+                    ['is_delete', '=', 0],
+                    ['delivery_time', '>=', $params['pregnancyDate']],
+                ];
+                if ($model->queryCommon('t_delivery_result', $cbWhere, 'id')) {
+                    return ['code' => 710002, 'msg' => '怀孕日期不能在上个胎次之前'];
                 }
             }
 

@@ -12,7 +12,6 @@
 
 namespace app\doctor\model;
 
-
 use think\Db;
 
 class RiskScreeningModel
@@ -25,13 +24,16 @@ class RiskScreeningModel
             ->alias('result')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id')
             ->where(
                 [
-                    'result.is_delete' => 0,
-                    'result.is_audio' => 0,
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
+                    'result.is_delete'           => 0,
+                    'result.is_audio'            => 0,
+                    'attention.source_type'      => 3,
+                    'attention.user_type'        => 2,
+                    'attention.is_delete'        => 0,
+                    'delivery.is_delete'         => 0,
+                    'delivery.is_born'           => 0,
                     'attention.attention_source' => $relOutpatientId,
                 ]
             )
@@ -50,7 +52,8 @@ class RiskScreeningModel
             result.update_time screeningTime,
             result.group_label groupLabel')
             ->order('result.update_time desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->group('consumerInfo.id')
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function countRiskScreeningList($row, $where, $relOutpatientId)
@@ -60,13 +63,16 @@ class RiskScreeningModel
             ->alias('result')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id')
             ->where(
                 [
-                    'result.is_delete' => 0,
-                    'result.is_audio' => 0,
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
+                    'result.is_delete'           => 0,
+                    'result.is_audio'            => 0,
+                    'attention.source_type'      => 3,
+                    'attention.user_type'        => 2,
+                    'attention.is_delete'        => 0,
+                    'delivery.is_delete'         => 0,
+                    'delivery.is_born'           => 0,
                     'attention.attention_source' => $relOutpatientId,
                 ]
             )
@@ -78,13 +84,13 @@ class RiskScreeningModel
 
     public function getRiskScreeningBirths($consumerId, $birthId = '')
     {
-        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $data = Db::table('t_risk_screening_answer')
             ->whereIn('question_code', [4101, 4102, 4103])
             ->where(
                 [
-                    'is_delete' => 0,
+                    'is_delete'   => 0,
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId
                 ]
@@ -97,9 +103,15 @@ class RiskScreeningModel
             return 1;
         } else {
             switch ($data['questionCode']) {
-                case 4101 : return 1;break;
-                case 4102 : return 2;break;
-                case 4103 : return 3;break;
+                case 4101 :
+                    return 1;
+                    break;
+                case 4102 :
+                    return 2;
+                    break;
+                case 4103 :
+                    return 3;
+                    break;
                 default :
                     return 1;
             }
