@@ -1502,6 +1502,7 @@ class StudioController extends UserInfoController
                 ['group_label' => $group]
             );
             if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], ['group_label' => $group]);
 
             // 查询用户热卡记录表
             $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -1795,7 +1796,7 @@ class StudioController extends UserInfoController
 
         $birthId = $request->get('deliveryId', '');
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        $now     = date('Y-m-d', time());
+        $now = date('Y-m-d', time());
 
         $bloodSugarModel = new BloodSugarModel();
         $result          = $bloodSugarModel->selectCommon('t_consumer_report_analyze',
