@@ -24,7 +24,12 @@ class HospitalStoreService
                 where hospital_id = {$hospitalId} and item_key = '{$itemKey}' 
                 and is_enable = 1 and store_url <> '' and store_url is not null ";
 
-        $sql .= $itemVal ? " and item_val = '{$itemVal}' " : " and (item_val = '' or item_val is null)";
+        if ($itemVal) {
+            $sql .= " and item_val = '{$itemVal}' ";
+        } else {
+//            $sql .= "and (item_val = '' or item_val is null) ";
+            if ($itemKey == 'weight') $sql .= " order by field(item_val, 'fat', 'thin', 'normal')";
+        }
         $sql .= $pregnancyState ? " and pregnancy_state = '{$pregnancyState}' " : " and (pregnancy_state = '' or pregnancy_state is null)";
 
         $store = (new Weixin())->queryBySql($sql);

@@ -12,6 +12,7 @@
 
 namespace app\consumer\repo;
 
+use app\admin\model\HospitalModel;
 use app\common\model\ConsumerWeightModel;
 use app\common\model\DoctorOperateWeightLogModel;
 use app\common\model\PregnantWeightAdviceModel;
@@ -19,6 +20,7 @@ use app\common\model\PregnantWeightReferenceModel;
 use app\common\model\Weixin;
 use app\common\repo\ConsumerWeightRepo as base;
 use app\common\repo\WxConsumerInfoRepo;
+use app\common\service\HospitalStoreService;
 use app\common\service\WeightService;
 use app\doctor\model\ConsumerPregnancyWeightModel;
 use app\utils\CalculatUtil;
@@ -312,6 +314,25 @@ class ConsumerWeightRepo extends base
                 $recordAge = gestationalWeek($consumer['last_menstrual'], strtotime($date));        //孕期
             }
 
+            //获取医院商城
+            $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumer['id'], ['hospital.id']);
+            $store    = [];
+            if ($hospital) {
+                $itemVal = '';
+                switch ($addStatus) {
+                    case 1:
+                        $itemVal = 'normal';
+                        break;
+                    case 2:
+                        $itemVal = 'fat';
+                        break;
+                    case 3:
+                        $itemVal = 'thin';
+                        break;
+                }
+                $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'weight', $itemVal, Constant::PREGNANCY_STATE[1]);
+            }
+
             return [
                 'realName'        => $consumer['real_name'],
                 'headImg'         => ($consumer['head_img_url'] && $consumer['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $consumer['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
@@ -326,7 +347,8 @@ class ConsumerWeightRepo extends base
                 'currentWeight'   => $weightInfo ? $weightInfo['weight'] : NULL,
                 'weightMaxVal'    => round($weightMaxVal, 2),
                 'weightMinVal'    => round($weightMinVal, 2),
-                'recordAge'       => $recordAge
+                'recordAge'       => $recordAge,
+                'store'           => $store
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
