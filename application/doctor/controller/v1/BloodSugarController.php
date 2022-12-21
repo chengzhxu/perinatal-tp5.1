@@ -537,6 +537,7 @@ class BloodSugarController extends UserInfoController
             [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
+                'is_delete'   => 0,
                 'record_date' => $date
             ], 'if(breakfast_kcal = 0.0, null, ROUND(breakfast_kcal)) breakfastKcal, 
             if(breakfast_plus_kcal = 0.0, null, ROUND(breakfast_plus_kcal)) breakfastPlusKcal,

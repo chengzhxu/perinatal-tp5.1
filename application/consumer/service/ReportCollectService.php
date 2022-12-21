@@ -47,7 +47,7 @@ class ReportCollectService
             $tabArr = [
                 [
                     'tab'  => 't_weight_report',
-                    'col'  => ', record_date, is_print, is_save, sender, current_gestational_week, current_group',
+                    'col'  => ', record_date, is_print, is_save, sender, current_gestational_week, current_group, saver',
                     'type' => 'weight',
                 ],
                 [
@@ -57,7 +57,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_ffq_questionnaire_result',
-                    'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state',
+                    'col'  => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state, saver',
                     'type' => 'ffq',
                 ],
                 [
@@ -72,7 +72,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_food_accurate',
-                    'col'  => ', is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record',
+                    'col'  => ', is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record, saver',
                     'type' => 'accurate',
                 ],
             ];
@@ -234,21 +234,42 @@ class ReportCollectService
             $objRes = $result->toArray();
             if ( !$objRes) return [];
 
-            $page = [
+            $page     = [
                 'page'      => $objRes['current_page'],
                 'pageSize'  => $objRes['per_page'],
                 'total'     => $objRes['total'],
                 'totalPage' => $objRes['last_page'],
             ];
+            $saverArr = [];
+            $saverRes = [];
             foreach ($objRes['data'] as &$row) {
+                $extension = !empty($row['extension']) ? json_decode($row['extension'], TRUE) : [];
                 if ($row['reportType'] == 'ffq' || $row['reportType'] == 'pregnancyFfq') {
-                    $extension    = !empty($row['extension']) ? json_decode($row['extension'], TRUE) : [];
                     $row['state'] = !empty($extension['state']) ? $extension['state'] : 1;
                 }
+                if ( !empty($extension['saver'])) {
+                    $row['saver'] = $extension['saver'];
+                    if ( !in_array($extension['saver'], $saverArr)) $saverArr[] = $extension['saver'];
+                }
+
                 $isOver = 0;
                 if ($pregnancyDate && $row['reportDate'] < $pregnancyDate) $isOver = 1;
                 if ($deliveryDate && $row['reportDate'] > $deliveryDate) $isOver = 1;
                 $row['isOver'] = $isOver;
+            }
+            if ($saverArr) $saverRes = $this->fetchDocOutpatient($saverArr);
+            foreach ($objRes['data'] as &$obj) {
+                $saverDoctorName     = '';
+                $saverOutpatientName = '';
+                if ( !empty($obj['saver'])) {
+                    $saverItem = !empty($saverRes[$obj['saver']]) ? $saverRes[$obj['saver']] : [];
+                    if ($saverItem) {
+                        $saverDoctorName     = $saverItem['doctorName'];
+                        $saverOutpatientName = $saverItem['outpatientName'];
+                    }
+                }
+                $obj['saverDoctorName']     = $saverDoctorName;
+                $obj['saverOutpatientName'] = $saverOutpatientName;
             }
 
             return ['page' => $page, 'data' => $objRes['data']];
@@ -257,6 +278,27 @@ class ReportCollectService
 
             return [];
         }
+    }
+
+
+    private function fetchDocOutpatient($doctorArr)
+    {
+        if ( !$doctorArr) return [];
+        if (is_array($doctorArr)) $doctorArr = implode(',', $doctorArr);
+
+        $docSql = "select doctorInfo.id doctorId, doctorInfo.real_name doctorName, outpatient.outpatient_name outpatientName 
+                            from t_wx_doctor_info doctorInfo 
+                            left join t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0 
+                            where doctorInfo.id in ({$doctorArr})";
+        $docRes = (new Weixin())->queryBySql($docSql);
+
+        $return = [];
+        foreach ($docRes as $row) {
+            $return[$row['doctorId']]['doctorName']     = $row['doctorName'];
+            $return[$row['doctorId']]['outpatientName'] = $row['outpatientName'];
+        }
+
+        return $return;
     }
 
 
@@ -278,7 +320,7 @@ class ReportCollectService
             $model = new Weixin();
 
             $cWhere  = ['report_id' => $params['reportId'], 'type' => $params['reportType'], 'is_delete' => 0];
-            $cReport = $model->queryCommon($this->table, $cWhere, 'id');
+            $cReport = $model->queryCommon($this->table, $cWhere, 'id, is_save, extension');
             if ( !$cReport) ['code' => 710002, 'msg' => '没有找到对应的报告信息'];
 
             $sql      = "select c.real_name, u.openid, c.pregnancy_state from t_wx_consumer_info c 
@@ -298,9 +340,14 @@ class ReportCollectService
             $sign       = 0;
             $signType   = '';
             $signIsOnly = 0;
+            $extension  = !empty($cReport['extension']) ? json_decode($cReport['extension'], TRUE) : [];
 
             switch ($params['reportType']) {
                 case "weight":
+                    if (empty($cReport['is_save'])) {
+                        $set['is_save']     = $cSet['is_save'] = 1;
+                        $extension['saver'] = $set['saver'] = $docInfo['id'];
+                    }
                     if ($params['type'] == 1) {              //发送
                         $set['is_send'] = $cSet['is_send'] = 1;
                         $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
@@ -346,6 +393,10 @@ class ReportCollectService
                     break;
                 case "ffq":
                 case "pregnancyFfq":
+                    if (empty($cReport['is_save'])) {
+                        $set['is_save']     = $cSet['is_save'] = 1;
+                        $extension['saver'] = $set['saver'] = $docInfo['id'];
+                    }
                     if ($params['type'] == 1) {              //发送
                         $cSet['is_send'] = $set['is_send'] = 1;
                         $set['sender']   = $cSet['doctor_id'] = $docInfo['id'];
@@ -414,6 +465,10 @@ class ReportCollectService
                     break;
                 case "accurate":
                 case "gdmAccurate":
+                    if (empty($cReport['is_save'])) {
+                        $set['is_save']     = $cSet['is_save'] = 1;
+                        $extension['saver'] = $set['saver'] = $docInfo['id'];
+                    }
                     if ($params['type'] == 1) {              //发送
                         $set['is_send'] = $cSet['is_send'] = 1;
                         $set['sender']  = $cSet['doctor_id'] = $docInfo['id'];
@@ -441,7 +496,10 @@ class ReportCollectService
             }
 
             if ($tab && $set) $model->updateCommon($tab, ['id' => $params['reportId']], $set);
-            if ($cSet) $model->updateCommon($this->table, ['id' => $cReport['id']], $cSet);
+            if ($cSet) {
+                $cSet['extension'] = json_encode($extension, JSON_UNESCAPED_UNICODE);
+                $model->updateCommon($this->table, ['id' => $cReport['id']], $cSet);
+            }
             if ($logPrint) $model->insertCommon('t_log_print', $logPrint);
             if ($sendArr && $template) {
                 $send = BaseUtil::sendInterventionInfo($sendArr, $consumer['openid'], 1, $template, $params['consumerId'], $sendUrl);
@@ -495,15 +553,18 @@ class ReportCollectService
     {
         try {
             $tabArr = [
-//                'weight'   => 't_weight_report',
-//                'pregnancyFfq' => 't_ffq_questionnaire_result',
+                'weight'       => 't_weight_report',
+                'pregnancyFfq' => 't_ffq_questionnaire_result',
+                'ffq'          => 't_ffq_questionnaire_result',
 //                'blood'    => 't_blood_report',
-//                'accurate' => 't_food_accurate',
+                'accurate'     => 't_food_accurate',
+                'gdmAccurate'  => 't_food_accurate',
             ];
 
             $model = new Weixin();
 
-            $sql = "select id, report_id, type, extension from " . $this->table . " where type = 'pregnancyFfq'";
+            $sql = "select id, report_id, type, extension from " . $this->table . " 
+                where id > 1100 and id < 1300 and type in ('pregnancyFfq', 'weight', 'ffq', 'accurate', 'gdmAccurate')";
             if ($consumerId) $sql .= " and consumer_id = {$consumerId} ";
             $reports = $model->queryBySql($sql);
 
@@ -513,18 +574,22 @@ class ReportCollectService
                 $tab = !empty($tabArr[$report['type']]) ? $tabArr[$report['type']] : '';
                 if ( !$tab) continue;
 
-                $item = $model->queryCommon($tab, ['id' => $reportId], 'state');
+                $item = $model->queryCommon($tab, ['id' => $reportId], 'saver');
                 if ( !$item) continue;
 
                 $extension          = !empty($report['extension']) ? json_decode($report['extension'], TRUE) : [];
-                $extension['state'] = $item['state'];
+                $extension['saver'] = $item['saver'];
 
                 $model->updateCommon($this->table, ['id' => $report['id']], ['extension' => json_encode($extension, JSON_UNESCAPED_UNICODE)]);
             }
         } catch (\Exception $e) {
+            print_r($e);
+            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             return $e->getMessage();
         }
+
+        return 200;
     }
 }

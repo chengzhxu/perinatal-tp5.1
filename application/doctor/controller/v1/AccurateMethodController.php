@@ -230,7 +230,8 @@ class AccurateMethodController extends UserInfoController
         }
 
         $weiXin  = new Weixin();
-        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = ( !empty($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         if ( !isset($param['reportId']) || $param['reportId'] == NULL) {
 
@@ -322,7 +323,7 @@ class AccurateMethodController extends UserInfoController
             $save['evaluate_result'] = json_encode($resultTxt, JSON_UNESCAPED_UNICODE);
 
             $reportId = $weiXin->insertCommon('t_food_accurate', $save);
-            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', ['isSave' => $save['is_save']]);
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'accurate', ['isSave' => $save['is_save']], ['saver' => $this->userInfo['id']]);
 
         } else {
             $reportId = $param['reportId'];
@@ -402,8 +403,8 @@ class AccurateMethodController extends UserInfoController
         }
 
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        $result  = [];
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $result = [];
 
         // 取医生的医院信息，科室信息返回数据
         $hospitalName = model('Weixin')->queryCommon(
@@ -568,7 +569,7 @@ class AccurateMethodController extends UserInfoController
         $page     = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 15);
         $birthId  = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $where = [];
         if ($channelType != '') {
@@ -732,7 +733,7 @@ class AccurateMethodController extends UserInfoController
 
         $date    = date('Y-m', strtotime($date));
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $accurateMethodModel = new AccurateMethodModel();
         // 查询饮食记录的日期
@@ -797,8 +798,8 @@ class AccurateMethodController extends UserInfoController
         // 计算最近的饮食的开始时间和结束时间
         $accurateMethodModel = new AccurateMethodModel();
         $birthId             = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        $weiXin              = new Weixin();
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $weiXin = new Weixin();
 
         if ($reportId != '') {
             $res = $weiXin->queryCommon('t_food_accurate', ['is_delete' => 0, 'id' => $reportId, 'consumer_id' => $consumerId], '*');

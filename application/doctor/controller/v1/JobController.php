@@ -812,8 +812,10 @@ class JobController
         try {
             $consumerId = $request->get('consumerId', 0);
 
-            (new ReportCollectService())->syncReportAttribute($consumerId);
+            $res = (new ReportCollectService())->syncReportAttribute($consumerId);
 
+            print_r($res);
+            exit();
         } catch (\Exception $e) {
             print_r($e);
             exit();

@@ -19,7 +19,8 @@ class BloodPressureService
     {
         if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-        $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+        $birthId = isset($params['delivery_id']) ? $params['delivery_id'] : '';
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumer_id']);
 
         $where = [
             'consumer_id' => $params['consumer_id'],
@@ -48,7 +49,8 @@ class BloodPressureService
             $vRes = $this->validateParams($params);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
 
-            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $birthId = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+                ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
             $vRes['consumer_id'] = $params['consumer_id'];
             $vRes['delivery_id'] = $birthId;
@@ -105,7 +107,8 @@ class BloodPressureService
             if (empty($params['id'])) return ['code' => 710001, 'msg' => 'ID传入失败'];
             if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $birthId = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+                ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
             $where = ['id' => $params['id'], 'consumer_id' => $params['consumer_id'], 'delivery_id' => $birthId, 'is_delete' => 0];
             $field = 'id, record_date recordDate, record_time recordTime, high_pressure highPressure, low_pressure lowPressure';
@@ -131,7 +134,8 @@ class BloodPressureService
             if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             $vRes = $this->validateParams($params, TRUE);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
-            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $birthId = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+                ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
             $vRes['consumer_id'] = $params['consumer_id'];
             $vRes['delivery_id'] = $birthId;
@@ -178,7 +182,8 @@ class BloodPressureService
     {
         if (empty($params['consumer_id'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
         $date    = !empty($params['date']) ? $params['date'] : date('Y-m-d');
-        $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+        $birthId = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+            ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
         $totalCount  = 0;            //总次数
         $normalCount = 0;            //正常次数
@@ -242,7 +247,8 @@ class BloodPressureService
             $dateArr    = [];               //记录时间
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
-            $birthId    = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $birthId    = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+                ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
 
             $model  = new Weixin();
             $sql    = "select record_time, high_pressure, low_pressure from " . $this->table . " 
@@ -290,7 +296,8 @@ class BloodPressureService
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
 
-            $birthId = !empty($params['delivery_id']) ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
+            $birthId = ( !empty($params['delivery_id']) && is_numeric($params['delivery_id']))
+                ? $params['delivery_id'] : findConsumerLastDeliveryId($params['consumer_id']);
             $res     = [];
             $sql     = "select id, record_time, high_pressure, low_pressure from " . $this->table . " 
                 where consumer_id = " . $params['consumer_id'] . " and delivery_id = {$birthId} 
