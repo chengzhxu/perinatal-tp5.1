@@ -206,6 +206,24 @@ class HealthController extends Controller
         self::returnMsg(200, $data);
     }
 
+
+    /**
+     * 获取医院商城配置
+     */
+    public function getHospitalStore(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $field    = ['hospital.id'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+
+        $store = [];
+        if ($hospital) $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
+
+        self::returnMsg(200, ['store' => $store]);
+    }
+
     /**
      * 方法描述 获取健康中心列表
      *

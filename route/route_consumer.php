@@ -71,6 +71,9 @@ Route::group(':version/consumer', function () {
         // 健康中心首页
         Route::rule('/', 'consumer/:version.health/index', 'get|options');
 
+        // 健康中心首页
+        Route::rule('/store', 'consumer/:version.health/getHospitalStore', 'get|options');
+
         // 健康中心列表
         Route::rule('/getHealthCenterList', 'consumer/:version.health/getHealthCenterList', 'get|options');
 
@@ -240,7 +243,6 @@ Route::group(':version/consumer/wechat', function () {
 
     Route::rule('/auth', 'consumer/:version.wechat/wechatAuth', 'get');
     Route::rule('/callback', 'consumer/:version.wechat/wechatAuthCallback', 'get');
-
 
     Route::rule('/token', 'consumer/:version.wechat/consumerToken', 'post');
 

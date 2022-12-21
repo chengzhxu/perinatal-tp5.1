@@ -56,9 +56,11 @@ class MenuController
                         'url'  => $value['value']
                     ];
                     if ($buttonType == 'miniprogram') {
-                        $item['url']      = $mpUrl;
-                        $item['appid']    = $appId;
-                        $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($value['value']));
+                        $item['url']   = $mpUrl;
+                        $item['appid'] = $appId;
+                        $jumpUrl       = $value['value'];
+                        if (stripos($jumpUrl, 'https') !== FALSE) $jumpUrl = $mpMiddleStr . urlencode($jumpUrl);
+                        $item['pagepath'] = $mpPrefixStr . urlencode($jumpUrl);
                     }
 
                     $array['button'][] = $item;
@@ -73,9 +75,11 @@ class MenuController
                             'url'  => $v['value']
                         ];
                         if ($buttonType == 'miniprogram') {
-                            $item['url']      = $mpUrl;
-                            $item['appid']    = $appId;
-                            $item['pagepath'] = $mpPrefixStr . urlencode($mpMiddleStr . urlencode($v['value']));
+                            $item['url']   = $mpUrl;
+                            $item['appid'] = $appId;
+                            $jumpUrl       = $v['value'];
+                            if (stripos($jumpUrl, 'https') !== FALSE) $jumpUrl = $mpMiddleStr . urlencode($jumpUrl);
+                            $item['pagepath'] = $mpPrefixStr . urlencode($jumpUrl);
                         }
 
                         $local[] = $item;
