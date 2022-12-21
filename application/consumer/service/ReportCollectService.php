@@ -472,7 +472,7 @@ class ReportCollectService
         $url = '';
         if ($report['current_group'] == Constant::LOW_RISK_GROUP) {
             $url .= sprintf(Constant::CONSUMER_INTERVENTION_LOWER, $report['consumer_id'], $id);
-        } else if ($report['currentGroup'] == Constant::OTHER_DISEASE_GROUP) {
+        } else if ($report['current_group'] == Constant::OTHER_DISEASE_GROUP) {
             $url .= sprintf(Constant::CONSUMER_INTERVENTION_OTHER, $report['consumer_id'], $id);
         } else {
             $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $report['consumer_id'], $id);
