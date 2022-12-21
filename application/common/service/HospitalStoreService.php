@@ -3,6 +3,7 @@
 namespace app\common\service;
 
 use app\common\model\Weixin;
+use app\utils\Constant;
 
 class HospitalStoreService
 {
@@ -20,7 +21,7 @@ class HospitalStoreService
     {
         if ( !$hospitalId || !$itemKey) return NULL;
 
-        $sql = "select id storeId, store_url storeUrl from {$this->table} 
+        $sql = "select id storeId, store_url storeUrl, img_url imgUrl from {$this->table} 
                 where hospital_id = {$hospitalId} and item_key = '{$itemKey}' 
                 and is_enable = 1 and store_url <> '' and store_url is not null ";
 
@@ -34,7 +35,10 @@ class HospitalStoreService
 
         $store = (new Weixin())->queryBySql($sql);
 
-        return $store ? $store[0] : NULL;
+        $result = $store ? $store[0] : NULL;
+        if ($result && $itemKey == 'weight' && empty($result['imgUrl'])) $result['imgUrl'] = Constant::HOSPITAL_STORE_WEIGHT_IMG;
+
+        return $result;
     }
 
     /**

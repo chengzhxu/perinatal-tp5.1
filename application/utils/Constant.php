@@ -767,4 +767,6 @@ class Constant
     const SUBSCRIBE_TEMPLATE_MES_JUMP_URL = 'consumer:subscribe:template:msg:url:%s';
 
     const CONSUMER_MEDICINE_RECORD_ICON = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/drugToolIcon.png';     //用户端用药记录ICON
+
+    const HOSPITAL_STORE_WEIGHT_IMG = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/366876A1-86E1-43D8-8328-487B3ABE1B2B.png';     //医院商城体重图片
 }
