@@ -111,7 +111,9 @@ class DeliveryController
         $params   = $request->param();
 
         $params['consumerId'] = $userInfo['id'];
-        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+        if ( !isset($params['deliveryId']) || !is_numeric($params['deliveryId'])) {
+            $params['deliveryId'] = $userInfo['birthId'];
+        }
 
         $data = (new ReportCollectService())->fetchReportListByDelivery($params, FALSE);
 
@@ -157,7 +159,7 @@ class DeliveryController
     {
         $userInfo   = $request->userInfo;
         $deliveryId = $request->get('deliveryId', '');
-        if(!is_numeric($deliveryId)) $deliveryId = $userInfo['birthId'];
+        if ( !is_numeric($deliveryId)) $deliveryId = $userInfo['birthId'];
 
         $data = (new DeliveryService())->findDelivery($userInfo['id'], $deliveryId);
 

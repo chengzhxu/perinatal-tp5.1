@@ -124,7 +124,8 @@ class PregnancyController extends UserInfoController
         // 1.获取孕妇基本信息
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
-        $birthId  = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId  = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         // 3.更新数据
         $consumerInfo = [
@@ -149,15 +150,15 @@ class PregnancyController extends UserInfoController
         $answerCount = $weiXin->countCommon('t_pregnancy_screening_result',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($answerCount == 0) {
-            $evaluationService->answer($consumerId, $questions, 2);
+            $evaluationService->answer($consumerId, $questions, 2, $birthId);
         } else {
             $weiXin->updateCommon('t_pregnancy_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
-            $evaluationService->answer($consumerId, $questions, 2);
+            $evaluationService->answer($consumerId, $questions, 2, $birthId);
         }
 
         // 问卷中的当前体重当作当天记体重的值
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight'], '', $birthId);
 
         self::returnMsg(200, [], '测评成功');
     }

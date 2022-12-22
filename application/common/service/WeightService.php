@@ -333,6 +333,11 @@ class WeightService
 
         $curves = $this->getCurves($consumerId, $birthId);
 
+        if ($birthId && empty($curves)) {
+            $this->resetCurve($consumerId, $bmi, FALSE, $birthId);
+            $curves = $this->getCurves($consumerId, $birthId);
+        }
+
         $curveWeight = $this->lastCurveWeight($consumerId, $birthId);
 
         $curve = [

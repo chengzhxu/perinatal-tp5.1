@@ -185,7 +185,8 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5601);
         }
 
-        $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         $userInfo = $this->userInfo;
 
@@ -265,12 +266,12 @@ class EvaluationController extends UserInfoController
         // 7.3.生理周期导致孕周变化
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
             || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
-            $weightService->resetWeight($consumer);
+            $weightService->resetWeight($consumer, $birthId);
         }
 
         // 7.1 如果变化，问卷中的当前体重当作当天记体重的值
         /* @var ConsumerWeightModel $consumerWeight */
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight'], '', $birthId);
 
         // 8.推送数据
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual) {

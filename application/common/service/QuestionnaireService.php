@@ -677,7 +677,7 @@ class QuestionnaireService
         if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight'], '', $birthId);
         }
 
         /** 加载最近记录的体重 */

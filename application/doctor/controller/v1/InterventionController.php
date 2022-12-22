@@ -58,7 +58,8 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        $birthId = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
         $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != NULL) {

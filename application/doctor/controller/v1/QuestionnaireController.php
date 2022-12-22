@@ -154,7 +154,8 @@ class QuestionnaireController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
-        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         $weiXin        = new Weixin();
         $questionnaire = $weiXin->queryCommon('t_ffq_questionnaire_result',

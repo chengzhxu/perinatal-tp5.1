@@ -231,7 +231,8 @@ class WeightController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $birthId         = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
+        $birthId         = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
         $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $week            = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $week            = $week == 'mid' ? 'middle' : $week;
@@ -426,7 +427,9 @@ class WeightController extends UserInfoController
         $params = $request->post();
 
         $params['doctorId'] = $this->userInfo['id'];
-        $result             = (new ConsumerWeightRepo())->updateWeightByDate($params);
+        $birthId            = !empty($params['deliveryId']) ? $params['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+        $result = (new ConsumerWeightRepo())->updateWeightByDate($params, $birthId);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

@@ -185,7 +185,8 @@ class ReportCollectService
         try {
             if (empty($params['consumerId'])) return [];
 
-            $deliveryId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+            $deliveryId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+                ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
             $page       = !empty($params['page']) ? $params['page'] : 1;
             $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 20;
 
@@ -315,7 +316,8 @@ class ReportCollectService
                 return ['code' => 710001, 'msg' => '报告参数异常'];
             }
 
-            $deliveryId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+            $deliveryId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+                ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
 
             $model = new Weixin();
 

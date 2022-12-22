@@ -85,7 +85,7 @@ class UserService
         }
     }
 
-    public function saveUserInfo(array $params, array $filter, $birthId)
+    public function saveUserInfo(array $params, array $filter, $birthId = '')
     {
         if (empty($params) || empty($filter)) {
             return FALSE;
@@ -162,7 +162,7 @@ class UserService
                 $consumer->pregnancy_weight = $params['pregnancyWeight'];
                 if ($user['last_menstrual'] !== $consumer->last_menstrual
                     || intval($user['pregnancy_weight'] * 100) !== intval($params['pregnancyWeight'] * 100)) {
-                    $weightService->resetWeight($consumer);
+                    $weightService->resetWeight($consumer, $birthId);
                 }
             }
         }
@@ -172,7 +172,7 @@ class UserService
             $user->last_menstrual   = $params['lastMenstrual'];
             $user->pregnancy_weight = $params['pregnancyWeight'];
 
-            $weightService->day($user, date('Y-m-d'), $params['nowWeight']);
+            $weightService->day($user, date('Y-m-d'), $params['nowWeight'], '', $birthId);
         }
 
         return TRUE;

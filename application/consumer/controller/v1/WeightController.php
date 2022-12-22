@@ -51,7 +51,8 @@ class WeightController extends Controller
         $consumerId = $userInfo['id'];
 
         $params  = $request->param();
-        $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         // TODO 校验参数
         isset($params['date']) || $params['date'] = NULL;
@@ -95,6 +96,9 @@ class WeightController extends Controller
 
         $params = $request->param();
 
+        $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
         $validate = new ConsumerWeightValidate;
         if ( !$validate->scene('day')->check($params)) {
             self::returnMsg(6100, [], $validate->getError());
@@ -104,7 +108,7 @@ class WeightController extends Controller
 
         $remark = isset($params['remark']) ? $params['remark'] : '';
 
-        $resMsg = $weightService->day($consumer, $params['date'], $params['weight'], $remark);
+        $resMsg = $weightService->day($consumer, $params['date'], $params['weight'], $remark, $birthId);
 
         if (isset($params['weightMethod'])) {
             $weiXin = new Weixin();

@@ -778,7 +778,8 @@ class BloodSugarController
         $param              = $request->post();
         $bloodSugarValidate = new BloodSugarValidate();
 
-        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : $userInfo['birthId'];
+        $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : $userInfo['birthId'];
 
         if ( !$bloodSugarValidate->scene('checkData')->check($param)) {
             self::returnMsg(4400, []);

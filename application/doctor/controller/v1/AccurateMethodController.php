@@ -230,7 +230,7 @@ class AccurateMethodController extends UserInfoController
         }
 
         $weiXin  = new Weixin();
-        $birthId = ( !empty($param['deliveryId']) && is_numeric($param['deliveryId']))
+        $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
             ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         if ( !isset($param['reportId']) || $param['reportId'] == NULL) {

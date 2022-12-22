@@ -120,7 +120,7 @@ class ConsumerWeightRepo extends base
      * @date 2022-03-24
      *
      */
-    public function updateWeightByDate(array $params)
+    public function updateWeightByDate(array $params, $birthId = '')
     {
         try {
             if (empty($params['date'])) return ['code' => 5100, 'msg' => '记录日期不能为空'];
@@ -131,7 +131,7 @@ class ConsumerWeightRepo extends base
             $consumer = WxConsumerInfoRepo::getConsumerBy($params['consumerId']);
             if ( !$consumer) return ['code' => 5103, 'msg' => '用户获取失败'];
 
-            $birthId        = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
             $consumerWeight = ConsumerWeightModel::where('record_date', $params['date'])
                 ->where('consumer_id', $params['consumerId'])
                 ->where('delivery_id', $birthId)
@@ -145,7 +145,7 @@ class ConsumerWeightRepo extends base
             $consumerWeight->weight = $params['weight'];
             $consumerWeight->save();
 
-            (new WeightService)->day($consumer, $consumerWeight->record_date, $params['weight']);
+            (new WeightService)->day($consumer, $consumerWeight->record_date, $params['weight'], '', $birthId);
 
             //记录log
             $log = [
@@ -230,7 +230,8 @@ class ConsumerWeightRepo extends base
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息获取失败'];
-            $birthId = !empty($params['birthId']) ? $params['birthId'] : findConsumerLastDeliveryId($params['consumerId']);
+            $birthId = ( !empty($params['birthId']) && is_numeric($params['birthId']))
+                ? $params['birthId'] : findConsumerLastDeliveryId($params['consumerId']);
 
             $set = [];
             !empty($params['height']) && $set['height'] = $params['height'];
@@ -240,7 +241,7 @@ class ConsumerWeightRepo extends base
                 $set['now_weight'] = $params['nowWeight'];
 
                 $consumer = WxConsumerInfoRepo::getConsumerBy($params['consumerId']);
-                (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight']);
+                (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight'], '', $birthId);
             }
 
             if ($set) {

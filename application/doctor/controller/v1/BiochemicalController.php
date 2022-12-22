@@ -64,7 +64,7 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
 
@@ -146,7 +146,7 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
         $where            = [
@@ -193,7 +193,7 @@ class BiochemicalController extends UserInfoController
 
         $model   = new Weixin();
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($birthId) {
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
             $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
@@ -381,7 +381,8 @@ class BiochemicalController extends UserInfoController
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
             $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
-            $birthId          = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
+            $birthId          = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+                ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {

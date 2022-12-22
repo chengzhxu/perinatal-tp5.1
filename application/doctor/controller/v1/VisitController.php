@@ -335,7 +335,8 @@ class VisitController extends UserInfoController
 
             //驼峰转下划线
             $param                   = CommonUtil::camelCaseToLine($input);
-            $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumer_id']);
+            $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+                ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumer_id']);
             $param['operate_remark'] = '添加随访记录';
             // 门诊
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];

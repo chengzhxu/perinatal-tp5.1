@@ -105,7 +105,7 @@ class PregnancyController
         }
 
         // 问卷中的当前体重当作当天记体重的值
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight'], '', $birthId);
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $consumer['pregnancy_state'], 'gdm', NULL, $birthId);
 
@@ -163,6 +163,8 @@ class PregnancyController
         if ( !$validate->scene('updatePregnancy')->check($param)) {
             self::returnMsg(4400, [], $validate->getError());
         }
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
@@ -183,16 +185,16 @@ class PregnancyController
             ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0, 'op_status' => 0]);
 
         if ($count == 0) {
-            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $userInfo['birthId']);
+            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $birthId);
         } else {
-            $weightService->resetCurve($userInfo['id'], $bmi, TRUE, $userInfo['birthId']);
+            $weightService->resetCurve($userInfo['id'], $bmi, TRUE, $birthId);
         }
 
         // 重置每周体重
         $consumer->last_menstrual   = $param['lastMenstrual'];
         $consumer->pregnancy_weight = $param['pregnancyWeight'];
 
-        $weightService->resetWeight($consumer);
+        $weightService->resetWeight($consumer, $birthId);
 
         $deliverySet = [
             'pregnancy_date'   => $param['lastMenstrual'],

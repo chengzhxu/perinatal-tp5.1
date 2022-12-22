@@ -888,7 +888,8 @@ class StudioController extends UserInfoController
         if ($this->userInfo['verify_status'] != 3) {
             self::returnMsg(4409);
         }
-        $birthId = !empty($data['deliveryId']) ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
         /** 查询该组是否存在 */
         $itemValue =
@@ -1225,7 +1226,8 @@ class StudioController extends UserInfoController
         if (empty($num)) {
             self::returnMsg(4400, [], '该用户今日没有随访预约');
         }
-        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
+        $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
         $weiXin = new Weixin();
         // 1 未就诊 -> 已就诊
@@ -1273,7 +1275,8 @@ class StudioController extends UserInfoController
 
         $param      = $request->put();
         $consumerId = $param['consumerInfoId'];
-        $birthId    = !empty($param['deliveryId']) ? $param['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId    = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         // 保存用户基本信息
@@ -1418,7 +1421,7 @@ class StudioController extends UserInfoController
                 if ($localLastMenstrual !== $param['lastMenstrual'] || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
                     $consumer->last_menstrual   = $param['lastMenstrual'];
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
-                    $weightService->resetWeight($consumer);
+                    $weightService->resetWeight($consumer, $birthId);
 
                     // 判断是否发生ogtt模板消息
                     (new EventService())->sendEvent('check_ogtt',
@@ -1443,13 +1446,13 @@ class StudioController extends UserInfoController
                 $consumer->last_menstrual   = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $param['pregnancyWeight'];
 
-                $weightService->resetWeight($consumer);
+                $weightService->resetWeight($consumer, $birthId);
             }
         }
 
         $this->riskIllnessAge($age, $param['consumerInfoId'], $birthId);
         // 进行当日体重处理
-        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $param['nowWeight'], '', $birthId);
 
         self::returnMsg();
     }
@@ -1476,6 +1479,9 @@ class StudioController extends UserInfoController
             self::returnMsg(6601);
         }
 
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($param['consumerId']);
+
         if ($res['lastMenstrual'] !== $param['lastMenstrual']) {
             // 若已完成GDM测评 则需要重置孕周体重记录信息
             if ($res['isEvaluation'] == 1) {
@@ -1483,7 +1489,7 @@ class StudioController extends UserInfoController
                 $consumer->id               = $param['consumerId'];
                 $consumer->last_menstrual   = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $res['pregnancyWeight'];
-                (new WeightService)->resetWeight($consumer);
+                (new WeightService)->resetWeight($consumer, $birthId);
             }
 
             (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $param['consumerId']], ['last_menstrual' => $param['lastMenstrual']]);

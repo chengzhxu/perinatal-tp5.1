@@ -221,6 +221,9 @@ class AuthController extends Controller
             self::returnMsg(5001, [], '用户信息已完善');
         }
 
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
         $weiXin = new Weixin();
         $data   = [
             'birth_date'          => $param['birthDate'],
@@ -265,12 +268,12 @@ class AuthController extends Controller
             $consumer->pregnancy_state = Constant::PREGNANCY_STATE[0];
 
             // 若为孕前 则孕前体重则是当前体重
-            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight']);
+            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight'], '', $birthId);
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
-            $weightService->resetCurve($userInfo['id'], $bmi);
+            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $birthId);
         }
 
         // 完善信息后给用户推送客服信息
