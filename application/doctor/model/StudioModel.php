@@ -442,7 +442,7 @@ SELECT
   consumerInfo.educational_level educationalLevel,
   consumerInfo.height height,
   consumerInfo.pregnancy_weight pregnancyWeight,
-  case consumerInfo.born_weight when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
+  case consumerInfo.born_weight when 0 then '未知' when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
   consumerInfo.profession,
   consumerInfo.pregnancy_state pregnancyState 
   
