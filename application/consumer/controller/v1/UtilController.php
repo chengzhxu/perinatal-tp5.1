@@ -21,8 +21,9 @@ class UtilController extends Controller
         $userInfo  = $request->userInfo;
         $storeId   = $request->param('storeId');
         $pageType  = $request->param('pageType');
+        $extension  = $request->param('extension');
 
-        (new HospitalStoreService())->logs($userInfo['id'], $storeId, $pageType, $userInfo['pregnancy_state']);
+        (new HospitalStoreService())->logs($userInfo['id'], $storeId, $pageType, $userInfo['pregnancy_state'], $extension);
 
         self::returnMsg(200, []);
     }

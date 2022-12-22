@@ -44,7 +44,7 @@ class HospitalStoreService
     /**
      * 记录商城点击日志
      */
-    public function logs($consumerId, $storeId, $pageType = '', $pregnancyState = '')
+    public function logs($consumerId, $storeId, $pageType = '', $pregnancyState = '', $extension = NULL)
     {
         if ( !$consumerId || !$storeId) return FALSE;
 
@@ -68,6 +68,10 @@ class HospitalStoreService
                 if ($consumer) $pregnancyState = $consumer['pregnancy_state'];
             }
             $log['pregnancy_state'] = $pregnancyState;
+            if ($extension) {
+                if (is_array($extension)) $extension = json_encode($extension, JSON_UNESCAPED_UNICODE);
+                $log['extension'] = $extension;
+            }
             $model->insertCommon($this->logTable, $log);
         }
     }
