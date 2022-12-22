@@ -179,8 +179,15 @@ class WeightService
         // 1.1获得每天记录的体重
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC'], $birthId);
 
+        $weiXin = new Weixin();
+
         $lastMenstrual   = $consumer->last_menstrual;
         $pregnancyWeight = $consumer->pregnancy_weight;
+        if ($birthId) {
+            $delivery = $weiXin->queryCommon('t_delivery_result', ['id' => $birthId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight');
+            if ( !empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
+            if ( !empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
+        }
 
         $weekWeights = [];
         foreach ($consumerWeights as $consumerWeight) {
@@ -198,8 +205,7 @@ class WeightService
             [['consumer_id', '=', $consumerId], ['delivery_id', '=', $birthId], ['gestation_age', '<>', 0]]
         );
 
-        $weiXin = new Weixin();
-        $where  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestation_age' => 0];
+        $where = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestation_age' => 0];
         $weiXin->updateCommon('t_consumer_pregnancy_weight', $where, ['weight_change' => 0]);
 
         // 重新赋值新的数据
@@ -315,7 +321,17 @@ class WeightService
         $consumerId = $consumer->id;
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $pregnancyWeight = $consumer->pregnancy_weight;
+        $lastMenstrual   = $consumer->last_menstrual;
+        $births          = $consumer->births;
+        if ($birthId) {
+            $delivery = (new Weixin())->queryCommon('t_delivery_result', ['id' => $birthId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight, births');
+            if ( !empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
+            if ( !empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
+            if ( !empty($delivery['births'])) $births = $delivery['births'];
+        }
+
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $pregnancyWeight);
         $bmi = round($bmi, 2);
 
         $str = '孕前BMI ';
@@ -335,6 +351,7 @@ class WeightService
 
         if ($birthId && empty($curves)) {
             $this->resetCurve($consumerId, $bmi, FALSE, $birthId);
+            $this->resetWeight($consumer, $birthId);
             $curves = $this->getCurves($consumerId, $birthId);
         }
 
@@ -357,7 +374,7 @@ class WeightService
                 'bmiRange'       => $bmiRange,
                 'lastCurveWight' => [],
                 'weightCurve'    => $curves,
-                'births'         => $consumer->births,
+                'births'         => $births,
                 'messageArray'   => []
             ];
         } else if ($curves[0]['gestationAge'] != 0) {
@@ -368,7 +385,7 @@ class WeightService
             'bmiRange'       => $bmiRange,
             'lastCurveWight' => $curveWeight,
             'weightCurve'    => $curves,
-            'births'         => $consumer->births,
+            'births'         => $births,
         ];
 
         if ($type === 'consumer') {
@@ -406,7 +423,7 @@ class WeightService
 
             $currentWeight = [];
             if ($week == '') {
-                $week = week($consumer->last_menstrual, strtotime($currentDate), 1);
+                $week = week($lastMenstrual, strtotime($currentDate), 1);
             }
 
             $week = $week > 40 ? 40 : $week;
@@ -415,7 +432,7 @@ class WeightService
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
             // 判断是孕早中晚期
-            $status = getGestationalWeek($consumer->last_menstrual, $currentDate, $week);
+            $status = getGestationalWeek($lastMenstrual, $currentDate, $week);
             if ($status == 'early') {
                 $currentWeight['adviceWeight'] = '0-2';//$bmi < 28 ? '0.5-2' : '0-2';
             } else {
