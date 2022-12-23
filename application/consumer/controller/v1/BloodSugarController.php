@@ -813,7 +813,7 @@ class BloodSugarController
         // 进行参数校验
         $flag = 0;
         foreach ($param['indicatorList'] as $item => &$value) {
-            if (isset($value['startTime']) && isset($value['endTime'])) {
+            if ( !empty($value['startTime']) && !empty($value['endTime'])) {
                 $diffMinutes = DateUtil::calculateTimeDiffMinutes($value['startTime'], $value['endTime']);            //计算分钟
                 if ($diffMinutes < 0) self::returnMsg(4400, [], '请选择正确的时间段');
 

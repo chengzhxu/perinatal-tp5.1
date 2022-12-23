@@ -141,7 +141,7 @@ class WeightController extends Controller
 
         $date    = $request->get('date', date('Y-m-d', time()));
         $birthId = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -164,12 +164,14 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-        $birthId  = $request->get("deliveryId", $userInfo['birthId']);
+        $birthId  = $request->get("deliveryId", '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $WeightModel = new WeightModel();
         $where       = [
             'report.consumer_id' => $userInfo['id'],
             'report.delivery_id' => $birthId,
+            'sign.consumer_id'   => $userInfo['id'],
             'report.is_send'     => 1
         ];
         $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);

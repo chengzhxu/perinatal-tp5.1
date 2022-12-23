@@ -200,13 +200,19 @@ class VisitController extends UserInfoController
             self::returnMsg(999, [], "患者信息不存在");
         }
 
+        $birthId = $request->param('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $map = ['delivery_id' => $birthId];
+
         $consumerVisitModel = new ConsumerVisitModel();
         $result             = $consumerVisitModel->getConsumerVisitList(
             $consumerId,
             $pageSize,
             $pages,
             "desc",
-            $this->userInfo['relOutpatientId']
+            $this->userInfo['relOutpatientId'],
+            $map
         );
         self::returnMsg(200, $result);
     }
@@ -335,7 +341,7 @@ class VisitController extends UserInfoController
 
             //驼峰转下划线
             $param                   = CommonUtil::camelCaseToLine($input);
-            $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            $birthId                 = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
                 ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumer_id']);
             $param['operate_remark'] = '添加随访记录';
             // 门诊

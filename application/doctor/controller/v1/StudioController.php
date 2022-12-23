@@ -1939,7 +1939,8 @@ class StudioController extends UserInfoController
     public function visitRecords()
     {
         $data     = [
-            'consumerId' => input('consumerId')
+            'consumerId' => input('consumerId'),
+            'deliveryId' => input('deliveryId'),
         ];
         $validate = new Validate(
             [
