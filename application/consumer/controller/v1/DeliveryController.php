@@ -115,7 +115,7 @@ class DeliveryController
             $params['deliveryId'] = $userInfo['birthId'];
         }
 
-        $data = (new ReportCollectService())->fetchReportListByDelivery($params, FALSE);
+        $data = (new ReportCollectService())->fetchReportListByDelivery($params, TRUE);
 
         self::returnMsg(200, $data);
     }
