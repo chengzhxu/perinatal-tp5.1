@@ -394,9 +394,9 @@ class QuestionnaireService
      * @author   zhd
      * @date ${DATE} ${TIME}
      */
-    public function operationFfqReport($param, $userInfo)
+    public function operationFfqReport($param, $userInfo, $birthId = '')
     {
-        $birthId = !empty($userInfo['birthId']) ? $userInfo['birthId'] : findConsumerLastDeliveryId($userInfo['id']);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
             $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
@@ -722,7 +722,7 @@ class QuestionnaireService
         $uuid = uuid();
         // 加入生活方式的记录
         if (isset($param['lifeList']) && $param['lifeList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid, '', $userInfo['birthId']);
+            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid, '', $birthId);
         }
 
         // 加入运动方式的记录

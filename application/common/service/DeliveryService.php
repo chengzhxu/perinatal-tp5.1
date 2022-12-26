@@ -103,7 +103,8 @@ class DeliveryService
                     'due_date'             => NULL,
                     'is_evaluation'        => 0,
                     'pregnancy_state'      => Constant::PREGNANCY_STATE[0],
-                    'pregnancy_evaluation' => 0
+                    'pregnancy_evaluation' => 0,
+                    'group_label'          => NULL
                 ];
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
 
@@ -313,6 +314,7 @@ class DeliveryService
             if ($model->queryCommon('t_delivery_result', $vWhere, 'id')) {
                 return ['code' => 710002, 'msg' => '您有胎次未分娩，请分娩后操作'];
             }
+            $consumerInfo = $model->queryCommon('t_wx_consumer_info', ['id' => $params['consumerId']], 'id, group_label');
 
             $lastWhere    = [
                 ['consumer_id', '=', $params['consumerId']],
@@ -345,6 +347,7 @@ class DeliveryService
                 'births'              => $params['births'],
                 'registration_number' => $params['registrationNumber'],
                 'pregnancy_weight'    => $params['pregnancyWeight'],
+                'group_label'         => $consumerInfo['group_label']
             ];
             if ( !empty($params['nowWeight'])) $delivery['now_weight'] = $params['nowWeight'];
             $deliveryId = $model->insertCommon('t_delivery_result', $delivery);

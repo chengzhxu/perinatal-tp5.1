@@ -696,8 +696,10 @@ class QuestionnaireController extends UserInfoController
             'group_label'     => $consumerInfo['groupLabel'],
             'pregnancy_state' => $consumerInfo['pregnancyState'],
         ];
+        $birthId  = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+            ? $param['deliveryId'] : findConsumerLastDeliveryId($param['consumerId']);
 
-        list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo);
+        list($flag, $result) = (new QuestionnaireService())->operationFfqReport($param, $userInfo, $birthId);
         if ( !$flag) {
             self::returnMsg(4400, [], $result);
         }

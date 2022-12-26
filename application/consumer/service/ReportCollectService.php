@@ -180,13 +180,14 @@ class ReportCollectService
     /**
      * 获取指定胎次报告
      */
-    public function fetchReportListByDelivery(array $params, $isSend = TRUE)
+    public function fetchReportListByDelivery(array $params, $isSend = FALSE)
     {
         try {
             if (empty($params['consumerId'])) return [];
 
             $deliveryId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
                 ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
             $page       = !empty($params['page']) ? $params['page'] : 1;
             $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 20;
 
@@ -212,8 +213,8 @@ class ReportCollectService
                 ['report.delivery_id', '=', $deliveryId],
                 ['report.is_delete', '=', 0],
             ];
-            if ( !$isSend) {            //妈妈端
-                $where[] = ['report.is_send', '=', 0];
+            if ($isSend) {            //妈妈端
+                $where[] = ['report.is_send', '=', 1];
             } else {                    //医生端 - 过滤驳回
                 $stateSql   = "select id from " . $this->table . " where delivery_id = {$deliveryId} 
                 and is_delete = 0 and JSON_CONTAINS(extension, '2','$.state')";

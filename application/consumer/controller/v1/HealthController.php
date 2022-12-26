@@ -66,6 +66,9 @@ class HealthController extends Controller
         //用户关闭 - 医院患者人数套餐
         if ($userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
+        $birthId = $request->param('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
         /* 1.基础信息 */
         $wxUser = WxUserInfoRepo::getWxUserByConsumerId($consumerId);
         $avatar = ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE)
@@ -121,7 +124,7 @@ class HealthController extends Controller
 
         /* 3.随访记录 */
         $evaluationModel = new EvaluationModel();
-        $consumerVisits  = $evaluationModel->getVisitList($consumerId);
+        $consumerVisits  = $evaluationModel->getVisitList($consumerId, FALSE, $birthId);
 
         $visit = [];
         if ( !empty($consumerVisits)) {
@@ -135,7 +138,7 @@ class HealthController extends Controller
         $visit = array_values($visit);
 
         /* 4.体重信息 */
-        $weightArray = ConsumerWeightRepo::get7DayWeight($consumerId);
+        $weightArray = ConsumerWeightRepo::get7DayWeight($consumerId, $birthId);
         $weights     = array_column($weightArray, 'weight');
         $weight      = isset($weights[0]) ? $weights[0] : '';
         $weightDate  = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
@@ -158,7 +161,7 @@ class HealthController extends Controller
 
         //是否有未读消息
         $is_remind = 0;
-        $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $userInfo['birthId'], 'is_review' => 0, 'is_delete' => 0];
+        $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_review' => 0, 'is_delete' => 0];
         if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
         //会员到期时间
@@ -363,8 +366,8 @@ class HealthController extends Controller
     {
         $consumer = $request->userInfo;
         $birthId  = $request->param('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId  = $consumer['birthId'];
-        $result   = (new StudioService())->getRecordsByConsumer($consumer, $birthId);
+        if ( !is_numeric($birthId)) $birthId = $consumer['birthId'];
+        $result = (new StudioService())->getRecordsByConsumer($consumer, $birthId);
 
         self::returnMsg(200, $result);
     }

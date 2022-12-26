@@ -129,7 +129,7 @@ class RiskScreeningController extends UserInfoController
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
 
@@ -162,7 +162,7 @@ class RiskScreeningController extends UserInfoController
         $baseInfo['outpatientName']     = $this->userInfo['outpatientName'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 1, $birthId);
 
         $bloodSugarModel = new BloodSugarModel();
         $standard        = $bloodSugarModel->selectCommon('t_screening_standard_record',

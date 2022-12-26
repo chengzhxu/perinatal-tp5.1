@@ -684,13 +684,19 @@ class StudioService
 
         switch ($toolType) {
             case 'weight_tool':         //体重
-                $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id']);
+                $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id'], $birthId);
                 $weights     = array_column($weightArray, 'weight');
-                $result      = [
+
+                $wWhere              = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0];
+                $weightWarningRes    = (new Weixin())->queryCommonOrder('t_consumer_warning', $wWhere, 'remark, weight_warning', 'id desc');
+                $weightWarningRemark = $weightWarningRes ? $weightWarningRes['remark'] : '';
+                $weightWarning       = $weightWarningRes ? $weightWarningRes['weight_warning'] : 0;
+
+                $result = [
                     'weight'       => isset($weights[0]) ? $weights[0] : '',
                     'list'         => array_column($weightArray, 'weight'),
                     'recordDate'   => isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '',
-                    'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
+                    'weightStatus' => $weightWarning == 1 ? sprintf(Constant::RED_TEXT, $weightWarningRemark) : sprintf(Constant::GREEN_TEXT, '增重合理'),
                 ];
                 break;
             case 'dietary_tool':         //膳食

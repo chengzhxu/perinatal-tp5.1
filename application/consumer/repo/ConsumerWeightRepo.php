@@ -41,9 +41,9 @@ class ConsumerWeightRepo extends base
      * @datetime 2019-08-12 20:31
      *
      */
-    public static function get7DayWeight($consumerId)
+    public static function get7DayWeight($consumerId, $birthId = '')
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weights = ConsumerWeightModel::where('consumer_id', '=', $consumerId)
             ->where('is_delete', '=', 0)
             ->where('delivery_id', '=', $birthId)

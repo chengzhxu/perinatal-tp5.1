@@ -53,10 +53,10 @@ class EvaluationModel extends Model
         return $reject;
     }
 
-    public function getVisitList($consumerId, $isOne = FALSE)
+    public function getVisitList($consumerId, $isOne = FALSE, $birthId = '')
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
-        $db      = Db::table('t_consumer_visit visit')
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $db = Db::table('t_consumer_visit visit')
             ->join('t_hospital_outpatient hospitalOutpatient', 'visit.rel_outpatient_id = hospitalOutpatient.id')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
             ->where(
