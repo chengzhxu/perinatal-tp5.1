@@ -701,10 +701,10 @@ class DeliveryService
                 $consumerSet['births'] = $params['births'];
             }
 
-            if ( !empty($params['pregnancyDate']) && !empty($params['deliveryTime'])) {
-                if (strtotime($params['pregnancyDate']) > strtotime($params['deliveryTime'])) {
-                    return ['code' => 710002, 'msg' => '分娩时间必须在怀孕日期之后'];
-                }
+            $pregnancyDate = !empty($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
+            $deliveryTime  = !empty($params['deliveryTime']) ? $params['deliveryTime'] : $delivery['delivery_time'];
+            if ($pregnancyDate && $deliveryTime && strtotime($pregnancyDate) > strtotime($deliveryTime)) {
+                return ['code' => 710002, 'msg' => '分娩时间必须在怀孕日期之后'];
             }
             if ( !$isBorn) {
                 $cbWhere = [

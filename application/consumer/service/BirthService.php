@@ -197,11 +197,13 @@ class BirthService
 
         $model  = new Weixin();
         $tabArr = $this->choseTable();
-        foreach ($tabArr as $row) {
-            $where = ['consumer_id' => $consumerId, 'delivery_id' => 0];
-            $set   = ['delivery_id' => $deliveryId];
 
+        $where = ['consumer_id' => $consumerId, 'delivery_id' => 0];
+        $set   = ['delivery_id' => $deliveryId];
+        foreach ($tabArr as $row) {
             $model->updateCommon($row['tab'], $where, $set);
         }
+
+        $model->updateCommon('t_common_consumer_report', $where, $set);
     }
 }
