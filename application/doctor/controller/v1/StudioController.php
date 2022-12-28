@@ -345,7 +345,7 @@ class StudioController extends UserInfoController
                 list($weeks, $days) = gestationalWeek($value['lastMenstrual'], '', FALSE);
                 $data[$item]['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
                 if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-                    $pregnancyStateStr = '孕前';
+                    $pregnancyStateStr = '非孕期';
                 } else {
                     $pregnancyStateStr = pregnancyPhaseStr($weeks);
                 }
