@@ -708,8 +708,9 @@ class Constant
 
     const INSTRUCT_TYPE = [
         Constant::PREGNANCY_STATE[0] => [
-            'gdm' => '孕前膳食处方报告',
-            'ffq' => '孕前营养快速评估报告',
+            'gdm'    => '孕前膳食处方报告',
+            'ffq'    => '孕前营养快速评估报告',
+            'weight' => '孕前体重增长干预报告',
         ],
 
         Constant::PREGNANCY_STATE[1] => [
