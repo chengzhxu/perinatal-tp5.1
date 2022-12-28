@@ -98,7 +98,7 @@ class HealthController extends Controller
         if ($consumer->group_label != '') {
             $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
         }
-        $gestationalAge = gestationalWeek($consumer->last_menstrual);;
+        $gestationalAge = gestationalWeek($consumer->last_menstrual);
 
         /* @var LogGroupModel $logGroup */
         $logGroup = LogGroupRepo::getLogGroup($consumerId);
@@ -142,6 +142,9 @@ class HealthController extends Controller
         $weights     = array_column($weightArray, 'weight');
         $weight      = isset($weights[0]) ? $weights[0] : '';
         $weightDate  = isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '';
+
+        $pregnancyWeight = $userInfo['pregnancy_weight'] ? $userInfo['pregnancy_weight'] : $userInfo['now_weight'];
+        $weightStatus    = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
 
         $countWeights = count($weights);
         if ($countWeights < 7) {
@@ -191,7 +194,7 @@ class HealthController extends Controller
                 'weight'       => $weight,
                 'list'         => $weights,
                 'recordDate'   => $weightDate,
-                'weightStatus' => $userInfo['weightWarning'] == 1 ? sprintf(Constant::RED_TEXT, $userInfo['remark']) : sprintf(Constant::GREEN_TEXT, '增重合理'),
+                'weightStatus' => $weightStatus == '增重合理' ? sprintf(Constant::GREEN_TEXT, $weightStatus) : sprintf(Constant::RED_TEXT, $weightStatus),
             ],
             'fmMiniProgramFlag'   => $fmMiniProgramFlag,
             'store'               => $store

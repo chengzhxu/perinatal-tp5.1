@@ -687,16 +687,15 @@ class StudioService
                 $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id'], $birthId);
                 $weights     = array_column($weightArray, 'weight');
 
-                $wWhere              = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0];
-                $weightWarningRes    = (new Weixin())->queryCommonOrder('t_consumer_warning', $wWhere, 'remark, weight_warning', 'id desc');
-                $weightWarningRemark = $weightWarningRes ? $weightWarningRes['remark'] : '';
-                $weightWarning       = $weightWarningRes ? $weightWarningRes['weight_warning'] : 0;
+                $weight = isset($weights[0]) ? $weights[0] : '';
+                $pregnancyWeight = $userInfo['pregnancy_weight'] ? $userInfo['pregnancy_weight'] : $userInfo['now_weight'];
+                $weightStatus = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
 
                 $result = [
-                    'weight'       => isset($weights[0]) ? $weights[0] : '',
+                    'weight'       => $weight,
                     'list'         => array_column($weightArray, 'weight'),
                     'recordDate'   => isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '',
-                    'weightStatus' => $weightWarning == 1 ? sprintf(Constant::RED_TEXT, $weightWarningRemark) : sprintf(Constant::GREEN_TEXT, '增重合理'),
+                    'weightStatus' => $weightStatus == '增重合理' ? sprintf(Constant::GREEN_TEXT, $weightStatus) : sprintf(Constant::RED_TEXT, $weightStatus),
                 ];
                 break;
             case 'dietary_tool':         //膳食

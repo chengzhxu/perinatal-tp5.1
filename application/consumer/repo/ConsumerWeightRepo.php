@@ -359,6 +359,38 @@ class ConsumerWeightRepo extends base
         }
     }
 
+
+    public function checkConsumerWeightStatus($pregnancyState, $nowWeight = '', $lastMenstrual = '', $height = '', $pregnancyWeight = '')
+    {
+        if ( !$height || !$pregnancyWeight) return '';
+
+        $bmi       = round(CalculatUtil::bmi($height, $pregnancyWeight), 2);
+        $addStatus = '';
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
+            $addStatus = $bmi < 18.5 ? 3 : ($bmi >= 24 ? 2 : 1);
+        } else {                                                                        //孕期
+            if ( !$lastMenstrual || $nowWeight) return '';
+            list($weeks, $days) = gestationalWeek($lastMenstrual, '', FALSE); //孕周
+            $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks + 1, $bmi);          //增重范围
+            $addWeight = $nowWeight - $pregnancyWeight;
+            if ($reference) {
+                $referenceMinVal = $reference['min_val'];
+                $referenceMaxVal = $reference['max_val'];
+                if ($addWeight !== '') {
+                    $addStatus = 1;
+                    if ($addWeight < $referenceMinVal) $addStatus = 3;
+                    if ($addWeight > $referenceMaxVal) $addStatus = 2;
+                }
+            }
+        }
+
+        if ($addStatus == 1) return '增重合理';
+        if ($addStatus == 2) return '增重过多';
+        if ($addStatus == 3) return '增重过少';
+
+        return '';
+    }
+
     /**
      * 获取体重图表数据
      */
