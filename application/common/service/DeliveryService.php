@@ -65,6 +65,7 @@ class DeliveryService
             if ($deliveryInfo['is_born'] != 0) return ['code' => 710001, 'msg' => '当前胎次已分娩'];
 
             $deliveryTimes = strtotime($param['deliveryTime']);
+            if ($deliveryTimes > time()) return ['code' => 710002, 'msg' => '分娩日期不能超过当天'];
             if ( !empty($deliveryInfo['pregnancy_date']) && strtotime($deliveryInfo['pregnancy_date']) >= $deliveryTimes) {
                 return ['code' => 710002, 'msg' => '分娩日期不能早于怀孕日期'];
             }
@@ -703,6 +704,7 @@ class DeliveryService
 
             $pregnancyDate = !empty($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
             $deliveryTime  = !empty($params['deliveryTime']) ? $params['deliveryTime'] : $delivery['delivery_time'];
+            if (strtotime($deliveryTime) > time()) return ['code' => 710002, 'msg' => '分娩日期不能超过当天'];
             if ($pregnancyDate && $deliveryTime && strtotime($pregnancyDate) > strtotime($deliveryTime)) {
                 return ['code' => 710002, 'msg' => '分娩时间必须在怀孕日期之后'];
             }
