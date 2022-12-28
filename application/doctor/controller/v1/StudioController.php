@@ -698,7 +698,7 @@ class StudioController extends UserInfoController
             $illnessArray = explode(',', $userInfo['illnessLabel']);
             $illnessRes   = [];
             foreach ($illnessArray as $item => $value) {
-                if ($value) $illnessRes['illnessArray'][$item] = $value;
+                if ($value) $illnessRes[$item] = $value;
             }
             $userInfo['illnessArray'] = $illnessRes ?? NULL;
 
