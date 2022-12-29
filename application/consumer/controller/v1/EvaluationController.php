@@ -91,10 +91,10 @@ class EvaluationController extends Controller
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-                ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
-                 'lastMenstrual' => $consumer->last_menstrual
-                ], $userInfo['birthId']
-            );
+            ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
+             'lastMenstrual' => $consumer->last_menstrual
+            ], $userInfo['birthId']
+        );
 
         // 4.插入测评答案数据
         $evaluationService->answer($consumerId, $questions);
@@ -158,11 +158,13 @@ class EvaluationController extends Controller
     {
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         // 2.获取答案列表
         $flagArr = [0, 1, 2];
         foreach ($flagArr as $flag) {
-            $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
+            $answers = $riskScreeningService->getAnswerList($consumerId, $flag, $birthId);
             if ($answers) break;
         }
 

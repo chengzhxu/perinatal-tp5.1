@@ -255,11 +255,14 @@ class PregnancyController extends UserInfoController
             self::returnMsg(6132);
         }
 
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         $weiXin   = new Weixin();
         $hospital = $weiXin->queryCommon('t_hospital', ['id' => $this->userInfo['hospital_id']], 'name');
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : floatval($userInfo['now_weight']);
 
@@ -287,7 +290,7 @@ class PregnancyController extends UserInfoController
         $baseInfo['outpatientName']     = $this->userInfo['outpatientName'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2, $birthId);
 
         $data = [
             'baseInfo'     => $baseInfo,

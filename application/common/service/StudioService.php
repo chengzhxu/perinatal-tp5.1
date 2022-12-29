@@ -292,7 +292,7 @@ class StudioService
     /**
      * 添加用户复诊记录
      */
-    public function saveVisit(array $params)
+    public function saveVisit(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
@@ -302,7 +302,16 @@ class StudioService
             if ($timePoint == 'pm') {
                 $visitTime = date('Y-m-d H:i', strtotime($visitTime) + 12 * 3600);
             }
-            $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+
+            $visitWhere = [
+                'consumer_id'      => $params['consumerId'],
+                'delivery_id'      => $birthId,
+                'appointment_date' => date('Y-m-d', $visitTime),
+                'is_delete'        => 0,
+                'op_status'        => 0
+            ];
+            (new Weixin())->updateCommon('t_consumer_visit', $visitWhere, ['is_sign' => 1]);
 
             $visitModel = new VisitRecordModel();
 
@@ -687,9 +696,9 @@ class StudioService
                 $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id'], $birthId);
                 $weights     = array_column($weightArray, 'weight');
 
-                $weight = isset($weights[0]) ? $weights[0] : '';
+                $weight          = isset($weights[0]) ? $weights[0] : '';
                 $pregnancyWeight = $userInfo['pregnancy_weight'] ? $userInfo['pregnancy_weight'] : $userInfo['now_weight'];
-                $weightStatus = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
+                $weightStatus    = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
 
                 $result = [
                     'weight'       => $weight,

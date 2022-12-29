@@ -1394,7 +1394,7 @@ class StudioController extends UserInfoController
 
                 // 如果ff == 1 更新测评结果结论
                 if ($ff == 1) {
-                    $answers = $riskScreeningService->getAnswerList($param['consumerInfoId']);
+                    $answers = $riskScreeningService->getAnswerList($param['consumerInfoId'], $birthId);
                     list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
                     $weiXin->updateCommon(
                         't_wx_consumer_info',
@@ -1925,9 +1925,11 @@ class StudioController extends UserInfoController
         if ( !$validate->check($data)) {
             self::returnMsg(4400);
         }
+        $birthId = input('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
-        $result = (new StudioService())->saveVisit($data);
+        $result = (new StudioService())->saveVisit($data, $birthId);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

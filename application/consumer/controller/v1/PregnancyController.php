@@ -221,11 +221,14 @@ class PregnancyController
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
         //判断用户状态
         if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId, $userInfo['birthId']);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
 
         $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
@@ -251,7 +254,7 @@ class PregnancyController
         $baseInfo['realName']           = $userInfo['real_name'];
 
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2, $userInfo['birthId']);
+        $answers = $riskScreeningService->getAnswerList($userInfo['id'], 2, $birthId);
 
         $data = [
             'baseInfo'     => $baseInfo,

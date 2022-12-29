@@ -681,7 +681,7 @@ class QuestionnaireService
         }
 
         /** 加载最近记录的体重 */
-        $lastWeight = (new WeightService)->lastWeight($userInfo['id']);
+        $lastWeight = (new WeightService)->lastWeight($userInfo['id'], $birthId);
         if ( !is_null($lastWeight)) {
             $result['currentWeight'] = $lastWeight->weight;
         }
@@ -727,7 +727,7 @@ class QuestionnaireService
 
         // 加入运动方式的记录
         if (isset($param['sportList']) && $param['sportList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label'], $userInfo['birthId']);
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label'], $birthId);
         }
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $userInfo['pregnancy_state'], 'ffq', $reportId);

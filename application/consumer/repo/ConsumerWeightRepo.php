@@ -369,7 +369,7 @@ class ConsumerWeightRepo extends base
             $bmi       = round(CalculatUtil::bmi($height, $nowWeight), 2);
             $addStatus = $bmi < 18.5 ? 3 : ($bmi >= 24 ? 2 : 1);
         } else {                                                                        //孕期
-            if ( !$lastMenstrual || $pregnancyWeight) return '';
+            if ( !$lastMenstrual || !$pregnancyWeight) return '';
             $bmi = round(CalculatUtil::bmi($height, $pregnancyWeight), 2);
             list($weeks, $days) = gestationalWeek($lastMenstrual, '', FALSE); //孕周
             $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks + 1, $bmi);          //增重范围
