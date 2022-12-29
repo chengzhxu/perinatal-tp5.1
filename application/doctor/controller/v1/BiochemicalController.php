@@ -333,8 +333,11 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
+
         /** 添加生化指标信息 */
-        $result = BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id']);
+        $result = BioChemicalService::insertBiochemical($data, $data['consumerId'], $this->userInfo['id'], $birthId);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
@@ -355,8 +358,11 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
+
         /** 删除生化指标 */
-        BioChemicalService::deleteBiochemical($data, $data['consumerId']);
+        BioChemicalService::deleteBiochemical($data, $data['consumerId'], $birthId);
 
         self::returnMsg();
     }

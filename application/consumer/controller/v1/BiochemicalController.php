@@ -222,8 +222,10 @@ class BiochemicalController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId'])) ? $data['deliveryId'] : $userInfo['birthId'];
+
         /** 添加生化指标信息 */
-        $result = BioChemicalService::insertBiochemical($data, $userInfo['id'], NULL, $userInfo['birthId']);
+        $result = BioChemicalService::insertBiochemical($data, $userInfo['id'], NULL, $birthId);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
@@ -246,8 +248,10 @@ class BiochemicalController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId'])) ? $data['deliveryId'] : $userInfo['birthId'];
+
         /** 删除生化指标 */
-        BioChemicalService::deleteBiochemical($data, $userInfo['id']);
+        BioChemicalService::deleteBiochemical($data, $userInfo['id'], $birthId);
 
         self::returnMsg();
     }

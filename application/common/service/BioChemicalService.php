@@ -130,10 +130,11 @@ class BioChemicalService
      * @author   zhd
      * @date 2021-04-23 11:47:30
      */
-    public static function deleteBiochemical($data, $consumerId)
+    public static function deleteBiochemical($data, $consumerId, $birthId = '')
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
-        $where   = [
+
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $where = [
             'results.consumer_id' => $consumerId,
             'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
