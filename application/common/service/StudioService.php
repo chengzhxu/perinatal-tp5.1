@@ -307,7 +307,7 @@ class StudioService
             $visitWhere = [
                 'consumer_id'      => $params['consumerId'],
                 'delivery_id'      => $birthId,
-                'appointment_date' => date('Y-m-d', $visitTime),
+                'appointment_date' => date('Y-m-d', strtotime($visitTime)),
                 'is_delete'        => 0,
                 'op_status'        => 0
             ];
