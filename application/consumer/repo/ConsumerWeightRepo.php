@@ -362,14 +362,15 @@ class ConsumerWeightRepo extends base
 
     public function checkConsumerWeightStatus($pregnancyState, $nowWeight = '', $lastMenstrual = '', $height = '', $pregnancyWeight = '')
     {
-        if ( !$height || !$pregnancyWeight) return '';
+        if ( !$height || !$nowWeight) return '';
 
-        $bmi       = round(CalculatUtil::bmi($height, $pregnancyWeight), 2);
         $addStatus = '';
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {             //孕前
+            $bmi       = round(CalculatUtil::bmi($height, $nowWeight), 2);
             $addStatus = $bmi < 18.5 ? 3 : ($bmi >= 24 ? 2 : 1);
         } else {                                                                        //孕期
-            if ( !$lastMenstrual || $nowWeight) return '';
+            if ( !$lastMenstrual || $pregnancyWeight) return '';
+            $bmi = round(CalculatUtil::bmi($height, $pregnancyWeight), 2);
             list($weeks, $days) = gestationalWeek($lastMenstrual, '', FALSE); //孕周
             $reference = (new PregnantWeightReferenceModel())->fetchRowByWeeksBMI($weeks + 1, $bmi);          //增重范围
             $addWeight = $nowWeight - $pregnancyWeight;
