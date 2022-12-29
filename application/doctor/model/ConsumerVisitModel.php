@@ -231,7 +231,7 @@ class ConsumerVisitModel extends Model
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
                 (year(now()) - year(wxConsumer.birth_date) + 1) age,
-                wxConsumer.real_name consumerName,wxConsumer.id consumerId,
+                wxConsumer.real_name consumerName,wxConsumer.id consumerId, t.delivery_id deliveryId, 
                 wxConsumer.last_menstrual as gestationalWeek,
                 item.item_value groupLabel,
                 date_format(wxConsumer.reg_time, '%Y-%m-%d') regTime,
