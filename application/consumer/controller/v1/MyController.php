@@ -259,11 +259,13 @@ class MyController extends Controller
             self::returnMsg(71001, [], $validate);
         }
 
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId'])) ? $params['deliveryId'] : $userInfo['birthId'];
+
         $att = AttentionModel::where(
             ['attention_user' => $consumerId, 'source_type' => 3])->order('id', 'desc'
         )->find();
 
-        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source'], $userInfo['birthId']);
+        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source'], $birthId);
 
         self::returnMsg(200, $result);
     }
