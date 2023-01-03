@@ -710,8 +710,8 @@ class StudioController extends UserInfoController
                 'is_delete'   => 0
             ];
             $illnessList         = (new Weixin())->queryCommonOrder('t_risk_screening_result', $illnessWhere, 'illness_list', 'create_time desc');
-            if ($illnessList) {
-                $illnessRes = json_decode($illnessList, TRUE);
+            if ( !empty($illnessList['illness_list'])) {
+                $illnessRes = json_decode($illnessList['illness_list'], TRUE);
                 if ( !empty($illnessRes['medical_history'])) $medicalHistoryLabel = $illnessRes['medical_history'];
             }
             $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
