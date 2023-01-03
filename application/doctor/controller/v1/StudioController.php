@@ -306,11 +306,18 @@ class StudioController extends UserInfoController
 
             $weightModel     = new WeightModel();
             $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
+            $consumerWeight  = $weightModel->getConsumerWeight($idList);
             $pregnancy       = [];
+            $weightArr       = [];
             foreach ($pregnancyWeight as $item => $value) {
                 if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
 
                 $pregnancy[$value['consumerId']] = $value;
+            }
+            foreach ($consumerWeight as $item => $value) {
+                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
+
+                $weightArr[$value['consumerId']] = $value;
             }
 
             $clinicalModel = new ClinicalModel();
@@ -351,10 +358,10 @@ class StudioController extends UserInfoController
                 }
                 $data[$item]['pregnancyStateStr'] = $pregnancyStateStr;
 
-                if (isset($pregnancy[$value['consumerId']])) {
+                if (isset($weightArr[$value['consumerId']])) {
                     if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-                        $data[$item]['weightWarningString'] = "-";
-                    } else if ($pregnancy[$value['consumerId']]['weightChange'] == NULL) {
+                        $data[$item]['weightWarningString'] = "";
+                    } else if (empty($pregnancy[$value['consumerId']]['weightChange'])) {
                         $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
                     }
                 } else {

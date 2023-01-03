@@ -139,6 +139,24 @@ class WeightModel
         return $res;
     }
 
+    public function getConsumerWeight($idList)
+    {
+
+        $res = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_consumer_weight weight', 'consumerInfo.id = weight.consumer_id')
+            ->where(
+                [
+                    'weight.is_delete' => 0,
+                ]
+            )
+            ->whereIn('consumerInfo.id', $idList)
+            ->field('consumerInfo.id consumerId, delivery_id deliveryId, weight.weight weight')
+            ->select();
+
+        return $res;
+    }
+
     public function getWeightReportList($where, $page, $pageSize)
     {
         return Db::table('t_weight_report')
