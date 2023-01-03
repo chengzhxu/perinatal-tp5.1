@@ -265,7 +265,7 @@ class MyController extends Controller
             ['attention_user' => $consumerId, 'source_type' => 3])->order('id', 'desc'
         )->find();
 
-        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source'], $birthId);
+        $result = ScreeningStatistics::{$params['type']}($consumerId, $att['attention_source'], $birthId, $userInfo['pregnancy_state']);
 
         self::returnMsg(200, $result);
     }

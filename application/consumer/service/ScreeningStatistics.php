@@ -42,13 +42,15 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function ffq($consumerId, $outpatientId = 1, $birthId = '')
+    public static function ffq($consumerId, $outpatientId = 1, $birthId = '', $pregnancyState = '')
     {
-        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = self::$result;
         $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_ffq_questionnaire_result',
-            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'state' => 1], '*');
+
+        $where = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'state' => 1];
+        if ($pregnancyState) $where['pregnancy_state'] = $pregnancyState;
+        $item = $weiXin->queryCommon('t_ffq_questionnaire_result', $where, '*');
 
         if ( !empty($item)) {
             $result['isSave'] = 1;
@@ -64,7 +66,7 @@ class ScreeningStatistics
 
     public static function risk($consumerId, $outpatientId = 1, $birthId = '')
     {
-        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $result = self::$result;
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommon('t_risk_screening_result',
@@ -82,7 +84,7 @@ class ScreeningStatistics
         return $result;
     }
 
-    public static function accurate($consumerId, $outpatientId = 1)
+    public static function accurate($consumerId, $outpatientId = 1, $birthId = '', $pregnancyState = '')
     {
         return self::$result;
     }
