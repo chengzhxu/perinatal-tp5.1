@@ -108,15 +108,16 @@ class QuestionnaireController
         $userInfo       = $request->userInfo;
         $page           = $request->get('page', 1);
         $pageSize       = $request->get('pageSize', 15);
-        $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
+        $pregnancyState = $request->get('pregnancyState', '');      //Constant::PREGNANCY_STATE[1]
 
         $weiXin = new Weixin();
         $where  = [
-            'consumer_id'     => $userInfo['id'],
-            'delivery_id'     => $userInfo['birthId'],
-            'is_delete'       => 0,
-            'pregnancy_state' => $pregnancyState,
+            'consumer_id' => $userInfo['id'],
+            'delivery_id' => $userInfo['birthId'],
+            'is_delete'   => 0,
+//            'pregnancy_state' => $pregnancyState,
         ];
+        if ($pregnancyState) $where['pregnancy_state'] = $pregnancyState;
         $prefix = '食物频数法（FFQ）记录';
         $result = $weiXin->selectCommon('t_ffq_questionnaire_result', $where, "'{$prefix}' recordName, record_date recordDate, id resultId, operation_token operationToken, state", $page, $pageSize, 'record_date desc, id desc');
 
