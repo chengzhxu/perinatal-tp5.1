@@ -703,6 +703,19 @@ class StudioController extends UserInfoController
             }
             $userInfo['illnessArray'] = $illnessRes ?? NULL;
 
+            $medicalHistoryLabel = NULL;
+            $illnessWhere        = [
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+                'is_delete'   => 0
+            ];
+            $illnessList         = (new Weixin())->queryCommonOrder('t_risk_screening_result', $illnessWhere, 'illness_list', 'create_time desc');
+            if ($illnessList) {
+                $illnessRes = json_decode($illnessList, TRUE);
+                if ( !empty($illnessRes['medical_history'])) $medicalHistoryLabel = $illnessRes['medical_history'];
+            }
+            $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
+
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
             $weiXin     = new Weixin();
