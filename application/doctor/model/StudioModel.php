@@ -655,9 +655,6 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.group_label groupLabel,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
-	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
-	                         (select count(1) from t_consumer_visit_record where consumer_id = consumerInfo.id and is_delete = 0) visitSignNum,
-	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0 and consumerInfo.pregnancy_state = "pregnant") screeningNum,
 	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName'
             )
             ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
@@ -704,6 +701,61 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             // ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
             ->field('count(DISTINCT consumerInfo.id) total')
             ->select();
+    }
+
+    public function getVisitNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        $res   = Db::name('t_consumer_visit')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
+    }
+
+    public function getVisitSignNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+        ];
+        $res   = Db::name('t_consumer_visit_record')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
+    }
+
+    public function getScreeningNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+        ];
+        $res   = Db::name('t_ffq_questionnaire_result')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
     }
 
     public function countMotherList($relOutpatientId)

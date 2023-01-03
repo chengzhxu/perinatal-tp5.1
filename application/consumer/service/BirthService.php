@@ -2,6 +2,7 @@
 
 namespace app\consumer\service;
 
+use app\common\logic\redis\RedisManager;
 use app\common\model\Weixin;
 use app\utils\Constant;
 use think\Db;
@@ -16,6 +17,10 @@ class BirthService
     {
         if ( !$consumerId) return FALSE;
         try {
+            $redis    = RedisManager::getRedisConn();
+            $redisKey = sprintf(Constant::REDIS_CONSUMER_INIT_DELIVERY, $consumerId);
+            if ($redis->get($redisKey)) return TRUE;
+
             Db::startTrans();
 
             if ( !$model) $model = new Weixin();
@@ -72,6 +77,7 @@ class BirthService
                 }
             }
 
+            $redis->set($redisKey, 1);
             Db::commit();
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);

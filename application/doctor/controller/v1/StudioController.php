@@ -293,11 +293,17 @@ class StudioController extends UserInfoController
 
         $model = new Weixin();
         if ( !empty($data)) {
-            $idList       = [];
-            $birthService = new BirthService();
+            $idList         = [];
+            $pregnantIdList = [];
+            $birthService   = new BirthService();
             foreach ($data as $item => $value) {
+                if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $value['consumerId'];
                 array_push($idList, $value['consumerId']);
             }
+
+            $visitNumRes = $studioModel->getVisitNumByConsumers($idList);
+            $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
+            $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
 
             $deliveryRes = [];
             foreach ($idList as $cid) {
@@ -379,6 +385,10 @@ class StudioController extends UserInfoController
                 }
 
                 $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
+
+                $data[$item]['visitNum'] = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
+                $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
+                $data[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
 
                 $birthService->initConsumerBirth($value['consumerId'], $value['pregnancyState'], $value['lastMenstrual'], $model);
             }

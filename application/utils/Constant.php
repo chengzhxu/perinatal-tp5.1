@@ -157,6 +157,8 @@ class Constant
     /** 查询GI table */
     const REDIS_GI_TABLE_LOW_TEMPLATE = 'food:gi:table:low';
 
+    const REDIS_CONSUMER_INIT_DELIVERY = 'consumer:init:delivery:flag:%s';
+
     /** 查询中GI table */
     const REDIS_GI_TABLE_MEDIUM_TEMPLATE = 'food:gi:table:medium';
 
