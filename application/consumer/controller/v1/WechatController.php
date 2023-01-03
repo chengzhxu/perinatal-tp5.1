@@ -302,6 +302,8 @@ class WechatController extends Controller
             ];
             self::returnMsg(200, $result);
         } catch (\Exception $e) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";errorInfo:" . $e, 'log');
+
             self::returnMsg($e->getCode(), [], $e->getMessage());
         }
     }
