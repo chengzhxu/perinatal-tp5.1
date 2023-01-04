@@ -499,7 +499,8 @@ class DataModel extends Model
             result.pregnancy_weight pregnancyWeight,
             consumerInfo.height,
             consumerInfo.real_name realName,
-            result.delivery_total deliveryNum,
+            result.delivery_total deliveryTotal,
+            result.births births,
             result.macrosomia_num macrosomiaNum,
             result.premature_or_infant prematureOrInfant,
             (select count(1) from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 and pregnancy_date < result.pregnancy_date) deliveryNum

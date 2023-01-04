@@ -441,15 +441,22 @@ class BloodSugarController
         if (empty($res) || $res['id'] == NULL) {
 
             if ($type == 1) {
+                $target = 0.0;//(new StudioService())->calculateKcal($userInfo, 'light_physical_activity', $date);
+
                 if (empty($userKcalSummary)) {
                     $kcalItem = [
                         'consumer_id'   => $userInfo['id'],
                         'delivery_id'   => $birthId,
                         'record_date'   => $date,
-                        'target_kcal'   => 0.0,
+                        'target_kcal'   => $target,
                         'current_group' => $userInfo['group_label']
                     ];
                     $weiXin->insertCommon('t_user_kcal_summary', $kcalItem);
+                } else {
+//                    if (empty($userKcalSummary['target_kcal']) || $userKcalSummary['target_kcal'] === 0.0) {
+//                        $userKcalSummary['target_kcal'] = $target;
+//                        $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
+//                    }
                 }
 
                 $return = [
@@ -460,7 +467,7 @@ class BloodSugarController
                     'dinnerKcal'        => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != NULL ? round($userKcalSummary['dinner_kcal']) : 0,
                     'dinnerPlusKcal'    => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != NULL ? round($userKcalSummary['dinner_plus_kcal']) : 0,
                     'totalKcal'         => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != NULL ? round((float)$userKcalSummary['total_kcal']) : 0,
-                    'targetKcal'        => !empty($userKcalSummary) && $userKcalSummary['target_kcal'] != NULL ? $userKcalSummary['target_kcal'] : 0,
+                    'targetKcal'        => !empty($userKcalSummary) && $userKcalSummary['target_kcal'] != NULL ? $userKcalSummary['target_kcal'] : $target,
                     'recordDate'        => $date,
                 ];
 
