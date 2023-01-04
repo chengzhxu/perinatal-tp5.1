@@ -453,7 +453,7 @@ class BloodSugarController
                     ];
                     $weiXin->insertCommon('t_user_kcal_summary', $kcalItem);
                 } else {
-                    if (empty($userKcalSummary['target_kcal']) || $userKcalSummary['target_kcal'] === 0.0) {
+                    if (empty($userKcalSummary['target_kcal']) || floatval($userKcalSummary['target_kcal']) <= 0.0) {
                         $userKcalSummary['target_kcal'] = $target;
                         $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
                     }
@@ -514,7 +514,7 @@ class BloodSugarController
             if (date('Y-m-d', time()) == $date) {
                 $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
             } else {
-                if (empty($userKcalSummary) || $userKcalSummary['target_kcal'] === 0.0) {
+                if (empty($userKcalSummary) || floatval($userKcalSummary['target_kcal']) <= 0.0) {
                     $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                 } else {
                     $target = $userKcalSummary['target_kcal'];
@@ -537,7 +537,7 @@ class BloodSugarController
                         $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                     }
                 } else {
-                    $target = $userKcalSummary['target_kcal'] === 0.0 ? (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
+                    $target = floatval($userKcalSummary['target_kcal']) <= 0.0 ? (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
                 }
             }
         }
@@ -546,7 +546,7 @@ class BloodSugarController
             $weiXin->insertCommon('t_user_kcal_summary',
                 ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
         } else {
-            if (date('Y-m-d', time()) == $date || $userKcalSummary['target_kcal'] === 0.0) {
+            if (date('Y-m-d', time()) == $date || floatval($userKcalSummary['target_kcal']) <= 0.0) {
                 $weiXin->updateCommon('t_user_kcal_summary',
                     ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date],
                     ['target_kcal' => $target, 'current_group' => $group]);
