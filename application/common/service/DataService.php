@@ -184,10 +184,10 @@ class DataService
                     'cesareanDelivery'  => 0
                 ];
                 if ( !empty($babyInfo)) {
-                    $result['macrosomia']        = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
-                        strval(round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 4) * 100);
-                    $result['prematureOrInfant'] = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
-                        strval(round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 4) * 100);
+                    $result['macrosomia']        = $babyInfo[0]['deliveryTotal'] == 0 ? 0 :
+                        strval(round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryTotal'], 4) * 100);
+                    $result['prematureOrInfant'] = $babyInfo[0]['deliveryTotal'] == 0 ? 0 :
+                        strval(round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryTotal'], 4) * 100);
                     $result['cesareanDelivery']  = $babyInfo[0]['total'] == 0 ? 0 :
                         strval(round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100);
                 }
@@ -353,12 +353,14 @@ class DataService
             $data[$item]['age']             = birthday($value['birthDate']);
 
             $deliveryResult = '';
-            if ( !empty(Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']])) {
+            if (isset($value['deliveryResult']) && !empty(Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']])) {
                 $deliveryResult = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
             }
             $data[$item]['deliveryResult'] = $deliveryResult;
-            $deliveryNum                   = $value['deliveryNum'] + 1;
-            $data[$item]['deliveryNum']    = Constant::CN_NUM[$deliveryNum];
+            if (isset($value['deliveryNum'])) {
+                $deliveryNum                = $value['deliveryNum'] + 1;
+                $data[$item]['deliveryNum'] = Constant::CN_NUM[$deliveryNum];
+            }
 
             if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
                 $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
@@ -370,9 +372,7 @@ class DataService
                 $data[$item]['lastMenstrual'] = $value['cLastMenstrual'];
             }
 
-            if (isset($value['groupLabel'])) {
-                $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
-            }
+            if (isset($value['groupLabel'])) $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
         }
 
         return $data;

@@ -529,7 +529,7 @@ class DataModel extends Model
             ->where($where)
             ->where($having)
             ->field('
-            sum(result.delivery_total) deliveryNum,
+            sum(result.delivery_total) deliveryTotal,
             sum(macrosomia_num) macrosomiaNum,
             sum(premature_or_infant) prematureOrInfant,
             sum(delivery_method) deliveryMethod,
