@@ -200,7 +200,7 @@ class DeliveryService
                 }
 
                 if ($isLabel) {
-                    $labelRes = $this->fetchDeliveryLabel($where['consumer_id'], $value['deliveryId']);
+                    $labelRes = $this->fetchDeliveryLabel($where['consumer_id'], $value['deliveryId'], $value['groupLabel']);
 
                     if ($deliveryResultString) $labelRes[] = $deliveryResultString;
                     if ($deliveryMethodString) $labelRes[] = $deliveryMethodString;
@@ -464,7 +464,7 @@ class DeliveryService
     /**
      * 获取胎次记录标签
      */
-    private function fetchDeliveryLabel($consumerId = 0, $deliveryId = 0)
+    private function fetchDeliveryLabel($consumerId = 0, $deliveryId = 0, $groupLabel = '')
     {
         if ( !$consumerId) return [];
 
@@ -507,7 +507,11 @@ class DeliveryService
                     if (strrpos($row, '高血压')) $labelRes[] = '高血压';
                     if (strrpos($row, '糖尿病')) $labelRes[] = '糖尿病';
                 }
-                if ( !empty($result['current_group'])) $labelRes[] = Constant::GROUP_LIST[$result['current_group']];
+                if ($groupLabel) {
+                    $labelRes[] = Constant::GROUP_LIST[$groupLabel];
+                } else if ( !empty($result['current_group'])) {
+                    $labelRes[] = Constant::GROUP_LIST[$result['current_group']];
+                }
             }
         }
 
