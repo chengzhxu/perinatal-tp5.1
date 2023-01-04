@@ -344,8 +344,11 @@ class DataService
         foreach ($data as $item => $value) {
             $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
 
-            $gestationalWeek = '';
-            if ($value['isBorn'] == 0) $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+            if ( !empty($value['isBorn'])) {
+                $gestationalWeek = '';
+            } else {
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
+            }
             $data[$item]['gestationalWeek'] = $gestationalWeek;
             $data[$item]['age']             = birthday($value['birthDate']);
 
