@@ -301,7 +301,7 @@ class StudioController extends UserInfoController
                 array_push($idList, $value['consumerId']);
             }
 
-            $visitNumRes = $studioModel->getVisitNumByConsumers($idList);
+            $visitNumRes     = $studioModel->getVisitNumByConsumers($idList);
             $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
             $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
 
@@ -386,7 +386,7 @@ class StudioController extends UserInfoController
 
                 $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
 
-                $data[$item]['visitNum'] = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
+                $data[$item]['visitNum']     = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
                 $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
                 $data[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
 
@@ -732,6 +732,10 @@ class StudioController extends UserInfoController
                 if ( !empty($illnessRes['medical_history'])) $medicalHistoryLabel = $illnessRes['medical_history'];
             }
             $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
+
+            //GDM
+            $gdmAnswers                  = (new RiskScreeningService())->getAnswerList($consumerId, 0, $birthId);
+            $userInfo['gdmQuestionList'] = $gdmAnswers ? $gdmAnswers : NULL;
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
