@@ -257,10 +257,16 @@ class AuthController extends Controller
             ];
         }
 
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
-
         //添加胎次信息
-        if ($deliveryData) (new DeliveryService())->pregnancy($deliveryData);
+        if ($deliveryData) {
+            $deliveryRes = (new DeliveryService())->pregnancy($deliveryData);
+            if ( !$deliveryRes || $deliveryRes['code'] != 200) {
+                $deliveryMsg = !empty($deliveryRes['msg']) ? $deliveryRes['msg'] : '胎次记录失败';
+                self::returnMsg(5002, [], $deliveryMsg);
+            }
+        }
+
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumer                  = new WxConsumerInfoModel();

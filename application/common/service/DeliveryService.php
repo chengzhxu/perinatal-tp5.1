@@ -301,9 +301,9 @@ class DeliveryService
             if ($params['pregnancyWeight'] < 30 || $params['pregnancyWeight'] > 250) {
                 return ['code' => 700001, 'msg' => '孕前体重异常，范围应在【30-250】'];
             }
-            if ( !empty($params['nowWeight']) && ($params['nowWeight'] < 30 || $params['nowWeight'] > 250)) {
-                return ['code' => 700001, 'msg' => '体重异常，范围应在【30-250】'];
-            }
+//            if ( !empty($params['nowWeight']) && ($params['nowWeight'] < 30 || $params['nowWeight'] > 250)) {
+//                return ['code' => 700001, 'msg' => '体重异常，范围应在【30-250】'];
+//            }
 
             $model = new Weixin();
 
@@ -361,12 +361,14 @@ class DeliveryService
             $weightWhere = ['consumer_id' => $params['consumerId'], 'delivery_id' => $deliveryId,
                             'is_delete'   => 0, 'record_date' => date('Y-m-d')
             ];
-            $weightInfo  = $model->queryCommon('t_consumer_weight', $weightWhere, 'id, weight');
-            if ( !$weightInfo) {
-                $weightWhere['weight'] = $params['nowWeight'];
-                $model->insertCommon('t_consumer_weight', $weightWhere);
-            } else if ($weightInfo['weight'] != $params['nowWeight']) {
-                $model->updateCommon('t_consumer_weight', ['id' => $weightInfo['id']], ['weight' => $params['nowWeight']]);
+            if ( !empty($params['nowWeight'])) {
+                $weightInfo = $model->queryCommon('t_consumer_weight', $weightWhere, 'id, weight');
+                if ( !$weightInfo) {
+                    $weightWhere['weight'] = $params['nowWeight'];
+                    $model->insertCommon('t_consumer_weight', $weightWhere);
+                } else if ($weightInfo['weight'] != $params['nowWeight']) {
+                    $model->updateCommon('t_consumer_weight', ['id' => $weightInfo['id']], ['weight' => $params['nowWeight']]);
+                }
             }
 
             Db::commit();

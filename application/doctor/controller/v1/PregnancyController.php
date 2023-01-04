@@ -144,7 +144,11 @@ class PregnancyController extends UserInfoController
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerInfo);
-        $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $baseInfo['nowWeight']]);
+        $deliverySet = [
+            'now_weight'          => $baseInfo['nowWeight'],
+            'registration_number' => $baseInfo['registrationNumber'],
+        ];
+        $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 插入测评答案数据
         $answerCount = $weiXin->countCommon('t_pregnancy_screening_result',
