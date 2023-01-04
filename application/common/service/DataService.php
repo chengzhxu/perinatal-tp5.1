@@ -357,6 +357,16 @@ class DataService
             $deliveryNum                   = $value['deliveryNum'] + 1;
             $data[$item]['deliveryNum']    = Constant::CN_NUM[$deliveryNum];
 
+            if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
+                $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
+            }
+            if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
+                $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
+            }
+            if (empty($value['lastMenstrual']) && !empty($value['cLastMenstrual'])) {
+                $data[$item]['lastMenstrual'] = $value['cLastMenstrual'];
+            }
+
             if (isset($value['groupLabel'])) {
                 $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
             }
