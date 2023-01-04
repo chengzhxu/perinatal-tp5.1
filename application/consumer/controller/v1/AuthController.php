@@ -38,6 +38,7 @@ use app\utils\SendSmsUtil;
 use think\Controller;
 use think\facade\Cache;
 use think\facade\Cookie;
+use think\facade\Log;
 use think\Request;
 use think\Validate;
 use app\utils\YlySignService;
@@ -261,6 +262,12 @@ class AuthController extends Controller
         if ($deliveryData) {
             $deliveryRes = (new DeliveryService())->pregnancy($deliveryData);
             if ( !$deliveryRes || $deliveryRes['code'] != 200) {
+                $logInfo = [
+                    'params'         => $param,
+                    'deliveryParams' => $deliveryData,
+                    'deliveryRes'    => $deliveryRes
+                ];
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', $logInfo);
                 $deliveryMsg = !empty($deliveryRes['msg']) ? $deliveryRes['msg'] : '胎次记录失败';
                 self::returnMsg(5002, [], $deliveryMsg);
             }
