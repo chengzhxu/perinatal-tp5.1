@@ -115,7 +115,7 @@ class EvaluationController extends UserInfoController
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($consumerId, 0, $birthId);
 
-        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+        $groupLabel = !empty($consumer->group_label) ? WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label] : '';
 
         /* @var LogGroupModel $logGroup */
         $logGroup = LogGroupRepo::getLogGroup($consumerId);
