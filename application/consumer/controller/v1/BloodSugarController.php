@@ -441,7 +441,7 @@ class BloodSugarController
         if (empty($res) || $res['id'] == NULL) {
 
             if ($type == 1) {
-                $target = 0.0;//(new StudioService())->calculateKcal($userInfo, 'light_physical_activity', $date);
+                $target = (new StudioService())->calculateKcal($userInfo, 'light_physical_activity', $date);
 
                 if (empty($userKcalSummary)) {
                     $kcalItem = [
@@ -453,10 +453,10 @@ class BloodSugarController
                     ];
                     $weiXin->insertCommon('t_user_kcal_summary', $kcalItem);
                 } else {
-//                    if (empty($userKcalSummary['target_kcal']) || $userKcalSummary['target_kcal'] === 0.0) {
-//                        $userKcalSummary['target_kcal'] = $target;
-//                        $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
-//                    }
+                    if (empty($userKcalSummary['target_kcal']) || $userKcalSummary['target_kcal'] === 0.0) {
+                        $userKcalSummary['target_kcal'] = $target;
+                        $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
+                    }
                 }
 
                 $return = [
