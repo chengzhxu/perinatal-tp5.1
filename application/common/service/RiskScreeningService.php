@@ -28,7 +28,7 @@ class RiskScreeningService
     {
         $answers = AnswerRepo::getConsumerAnswers($consumerId, ['question_code' => 'questionCode', 'answer'], $flag, $birthId);
 
-        if (empty($answers)) {
+        if (empty($answers) && $flag != 1) {
             $answers = AnswerRepo::getConsumerAnswers($consumerId,
                 ['question_code' => 'questionCode', 'answer'], 1, $birthId);
         }

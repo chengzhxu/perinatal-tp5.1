@@ -720,22 +720,31 @@ class StudioController extends UserInfoController
             }
             $userInfo['illnessArray'] = $illnessRes ?? NULL;
 
+            $model               = new Weixin();
             $medicalHistoryLabel = NULL;
-            $illnessWhere        = [
-                'consumer_id' => $consumerId,
-                'delivery_id' => $birthId,
-                'is_delete'   => 0
-            ];
-            $illnessList         = (new Weixin())->queryCommonOrder('t_risk_screening_result', $illnessWhere, 'illness_list', 'create_time desc');
-            if ( !empty($illnessList['illness_list'])) {
-                $illnessRes = json_decode($illnessList['illness_list'], TRUE);
-                if ( !empty($illnessRes['medical_history'])) $medicalHistoryLabel = $illnessRes['medical_history'];
-            }
+//            $illnessWhere        = [
+//                'consumer_id' => $consumerId,
+//                'delivery_id' => $birthId,
+//                'is_delete'   => 0
+//            ];
+//            $illnessList         = $model->queryCommonOrder('t_risk_screening_result', $illnessWhere, 'illness_list', 'create_time desc');
+//            if ( !empty($illnessList['illness_list'])) {
+//                $illnessRes = json_decode($illnessList['illness_list'], TRUE);
+//                if ( !empty($illnessRes['medical_history'])) $medicalHistoryLabel = $illnessRes['medical_history'];
+//            }
             $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
 
-            //GDM
-            $gdmAnswers                  = (new RiskScreeningService())->getAnswerList($consumerId, 0, $birthId);
-            $userInfo['gdmQuestionList'] = $gdmAnswers ? $gdmAnswers : NULL;
+            //Questions
+            $questionWhere            = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0];
+            $questionField            = 'update_time';
+            $questionOrder            = 'update_time desc';
+            $riskFlag                 = $model->queryCommonOrder('t_risk_screening_answer', $questionWhere, $questionField, $questionOrder);
+            $riskTimes                = $riskFlag ? strtotime($riskFlag['update_time']) : 0;
+            $gdmFlag                  = $model->queryCommonOrder('t_answer', $questionWhere, $questionField, $questionOrder);
+            $gdmTimes                 = $gdmFlag ? strtotime($gdmFlag['update_time']) : 0;
+            $questionFlag             = $riskTimes > $gdmTimes ? 1 : 0;
+            $questionAnswers          = (new RiskScreeningService())->getAnswerList($consumerId, $questionFlag, $birthId);
+            $userInfo['questionList'] = $questionAnswers ? $questionAnswers : NULL;
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
