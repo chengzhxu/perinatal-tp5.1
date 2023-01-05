@@ -181,9 +181,8 @@ class BloodPressureService
         try {
             if (empty($params['consumerId']) || empty($params['startDate']) || empty($params['endDate'])) return [];
 
-            $birthId             = findConsumerLastDeliveryId($params['consumerId']);
             $sql = "SELECT record_date, record_time, high_pressure, low_pressure FROM " . $this->table . " 
-                    WHERE consumer_id = " . $params['consumerId'] . " and delivery_id = {$birthId} and is_delete = 0 
+                    WHERE consumer_id = " . $params['consumerId'] . " and delivery_id = {$params['delivery_id']} and is_delete = 0 
                     and record_date >= '" . $params['startDate'] . "' and record_date <= '" . $params['endDate'] . "'  
                     ORDER BY record_time DESC ";
 
