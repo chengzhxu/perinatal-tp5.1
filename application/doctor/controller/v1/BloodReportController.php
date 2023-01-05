@@ -47,10 +47,12 @@ class BloodReportController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $type = $request->get('type', 0);
+        $type    = $request->get('type', 0);
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
-        $list            = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize);
+        $list            = $bloodSugarModel->bloodSugarList($consumerId, ['report.is_save' => $type == 0 ? $type : 1], $page, $pageSize, $birthId);
 
         self::returnMsg(200, $list);
     }

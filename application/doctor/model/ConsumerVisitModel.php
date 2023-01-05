@@ -91,14 +91,12 @@ class ConsumerVisitModel extends Model
      */
     public function getVisitHistory($consumerId, $flag, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
         $date = date('Y-m-d', time());
         $data = Db::table("t_consumer_visit")
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType, rel_outpatient_id createBy")
             ->where("consumer_id", $consumerId)
-            ->where("delivery_id", $birthId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
             ->whereRaw($where, ['date1' => $date])
@@ -113,11 +111,9 @@ class ConsumerVisitModel extends Model
 
     public function getConsumerVisitList($consumerId, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
         $data = Db::table("t_consumer_visit")
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
             ->where("consumer_id", $consumerId)
-            ->where("delivery_id", $birthId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
             ->whereRaw('op_status = 0 and  is_delete = 0')

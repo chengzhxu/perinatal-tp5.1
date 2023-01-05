@@ -141,6 +141,10 @@ class VisitController extends UserInfoController
             $map[] = ['appointment_date', '<=', $endTime];
         }
 
+        $birthId = $request->param('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $map[] = ['delivery_id', '=', $birthId];
+
         $consumerVisitModel = new ConsumerVisitModel();
         $result             = $consumerVisitModel->getVisitHistory(
             $consumerId,
@@ -177,6 +181,10 @@ class VisitController extends UserInfoController
             self::returnMsg(999, [], "患者信息不存在");
         }
 
+        $birthId = $request->param('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $map = ['delivery_id', '=', $birthId];
+
         $consumerVisitModel = new ConsumerVisitModel();
         $result             = $consumerVisitModel->getVisitHistory(
             $consumerId,
@@ -184,7 +192,8 @@ class VisitController extends UserInfoController
             $pageSize,
             $pages,
             "asc",
-            $this->userInfo['relOutpatientId']
+            $this->userInfo['relOutpatientId'],
+            $map
         );
         self::returnMsg(200, $result);
     }
@@ -478,6 +487,9 @@ class VisitController extends UserInfoController
             self::returnMsg(999, [], '该医生没有编辑权限！');
         }
 
+        $birthId = (isset($input['deliveryId']) && is_numeric($input['deliveryId']))
+            ? $input['deliveryId'] : findConsumerLastDeliveryId($input['consumerId']);
+
         $validate = new ConsumerVisitValidate();
         // 校验 不合法添加信息
         if ( !$validate->scene('editVisit')->check($input)) {
@@ -508,7 +520,8 @@ class VisitController extends UserInfoController
                     $input['consumerId'],
                     $input['createBy'],
                     $input['appointmentDate'],
-                    $this->userInfo['relOutpatientId']
+                    $this->userInfo['relOutpatientId'],
+                    $birthId
                 );
             }
 

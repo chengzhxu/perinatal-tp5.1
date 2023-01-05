@@ -13,14 +13,14 @@ class BloodPressureService
     /**
      * 更新血压记录
      */
-    public function editItem(array $params)
+    public function editItem(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             $vRes = $this->validateParams($params);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
             $vRes['consumer_id'] = $params['consumerId'];
-            $birthId             = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $model = new Weixin();
 
@@ -41,14 +41,14 @@ class BloodPressureService
     /**
      * 删除患者血压记录
      */
-    public function delItem(array $params)
+    public function delItem(array $params, $birthId = '')
     {
         try {
             if (empty($params['id'])) return ['code' => 710001, 'msg' => 'ID传入失败'];
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
             $model = new Weixin();
-            $birthId             = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $where = [
                 'id'          => $params['id'],
@@ -94,7 +94,7 @@ class BloodPressureService
     /**
      * 获取指定周期血压记录折线图数据
      */
-    public function getChartsData(array $params)
+    public function getChartsData(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
@@ -103,7 +103,7 @@ class BloodPressureService
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
 
-            $birthId             = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
             $dateArr    = [];               //记录时间
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
@@ -146,7 +146,7 @@ class BloodPressureService
     /**
      * 获取患者血压记录数据
      */
-    public function getRecords(array $params)
+    public function getRecords(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
@@ -154,7 +154,7 @@ class BloodPressureService
                 || strtotime($params['startDate']) > strtotime($params['endDate'])) {
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
-            $birthId             = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $sql    = "select id, record_date recordDate, record_time recordTime, high_pressure highPressure, 
                 low_pressure lowPressure from " . $this->table . " 
