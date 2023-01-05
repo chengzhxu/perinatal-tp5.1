@@ -171,7 +171,6 @@ class WeightController extends Controller
         $where       = [
             'report.consumer_id' => $userInfo['id'],
             'report.delivery_id' => $birthId,
-            'sign.consumer_id'   => $userInfo['id'],
             'report.is_send'     => 1
         ];
         $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);

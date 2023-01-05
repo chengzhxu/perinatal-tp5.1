@@ -164,7 +164,7 @@ class WeightModel
             ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
-            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0", 'left')
+            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0 and sign.consumer_id = report.consumer_id", 'left')
             ->where(
                 [
                     'report.is_delete' => 0,
