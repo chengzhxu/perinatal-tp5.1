@@ -103,6 +103,7 @@ class DeliveryService
                     'last_menstrual'       => NULL,
                     'due_date'             => NULL,
                     'is_evaluation'        => 0,
+                    'is_audit'             => 0,
                     'pregnancy_state'      => Constant::PREGNANCY_STATE[0],
                     'pregnancy_evaluation' => 0,
                     'group_label'          => NULL
@@ -333,6 +334,7 @@ class DeliveryService
                 'pregnancy_weight'    => $params['pregnancyWeight'],
                 'births'              => $params['births'],
                 'is_evaluation'       => 0,
+                'is_audit'            => 0,
                 'is_send_ogtt'        => 0,
                 'pregnancy_state'     => Constant::PREGNANCY_STATE[1],
                 'due_date'            => dueDate($params['lastMenstrual'])
@@ -732,6 +734,7 @@ class DeliveryService
                 $consumerSet['last_menstrual']   = NULL;
                 $consumerSet['due_date']         = NULL;
                 $consumerSet['is_evaluation']    = 0;
+                $consumerSet['is_audit']         = 0;
                 $consumerSet['pregnancy_state']  = Constant::PREGNANCY_STATE[0];
             }
             if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
