@@ -213,9 +213,9 @@ class BiochemicalController extends UserInfoController
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
-            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
-        }
+//        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+//            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+//        }
 
         $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
