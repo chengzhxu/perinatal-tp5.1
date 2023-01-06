@@ -198,15 +198,15 @@ class BiochemicalController extends UserInfoController
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
             $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
             if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
-            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
-            $lastMenstrual  = $delivery['pregnancy_date'];
+//            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
+//            $lastMenstrual  = $delivery['pregnancy_date'];
         } else {
-            $consumer       = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual');
-            $pregnancyState = $consumer['pregnancy_state'];
-            $lastMenstrual  = $consumer['last_menstrual'];
+//            $consumer       = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state, last_menstrual');
+//            $pregnancyState = $consumer['pregnancy_state'];
+//            $lastMenstrual  = $consumer['last_menstrual'];
         }
 
-        $gestationAge = week($lastMenstrual, '', 1);
+//        $gestationAge = week($lastMenstrual, '', 1);
 
         $where = [
             ['is_delete', '=', 0],
