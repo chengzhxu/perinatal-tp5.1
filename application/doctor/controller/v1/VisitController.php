@@ -183,7 +183,7 @@ class VisitController extends UserInfoController
 
         $birthId = $request->param('deliveryId', '');
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        $map = ['delivery_id', '=', $birthId];
+        $map = ['delivery_id' => $birthId];
 
         $consumerVisitModel = new ConsumerVisitModel();
         $result             = $consumerVisitModel->getVisitHistory(
