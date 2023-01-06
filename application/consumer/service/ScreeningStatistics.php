@@ -28,8 +28,9 @@ class ScreeningStatistics
         $result['isSave'] = $user['is_evaluation'] == 1 ? 1 : 0;
 
         $weiXin = new Weixin();
-        $item   = $weiXin->queryCommon('t_log_intervention',
-            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'source_type' => 'gdm', 'is_delete' => 0], '*');
+        $item   = $weiXin->queryCommonOrder('t_log_intervention',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'source_type' => 'gdm', 'is_delete' => 0],
+            '*', 'update_time desc');
 
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
