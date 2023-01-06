@@ -334,7 +334,7 @@ class DeliveryService
                 'pregnancy_weight'    => $params['pregnancyWeight'],
                 'births'              => $params['births'],
                 'is_evaluation'       => 0,
-                'is_audit'            => 0,
+//                'is_audit'            => 0,
                 'is_send_ogtt'        => 0,
                 'pregnancy_state'     => Constant::PREGNANCY_STATE[1],
                 'due_date'            => dueDate($params['lastMenstrual'])
