@@ -735,15 +735,22 @@ class StudioController extends UserInfoController
             $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
 
             //Questions
-            $questionWhere            = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0];
-            $questionField            = 'update_time';
-            $questionOrder            = 'update_time desc';
-            $riskFlag                 = $model->queryCommonOrder('t_risk_screening_answer', $questionWhere, $questionField, $questionOrder);
-            $riskTimes                = $riskFlag ? strtotime($riskFlag['update_time']) : 0;
-            $gdmFlag                  = $model->queryCommonOrder('t_answer', $questionWhere, $questionField, $questionOrder);
-            $gdmTimes                 = $gdmFlag ? strtotime($gdmFlag['update_time']) : 0;
-            $questionFlag             = $riskTimes > $gdmTimes ? 1 : 0;
-            $questionAnswers          = (new RiskScreeningService())->getAnswerList($consumerId, $questionFlag, $birthId);
+            $questionWhere   = ['consumer_id' => $consumerId, 'is_delete' => 0];
+            $questionField   = 'update_time, delivery_id';
+            $questionOrder   = 'update_time desc';
+            $riskFlag        = $model->queryCommonOrder('t_risk_screening_answer', $questionWhere, $questionField, $questionOrder);
+            $riskTimes       = $riskFlag ? strtotime($riskFlag['update_time']) : 0;
+            $gdmFlag         = $model->queryCommonOrder('t_answer', $questionWhere, $questionField, $questionOrder);
+            $gdmTimes        = $gdmFlag ? strtotime($gdmFlag['update_time']) : 0;
+            $questionBirthId = $birthId;
+            if ($riskTimes > $gdmTimes) {
+                $questionFlag    = 1;
+                $questionBirthId = $riskFlag['delivery_id'];
+            } else {
+                $questionFlag = 0;
+                if ($gdmFlag) $questionBirthId = $gdmFlag['delivery_id'];
+            }
+            $questionAnswers          = (new RiskScreeningService())->getAnswerList($consumerId, $questionFlag, $questionBirthId);
             $userInfo['questionList'] = $questionAnswers ? $questionAnswers : NULL;
 
             // 查询该用户在该医生门诊下今日是否有随访预约
