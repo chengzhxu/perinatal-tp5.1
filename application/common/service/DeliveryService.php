@@ -593,7 +593,8 @@ class DeliveryService
         $model = new Weixin();
 
         $consumerWhere = ['id' => $consumerId, 'is_delete' => 0];
-        $consumer      = $model->queryCommon('t_wx_consumer_info', $consumerWhere, 'height, pregnancy_weight');
+        $consumerField = 'height, pregnancy_weight, last_menstrual, group_label, registration_number, now_weight, births';
+        $consumer      = $model->queryCommon('t_wx_consumer_info', $consumerWhere, $consumerField);
         if ( !$consumer) return [];
 
         $where        = ['id' => $deliveryId, 'is_delete' => 0];
@@ -617,6 +618,32 @@ class DeliveryService
         $deliveryMethodString     = '';
         $gestationalWeek          = '';
         $dueDate                  = '';
+
+        $deliverySet = [];
+        if (empty($deliveryInfo['pregnancyDate'])) {
+            $deliverySet['pregnancy_date'] = $deliveryInfo['pregnancyDate'] = $consumer['last_menstrual'];
+        }
+        if (empty($deliveryInfo['groupLabel'])) {
+            $deliverySet['group_label'] = $deliveryInfo['groupLabel'] = $consumer['group_label'];
+        }
+        if (empty($deliveryInfo['registrationNumber'])) {
+            $deliverySet['registration_number'] = $deliveryInfo['registrationNumber'] = $consumer['registration_number'];
+        }
+        if (empty($deliveryInfo['registrationNumber'])) {
+            $deliverySet['registration_number'] = $deliveryInfo['registrationNumber'] = $consumer['registration_number'];
+        }
+        if (empty($deliveryInfo['pregnancyWeight'])) {
+            $deliverySet['pregnancy_weight'] = $deliveryInfo['pregnancyWeight'] = $pregnancyWeight;
+        }
+        if (empty($deliveryInfo['nowWeight'])) {
+            $deliverySet['now_weight'] = $deliveryInfo['nowWeight'] = $consumer['now_weight'];
+        }
+        if (empty($deliveryInfo['births'])) {
+            $deliverySet['births'] = $deliveryInfo['births'] = $consumer['births'];
+        }
+
+        if ($deliverySet) $model->updateCommon('t_delivery_result', ['id' => $deliveryId], $deliverySet);
+
         if ($deliveryInfo['isBorn'] == 1) {
             if ( !empty($deliveryInfo['deliveryResult'])) $deliveryResultString = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$deliveryInfo['deliveryResult']];
             if (isset($deliveryInfo['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$deliveryInfo['deliveryMethod']];
