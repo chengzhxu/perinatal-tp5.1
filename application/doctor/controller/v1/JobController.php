@@ -913,34 +913,12 @@ class JobController
     }
 
 
-    public function getConsumerSurplusBirth(){
+    public function getConsumerSurplusBirth()
+    {
         try {
-            $rTab = 't_answer';
-            $drTab = 't_delivery_result';
-            $model = new Weixin();
 
-            $sql = "select consumer_id, pregnancy_date, count(*) c from t_delivery_result 
-                        where  is_delete = 0
-                        GROUP BY consumer_id,pregnancy_date 
-                        HAVING c > 1
-                        order by c desc";
-
-            $res = $model->queryBySql($sql);
-            $sqlRes = [];
-            foreach ($res as $r){
-                $drWhere = ['consumer_id' => $r['consumer_id']];
-                $drArr = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
-                foreach ($drArr as $d){
-                    $daObj  = $model->queryCommonOrder($rTab, ['delivery_id' => $d['id']], 'id', 'create_time desc');
-                    if($daObj) {
-                        $sqlRes[] = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $d['id'];
-                        break;
-                    }
-                }
-            }
-
-            print_r(implode(';', $sqlRes));
-
+            $res = (new BirthService())->fetchConsumerSurplusBirth();
+            print_r($res);
             exit();
         } catch (\Exception $e) {
             print_r($e);

@@ -219,4 +219,50 @@ class BirthService
 
         $model->updateCommon('t_common_consumer_report', $where, $set);
     }
+
+
+    public function fetchConsumerSurplusBirth()
+    {
+        try {
+            $tabArr = $this->choseTable();
+            $drTab  = 't_delivery_result';
+            $model  = new Weixin();
+
+            $sql = "select consumer_id, pregnancy_date, count(*) c from t_delivery_result 
+                        where  is_delete = 0
+                        GROUP BY consumer_id,pregnancy_date 
+                        HAVING c > 1
+                        order by c desc";
+
+            $res    = $model->queryBySql($sql);
+            $sqlRes = [];
+            foreach ($res as $r) {
+                $drWhere = ['consumer_id' => $r['consumer_id']];
+                $drArr   = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
+                $useId   = 0;
+                foreach ($drArr as $d) {
+                    foreach ($tabArr as $t) {
+                        $daObj = $model->queryCommonOrder($t['tab'], ['delivery_id' => $d['id']], 'id', 'id asc');
+                        if ($daObj) {
+                            $useId = $d['id'];
+                            break;
+                        }
+                    }
+                    if ($useId) break;
+                }
+                if ( !$useId && $drArr) $useId = $drArr[0]['id'];
+
+                if ($useId) {
+                    $sqlRes[] = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $useId;
+                }
+            }
+
+            return $sqlRes ? implode(';', $sqlRes) : '无';
+
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return $e->getMessage();
+        }
+    }
 }
