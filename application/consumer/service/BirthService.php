@@ -234,8 +234,7 @@ class BirthService
                         HAVING c > 1
                         order by c desc";
 
-            $res    = $model->queryBySql($sql);
-            $sqlRes = [];
+            $res = $model->queryBySql($sql);
             foreach ($res as $r) {
                 $drWhere = ['consumer_id' => $r['consumer_id']];
                 $drArr   = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
@@ -253,11 +252,12 @@ class BirthService
                 if ( !$useId && $drArr) $useId = $drArr[0]['id'];
 
                 if ($useId) {
-                    $sqlRes[] = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $useId;
+                    $uSql = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $useId;
+                    $model->queryBySql($uSql);
                 }
             }
 
-            return $sqlRes ? implode(';', $sqlRes) : '无';
+            return 'success';
 
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
