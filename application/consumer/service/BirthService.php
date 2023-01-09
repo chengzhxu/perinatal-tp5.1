@@ -85,6 +85,8 @@ class BirthService
                 }
             }
 
+            (new ReportCollectService())->collectReportByConsumer($consumerId);
+
             $redis->set($redisKey, 1);
             Db::commit();
         } catch (\Exception $e) {
@@ -117,8 +119,6 @@ class BirthService
             foreach ($tabArr as $row) {
                 $model->updateCommon($row['tab'], $where, $set);
             }
-
-            (new ReportCollectService())->collectReportByConsumer($consumerId);
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
