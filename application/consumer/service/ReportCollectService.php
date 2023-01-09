@@ -197,15 +197,15 @@ class ReportCollectService
                     report.is_print isPrint, outpatient.outpatient_name outpatientName, doctorInfo.real_name doctorName,
                     report.extension, report.is_save isSave, 
                     case report.type 
-                    when 'weight' then '孕期体重增长干预报告' 
-                    when 'risk' then '营养高危因素筛查报告' 
-                    when 'pregnancyEvaluation' then '孕前营养高危因素筛查' 
-                    when 'gdm' then 'GDM筛查及管理报告' 
-                    when 'ffq' then '孕期营养及生活方式快速评估（FFQ等）报告' 
+                    when 'weight' then '孕期体重增长干预指导' 
+                    when 'risk' then '营养风险筛查及干预指导' 
+                    when 'pregnancyEvaluation' then '孕前营养风险筛查及干预指导' 
+                    when 'gdm' then 'GDM风险筛查及干预指导' 
+                    when 'ffq' then 'FFQ-营养评估及干预指导' 
                     when 'pregnancyFfq' then '孕前营养评估' 
                     when 'blood' then '血糖预防报告' 
-                    when 'accurate' then '孕期营养及生活方式评估（24小时膳食回顾法等）报告' 
-                    when 'gdmAccurate' then 'GDM孕期营养评估报告（24小时膳食回顾法）' 
+                    when 'accurate' then '24小时膳食回顾法-营养评估及干预指导' 
+                    when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportTypeName";
             $where = [
