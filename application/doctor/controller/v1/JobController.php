@@ -640,6 +640,95 @@ class JobController
     }
 
 
+    public function initHospitalStore(Request $request)
+    {
+        try {
+            $params = $request->param();
+
+            $isUpdate   = !empty($params['isUpdate']) ? $params['isUpdate'] : 0;
+            $homePage   = !empty($params['homePage']) ? $params['homePage'] : '';
+            $gdmPage    = !empty($params['gdmPage']) ? $params['gdmPage'] : '';
+            $weightPage = !empty($params['weightPage']) ? $params['weightPage'] : '';
+
+            if ( !$homePage && !$gdmPage && !$weightPage) self::returnMsg(810001, [], '地址参数不完整');
+
+            $model = new Weixin();
+
+            $hospitalWhere = ['is_delete' => 0];
+            $hospitalRes   = $model->queryCommonsOrder('t_hospital', $hospitalWhere, 'id', 'id desc');
+            foreach ($hospitalRes as $row) {
+                $flag = TRUE;
+                $item = $model->queryCommon('t_hospital_store_config', ['hospital_id' => $row['id']], 'id');
+                if ($item) $flag = FALSE;
+                if ($isUpdate && $item) {
+                    if ($gdmPage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'gdm'],
+                            ['store_url' => $gdmPage, 'is_enable' => 1]);
+                    }
+                    if ($weightPage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'weight'],
+                            ['store_url' => $weightPage, 'is_enable' => 1]);
+                    }
+                    if ($homePage) {
+                        $model->updateCommon('t_hospital_store_config',
+                            ['hospital_id' => $row['id'], 'item_key' => 'home'],
+                            ['store_url' => $homePage, 'is_enable' => 1]);
+                    }
+                }
+
+                if ($flag) {
+                    $data = [];
+                    if ($gdmPage) {
+                        $typeArr = ['low_risk_group', 'high_risk_group', 'disease_group', 'other_disease_group'];
+                        foreach ($typeArr as $t) {
+                            $data[] = [
+                                'hospital_id'     => $row['id'],
+                                'item_key'        => 'gdm',
+                                'item_val'        => $t,
+                                'pregnancy_state' => 'pregnant',
+                                'store_url'       => $gdmPage,
+                                'is_enable'       => 1
+                            ];
+                        }
+                    }
+                    if ($weightPage) {
+                        $typeArr = ['normal', 'thin', 'fat'];
+                        foreach ($typeArr as $t) {
+                            $data[] = [
+                                'hospital_id'     => $row['id'],
+                                'item_key'        => 'weight',
+                                'item_val'        => $t,
+                                'pregnancy_state' => 'pregnant',
+                                'store_url'       => $weightPage,
+                                'is_enable'       => 1
+                            ];
+                        }
+                    }
+                    if ($homePage) {
+                        $data[] = [
+                            'hospital_id'     => $row['id'],
+                            'item_key'        => 'home',
+                            'item_val'        => NULL,
+                            'pregnancy_state' => NULL,
+                            'store_url'       => $homePage,
+                            'is_enable'       => 1
+                        ];
+                    }
+
+                    if ($data) $model->insertAllCommon('t_hospital_store_config', $data);
+                }
+            }
+
+            self::returnMsg(200);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
+    }
+
     /**
      * 用户报告汇总
      */
@@ -824,34 +913,12 @@ class JobController
     }
 
 
-    public function getConsumerSurplusBirth(){
+    public function getConsumerSurplusBirth()
+    {
         try {
-            $rTab = 't_answer';
-            $drTab = 't_delivery_result';
-            $model = new Weixin();
 
-            $sql = "select consumer_id, pregnancy_date, count(*) c from t_delivery_result 
-                        where  is_delete = 0
-                        GROUP BY consumer_id,pregnancy_date 
-                        HAVING c > 1
-                        order by c desc";
-
-            $res = $model->queryBySql($sql);
-            $sqlRes = [];
-            foreach ($res as $r){
-                $drWhere = ['consumer_id' => $r['consumer_id']];
-                $drArr = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
-                foreach ($drArr as $d){
-                    $daObj  = $model->queryCommonOrder($rTab, ['delivery_id' => $d['id']], 'id', 'create_time desc');
-                    if($daObj) {
-                        $sqlRes[] = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $d['id'];
-                        break;
-                    }
-                }
-            }
-
-            print_r(implode(';', $sqlRes));
-
+            $res = (new BirthService())->fetchConsumerSurplusBirth();
+            print_r($res);
             exit();
         } catch (\Exception $e) {
             print_r($e);
@@ -859,5 +926,4 @@ class JobController
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
     }
-
 }
