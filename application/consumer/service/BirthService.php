@@ -33,11 +33,16 @@ class BirthService
                 ['delivery_id', '>', 0]
             ];
             if ( !$model->queryCommon('t_answer', $checkWhere, 'id')) {
-                if ( !$pregnancyState || !$lastMenstrual) {
-                    $consumer       = $model->queryCommon($consumerTable, ['id' => $consumerId], 'id, last_menstrual, pregnancy_state');
-                    $pregnancyState = $consumer['pregnancy_state'];
-                    $lastMenstrual  = $consumer['last_menstrual'];
-                }
+//                if ( !$pregnancyState || !$lastMenstrual) {
+                $consumer           = $model->queryCommon($consumerTable, ['id' => $consumerId],
+                    'id, last_menstrual, pregnancy_state, births, registration_number, pregnancy_weight, group_label');
+                $pregnancyState     = $consumer['pregnancy_state'];
+                $lastMenstrual      = $consumer['last_menstrual'];
+                $registrationNumber = $consumer['registration_number'];
+                $pregnancyWeight    = $consumer['pregnancy_weight'];
+                $groupLabel         = $consumer['group_label'];
+                $births             = $consumer['births'];
+//                }
 
                 $deliveryWhere    = [
                     'consumer_id' => $consumerId,
@@ -64,10 +69,13 @@ class BirthService
                     $deliveryBron             = $model->queryCommon($deliveryTable, $deliveryWhere, 'id');
                     if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
                         $deItem     = [
-                            'consumer_id'    => $consumerId,
-                            'is_born'        => 0,
-                            'pregnancy_date' => $lastMenstrual,
-                            'delivery_total' => 1
+                            'consumer_id'         => $consumerId,
+                            'is_born'             => 0,
+                            'pregnancy_date'      => $lastMenstrual,
+                            'births'              => $births,
+                            'registration_number' => $registrationNumber,
+                            'pregnancy_weight'    => $pregnancyWeight,
+                            'group_label'         => $groupLabel,
                         ];
                         $deliveryId = $model->insertCommon($deliveryTable, $deItem);
                         if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d'), TRUE);
