@@ -607,8 +607,8 @@ class DeliveryService
 
         if ( !$deliveryInfo) return [];
 
-        $pregnancyWeight               = !empty($deliveryInfo['pregnancyWeight']) ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
-        $deliveryInfo['groupLabelStr'] = !empty($deliveryInfo['groupLabel']) ? Constant::GROUP_LIST[$deliveryInfo['groupLabel']] : '';
+        $pregnancyWeight               = floatval($deliveryInfo['pregnancyWeight']) > 0 ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
+        $nowWeight               = floatval($deliveryInfo['nowWeight']) > 0 ? $deliveryInfo['nowWeight'] : $consumer['now_weight'];
         $birthStr                      = '';
         if ( !empty($deliveryInfo['births']) && !empty(Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']])) {
             $birthStr = Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']];
@@ -629,19 +629,17 @@ class DeliveryService
         if (empty($deliveryInfo['registrationNumber'])) {
             $deliverySet['registration_number'] = $deliveryInfo['registrationNumber'] = $consumer['registration_number'];
         }
-        if (empty($deliveryInfo['registrationNumber'])) {
-            $deliverySet['registration_number'] = $deliveryInfo['registrationNumber'] = $consumer['registration_number'];
-        }
-        if (empty($deliveryInfo['pregnancyWeight'])) {
+        if (floatval($deliveryInfo['pregnancyWeight']) <= 0) {
             $deliverySet['pregnancy_weight'] = $deliveryInfo['pregnancyWeight'] = $pregnancyWeight;
         }
-        if (empty($deliveryInfo['nowWeight'])) {
-            $deliverySet['now_weight'] = $deliveryInfo['nowWeight'] = $consumer['now_weight'];
+        if (floatval($deliveryInfo['nowWeight']) <= 0) {
+            $deliverySet['now_weight'] = $deliveryInfo['nowWeight'] = $nowWeight;
         }
         if (empty($deliveryInfo['births'])) {
             $deliverySet['births'] = $deliveryInfo['births'] = $consumer['births'];
         }
 
+        $deliveryInfo['groupLabelStr'] = !empty($deliveryInfo['groupLabel']) ? Constant::GROUP_LIST[$deliveryInfo['groupLabel']] : '';
         if ($deliverySet) $model->updateCommon('t_delivery_result', ['id' => $deliveryId], $deliverySet);
 
         if ($deliveryInfo['isBorn'] == 1) {
