@@ -13,17 +13,18 @@ class BloodPressureService
     /**
      * 更新血压记录
      */
-    public function editItem(array $params)
+    public function editItem(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             $vRes = $this->validateParams($params);
             if (is_string($vRes)) return ['code' => 710001, 'msg' => $vRes];
             $vRes['consumer_id'] = $params['consumerId'];
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $model = new Weixin();
 
-            $where = ['id' => $params['id'], 'consumer_id' => $params['consumerId'], 'is_delete' => 0];
+            $where = ['id' => $params['id'], 'consumer_id' => $params['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0];
             $item  = $model->queryCommon($this->table, $where, 'id');
             if ( !$item) return ['code' => 710002, 'msg' => '未找到对应的记录信息'];
 
@@ -40,17 +41,19 @@ class BloodPressureService
     /**
      * 删除患者血压记录
      */
-    public function delItem(array $params)
+    public function delItem(array $params, $birthId = '')
     {
         try {
             if (empty($params['id'])) return ['code' => 710001, 'msg' => 'ID传入失败'];
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
             $model = new Weixin();
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $where = [
                 'id'          => $params['id'],
                 'consumer_id' => $params['consumerId'],
+                'delivery_id' => $birthId,
                 'is_delete'   => 0
             ];
             if ( !$model->queryCommon($this->table, $where, 'id')) return ['code' => 710002, 'msg' => '未找到对应的血压记录'];
@@ -91,7 +94,7 @@ class BloodPressureService
     /**
      * 获取指定周期血压记录折线图数据
      */
-    public function getChartsData(array $params)
+    public function getChartsData(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
@@ -100,13 +103,14 @@ class BloodPressureService
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
 
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
             $dateArr    = [];               //记录时间
             $highValArr = [];               //高压值
             $lowValArr  = [];               //低压值
 
             $model  = new Weixin();
             $sql    = "select record_time, high_pressure, low_pressure from " . $this->table . " 
-                where consumer_id = " . $params['consumerId'] . " and record_date >= '" . $params['startDate'] . "' 
+                where consumer_id = " . $params['consumerId'] . " and delivery_id = {$birthId} and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time";
             $result = $model->queryBySql($sql);
             foreach ($result as $row) {
@@ -116,8 +120,9 @@ class BloodPressureService
             }
 
             $firstDate = date('Y-m-d');
-            $firstSql  = "select min(record_date) record_date from " . $this->table . " where consumer_id = " . $params['consumerId'] . " 
-                        and is_delete = 0 ";
+            $firstSql  = "select min(record_date) record_date from " . $this->table . " 
+                        where consumer_id = " . $params['consumerId'] . " 
+                        and delivery_id = {$birthId} and is_delete = 0 ";
             $firstRow  = $model->queryBySql($firstSql);
             if ($firstRow) $firstDate = $firstRow[0]['record_date'];
 
@@ -141,7 +146,7 @@ class BloodPressureService
     /**
      * 获取患者血压记录数据
      */
-    public function getRecords(array $params)
+    public function getRecords(array $params, $birthId = '')
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户信息获取失败'];
@@ -149,10 +154,11 @@ class BloodPressureService
                 || strtotime($params['startDate']) > strtotime($params['endDate'])) {
                 return ['code' => 710001, 'msg' => '日期范围异常'];
             }
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $sql    = "select id, record_date recordDate, record_time recordTime, high_pressure highPressure, 
                 low_pressure lowPressure from " . $this->table . " 
-                where consumer_id = " . $params['consumerId'] . " and record_date >= '" . $params['startDate'] . "' 
+                where consumer_id = " . $params['consumerId'] . " and delivery_id = {$birthId} and record_date >= '" . $params['startDate'] . "' 
                 and record_date <= '" . $params['endDate'] . "' and is_delete = 0 order by record_time desc";
             $result = (new Weixin())->queryBySql($sql);
             foreach ($result as &$row) {
@@ -175,12 +181,10 @@ class BloodPressureService
         try {
             if (empty($params['consumerId']) || empty($params['startDate']) || empty($params['endDate'])) return [];
 
-            $sql = "SELECT A.* FROM (
-                    SELECT record_date, record_time, high_pressure, low_pressure FROM " . $this->table . " 
-                    WHERE consumer_id = " . $params['consumerId'] . " and is_delete = 0 
+            $sql = "SELECT record_date, record_time, high_pressure, low_pressure FROM " . $this->table . " 
+                    WHERE consumer_id = " . $params['consumerId'] . " and delivery_id = {$params['delivery_id']} and is_delete = 0 
                     and record_date >= '" . $params['startDate'] . "' and record_date <= '" . $params['endDate'] . "'  
-                    ORDER BY record_time DESC LIMIT 99999
-                    ) A GROUP BY A.record_date ORDER BY A.record_time DESC";
+                    ORDER BY record_time DESC ";
 
             return (new Weixin())->queryBySql($sql);
         } catch (\Exception $e) {

@@ -12,15 +12,15 @@
 
 namespace app\consumer\model;
 
-
 use app\utils\Constant;
 use think\Db;
 
 class QuestionnaireModel
 {
 
-    public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize)
+    public function getScreeningReport($consumerId, $pregnancyState, $page, $pageSize, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $signType = $pregnancyState == Constant::PREGNANCY_STATE[0] ? 2 : 5;
 
         return Db::name('t_ffq_questionnaire_result')
@@ -30,28 +30,31 @@ class QuestionnaireModel
             ->join('t_sign_center sign', "sign.target_id = result.id and sign.sign_type = {$signType} and sign.is_delete = 0", 'left')
             ->where(
                 [
-                    'result.consumer_id' => $consumerId,
-                    'result.is_delete'   => 0,
+                    'result.consumer_id'     => $consumerId,
+                    'result.delivery_id'     => $birthId,
+                    'result.is_delete'       => 0,
                     'result.pregnancy_state' => $pregnancyState,
                 ]
             )
             ->field('concat(outpatient.outpatient_name, "-", doctorInfo.real_name) recordName, result.record_date recordDate, result.id resultId, result.operation_token operationToken, result.edition_record editionRecord, result.state, result.id reportId, sign.is_sign isSign, sign.id signId')
             ->order('result.record_date desc, result.id desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function getGroupFfq($consumerId, $where = [])
+    public function getGroupFfq($consumerId, $where = [], $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $table = Db::table('t_ffq_questionnaire_result')
             ->where(
                 [
                     'consumer_id' => $consumerId,
-                    'is_delete' => 0
+                    'delivery_id' => $birthId,
+                    'is_delete'   => 0
                 ]
             )
             ->where($where)
-            ->group('consumer_id, pregnancy_state')
+            ->group('delivery_id, pregnancy_state')
             ->field('pregnancy_state pregnancyState, COUNT(1) num')
             ->select();
 

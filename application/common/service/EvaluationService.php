@@ -23,6 +23,7 @@ use app\common\repo\ConsumerEvaluationResultRepo;
 use app\common\repo\ConsumerIllnessRepo;
 use app\common\repo\LogGroupRepo;
 use app\utils\Constant;
+use think\facade\Cache;
 
 class EvaluationService
 {
@@ -109,20 +110,19 @@ class EvaluationService
         foreach ($result as $key => $value) {
             $questionGroup = $this->tranceQuestionGroup($value['questionGroup']);
 
-            if($questionGroup){
+            if ($questionGroup) {
                 if ($value['parentCode'] == $parentCode) {
                     $child = $this->questionToTree($result, $value['questionCode']);
                     //过滤掉空的数组
                     if ($child) $value['options'] = $child;
 
-                    if($parentCode == 0){
+                    if ($parentCode == 0) {
                         $tree[$questionGroup][] = $value;
-                    }else{
+                    } else {
                         $tree[] = $value;
                     }
                 }
             }
-
 
         }
 
@@ -157,11 +157,12 @@ class EvaluationService
      * @author   Dylan
      * @datetime 2019-08-03 18:05
      */
-    public function answer($consumerId, $data, $flag = 0)
+    public function answer($consumerId, $data, $flag = 0, $birthId = '')
     {
         if (empty($consumerId)) return FALSE;
 
         if (empty($data)) return FALSE;
+        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $list = [];
         foreach ($data as $item) {
@@ -169,6 +170,7 @@ class EvaluationService
                 'consumer_id'   => $consumerId,
                 'question_code' => $item['questionCode'],
                 'answer'        => $item['answer'],
+                'delivery_id'   => $birthId
             ];
         }
 
@@ -553,6 +555,7 @@ class EvaluationService
             $data[] = [
                 'consumer_id'   => $consumer->id,
                 'illness_label' => $illness,
+                'delivery_id'   => findConsumerLastDeliveryId($consumer->id)
             ];
         }
 

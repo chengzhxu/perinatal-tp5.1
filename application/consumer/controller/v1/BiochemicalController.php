@@ -56,6 +56,7 @@ class BiochemicalController
 
         $data = [
             'results.consumer_id' => $userInfo['id'],
+            'results.delivery_id' => $userInfo['birthId'],
             'report.is_delete'    => 0,
             'report.op_status'    => 0,
             'results.is_delete'   => 0,
@@ -120,6 +121,7 @@ class BiochemicalController
         }
         $where         = [
             'results.consumer_id' => $userInfo['id'],
+            'results.delivery_id' => $userInfo['birthId'],
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
             'report.is_delete'    => 0,
@@ -170,7 +172,7 @@ class BiochemicalController
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
                     if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
-                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】');
+                        self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
                 }
 
@@ -178,6 +180,7 @@ class BiochemicalController
                     't_biochemical_results',
                     [
                         'consumer_id'    => $userInfo['id'],
+                        'delivery_id'    => $userInfo['birthId'],
                         'indicator_code' => $value['indicatorCode'],
                         'report_date'    => $data['reportDate'],
                         'is_delete'      => 0,
@@ -219,8 +222,10 @@ class BiochemicalController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId'])) ? $data['deliveryId'] : $userInfo['birthId'];
+
         /** 添加生化指标信息 */
-        $result = BioChemicalService::insertBiochemical($data, $userInfo['id']);
+        $result = BioChemicalService::insertBiochemical($data, $userInfo['id'], NULL, $birthId);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
@@ -243,8 +248,10 @@ class BiochemicalController
             self::returnMsg(4400);
         }
 
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId'])) ? $data['deliveryId'] : $userInfo['birthId'];
+
         /** 删除生化指标 */
-        BioChemicalService::deleteBiochemical($data, $userInfo['id']);
+        BioChemicalService::deleteBiochemical($data, $userInfo['id'], $birthId);
 
         self::returnMsg();
     }
@@ -264,17 +271,31 @@ class BiochemicalController
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
+        $birthId  = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
-        $gestationAge = week($userInfo['last_menstrual'], '', 1);
+        $weiXin = new Weixin();
+        if ($birthId) {
+            $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
+            $delivery      = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
+            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
+            $lastMenstrual  = $delivery['pregnancy_date'];
+        } else {
+            $pregnancyState = $userInfo['pregnancy_state'];
+            $lastMenstrual  = $userInfo['last_menstrual'];
+        }
+        $gestationAge = week($lastMenstrual, '', 1);
 
         $where = [
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
         ];
         //超声只允许 ≥ 24孕周用户使用
-        if ($gestationAge < 24) $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $gestationAge < 24) {
+            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
+        }
 
-        $weiXin     = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
             $where,

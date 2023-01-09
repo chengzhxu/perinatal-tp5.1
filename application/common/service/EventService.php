@@ -33,32 +33,32 @@ class EventService
      * @author   zhd
      * @date     2020-06-04 15:18:30
      */
-    public function sendEvent($event, $data)
+    public function sendEvent($event, $data, $birthId = '')
     {
 
         switch ($event) {
             // 体重预警事件
             case 'weight_warning' :
 
-                return $this->weightWarning($data['consumer'], $data['weightChange'], $data['gestationAge']);
+                return $this->weightWarning($data['consumer'], $data['weightChange'], $data['gestationAge'], $birthId);
                 break;
 
             // 检查体重增长是否异常
             case 'check_weight_exception' :
 
-                return $this->checkWeightWarning($data['consumerId'], $data['bmi']);
+                return $this->checkWeightWarning($data['consumerId'], $data['bmi'], $birthId);
                 break;
 
             // 计算饮食plus热卡
             case 'calculate_plus_kcal':
 
-                $this->kcalCalculate($data);
+                $this->kcalCalculate($data, $birthId);
                 break;
 
             // 检查是否24未完成OGTT
             case 'check_ogtt' :
 
-                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual']);
+                $this->checkOgtt($data['consumerId'], $data['isSendOgtt'], $data['lastMenstrual'], $birthId);
                 break;
 
             // 检查目标随访日是否已经预约人数已满
@@ -83,13 +83,14 @@ class EventService
      * @author   zhd
      * @date     2020-6-1 17:56:30
      */
-    private function weightWarning($consumer, $weightChange, $gestationAge)
+    private function weightWarning($consumer, $weightChange, $gestationAge, $birthId = '')
     {
         $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
         $curveWeight   = $weightService->lastCurveWeight($consumer->id);
-        $isLast        = 0;
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
+        $isLast = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
             $isLast = 1;
         }
@@ -105,14 +106,16 @@ class EventService
         $update        = 1;
 
         $weiXin  = new Weixin();
-        $warning = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], 'id, weight_warning weightWarning');
+        $warning = $weiXin->queryCommon('t_consumer_warning',
+            ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+            'id, weight_warning weightWarning');
 
         if ($isLast == 0) {
 
             // 1. 判断是否是孕中晚期
             if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY) {
                 // 2. 判断最新的数据是否体重异常
-                $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi]);
+                $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
                 // 体重异常 并且原因是增重过快
                 if ($exception['warningFlag'] == 1 && $exception['type'] == 3) {
                     $warningRes    = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
@@ -214,19 +217,25 @@ class EventService
 
             // 新增或者修改 用户预警表信息
             if (empty($warning)) {
-                $weiXin->insertCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'weight_warning' => 1, 'remark' => $warningString]);
+                $weiXin->insertCommon('t_consumer_warning',
+                    ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($warning['weightWarning'] != 1) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $warningString]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 1, 'remark' => $warningString]);
                 }
             }
 
             // 新增用户预警记录表
-            $weiXin->insertCommon('t_log_consumer_warning', ['consumer_id' => $consumer->id, 'remark' => $warningType, 'warning_type' => 'weight']);
+            $weiXin->insertCommon('t_log_consumer_warning',
+                ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
             if ( !empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumer->id, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理']);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 0, 'remark' => '增重合理']);
             }
         }
 
@@ -243,19 +252,22 @@ class EventService
      * @date     2020-06-09 14:25:30
      * @name  time
      */
-    private function checkWeightWarning($consumerId, $bmi)
+    private function checkWeightWarning($consumerId, $bmi, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weightService = new WeightService();
-        $curveWeight   = $weightService->lastCurveWeight($consumerId);
-
-        $gestationAge = $curveWeight['gestationAge'];
-
-        $weightChange = $curveWeight['weightChange'];
+        $curveWeight   = $weightService->lastCurveWeight($consumerId, $birthId);
 
         // 孕早期
         $warningFlag = 0;
         $type        = 0;
         $message     = [];
+
+        if ( !$curveWeight) return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
+
+        $gestationAge = $curveWeight['gestationAge'];
+        $weightChange = $curveWeight['weightChange'];
+
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
@@ -335,13 +347,15 @@ class EventService
         return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
     }
 
-    private function kcalCalculate($data)
+    private function kcalCalculate($data, $birthId = '')
     {
         $weiXin = new Weixin();
 
         // 1. 查询该条记录的信息
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $queryWhere = [
             'consumer_id' => $data['consumerId'],
+            'delivery_id' => $birthId,
             'record_date' => $data['recordDate'],
             'record_type' => $data['recordType'],
             'record_key'  => $data['recordKey'],
@@ -372,8 +386,9 @@ class EventService
         // 1.3 查询用户今日热卡记录汇总表
         $summary = $weiXin->queryCommon('t_user_kcal_summary', [
             'consumer_id' => $data['consumerId'],
+            'delivery_id' => $birthId,
             'is_delete'   => 0,
-            'record_date' => $data['recordDate']
+            'record_date' => $data['recordDate'],
         ], '*');
 
         // 查询食物热卡
@@ -383,34 +398,43 @@ class EventService
 
         if ( !empty($summary)) {
             $field = $this->switchField($data['recordType']);
+            $pmVal = ($plus - $minus) * $foodBaseKcal;
 
+            $totalKcal = $summary['total_kcal'] + $pmVal;
+            $fieldKcal = $summary[$field] + $pmVal;
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $data['consumerId'],
+                    'delivery_id' => $birthId,
                     'record_date' => $data['recordDate']
                 ],
                 [
-                    'total_kcal' => $summary['total_kcal'] + ($plus - $minus) * $foodBaseKcal,
-                    $field       => $summary[$field] + ($plus - $minus) * $foodBaseKcal,
+                    'total_kcal' => $totalKcal > 0 ? $totalKcal : 0,
+                    $field       => $fieldKcal > 0 ? $fieldKcal : 0,
                 ]);
         } else {
             $field = $this->switchField($data['recordType']);
 
+            $totalKcal = $summary['total_kcal'] - $minus + $plus;
+            $fieldKcal = $summary[$field] - $minus + $plus;
+
             $weiXin->insertCommon('t_user_kcal_summary', [
                 'consumer_id' => $data['consumerId'],
+                'delivery_id' => $birthId,
                 'record_date' => $data['recordDate'],
-                'total_kcal'  => $summary['total_kcal'] - $minus + $plus,
-                $field        => $summary[$field] - $minus + $plus,
+                'total_kcal'  => $totalKcal > 0 ? $totalKcal : 0,
+                $field        => $fieldKcal > 0 ? $fieldKcal : 0,
             ]);
         }
 
     }
 
-    private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual)
+    private function checkOgtt($consumerId, $isSendOgtt, $lastMenstrual, $birthId)
     {
         if ($isSendOgtt == 0) {
             $weiXin = new Weixin();
-            $res    = $weiXin->queryCommon('t_biochemical_results', ['consumer_id' => $consumerId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
+            $res    = $weiXin->queryCommon('t_biochemical_results',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
             if (empty($res)) {
                 $week = week($lastMenstrual, '', 1);
                 if ($week >= 24) {

@@ -309,6 +309,7 @@ class DataShowModel
         return Db::table('t_log_data_record')
             ->where($where)
             ->field('
+                hospital_id hospitalId,
                 record_date recordDate, 
                 province, 
                 hospital_name hospitalName, 
@@ -341,6 +342,7 @@ class DataShowModel
             ->where($where)
             ->where($map)
             ->field("
+                hospital_id hospitalId,
                 concat('{$recordStartDate}', '~', '{$recordEndDate}') recordDate, 
                 province, 
                 hospital_name hospitalName, 

@@ -12,9 +12,9 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\WxUserInfoModel;
 use app\common\service\DeliveryService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\utils\Constant;
 use app\utils\RemarkUtil;
@@ -26,20 +26,20 @@ class DeliveryController extends UserInfoController
     /**
      * 方法描述 保存/修改分娩结局信息
      *
+     * @param Request $request
+     * @param DeliveryService $deliveryService
      * @author   zhd
      * @date 2021-08-19 18:52:30
      * @name time
-     * @param Request $request
-     * @param DeliveryService $deliveryService
      */
     public function operationDeliveryByDoctor(Request $request, DeliveryService $deliveryService)
     {
 
-        $param = $request->post();
+        $param      = $request->post();
         $consumerId = $param['consumerId'];
 
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
         if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             self::returnMsg(4400, [], '孕前不可添加分娩结局');
         }
@@ -48,19 +48,19 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4411);
         }
 
-        $deliveryService->operationDelivery($param, $consumerId, $consumerInfo['lastMenstrual']);
+        $result = $deliveryService->operationDelivery($param, $consumerId, $consumerInfo['lastMenstrual']);
 
-        self::returnMsg();
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**
      * 方法描述 分娩结局信息列表
      *
+     * @param Request $request
+     * @param DeliveryService $deliveryService
      * @author   zhd
      * @date 2021-08-19 18:53:30
      * @name time
-     * @param Request $request
-     * @param DeliveryService $deliveryService
      */
     public function deliveryListByDoctor(Request $request, DeliveryService $deliveryService)
     {
@@ -71,18 +71,40 @@ class DeliveryController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $where = [
-            'consumer_id' => $consumerId,
-            'is_delete' => 0
-        ];
-
-        if ($deliveryId != '') {
-            $where['id'] = $deliveryId;
-        }
-
-        $result = $deliveryService->deliveryList($where);
+        $result = $deliveryService->deliveryList($consumerId, $deliveryId);
 
         self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取指定胎次详情
+     */
+    public function info(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+
+        if ($consumerId == '') self::returnMsg(4400);
+
+        $deliveryId = $request->get('deliveryId', '');
+        if ( !is_numeric($deliveryId)) $deliveryId = findConsumerLastDeliveryId($consumerId);
+
+        $result = (new DeliveryService())->findDelivery($consumerId, $deliveryId, $this->userInfo);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 更新指定胎次信息
+     */
+    public function update(Request $request)
+    {
+        $params = $request->post();
+
+        if (empty($params['deliveryId'])) self::returnMsg(4400);
+
+        $result = (new DeliveryService())->updateDelivery($params);
+
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     public function deleteDeliverByDoctor(Request $request, DeliveryService $deliveryService)
@@ -98,5 +120,29 @@ class DeliveryController extends UserInfoController
         $deliveryService->deleteDeliver($deliveryId, $consumerId);
 
         self::returnMsg();
+    }
+
+    /**
+     * 报告列表
+     */
+    public function reports(Request $request)
+    {
+        $params = $request->param();
+
+        $result = (new ReportCollectService())->fetchReportListByDelivery($params);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 操作报告 - 发送/打印
+     */
+    public function doReport(Request $request)
+    {
+        $params = $request->param();
+
+        $result = (new ReportCollectService())->doReport($params, $this->userInfo);
+
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 }

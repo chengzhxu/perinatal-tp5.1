@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\admin\model\HospitalModel;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
@@ -28,12 +27,12 @@ class DataService
     public function dataObtain($param, $hospitalOutpatientId, $operation = 1)
     {
 
-        $page = isset($param['page']) && $param['page'] ? $param['page'] : 1;
+        $page     = isset($param['page']) && $param['page'] ? $param['page'] : 1;
         $pageSize = isset($param['pageSize']) && $param['pageSize'] ? $param['pageSize'] : 10;
-        $switch = $param['type'];
+        $switch   = $param['type'];
 
         $this->param = $param;
-        $where = $this->compose($param);
+        $where       = $this->compose($param);
         if ($operation == 1) {
             return $this->dataPaginate($switch, $where, $hospitalOutpatientId, $page, $pageSize, 1);
         } else {
@@ -47,108 +46,114 @@ class DataService
         $dataModel = new DataModel();
         switch ($switch) {
             case 'risk_base' :
-                $obj = $dataModel->riskBaseData($where, $hospitalOutpatientId);
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
-                $array = $result->toArray();
-                $data = $this->calculateConvert($array['data']);
-                $data = $this->clinical($data);
+                $obj    = $dataModel->riskBaseData($where, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array  = $result->toArray();
+                $data   = $this->calculateConvert($array['data']);
+                $data   = $this->clinical($data);
 
                 if ($opt == 2) return $data;
+
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'risk_info_detail' :
-                $obj = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
-                $array = $result->toArray();
-                $data = $this->calculateConvert($this->assemble($array['data']));
+                $obj    = $dataModel->riskInfoDetail($where, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array  = $result->toArray();
+                $data   = $this->calculateConvert($this->assemble($array['data']));
 
                 if ($opt == 2) return $data;
                 $total = $dataModel->countRiskInfoDetail($where, $hospitalOutpatientId);
+
                 return ['page' => getPage($page, $pageSize, $total[0]['num']), 'data' => $data];
                 break;
             case 'ffq_and_gdm' :
 
                 $having = 'res IS NOT NULL';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and screeningTime >=  '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and screeningTime <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->ffqAndGdm($having, $hospitalOutpatientId);
                 $obj->limit(($page - 1) * $pageSize, $pageSize);
                 $result = $obj->select();
-                $data = $this->calculateConvert($result);
+                $data   = $this->calculateConvert($result);
 
                 if ($opt == 2) return $data;
 
                 $total = $dataModel->countFfqAndGdm($having, $hospitalOutpatientId);
+
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
             case 'doctor_operation_record' :
 
-                $obj = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
+                $obj    = $dataModel->doctorOperationRecord($where, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, FALSE, ['page' => $page]);
 
                 if ($opt == 2) return $result->toArray()['data'];
+
                 return $result;
                 break;
             case 'weight_record_data' :
 
                 $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and result.update_time >= '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and result.update_time <= '{$this->param['endTime']}'";
                 }
-                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != NULL) {
                     $having .= " and result.group_label = '{$this->param['groupLabel']}'";
                 }
                 $obj = $dataModel->weightRecordData($where, $having, $hospitalOutpatientId);
                 $obj->limit(($page - 1) * $pageSize, $pageSize);
                 $result = $obj->select();
-                $data = $this->clinical($this->calculateShouldNum($this->calculateConvert($this->assemble($result))));
+                $data   = $this->clinical($this->calculateShouldNum($this->calculateConvert($this->assemble($result))));
 
                 if ($opt == 2) return $data;
 
                 $total = $dataModel->countWeightRecordData($where, $having, $hospitalOutpatientId);
+
                 return ['page' => getPage($page, $pageSize, $total['countNum']), 'data' => $data];
                 break;
             case 'variety_illness' :
 
                 $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and create_time >= '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->varietyIllness($having, $hospitalOutpatientId);
-                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
-                $array = $result->toArray();
-                $data = $this->clinical($this->calculateConvert($array['data']));
+                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != NULL) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
+                $result = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array  = $result->toArray();
+                $data   = $this->clinical($this->calculateConvert($array['data']));
 
                 if ($opt == 2) return $data;
+
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'variety_statistic' :
 
                 $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and create_time >= '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and create_time <= '{$this->param['endTime']}'";
                 }
                 $obj = $dataModel->countVarietyIllness($having, $hospitalOutpatientId);
-                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
-                $data = $obj->select();
+                (isset($this->param['groupLabel']) && $this->param['groupLabel'] != NULL) && ($obj->where(['consumerInfo.group_label' => $this->param['groupLabel']]));
+                $data   = $obj->select();
                 $result = [
-                    Constant::LOW_RISK_GROUP => 0,
-                    Constant::HIGH_RISK_GROUP => 0,
-                    Constant::DISEASE_GROUP => 0,
+                    Constant::LOW_RISK_GROUP      => 0,
+                    Constant::HIGH_RISK_GROUP     => 0,
+                    Constant::DISEASE_GROUP       => 0,
                     Constant::OTHER_DISEASE_GROUP => 0,
                 ];
                 foreach ($data as $i => $v) {
@@ -160,30 +165,31 @@ class DataService
             case 'delivery_result' :
 
                 $having = $this->deliveryIllnessType();
-                $obj = $dataModel->delivery($where, $having, $hospitalOutpatientId);
-                $result = $obj->paginate($pageSize, false, ['page' => $page]);
-                $array = $result->toArray();
-                $data = $this->calculateConvert($array['data']);
+                $obj    = $dataModel->delivery($where, $having, $hospitalOutpatientId);
+                $result = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array  = $result->toArray();
+                $data   = $this->calculateConvert($array['data']);
 
                 if ($opt == 2) return $data;
+
                 return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
                 break;
             case 'delivery_statistic' :
-                $having = $this->deliveryIllnessType();
-                $obj = $dataModel->deliveryStatistic($where, $having, $hospitalOutpatientId);
+                $having   = $this->deliveryIllnessType();
+                $obj      = $dataModel->deliveryStatistic($where, $having, $hospitalOutpatientId);
                 $babyInfo = $obj->select();
-                $result = [
-                    'macrosomia' => 0,
+                $result   = [
+                    'macrosomia'        => 0,
                     'prematureOrInfant' => 0,
-                    'cesareanDelivery' => 0
+                    'cesareanDelivery'  => 0
                 ];
-                if (!empty($babyInfo)) {
-                    $result['macrosomia'] = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
-                        round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryNum'], 4) * 100;
-                    $result['prematureOrInfant'] = $babyInfo[0]['deliveryNum'] == 0 ? 0 :
-                        round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryNum'], 4) * 100;
-                    $result['cesareanDelivery'] = $babyInfo[0]['total'] == 0 ? 0 :
-                        round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100;
+                if ( !empty($babyInfo)) {
+                    $result['macrosomia']        = $babyInfo[0]['deliveryTotal'] == 0 ? 0 :
+                        strval(round($babyInfo[0]['macrosomiaNum'] / $babyInfo[0]['deliveryTotal'], 4) * 100);
+                    $result['prematureOrInfant'] = $babyInfo[0]['deliveryTotal'] == 0 ? 0 :
+                        strval(round($babyInfo[0]['prematureOrInfant'] / $babyInfo[0]['deliveryTotal'], 4) * 100);
+                    $result['cesareanDelivery']  = $babyInfo[0]['total'] == 0 ? 0 :
+                        strval(round($babyInfo[0]['deliveryMethod'] / $babyInfo[0]['total'], 4) * 100);
                 }
 
                 return $result;
@@ -191,22 +197,23 @@ class DataService
             case 'weight_exception_risk' :
 
                 $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and result.update_time >= '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and result.update_time <= '{$this->param['endTime']}'";
                 }
-                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != NULL) {
                     $having .= " and result.group_label = '{$this->param['groupLabel']}'";
                 }
                 $obj = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
                 $obj->limit(($page - 1) * $pageSize, $pageSize);
                 $result = $obj->select();
-                $data = $this->calculateConvert($this->assemble($result));
+                $data   = $this->calculateConvert($this->assemble($result));
 
                 if ($opt == 2) return $data;
                 $count = $dataModel->countWeightExceptionRisk($where, $having, $hospitalOutpatientId);
+
                 return ['page' => getPage($page, $pageSize, $count[0]['countNum']), 'data' => $data];
                 break;
             case 'laboratory_data' :
@@ -214,53 +221,55 @@ class DataService
                 break;
             case 'statistics' :
                 $result = $dataModel->statistics($where, $hospitalOutpatientId);
+
                 return $result;
                 break;
             case 'weight_exception_statistics' :
 
                 $having = '';
-                if (isset($this->param['startTime']) && $this->param['startTime'] != null) {
+                if (isset($this->param['startTime']) && $this->param['startTime'] != NULL) {
                     $having .= " and result.update_time >= '{$this->param['startTime']}'";
                 }
-                if (isset($this->param['endTime']) && $this->param['endTime'] != null) {
+                if (isset($this->param['endTime']) && $this->param['endTime'] != NULL) {
                     $having .= " and result.update_time <= '{$this->param['endTime']}'";
                 }
-                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != null) {
+                if (isset($this->param['groupLabel']) && $this->param['groupLabel'] != NULL) {
                     $having .= " and result.group_label = '{$this->param['groupLabel']}'";
                 }
-                $obj = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
+                $obj       = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
                 $exception = $obj->field('warning.remark, count(DISTINCT(`consumerInfo`.`id` )) total')->group('warning.remark')->select();
 //                $obj = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
 //                $exception = $obj->field('warning.remark, count(1) total')->group('warning.remark')->select();
 
                 $result = [
-                    'overmuch' => [
-                        'total' => 0,
+                    'overmuch'  => [
+                        'total'         => 0,
                         'highRiskGroup' => 0,
-                        'lowRiskGroup' => 0,
+                        'lowRiskGroup'  => 0,
                     ],
                     'toolittle' => [
-                        'total' => 0,
+                        'total'         => 0,
                         'highRiskGroup' => 0,
-                        'lowRiskGroup' => 0,
+                        'lowRiskGroup'  => 0,
                     ],
                 ];
-                if (!empty($exception)) {
+                if ( !empty($exception)) {
                     foreach ($exception as $item => $value) {
                         if ($value['remark'] == '增重过多') $result['overmuch']['total'] = $value['total'];
                         if ($value['remark'] == '增重过少') $result['toolittle']['total'] = $value['total'];
                     }
                 }
-                $group = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
+                $group      = $dataModel->weightExceptionRisk($where, $having, $hospitalOutpatientId);
                 $groupLabel = $group->field('result.group_label, warning.remark, COUNT(DISTINCT(`consumerInfo`.`id` )) total')->group('result.group_label, warning.remark')->select();
 //                $group = $dataModel->weightExceptionStatistics($where, $having, $hospitalOutpatientId);
 //                $groupLabel = $group->field('result.group_label, warning.remark, COUNT(1) total')->group('result.group_label, warning.remark')->select();
-                if (!empty($groupLabel)) {
+                if ( !empty($groupLabel)) {
                     foreach ($groupLabel as $item => $value) {
                         if ($value['remark'] == '增重过多') $result['overmuch'][CommonUtil::convertUnderline1($value['group_label'])] = $value['total'];
                         if ($value['remark'] == '增重过少') $result['toolittle'][CommonUtil::convertUnderline1($value['group_label'])] = $value['total'];
                     }
                 }
+
                 return $result;
                 break;
             default :
@@ -272,30 +281,30 @@ class DataService
     {
 
         $where = [];
-        if (isset($param['startTime']) && $param['startTime'] != null) {
+        if (isset($param['startTime']) && $param['startTime'] != NULL) {
             array_push($where, ['result.update_time', '>=', "{$param['startTime']}"]);
         }
-        if (isset($param['endTime']) && $param['endTime'] != null) {
+        if (isset($param['endTime']) && $param['endTime'] != NULL) {
             array_push($where, ['result.update_time', '<=', "{$param['endTime']}"]);
         }
-        if (isset($param['groupLabel']) && $param['groupLabel'] != null) {
+        if (isset($param['groupLabel']) && $param['groupLabel'] != NULL) {
             array_push($where, ['result.group_label', '=', $param['groupLabel']]);
         }
-        if (isset($param['gestational']) && $param['gestational'] != null) {
+        if (isset($param['gestational']) && $param['gestational'] != NULL) {
             list($s, $e) = convertGestational($param['gestational']);
             array_push($where, ['consumerInfo.last_menstrual', '>=', $s]);
             array_push($where, ['consumerInfo.last_menstrual', '<=', $e]);
         }
-        if (isset($param['attendingGroup']) && $param['attendingGroup'] != null) {
+        if (isset($param['attendingGroup']) && $param['attendingGroup'] != NULL) {
             array_push($where, ['consumerInfo.attending_group', '=', $param['attendingGroup']]);
         }
-        if (isset($param['instructType']) && $param['instructType'] != null) {
+        if (isset($param['instructType']) && $param['instructType'] != NULL) {
             array_push($where, ['result.type', '=', $param['instructType']]);
         }
-        if (isset($param['doctorId']) && $param['doctorId'] != null) {
+        if (isset($param['doctorId']) && $param['doctorId'] != NULL) {
             array_push($where, ['result.doctor_id', '=', $param['doctorId']]);
         }
-        if (isset($param['illnessList']) && $param['illnessList'] != null && is_array($param['illnessList'])) {
+        if (isset($param['illnessList']) && $param['illnessList'] != NULL && is_array($param['illnessList'])) {
             // array_push($where, ['illness.illness', 'in', $param['illnessList']]);
             $where['illnessList'] = $param['illnessList'];
         }
@@ -306,11 +315,11 @@ class DataService
     private function assemble($data)
     {
         $riskScreening = (new HospitalModel())->queryDataDict('risk_screening_illness', []);
-        $illness = [];
-        $sub = [];
+        $illness       = [];
+        $sub           = [];
         foreach ($riskScreening as $item => $value) {
             $illness[$value['item_key']] = $value;
-            $sub[$value['item_value1']] = $value['item_value1'];
+            $sub[$value['item_value1']]  = $value['item_value1'];
         }
 
         foreach ($data as $item => $value) {
@@ -333,12 +342,37 @@ class DataService
     {
 
         foreach ($data as $item => $value) {
-            $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height']  / 100, $value['pregnancyWeight']), 2);
-            $data[$item]['gestationalWeek'] = gestationalWeek($value['lastMenstrual']);
-            $data[$item]['age'] = birthday($value['birthDate']);
-            if (isset($value['groupLabel'])) {
-                $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
+            $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+
+            if ( !empty($value['isBorn'])) {
+                $gestationalWeek = '';
+            } else {
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
             }
+            $data[$item]['gestationalWeek'] = $gestationalWeek;
+            $data[$item]['age']             = birthday($value['birthDate']);
+
+            $deliveryResult = '';
+            if (isset($value['deliveryResult']) && !empty(Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']])) {
+                $deliveryResult = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+            }
+            $data[$item]['deliveryResult'] = $deliveryResult;
+            if (isset($value['deliveryNum'])) {
+                $deliveryNum                = $value['deliveryNum'] + 1;
+                $data[$item]['deliveryNum'] = Constant::CN_NUM[$deliveryNum];
+            }
+
+            if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
+                $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
+            }
+            if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
+                $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
+            }
+            if (empty($value['lastMenstrual']) && !empty($value['cLastMenstrual'])) {
+                $data[$item]['lastMenstrual'] = $value['cLastMenstrual'];
+            }
+
+            if (isset($value['groupLabel'])) $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
         }
 
         return $data;
@@ -352,15 +386,15 @@ class DataService
             array_push($ids, $value['consumerId']);
         }
 
-        $dataModel = new DataModel();
-        $mapper = $dataModel->countWeightNumber($ids);
+        $dataModel      = new DataModel();
+        $mapper         = $dataModel->countWeightNumber($ids);
         $consumerMapper = [];
         foreach ($mapper as $item => $value) {
             $consumerMapper[$value['consumer_id']] = $value['num'];
         }
 
         foreach ($data as $item => $value) {
-            $pregnancy = week($value['lastMenstrual'], strtotime(date('Y-m-d', strtotime($value['perfectTime']))), 1);
+            $pregnancy                = week($value['lastMenstrual'], strtotime(date('Y-m-d', strtotime($value['perfectTime']))), 1);
             $data[$item]['shouldNum'] = 40 - $pregnancy + 1;
             if (isset($consumerMapper[$value['consumerId']])) {
                 $data[$item]['fillNum'] = $consumerMapper[$value['consumerId']];
@@ -377,9 +411,15 @@ class DataService
         $having = ' 1 = 1 ';
         if (isset($this->param['deliveryIllnessType']) && $this->param['deliveryIllnessType'] != '') {
             switch ($this->param['deliveryIllnessType']) {
-                case 'macrosomia' : $having = 'result.macrosomia_num != 0';break;
-                case 'prematureOrInfant' : $having = 'result.premature_or_infant != 0';break;
-                case 'cesareanDelivery' : $having = 'result.delivery_method = 1';break;
+                case 'macrosomia' :
+                    $having = 'result.macrosomia_num != 0';
+                    break;
+                case 'prematureOrInfant' :
+                    $having = 'result.premature_or_infant != 0';
+                    break;
+                case 'cesareanDelivery' :
+                    $having = 'result.delivery_method = 1';
+                    break;
             }
         }
 
@@ -395,8 +435,8 @@ class DataService
         }
 
         $clinicalModel = new ClinicalModel();
-        $clinicalList = $clinicalModel->selectClinical($idList);
-        $clinical = [];
+        $clinicalList  = $clinicalModel->selectClinical($idList);
+        $clinical      = [];
         foreach ($clinicalList as $item => $value) {
             if (isset($clinical[$value['consumerId']])) {
                 array_push($clinical[$value['consumerId']], $value['clinicalTag']);

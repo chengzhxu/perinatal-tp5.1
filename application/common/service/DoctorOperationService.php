@@ -36,9 +36,11 @@ class DoctorOperationService
     {
 
         $weiXin = new Weixin();
+        $birthId = findConsumerLastDeliveryId($consumer['consumerId']);
 
         $insert = [
             'consumer_id' => $consumer['consumerId'],
+            'delivery_id' => $birthId,
             'pregnancy_state' => $consumer['pregnancyState'],
             'doctor_id' => $doctorId,
             'instruct_type' => $instructType,
@@ -59,6 +61,9 @@ class DoctorOperationService
     {
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_doctor_operation_record', ['consumer_id' => $consumerId, 'instruct_type' => $instructType, 'target_id' => $targetId, 'is_delete' => 0], ['is_delete' => 1]);
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $weiXin->updateCommon('t_doctor_operation_record',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'instruct_type' => $instructType, 'target_id' => $targetId, 'is_delete' => 0],
+            ['is_delete' => 1]);
     }
 }

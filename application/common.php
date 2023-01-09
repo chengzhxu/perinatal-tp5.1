@@ -11,8 +11,12 @@
 
 // 应用公共文件
 use app\common\logic\wechat\WechatUtilNew;
+use \app\common\model\Weixin;
+use app\consumer\service\BirthService;
+use app\common\service\DeliveryService;
 use app\utils\Constant;
 use phpmailer\PHPMailer;
+use think\facade\Cache;
 
 /**
  * http请求
@@ -860,6 +864,14 @@ if ( !function_exists('get_client_ip')) {
         return [$s, $e];
     }
 
+    function pregnancyPhaseStr($weeks = 0)
+    {
+        if ($weeks < Constant::EARLY_PREGNANCY) return '孕早期';
+        if ($weeks >= Constant::LATE_PREGNANCY) return '孕晚期';
+
+        return '孕中期';
+    }
+
     function consumerState($pregnancyState, $lastMenstrual)
     {
 
@@ -874,5 +886,21 @@ if ( !function_exists('get_client_ip')) {
     function splitWeek($gestationalWeek)
     {
         return $gestationalWeek == '' ? '' : explode('周', $gestationalWeek)[0];
+    }
+
+    function findConsumerLastDeliveryId($consumerId = 0)
+    {
+        if ( !$consumerId) return FALSE;
+
+        $birthId = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
+        if (is_numeric($birthId) && $birthId >= 0) return $birthId;
+
+        $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
+        if ( !$consumer || $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) return 0;
+
+        (new BirthService())->initConsumerBirth($consumerId);
+        $birth = (new DeliveryService())->findLastBirth($consumerId, 'id');
+
+        return $birth ? $birth['id'] : 0;
     }
 }

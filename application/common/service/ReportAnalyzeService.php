@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\QuestionnaireModel;
 use app\doctor\model\InterventionModel;
@@ -22,107 +21,129 @@ class ReportAnalyzeService
 {
 
 
-
-    public function handle($consumerId, $pregnancyState, $reportType, $targetId = null)
+    public function handle($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = '')
     {
 
-        $now = date('Y-m-d', time());
+        $now    = date('Y-m-d', time());
         $weiXin = new Weixin();
 
-        $flag = false;
+        $flag = FALSE;
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         // $first 为null 则表示gdm为完成
-        $first = $weiXin->queryCommon('t_consumer_report_record', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0], 'first_record firstRecord');
+        $where = [
+            'consumer_id'     => $consumerId,
+            'delivery_id'     => $birthId,
+            'pregnancy_state' => $pregnancyState,
+            'is_delete'       => 0
+        ];
+        $first = $weiXin->queryCommon('t_consumer_report_record', $where, 'first_record firstRecord');
 
         if (empty($first)) {
             $flag = $this->isFirst($consumerId, $pregnancyState, $reportType);
             if ($flag) {
                 $weiXin->insertCommon('t_consumer_report_record',
                     [
-                        'consumer_id' => $consumerId,
+                        'consumer_id'     => $consumerId,
+                        'delivery_id'     => findConsumerLastDeliveryId($consumerId),
                         'pregnancy_state' => $pregnancyState,
-                        'report_type' => $reportType,
-                        'first_record' => $now
+                        'report_type'     => $reportType,
+                        'first_record'    => $now
                     ]);
-                $flag = true;
+                $flag = TRUE;
             }
         }
 
-        if ((!empty($first) && $first['firstRecord'] == $now) || $flag) {
+        if (( !empty($first) && $first['firstRecord'] == $now) || $flag) {
             $weiXin->insertCommon('t_consumer_report_analyze',
                 [
-                    'consumer_id' => $consumerId,
+                    'consumer_id'     => $consumerId,
+                    'delivery_id'     => findConsumerLastDeliveryId($consumerId),
                     'pregnancy_state' => $pregnancyState,
-                    'report_type' => $reportType,
-                    'report_date' => $now,
-                    'target_id' => $targetId,
-                    'report_name' => Constant::REPORT_MAPPING[$pregnancyState][$reportType]
+                    'report_type'     => $reportType,
+                    'report_date'     => $now,
+                    'target_id'       => $targetId,
+                    'report_name'     => Constant::REPORT_MAPPING[$pregnancyState][$reportType]
                 ]);
         }
     }
 
-    public function cancel($consumerId, $pregnancyState, $reportType, $targetId = null)
+    public function cancel($consumerId, $pregnancyState, $reportType, $targetId = NULL, $birthId = '')
     {
 
         $weiXin = new Weixin();
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
-            'consumer_id' => $consumerId,
+            'consumer_id'     => $consumerId,
+            'delivery_id'     => $birthId,
             'pregnancy_state' => $pregnancyState,
-            'report_type' => $reportType,
-            'is_delete' => 0
+            'report_type'     => $reportType,
+            'is_delete'       => 0
         ];
 
-        ($targetId != null && $where['target_id'] = $targetId);
+        ($targetId != NULL && $where['target_id'] = $targetId);
 
         $analyze = $weiXin->queryCommon('t_consumer_report_analyze', $where, 'report_date reportDate');
-        if (!empty($analyze) && $analyze['reportDate'] == date('Y-m-d', time())) {
+        if ( !empty($analyze) && $analyze['reportDate'] == date('Y-m-d', time())) {
             $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_delete' => 1]);
 
-            $count = $weiXin->countCommon('t_consumer_report_analyze', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0]);
+            $cWhere = [
+                'consumer_id'     => $consumerId,
+                'delivery_id'     => findConsumerLastDeliveryId($consumerId),
+                'pregnancy_state' => $pregnancyState,
+                'is_delete'       => 0
+            ];
+            $count  = $weiXin->countCommon('t_consumer_report_analyze', $cWhere);
             if ($count == 0) {
-                $weiXin->updateCommon('t_consumer_report_record', ['consumer_id' => $consumerId, 'pregnancy_state' => $pregnancyState, 'is_delete' => 0], ['is_delete' => 1]);
+                $weiXin->updateCommon('t_consumer_report_record', $cWhere, ['is_delete' => 1]);
             }
         }
     }
 
-    public function have($consumerId, $pregnancyState, $reportType, $targetId = null)
+    public function have($consumerId, $pregnancyState, $reportType, $targetId = NULL)
     {
         $weiXin = new Weixin();
-        $where = [
-            'consumer_id' => $consumerId,
+        $where  = [
+            'consumer_id'     => $consumerId,
+            'delivery_id'     => findConsumerLastDeliveryId($consumerId),
             'pregnancy_state' => $pregnancyState,
-            'report_type' => $reportType,
-            'is_delete' => 0
+            'report_type'     => $reportType,
+            'is_delete'       => 0
         ];
 
-        ($targetId != null && $where['target_id'] = $targetId);
+        ($targetId != NULL && $where['target_id'] = $targetId);
 
         $weiXin->updateCommon('t_consumer_report_analyze', $where, ['is_have' => 1]);
     }
 
     public function isFirst($consumerId, $pregnancyState, $reportType)
     {
-        $flag = false;
+        $flag = FALSE;
 
         $questionnaireModel = new QuestionnaireModel();
-        $weiXin = new Weixin();
+        $weiXin             = new Weixin();
 
         $interventionModel = new InterventionModel();
-        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
 
         $pregnancy = $questionnaireModel->getGroupFfq($consumerId, ['state' => 1]);
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
 
-            $risk = $weiXin->countCommon('t_risk_screening_result', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+            $riskWhere = [
+                'consumer_id' => $consumerId,
+                'delivery_id' => findConsumerLastDeliveryId($consumerId),
+                'is_delete'   => 0
+            ];
+            $risk      = $weiXin->countCommon('t_risk_screening_result', $riskWhere);
             if ($reportType == 'ffq' && $pregnancy[Constant::PREGNANCY_STATE[1]] == 1 && $consumerInfo['isEvaluation'] == 0 && $risk == 0) {
-                return true;
+                return TRUE;
             }
 
-            if ($reportType == 'gdm' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 0) {
-                return true;
+            if ($reportType == 'gdm' && ( !isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 0) {
+                return TRUE;
             }
 
-            if ($reportType == 'risk' && (!isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 1) {
-                return true;
+            if ($reportType == 'risk' && ( !isset($pregnancy[Constant::PREGNANCY_STATE[1]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[1]]) && $pregnancy[Constant::PREGNANCY_STATE[1]] == 0)) && $risk == 1) {
+                return TRUE;
             }
 
             return $flag;
@@ -130,11 +151,11 @@ class ReportAnalyzeService
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             if ($reportType == 'ffq' && $consumerInfo['pregnancyEvaluation'] == 0) {
-                return true;
+                return TRUE;
             }
 
-            if ($reportType == 'gdm' && (!isset($pregnancy[Constant::PREGNANCY_STATE[0]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[0]]) && $pregnancy[Constant::PREGNANCY_STATE[0]] == 0))) {
-                return true;
+            if ($reportType == 'gdm' && ( !isset($pregnancy[Constant::PREGNANCY_STATE[0]]) || (isset($pregnancy[Constant::PREGNANCY_STATE[0]]) && $pregnancy[Constant::PREGNANCY_STATE[0]] == 0))) {
+                return TRUE;
             }
 
             return $flag;

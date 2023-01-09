@@ -70,7 +70,7 @@ class EvaluationController extends Controller
         }
 
         // 删除相关表信息
-        $this->deleteEvaluationInfo($consumerId);
+        $this->deleteEvaluationInfo($consumerId, $userInfo['birthId']);
 
         $bmi = CalculatUtil::bmi($consumer->height, $consumer->pregnancy_weight);
         $bmi = round($bmi, 2);
@@ -84,12 +84,16 @@ class EvaluationController extends Controller
         $consumer->group_label   = $groupItem;
         $consumer->is_evaluation = 1;
         $consumer->is_audit      = 0;
-
         $consumer->save();
+
+        //更新胎次组别
+        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], ['group_label' => $groupItem]);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt, 'lastMenstrual' => $consumer->last_menstrual]
+            ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
+             'lastMenstrual' => $consumer->last_menstrual
+            ], $userInfo['birthId']
         );
 
         // 4.插入测评答案数据
@@ -126,7 +130,7 @@ class EvaluationController extends Controller
                 $colorArr['keyword2'] = '#ffd400';
                 break;
             case WxConsumerInfoModel::OTHER_DISEASE_GROUP:      //疾病组 - 黄色
-                $keyword2             = '其他疾病组';
+                $keyword2 = '其他疾病组';
                 break;
         }
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
@@ -138,7 +142,7 @@ class EvaluationController extends Controller
             'keyword4' => '待出报告',
             'remark'   => $message
         ];
-        $url = Constant::CONSUMER_MY_REPORT_URL;
+        $url         = Constant::CONSUMER_MY_REPORT_URL;
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
         Cache::store('redis')->rm($redisMsgKey);
 
@@ -154,11 +158,13 @@ class EvaluationController extends Controller
     {
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $birthId    = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         // 2.获取答案列表
         $flagArr = [0, 1, 2];
         foreach ($flagArr as $flag) {
-            $answers = $riskScreeningService->getAnswerList($consumerId, $flag);
+            $answers = $riskScreeningService->getAnswerList($consumerId, $flag, $birthId);
             if ($answers) break;
         }
 
@@ -245,18 +251,18 @@ class EvaluationController extends Controller
      * @author   zhd
      * @date     2020-1-13 16:29:30
      */
-    private function deleteEvaluationInfo($consumerId)
+    private function deleteEvaluationInfo($consumerId, $birthId)
     {
         $weiXin = new Weixin();
-        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0]);
+        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($count > 0) {
             // 删除 t_answer 问卷答案表数据
-            $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
 
             // 删除 t_consumer_illness 测评问卷结论表
             $weiXin->updateCommon(
                 't_consumer_illness',
-                ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0],
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
                 ['op_status' => 1]
             );
 

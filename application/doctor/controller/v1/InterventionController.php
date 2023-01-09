@@ -23,6 +23,7 @@ use app\common\service\ReportAnalyzeService;
 use app\common\service\SignService;
 use app\common\service\StudioService;
 use app\common\service\WeightService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\RiskScreeningModel;
 use app\doctor\model\StudioModel;
@@ -57,6 +58,8 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
+        $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
         $weiXin = new Weixin();
         if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
@@ -78,7 +81,9 @@ class InterventionController extends UserInfoController
 
                     if ($consumerInfo['isEvaluation'] == 0 || (isset($data['extraType']) && $data['extraType'] == 1)) {
                         // 查询高危筛查信息
-                        $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                        $screening = $weiXin->queryCommon('t_risk_screening_result',
+                            ['consumer_id' => $data['consumerId'], 'delivery_id' => $birthId],
+                            'group_label groupLabel, illness_list illnessList');
                         if (empty($screening)) {
                             self::returnMsg(6004);
                         } else {
@@ -92,7 +97,7 @@ class InterventionController extends UserInfoController
                     break;
             }
 
-            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo);
+            $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo, $birthId);
 
             if (isset($result['calorie']) && $result['calorie'] != NULL) {
                 $diet   = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
@@ -119,6 +124,7 @@ class InterventionController extends UserInfoController
             'operationToken'        => input('operationToken'),
             'hotCardValue'          => input('hotCardValue'),
             'interventionId'        => input('interventionId'),
+            'birthId'               => input('deliveryId', ''),
         ];
 
         $weiXin            = new Weixin();
@@ -140,6 +146,8 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
+        $birthId = (isset($data['birthId']) && is_numeric($data['birthId']))
+            ? $data['birthId'] : findConsumerLastDeliveryId($data['consumerId']);
 
         // 2020-10-12 开启其他疾病组的干预指导权限 注释此判断
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
@@ -151,7 +159,9 @@ class InterventionController extends UserInfoController
             if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 if ($consumerInfo['isEvaluation'] == 0) {
                     // 查询高危筛查信息
-                    $screening = $weiXin->queryCommon('t_risk_screening_result', ['consumer_id' => $data['consumerId']], 'group_label groupLabel, illness_list illnessList');
+                    $screening = $weiXin->queryCommon('t_risk_screening_result',
+                        ['consumer_id' => $data['consumerId'], 'delivery_id' => $birthId],
+                        'group_label groupLabel, illness_list illnessList');
                     if (empty($screening)) {
                         self::returnMsg(6004);
                     } else {
@@ -225,7 +235,7 @@ class InterventionController extends UserInfoController
         }
 
         $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
-        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime, '', $birthId);
 
         if ( !isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
@@ -241,7 +251,7 @@ class InterventionController extends UserInfoController
             if ($screening) {
                 $consumerInfo['illness'] = $disease;
             } else {
-                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+                $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId'], $birthId);
 
                 $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
                 foreach ($illnessArray as $item => $value) {
@@ -371,7 +381,7 @@ class InterventionController extends UserInfoController
         if ($screening) {
             $distribution['illness'] = $disease;
         } else {
-            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId']);
+            $resIllness = (new StudioModel())->selectConsumerInfo($data['consumerId'], $birthId);
 
             $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
             foreach ($illnessArray as $item => $value) {
@@ -460,6 +470,7 @@ class InterventionController extends UserInfoController
         $groupLog = $weiXin->queryCommonOrder('t_log_group',
             [
                 'consumer_id' => $data['consumerId'],
+                'delivery_id' => $birthId,
                 'is_delete'   => 0,
                 'is_ogtt'     => 1,
             ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
@@ -537,6 +548,7 @@ class InterventionController extends UserInfoController
             'doctorAdvice'            => input('doctorAdvice', ''),
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
+            'birthId'                 => input('deliveryId', ''),
         ];
 
         $extraType    = $request->post('extraType', '') == 1 ? 1 : 0;
@@ -560,6 +572,7 @@ class InterventionController extends UserInfoController
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
         }
+        $birthId = is_numeric($data['birthId']) ? $data['birthId'] : findConsumerLastDeliveryId($data['consumer_id']);
 
         if ($data['type'] == NULL || $data['type'] == '') {
             $data['type'] = 0;
@@ -575,11 +588,8 @@ class InterventionController extends UserInfoController
         if ($data['interventionId'] != NULL && $data['type'] == 1 && isset($interventionInfo)
             && $interventionInfo != NULL
         ) {
-            $weiXin->updateCommon(
-                't_log_intervention',
-                ['id' => $data['interventionId'], 'is_delete' => 0],
-                ['is_send' => 1]
-            );
+            $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_send' => 1]);
+            (new ReportCollectService())->syncReport($consumer, $data['interventionId'], 'gdm', ['isSend' => 1]);
 
             if ($interventionInfo['currentGroup'] == Constant::LOW_RISK_GROUP) {
                 $url .= sprintf(
@@ -623,15 +633,13 @@ class InterventionController extends UserInfoController
 
         // 如果已存在报告，并选择打印
         if ($data['interventionId'] != NULL && $data['isPrint'] == 1 && isset($interventionInfo) && $interventionInfo != NULL) {
-            $weiXin->updateCommon(
-                't_log_intervention',
-                ['id' => $data['interventionId'], 'is_delete' => 0],
-                ['is_print' => 1]
-            );
+            $weiXin->updateCommon('t_log_intervention', ['id' => $data['interventionId'], 'is_delete' => 0], ['is_print' => 1]);
+            (new ReportCollectService())->syncReport($consumer, $data['interventionId'], 'gdm', ['isPrint' => 1]);
 
             $weiXin->insertCommon('t_log_print',
                 [
                     'consumer_id' => $consumer,
+                    'delivery_id' => $birthId,
                     'doctor_id'   => $this->userInfo['id'],
                     'report_type' => Constant::INTERVENTION,
                     'report_id'   => $data['interventionId'],
@@ -692,7 +700,7 @@ class InterventionController extends UserInfoController
         $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
         // 查询生成报告时患者所拥有的呃疾病标签
-        $res          = (new StudioModel())->selectConsumerInfo($data['consumer_id']);
+        $res          = (new StudioModel())->selectConsumerInfo($data['consumer_id'], $birthId);
         $illness      = [];
         $userInfo     = $res[0];
         $illnessArray = explode(',', $userInfo['illnessLabel']);
@@ -703,6 +711,7 @@ class InterventionController extends UserInfoController
         $interventionData = [
             'doctor_id'               => $this->userInfo['id'],
             'consumer_id'             => $data['consumer_id'],
+            'delivery_id'             => $birthId,
             'physical_activity_level' => $data['physical_activity_level'],
             'fasting_plasma_glucose'  => $data['fasting_plasma_glucose'],
             'one_hour_blood_glucose'  => $data['one_hour_blood_glucose'],
@@ -742,6 +751,7 @@ class InterventionController extends UserInfoController
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
+        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {
@@ -749,13 +759,13 @@ class InterventionController extends UserInfoController
             if ($consumerInfo['groupLabel'] == Constant::DISEASE_GROUP) {
 
                 // 如果没有ogtt异常标签 则新增该标签
-                $this->addOgttException($data['consumer_id']);
+                $this->addOgttException($data['consumer_id'], $birthId);
             } else {
                 // 判断是否确认转组
                 if ($data['confirm'] == 1) {
 
                     // 如果没有ogtt异常标签 则新增该标签
-                    $this->addOgttException($data['consumer_id']);
+                    $this->addOgttException($data['consumer_id'], $birthId);
 
                     /*model('Weixin')->updateCommon(
                         't_wx_consumer_info',
@@ -769,7 +779,7 @@ class InterventionController extends UserInfoController
                     // 更新文案
                     $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], Constant::DISEASE_GROUP);*/
 
-                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel']);
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], Constant::DISEASE_GROUP, $consumerInfo['groupLabel'], $birthId);
                 }
             }
         } else {
@@ -777,6 +787,7 @@ class InterventionController extends UserInfoController
                 $groupLog = $weiXin->queryCommonOrder('t_log_group',
                     [
                         'consumer_id' => $data['consumer_id'],
+                        'delivery_id' => $birthId,
                         'is_delete'   => 0,
                         'is_ogtt'     => 1,
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
@@ -793,7 +804,7 @@ class InterventionController extends UserInfoController
 
                     // 更新文案
                     $this->fixCopy($data['consumer_id'], $consumerInfo['groupLabel'], $groupLog['originalGroupLabel']);*/
-                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'], Constant::DISEASE_GROUP);
+                    (new StudioController())->changeGroupUtil($data['consumer_id'], $groupLog['originalGroupLabel'], Constant::DISEASE_GROUP, $birthId);
                 }
             }
         }
@@ -1003,6 +1014,7 @@ class InterventionController extends UserInfoController
 
         $data = [
             'consumerId'     => input('consumerId'),
+            'birthId'        => input('deliveryId', ''),
             'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
             'page'           => input('page'),
             'pageSize'       => input('pageSize'),
@@ -1013,6 +1025,7 @@ class InterventionController extends UserInfoController
             self::returnMsg(4400);
         }
 
+        if ( !is_numeric($data['birthId'])) $data['birthId'] = findConsumerLastDeliveryId($data['consumerId']);
         $data['hospitalId'] = $this->userInfo['hospital_id'];
         $data['doctorId']   = $this->userInfo['id'];
         $data['page']       = $data['page'] == NULL ? 1 : $data['page'];
@@ -1169,12 +1182,14 @@ class InterventionController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
-    private function addOgttException($consumerId)
+    private function addOgttException($consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
         $ogtt   = $weiXin->queryCommon('t_consumer_illness',
             [
                 'consumer_id'   => $consumerId,
+                'delivery_id'   => $birthId,
                 'is_delete'     => 0,
                 'op_status'     => 0,
                 'illness_label' => Constant::OGTT_EXCEPTION,
@@ -1182,16 +1197,19 @@ class InterventionController extends UserInfoController
 
         // 如果没有ogtt异常标签 则新增该标签
         if (empty($ogtt)) {
-            $weiXin->insertCommon('t_consumer_illness', ['consumer_id' => $consumerId, 'illness_label' => Constant::OGTT_EXCEPTION]);
+            $weiXin->insertCommon('t_consumer_illness',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'illness_label' => Constant::OGTT_EXCEPTION]);
         }
     }
 
-    private function fixKcalSummary($consumerId, $current_group)
+    private function fixKcalSummary($consumerId, $current_group, $birthId = '')
     {
-        $weiXin          = new Weixin();
+        $weiXin = new Weixin();
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
                 'record_date' => date('Y-m-d', time()),
                 'is_delete'   => 0,
             ],
@@ -1202,16 +1220,18 @@ class InterventionController extends UserInfoController
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
                     'record_date' => date('Y-m-d', time())
                 ], ['current_group' => $current_group]);
         }
     }
 
-    private function fixCopy($consumerId, $groupLabelOld, $groupLabel)
+    private function fixCopy($consumerId, $groupLabelOld, $groupLabel, $birthId = '')
     {
         $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
         $key            = array_search(Constant::DISEASE_GROUP, $groupLabelKeys);
         $keyOld         = array_search($groupLabelOld, $groupLabelKeys);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $consumer              = new WxConsumerInfoModel();
         $consumer->id          = $consumerId;
@@ -1232,6 +1252,7 @@ class InterventionController extends UserInfoController
                 'group_label'          => $groupLabel,
                 'original_group_label' => $groupLabelOld,
                 'consumer_id'          => $consumerId,
+                'delivery_id'          => $birthId,
                 'create_by'            => $this->userInfo['id'],
                 'is_group_change'      => $key > $keyOld ? 1 : 0,
                 'is_ogtt'              => 1,

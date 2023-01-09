@@ -13,7 +13,7 @@
 
 namespace app\consumer\model;
 
-
+use app\common\model\Weixin;
 use think\Db;
 
 class BiochemicalModel
@@ -22,11 +22,11 @@ class BiochemicalModel
     /**
      * 方法描述 查询生化指标信息
      *
+     * @param $data
+     * @return array|\PDOStatement|string|\think\Collection
      * @author   zhd
      * @date     2019-10-21 16:53:30
      * @name  time
-     * @param $data
-     * @return array|\PDOStatement|string|\think\Collection
      */
     public function selectBiochemicalIndicatorInfo($data)
     {
@@ -56,13 +56,13 @@ class BiochemicalModel
     /**
      * 方法描述 查询生化指标列表
      *
-     * @author   zhd
-     * @date     2019-10-21 16:53:30
      * @param $data
      * @param $page
      * @param $pageSize
      * @name  time
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     2019-10-21 16:53:30
      */
     public function selectBiochemicalList($data, $str, $page, $pageSize)
     {
@@ -81,19 +81,19 @@ class BiochemicalModel
   report.report_code reportCode'
             )
             ->order('results.report_date desc, results.id DESC')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     /**
      * 方法描述 count生化指标列表
      *
-     * @author   zhd
-     * @date     2019-10-21 16:53:30
      * @param $data
      * @param $page
      * @param $pageSize
      * @name  time
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     2019-10-21 16:53:30
      */
     public function countBiochemicalList($data, $str)
     {
@@ -117,10 +117,10 @@ class BiochemicalModel
     /**
      * 方法描述 查询指标题目
      *
-     * @author   zhd
-     * @date     2019-10-26 17:52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-10-26 17:52:30
      */
     public function selectBiochemicalProblem($reportCode)
     {
@@ -130,13 +130,13 @@ class BiochemicalModel
             ->join('t_biochemical_unit unit', 'indicator.`indicator_code` = unit.indicator_code')
             ->where(
                 [
-                    'report.report_code' => $reportCode,
-                    'report.is_delete' => 0,
-                    'report.op_status' => 0,
+                    'report.report_code'  => $reportCode,
+                    'report.is_delete'    => 0,
+                    'report.op_status'    => 0,
                     'indicator.is_delete' => 0,
                     'indicator.op_status' => 0,
-                    'unit.is_delete' => 0,
-                    'unit.op_status' => 0,
+                    'unit.is_delete'      => 0,
+                    'unit.op_status'      => 0,
                 ]
             )
             ->group(
@@ -154,6 +154,42 @@ class BiochemicalModel
             )
             ->select();
 
+    }
+
+
+    /**
+     * 获取最后一天的生化记录
+     */
+    public function selectLastBiochemical($consumerId = 0, $deliveryId = 0)
+    {
+        if ( !$consumerId) return [];
+
+        $model   = new Weixin();
+        $where   = [
+            'r.consumer_id' => $consumerId,
+            'r.delivery_id' => $deliveryId,
+            'r.is_delete'   => 0,
+            'r.op_status'   => 0,
+        ];
+        $dateRes = $model->queryCommonOrder('t_biochemical_results r', $where, 'report_date', 'report_date desc');
+        if ( !$dateRes) return [];
+
+        $where['i.is_delete']   = 0;
+        $where['i.op_status']   = 0;
+        $where['rp.is_delete']  = 0;
+        $where['rp.op_status']  = 0;
+        $where['r.report_date'] = $dateRes['report_date'];
+        $field                  = 'r.indicator_code indicatorCode, r.user_result_value userResultValue, r.value_unit valueUnit,
+                    r.report_date reportDate, i.indicator_code indicatorCode, i.indicator_name indicatorName,
+                    rp.report_code reportCode, rp.report_name reportName';
+
+        return Db::name('t_biochemical_results')->alias('r')
+            ->join('t_biochemical_indicator i', 'r.indicator_code = i.indicator_code')
+            ->join('t_biochemical_report rp', 'i.report_code = rp.report_code')
+            ->where($where)
+            ->field($field)
+            ->order('r.create_time desc, i.indicator_code')
+            ->select();
     }
 
 }

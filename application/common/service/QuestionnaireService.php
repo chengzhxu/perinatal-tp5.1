@@ -15,6 +15,7 @@ namespace app\common\service;
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\QuestionnaireModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
@@ -103,9 +104,9 @@ class QuestionnaireService
                             break;
                     }
                     $animalBlood             = trim($array['useAnimalBlood']);
-                    $array['useAnimalBlood'] = $animalBlood{strlen($animalBlood) - 1} == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
+                    $array['useAnimalBlood'] = $animalBlood[strlen($animalBlood) - 1] == 0 ? round($array['useAnimalBlood']) : $array['useAnimalBlood'];
                     $useVegetables           = trim($array['useVegetables']);
-                    $array['useVegetables']  = $useVegetables{strlen($useVegetables) - 1} == 0 ? round($array['useVegetables']) : $array['useVegetables'];
+                    $array['useVegetables']  = $useVegetables[strlen($useVegetables) - 1] == 0 ? round($array['useVegetables']) : $array['useVegetables'];
 
                     $questionnaireModel     = new QuestionnaireModel();
                     $nutrition              = $questionnaireModel->getReportNutrition($operationToken);
@@ -393,8 +394,9 @@ class QuestionnaireService
      * @author   zhd
      * @date ${DATE} ${TIME}
      */
-    public function operationFfqReport($param, $userInfo)
+    public function operationFfqReport($param, $userInfo, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         if (isset($param['operationToken']) && $param['operationToken'] != '') {
             $report = QuestionnaireService::getScreeningRecordInfo(2, $param['operationToken'], $userInfo['id']);
@@ -419,6 +421,7 @@ class QuestionnaireService
 
         $result = [
             'consumerId'        => $userInfo['id'],
+            'deliveryId'        => $birthId,
             'lastMenstrual'     => $lastMenstrual,
             'recordDate'        => date('Y-m-d', time()),
             'valleyPotato'      => 0,
@@ -658,6 +661,7 @@ class QuestionnaireService
 
             $insert = [
                 'consumer_id'     => $userInfo['id'],
+                'delivery_id'     => $birthId,
                 'operation_token' => $chars,
                 'question_id'     => $value['questionId'],
                 'use_count'       => isset($value['count']) ? $value['count'] : 0,
@@ -673,11 +677,11 @@ class QuestionnaireService
         if (isset($param['nowWeight']) && $param['nowWeight'] !== '') {
             // 添加当前体重信息
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
-            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight']);
+            (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight'], '', $birthId);
         }
 
         /** 加载最近记录的体重 */
-        $lastWeight = (new WeightService)->lastWeight($userInfo['id']);
+        $lastWeight = (new WeightService)->lastWeight($userInfo['id'], $birthId);
         if ( !is_null($lastWeight)) {
             $result['currentWeight'] = $lastWeight->weight;
         }
@@ -688,15 +692,21 @@ class QuestionnaireService
             $weiXin->updateCommon('t_ffq_nutrition_record', ['report_id' => $report['id'], 'is_delete' => 0], ['is_delete' => 1]);
 
             // 删除运动和生活方式的记录
-            $weiXin->updateCommon('t_standard_record', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record',
+                ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id'], 'delivery_id' => $birthId],
+                ['is_delete' => 1]);
 
-            $weiXin->updateCommon('t_standard_record_info', ['report_id' => $report['id'], 'is_delete' => 0, 'consumer_id' => $userInfo['id']], ['is_delete' => 1]);
+            $weiXin->updateCommon('t_standard_record_info',
+                ['report_id' => $report['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'consumer_id' => $userInfo['id']],
+                ['is_delete' => 1]);
 
             $result['state'] = 1;
             $weiXin->updateCommon('t_ffq_questionnaire_result', ['operation_token' => $param['operationToken'], 'is_delete' => 0], CommonUtil::camelCaseToLine($result));
             $reportId = $report['id'];
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq', [], ['state' => 1]);
         } else {
             $reportId = $weiXin->insertCommon('t_ffq_questionnaire_result', CommonUtil::camelCaseToLine($result));
+            (new ReportCollectService())->syncReport($userInfo['id'], $reportId, 'ffq');
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
@@ -712,12 +722,12 @@ class QuestionnaireService
         $uuid = uuid();
         // 加入生活方式的记录
         if (isset($param['lifeList']) && $param['lifeList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid);
+            StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 1, 1, $uuid, '', $birthId);
         }
 
         // 加入运动方式的记录
         if (isset($param['sportList']) && $param['sportList'] != NULL && $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
-            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label']);
+            StandardRecordService::standardRecord($param['sportList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', $reportId, 2, 1, $uuid, $userInfo['group_label'], $birthId);
         }
 
         (new ReportAnalyzeService())->handle($userInfo['id'], $userInfo['pregnancy_state'], 'ffq', $reportId);

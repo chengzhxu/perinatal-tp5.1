@@ -61,20 +61,20 @@ class EvaluationController extends UserInfoController
     /**
      * 查看孕妇的测评问卷
      *
-     * @author   Dylan
-     * @datetime 2019-08-14 14:46
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
-     * @param  WeightService $weightService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
      * @param $consumerId
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
+     * @author   Dylan
+     * @datetime 2019-08-14 14:46
+     *
      */
-    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, $consumerId, RiskScreeningService $riskScreeningService)
+    public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, RiskScreeningService $riskScreeningService)
     {
-
+        $consumerId = $request->get('consumerId');
         // 1.获取孕妇基本信息
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         if (empty($consumer)) {
@@ -84,12 +84,14 @@ class EvaluationController extends UserInfoController
         if ($consumer->is_evaluation == 0 && $consumer->is_audit == 0) {
             self::returnMsg(5602);
         }
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $userInfo = $this->userInfo;
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         /* @var ConsumerWeightModel $lastWeight */
-        $lastWeight = $weightService->lastWeight($consumerId);
+        $lastWeight = $weightService->lastWeight($consumerId, $birthId);
         if ( !is_null($lastWeight)) {
             $nowWeight = $lastWeight->weight;
         } else {
@@ -111,9 +113,9 @@ class EvaluationController extends UserInfoController
         $baseInfo['bmiRange']           = $bmiRange;
         $baseInfo['registrationNumber'] = $consumer->registration_number;
         // 2.获取答案列表
-        $answers = $riskScreeningService->getAnswerList($consumerId);
+        $answers = $riskScreeningService->getAnswerList($consumerId, 0, $birthId);
 
-        $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label];
+        $groupLabel = !empty($consumer->group_label) ? WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label] : '';
 
         /* @var LogGroupModel $logGroup */
         $logGroup = LogGroupRepo::getLogGroup($consumerId);
@@ -149,26 +151,27 @@ class EvaluationController extends UserInfoController
     /**
      * 修改孕妇的测评问卷
      *
-     * @author   Dylan
-     * @datetime 2019-08-14 15:37
-     *
-     * @param  Request $request
-     * @param  EvaluationService $evaluationService
-     * @param  WeightService $weightService
-     * @param  PushService $pushService
+     * @param Request $request
+     * @param EvaluationService $evaluationService
+     * @param WeightService $weightService
+     * @param PushService $pushService
      * @param $consumerId
      * @throws DbException
      * @throws \think\Exception
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\PDOException
+     * @author   Dylan
+     * @datetime 2019-08-14 15:37
+     *
      */
-    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService, $consumerId)
+    public function form(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
         $params = $request->param();
 
-        $baseInfo  = $params['baseInfo'];
-        $questions = $params['questionList'];
+        $consumerId = $params['consumerId'];
+        $baseInfo   = $params['baseInfo'];
+        $questions  = $params['questionList'];
 
         // 1.参数校验
         $validate = new ConsumerInfoValidate();
@@ -181,6 +184,9 @@ class EvaluationController extends UserInfoController
         if (empty($consumer) || empty($consumer->is_evaluation)) {
             self::returnMsg(5601);
         }
+
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         $userInfo = $this->userInfo;
 
@@ -223,9 +229,17 @@ class EvaluationController extends UserInfoController
                 'registration_number' => $baseInfo['registrationNumber']
             ]);
 
+        //更新胎次组别
+        $deliverySet = [
+            'group_label'      => $groupItem,
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'pregnancy_date'   => $baseInfo['lastMenstrual']
+        ];
+        $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
+
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']]);
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']], $birthId);
 
         // 4.更新答案\更新答案日志
         $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
@@ -246,18 +260,18 @@ class EvaluationController extends UserInfoController
         if ($oldConsumer->pregnancy_weight != $consumer->pregnancy_weight
             || intval($oldConsumer->height * 100) !== intval($consumer->height * 100)) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "resetCurveConsumerId:" . $consumer->id . ";BMI:" . $bmi, 'log');
-            $weightService->resetCurve($consumerId, $bmi, TRUE);
+            $weightService->resetCurve($consumerId, $bmi, TRUE, $birthId);
         }
 
         // 7.3.生理周期导致孕周变化
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual
             || intval($oldConsumer->pregnancy_weight * 100) !== intval($consumer->pregnancy_weight * 100)) {
-            $weightService->resetWeight($consumer);
+            $weightService->resetWeight($consumer, $birthId);
         }
 
         // 7.1 如果变化，问卷中的当前体重当作当天记体重的值
         /* @var ConsumerWeightModel $consumerWeight */
-        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight']);
+        $weightService->day($consumer, date('Y-m-d'), $baseInfo['nowWeight'], '', $birthId);
 
         // 8.推送数据
         if ($oldConsumer->last_menstrual !== $consumer->last_menstrual) {
@@ -271,36 +285,44 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 : 妈妈体重曲线
      *
-     * @author   rule
-     * @datetime 2019/8/2 17:19
-     * @param  Request $request
-     * @param  WeightService $weightService
+     * @param Request $request
+     * @param WeightService $weightService
      * @param $consumerId : 妈妈id
      * @throws DbException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
+     * @author   rule
+     * @datetime 2019/8/2 17:19
      */
-    public function weightCurve(Request $request, WeightService $weightService, $consumerId)
+    public function weightCurve(Request $request)
     {
         $userInfo = $this->userInfo;
 
-        $date = $request->get("date", date('Y-m-d', time()));
+        $consumerId = $request->get('consumerId');
+        if ( !$consumerId) self::returnMsg(5601);
+
+        $date    = $request->get("date", date('Y-m-d', time()));
+        $birthId = $request->get('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
-        $data = $weightService->weightCurves('doctor', $consumer, $date);
+        $weightService = new WeightService();
+        $data          = $weightService->weightCurves('doctor', $consumer, $date, '', $birthId);
 
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
         // 加入体重预警标识
         $weiXIn  = new Weixin();
-        $warning = $weiXIn->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
+        $warning = $weiXIn->queryCommon('t_consumer_warning',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+            'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
 
         $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
         // 检查是否体重异常
-        $exception               = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+        $exception               = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
         $data['weightException'] = $exception['warningFlag'];
         $data['weightFlag']      = $exception['type'];
 
@@ -310,9 +332,9 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 体重预警处理
      *
+     * @param
      * @author   zhd
      * @date     2020-06-03 13:45:30
-     * @param
      */
     public function weightWarningConfirm(Request $request)
     {
@@ -327,12 +349,16 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
+        $birthId = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
         foreach ($data as $index => $consumerId) {
             // operationType == 1 未处理
-            $res = $weiXin->queryCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], 'weight_warning weightWarning');
+            $res = $weiXin->queryCommon('t_consumer_warning',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                'weight_warning weightWarning');
 
             if (empty($res)) {
                 self::returnMsg(444);
@@ -347,17 +373,22 @@ class EvaluationController extends UserInfoController
 
             $week = week($consumerInfo['last_menstrual'], '', 1);
 
-            $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_delete' => 0], '*');
+            $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], '*');
 
             if ($operationType == 1) {
 
                 if ($res['weightWarning'] != 0) {
-                    $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                    $weiXin->updateCommon('t_consumer_warning',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                        ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                     if (empty($warningPush)) {
-                        $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 1]);
+                        $weiXin->insertCommon('t_log_warning_push',
+                            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1]);
                     } else {
-                        $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                        $weiXin->updateCommon('t_log_warning_push',
+                            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                     }
                 }
             } else {
@@ -365,15 +396,19 @@ class EvaluationController extends UserInfoController
 
                 // 若从已处理回到未处理 则检查体重状态
                 $bmi       = $bmi = $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
-                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi]);
+                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
                 $remark    = switchWeightException($exception['type']);
 
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                 if (empty($warningPush)) {
-                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week]);
+                    $weiXin->insertCommon('t_log_warning_push',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week]);
                 } else {
-                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $consumerId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
+                    $weiXin->updateCommon('t_log_warning_push',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
                 }
 
             }
@@ -385,10 +420,10 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 审核问卷
      *
-     * @author   zhd
-     * @date 2021-01-04 14:08:30
      * @param Request
      * @name time
+     * @author   zhd
+     * @date 2021-01-04 14:08:30
      */
     public function audit(Request $request)
     {
@@ -464,10 +499,10 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 获取审核时间
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-14 14:44:30
      * @name time
-     * @param Request $request
      */
     public function getAuditNum(Request $request)
     {
@@ -487,11 +522,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 保存推送模板
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function savePushTemplate(Request $request)
     {
@@ -533,11 +568,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 操作推送模板
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function operationPushTemplate(Request $request)
     {
@@ -558,11 +593,11 @@ class EvaluationController extends UserInfoController
     /**
      * 方法描述 获取推送模板列表
      *
-     * @author   zhd
-     * @date 2021-01-05 11::32:30
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date 2021-01-05 11::32:30
      */
     public function getPushTemplate(Request $request)
     {

@@ -110,13 +110,11 @@ Route::group(
     ':version/doctor/evaluation',
     function () {
         // 查询测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/index', 'get|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
+        Route::rule('/consumer', 'doctor/:version.evaluation/index', 'get|options');
         // 修改测评问卷
-        Route::rule('/consumer/:consumerId', 'doctor/:version.evaluation/form', 'post|options')->pattern(['consumerId' => '\d+'])->middleware(['sign']);
+        Route::rule('/consumer', 'doctor/:version.evaluation/form', 'post|options');
         // 医生查看妈妈体重曲线
-        Route::rule('/consumer/weightCurve/:consumerId', 'doctor/:version.evaluation/weightCurve', 'get|options')->pattern(
-            ['consumerId' => '\d+']
-        )->middleware(['sign']);
+        Route::rule('/weightCurve', 'doctor/:version.evaluation/weightCurve', 'get|options');
 
         // 体重预警处理
         Route::rule('/weightWarningConfirm', 'doctor/:version.evaluation/weightWarningConfirm', 'put|options');
@@ -157,7 +155,7 @@ Route::group(
         //count组人数
         Route::rule('/countGroupNum', 'doctor/:version.studio/countGroupNum', 'get|options');
         //查看消费者个人信息
-        Route::rule('/selectConsumerInfo/:consumerId', 'doctor/:version.studio/selectConsumerInfo', 'get|options');
+        Route::rule('/selectConsumerInfo', 'doctor/:version.studio/selectConsumerInfo', 'get|options');
         //查看初诊列表
         Route::rule('/selectBothManagement', 'doctor/:version.studio/selectBothManagement', 'get|options');
         //查看初诊列表
@@ -220,6 +218,9 @@ Route::group(
 
         //获取用户标签
         Route::rule('/consumerTags', 'doctor/:version.tags/findTagsByConsumer', 'get|options');
+
+        //更新为孕期状态
+        Route::rule('pregnancy', 'doctor/:version.studio/pregnancy', 'post|options');
     }
 )->middleware('log');
 
@@ -404,6 +405,13 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('hospitalServiceExpireRemind', 'doctor/:version.job/hospitalServiceExpireRemind', 'get|options');
 
     Route::rule('initHospitalStore', 'doctor/:version.job/initHospitalStore', 'post|options');
+
+    //汇总用户报告
+    Route::rule('collectReport', 'doctor/:version.job/collectConsumerReport', 'get|options');
+    //初始化用户胎次数据
+    Route::rule('initBirth', 'doctor/:version.job/initConsumerBirth', 'get|options');
+    Route::rule('emptyBirth', 'doctor/:version.job/emptyConsumerBirth', 'post|options');
+    Route::rule('syncReportAttribute', 'doctor/:version.job/syncReportAttribute', 'post|options');
 })->middleware('log');
 
 // permissions
@@ -606,14 +614,24 @@ Route::group(['name' => ':version/doctor/pregnancy'], function () {
 
 Route::group(['name' => ':version/doctor/delivery'], function () {
 
-    // 保存/修改分娩结局信息
+    // 添加分娩信息
     Route::rule('operationDelivery', 'doctor/:version.delivery/operationDeliveryByDoctor', 'post|options');
 
     // 分娩结局信息列表
     Route::rule('deliveryList', 'doctor/:version.delivery/deliveryListByDoctor', 'get|options');
+    // 指定胎次信息
+    Route::rule('info', 'doctor/:version.delivery/info', 'get|options');
+    // 更新指定胎次信息
+    Route::rule('update', 'doctor/:version.delivery/update', 'post|options');
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'doctor/:version.delivery/deleteDeliverByDoctor', 'put|options');
+
+    //报告列表
+    Route::rule('reports', 'doctor/:version.delivery/reports', 'get|options');
+
+    //操作报告 - 发送/打印
+    Route::rule('do/report', 'doctor/:version.delivery/doReport', 'post|options');
 
 })->middleware('log');
 

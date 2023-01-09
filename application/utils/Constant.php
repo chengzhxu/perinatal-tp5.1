@@ -88,6 +88,7 @@ class Constant
 
     /**孕早期分接口*/
     const EARLY_PREGNANCY = 14;
+    const LATE_PREGNANCY = 28;
 
     /**体重增加上限*/
     const WEIGHT_UPPER = 2;
@@ -130,6 +131,9 @@ class Constant
     /** redis consumer token */
     const REDIS_CONSUMER_TOKEN = 'token:consumer:%s';
 
+    /** redis consumer last delivery id*/
+    const REDIS_CONSUMER_LAST_BIRTH_ID = 'delivery:consumer:last:id:%s';
+
     /** redis doctor token */
     const REDIS_DOCTOR_TOKEN = 'token:doctor:%s';
 
@@ -152,6 +156,8 @@ class Constant
 
     /** 查询GI table */
     const REDIS_GI_TABLE_LOW_TEMPLATE = 'food:gi:table:low';
+
+    const REDIS_CONSUMER_INIT_DELIVERY = 'consumer:init:delivery:flag:%s';
 
     /** 查询中GI table */
     const REDIS_GI_TABLE_MEDIUM_TEMPLATE = 'food:gi:table:medium';
@@ -407,6 +413,8 @@ class Constant
 
     /** N/A */
     const NA = 'N/A';
+    const NO_WEEK_WEIGHT = '当前孕周未记录';
+    const NO_WEIGHT = '未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
         'visit_template'                => [
@@ -597,6 +605,7 @@ class Constant
     ];
 
     const DATA_SHOW_MAPPING = [
+        'hospitalId'                  => '医院ID',
         'recordDate'                  => '日期',
         'province'                    => '省份',
         'hospitalName'                => '医院名称',
@@ -702,8 +711,9 @@ class Constant
 
     const INSTRUCT_TYPE = [
         Constant::PREGNANCY_STATE[0] => [
-            'gdm' => '孕前膳食处方报告',
-            'ffq' => '孕前营养快速评估报告',
+            'gdm'    => '孕前膳食处方报告',
+            'ffq'    => '孕前营养快速评估报告',
+            'weight' => '孕前体重增长干预报告',
         ],
 
         Constant::PREGNANCY_STATE[1] => [
@@ -769,4 +779,34 @@ class Constant
     const CONSUMER_MEDICINE_RECORD_ICON = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/drugToolIcon.png';     //用户端用药记录ICON
 
     const HOSPITAL_STORE_WEIGHT_IMG = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/366876A1-86E1-43D8-8328-487B3ABE1B2B.png';     //医院商城体重图片
+
+    //分娩方式枚举
+    const CONSUMER_DELIVERY_METHOD_ENUM = [
+        '0' => '阴道分娩',
+        '1' => '刨宫产',
+    ];
+
+    //分娩结局枚举
+    const CONSUMER_DELIVERY_RESULT_ENUM = [
+        '1' => '足月分娩（37周≤分娩孕周≤41+6周）',
+        '2' => '早产（28周≤分娩孕周≤36+6周分娩）',
+        '3' => '过期产（42周≤分娩孕周）',
+        '4' => '异位妊娠（宫外孕）',
+        '5' => '流产',
+        '6' => '引产',
+        '7' => '死胎',
+    ];
+
+    const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+    //胎次记录Icon
+    const CONSUMER_DELIVERY_RECORD_ICON = [
+        'weight'        => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/weightToolIcon.png',
+        'kacl'          => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/foodToolIcon.png',
+        'sport'         => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/sportToolIcon.png',
+        'bloodSugar'    => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/bloodToolIcon.png',
+        'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
+    ];
+
+    const CONSUMER_BIRTHS_ENUM = ['单胎', '双胎', '三胎及以上'];
 }

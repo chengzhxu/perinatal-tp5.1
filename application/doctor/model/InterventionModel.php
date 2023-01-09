@@ -13,7 +13,6 @@
 
 namespace app\doctor\model;
 
-
 use app\utils\Constant;
 use think\Db;
 
@@ -24,7 +23,7 @@ class InterventionModel
 
     static function getInstance()
     {
-        if (false == (self::$instance instanceof self)) {
+        if (FALSE == (self::$instance instanceof self)) {
             self::$instance = new self();
         }
 
@@ -34,11 +33,11 @@ class InterventionModel
     /**
      * 方法描述 查询妈妈相关信息
      *
-     * @author   zhd
-     * @date     2019-08-11 15:31:30
      * @param    $consumerId 妈妈id
      * @name     time
      * @return array|null|\PDOStatement|string|\think\Model
+     * @author   zhd
+     * @date     2019-08-11 15:31:30
      */
     public function selectConsumerInfo($consumerId)
     {
@@ -58,10 +57,10 @@ class InterventionModel
     /**
      * 方法描述 查询gi列表
      *
-     * @author   zhd
-     * @date     2019-08-11 15:31:30
      * @param $data
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     2019-08-11 15:31:30
      */
     public function selectGiList($data)
     {
@@ -84,7 +83,7 @@ class InterventionModel
                            image_url  AS img,
                             id'
             )
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function queryDataDict($queryType, $sort = 'asc')
@@ -100,6 +99,7 @@ class InterventionModel
             ->order('sort', $sort)
             ->field('di.item_key,di.item_value,di.item_value1,di.item_value2')
             ->select();
+
         return $subSql;
     }
 
@@ -121,10 +121,12 @@ class InterventionModel
         return $subSql;
     }
 
-    public function queryConsumerLastWeight($consumerId)
+    public function queryConsumerLastWeight($consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         $result = Db::name('t_consumer_weight')
-            ->where(['consumer_id' => $consumerId, 'is_delete' => 0])
+            ->where(['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => $birthId])
             ->order('record_date desc')
             ->order('update_time desc')
             ->field('weight')
@@ -136,29 +138,31 @@ class InterventionModel
     /**
      * 方法描述 查询健康报告列表
      *
-     * @author   zhd
-     * @date     2019-09-19 19:46:30
      * @param    $data
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-09-19 19:46:30
      */
     public function selectInterventionList($data)
     {
         $where = [
-            'doctorInfo.is_delete'     => 0,
-            'intervention.consumer_id' => $data['consumerId'],
-            'intervention.is_delete'   => 0,
+            'doctorInfo.is_delete'         => 0,
+            'intervention.consumer_id'     => $data['consumerId'],
+            'intervention.delivery_id'     => $data['birthId'],
+            'intervention.is_delete'       => 0,
             'intervention.pregnancy_state' => $data['pregnancyState'],
-            'intervention.extra_type' => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
+            'intervention.extra_type'      => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
         ];
 
         $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
 
-        if (isset($data['hospitalId']) && $data['hospitalId'] != null) {
+        if (isset($data['hospitalId']) && $data['hospitalId'] != NULL) {
             $where['doctorInfo.hospital_id'] = $data['hospitalId'];
         }
-        if (isset($data['is_send']) && $data['is_send'] != null) {
+        if (isset($data['is_send']) && $data['is_send'] != NULL) {
             $where['intervention.is_send'] = $data['is_send'];
         }
+
         return Db::name('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
@@ -184,26 +188,27 @@ class InterventionModel
             consumerInfo.real_name realName"
             )
             ->order('intervention.id desc')
-            ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+            ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
     }
 
     /**
      * 方法描述 查询干预信息
      *
-     * @author   zhd
-     * @date     2019-10-08
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-10-08
      */
-    public function selectInterventionInfo($interventionId) {
+    public function selectInterventionInfo($interventionId)
+    {
         return Db::name('t_log_intervention')
             ->alias('intervention')
             ->join('t_sys_dict_item item', 'item.item_key = intervention.physical_activity_level and item.is_delete = 0 and item.op_status = 0', 'left')
             ->where(
                 [
-                    'intervention.is_delete'  => 0,
-                    'intervention.op_status'  => 0,
-                    'intervention.id'         => $interventionId
+                    'intervention.is_delete' => 0,
+                    'intervention.op_status' => 0,
+                    'intervention.id'        => $interventionId
                 ]
             )
             ->field('
@@ -238,20 +243,21 @@ class InterventionModel
                        intervention.pregnancy_state pregnancyState,
                        intervention.extra_type extraType
                        '
-                )
+            )
             ->find();
     }
 
     public function getLastOgtt($consumerId, $indicatorCode)
     {
-
-        $where = [
+        $birthId = findConsumerLastDeliveryId($consumerId);
+        $where   = [
             'indicator.op_status'   => 0,
             'indicator.is_delete'   => 0,
             'result.op_status'      => 0,
             'result.is_delete'      => 0,
             'indicator.report_code' => $indicatorCode,
             'result.consumer_id'    => $consumerId,
+            'result.delivery_id'    => $birthId,
         ];
 
         $sql = Db::name('t_biochemical_results')
@@ -296,16 +302,18 @@ class InterventionModel
             ->where(['category' => $category])
             ->where(['is_delete' => 0])
             ->field('category, food_name foodName, base_value baseValue, food_unit foodUnit')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function getDistributionList($consumerId)
+    public function getDistributionList($consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_log_intervention')
             ->where(
                 [
                     ['consumer_id', '=', $consumerId],
+                    ['delivery_id', '=', $birthId],
                     ['is_delete', '=', 0],
                     ['pregnancy_state', '=', Constant::PREGNANCY_STATE[1]],
                 ]

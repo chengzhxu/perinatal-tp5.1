@@ -33,13 +33,15 @@ class BioChemicalService
      * @date 2021-04-23 11:46:30
      * @name time
      */
-    public static function insertBiochemical($data, $consumerId, $doctorId = NULL)
+    public static function insertBiochemical($data, $consumerId, $doctorId = NULL, $birthId = '')
     {
         Db::startTrans();
         try {
             $biochemicalModel = new BiochemicalModel();
-            $where            = [
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            $where = [
                 'results.consumer_id' => $consumerId,
+                'results.delivery_id' => $birthId,
                 'results.report_date' => $data['reportDate'],
                 'report.report_code'  => $data['reportCode'],
                 'report.is_delete'    => 0,
@@ -66,8 +68,8 @@ class BioChemicalService
             foreach ($indicatorList as $item => $value) {
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
                 if ($scope) {
-                    if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']){
-                        return ['code' => 6205, 'msg' => $scope['name'] . '正确的输入范围为【'.$scope['lowVal'] . '--' . $scope['highVal'] .'】'];
+                    if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
+                        return ['code' => 6205, 'msg' => $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】'];
                     }
                 }
 
@@ -75,6 +77,7 @@ class BioChemicalService
                     't_biochemical_results',
                     [
                         'consumer_id'       => $consumerId,
+                        'delivery_id'       => $birthId,
                         'indicator_code'    => $value['indicatorCode'],
                         'report_date'       => $data['reportDate'],
                         'user_result_value' => $value['value'],
@@ -111,7 +114,7 @@ class BioChemicalService
             if ( !empty($row['high_standard']) && !empty($row['low_standard'])) {
                 $result[$row['indicator_code']]['highVal'] = $row['high_standard'];
                 $result[$row['indicator_code']]['lowVal']  = $row['low_standard'];
-                $result[$row['indicator_code']]['name']  = $row['indicator_name'];
+                $result[$row['indicator_code']]['name']    = $row['indicator_name'];
             }
         }
 
@@ -127,10 +130,13 @@ class BioChemicalService
      * @author   zhd
      * @date 2021-04-23 11:47:30
      */
-    public static function deleteBiochemical($data, $consumerId)
+    public static function deleteBiochemical($data, $consumerId, $birthId = '')
     {
+
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
             'results.consumer_id' => $consumerId,
+            'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
             'report.report_code'  => $data['reportCode'],
             'report.is_delete'    => 0,
@@ -150,6 +156,7 @@ class BioChemicalService
                 't_biochemical_results',
                 [
                     'consumer_id'    => $consumerId,
+                    'delivery_id'    => $birthId,
                     'indicator_code' => $value['indicatorCode'],
                     'report_date'    => $data['reportDate'],
                     'is_delete'      => 0,

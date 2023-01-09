@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 use app\admin\model\HospitalModel;
+use app\common\logic\redis\RedisManager;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -24,7 +25,9 @@ use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\command\WeightPushDataCommand;
 use app\consumer\model\BloodSugarModel;
+use app\consumer\service\BirthService;
 use app\consumer\service\PushControlService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
@@ -33,9 +36,12 @@ use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
+use Firebase\JWT\JWT;
 use think\Db;
 use think\facade\Log;
 use think\Request;
+
+ini_set('memory_limit', '8192M');
 
 class JobController
 {
@@ -220,16 +226,23 @@ class JobController
 
         if ( !empty($data)) {
             foreach ($data as $datum => $value) {
-                $week = week($value['lastMenstrual'], '', 1);
+                $week    = week($value['lastMenstrual'], '', 1);
+                $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
-                $warningPush = $weiXin->queryCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_delete' => 0], 'id');
+                $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                    ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], 'id');
+                $birthId     = findConsumerLastDeliveryId($value['consumerId']);
 
-                $weiXin->updateCommon('t_consumer_warning', ['consumer_id' => $value['consumerId'], 'is_delete' => 0, 'op_status' => 0], ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
 
                 if (empty($warningPush)) {
-                    $weiXin->insertCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_push' => 1]);
+                    $weiXin->insertCommon('t_log_warning_push',
+                        ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1]);
                 } else {
-                    $weiXin->updateCommon('t_log_warning_push', ['consumer_id' => $value['consumerId'], 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
+                    $weiXin->updateCommon('t_log_warning_push',
+                        ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                 }
             }
         }
@@ -325,10 +338,11 @@ class JobController
                     $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
                     if (count($list) != 0) {
                         foreach ($list as $i => $v) {
-                            $intervention = $interventionModel->getDistributionList($v['consumerId']);
+                            $birthId      = findConsumerLastDeliveryId($v['consumerId']);
+                            $intervention = $interventionModel->getDistributionList($v['consumerId'], $birthId);
                             if ( !empty($intervention)) {
                                 if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
-                                    $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel);
+                                    $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel, $birthId);
 
                                     if ( !empty($context)) {
                                         $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date, $key);
@@ -561,6 +575,7 @@ class JobController
                 $pushedArr = [];
                 foreach ($result as $row) {
                     $expireTimes = strtotime($row['expireTime']);
+                    $expireTimes = strtotime($row['expireTime']);
                     if ( !empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)) {
                         $pushedArr[] = $row['openid'];
                         $array       = [
@@ -711,6 +726,189 @@ class JobController
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
+    }
+
+    /**
+     * 用户报告汇总
+     */
+    public function collectConsumerReport(Request $request)
+    {
+        try {
+            return FALSE;
+
+            $consumerId = $request->get('consumerId', 0);
+            $type       = $request->get('type', '');
+            if ( !$type) {
+                print_r('type is empty!');
+                exit();
+            }
+
+            $model    = new Weixin();
+            $limit    = 500;
+            $tSql     = " is_delete = 0 ";
+            $repTab   = 't_common_consumer_report';
+            $repWhere = ['type' => $type];
+            if ($consumerId) {
+                $repWhere['consumer_id'] = $consumerId;
+                $tSql                    .= " and consumer_id = " . $consumerId;
+            }
+            $repRow = $model->queryCommonOrder($repTab, $repWhere, 'report_id', 'report_id desc');
+            $lastId = $repRow ? $repRow['report_id'] : 0;
+
+            $isMore = TRUE;
+            $table  = '';
+            $field  = 'id, consumer_id, delivery_id, is_send, create_time';
+            switch ($type) {
+                case "weight":          //体重
+                    $table = 't_weight_report';
+                    $field .= ', record_date, is_print ';
+                    break;
+                case "risk":
+                    $table = 't_risk_screening_result';
+                    break;
+                case "ffq":
+                    $table = 't_ffq_questionnaire_result';
+                    $field .= ', is_print';
+                    break;
+                case "gdm":
+                    $table = 't_log_intervention';
+                    $field .= ', is_print';
+                    break;
+                case "blood":
+                    $table = 't_blood_report';
+                    $field .= ', record_date, is_print';
+                    break;
+                case "accurate":
+                    $table = 't_food_accurate';
+                    $field .= ', is_print';
+                    break;
+            }
+
+            if ( !$table) {
+                print_r('type is invalid!');
+                exit();
+            }
+
+            while ($isMore) {
+                $sql = "select " . $field . " from " . $table . " 
+                where id > " . $lastId . " and " . $tSql . " order by id limit " . $limit;
+                $res = $model->queryBySql($sql);
+                if (count($res) < $limit) $isMore = FALSE;
+
+                foreach ($res as $r) {
+                    $item       = [
+                        'consumer_id' => $r['consumer_id'],
+                        'delivery_id' => $r['delivery_id'],
+                        'report_id'   => $r['id'],
+                        'report_date' => !empty($r['report_date']) ? $r['report_date'] : date('Y-m-d', strtotime($r['create_time'])),
+                        'type'        => $type,
+                        'is_send'     => $r['is_send'],
+                        'is_print'    => isset($r['is_print']) ? $r['is_print'] : 0,
+                        'is_delete'   => !empty($r['is_delete']) ? $r['is_delete'] : 0,
+                        'create_time' => $r['create_time']
+                    ];
+                    $existWhere = [
+                        'consumer_id' => $r['consumer_id'],
+                        'report_id'   => $r['id'],
+                        'type'        => $type
+                    ];
+                    if ($model->queryCommon($repTab, $existWhere, 'id')) {
+                        continue;
+                    }
+
+                    $model->insertCommon($repTab, $item);
+                    $lastId = $r['id'];
+                }
+                sleep(3);
+            }
+
+            print_r('success: ' . $lastId);
+            exit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+
+    /**
+     * 初始化用户胎次数据
+     */
+    public function initConsumerBirth(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            $model         = new Weixin();
+            $birthService  = new BirthService();
+            $consumerTable = 't_wx_consumer_info';
+            $limit         = 300;
+
+            //REDIS记录上次更新位置，增量更新
+            $redis    = RedisManager::getRedisConn();
+            $redisKey = 'consumer:init:birth:index';
+            $redis->set($redisKey, 0);
+            $gapId = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
+
+            $isMore        = TRUE;
+            $consumerField = 'id, last_menstrual, pregnancy_state';
+            while ($isMore) {
+                $sql = "select {$consumerField} from {$consumerTable} where is_delete = 0 ";
+                if ($consumerId) {
+                    $sql .= " and id = {$consumerId} ";
+                } else {
+                    $sql .= " and id > {$gapId} order by id limit {$limit} ";
+                }
+                $consumerArr = $model->queryBySql($sql);
+
+                foreach ($consumerArr as $row) {
+                    $res = $birthService->initConsumerBirth($row['id'], $row['pregnancy_state'], $row['last_menstrual'], $model);
+
+                    if ($res && !$consumerId) $redis->set($redisKey, $row['id']);
+                }
+                sleep(3);
+                if (count($consumerArr) < $limit) $isMore = FALSE;
+            }
+
+            print_r('success');
+            exit();
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+            print_r($e->getMessage());
+        }
+    }
+
+    public function emptyConsumerBirth(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            $return = (new BirthService())->emptyConsumerBirths($consumerId);
+
+            print_r($return);
+            exit();
+
+        } catch (\Exception $e) {
+            print_r($e);
+            exit();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+
+    public function syncReportAttribute(Request $request)
+    {
+        try {
+            $consumerId = $request->get('consumerId', 0);
+
+            $res = (new ReportCollectService())->syncReportAttribute($consumerId);
+
+            print_r($res);
+            exit();
+        } catch (\Exception $e) {
+            print_r($e);
+            exit();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
         }
     }
 }

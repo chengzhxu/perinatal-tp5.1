@@ -127,13 +127,32 @@ class WeightModel
             )
             ->whereIn('consumerInfo.id', $idList)
             ->whereRaw("weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'))")
-            ->field('consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
+            ->field('consumerInfo.id consumerId, delivery_id deliveryId, weight.weight_change weightChange, 
+                    weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
         foreach ($res as &$row){
             $row['weightLowLimit'] = floatval($row['weightLowLimit']);
             $row['weightUpperLimit'] = floatval($row['weightUpperLimit']);
         }
+
+        return $res;
+    }
+
+    public function getConsumerWeight($idList)
+    {
+
+        $res = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_consumer_weight weight', 'consumerInfo.id = weight.consumer_id')
+            ->where(
+                [
+                    'weight.is_delete' => 0,
+                ]
+            )
+            ->whereIn('consumerInfo.id', $idList)
+            ->field('consumerInfo.id consumerId, delivery_id deliveryId, weight.weight weight')
+            ->select();
 
         return $res;
     }
@@ -145,7 +164,7 @@ class WeightModel
             ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
-            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0", 'left')
+            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0 and sign.consumer_id = report.consumer_id", 'left')
             ->where(
                 [
                     'report.is_delete' => 0,

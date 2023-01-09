@@ -13,7 +13,6 @@
 
 namespace app\doctor\model;
 
-
 use app\utils\Constant;
 use think\Db;
 
@@ -23,8 +22,6 @@ class StudioModel
     /**
      * 方法描述 查询妈妈列表 for doctor
      *
-     * @author   zhd
-     * @date     2019-07-23 18:01:30
      * @param    * @param $where
      * @param $str
      * @param $page
@@ -32,12 +29,14 @@ class StudioModel
      * @name  time
      * @param $where
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-07-23 18:01:30
      */
     public function selectMotherListForDoctor($where, $base, $str, $page = 1, $pageSize = 15)
     {
         $where['source_type'] = 2;
-        $where['user_type'] = 2;
-        $where['is_delete'] = 0;
+        $where['user_type']   = 2;
+        $where['is_delete']   = 0;
 
         $sql = Db::name('config')
             ->name('t_attention')
@@ -64,7 +63,7 @@ class StudioModel
             ->where($str)
             ->where($base)
             ->where('consumerInfo.register_status = 1')
-            ->where('consumerInfo.id in ('.$sql.')')
+            ->where('consumerInfo.id in (' . $sql . ')')
             ->where('consumerInfo.is_evaluation', '=', '1')
             ->field(
                 'distinct consumerInfo.id consumerId,userInfo.head_img_url headImgUrl,INSERT ( consumerInfo.mobile, 4, 4, "****" ) mobile,consumerInfo.birth_date birthDate,consumerInfo.real_name realName,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel '
@@ -73,7 +72,7 @@ class StudioModel
             ->group(
                 'consumerInfo.id ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $res;
     }
@@ -81,8 +80,6 @@ class StudioModel
     /**
      * 方法描述 查询妈妈列表 for hospital
      *
-     * @author   zhd
-     * @date     2019-07-23 18:01:30
      * @param    * @param $where
      * @param $str
      * @param $page
@@ -90,12 +87,14 @@ class StudioModel
      * @name  time
      * @param $where
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-07-23 18:01:30
      */
     public function selectMotherListForHospital($where, $base, $str, $page = 1, $pageSize = 15)
     {
         $where['attention.source_type'] = 1;
-        $where['attention.user_type'] = 2;
-        $where['attention.is_delete'] = 0;
+        $where['attention.user_type']   = 2;
+        $where['attention.is_delete']   = 0;
 
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
@@ -121,15 +120,15 @@ class StudioModel
             ->where('consumerInfo.register_status', '=', '1')
             ->where(
                 'NOT EXISTS (SELECT 1 FROM  t_attention s WHERE s.`attention_source` IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = '
-                .$where['attention.attention_source']
-                .') AND s.source_type=2 AND s.attention_user=attention.attention_user AND s.is_delete=0 ) '
+                . $where['attention.attention_source']
+                . ') AND s.source_type=2 AND s.attention_user=attention.attention_user AND s.is_delete=0 ) '
             )
             ->field(
                 'DISTINCT consumerInfo.id consumerId,INSERT(consumerInfo.mobile,4,4,"****") mobile, consumerInfo.birth_date birthDate,consumerInfo.real_name realName,userInfo.`head_img_url` headImgUrl,(SELECT GROUP_CONCAT(itemill.item_value) FROM t_consumer_illness ill LEFT JOIN t_sys_dict_item itemill ON ill.illness_label = itemill.item_key WHERE ill.op_status = 0 and consumer_id = consumerInfo.id AND itemill.item_value1 = consumerInfo.`group_label`) illnessLabel '
             )
             ->order('consumerInfo.id desc')
             ->group('consumerInfo.id')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $res;
     }
@@ -137,14 +136,14 @@ class StudioModel
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     2019-08-03 17:50:30
      * @param    * @param $data
      * @param $str
      * @name  time
      * @param $data
      * @param $str
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-08-03 17:50:30
      */
     public function selectMotherListNational($data, $str, $isNull, $page = 1, $pageSize = 15)
     {
@@ -154,6 +153,7 @@ class StudioModel
             'consumerInfo.is_evaluation'   => 1,
             'consumerInfo.register_status' => 1,
         ];
+
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -182,20 +182,20 @@ class StudioModel
             ->group(
                 '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     2019-08-03 18:21:30
      * @param    * @param $hospitalId
      * @param     $isNull
      * @param int $page
      * @param int $pageSize
      * @name      tim
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-08-03 18:21:30
      */
     public function selectMotherListHospital($hospitalId, $base, $str, $isNull, $page = 1, $pageSize = 15)
     {
@@ -205,6 +205,7 @@ class StudioModel
             'consumerInfo.is_evaluation'   => 1, //TODO
             'consumerInfo.register_status' => 1,
         ];
+
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -238,20 +239,20 @@ class StudioModel
             ->group(
                 '`consumerInfo`.`id` ,userInfo.head_img_url,consumerInfo.mobile,consumerInfo.real_name'
             )
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     2019-07-23 18:01:30
      * @param    * @param $doctorId
      * @param $type
      * @name  time
      * @param $doctorId 医生id
      * @param $type     关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @return mixed
+     * @author   zhd
+     * @date     2019-07-23 18:01:30
      */
     public function countGroupNumForDoctor($doctorId, $type)
     {
@@ -276,25 +277,26 @@ GROUP BY consumerInfo.`group_label` ',
     /**
      * 方法描述 count 分组数量 for 主任 项目负责人 新的病例
      *
-     * @author   zhd
-     * @date     2019-07-23 18:01:30
      * @param $doctorId   医生id
      * @param $type       关注来源类型(0:自搜索; 1:医院; 2：医生；)
      * @param $hospitalId 医院id
      * @return mixed
+     * @author   zhd
+     * @date     2019-07-23 18:01:30
      */
     public function countGroupNumForHospital($hospitalId)
     {
         $where = [
             'consumerInfo.is_delete' => 0,
         ];
+
         return Db::name('config')
             ->name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join(
                 't_attention attention',
                 'consumerInfo.id = attention.attention_user AND `attention`.`is_delete` = 0 and attention.`user_type` = 2 AND `attention`.`source_type` = 1 AND `attention`.`attention_source` ='
-                .$hospitalId
+                . $hospitalId
             )
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where($where)
@@ -315,10 +317,10 @@ GROUP BY consumerInfo.`group_label` ',
     /**
      * 方法描述 count 分组数量 for 主任 项目负责人 我的病例
      *
+     * @param $hospitalId 医院id
      * @author   zhd
      * @date     2019-08-05 22:52:30
      * @name  time
-     * @param $hospitalId 医院id
      */
     public function countGroupNumMyNum($hospitalId)
     {
@@ -327,6 +329,7 @@ GROUP BY consumerInfo.`group_label` ',
             'attention.source_type' => 2,
             'attention.user_type'   => 2,
         ];
+
         return Db::name('config')
             ->name('t_attention')
             ->alias('attention')
@@ -346,10 +349,10 @@ GROUP BY consumerInfo.`group_label` ',
     /**
      * 方法描述 count全国的妈妈人数 按组分类
      *
-     * @author   zhd
-     * @date     2019-08-05 17:18:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-05 17:18:30
      */
     public function countGroupNumForNational($str)
     {
@@ -369,12 +372,12 @@ GROUP BY consumerInfo.`group_label` ',
     /**
      * 方法描述 count医生本人的妈妈数 按组分类
      *
-     * @author   zhd
-     * @date     2019-08-06 11:23:30
      * @param    * @param $doctorId
      * @name  time
      * @param $doctorId
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     2019-08-06 11:23:30
      */
     public function countGroupNumDoctor($doctorId)
     {
@@ -384,6 +387,7 @@ GROUP BY consumerInfo.`group_label` ',
             'attention.user_type'        => 2,
             'attention.is_delete'        => 0,
         ];
+
         return Db::name('config')
             ->name('t_attention')
             ->alias('attention')
@@ -407,15 +411,17 @@ GROUP BY consumerInfo.`group_label` ',
     /**
      * 方法描述 查询消费者信息
      *
-     * @author   zhd
-     * @date     2019-07-24 10:48:30
      * @param    * @param $consumerId
      * @name  time
      * @param $consumerId 消费者id
      * @return mixed
+     * @author   zhd
+     * @date     2019-07-24 10:48:30
      */
-    public function selectConsumerInfo($consumerId)
+    public function selectConsumerInfo($consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('config')->query(
             "
 SELECT 
@@ -436,14 +442,15 @@ SELECT
   consumerInfo.educational_level educationalLevel,
   consumerInfo.height height,
   consumerInfo.pregnancy_weight pregnancyWeight,
-  case consumerInfo.born_weight when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
+  consumerInfo.born_weight bornWeightInx,
+  case consumerInfo.born_weight when 0 then '未知' when 1 then '2.5kg以下' when 2 then '2.5kg到4kg' when 3 then '4kg以上' end as bornWeight,
   consumerInfo.profession,
   consumerInfo.pregnancy_state pregnancyState 
   
 FROM 
   `t_wx_consumer_info` consumerInfo 
   LEFT JOIN `t_sys_dict_item` item1 ON consumerInfo.`group_label` = item1.`item_key` AND item1.is_delete = 0 
-  LEFT JOIN t_consumer_illness illness ON illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0 
+  LEFT JOIN t_consumer_illness illness ON illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0 AND delivery_id = {$birthId} 
   LEFT JOIN `t_sys_dict_item` item ON illness.`illness_label` = item.`item_key` AND item.is_delete = 0 AND item.item_value1 = consumerInfo.group_label 
   join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id 
   LEFT JOIN t_consumer_warning warning ON warning.consumer_id = consumerInfo.id AND warning.is_delete = 0 AND warning.op_status = 0 
@@ -460,10 +467,10 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
     /**
      * 方法描述 查询妈妈是否扫过医院医生的二维码
      *
-     * @author   zhd
-     * @date     2019-08-06 14:49:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2019-08-06 14:49:30
      */
     public function countConsumerScan($hospitalId, $consumerId)
     {
@@ -473,6 +480,7 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
             'attention_user' => $consumerId,
             'is_delete'      => 0,
         ];
+
         return Db::name('config')
             ->name('t_attention')
             ->where("attention_source IN (SELECT id FROM `t_wx_doctor_info` WHERE hospital_id = $hospitalId)")
@@ -509,14 +517,14 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
-                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
-                ." and is_delete = 0 and op_status = 0 ) ))"
+                . $data['hospitalId'] . " and outpatient_id = " . $data['departmentId']
+                . " and is_delete = 0 and op_status = 0 ) ))"
             )
             ->where(
                 [
                     'attention.is_delete'          => 0,
                     // 'consumerInfo.is_evaluation'   => 1,
-                    'consumerInfo.perfect_status'   => 1,
+                    'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -539,7 +547,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         IFNULL(warning.weight_warning, 0) weightWarning,
 	                         if(IFNULL(warning.weight_warning, 0) = 0, "", "增重异常") weightWarningString'
             )
-            ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+            ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
     }
 
     public function countMotherListAll($data, $where, $copy)
@@ -572,13 +580,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND warningPush.`gestational_week` = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d"))', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = (select id from t_hospital_outpatient where hospital_id = "
-                .$data['hospitalId']." and outpatient_id = ".$data['departmentId']
-                ." and is_delete = 0 and op_status = 0 ) ))"
+                . $data['hospitalId'] . " and outpatient_id = " . $data['departmentId']
+                . " and is_delete = 0 and op_status = 0 ) ))"
             )
             ->where(
                 [
                     'attention.is_delete'          => 0,
-                    'consumerInfo.perfect_status'   => 1,
+                    'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
                 ]
@@ -647,12 +655,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.group_label groupLabel,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
-	                         (select count(1) from t_consumer_visit where consumer_id = consumerInfo.id and is_delete = 0 and op_status = 0) visitNum,
-	                         (select count(1) from t_consumer_visit_record where consumer_id = consumerInfo.id and is_delete = 0) visitSignNum,
-	                         (select count(1) from t_ffq_questionnaire_result where consumer_id = consumerInfo.id and is_delete = 0 and consumerInfo.pregnancy_state = "pregnant") screeningNum,
 	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName'
             )
-            ->paginate($data['pageSize'], false, ['page' => $data['page']]);
+            ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
     }
 
     public function countMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ')
@@ -698,6 +703,61 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
     }
 
+    public function getVisitNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+        ];
+        $res   = Db::name('t_consumer_visit')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
+    }
+
+    public function getVisitSignNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+        ];
+        $res   = Db::name('t_consumer_visit_record')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
+    }
+
+    public function getScreeningNumByConsumers($consumerIdArr = NULL)
+    {
+        if ( !$consumerIdArr) return [];
+
+        $where = [
+            ['consumer_id', 'in', $consumerIdArr],
+            ['is_delete', '=', 0],
+        ];
+        $res   = Db::name('t_ffq_questionnaire_result')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumer_id']] = $r['count'];
+        }
+
+        return $result;
+    }
+
     public function countMotherList($relOutpatientId)
     {
 
@@ -715,11 +775,11 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 [
                     'attention.is_delete'          => 0,
                     // 'consumerInfo.is_evaluation'   => 1,
-                    'consumerInfo.perfect_status'   => 1,
+                    'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.is_delete'       => 0,
-                    'attention.source_type' => 3,
-                    'attention.attention_source' => $relOutpatientId,
+                    'attention.source_type'        => 3,
+                    'attention.attention_source'   => $relOutpatientId,
                 ]
             )
             ->field(
@@ -733,19 +793,20 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     /**
      * 方法描述  查询初诊列表
      *
-     * @author   zhd
-     * @date     2019-10-20 12:00:0
      * @param $outpatientId
      * @param $page
      * @param $pageSize
      * @param $hospitalId
      * @param $where
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-10-20 12:00:0
      */
     public function selectBothManagement($row, $where, $page, $pageSize)
     {
 
         $now = date('Y-m-d', time());
+
         return Db::name('t_consumer_report_analyze')
             ->alias('reportAnalyze')
             ->join('t_wx_consumer_info consumerInfo', 'reportAnalyze.consumer_id = consumerInfo.id')
@@ -778,13 +839,14 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->group('consumerInfo.id')
             ->order('record.first_record asc, reportAnalyze.id asc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function countBoth($row, $where)
     {
 
         $now = date('Y-m-d', time());
+
         return Db::name('t_consumer_report_analyze')
             ->alias('reportAnalyze')
             ->join('t_wx_consumer_info consumerInfo', 'reportAnalyze.consumer_id = consumerInfo.id')
@@ -814,18 +876,19 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     /**
      * 方法描述  统计初诊列表
      *
-     * @author   zhd
-     * @date     2019-10-20 12:00:0
      * @param $outpatientId
      * @param $page
      * @param $pageSize
      * @param $hospitalId
      * @return \think\Paginator
+     * @author   zhd
+     * @date     2019-10-20 12:00:0
      */
     public function countBothManagement($hospitalId, $outpatientId, $where, $row)
     {
 
         $pregnant = Constant::PREGNANCY_STATE;
+
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.`user_type` = 2')
@@ -872,12 +935,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     /**
      * 方法描述  查询某门诊下妈妈分组信息
      *
-     * @author   zhd
-     * @date     2019-10-20 14:36:30
-     * @name  time
      * @param $hospitalId
      * @param $outpatientId
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date     2019-10-20 14:36:30
+     * @name  time
      */
     public function selectGroupManagement($hospitalId, $outpatientId)
     {
@@ -895,8 +958,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 ]
             )
             ->where(
-                'attention.`attention_source` = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = '.$hospitalId
-                .' AND outpatient_id = '.$outpatientId.' AND is_delete = 0 AND op_status = 0 ) '
+                'attention.`attention_source` = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = ' . $hospitalId
+                . ' AND outpatient_id = ' . $outpatientId . ' AND is_delete = 0 AND op_status = 0 ) '
             )
             ->field('count(distinct consumerInfo.id, consumerInfo.group_label) countNum, consumerInfo.group_label groupLabel')
             ->group('consumerInfo.group_label')
@@ -906,35 +969,39 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     /**
      * 方法描述 查看是否是某个门诊的初诊管理
      *
-     * @author   zhd
-     * @date     2020-1-14 11:17:30
      * @param $hospitalId
      * @param $departmentId
      * @param $consumerId
      * @name  time
      * @return float|string
+     * @author   zhd
+     * @date     2020-1-14 11:17:30
      */
-    public function countIsBothManagement($hospitalId, $departmentId, $consumerId)
+    public function countIsBothManagement($hospitalId, $departmentId, $consumerId, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::name('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'intervention.doctor_id = doctorInfo.id')
             ->where(
                 [
-                    'doctorInfo.hospital_id'   => $hospitalId,
-                    'doctorInfo.department_id' => $departmentId,
-                    'intervention.consumer_id' => $consumerId,
+                    'doctorInfo.hospital_id'       => $hospitalId,
+                    'doctorInfo.department_id'     => $departmentId,
+                    'intervention.consumer_id'     => $consumerId,
+                    'intervention.delivery_id'     => $birthId,
                     'intervention.pregnancy_state' => Constant::PREGNANCY_STATE[1],
-                    'doctorInfo.is_delete'     => 0,
-                    'intervention.is_delete'   => 0,
-                    'intervention.op_status'   => 0,
+                    'doctorInfo.is_delete'         => 0,
+                    'intervention.is_delete'       => 0,
+                    'intervention.op_status'       => 0,
                 ]
             )
             ->count();
     }
 
-    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize)
+    public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')
@@ -945,12 +1012,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken, edition_record editionRecord")
             ->where(
                 [
-                    'consumerInfo.id' => $consumerId
+                    'consumerInfo.id'    => $consumerId,
+                    'result.delivery_id' => $birthId
                 ]
             )
             ->where($where)
             ->order('result.id desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function countUseHealthCenter($consumerId)
@@ -962,33 +1030,36 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_hospital hospital', 'hospital.`id` = hospitalOutpatient.`hospital_id`')
             ->where(
                 [
-                    'attention.is_delete' => 0,
+                    'attention.is_delete'          => 0,
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'hospital.is_delete' => 0,
-                    'hospital.op_status' => 0,
-                    'hospital.is_use_center' => 1,
-                    'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.attention_user' => $consumerId,
+                    'hospital.is_delete'           => 0,
+                    'hospital.op_status'           => 0,
+                    'hospital.is_use_center'       => 1,
+                    'attention.source_type'        => 3,
+                    'attention.user_type'          => 2,
+                    'attention.attention_user'     => $consumerId,
                 ]
             )
             ->field('hospitalOutpatient.id relOutpatientId')
             ->select();
     }
 
-    public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState)
+    public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return Db::table('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
             ->where(
                 [
-                    'intervention.consumer_id' => $consumerId,
-                    'doctorInfo.hospital_id' => $hospitalId,
-                    'doctorInfo.department_id' => $outpatientId,
-                    'intervention.is_delete' => 0,
-                    'intervention.op_status' => 0,
+                    'intervention.consumer_id'     => $consumerId,
+                    'doctorInfo.hospital_id'       => $hospitalId,
+                    'doctorInfo.department_id'     => $outpatientId,
+                    'intervention.is_delete'       => 0,
+                    'intervention.op_status'       => 0,
+                    'intervention.delivery_id'     => $birthId,
                     'intervention.pregnancy_state' => $pregnancyState
                 ]
             )
@@ -997,7 +1068,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function illnessList($idList)
     {
-        $data =  Db::table('t_consumer_illness')
+        $data = Db::table('t_consumer_illness')
             ->alias('illness')
             ->join('t_sys_dict_item item', 'illness.illness_label = item.item_key')
             ->join('t_sys_dict_new dn', 'item.dict_id = dn.id and dn.code = "illness_label" ')
@@ -1005,10 +1076,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 [
                     'illness.op_status' => 0,
                     'illness.is_delete' => 0,
-                    'item.is_delete' => 0,
-                    'item.op_status' => 0,
-                    'dn.is_delete' => 0,
-                    'dn.op_status' => 0,
+                    'item.is_delete'    => 0,
+                    'item.op_status'    => 0,
+                    'dn.is_delete'      => 0,
+                    'dn.op_status'      => 0,
                 ]
             )
             ->whereIn('illness.consumer_id', $idList)
@@ -1017,7 +1088,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
 
         $result = [];
-        if (!empty($data)) {
+        if ( !empty($data)) {
             foreach ($data as $item => $value) {
                 $result[$value['consumer_id']][$value['item_value1']] = $value['illnessLabel'];
             }

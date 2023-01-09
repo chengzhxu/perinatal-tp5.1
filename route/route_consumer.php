@@ -140,6 +140,9 @@ Route::group(':version/consumer', function () {
         //推送开关控制
         Route::rule('pushControl', 'consumer/:version.my/getPushControl', 'get|options');
         Route::rule('setPushControl', 'consumer/:version.my/setPushControl', 'post|options');
+
+        //更新为孕期状态
+        Route::rule('pregnancy', 'consumer/:version.my/pregnancy', 'post|options');
     });
 
     // util
@@ -390,6 +393,15 @@ Route::group(['name' => ':version/consumer/delivery'], function () {
 
     // 删除分娩结局
     Route::rule('deleteDeliver', 'consumer/:version.delivery/deleteDeliver', 'put|options');
+
+    //获取用户记录列表
+    Route::rule('/recordsDate', 'consumer/:version.delivery/recordsDate', 'get|options');
+    // 指定胎次筛查报告
+    Route::rule('reports', 'consumer/:version.delivery/reports', 'get|options');
+    // 指定胎次工具记录
+    Route::rule('records', 'consumer/:version.delivery/records', 'get|options');
+    // 指定胎次工具记录
+    Route::rule('info', 'consumer/:version.delivery/info', 'get|options');
 })->middleware(['log', 'cors', 'token']);
 
 Route::group(['name' => ':version/consumer/bloodReport'], function () {

@@ -12,7 +12,6 @@
 
 namespace app\common\repo;
 
-
 use app\common\model\ConsumerEvaluationResultModel;
 
 class ConsumerEvaluationResultRepo
@@ -22,19 +21,23 @@ class ConsumerEvaluationResultRepo
     /**
      * 获取最新的一条测评结果
      *
-     * @author   Dylan
-     * @datetime 2019-08-19 16:12
-     *
      * @param $consumerId
      * @return array|\PDOStatement|string|\think\Model|ConsumerEvaluationResultModel
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
+     * @author   Dylan
+     * @datetime 2019-08-19 16:12
+     *
      */
     public static function get($consumerId)
     {
+        $birthId = findConsumerLastDeliveryId($consumerId);
+
         return ConsumerEvaluationResultModel::where('consumer_id', $consumerId)
             ->where('is_delete', 0)
+            ->where('delivery_id', $birthId)
+            ->where('delivery_id', findConsumerLastDeliveryId($consumerId))
             ->order(['id' => 'DESC'])
             ->find();
     }
@@ -42,18 +45,19 @@ class ConsumerEvaluationResultRepo
     /**
      * 新增结果
      *
+     * @param $consumerId
+     * @param $txt
+     * @param array $keyword
+     * @return bool
      * @author   Dylan
      * @datetime 2019-08-19 16:12
      *
-     * @param $consumerId
-     * @param $txt
-     * @param  array  $keyword
-     * @return bool
      */
     public static function add($consumerId, $txt, $keyword = [])
     {
-        $model = new ConsumerEvaluationResultModel;
-        $model->consumer_id = $consumerId;
+        $model                 = new ConsumerEvaluationResultModel;
+        $model->consumer_id    = $consumerId;
+        $model->delivery_id    = findConsumerLastDeliveryId($consumerId);
         $model->evaluation_txt = $txt;
         count($keyword) > 0 && $model->evaluation_keyword = $keyword;
 

@@ -487,19 +487,26 @@ class DataModel extends Model
             result.id deliveryId,
             result.consumer_id consumerId,
             case result.delivery_method when 0 then "阴道分娩" when 1 then "剖宫产" end as deliveryMethod,
+            result.delivery_result deliveryResult,
             result.fasting_plasma_glucose fastingPlasmaGlucose,
             result.one_hour_blood_glucose oneHourBloodGlucose,
             result.two_hour_blood_glucose twoHourBloodGlucose,
             result.delivery_time deliveryTime,
             consumerInfo.birth_date birthDate,
-            consumerInfo.last_menstrual lastMenstrual,
-            consumerInfo.registration_number registrationNumber,
-            consumerInfo.pregnancy_weight pregnancyWeight,
+            result.is_born isBorn,
+            result.pregnancy_date lastMenstrual,
+            consumerInfo.last_menstrual cLastMenstrual,
+            result.registration_number registrationNumber,
+            consumerInfo.registration_number cRegistrationNumber,
+            result.pregnancy_weight pregnancyWeight,
+            consumerInfo.pregnancy_weight cPregnancyWeight,
             consumerInfo.height,
             consumerInfo.real_name realName,
-            result.delivery_total deliveryNum,
+            result.delivery_total deliveryTotal,
+            result.births births,
             result.macrosomia_num macrosomiaNum,
-            result.premature_or_infant prematureOrInfant
+            result.premature_or_infant prematureOrInfant,
+            (select count(1) from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 and pregnancy_date < result.pregnancy_date) deliveryNum
             ');
     }
 
@@ -522,7 +529,7 @@ class DataModel extends Model
             ->where($where)
             ->where($having)
             ->field('
-            sum(result.delivery_total) deliveryNum,
+            sum(result.delivery_total) deliveryTotal,
             sum(macrosomia_num) macrosomiaNum,
             sum(premature_or_infant) prematureOrInfant,
             sum(delivery_method) deliveryMethod,

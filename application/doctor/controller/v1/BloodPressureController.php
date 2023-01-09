@@ -30,7 +30,10 @@ class BloodPressureController extends UserInfoController
     {
         $params = $this->request->post();
 
-        $result = (new BloodPressureService())->editItem($params);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
+        $result = (new BloodPressureService())->editItem($params, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
@@ -43,7 +46,10 @@ class BloodPressureController extends UserInfoController
     {
         $params = $this->request->param();
 
-        $result = (new BloodPressureService())->getChartsData($params);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
+        $result = (new BloodPressureService())->getChartsData($params, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
@@ -56,7 +62,10 @@ class BloodPressureController extends UserInfoController
     {
         $params = $this->request->param();
 
-        $result = (new BloodPressureService())->getRecords($params);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
+        $result = (new BloodPressureService())->getRecords($params, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
@@ -69,7 +78,10 @@ class BloodPressureController extends UserInfoController
     {
         $params = $this->request->post();
 
-        $result = (new BloodPressureService())->delItem($params);
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
+
+        $result = (new BloodPressureService())->delItem($params, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);

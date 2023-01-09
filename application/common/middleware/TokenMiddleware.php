@@ -13,7 +13,10 @@
 namespace app\common\middleware;
 
 use app\common\logic\redis\RedisManager;
+use app\common\model\Weixin;
+use app\common\service\DeliveryService;
 use app\common\service\MiddleService;
+use app\consumer\service\BirthService;
 use app\utils\Constant;
 use app\utils\Send;
 use app\utils\Checkout;
@@ -36,11 +39,25 @@ class TokenMiddleware
         if ( !empty($token)) {
             $openid = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_TOKEN, $token));
             if ($openid != FALSE) {
-                $userInfo = model('Weixin')->selectConInfo($openid);
+                $model    = new Weixin();
+                $userInfo = $model->selectConInfo($openid);
                 if (empty($userInfo)) {
                     self::returnMsg(4409);
                 }
                 $userInfo = $userInfo[0];
+
+                $birthId = 0;
+                if ($userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[1]) {
+                    $deliveryService = new DeliveryService();
+                    $birth           = $deliveryService->findLastBirth($userInfo['id'], 'id');
+                    if ( !$birth) {
+                        (new BirthService())->initConsumerBirth($userInfo['id'], Constant::PREGNANCY_STATE[1], $userInfo['last_menstrual'], $model);
+                        $birth = $deliveryService->findLastBirth($userInfo['id'], 'id');
+                    }
+                    $birthId = $birth ? $birth['id'] : 0;
+                }
+                $userInfo['birthId'] = $birthId;
+                Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $userInfo['id']), $birthId);
 
                 if (isset($userInfo['is_to_middle']) && !$userInfo['is_to_middle']) {
                     $mobile = !empty($userInfo['mobile']) ? $userInfo['mobile'] : '';
@@ -74,7 +91,7 @@ class TokenMiddleware
         //防止 redis 写入失败时，重复同步数据
         $flag = Cache::store('redis')->set($lockKey, 1, 600);
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ syncConsumerRedisFlag ]" . $lockKey . "_flag:" . $flag, 'log');
-        if( !$flag) return FALSE;
+        if ( !$flag) return FALSE;
 
         if ((new MiddleService())->syncConsumerToMiddle($mobile)) {
             $where = ['mobile' => $mobile];

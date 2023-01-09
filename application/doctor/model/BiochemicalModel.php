@@ -13,7 +13,6 @@
 
 namespace app\doctor\model;
 
-
 use think\Db;
 
 class BiochemicalModel
@@ -22,14 +21,15 @@ class BiochemicalModel
     /**
      * 方法描述 count 正在就诊人数
      *
-     * @author   zhd
-     * @date     2019-10-23 16:16:30
      * @param $outpatientId
      * @name  time
      * @param $hospitalId
      * @return array|null|\PDOStatement|string|\think\Model
+     * @author   zhd
+     * @date     2019-10-23 16:16:30
      */
-    public function countTreatmentIngNum($hospitalId, $outpatientId, $symbol) {
+    public function countTreatmentIngNum($hospitalId, $outpatientId, $symbol)
+    {
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
@@ -50,15 +50,14 @@ class BiochemicalModel
     /**
      * 方法描述 查询生化指标信息(pc端)
      *
+     * @param $data
+     * @return array|\PDOStatement|string|\think\Collection
      * @author   zhd
      * @date     2019-10-21 16:53:30
      * @name  time
-     * @param $data
-     * @return array|\PDOStatement|string|\think\Collection
      */
     public function selectBiochemicalIndicator($data)
     {
-
         return Db::name('t_biochemical_results')
             ->alias('results')
             ->join('t_biochemical_indicator indicator', 'results.indicator_code = indicator.indicator_code')
@@ -66,18 +65,14 @@ class BiochemicalModel
             ->where($data)
             ->field(
                 'results.user_result_value userResultValue,
-  results.value_unit valueUnit,
-  results.report_date reportDate,
-  indicator.indicator_code indicatorCode,
-  indicator.high_standard highStandard,
-  indicator.low_standard lowStandard,
-  indicator.target_unit targetUnit,
-  report.report_name reportName,
-  report.report_type reportType,
-  indicator.reference_value referenceValue,
-  indicator.indicator_name indicatorName'
+                      results.value_unit valueUnit,
+                      results.report_date reportDate,
+                      indicator.indicator_code indicatorCode,indicator.reference_value referenceValue,
+                      indicator.target_unit targetUnit,indicator.high_standard highStandard,
+                      indicator.low_standard lowStandard, report_name reportName,
+                      indicator.indicator_name indicatorName, report.report_code reportCode'
             )
-            ->order('results.report_date desc')
+            ->order('results.report_date desc, results.create_time desc, indicator.indicator_code')
             ->select();
     }
 }

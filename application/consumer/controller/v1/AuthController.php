@@ -17,11 +17,13 @@ use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\DeliveryService;
 use app\common\service\MiddleService;
 use app\common\service\WeightService;
 use app\common\service\PushService;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
+use app\consumer\service\BirthService;
 use app\consumer\service\PayService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
@@ -36,6 +38,7 @@ use app\utils\SendSmsUtil;
 use think\Controller;
 use think\facade\Cache;
 use think\facade\Cookie;
+use think\facade\Log;
 use think\Request;
 use think\Validate;
 use app\utils\YlySignService;
@@ -219,6 +222,9 @@ class AuthController extends Controller
             self::returnMsg(5001, [], '用户信息已完善');
         }
 
+        $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
+        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
         $weiXin = new Weixin();
         $data   = [
             'birth_date'          => $param['birthDate'],
@@ -234,11 +240,37 @@ class AuthController extends Controller
             $data['attending_group'] = $param['attendingGroup'];
         }
 
+        //初始胎次信息
+        $deliveryData = [];
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
             $data['last_menstrual']   = $param['lastMenstrual'];
             $data['births']           = $param['births'];
             $data['due_date']         = dueDate($param['lastMenstrual']);
+
+            $deliveryData = [
+                'consumerId'         => $userInfo['id'],
+                'lastMenstrual'      => $param['lastMenstrual'],
+                'pregnancyWeight'    => $param['pregnancyWeight'],
+                'births'             => $param['births'],
+                'registrationNumber' => $param['registrationNumber'],
+                'height'             => $param['height'],
+            ];
+        }
+
+        //添加胎次信息
+        if ($deliveryData) {
+            $deliveryRes = (new DeliveryService())->pregnancy($deliveryData);
+            if ( !$deliveryRes || $deliveryRes['code'] != 200) {
+                $logInfo = [
+                    'params'         => $param,
+                    'deliveryParams' => $deliveryData,
+                    'deliveryRes'    => $deliveryRes
+                ];
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", 'log', $logInfo);
+                $deliveryMsg = !empty($deliveryRes['msg']) ? $deliveryRes['msg'] : '胎次记录失败';
+                self::returnMsg(5002, [], $deliveryMsg);
+            }
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
@@ -249,13 +281,14 @@ class AuthController extends Controller
             $consumer->pregnancy_state = Constant::PREGNANCY_STATE[0];
 
             // 若为孕前 则孕前体重则是当前体重
-            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight']);
+            $weightService->day($consumer, date('Y-m-d H:i:s', time()), $param['pregnancyWeight'], '', $birthId);
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
             $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
-            $weightService->resetCurve($userInfo['id'], $bmi);
+            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $birthId);
         }
+
         // 完善信息后给用户推送客服信息
         if ($pushTitle = (new PushService)->getEvaluationResultPushTitle(9)) {
             subSendCustomMsg($userInfo['openid'], $pushTitle, WxUserInfoModel::USER_TYPE_CONSUMER);
@@ -278,7 +311,8 @@ class AuthController extends Controller
         $userInfo   = $request->userInfo;
 
         $weiXin    = new Weixin();
-        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result', ['consumer_id' => $userInfo['id'], 'is_delete' => 0], 'id');
+        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result',
+            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
 
         $data = [
             'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
@@ -288,6 +322,9 @@ class AuthController extends Controller
             'pregnancy_state'   => $userInfo['pregnancy_state'],
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
+
+        //todo init consumer birth
+        (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
 
         $logArr = [
             'route'      => $request->url(),

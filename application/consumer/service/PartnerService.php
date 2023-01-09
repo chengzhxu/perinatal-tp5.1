@@ -106,7 +106,7 @@ class PartnerService
         );
 
         (new Weixin())->insertCommon('t_log_token',
-            ['token' => $token, 'user_id' => $userId, 'openid' => $userId, 'user_type' => $userType]
+            ['token' => $token, 'openid' => $userId, 'user_type' => $userType]
         );
 
         return $token;
