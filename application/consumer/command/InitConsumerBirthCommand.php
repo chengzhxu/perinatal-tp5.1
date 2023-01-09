@@ -51,11 +51,12 @@ class InitConsumerBirthCommand extends Command
                 $res = $birthService->initConsumerBirth($row['id'], $row['pregnancy_state'], $row['last_menstrual'], $model);
 
                 if ($res && !$consumerId) $redis->set($redisKey, $row['id']);
+                $output->writeln('current consumerId = ' . $row['id']);
             }
             sleep(3);
             if (count($consumerArr) < $limit) $isMore = FALSE;
         }
 
-        $output->writeln('给老用户新增"中线曲线"成功');
+        $output->writeln('用户胎次初始化成功');
     }
 }
