@@ -410,6 +410,7 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('initBirth', 'doctor/:version.job/initConsumerBirth', 'get|options');
     Route::rule('emptyBirth', 'doctor/:version.job/emptyConsumerBirth', 'post|options');
     Route::rule('syncReportAttribute', 'doctor/:version.job/syncReportAttribute', 'post|options');
+    Route::rule('getConsumerSurplusBirth', 'doctor/:version.job/getConsumerSurplusBirth', 'post|options');
 })->middleware('log');
 
 // permissions
