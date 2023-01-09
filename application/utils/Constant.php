@@ -605,6 +605,7 @@ class Constant
     ];
 
     const DATA_SHOW_MAPPING = [
+        'hospitalId'                  => '医院ID',
         'recordDate'                  => '日期',
         'province'                    => '省份',
         'hospitalName'                => '医院名称',
