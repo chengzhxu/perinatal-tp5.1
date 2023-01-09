@@ -22,4 +22,7 @@ return [
 
     // 重置消费者的体重曲线
     \app\consumer\command\ResetWeightCurveCommand::class,
+
+    // 初始化用户胎次信息
+    \app\consumer\command\InitConsumerBirthCommand::class,
 ];
