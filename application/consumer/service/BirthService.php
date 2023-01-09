@@ -179,7 +179,6 @@ class BirthService
             ['tab' => 't_log_weight_doctor_operate', 'gapCol' => ''],
             ['tab' => 't_message_center', 'gapCol' => ''],
             ['tab' => 't_pregnancy_screening_result', 'gapCol' => ''],
-            ['tab' => 't_record_category_time', 'gapCol' => ''],
             ['tab' => 't_risk_screening_answer', 'gapCol' => ''],
             ['tab' => 't_risk_screening_illness', 'gapCol' => ''],
             ['tab' => 't_risk_screening_result', 'gapCol' => ''],
