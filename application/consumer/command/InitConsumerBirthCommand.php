@@ -33,7 +33,6 @@ class InitConsumerBirthCommand extends Command
         //REDIS记录上次更新位置，增量更新
         $redis    = RedisManager::getRedisConn();
         $redisKey = 'consumer:init:birth:index';
-        $redis->set($redisKey, 0);
         $gapId = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
 
         $isMore        = TRUE;
