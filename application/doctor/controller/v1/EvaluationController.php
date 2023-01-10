@@ -242,10 +242,10 @@ class EvaluationController extends UserInfoController
             ['consumerId' => $consumerId, 'isSendOgtt' => $consumer['is_send_ogtt'], 'lastMenstrual' => $baseInfo['lastMenstrual']], $birthId);
 
         // 4.更新答案\更新答案日志
-        $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions);
+        $evaluationService->updateAnswers($consumer, $this->userInfo['id'], $questions, $birthId);
 
         // 5.更新疾病标签
-        $evaluationService->doIllness($consumer, $illnesses);
+        $evaluationService->doIllness($consumer, $illnesses, $birthId);
 
         // 6.如果转组
         // 6.1孕妇端转组日志

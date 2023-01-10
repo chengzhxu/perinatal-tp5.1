@@ -1452,7 +1452,7 @@ class StudioController extends UserInfoController
                         ['id' => $param['consumerInfoId'], 'is_delete' => 0],
                         ['group_label' => $groupItem]
                     );
-                    $evaluationService->doIllness($consumer, $illnesses);
+                    $evaluationService->doIllness($consumer, $illnesses, $birthId);
                     list($txt, $keyword) = $evaluationService->getSuggestion($consumer, FALSE);
                     $evaluationService->addResult($consumer, $txt, $keyword);
                 }

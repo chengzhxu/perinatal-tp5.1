@@ -97,10 +97,10 @@ class EvaluationController extends Controller
         );
 
         // 4.插入测评答案数据
-        $evaluationService->answer($consumerId, $questions);
+        $evaluationService->answer($consumerId, $questions, 0, $userInfo['birthId']);
 
         // 5.更新疾病标签
-        $evaluationService->doIllness($consumer, $illnesses);
+        $evaluationService->doIllness($consumer, $illnesses, $userInfo['birthId']);
 
         // 6.记录测评结果
         list($txt, $keyword) = $evaluationService->getSuggestion($consumer);
