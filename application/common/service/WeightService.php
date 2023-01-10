@@ -45,13 +45,13 @@ class WeightService
      * @datetime 2019-08-15 11:29
      *
      */
-    public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight)
+    public function changePregnancyWeight(WxConsumerInfoModel $consumer, $date, $weight, $birthId = '')
     {
         if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[1]) return FALSE;
         if ($date < $consumer->last_menstrual) return FALSE;
         if ($date >= dueDate($consumer->last_menstrual)) return FALSE;
         $consumerId = $consumer->id;
-        $birthId    = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 1.根据日期，计算是那一次孕周
         // 末次生理期=孕1周的第一天
@@ -71,7 +71,7 @@ class WeightService
         $orderBy = ['record_date' => 'DESC'];
 
         // 获得当前日期所在孕周所有的记录
-        $consumerWeight = ConsumerWeightRepo::getConsumerWeight($consumerId, $where, $orderBy);
+        $consumerWeight = ConsumerWeightRepo::getConsumerWeight($consumerId, $where, $orderBy, $birthId);
 
         if (empty($consumerWeight)) return FALSE;
 
@@ -154,7 +154,7 @@ class WeightService
 
         // TODO 更改孕妇体重表
         // 判断是孕几周
-        return $this->changePregnancyWeight($consumer, $date, $weight);
+        return $this->changePregnancyWeight($consumer, $date, $weight, $birthId);
     }
 
 
