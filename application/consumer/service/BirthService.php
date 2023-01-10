@@ -78,9 +78,9 @@ class BirthService
                             'group_label'         => $groupLabel,
                         ];
                         $deliveryId = $model->insertCommon($deliveryTable, $deItem);
-                        if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d'), TRUE);
+                        if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d H:i:s'), TRUE);
                     } else if ($lastDeliveryId) {                          //拆分胎次记录
-                        $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d'), TRUE);
+                        $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d H:i:s'), TRUE);
                     }
                 }
             }
