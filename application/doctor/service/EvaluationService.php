@@ -54,7 +54,7 @@ class EvaluationService extends base
      * @datetime 2019-08-14 16:07
      *
      */
-    public function updateAnswers(WxConsumerInfoModel $consumer, $doctorId, $questions)
+    public function updateAnswers(WxConsumerInfoModel $consumer, $doctorId, $questions, $birthId = '')
     {
 
         $consumerId = $consumer->id;
@@ -63,7 +63,7 @@ class EvaluationService extends base
         $questions     = $collection->column('answer', 'questionCode');
         $questionCodes = $collection->column('questionCode');
 
-        $birthId = findConsumerLastDeliveryId($consumer->id);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $answers = AnswerModel::where('consumer_id', $consumer->id)
             ->where('delivery_id', $birthId)
             ->where('is_delete', 0)
