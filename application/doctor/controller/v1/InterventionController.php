@@ -198,7 +198,7 @@ class InterventionController extends UserInfoController
         if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
             $consumerInfo['nowWeight'] = $data['currentWeight'];
         } else {
-            $lastWeight                = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+            $lastWeight                = $interventionModel->queryConsumerLastWeight($data['consumerId'], $birthId);
             $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
             /** 替换.00 */
             if ($consumerInfo['pregnancyWeight'] != '') {
@@ -554,15 +554,15 @@ class InterventionController extends UserInfoController
         $extraType    = $request->post('extraType', '') == 1 ? 1 : 0;
         $weiXin       = new Weixin();
         $intervention = new InterventionModel();
-        if ($data['consumer_id'] != NULL) {
+
+        if ($data['interventionId'] != NULL && ($data['type'] != NULL || $data['isPrint'] != NULL)) {
+            $interventionInfo = $intervention->selectInterventionInfo($data['interventionId']);
+        }else if ($data['consumer_id'] != NULL) {
             $interventionValidate = new InterventionValidate();
             // 校验参数
             if ( !$interventionValidate->scene('check')->check($data)) {
                 self::returnMsg(4400, [], $interventionValidate->getError());
             }
-
-        } else if ($data['interventionId'] != NULL && ($data['type'] != NULL || $data['isPrint'] != NULL)) {
-            $interventionInfo = $intervention->selectInterventionInfo($data['interventionId']);
         } else {
             self::returnMsg(4400);
         }
@@ -693,7 +693,7 @@ class InterventionController extends UserInfoController
 //                }
 //            }
 //        }
-        $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id']);
+        $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id'], $birthId);
         /** 插入log记录表 */
 
         // 获取医生的权限

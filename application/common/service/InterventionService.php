@@ -51,7 +51,7 @@ class InterventionService
         $ogttArray = $this->getLastOgtt($param['consumerId']);
 
         // 获取最后一次体重信息
-        $lastWeight                = $this->interventionModel->queryConsumerLastWeight($param['consumerId']);
+        $lastWeight                = $this->interventionModel->queryConsumerLastWeight($param['consumerId'], $birthId);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
         if (isset($consumerInfo['pregnancyWeight']) && $consumerInfo['pregnancyWeight'] != '') {
             $consumerInfo['weightDifference'] =

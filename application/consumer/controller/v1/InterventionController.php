@@ -299,7 +299,7 @@ class InterventionController extends Controller
         $distribution['recipe'] = $data['recipe'] == NULL ? $distribution['oldRecipe'] : json_decode($data['recipe'], TRUE);
         unset($distribution['oldRecipe']);
 
-        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId']);
+        $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId'], $birthId);
         if ( !empty($lastWeight) && $lastWeight['weight'] != NULL) {
             $distribution['consumerInfo']['nowWeight'] =
                 str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
