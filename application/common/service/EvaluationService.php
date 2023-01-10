@@ -162,7 +162,7 @@ class EvaluationService
         if (empty($consumerId)) return FALSE;
 
         if (empty($data)) return FALSE;
-        if( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $list = [];
         foreach ($data as $item) {
@@ -546,16 +546,17 @@ class EvaluationService
      * @datetime 2019-08-17 17:13
      *
      */
-    public function doIllness(WxConsumerInfoModel $consumer, $illnesses = [])
+    public function doIllness(WxConsumerInfoModel $consumer, $illnesses = [], $birthId = '')
     {
         ConsumerIllnessRepo::deleteIllness($consumer->id);
 
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $data = [];
         foreach ($illnesses as $illness) {
             $data[] = [
                 'consumer_id'   => $consumer->id,
                 'illness_label' => $illness,
-                'delivery_id'   => findConsumerLastDeliveryId($consumer->id)
+                'delivery_id'   => $birthId
             ];
         }
 
