@@ -18,6 +18,7 @@ use app\consumer\model\BloodSugarModel;
 use app\consumer\service\BirthService;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\StudioModel;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use think\Db;
@@ -607,9 +608,9 @@ class DeliveryService
 
         if ( !$deliveryInfo) return [];
 
-        $pregnancyWeight               = floatval($deliveryInfo['pregnancyWeight']) > 0 ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
-        $nowWeight               = floatval($deliveryInfo['nowWeight']) > 0 ? $deliveryInfo['nowWeight'] : $consumer['now_weight'];
-        $birthStr                      = '';
+        $pregnancyWeight = floatval($deliveryInfo['pregnancyWeight']) > 0 ? $deliveryInfo['pregnancyWeight'] : $consumer['pregnancy_weight'];
+        $nowWeight       = floatval($deliveryInfo['nowWeight']) > 0 ? $deliveryInfo['nowWeight'] : $consumer['now_weight'];
+        $birthStr        = '';
         if ( !empty($deliveryInfo['births']) && !empty(Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']])) {
             $birthStr = Constant::CONSUMER_BIRTHS_ENUM[$deliveryInfo['births']];
         }
@@ -708,6 +709,7 @@ class DeliveryService
 
             $set         = [];
             $consumerSet = [];
+            $isWeight    = FALSE;
             if (isset($params['deliveryMethod'])) $set['delivery_method'] = $params['deliveryMethod'];
             if (isset($params['deliveryResult'])) $set['delivery_result'] = $params['deliveryResult'];
             if (isset($params['fastingPlasmaGlucose'])) $set['fasting_plasma_glucose'] = $params['fastingPlasmaGlucose'];
@@ -729,6 +731,7 @@ class DeliveryService
             if (isset($params['nowWeight'])) {
                 $set['now_weight']         = $params['nowWeight'];
                 $consumerSet['now_weight'] = $params['nowWeight'];
+                $isWeight                  = TRUE;
             }
             if (isset($params['births'])) {
                 $set['births']         = $params['births'];
@@ -763,6 +766,11 @@ class DeliveryService
                 $consumerSet['pregnancy_state']  = Constant::PREGNANCY_STATE[0];
             }
             if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
+
+            if ($isWeight) {
+                $consumer = WxConsumerInfoRepo::getConsumerBy($delivery['consumer_id']);
+                (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight'], '', $params['deliveryId']);
+            }
 
             if (isset($params['babyInfo'])) {
                 $lastMenstrual = isset($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
