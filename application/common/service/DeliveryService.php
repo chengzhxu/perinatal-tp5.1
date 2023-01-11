@@ -355,6 +355,7 @@ class DeliveryService
             ];
             if ( !empty($params['nowWeight'])) $delivery['now_weight'] = $params['nowWeight'];
             $deliveryId = $model->insertCommon('t_delivery_result', $delivery);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ ".__METHOD__." ]" . json_encode(['insertDeliveryData' => $delivery], JSON_UNESCAPED_UNICODE), 'log');
             Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
