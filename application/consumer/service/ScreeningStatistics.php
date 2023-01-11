@@ -30,7 +30,7 @@ class ScreeningStatistics
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommonOrder('t_log_intervention',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'source_type' => 'gdm', 'is_delete' => 0],
-            '*', 'update_time desc');
+            '*', 'is_send desc');
 
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
