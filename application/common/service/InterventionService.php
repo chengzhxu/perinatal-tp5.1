@@ -326,8 +326,6 @@ class InterventionService
     public function getLastOgtt($consumerId, $birthId = '')
     {
         $ogtt = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
-        print_r($ogtt);
-        exit();
 
         $ogttArray = [];
         if ( !empty($ogtt)) {
@@ -342,6 +340,7 @@ class InterventionService
     public function rewriteLastOgtt($consumerId, $ogtt = NULL, $doctorId = 0, $birthId = '')
     {
         if ( !$consumerId || !$ogtt) return FALSE;
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $ogttRes = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
 
@@ -351,8 +350,15 @@ class InterventionService
             if (isset($ogtt[$row['indicatorCode']])) {
                 if ($row['reportDate'] == date('Y-m-d')) {
                     if ($ogtt[$row['indicatorCode']] != $row['userResultValue']) {
-                        $set = ['user_result_value' => $ogtt[$row['indicatorCode']]];
-                        $model->updateCommon('t_biochemical_results', ['report_date' => $row['reportDate']], $set);
+                        $set   = ['user_result_value' => $ogtt[$row['indicatorCode']]];
+                        $where = [
+                            'consumer_id'    => $consumerId,
+                            'delivery_id'    => $birthId,
+                            'indicator_code' => $row['indicatorCode'],
+                            'report_date'    => $row['reportDate'],
+                            'is_delete'      => 0
+                        ];
+                        $model->updateCommon('t_biochemical_results', $where, $set);
                     }
                 } else {
                     $ogttData[] = [
