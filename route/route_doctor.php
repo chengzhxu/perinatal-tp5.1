@@ -578,6 +578,9 @@ Route::group(['name' => ':version/doctor/riskScreening'], function () {
 
     // 发送高危筛查报告
     Route::rule('sendRiskScreening', 'doctor/:version.riskScreening/sendRiskScreening', 'put|options');
+
+    // 打印高危筛查报告
+    Route::rule('printRiskScreening', 'doctor/:version.riskScreening/printRiskScreening', 'put|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/script'], function () {

@@ -387,6 +387,9 @@ class Constant
     /** 干预 */
     const INTERVENTION = 'intervention';
 
+    /** 高危 */
+    const RISK = 'risk';
+
     /** 精准法 */
     const ACCURATE = 'accurate';
 

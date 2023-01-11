@@ -557,7 +557,7 @@ class InterventionController extends UserInfoController
 
         if ($data['interventionId'] != NULL && ($data['type'] != NULL || $data['isPrint'] != NULL)) {
             $interventionInfo = $intervention->selectInterventionInfo($data['interventionId']);
-        }else if ($data['consumer_id'] != NULL) {
+        } else if ($data['consumer_id'] != NULL) {
             $interventionValidate = new InterventionValidate();
             // 校验参数
             if ( !$interventionValidate->scene('check')->check($data)) {
@@ -722,6 +722,7 @@ class InterventionController extends UserInfoController
             'food_exchange'           => json_encode($foodList, JSON_UNESCAPED_UNICODE),
             'is_send'                 => $data['type'],
             'is_print'                => $data['isPrint'],
+            'is_save'                 => 1,
             'current_weight'          => $lastWeight['weight'],
             'distribution_list'       => json_encode($data['distributionList']),
             'weight_ratio'            => $data['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
@@ -751,7 +752,7 @@ class InterventionController extends UserInfoController
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
-        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
+        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSave' => 1 ,'isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {

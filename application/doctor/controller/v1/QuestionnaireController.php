@@ -236,6 +236,8 @@ class QuestionnaireController extends UserInfoController
             // 保存并打印
             if ($param['type'] == 2) {
                 $data['is_print'] = 1;
+                $data['is_save']  = 1;
+                $data['saver']    = $this->userInfo['id'];
                 $weiXin->insertCommon('t_log_print',
                     [
                         'consumer_id' => $param['consumerId'],
@@ -249,6 +251,8 @@ class QuestionnaireController extends UserInfoController
             // 保存并发送
             if ($param['type'] == 3) {
                 $data['is_send'] = 1;
+                $data['is_save'] = 1;
+                $data['saver']   = $this->userInfo['id'];
                 $data['sender']  = $this->userInfo['id'];
                 $array           = [
                     'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的孕期营养评估报告已生成",
