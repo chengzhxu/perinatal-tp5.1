@@ -346,31 +346,51 @@ class InterventionService
 
         $model    = new Weixin();
         $ogttData = [];
-        foreach ($ogttRes as $row) {
-            if (isset($ogtt[$row['indicatorCode']])) {
-                if ($row['reportDate'] == date('Y-m-d')) {
-                    if ($ogtt[$row['indicatorCode']] != $row['userResultValue']) {
-                        $set   = ['user_result_value' => $ogtt[$row['indicatorCode']]];
-                        $where = [
-                            'consumer_id'    => $consumerId,
-                            'delivery_id'    => $birthId,
-                            'indicator_code' => $row['indicatorCode'],
-                            'report_date'    => $row['reportDate'],
-                            'is_delete'      => 0
+        if ( !empty($ogttRes)) {
+            foreach ($ogttRes as $row) {
+                if (isset($ogtt[$row['indicatorCode']])) {
+                    if ($row['reportDate'] == date('Y-m-d')) {
+                        if ($ogtt[$row['indicatorCode']] != $row['userResultValue']) {
+                            $set   = ['user_result_value' => $ogtt[$row['indicatorCode']]];
+                            $where = [
+                                'consumer_id'    => $consumerId,
+                                'delivery_id'    => $birthId,
+                                'indicator_code' => $row['indicatorCode'],
+                                'report_date'    => $row['reportDate'],
+                                'is_delete'      => 0
+                            ];
+                            $model->updateCommon('t_biochemical_results', $where, $set);
+                        }
+                    } else {
+                        $ogttData[] = [
+                            'consumer_id'       => $consumerId,
+                            'delivery_id'       => $birthId,
+                            'indicator_code'    => $row['indicatorCode'],
+                            'report_date'       => date('Y-m-d'),
+                            'user_result_value' => $ogtt[$row['indicatorCode']],
+                            'value_unit'        => $row['valueUnit'],
+                            'doctor_id'         => $doctorId
                         ];
-                        $model->updateCommon('t_biochemical_results', $where, $set);
                     }
-                } else {
-                    $ogttData[] = [
-                        'consumer_id'       => $consumerId,
-                        'delivery_id'       => $birthId,
-                        'indicator_code'    => $row['indicatorCode'],
-                        'report_date'       => date('Y-m-d'),
-                        'user_result_value' => $ogtt[$row['indicatorCode']],
-                        'value_unit'        => $row['valueUnit'],
-                        'doctor_id'         => $doctorId
-                    ];
                 }
+            }
+        } else {
+            $utilWhere = ['report_code' => 'blood_sugar_ogtt'];
+            $utilRes   = $model->queryCommonsOrder('t_biochemical_indicator', $utilWhere, 'indicator_code, target_unit', 'id');
+            $utilArr   = [];
+            foreach ($utilRes as $util) {
+                $utilArr[$util['indicator_code']] = $util['target_unit'];
+            }
+            foreach ($ogtt as $key => $val) {
+                $ogttData[] = [
+                    'consumer_id'       => $consumerId,
+                    'delivery_id'       => $birthId,
+                    'indicator_code'    => $key,
+                    'report_date'       => date('Y-m-d'),
+                    'user_result_value' => $val,
+                    'value_unit'        => !empty($utilArr[$key]) ? $utilArr[$key] : '',
+                    'doctor_id'         => $doctorId
+                ];
             }
         }
 
