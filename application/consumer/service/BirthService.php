@@ -79,6 +79,7 @@ class BirthService
                             'group_label'         => $groupLabel,
                         ];
                         $deliveryId = $model->insertCommon($deliveryTable, $deItem);
+                        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ ".__METHOD__." ]" . json_encode(['insertDeliveryData' => $deItem], JSON_UNESCAPED_UNICODE), 'log');
                         if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d H:i:s'), TRUE);
                     } else if ($lastDeliveryId) {                          //拆分胎次记录
                         $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d H:i:s'), TRUE);
