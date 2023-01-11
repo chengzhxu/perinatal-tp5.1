@@ -35,13 +35,14 @@ class BirthService
             if ( !$model->queryCommon('t_answer', $checkWhere, 'id')) {
 //                if ( !$pregnancyState || !$lastMenstrual) {
                 $consumer           = $model->queryCommon($consumerTable, ['id' => $consumerId],
-                    'id, last_menstrual, pregnancy_state, births, registration_number, pregnancy_weight, group_label');
+                    'id, last_menstrual, pregnancy_state, births, registration_number, pregnancy_weight, group_label, perfect_status');
                 $pregnancyState     = $consumer['pregnancy_state'];
                 $lastMenstrual      = $consumer['last_menstrual'];
                 $registrationNumber = $consumer['registration_number'];
                 $pregnancyWeight    = $consumer['pregnancy_weight'];
                 $groupLabel         = $consumer['group_label'];
                 $births             = $consumer['births'];
+                $perfectStatus      = $consumer['perfect_status'];
 //                }
 
                 $deliveryWhere    = [
@@ -67,7 +68,7 @@ class BirthService
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
                     $deliveryWhere['is_born'] = 0;
                     $deliveryBron             = $model->queryCommon($deliveryTable, $deliveryWhere, 'id');
-                    if (( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
+                    if ($perfectStatus && ( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
                         $deItem     = [
                             'consumer_id'         => $consumerId,
                             'is_born'             => 0,
