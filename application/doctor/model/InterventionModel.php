@@ -247,10 +247,10 @@ class InterventionModel
             ->find();
     }
 
-    public function getLastOgtt($consumerId, $indicatorCode)
+    public function getLastOgtt($consumerId, $indicatorCode, $birthId = '')
     {
-        $birthId = findConsumerLastDeliveryId($consumerId);
-        $where   = [
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $where = [
             'indicator.op_status'   => 0,
             'indicator.is_delete'   => 0,
             'result.op_status'      => 0,
@@ -272,7 +272,7 @@ class InterventionModel
             ->join('t_biochemical_indicator indicator', 'indicator.indicator_code = result.indicator_code')
             ->where($where)
             ->whereRaw('result.report_date = (' . $sql . ')')
-            ->field('result.indicator_code indicatorCode, if(result.user_result_value = 0.00, "", result.user_result_value) userResultValue, result.value_unit valueUnit')
+            ->field('result.indicator_code indicatorCode, result.report_date reportDate, if(result.user_result_value = 0.00, "", result.user_result_value) userResultValue, result.value_unit valueUnit')
             ->select();
     }
 

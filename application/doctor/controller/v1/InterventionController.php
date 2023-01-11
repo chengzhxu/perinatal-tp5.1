@@ -183,7 +183,7 @@ class InterventionController extends UserInfoController
         }
 
         // 查询最近的OGTT数据
-        $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt');
+        $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt', $birthId);
 
         $ogttArray = [];
         if ( !empty($ogtt)) {
@@ -549,6 +549,7 @@ class InterventionController extends UserInfoController
             'confirm'                 => input('confirm', ''),
             'recipe'                  => input('recipe', ''),
             'birthId'                 => input('deliveryId', ''),
+            'ogtt'                    => input('ogtt'),
         ];
 
         $extraType    = $request->post('extraType', '') == 1 ? 1 : 0;
@@ -557,7 +558,7 @@ class InterventionController extends UserInfoController
 
         if ($data['interventionId'] != NULL && ($data['type'] != NULL || $data['isPrint'] != NULL)) {
             $interventionInfo = $intervention->selectInterventionInfo($data['interventionId']);
-        }else if ($data['consumer_id'] != NULL) {
+        } else if ($data['consumer_id'] != NULL) {
             $interventionValidate = new InterventionValidate();
             // 校验参数
             if ( !$interventionValidate->scene('check')->check($data)) {
@@ -752,6 +753,9 @@ class InterventionController extends UserInfoController
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
         (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
+
+        //todo 同步OGTT
+        if ( !empty($data['ogtt'])) (new InterventionService())->rewriteLastOgtt($data['consumer_id'], $data['ogtt'], $this->userInfo['id'], $birthId);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {

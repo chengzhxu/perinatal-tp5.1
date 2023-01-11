@@ -48,7 +48,7 @@ class InterventionService
     public function initInterventionInfo($param, $consumerInfo, $doctorInfo, $birthId = '')
     {
         // 查询最近的OGTT数据
-        $ogttArray = $this->getLastOgtt($param['consumerId']);
+        $ogttArray = $this->getLastOgtt($param['consumerId'], $birthId);
 
         // 获取最后一次体重信息
         $lastWeight                = $this->interventionModel->queryConsumerLastWeight($param['consumerId'], $birthId);
@@ -323,9 +323,11 @@ class InterventionService
         }
     }
 
-    public function getLastOgtt($consumerId)
+    public function getLastOgtt($consumerId, $birthId = '')
     {
-        $ogtt = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt');
+        $ogtt = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
+        print_r($ogtt);
+        exit();
 
         $ogttArray = [];
         if ( !empty($ogtt)) {
@@ -335,6 +337,39 @@ class InterventionService
         }
 
         return $ogttArray;
+    }
+
+    public function rewriteLastOgtt($consumerId, $ogtt = NULL, $doctorId = 0, $birthId = '')
+    {
+        if ( !$consumerId || !$ogtt) return FALSE;
+
+        $ogttRes = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
+
+        $model    = new Weixin();
+        $ogttData = [];
+        foreach ($ogttRes as $row) {
+            if (isset($ogtt[$row['indicatorCode']])) {
+                if ($row['reportDate'] == date('Y-m-d')) {
+                    if ($ogtt[$row['indicatorCode']] != $row['userResultValue']) {
+                        $set = ['user_result_value' => $ogtt[$row['indicatorCode']]];
+                        $model->updateCommon('t_biochemical_results', ['report_date' => $row['reportDate']], $set);
+                    }
+                } else {
+                    $ogttData[] = [
+                        'consumer_id'       => $consumerId,
+                        'delivery_id'       => $birthId,
+                        'indicator_code'    => $row['indicatorCode'],
+                        'report_date'       => date('Y-m-d'),
+                        'user_result_value' => $ogtt[$row['indicatorCode']],
+                        'value_unit'        => $row['valueUnit'],
+                        'doctor_id'         => $doctorId
+                    ];
+                }
+            }
+        }
+
+        if ($ogttData) $model->insertAllCommon('t_biochemical_results', $ogttData);
+
     }
 
     public function bmi($info)
