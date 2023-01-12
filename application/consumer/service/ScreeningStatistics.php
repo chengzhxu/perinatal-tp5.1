@@ -15,10 +15,11 @@ use app\common\model\EvalPushTemplateModel;
 use app\common\model\LogInterventionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\utils\Constant;
 
 class ScreeningStatistics
 {
-    protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => ""];
+    protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => "", "groupLabel" => "", "illnessLabel" => ""];
 
     public static function gdm($consumerId, $outpatientId = 1, $birthId = '')
     {
@@ -30,10 +31,12 @@ class ScreeningStatistics
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommonOrder('t_log_intervention',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'source_type' => 'gdm', 'is_delete' => 0],
-            '*', 'is_send desc');
+            '*', 'is_send desc, update_time desc');
 
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
+            if ($item['current_group']) $result['groupLabel'] = Constant::GROUP_LIST[$item['current_group']];
+            if ($item['illness_label']) $result['illnessLabel'] = json_decode($item['illness_label'], TRUE);
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
             )->find();
