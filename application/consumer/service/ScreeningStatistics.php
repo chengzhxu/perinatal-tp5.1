@@ -15,6 +15,8 @@ use app\common\model\EvalPushTemplateModel;
 use app\common\model\LogInterventionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\EvaluationService;
+use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\Constant;
 
 class ScreeningStatistics
@@ -24,9 +26,14 @@ class ScreeningStatistics
     public static function gdm($consumerId, $outpatientId = 1, $birthId = '')
     {
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
+
         $result           = self::$result;
-        $user             = WxConsumerInfoModel::where(['id' => $consumerId])->find();
-        $result['isSave'] = $user['is_evaluation'] == 1 ? 1 : 0;
+        $result['isSave'] = $consumer->is_evaluation == 1 ? 1 : 0;
+
+        if ($consumer->group_label) $result['groupLabel'] = Constant::GROUP_LIST[$consumer->group_label];
+        $illnessLabel = (new EvaluationService())->getIllnessLabels($consumer, TRUE, $birthId);
+        if($illnessLabel) $result['illnessLabel'] = array_values($illnessLabel);
 
         $weiXin = new Weixin();
         $item   = $weiXin->queryCommonOrder('t_log_intervention',
@@ -35,11 +42,6 @@ class ScreeningStatistics
 
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
-            if ($item['current_group']) $result['groupLabel'] = Constant::GROUP_LIST[$item['current_group']];
-            if ($item['illness_label']) {
-                $illnessLabel           = json_decode($item['illness_label'], TRUE);
-                $result['illnessLabel'] = array_unique($illnessLabel);
-            }
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
             )->find();

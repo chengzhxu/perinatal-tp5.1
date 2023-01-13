@@ -479,9 +479,9 @@ class EvaluationService
      * @datetime 2019/9/19 20:40
      *
      */
-    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE)
+    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id);
+        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id, $birthId);
 
         $constants = self::getConstants();
 
@@ -505,9 +505,9 @@ class EvaluationService
      * @datetime 2019/11/15 17:14
      *
      */
-    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE)
+    public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel);
+        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel, $birthId);
 
         $groupLabel = $consumer->group_label;
         switch ($groupLabel) {

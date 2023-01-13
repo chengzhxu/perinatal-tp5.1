@@ -133,7 +133,7 @@ class EvaluationController extends UserInfoController
             }
         }
 
-        empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer);
+        empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer, TRUE, $birthId);
 
         $data = [
             'baseInfo'              => $baseInfo,

@@ -26,12 +26,14 @@ class ConsumerIllnessRepo
      * @datetime 2019-08-17 18:42
      *
      */
-    public static function getIllnessLabel($consumerId)
+    public static function getIllnessLabel($consumerId, $birthId = '')
     {
+        if(!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
         return ConsumerIllnessModel::where('consumer_id', $consumerId)
             ->where('op_status', 0)
             ->where('is_delete', 0)
-            ->where('delivery_id', findConsumerLastDeliveryId($consumerId))
+            ->where('delivery_id', $birthId)
             ->column('illness_label');
     }
 
