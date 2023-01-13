@@ -832,6 +832,89 @@ class JobController
 
 
     /**
+     * 更新医院付费状态 【给医院用户打标签 】
+     */
+    public function changeHospitalPayStatus(Request $request)
+    {
+        try {
+            $hospitalId  = $request->get('hospitalId', '');
+            $versionType = $request->get('versionType', 0);
+
+            if ( !$hospitalId) self::returnMsg(810001, [], '医院ID传入失败');
+
+            $model         = new Weixin();
+            $hospitalIdArr = explode(',', $hospitalId);
+
+            if ($hospitalIdArr) {
+
+                $where = [['id', 'in', $hospitalIdArr]];
+                $model->updateCommon('t_hospital', $where, ['version_type' => $versionType]);
+
+                $config    = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+                $wechatObj = new WechatUtilNew($config);
+                $tagId     = $wechatObj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+                if ($tagId) {
+                    $sql     = "select userInfo.openid 
+                                    from t_wx_consumer_info consumerInfo 
+                                    inner join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0 and userInfo.user_type = 1 and userInfo.subscribe_status = 1
+                                    left join (
+                                             select attention_user, attention_source from (
+                                            SELECT attention_user, attention_source FROM t_attention
+                                            where user_type = 2 and is_delete = 0 and source_type = 3 
+                                            order by attention_time desc 
+                                            limit 999999
+                                            )A
+                                            group by A.attention_user
+                                            ) attention on consumerInfo.id = attention.attention_user 
+                                    inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source 
+                                    inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
+                                    inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id 
+                                    where  hospital.id = 17 group by userInfo.openid order by consumerInfo.id desc ";
+                    $userRes = $model->queryBySql($sql);
+
+                    $method = "batchUnTagging";
+                    if ($versionType == HospitalModel::VERSION_TYPE_PAY) {               //付费版打标签
+                        $method = "batchTagging";
+                    }
+                    $openidList = [];
+                    foreach ($userRes as $key => $row) {
+                        $openidList[] = $row['openid'];
+                        if ($key % 30 === 0 && $key != 0) {
+                            $res = $wechatObj->{$method}($openidList, $tagId);
+                            if ( !$res) {         //批量操作失败 - 单个操作
+                                foreach ($openidList as $openid){
+                                    $wechatObj->{$method}([$openid], $tagId);
+                                }
+                            }
+
+                            $openidList = [];
+                        }
+                    }
+                    if ($openidList) {
+                        $res = $wechatObj->{$method}($openidList, $tagId);
+                        if ( !$res) {         //批量操作失败 - 单个操作
+                            foreach ($openidList as $openid){
+                                $wechatObj->{$method}([$openid], $tagId);
+                            }
+                        }
+                    }
+                } else {
+                    self::returnMsg(810001, [], '标签创建/获取失败');
+                }
+            }
+
+            self::returnMsg(200);
+        } catch (\Exception $e) {
+            print_r($e);
+            exit();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
+    }
+
+
+    /**
      * 初始化用户胎次数据
      */
     public function initConsumerBirth(Request $request)

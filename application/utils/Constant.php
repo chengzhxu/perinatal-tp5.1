@@ -809,4 +809,7 @@ class Constant
     ];
 
     const CONSUMER_BIRTHS_ENUM = ['单胎', '双胎', '三胎及以上'];
+
+    const HOSPITAL_PAY_TAG_NAME = '医院付费';
+    const HOSPITAL_PAY_TAG_KEY = 'hospital_pay';
 }

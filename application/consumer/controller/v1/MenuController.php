@@ -14,6 +14,7 @@
 namespace app\consumer\controller\v1;
 
 use app\common\logic\wechat\WechatUtilNew;
+use app\common\model\Weixin;
 use app\utils\Constant;
 use app\utils\Send;
 
@@ -22,18 +23,47 @@ class MenuController
 
     public function createWxMenu()
     {
-        $result      = model('Weixin')->selectInfoById(
-            't_wx_menu',
-            ['wechat_code' => 2, 'is_delete' => 0],
-            'select'
-        );
-        $array       = [
-            'button' => []
+        $model = new Weixin();
+
+        $tagWhere = [
+            ['type', '=', 0],
+            ['tag_id', '>', 0]
         ];
+        $tagRes   = $model->queryCommonsOrder('t_common_wechat_tag', $tagWhere, 'tag_id, tag_key', 'id');
+        $config   = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+        foreach ($tagRes as $t) {
+            $this->createTagMenu($t['tag_key'], $t['tag_id'], $config, $model);
+        }
+
+        $result = $this->createTagMenu('all', 0, $config, $model);
+
+        return json($result);
+    }
+
+
+    private function createTagMenu($tagKey = "", $tagId = 0, $config = NULL, $model = NULL)
+    {
+        if ( !$tagKey) return FALSE;
+
+        if ( !$model) $model = new Weixin();
+        if ( !$config) $config = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
+
+        $menuSql = "select * from t_wx_menu where wechat_code = 2 and is_delete = 0 ";
+        if ($tagKey == 'all') {
+            $menuSql .= " and (FIND_IN_SET('" . $tagKey . "', tag_keys) or FIND_IN_SET('onlyall', tag_keys))";
+        } else {
+            $menuSql .= " and (FIND_IN_SET('all', tag_keys) or FIND_IN_SET('" . $tagKey . "', tag_keys)) ";
+        }
+        $menuSql .= " order by sort";
+        $result = $model->queryBySql($menuSql);
+
         $mpUrl       = 'http://mp.weixin.qq.com';
         $appId       = config('app.miniProgramAppId');
         $mpPrefixStr = Constant::MINI_PROGRAM_PREFIX_STR;
         $mpMiddleStr = Constant::MINI_PROGRAM_MIDDLE_STR;
+        $array       = [
+            'button' => []
+        ];
         $res         = [];
         if ( !empty($result)) {
 
@@ -92,11 +122,15 @@ class MenuController
             }
         }
 
-        $config = model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer'], '*');
         $wechat = new WechatUtilNew($config);
-        $result = $wechat->createMenu($array);
+        if ($tagId) {
+            $array['matchrule'] = ['tag_id' => $tagId];
 
-        return json($result);
+            return $wechat->createConMenu($array);
+        } else {
+            print_r($array);exit();
+            return $wechat->createMenu($array);
+        }
     }
 
     private function switchType($type)

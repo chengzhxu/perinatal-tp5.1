@@ -109,6 +109,13 @@ const GET_USER_LIST_BY_TAG="https://api.weixin.qq.com/cgi-bin/user/tag/get?acces
     //删除用户标签
 const DELETE_USER_TAG = "https://api.weixin.qq.com/cgi-bin/tags/delete?access_token=%s";
 
+//批量给用户打标签
+const BATCH_TAGS = "https://api.weixin.qq.com/cgi-bin/tags/members/batchtagging?access_token=%s";
+
+//批量取消用户标签
+const BATCH_UN_TAGS = "https://api.weixin.qq.com/cgi-bin/tags/members/batchuntagging?access_token=%s";
+
+
     /**
      * ###群发相关接口
      */
