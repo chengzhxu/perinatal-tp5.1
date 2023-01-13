@@ -101,10 +101,18 @@ class WeightController extends UserInfoController
         $data        = $weightArray['data'];
 
         if ( !empty($data)) {
-            $idList          = array_column($data, 'consumerId');
+            $idList = array_column($data, 'consumerId');
+
+            $deliveryRes = [];
+            foreach ($idList as $cid) {
+                $deliveryRes[$cid] = findConsumerLastDeliveryId($cid);
+            }
+
             $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
             $pregnancy       = [];
             foreach ($pregnancyWeight as $item => $value) {
+                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
+
                 $pregnancy[$value['consumerId']] = $value;
             }
 
