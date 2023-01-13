@@ -19,7 +19,7 @@ use app\utils\Constant;
 
 class ScreeningStatistics
 {
-    protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => "", "groupLabel" => "", "illnessLabel" => ""];
+    protected static $result = ['isReady' => 0, 'isSave' => 0, 'diyMsg' => "", "groupLabel" => "", "illnessLabel" => NULL];
 
     public static function gdm($consumerId, $outpatientId = 1, $birthId = '')
     {
@@ -36,7 +36,10 @@ class ScreeningStatistics
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
             if ($item['current_group']) $result['groupLabel'] = Constant::GROUP_LIST[$item['current_group']];
-            if ($item['illness_label']) $result['illnessLabel'] = json_decode($item['illness_label'], TRUE);
+            if ($item['illness_label']) {
+                $illnessLabel           = json_decode($item['illness_label'], TRUE);
+                $result['illnessLabel'] = array_unique($illnessLabel);
+            }
             $msg = EvalPushTemplateModel::where(
                 ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
             )->find();
