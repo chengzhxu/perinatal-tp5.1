@@ -121,7 +121,7 @@ class RiskScreeningController extends UserInfoController
         $count  = $weiXin->countCommon('t_risk_screening_result',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($count == 0) {
-            self::returnMsg(5602, [], '该患者未完成高危筛查报告');
+            self::returnMsg(5602, [], '该患者未完成营养风险筛查');
         }
 
         $userInfo = WxConsumerInfoRepo::getConsumerBy($consumerId);
