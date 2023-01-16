@@ -723,6 +723,7 @@ class InterventionController extends UserInfoController
             'food_exchange'           => json_encode($foodList, JSON_UNESCAPED_UNICODE),
             'is_send'                 => $data['type'],
             'is_print'                => $data['isPrint'],
+            'is_save'                 => 1,
             'current_weight'          => $lastWeight['weight'],
             'distribution_list'       => json_encode($data['distributionList']),
             'weight_ratio'            => $data['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
@@ -752,7 +753,7 @@ class InterventionController extends UserInfoController
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
-        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
+        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSave' => 1 ,'isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
 
         //todo 同步OGTT
         if ( !empty($data['ogtt'])) (new InterventionService())->rewriteLastOgtt($data['consumer_id'], $data['ogtt'], $this->userInfo['id'], $birthId);

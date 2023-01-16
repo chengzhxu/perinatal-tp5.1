@@ -83,7 +83,7 @@ class RiskScreeningController extends UserInfoController
 
         if ( !empty($res)) {
             $birthService = new BirthService();
-            $model = new Weixin();
+            $model        = new Weixin();
             foreach ($res as $item => $value) {
                 $res[$item]['age'] = birthday($value['birthDate'], '-');
                 // 根据末次生理期算出孕周，预产期
@@ -229,8 +229,8 @@ class RiskScreeningController extends UserInfoController
         $report = $weiXin->queryCommon('t_risk_screening_result',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
         if ($report) {
-            $weiXin->updateCommon('t_risk_screening_result', ['id' => $report['id']], ['is_send' => 1, 'sender' => $this->userInfo['id']]);
-            (new ReportCollectService())->syncReport($consumerId, $report['id'], 'risk', ['isSend' => 1, 'sender' => $this->userInfo['id']]);
+            $weiXin->updateCommon('t_risk_screening_result', ['id' => $report['id']], ['is_save' => 1, 'is_send' => 1, 'sender' => $this->userInfo['id']]);
+            (new ReportCollectService())->syncReport($consumerId, $report['id'], 'risk', ['isSave' => 1, 'isSend' => 1, 'sender' => $this->userInfo['id']]);
         }
 
         $array = [
@@ -260,6 +260,50 @@ class RiskScreeningController extends UserInfoController
             Constant::INSTRUCT_TYPE[$consumerInfo['pregnancyState']]['risk'],
             $this->userInfo['relOutpatientId'],
             1);
+
+        self::returnMsg();
+    }
+
+
+    /**
+     * 方法描述 打印高危筛查报告
+     *
+     * @param Request $request
+     * @name time
+     * @author   zhd
+     * @date 2021-04-28 13:49:30
+     */
+    public function printRiskScreening(Request $request)
+    {
+
+        $consumerId = $request->put("consumerId", '');
+        if ($consumerId == '') {
+            self::returnMsg(4400);
+        }
+
+        $consumerInfo = (new InterventionModel())->selectConsumerInfo($consumerId);
+        if (empty($consumerInfo) || $consumerInfo == NULL) {
+            self::returnMsg(5601);
+        }
+        $birthId = $request->put('deliveryId', '');
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $weiXin = new Weixin();
+        $report = $weiXin->queryCommon('t_risk_screening_result',
+            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
+        if ($report) {
+            $weiXin->updateCommon('t_risk_screening_result', ['id' => $report['id']], ['is_save' => 1, 'is_print' => 1]);
+            (new ReportCollectService())->syncReport($consumerId, $report['id'], 'risk', ['isSave' => 1, 'isPrint' => 1]);
+
+            $weiXin->insertCommon('t_log_print',
+                [
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'doctor_id'   => $this->userInfo['id'],
+                    'report_type' => Constant::RISK,
+                    'report_id'   => $report['id'],
+                ]);
+        }
 
         self::returnMsg();
     }

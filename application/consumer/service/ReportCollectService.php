@@ -52,7 +52,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_risk_screening_result',
-                    'col'  => ', sender, group_label, is_audio',
+                    'col'  => ', sender, is_save, is_print, group_label, is_audio',
                     'type' => 'risk',
                 ],
                 [
@@ -62,7 +62,7 @@ class ReportCollectService
                 ],
                 [
                     'tab'  => 't_log_intervention',
-                    'col'  => ', is_print, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
+                    'col'  => ', is_print, is_save, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
                     'type' => 'gdm',
                 ],
                 [
@@ -390,7 +390,14 @@ class ReportCollectService
                         $signType        = 3;
                         $signIsOnly      = 1;
                     } else if ($params['type'] == 2) {                //打印
-                        $cSet['is_print'] = 1;
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint        = [
+                            'consumer_id' => $params['consumerId'],
+                            'delivery_id' => $deliveryId,
+                            'doctor_id'   => $docInfo['id'],
+                            'report_type' => Constant::RISK,
+                            'report_id'   => $params['reportId'],
+                        ];
                     }
                     $tab = 't_risk_screening_result';
                     break;
