@@ -847,13 +847,15 @@ class JobController
 
             if ($hospitalIdArr) {
 
-                $where = [['id', 'in', $hospitalIdArr]];
+                $hospitalIds = implode(',', $hospitalIdArr);
+                $where       = [['id', 'in', $hospitalIdArr]];
                 $model->updateCommon('t_hospital', $where, ['version_type' => $versionType]);
 
-                $config    = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
-                $wechatObj = new WechatUtilNew($config);
-                $tagId     = $wechatObj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
-                if ($tagId) {
+                $config     = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+                $wechatObj  = new WechatUtilNew($config);
+                $payTagId   = $wechatObj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+                $unPayTagId = $wechatObj->createTag(Constant::HOSPITAL_UN_PAY_TAG_NAME, Constant::HOSPITAL_UN_PAY_TAG_KEY);
+                if ($payTagId && $unPayTagId) {
                     $sql     = "select userInfo.openid 
                                     from t_wx_consumer_info consumerInfo 
                                     inner join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0 and userInfo.user_type = 1 and userInfo.subscribe_status = 1
@@ -869,34 +871,27 @@ class JobController
                                     inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source 
                                     inner join t_hospital hospital on hospitalOutpatient.hospital_id = hospital.id 
                                     inner join t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id 
-                                    where  hospital.id = 17 group by userInfo.openid order by consumerInfo.id desc ";
+                                    where  hospital.id in ({$hospitalIds}) group by userInfo.openid order by consumerInfo.id desc ";
                     $userRes = $model->queryBySql($sql);
 
-                    $method = "batchUnTagging";
                     if ($versionType == HospitalModel::VERSION_TYPE_PAY) {               //付费版打标签
-                        $method = "batchTagging";
+                        $batchTag   = $payTagId;
+                        $unBatchTag = $unPayTagId;
+                    } else {
+                        $batchTag   = $unPayTagId;
+                        $unBatchTag = $payTagId;
                     }
                     $openidList = [];
                     foreach ($userRes as $key => $row) {
                         $openidList[] = $row['openid'];
                         if ($key % 30 === 0 && $key != 0) {
-                            $res = $wechatObj->{$method}($openidList, $tagId);
-                            if ( !$res) {         //批量操作失败 - 单个操作
-                                foreach ($openidList as $openid){
-                                    $wechatObj->{$method}([$openid], $tagId);
-                                }
-                            }
+                            $this->batchOpenidTag($openidList, $batchTag, $unBatchTag, $wechatObj);
 
                             $openidList = [];
                         }
                     }
                     if ($openidList) {
-                        $res = $wechatObj->{$method}($openidList, $tagId);
-                        if ( !$res) {         //批量操作失败 - 单个操作
-                            foreach ($openidList as $openid){
-                                $wechatObj->{$method}([$openid], $tagId);
-                            }
-                        }
+                        $this->batchOpenidTag($openidList, $batchTag, $unBatchTag, $wechatObj);
                     }
                 } else {
                     self::returnMsg(810001, [], '标签创建/获取失败');
@@ -905,11 +900,30 @@ class JobController
 
             self::returnMsg(200);
         } catch (\Exception $e) {
-            print_r($e);
-            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
+    }
+
+    private function batchOpenidTag($openidList = [], $tagId = 0, $unTagId = 0, $wechatObj = NULL)
+    {
+        if ( !$wechatObj) {
+            $config    = (new Weixin())->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+            $wechatObj = new WechatUtilNew($config);
+        }
+
+        $res = $wechatObj->batchTagging($openidList, $tagId);
+        if ( !$res) {         //批量操作失败 - 单个操作
+            foreach ($openidList as $openid) {
+                $wechatObj->batchTagging([$openid], $tagId);
+            }
+        }
+        $unRes = $wechatObj->batchUnTagging($openidList, $unTagId);
+        if ( !$unRes) {         //批量操作失败 - 单个操作
+            foreach ($openidList as $openid) {
+                $wechatObj->batchUnTagging([$openid], $unTagId);
+            }
         }
     }
 

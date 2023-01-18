@@ -128,7 +128,6 @@ class MenuController
 
             return $wechat->createConMenu($array);
         } else {
-            print_r($array);exit();
             return $wechat->createMenu($array);
         }
     }

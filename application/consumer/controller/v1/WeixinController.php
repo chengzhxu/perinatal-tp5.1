@@ -647,10 +647,11 @@ class WeixinController
     {
         if ( !$hospitalId || !$openid) return FALSE;
 
-        $obj   = new WechatUtilNew($this->wechat_config);
-        $tagId = $obj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+        $obj        = new WechatUtilNew($this->wechat_config);
+        $payTagId   = $obj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+        $unPayTagId = $obj->createTag(Constant::HOSPITAL_UN_PAY_TAG_NAME, Constant::HOSPITAL_UN_PAY_TAG_KEY);
 
-        if ($tagId) {
+        if ($payTagId && $unPayTagId) {
             $model = new Weixin();
             if ( !is_numeric($hospitalVersionType)) {
                 $hospital            = $model->queryCommon('t_hospital', ['id' => $hospitalId], 'version_type');
@@ -658,9 +659,11 @@ class WeixinController
             }
 
             if ($hospitalVersionType == HospitalModel::VERSION_TYPE_PAY) {
-                $obj->batchTagging([$openid], $tagId);
+                $obj->batchTagging([$openid], $payTagId);
+                $obj->batchUnTagging([$openid], $unPayTagId);
             } else {
-                $obj->batchUnTagging([$openid], $tagId);
+                $obj->batchTagging([$openid], $unPayTagId);
+                $obj->batchUnTagging([$openid], $payTagId);
             }
         }
     }
