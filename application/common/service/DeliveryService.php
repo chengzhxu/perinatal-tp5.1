@@ -112,7 +112,7 @@ class DeliveryService
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
 
                 $pregnancyWeight = $deliveryInfo['pregnancy_weight'] ? $deliveryInfo['pregnancy_weight'] : $consumer['pregnancy_weight'];
-                $this->initDeliveryWeight($consumerId, 0, $consumer['height'], $pregnancyWeight);
+                $this->initDeliveryWeight($consumerId, 0, $consumer['height'], $pregnancyWeight, NULL, $weiXin);
             }
             Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId), 0);
 
@@ -360,19 +360,10 @@ class DeliveryService
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
 
-            $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual']);
+            $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual'], $model);
 
-            $weightWhere = ['consumer_id' => $params['consumerId'], 'delivery_id' => $deliveryId,
-                            'is_delete'   => 0, 'record_date' => date('Y-m-d')
-            ];
             if ( !empty($params['nowWeight'])) {
-                $weightInfo = $model->queryCommon('t_consumer_weight', $weightWhere, 'id, weight');
-                if ( !$weightInfo) {
-                    $weightWhere['weight'] = $params['nowWeight'];
-                    $model->insertCommon('t_consumer_weight', $weightWhere);
-                } else if ($weightInfo['weight'] != $params['nowWeight']) {
-                    $model->updateCommon('t_consumer_weight', ['id' => $weightInfo['id']], ['weight' => $params['nowWeight']]);
-                }
+                $this->recordConsumerWeight($params['consumerId'], $deliveryId, $params['nowWeight'], '', $model);
             }
 
             Db::commit();
@@ -388,9 +379,9 @@ class DeliveryService
     }
 
 
-    private function initDeliveryWeight($consumerId, $deliveryId = 0, $height, $pregnancyWeight, $lastMenstrual = NULL)
+    private function initDeliveryWeight($consumerId, $deliveryId = 0, $height, $pregnancyWeight, $lastMenstrual = NULL, $model = NULL)
     {
-        $model = new Weixin();
+        if ( !$model) $model = new Weixin();
 
         $count         = $model->countCommon('t_consumer_pregnancy_weight',
             ['consumer_id' => $consumerId, 'delivery_id' => $deliveryId, 'is_delete' => 0, 'op_status' => 0]);
@@ -409,6 +400,25 @@ class DeliveryService
             $consumer->last_menstrual   = $lastMenstrual;
             $consumer->pregnancy_weight = $pregnancyWeight;
             $weightService->resetWeight($consumer, $deliveryId);
+        }
+    }
+
+    private function recordConsumerWeight($consumerId = 0, $birthId = '', $weight = 0, $date = '', $model = NULL)
+    {
+        if ( !$consumerId || !$birthId || !$weight) return FALSE;
+        if ( !$date) $date = date('Y-m-d');
+        if ( !$model) $model = new Weixin();
+
+        $weightWhere = ['consumer_id' => $consumerId, 'delivery_id' => $birthId,
+                        'is_delete'   => 0, 'record_date' => $date
+        ];
+
+        $weightInfo = $model->queryCommon('t_consumer_weight', $weightWhere, 'id, weight');
+        if ( !$weightInfo) {
+            $weightWhere['weight'] = $weight;
+            $model->insertCommon('t_consumer_weight', $weightWhere);
+        } else if ($weightInfo['weight'] != $weight) {
+            $model->updateCommon('t_consumer_weight', ['id' => $weightInfo['id']], ['weight' => $weight]);
         }
     }
 
@@ -706,6 +716,9 @@ class DeliveryService
             $delivery = $model->queryCommon('t_delivery_result', $where, '*');
             if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
 
+            $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], 'height');
+            if ( !$consumer) return ['code' => 710002, 'msg' => '未找到对应的用户信息'];
+
             $isBorn = !empty($params['is_born']) ? $params['is_born'] : $delivery['is_born'];
 
             $set         = [];
@@ -805,8 +818,8 @@ class DeliveryService
         }
 
         if ($isWeight) {
-            $consumer = WxConsumerInfoRepo::getConsumerBy($delivery['consumer_id']);
-            (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight'], '', $params['deliveryId']);
+            $this->recordConsumerWeight($delivery['consumer_id'], $params['deliveryId'], $params['nowWeight'], '', $model);
+            $this->initDeliveryWeight($delivery['consumer_id'], $params['deliveryId'], $consumer['height'], $params['pregnancyWeight'], $params['pregnancyDate'], $model);
         }
 
         return ['code' => 200, 'msg' => ''];
