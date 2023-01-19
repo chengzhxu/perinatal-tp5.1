@@ -770,11 +770,6 @@ class DeliveryService
             }
             if ($set) $model->updateCommon('t_delivery_result', ['id' => $params['deliveryId']], $set);
 
-            if ($isWeight) {
-                $consumer = WxConsumerInfoRepo::getConsumerBy($delivery['consumer_id']);
-                (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight'], '', $params['deliveryId']);
-            }
-
             if (isset($params['babyInfo'])) {
                 $lastMenstrual = isset($params['pregnancyDate']) ? $params['pregnancyDate'] : $delivery['pregnancy_date'];
                 $deliveryTime  = isset($params['deliveryTime']) ? $params['deliveryTime'] : $delivery['delivery_time'];
@@ -807,6 +802,11 @@ class DeliveryService
             Db::rollback();
 
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        if ($isWeight) {
+            $consumer = WxConsumerInfoRepo::getConsumerBy($delivery['consumer_id']);
+            (new WeightService())->day($consumer, date('Y-m-d'), $params['nowWeight'], '', $params['deliveryId']);
         }
 
         return ['code' => 200, 'msg' => ''];
