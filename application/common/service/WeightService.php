@@ -464,23 +464,47 @@ class WeightService
     {
         $curves = ConsumerPregnancyWeightRepo::weightCurve($consumerId, $birthId);
 
-        return array_map(function (&$item) {
-            if (is_null($item['weightChange']) || $item['weightChange'] === '') {
-                $item['weightChange'] = '';
-            } else if ($item['weightChange'] == '0.00') {
-                $item['weightChange'] = 0;
+        $result          = [];
+        $gestationAgeArr = [];
+        foreach ($curves as $item) {
+            if ( !in_array($item['gestationAge'], $gestationAgeArr)) {
+                $gestationAgeArr[] = $item['gestationAge'];
+                if (is_null($item['weightChange']) || $item['weightChange'] === '') {
+                    $item['weightChange'] = '';
+                } else if ($item['weightChange'] == '0.00') {
+                    $item['weightChange'] = 0;
+                }
+
+                $item['gestationAge'] = strval($item['gestationAge']);
+
+                //去除小数末尾的0
+                $item['lowLimit']     = floatval($item['lowLimit']);
+                $item['upperLimit']   = floatval($item['upperLimit']);
+                $item['midlineLimit'] = floatval($item['midlineLimit']);
+
+                $result[] = $item;
             }
+        }
 
-            $item['gestationAge'] = strval($item['gestationAge']);
+        return $result;
 
-            //去除小数末尾的0
-            $item['lowLimit']     = floatval($item['lowLimit']);
-            $item['upperLimit']   = floatval($item['upperLimit']);
-            $item['midlineLimit'] = floatval($item['midlineLimit']);
-
-            return $item;
-
-        }, $curves);
+//        return array_map(function (&$item) {
+//            if (is_null($item['weightChange']) || $item['weightChange'] === '') {
+//                $item['weightChange'] = '';
+//            } else if ($item['weightChange'] == '0.00') {
+//                $item['weightChange'] = 0;
+//            }
+//
+//            $item['gestationAge'] = strval($item['gestationAge']);
+//
+//            //去除小数末尾的0
+//            $item['lowLimit']     = floatval($item['lowLimit']);
+//            $item['upperLimit']   = floatval($item['upperLimit']);
+//            $item['midlineLimit'] = floatval($item['midlineLimit']);
+//
+//            return $item;
+//
+//        }, $curves);
     }
 
     /**

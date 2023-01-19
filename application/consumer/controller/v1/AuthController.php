@@ -267,7 +267,7 @@ class AuthController extends Controller
                     'deliveryParams' => $deliveryData,
                     'deliveryRes'    => $deliveryRes
                 ];
-                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ ".__METHOD__." ]" . json_encode($logInfo, JSON_UNESCAPED_UNICODE), 'log');
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($logInfo, JSON_UNESCAPED_UNICODE), 'log');
 //                $deliveryMsg = !empty($deliveryRes['msg']) ? $deliveryRes['msg'] : '胎次记录失败';
 //                self::returnMsg(5002, [], $deliveryMsg);
             }
@@ -285,8 +285,14 @@ class AuthController extends Controller
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
-            $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
-            $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $birthId);
+            $bmi   = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
+            $count = $weiXin->countCommon('t_consumer_pregnancy_weight',
+                ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0]);
+            if ($count == 0) {
+                $weightService->resetCurve($userInfo['id'], $bmi, FALSE, $birthId);
+            } else {
+                $weightService->resetCurve($userInfo['id'], $bmi, TRUE, $birthId);
+            }
         }
 
         // 完善信息后给用户推送客服信息
