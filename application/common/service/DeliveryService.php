@@ -355,7 +355,7 @@ class DeliveryService
             ];
             if ( !empty($params['nowWeight'])) $delivery['now_weight'] = $params['nowWeight'];
             $deliveryId = $model->insertCommon('t_delivery_result', $delivery);
-            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ ".__METHOD__." ]" . json_encode(['insertDeliveryData' => $delivery], JSON_UNESCAPED_UNICODE), 'log');
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode(['insertDeliveryData' => $delivery], JSON_UNESCAPED_UNICODE), 'log');
             Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $params['consumerId']), $deliveryId);
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
@@ -719,6 +719,7 @@ class DeliveryService
             if (isset($params['pregnancyDate'])) {
                 $set['pregnancy_date']         = $params['pregnancyDate'];
                 $consumerSet['last_menstrual'] = $params['pregnancyDate'];
+                $isWeight                      = TRUE;
             }
             if (isset($params['deliveryTime'])) $set['delivery_time'] = date('Y-m-d', strtotime($params['deliveryTime']));
             if (isset($params['registrationNumber'])) {
@@ -728,6 +729,7 @@ class DeliveryService
             if (isset($params['pregnancyWeight'])) {
                 $set['pregnancy_weight']         = $params['pregnancyWeight'];
                 $consumerSet['pregnancy_weight'] = $params['pregnancyWeight'];
+                $isWeight                        = TRUE;
             }
             if (isset($params['nowWeight'])) {
                 $set['now_weight']         = $params['nowWeight'];
