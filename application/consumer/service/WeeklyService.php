@@ -35,16 +35,16 @@ class WeeklyService
                 $babyInfo  = $model->queryCommon('t_delivery_baby_info', $babyWhere, 'gender');
                 $gender    = !empty($babyInfo['gender']) ? $babyInfo['gender'] : 1;
                 if ($date < $delivery['delivery_time']) {
-                    $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']);
+                    $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
                     $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
                 } else {
-                    $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']);
+                    $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
                     $weeklyInfo = $this->fetchInfoByChild($diffDay, $gender, $model);
                     $pStatus    = 1;
                 }
             } else {                                      //未出生
                 $maxDays = 280;     //todo 获取胎儿最大天数
-                $diffDay = DateUtil::strDateDiff($date, $delivery['pregnancy_date']);
+                $diffDay = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
                 if ($diffDay > $maxDays) {
                     $diffDay    = $diffDay - $maxDays;
                     $weeklyInfo = $this->fetchInfoByChild($diffDay, 1, $model);
