@@ -439,3 +439,12 @@ Route::group(['name' => ':version/consumer/blood/pressure'], function () {
     Route::rule('item', 'consumer/:version.bloodPressure/findItemById', 'get|options');     //指定血压记录
     Route::rule('del', 'consumer/:version.bloodPressure/delItem', 'post|options');     //删除血压记录
 })->middleware(['log', 'cors', 'token']);
+
+
+//孕育日历（千日）
+Route::group(['name' => ':version/consumer/weekly'], function () {
+    // 指定日期详情
+    Route::rule('day', 'consumer/:version.weekly/index', 'get|options');
+    // 完成指定日期任务
+    Route::rule('complete', 'consumer/:version.weekly/completeTask', 'post|options');
+})->middleware(['log', 'cors', 'token']);
