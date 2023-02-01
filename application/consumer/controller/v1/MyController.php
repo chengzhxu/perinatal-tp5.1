@@ -128,12 +128,16 @@ class MyController extends Controller
         $lastBirth        = (new DeliveryService())->findLastBirth($consumerId, 'delivery_time', FALSE);
         $lastDeliveryTime = $lastBirth ? $lastBirth['delivery_time'] : '';
 
+        $groupLabel = '';
+        if ($userInfo['group_label']) $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$userInfo['group_label']];
+
         $data = [
             'info' => [
                 'avatar'             => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
                 'real_name'          => $userInfo['real_name'],
                 'birth_date'         => $userInfo['birth_date'],
                 'mobile'             => CommonUtil::hideMobile($userInfo['mobile']),
+                'groupLabel'         => $groupLabel,
                 'educational_level'  => $userInfo['educational_level'],
                 'sex'                => $userInfo['sex'],
                 'pregnancyState'     => $userInfo['pregnancy_state'],
