@@ -66,6 +66,9 @@ class WeeklyService
                     $isComplete = 1;
                 }
                 $task['isComplete'] = $isComplete;
+
+                // 用户参与情况
+                $task['joinRes'] = $this->fetchTaskJoin($task['tId']);
             }
 
             $result = [
@@ -234,6 +237,45 @@ class WeeklyService
             ->select();
 
         return $res ? array_column($res, 'taskId') : [];
+    }
+
+
+    private function fetchTaskJoin($id = 0)
+    {
+        $model = new Weixin();
+
+        $sql      = "select count(consumer_id) count from t_pregnate_weekly_complete_task 
+                        where is_delete = 0 and id = {$id} group by consumer_id";
+        $countRes = $model->queryBySql($sql);
+        $count    = $countRes ? $countRes[0]['count'] : 0;
+
+        $headImgSql = "select u.head_img_url from t_pregnate_weekly_complete_task t
+                        inner join t_wx_consumer_info c on c.id = t.consumer_id 
+                        inner join t_wx_user_info u on u.id = c.user_id 
+                        where t.is_delete = 0 
+                        group by t.consumer_id limit 10";
+        $headImgRes = $model->queryBySql($headImgSql);
+        if (count($headImgRes) < 10) {
+            $diffCount = 10 - count($headImgRes);
+            $hiSql     = "select head_img_url from t_wx_user_info where head_img_url is not null";
+            if ($headImgRes) {
+                $hiArr = "'" . implode("','", array_column($headImgRes, 'head_img_url')) . "'";
+                $hiSql .= " and head_img_url not in ({$hiArr})";
+            }
+            $hiSql       .= " limit " . $diffCount;
+            $initHeadImg = $model->queryBySql($hiSql);
+            for ($i = 0; $i < $diffCount; $i++) {
+                $headImgRes[] = $initHeadImg[$i];
+            }
+        }
+
+        $baseCount = $count * 3 + 235;
+        $joinCount = $baseCount > 10000 ? intval($baseCount / 1000) * 1000 . '+' : $baseCount;
+
+        return [
+            'joinCount'  => $joinCount,
+            'headImgRes' => array_column($headImgRes, 'head_img_url')
+        ];
     }
 
 
