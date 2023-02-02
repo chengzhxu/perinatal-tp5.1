@@ -3,6 +3,7 @@
 namespace app\consumer\service;
 
 use app\common\model\Weixin;
+use app\consumer\model\PregnateTaskModel;
 use app\utils\DateUtil;
 use think\Db;
 use think\facade\Log;
@@ -53,6 +54,16 @@ class WeeklyService
                     $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
                 }
             }
+            if ( !$weeklyInfo) return ['code' => 710002, 'msg' => '日期选择错误，获取日历信息失败'];
+
+            if ($weeklyInfo['type'] == 0) {
+                $dueDate                    = dueDate($delivery['pregnancy_date']);
+                $weeklyInfo['age']          = gestationalWeek($delivery['pregnancy_date'], strtotime($date));   //孕周
+                $weeklyInfo['diffBornDays'] = DateUtil::strDateDiff($dueDate, $date);   //离出生天数
+            } else if ($delivery['delivery_time']) {
+                list($y, $m, $d) = gestationalAge($delivery['delivery_time'], $date);
+                $weeklyInfo['age'] = ($y > 0 ? $y . '岁' : '') . ($m > 0 ? $m . '月' : '') . ($d > 0 ? $d . '天' : ''); //月龄
+            }
 
             //获取每日任务及完成度
             $taskList          = $this->fetchTaskByDays($diffDay, $pStatus);
@@ -65,7 +76,8 @@ class WeeklyService
                     $completeTaskCount++;
                     $isComplete = 1;
                 }
-                $task['isComplete'] = $isComplete;
+                $task['isComplete']   = $isComplete;
+                $task['taskTypeName'] = PregnateTaskModel::fetchTaskType($task['taskType']);
 
                 // 用户参与情况
                 $task['joinRes'] = $this->fetchTaskJoin($task['tId']);
@@ -142,7 +154,10 @@ class WeeklyService
                     mother_keyword motherKeyword, baby_introduce babyIntroduce, mother_introduce motherIntroduce';
 
         $res = $model->queryCommon('pregnant_weekly_baby', $where, $field);
-        if ($res) $res['type'] = 1;
+        if ($res) {
+            $res['type']       = 0;
+            $res['babyWeight'] = strval($res['babyWeight']);
+        }
 
         return $res;
     }
@@ -165,7 +180,7 @@ class WeeklyService
         $res = $model->queryCommon('pregnant_weekly_child', $where, $field);
         if ($res) {
             $res['babyInfo'] = json_decode($res['babyInfo'], TRUE);
-            $res['type']     = 2;
+            $res['type']     = 1;
         }
 
         return $res;
