@@ -264,14 +264,15 @@ class WeeklyService
         $countRes = $model->queryBySql($sql);
         $count    = $countRes ? $countRes[0]['count'] : 0;
 
+        $headImgCount = 4;
         $headImgSql = "select u.head_img_url from t_pregnate_weekly_complete_task t
                         inner join t_wx_consumer_info c on c.id = t.consumer_id 
                         inner join t_wx_user_info u on u.id = c.user_id 
                         where t.is_delete = 0 
-                        group by t.consumer_id limit 10";
+                        group by t.consumer_id limit " . $headImgCount;
         $headImgRes = $model->queryBySql($headImgSql);
-        if (count($headImgRes) < 10) {
-            $diffCount = 10 - count($headImgRes);
+        if (count($headImgRes) < $headImgCount) {
+            $diffCount = $headImgCount - count($headImgRes);
             $hiSql     = "select head_img_url from t_wx_user_info where head_img_url is not null";
             if ($headImgRes) {
                 $hiArr = "'" . implode("','", array_column($headImgRes, 'head_img_url')) . "'";
