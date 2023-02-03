@@ -298,7 +298,7 @@ class WeeklyService
             'wt.is_delete'   => 0,
         ];
         $field = 'wt.id taskId, task.id tId, task.title, task.desc, task.type taskType, task.text,
-                    task.cover, task.link, task.extend';
+                    task.cover, task.link, task.extend, task.label taskLabel, task.label_icon taskLabelIcon';
 
         return Db::name('t_pregnate_task')->alias('task')
             ->join('t_pregnate_weekly_task wt', 'wt.task_id = task.id')
