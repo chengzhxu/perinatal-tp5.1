@@ -142,6 +142,98 @@ class WeeklyService
         }
     }
 
+
+    /**
+     * 任务完成情况
+     */
+    public function completionTaskInfo(array $params, $consumerId = 0, $birthId = '')
+    {
+        try {
+            if ( !$consumerId) return ['code' => 710001, 'msg' => '用户信息获取失败'];
+            $beginDate = !empty($params['beginDate']) ? $params['beginDate'] : '';
+            $endDate   = !empty($params['endDate']) ? $params['endDate'] : '';
+
+            if ( !$beginDate || !$endDate) return ['code' => 710001, 'msg' => '日期传入失败'];
+
+            $diffDays = DateUtil::strDateDiff($endDate, $beginDate);
+            if ($diffDays < 0) return ['code' => 710001, 'msg' => '日期选择异常'];
+            if ($diffDays > 50) return ['code' => 710001, 'msg' => '日期跨度不能超过50天'];
+
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            $model = new Weixin();
+
+            $deliveryField = 'is_born, pregnancy_date, delivery_time';
+            $delivery      = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
+            if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
+
+            if ($beginDate < $delivery['pregnancy_date']) $beginDate = $delivery['pregnancy_date'];
+
+            $field   = " wt.days, wt.type, GROUP_CONCAT(wt.task_id ORDER BY wt.task_id) taskIds ";
+            $group   = " group by wt.days, wt.type ";
+            $taskSql = "select {$field} from t_pregnate_task t
+                        inner join t_pregnate_weekly_task  wt on wt.task_id = t.id 
+                        where t.is_delete = 0 and t.status = 1 
+                        and wt.is_delete = 0 and wt.status = 1 ";
+
+            $dueDate = $delivery['is_born'] == 1 ? $delivery['delivery_time'] : dueDate($delivery['pregnancy_date']);
+
+            if ($beginDate >= $dueDate) {
+                $bDays = DateUtil::strDateDiff($beginDate, $dueDate);
+                $eDays = DateUtil::strDateDiff($endDate, $dueDate);
+                $wtSql = " and wt.days >= " . $bDays . " and wt.days <= " . $eDays . " and wt.type = 1 ";
+            } else if ($endDate < $dueDate) {
+                $bDays = DateUtil::strDateDiff($beginDate, $delivery['pregnancy_date']);
+                $eDays = DateUtil::strDateDiff($endDate, $delivery['pregnancy_date']);
+                $wtSql = " and wt.days >= " . $bDays . " and wt.days <= " . $eDays . " and wt.type = 0 ";
+            } else {
+                $bDays = DateUtil::strDateDiff($beginDate, $delivery['pregnancy_date']);
+                $mDays = DateUtil::strDateDiff($endDate, $dueDate);
+                $wtSql = " and ((wt.days >= {$bDays} and wt.type = 0) or (wt.days <= {$mDays} and wt.type = 1)) ";
+            }
+            $taskSql .= $wtSql . $group;
+
+            $taskRes = $model->queryBySql($taskSql);                        //周期所有任务
+            $taskArr = [];
+            foreach ($taskRes as $row) {
+                $key           = $row['type'] . '-' . $row['days'];
+                $taskArr[$key] = $row['taskIds'];
+            }
+
+            $completeSql = "select {$field} from  t_pregnate_weekly_complete_task wt  
+                            where wt.is_delete = 0 and wt.delivery_id = {$birthId}" . $wtSql . $group;
+            $completeRes = $model->queryBySql($completeSql);
+            $completeArr = [];
+            foreach ($completeRes as $row) {
+                $key               = $row['type'] . '-' . $row['days'];
+                $completeArr[$key] = $row['taskIds'];
+            }
+
+            $result = [];
+            $date   = $beginDate;
+            while ($date <= $endDate) {
+                if ($date >= $dueDate) {
+                    $key = '1-' . (DateUtil::strDateDiff($date, $dueDate) + 1);
+                } else {
+                    $key = '0-' . (DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1);
+                }
+                $flag = 0;                      //未完成
+                if (isset($completeArr[$key])) {
+                    $flag = 1;                  //部分完成
+                    if (isset($taskArr[$key]) && $taskArr[$key] == $completeArr[$key]) $flag = 2;            //全部完成
+                }
+                $result[$date] = $flag;
+
+                $date = date('Y-m-d', strtotime("+1 day", strtotime($date)));
+            }
+
+            return ['code' => 200, 'msg' => '', 'data' => $result];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+    }
+
     /**
      * 获取孕妈日历信息
      */
@@ -265,12 +357,12 @@ class WeeklyService
         $count    = $countRes ? $countRes[0]['count'] : 0;
 
         $headImgCount = 4;
-        $headImgSql = "select u.head_img_url from t_pregnate_weekly_complete_task t
+        $headImgSql   = "select u.head_img_url from t_pregnate_weekly_complete_task t
                         inner join t_wx_consumer_info c on c.id = t.consumer_id 
                         inner join t_wx_user_info u on u.id = c.user_id 
                         where t.is_delete = 0 
                         group by t.consumer_id limit " . $headImgCount;
-        $headImgRes = $model->queryBySql($headImgSql);
+        $headImgRes   = $model->queryBySql($headImgSql);
         if (count($headImgRes) < $headImgCount) {
             $diffCount = $headImgCount - count($headImgRes);
             $hiSql     = "select head_img_url from t_wx_user_info where head_img_url is not null";

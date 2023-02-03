@@ -48,4 +48,23 @@ class WeeklyController extends Controller
         self::returnMsg($result['code'], [], $result['msg']);
     }
 
+
+    /**
+     * 任务完成情况
+     */
+    public function completionTaskInfo(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $params  = $request->param();
+        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+
+        $result = (new WeeklyService())->completionTaskInfo($params, $consumerId, $birthId);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
 }

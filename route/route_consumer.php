@@ -447,4 +447,6 @@ Route::group(['name' => ':version/consumer/weekly'], function () {
     Route::rule('day', 'consumer/:version.weekly/index', 'get|options');
     // 完成指定日期任务
     Route::rule('complete', 'consumer/:version.weekly/completeTask', 'post|options');
+    // 任务完成情况
+    Route::rule('completion', 'consumer/:version.weekly/completionTaskInfo', 'get|options');
 })->middleware(['log', 'cors', 'token']);
