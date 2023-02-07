@@ -479,13 +479,13 @@ class EvaluationService
      * @datetime 2019/9/19 20:40
      *
      */
-    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
+    public function getIllnessLabels($consumerId, $groupLabel, $birthId = '')
     {
-        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id, $birthId);
+        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumerId, $birthId);
 
         $constants = self::getConstants();
 
-        $groupLabels = $constants[$consumer->group_label];
+        $groupLabels = $constants[$groupLabel];
         foreach ($groupLabels as $key => $value) {
             if ( !in_array($key, $illnessLabels)) {
                 unset($groupLabels[$key]);
@@ -507,9 +507,9 @@ class EvaluationService
      */
     public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel, $birthId);
-
         $groupLabel = $consumer->group_label;
+        $illnessLabels = $this->getIllnessLabels($consumer->id, $groupLabel, $birthId);
+
         switch ($groupLabel) {
             case WxConsumerInfoModel::LOW_RISK_GROUP:
                 $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';

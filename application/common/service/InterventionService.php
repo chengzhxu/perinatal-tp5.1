@@ -114,6 +114,14 @@ class InterventionService
             if ($cHospital) $result['store'] = (new HospitalStoreService())->findStoreByHospital($cHospital['id'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
         }
 
+        //高危标签
+        $highRiskIllnessLabel = [];
+        if ($data['currentGroup'] == Constant::HIGH_RISK_GROUP) {
+            $illnessLabel = (new EvaluationService())->getIllnessLabels($consumerInfo['consumerId'], $data['currentGroup'], $birthId);
+            if ($illnessLabel) $highRiskIllnessLabel = array_values($illnessLabel);
+        }
+        $result['highRiskIllnessLabel'] = $highRiskIllnessLabel;
+
         return $result;
     }
 
@@ -144,6 +152,7 @@ class InterventionService
 
         }
 
+        $highRiskIllnessLabel = [];
         switch ($consumerInfo['groupLabel']) {
             case Constant::LOW_RISK_GROUP :
 
@@ -200,6 +209,12 @@ class InterventionService
                 unset($distribution['consumerInfo']['weightReport']);
 
                 $distribution['illness'] = $illness;
+
+                if ($consumerInfo['groupLabel'] == Constant::HIGH_RISK_GROUP) {
+                    $illnessLabel = (new EvaluationService())->getIllnessLabels($consumerInfo['consumerId'], $consumerInfo['groupLabel'], $birthId);
+                    if ($illnessLabel) $highRiskIllnessLabel = array_values($illnessLabel);
+                }
+                $distribution['highRiskIllnessLabel'] = $highRiskIllnessLabel;
 
                 return $distribution;
         }
