@@ -106,7 +106,7 @@ class InterventionService
         $consumerInfo['pregnancy']  = $week == 'mid' ? 'middle' : $week;
         $consumerInfo['groupLabel'] = $data['currentGroup'];
 
-        $result = $this->getGroupHandle($data, $consumerInfo);
+        $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
 
         //医院商城配置
         if ($isStore) {
@@ -220,8 +220,9 @@ class InterventionService
         }
     }
 
-    public function getGroupHandle($interventionInfo, $consumerInfo)
+    public function getGroupHandle($interventionInfo, $consumerInfo, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerInfo['consumerId']);
         /** 设置用户当时的生化指标 */
         $biochemical = [
             'physicalActivityLevel' => $interventionInfo['physicalActivityLevel'],
@@ -321,7 +322,9 @@ class InterventionService
                 $distribution['foodTemplateList'] = $this->queryDietTemplate();
 
                 // 加入体重数据
-                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
+                $distribution['weightReport']                   = $distribution['consumerInfo']['weightReport'];
+                $distribution['weightReport']['lastWeightInfo'] =
+                    (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['bmi'], $birthId);
                 unset($distribution['consumerInfo']['weightReport']);
                 $distribution['permissions'] = $permissions;
 
