@@ -206,6 +206,8 @@ class InterventionService
 
                 // 加入体重数据
                 $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
+                $distribution['weightReport']['lastWeightInfo'] =
+                (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['bmi'], $birthId);
                 unset($distribution['consumerInfo']['weightReport']);
 
                 $distribution['illness'] = $illness;
