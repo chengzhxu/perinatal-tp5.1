@@ -55,7 +55,7 @@ class MenuController
             $menuSql .= " and (FIND_IN_SET('all', tag_keys) or FIND_IN_SET('" . $tagKey . "', tag_keys)) ";
         }
         $menuSql .= " order by sort";
-        $result = $model->queryBySql($menuSql);
+        $result  = $model->queryBySql($menuSql);
 
         $mpUrl       = 'http://mp.weixin.qq.com';
         $appId       = config('app.miniProgramAppId');
@@ -92,6 +92,13 @@ class MenuController
                         if (stripos($jumpUrl, 'https') !== FALSE) $jumpUrl = $mpMiddleStr . urlencode($jumpUrl);
                         $item['pagepath'] = $mpPrefixStr . urlencode($jumpUrl);
                     }
+                    if ($buttonType == 'event') {
+                        $item = [
+                            'type' => 'click',
+                            'name' => $value['name'],
+                            'key'  => $value['value']
+                        ];
+                    }
 
                     $array['button'][] = $item;
                 } else {
@@ -110,6 +117,13 @@ class MenuController
                             $jumpUrl       = $v['value'];
                             if (stripos($jumpUrl, 'https') !== FALSE) $jumpUrl = $mpMiddleStr . urlencode($jumpUrl);
                             $item['pagepath'] = $mpPrefixStr . urlencode($jumpUrl);
+                        }
+                        if ($buttonType == 'event') {
+                            $item = [
+                                'type' => 'click',
+                                'name' => $v['name'],
+                                'key'  => $v['value']
+                            ];
                         }
 
                         $local[] = $item;
@@ -144,6 +158,9 @@ class MenuController
                 break;
             case 2:
                 $typeString = 'miniprogram';
+                break;
+            case 3:
+                $typeString = 'event';
                 break;
         }
 

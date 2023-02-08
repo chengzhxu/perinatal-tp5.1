@@ -343,6 +343,19 @@ class WeixinController
                 $this->insertAttentionLog($openid, 2, 2, ''); // 记录attentionlog
                 $this->operateUserInfo(['openid' => $openid, 'unsubscribe_time' => $createTime], 1);
                 break;
+            case "CLICK":
+                $key     = $object->EventKey;
+                $msgInfo = "";
+                switch ($key) {
+                    case Constant::CUSTOMER_SERVICE_KET;                //客服
+                        $msgInfo = $this->getCustomerSendMsg($openid);
+                        break;
+                    case Constant::HOSPITAL_SERVICE_KET:                //医院服务
+                        $msgInfo = $this->getHospitalServiceSendMsg($openid);
+                        break;
+                }
+                if ($msgInfo) $this->subSendCustomMpCardMsg($msgInfo);
+                break;
             default:
                 break;
         }
@@ -379,6 +392,32 @@ class WeixinController
 
         return '{"touser":"' . $openid . '","msgtype":"miniprogrampage","miniprogrampage":{"appid":"' .
             $appId . '","title":"' . $title . '","pagepath":"' . $linkUrl . '","thumb_media_id":"' . $mediaId . '"}}';
+    }
+
+    private function getCustomerSendMsg($openid)
+    {
+        $mediaUrl = config('view_replace_str')['__STATIC__'] . '/images/customer.png';;
+        $mediaRes = $this->uploadTempMedia($mediaUrl);
+        $mediaId  = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
+
+        $res = [
+            "touser"  => $openid,
+            "msgtype" => 'image',
+            "image"   => ["media_id" => $mediaId]
+        ];
+
+        return json_encode($res);
+    }
+
+    private function getHospitalServiceSendMsg($openid)
+    {
+        $res = [
+            "touser"  => $openid,
+            "msgtype" => "text",
+            "text"    => ["content" => Constant::HOSPITAL_SERVICE_TEXT]
+        ];
+
+        return json_encode($res, JSON_UNESCAPED_UNICODE);
     }
 
     public function getAccessToken()
