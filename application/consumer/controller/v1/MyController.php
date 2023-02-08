@@ -124,9 +124,8 @@ class MyController extends Controller
             $gestationalWeek = gestationalWeek($userInfo['last_menstrual']);
         }
 
-        //最近分娩日期
-        $lastBirth        = (new DeliveryService())->findLastBirth($consumerId, 'delivery_time', FALSE);
-        $lastDeliveryTime = $lastBirth ? $lastBirth['delivery_time'] : '';
+        //最近分娩状态
+        list($haveDelivery, $deliveryAge, $lastDeliveryTime) = (new DeliveryService())->fetchConsumerDeliveryStatus($consumerId);
 
         $groupLabel = '';
         if ($userInfo['group_label']) $groupLabel = WxConsumerInfoModel::GROUP_LABELS[$userInfo['group_label']];
@@ -153,6 +152,8 @@ class MyController extends Controller
                 'isConsumerPay'      => $isConsumerPay,
                 'hospitalName'       => $hospital['name'],
                 'gestationalWeek'    => $gestationalWeek,
+                'haveDelivery'       => $haveDelivery,
+                'deliveryAge'        => $deliveryAge,
                 'lastDeliveryTime'   => $lastDeliveryTime
             ],
         ];

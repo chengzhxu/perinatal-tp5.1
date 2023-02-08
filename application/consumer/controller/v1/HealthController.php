@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
+use app\common\service\DeliveryService;
 use app\common\service\EvaluationService;
 use app\common\service\HospitalStoreService;
 use app\common\service\StudioService;
@@ -168,10 +169,8 @@ class HealthController extends Controller
         $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_review' => 0, 'is_delete' => 0];
         if ($model->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
-        //是否有胎次记录
-        $haveDelivery  = 0;
-        $deliveryWhere = ['consumer_id' => $consumerId, 'is_delete' => 0];
-        if ($model->countCommon('t_delivery_result', $deliveryWhere)) $haveDelivery = 1;
+        //胎次状态
+        list($haveDelivery, $deliveryAge, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($consumerId);
 
         //会员到期时间
         //$vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
@@ -204,7 +203,9 @@ class HealthController extends Controller
             ],
             'fmMiniProgramFlag'   => $fmMiniProgramFlag,
             'store'               => $store,
-            'haveDelivery'        => $haveDelivery
+            'haveDelivery'        => $haveDelivery,
+            'deliveryAge'         => $deliveryAge,
+            'lastDeliveryDate'    => $deliveryDate
         ];
 
         $logArr = [
