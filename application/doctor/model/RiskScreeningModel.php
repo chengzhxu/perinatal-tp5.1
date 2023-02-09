@@ -24,7 +24,7 @@ class RiskScreeningModel
             ->alias('result')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
-            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id and delivery.id = result.delivery_id ')
             ->where(
                 [
                     'result.is_delete'           => 0,
@@ -51,7 +51,7 @@ class RiskScreeningModel
             consumerInfo.pregnancy_state pregnancyState,
             result.update_time screeningTime,
             result.group_label groupLabel')
-            ->order('result.update_time desc')
+            ->order('delivery.id, result.update_time desc')
             ->group('consumerInfo.id')
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
