@@ -51,7 +51,7 @@ class RiskScreeningModel
             consumerInfo.pregnancy_state pregnancyState,
             result.update_time screeningTime,
             result.group_label groupLabel')
-            ->order('delivery.id, result.update_time desc')
+            ->order('result.update_time desc')
             ->group('consumerInfo.id')
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
