@@ -893,7 +893,7 @@ class DeliveryService
     public function fetchConsumerDeliveryStatus($consumerId = 0)
     {
         $haveDelivery = 0;
-        $age          = '';
+        $age          = '非孕期';
         $deliveryDate = '';
 
         if ($consumerId) {
@@ -905,11 +905,7 @@ class DeliveryService
                     $age = gestationalWeek($delivery['pregnancy_date']);
                 } else if ($delivery['is_born'] == 1 && $deliveryDate) {
                     $days = DateUtil::strDateDiff(date('Y-m-d'), $deliveryDate) + 1;
-                    if ($days < 42) {
-                        $age = '产后' . $days . '天';
-                    } else {
-                        $age = '非孕期';
-                    }
+                    if ($days < 42) $age = '产后' . $days . '天';
                 }
             }
         }
