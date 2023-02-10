@@ -23,13 +23,14 @@ class WeeklyService
             $date  = !empty($params['date']) ? $params['date'] : date('Y-m-d');
             $model = new Weixin();
 
-            $deliveryField = 'is_born, pregnancy_date, delivery_time';
+            $deliveryField = 'id, is_born, pregnancy_date, delivery_time';
             if ( !$birthId) {
                 $delivery = (new DeliveryService())->findLastBirth($consumerId, $deliveryField);
             } else {
                 $delivery = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
             }
             if ( !$delivery) return ['code' => 710001, 'msg' => '用户胎次信息获取失败'];
+            $birthId = $delivery['id'];
             if ($date < $delivery['pregnancy_date']) return ['code' => 710002, 'msg' => '日期选择错误，不能早于怀孕日期'];
 
             //获取日历每日详情
@@ -167,7 +168,7 @@ class WeeklyService
 
             $model = new Weixin();
 
-            $deliveryField = 'is_born, pregnancy_date, delivery_time';
+            $deliveryField = 'id, is_born, pregnancy_date, delivery_time';
             if ( !$birthId) {
                 $delivery = (new DeliveryService())->findLastBirth($consumerId, $deliveryField);
             } else {
@@ -175,6 +176,7 @@ class WeeklyService
             }
             if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
 
+            $birthId = $delivery['id'];
             if ($beginDate < $delivery['pregnancy_date']) $beginDate = $delivery['pregnancy_date'];
 
             $field   = " wt.days, wt.type, GROUP_CONCAT(wt.task_id ORDER BY wt.task_id) taskIds ";
