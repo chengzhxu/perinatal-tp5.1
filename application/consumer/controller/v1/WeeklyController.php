@@ -21,9 +21,9 @@ class WeeklyController extends Controller
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $params  = $request->param();
-        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
-            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $params = $request->param();
+
+        $birthId = isset($params['deliveryId']) ? $params['deliveryId'] : $userInfo['birthId'];
 
         $result = (new WeeklyService())->fetchWeeklyByDelivery($params, $consumerId, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];
@@ -40,8 +40,7 @@ class WeeklyController extends Controller
         $consumerId = $userInfo['id'];
 
         $params  = $request->param();
-        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
-            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId = isset($params['deliveryId']) ? $params['deliveryId'] : $userInfo['birthId'];
 
         $result = (new WeeklyService())->completeDaysTask($params, $consumerId, $birthId);
 
@@ -58,8 +57,7 @@ class WeeklyController extends Controller
         $consumerId = $userInfo['id'];
 
         $params  = $request->param();
-        $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
-            ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
+        $birthId = isset($params['deliveryId']) ? $params['deliveryId'] : $userInfo['birthId'];
 
         $result = (new WeeklyService())->completionTaskInfo($params, $consumerId, $birthId);
         $data   = !empty($result['data']) ? $result['data'] : [];

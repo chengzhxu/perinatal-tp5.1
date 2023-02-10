@@ -3,6 +3,7 @@
 namespace app\consumer\service;
 
 use app\common\model\Weixin;
+use app\common\service\DeliveryService;
 use app\consumer\model\PregnateTaskModel;
 use app\utils\DateUtil;
 use think\Db;
@@ -19,13 +20,15 @@ class WeeklyService
         try {
             if ( !$consumerId) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-            $date = !empty($params['date']) ? $params['date'] : date('Y-m-d');
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-
+            $date  = !empty($params['date']) ? $params['date'] : date('Y-m-d');
             $model = new Weixin();
 
             $deliveryField = 'is_born, pregnancy_date, delivery_time';
-            $delivery      = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
+            if ( !$birthId) {
+                $delivery = (new DeliveryService())->findLastBirth($consumerId, $deliveryField);
+            } else {
+                $delivery = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
+            }
             if ( !$delivery) return ['code' => 710001, 'msg' => '用户胎次信息获取失败'];
             if ($date < $delivery['pregnancy_date']) return ['code' => 710002, 'msg' => '日期选择错误，不能早于怀孕日期'];
 
@@ -110,8 +113,11 @@ class WeeklyService
             if ( !$consumerId) return ['code' => 710001, 'msg' => '用户信息获取失败'];
             if (empty($params['taskId'])) return ['code' => 710001, 'msg' => '任务ID传入失败'];
 
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-
+            if ( !$birthId) {
+                $delivery = (new DeliveryService())->findLastBirth($consumerId, 'id');
+                if ( !$delivery) return ['code' => 710001, 'msg' => '未找到对应的胎次信息'];
+                $birthId = $delivery['id'];
+            }
             $model = new Weixin();
 
             $taskWhere = [
@@ -159,11 +165,14 @@ class WeeklyService
             if ($diffDays < 0) return ['code' => 710001, 'msg' => '日期选择异常'];
             if ($diffDays > 50) return ['code' => 710001, 'msg' => '日期跨度不能超过50天'];
 
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $model = new Weixin();
 
             $deliveryField = 'is_born, pregnancy_date, delivery_time';
-            $delivery      = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
+            if ( !$birthId) {
+                $delivery = (new DeliveryService())->findLastBirth($consumerId, $deliveryField);
+            } else {
+                $delivery = $model->queryCommon('t_delivery_result', ['id' => $birthId], $deliveryField);
+            }
             if ( !$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
 
             if ($beginDate < $delivery['pregnancy_date']) $beginDate = $delivery['pregnancy_date'];
