@@ -903,7 +903,7 @@ class DeliveryService
                 $deliveryDate = $delivery['delivery_time'];
                 if ($delivery['is_born'] == 0 && $delivery['pregnancy_date']) {             //未出生 - 孕周
                     $age = gestationalWeek($delivery['pregnancy_date']);
-                } else if ($delivery['is_born'] == 1 && $deliveryDate && $deliveryDate['delivery_result'] < 4) {
+                } else if ($delivery['is_born'] == 1 && $deliveryDate && $delivery['delivery_result'] < 4) {
                     $days = DateUtil::strDateDiff(date('Y-m-d'), $deliveryDate) + 1;
                     if ($days < 42) $age = '产后' . $days . '天';
                 }
