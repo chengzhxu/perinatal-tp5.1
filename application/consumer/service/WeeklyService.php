@@ -42,7 +42,7 @@ class WeeklyService
                     $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
                     $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
                 } else {
-                    $diffDay    = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
+                    $diffDay    = DateUtil::strDateDiff($date, $delivery['delivery_time']) + 1;
                     $weeklyInfo = $this->fetchInfoByChild($diffDay, $gender, $model);
                     $pStatus    = 1;
                 }
