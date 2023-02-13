@@ -35,6 +35,7 @@ class WeeklyService
 
             //获取日历每日详情
             $pStatus = 0;
+
             if ($delivery['is_born'] == 1) {             //已出生
                 $babyWhere = ['delivery_id' => $birthId, 'is_delete' => 0];
                 $babyInfo  = $model->queryCommon('t_delivery_baby_info', $babyWhere, 'gender');
@@ -48,15 +49,15 @@ class WeeklyService
                     $pStatus    = 1;
                 }
             } else {                                      //未出生
-                $maxDays = 280;     //todo 获取胎儿最大天数
                 $diffDay = DateUtil::strDateDiff($date, $delivery['pregnancy_date']) + 1;
-                if ($diffDay > $maxDays) {
-                    $diffDay    = $diffDay - $maxDays;
-                    $weeklyInfo = $this->fetchInfoByChild($diffDay, 1, $model);
-                    $pStatus    = 1;
-                } else {
-                    $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
-                }
+//                if ($diffDay > $maxDays) {
+//                    $diffDay    = $diffDay - $maxDays;
+//                    $weeklyInfo = $this->fetchInfoByChild($diffDay, 1, $model);
+//                    $pStatus    = 1;
+//                } else {
+//                    $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
+//                }
+                $weeklyInfo = $this->fetchInfoByBaby($diffDay, $model);
             }
             if ( !$weeklyInfo) return ['code' => 710002, 'msg' => '日期选择错误，获取日历信息失败'];
 
@@ -252,6 +253,8 @@ class WeeklyService
     {
         if ( !$model) $model = new Weixin();
 
+        if ($days > 280) $days = 280;
+
         $where = ['days' => $days, 'status' => 1];
         $field = 'baby_weight babyWeight, baby_height babyHeight, baby_keyword babyKeyword, cover, 
                     mother_keyword motherKeyword, baby_introduce babyIntroduce, mother_introduce motherIntroduce';
@@ -271,6 +274,8 @@ class WeeklyService
     private function fetchInfoByChild($days = 0, $gender = 1, $model = NULL)
     {
         if ( !$model) $model = new Weixin();
+
+        if ($days > 730) $days = 730;
 
         $where = ['days' => $days, 'status' => 1];
         $field = 'child_keyword1 childKeyword1, child_change1 childChange1, cover';
