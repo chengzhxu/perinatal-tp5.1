@@ -355,6 +355,8 @@ class WeixinController
                         break;
                 }
                 if ($msgInfo) $this->subSendCustomMpCardMsg($msgInfo);
+
+                $contentStr = 'success';
                 break;
             default:
                 break;
