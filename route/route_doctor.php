@@ -413,6 +413,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('emptyBirth', 'doctor/:version.job/emptyConsumerBirth', 'post|options');
     Route::rule('syncReportAttribute', 'doctor/:version.job/syncReportAttribute', 'post|options');
     Route::rule('getConsumerSurplusBirth', 'doctor/:version.job/getConsumerSurplusBirth', 'post|options');
+
+    //医院更新付费状态 & 创建/取消用户标签
+    Route::rule('hospital/version', 'doctor/:version.job/changeHospitalPayStatus', 'post|options');
 })->middleware('log');
 
 // permissions

@@ -25,4 +25,7 @@ return [
 
     // 初始化用户胎次信息
     \app\consumer\command\InitConsumerBirthCommand::class,
+
+    // 初始化微信用户标签信息
+    \app\consumer\command\WechatUserTag::class,
 ];

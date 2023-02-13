@@ -14,6 +14,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\HospitalOutpatientModel;
 use app\common\model\Weixin;
@@ -138,13 +139,14 @@ class WeixinController
      * */
     public function handleEvent($object)
     {
-        $contentStr  = "";
-        $toUsername  = $object->ToUserName;//公众号原始ID
-        $openid      = (string)$object->FromUserName;
-        $createTime  = (int)$object->CreateTime;
-        $sceneValue  = '';
-        $sceneArray  = [];
-        $hospital_id = 0;
+        $contentStr       = "";
+        $toUsername       = $object->ToUserName;//公众号原始ID
+        $openid           = (string)$object->FromUserName;
+        $createTime       = (int)$object->CreateTime;
+        $sceneValue       = '';
+        $sceneArray       = [];
+        $hospital_id      = 0;
+        $hospital_version = '';
 
         if (isset($object->EventKey)) {
             $sceneValue = (string)$object->EventKey;
@@ -192,9 +194,13 @@ class WeixinController
                             break;
                         case 'outpatient' :
                             $source_type = 3;
-                            $field       = 'hospital.id hospitalId, hospital.name hospitalName, outpatient.outpatient_name outpatientName';
+                            $field       = 'hospital.id hospitalId, hospital.name hospitalName, hospital.version_type versionType, 
+                                            outpatient.outpatient_name outpatientName';
                             $out_info    = (new HospitalOutpatientModel())->findOutpatient(intval($sceneArray[1]), $field);
-                            $hospital_id = $out_info ? $out_info['hospitalId'] : 0;
+                            if ($out_info) {
+                                $hospital_id      = $out_info['hospitalId'];
+                                $hospital_version = $out_info['versionType'];
+                            }
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
                             $this->hospitalId = $hospital_id;
                             if ($out_info) {
@@ -210,6 +216,7 @@ class WeixinController
                     }
 
                     $this->insertAttention($sceneArray[1], $source_type, $conInfo[0]['id'], 2);
+                    if ($hospital_id) $this->bindConsumerTag($hospital_id, $openid, $hospital_version);
 
                     if ($userInfo['rel_doctor_id'] != NULL) {
                         model('Weixin')->updateCommon(
@@ -221,6 +228,8 @@ class WeixinController
 
                 } else {
                     /** -1表示来源为空 */
+                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($conInfo[0]['id'], ['hospital.id, hospital.version_type']);
+                    if ($hospital) $this->bindConsumerTag($hospital['id'], $openid, $hospital['version_type']);
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
                 }
 
@@ -276,9 +285,16 @@ class WeixinController
                             $hospital_id = $doc_info['hospital_id'];
                             break;
                         case 'outpatient' :
-                            $source_type   = 3;
-                            $out_info      = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
-                            $hospital_id   = $out_info['hospital_id'];
+                            $source_type = 3;
+                            $field       = 'hospital.id hospitalId, hospital.name hospitalName, hospital.version_type versionType, 
+                                            outpatient.outpatient_name outpatientName';
+                            $out_info    = (new HospitalOutpatientModel())->findOutpatient(intval($sceneArray[1]), $field);
+                            if ($out_info) {
+                                $hospital_id      = $out_info['hospitalId'];
+                                $hospital_version = $out_info['versionType'];
+                            }
+//                            $out_info      = (new HospitalOutpatientModel())->item(['id' => intval($sceneArray[1])], 'hospital_id');
+//                            $hospital_id   = $out_info['hospital_id'];
                             $outpatientArr = ['openid' => $openid, 'sceneArr' => $sceneArray, 'hospitalId' => $hospital_id, 'consumerId' => $conInfo[0]['id']];
                             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode($outpatientArr), 'log');
                             if (isset($sceneArray[2]) && !empty($sceneArray[2])) $this->medicalCommunityId = $sceneArray[2];
@@ -300,8 +316,11 @@ class WeixinController
                             ['rel_doctor_id' => $sceneArray[1]]
                         );
                     }
+                    if ($hospital_id) $this->bindConsumerTag($hospital_id, $openid, $hospital_version);
                 } else {
                     /** -1表示来源为空 */
+                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($conInfo[0]['id'], ['hospital.id, hospital.version_type']);
+                    if ($hospital) $this->bindConsumerTag($hospital['id'], $openid, $hospital['version_type']);
                     $this->insertAttention(-1, 0, $conInfo[0]['id'], 2);
                 }
 
@@ -323,6 +342,19 @@ class WeixinController
             case "unsubscribe": // 取关事件
                 $this->insertAttentionLog($openid, 2, 2, ''); // 记录attentionlog
                 $this->operateUserInfo(['openid' => $openid, 'unsubscribe_time' => $createTime], 1);
+                break;
+            case "CLICK":
+                $key     = $object->EventKey;
+                $msgInfo = "";
+                switch ($key) {
+                    case Constant::CUSTOMER_SERVICE_KET;                //客服
+                        $msgInfo = $this->getCustomerSendMsg($openid);
+                        break;
+                    case Constant::HOSPITAL_SERVICE_KET:                //医院服务
+                        $msgInfo = $this->getHospitalServiceSendMsg($openid);
+                        break;
+                }
+                if ($msgInfo) $this->subSendCustomMpCardMsg($msgInfo);
                 break;
             default:
                 break;
@@ -360,6 +392,32 @@ class WeixinController
 
         return '{"touser":"' . $openid . '","msgtype":"miniprogrampage","miniprogrampage":{"appid":"' .
             $appId . '","title":"' . $title . '","pagepath":"' . $linkUrl . '","thumb_media_id":"' . $mediaId . '"}}';
+    }
+
+    private function getCustomerSendMsg($openid)
+    {
+        $mediaUrl = config('view_replace_str')['__STATIC__'] . '/images/customer.png';;
+        $mediaRes = $this->uploadTempMedia($mediaUrl);
+        $mediaId  = !empty($mediaRes['media_id']) ? $mediaRes['media_id'] : 0;
+
+        $res = [
+            "touser"  => $openid,
+            "msgtype" => 'image',
+            "image"   => ["media_id" => $mediaId]
+        ];
+
+        return json_encode($res);
+    }
+
+    private function getHospitalServiceSendMsg($openid)
+    {
+        $res = [
+            "touser"  => $openid,
+            "msgtype" => "text",
+            "text"    => ["content" => Constant::HOSPITAL_SERVICE_TEXT]
+        ];
+
+        return json_encode($res, JSON_UNESCAPED_UNICODE);
     }
 
     public function getAccessToken()
@@ -421,7 +479,7 @@ class WeixinController
      * */
     public function operateUserInfo(array $infoArr, $operateType = 0)
     {
-        $where = ['openid' => $infoArr['openid'], 'is_delete' => 0];
+        $where    = ['openid' => $infoArr['openid'], 'is_delete' => 0];
         $queryRes = (new WxUserInfoModel())->item($where, 'id');
 
         if ( !empty($queryRes) && $queryRes != NULL) { // 已存在记录，更新
@@ -617,6 +675,34 @@ class WeixinController
 
             if ($consumerClose != $isClose) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $attention_user], ['is_close' => $isClose]);
+            }
+        }
+    }
+
+    /**
+     * 给用户打标签
+     */
+    public function bindConsumerTag($hospitalId = 0, $openid = '', $hospitalVersionType = '')
+    {
+        if ( !$hospitalId || !$openid) return FALSE;
+
+        $obj        = new WechatUtilNew($this->wechat_config);
+        $payTagId   = $obj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+        $unPayTagId = $obj->createTag(Constant::HOSPITAL_UN_PAY_TAG_NAME, Constant::HOSPITAL_UN_PAY_TAG_KEY);
+
+        if ($payTagId && $unPayTagId) {
+            $model = new Weixin();
+            if ( !is_numeric($hospitalVersionType)) {
+                $hospital            = $model->queryCommon('t_hospital', ['id' => $hospitalId], 'version_type');
+                $hospitalVersionType = $hospital ? $hospital['version_type'] : '';
+            }
+
+            if ($hospitalVersionType == HospitalModel::VERSION_TYPE_PAY) {
+                $obj->batchTagging([$openid], $payTagId);
+                $obj->batchUnTagging([$openid], $unPayTagId);
+            } else {
+                $obj->batchTagging([$openid], $unPayTagId);
+                $obj->batchUnTagging([$openid], $payTagId);
             }
         }
     }

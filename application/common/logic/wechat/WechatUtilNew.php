@@ -22,6 +22,7 @@ use think\Db;
 use think\Facade\Cache;
 use app\common\logic\redis\RedisManager;
 use app\utils\WxUrlConstant;
+use think\facade\Log;
 
 /**
  * 说明：此类只进行微信公众号的接口封装，不实现业务逻辑！
@@ -31,7 +32,7 @@ use app\utils\WxUrlConstant;
 class WechatUtilNew extends WxCommon
 {
     private $config = [];    //微信公众号配置
-    private $tagsMap = null; //粉丝标签映射
+    private $tagsMap = NULL; //粉丝标签映射
     private $events = [];
 
     //事件类型
@@ -45,9 +46,9 @@ class WechatUtilNew extends WxCommon
     const EVENT_VIEW = 7; //点击菜单跳转链接事件
 
 
-    public function __construct($config = null)
+    public function __construct($config = NULL)
     {
-        if ($config === null) {
+        if ($config === NULL) {
             $config =
                 Weixin::getInstance()->queryCommon('t_wx_config', ['wechat_code' => 'perinatal', 'is_delete' => 0], '*');
         }
@@ -65,20 +66,22 @@ class WechatUtilNew extends WxCommon
         $wechat = $this->config;
         if (empty($wechat)) {
             $this->setError("公众号不存在！");
-            return false;
+
+            return FALSE;
         }
 
         // 连接Redis
-        $redis = RedisManager::getRedisConn();
+        $redis   = RedisManager::getRedisConn();
         $resData = $redis->get(
             $wechat['wechat_code'] == 'perinatal'
                 ? config("app.yly_wxoauth.doctor_wechat_code")
                 : config("app.yly_wxoauth.consumer_wechat_code")
         );
         if ($resData) {
-            if (!$this->validateAccessToken($resData)) { // 验证token是否有效
+            if ( !$this->validateAccessToken($resData)) { // 验证token是否有效
                 return $this->getAccessTokenTwice(); // 在有效期却无效，则二次获取token
             }
+
             return $resData;
         }
 
@@ -90,6 +93,7 @@ class WechatUtilNew extends WxCommon
             $access_token,
             7000
         );
+
         return $access_token;
     }
 
@@ -103,10 +107,11 @@ class WechatUtilNew extends WxCommon
         $wechat = $this->config;
         if (empty($wechat)) {
             $this->setError("公众号不存在！");
-            return false;
+
+            return FALSE;
         }
         $access_token = $this->queryAccessToken($wechat); // 获取基础access_token
-        $redis = RedisManager::getRedisConn();
+        $redis        = RedisManager::getRedisConn();
         $redis->set(
             $wechat['wechat_code'] == 'perinatal'
                 ? config("app.yly_wxoauth.doctor_wechat_code")
@@ -114,6 +119,7 @@ class WechatUtilNew extends WxCommon
             $access_token,
             7000
         );
+
         return $access_token;
     }
 
@@ -124,17 +130,18 @@ class WechatUtilNew extends WxCommon
      */
     private function queryAccessToken($wechat)
     {
-        $appid = $wechat['appid'];
+        $appid     = $wechat['appid'];
         $appsecret = $wechat['appsecret'];
-        $url =
+        $url       =
             "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid={$appid}&secret={$appsecret}";
-        $return = $this->requestAndCheck($url, 'GET');
-        if (!isset($return['access_token'])) {
+        $return    = $this->requestAndCheck($url, 'GET');
+        if ( !isset($return['access_token'])) {
             $this->config['web_expires'] = 0;
             //Db::connect('db_conf1')->table('t_wx_config')->isUpdate(true,['id' => $wechat['id']])->save(['web_expires' => 0]);
             //Db::name('config')->name('t_wx_config')->where('id', $wechat['id'])->save(['web_expires' => 0]);
             Weixin::getInstance()->updateCommon('t_wx_config', ['id' => $wechat['id']], ['web_expires' => 0]);
-            return false;
+
+            return FALSE;
         }
         $web_expires = time() + 7000; // 提前200秒过期
         Weixin::getInstance()->updateCommon(
@@ -145,7 +152,8 @@ class WechatUtilNew extends WxCommon
 
         //Db::connect('config')->table('t_wx_config')->where('id', $wechat['id'])->update(['web_access_token'=>$return['access_token'], 'web_expires'=>$web_expires]);
         $this->config['web_access_token'] = $return['access_token'];
-        $this->config['web_expires'] = $web_expires;
+        $this->config['web_expires']      = $web_expires;
+
         return $return['access_token'];
     }
 
@@ -156,14 +164,14 @@ class WechatUtilNew extends WxCommon
      */
     private function validateAccessToken($access_token)
     {
-        $url = "https://api.weixin.qq.com/cgi-bin/getcallbackip?access_token={$access_token}";
+        $url        = "https://api.weixin.qq.com/cgi-bin/getcallbackip?access_token={$access_token}";
         $returnJson = $this->httpRequest($url, 'GET');
         //Log::record('[ '.date('Y-m-d H:i:s')." ][ LOG:TokenVerify ][ ".__METHOD__." ]".$returnJson,'log');
-        $arrJson = json_decode($returnJson, true);
+        $arrJson = json_decode($returnJson, TRUE);
         if (isset($arrJson['errcode']) && $arrJson['errcode'] != '') {
-            return false;
+            return FALSE;
         } else {
-            return true;
+            return TRUE;
         }
     }
 
@@ -174,20 +182,21 @@ class WechatUtilNew extends WxCommon
      * @param string $access_token 如果为null，自动获取
      * @return array|bool
      */
-    public function getFanInfo($openid, $access_token = null)
+    public function getFanInfo($openid, $access_token = NULL)
     {
-        if (null === $access_token) {
-            if (!$access_token = $this->getAccessToken()) {
-                return false;
+        if (NULL === $access_token) {
+            if ( !$access_token = $this->getAccessToken()) {
+                return FALSE;
             }
         }
-        $url = sprintf(WxUrlConstant::GET_FANS_INFO, $access_token, $openid);
+        $url    = sprintf(WxUrlConstant::GET_FANS_INFO, $access_token, $openid);
         $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         $return['sex_name'] = $this->sexName($return['sex']);
+
         return $return;
     }
 
@@ -203,6 +212,7 @@ class WechatUtilNew extends WxCommon
                 return '女';
             }
         }
+
         return '未知';
     }
 
@@ -213,14 +223,14 @@ class WechatUtilNew extends WxCommon
      */
     public function getAllFanTags()
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $url = "https://api.weixin.qq.com/cgi-bin/tags/get?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/tags/get?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         //$wxdata数据样例：{"tags":[{"id":1,"name":"每天一罐可乐星人","count":0/*此标签下粉丝数*/}, ...]}
@@ -234,19 +244,20 @@ class WechatUtilNew extends WxCommon
      */
     public function getAllFanTagsMap()
     {
-        if ($this->tagsMap !== null) {
+        if ($this->tagsMap !== NULL) {
             return $this->tagsMap;
         }
 
         $user_tags = $this->getAllFanTags();
-        if ($user_tags === false) {
-            return false;
+        if ($user_tags === FALSE) {
+            return FALSE;
         }
 
         $this->tagsMap = [];
         foreach ($user_tags as $tag) {
             $this->tagsMap[$tag['id']] = $this->tagsMap[$tag['name']];
         }
+
         return $this->tagsMap;
     }
 
@@ -259,10 +270,10 @@ class WechatUtilNew extends WxCommon
      */
     public function getFanTagNames($tagid_list)
     {
-        if ($this->tagsMap === null) {
+        if ($this->tagsMap === NULL) {
             $tagsMap = $this->getAllFanTagsMap();
-            if ($tagsMap === false) {
-                return false;
+            if ($tagsMap === FALSE) {
+                return FALSE;
             }
             $this->tagsMap = $tagsMap;
         }
@@ -271,6 +282,7 @@ class WechatUtilNew extends WxCommon
         foreach ($tagid_list as $tag) {
             $tag_names[] = $this->tagsMap[$tag];
         }
+
         return $tag_names;
     }
 
@@ -282,15 +294,15 @@ class WechatUtilNew extends WxCommon
      */
     public function getFanIdList($next_openid = '')
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $url =
+        $url    =
             "https://api.weixin.qq.com/cgi-bin/user/get?access_token={$access_token}&next_openid={$next_openid}";//重头开始拉取，一次最多拉取10000个
         $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         //$list[]元素：
@@ -307,18 +319,18 @@ class WechatUtilNew extends WxCommon
      */
     public function setFanRemark($openid, $remark)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(['openid ' => $openid, 'remark' => $remark]);
-        $url = "https://api.weixin.qq.com/cgi-bin/user/info/updateremark?access_token={$access_token}";
+        $post   = $this->toJson(['openid ' => $openid, 'remark' => $remark]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/user/info/updateremark?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
     }
 
     /*
@@ -328,8 +340,8 @@ class WechatUtilNew extends WxCommon
      */
     public function sendMsgToOne($openid, $type, $content)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $data = [
@@ -339,11 +351,11 @@ class WechatUtilNew extends WxCommon
 
         if ($type == 'text') {
             $data[$type]['content'] = $content; //text
-        } elseif (in_array($type, ['image', 'voice', 'mpnews'])) {
+        } else if (in_array($type, ['image', 'voice', 'mpnews'])) {
             $data[$type]['media_id'] = $content; //media_id
-        } elseif ($type == 'wxcard') {
+        } else if ($type == 'wxcard') {
             $data[$type]['card_id'] = $content; //card_id
-        } elseif ($type == 'news') {
+        } else if ($type == 'news') {
             //$content = [{
             //     "title":"Happy Day",
             //     "description":"Is Really A Happy Day",
@@ -351,7 +363,7 @@ class WechatUtilNew extends WxCommon
             //     "picurl":"PIC_URL"
             //}, ...]
             $data[$type]['articles'] = $content;
-        } elseif ($type == 'video') {
+        } else if ($type == 'video') {
             //$content = {
             //    "media_id":"MEDIA_ID",
             //    "thumb_media_id":"MEDIA_ID",
@@ -359,7 +371,7 @@ class WechatUtilNew extends WxCommon
             //    "description":"DESCRIPTION"
             //}
             $data[$type] = $content;
-        } elseif ($type == 'music') {
+        } else if ($type == 'music') {
             //$content = {
             //    "title":"MUSIC_TITLE",
             //    "description":"MUSIC_DESCRIPTION",
@@ -370,14 +382,14 @@ class WechatUtilNew extends WxCommon
             $data[$type] = $content;
         }
 
-        $post = $this->toJson($data);
-        $url = "https://api.weixin.qq.com/cgi-bin/message/custom/send?access_token={$access_token}";
+        $post   = $this->toJson($data);
+        $url    = "https://api.weixin.qq.com/cgi-bin/message/custom/send?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
     }
 
     /**
@@ -389,8 +401,8 @@ class WechatUtilNew extends WxCommon
      */
     public function sendMsgToMass($openids, $type, $content)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         if (is_string($openids)) {
@@ -403,14 +415,14 @@ class WechatUtilNew extends WxCommon
 
         if ($type == 'text') {
             $data[$type]['content'] = $content; //text
-        } elseif (in_array($type, ['image', 'voice'])) {
+        } else if (in_array($type, ['image', 'voice'])) {
             $data[$type]['media_id'] = $content; //media_id
-        } elseif ($type == 'mpnews') {
-            $data[$type]['media_id'] = $content; //media_id
+        } else if ($type == 'mpnews') {
+            $data[$type]['media_id']            = $content; //media_id
             $data[$type]['send_ignore_reprint'] = 1;//图文消息被判定为转载时，是否继续群发。 1为继续群发（转载），0为停止群发
-        } elseif ($type == 'wxcard') {
+        } else if ($type == 'wxcard') {
             $data[$type]['card_id'] = $content; //card_id
-        } elseif ($type == 'mpvideo') {
+        } else if ($type == 'mpvideo') {
             //$content = {
             //    "media_id":"MEDIA_ID",
             //    "title":"TITLE",
@@ -420,11 +432,11 @@ class WechatUtilNew extends WxCommon
             $data[$type] = $content;
         }
 
-        $post = $this->toJson($data);
-        $url = "https://api.weixin.qq.com/cgi-bin/message/mass/send?access_token={$access_token}";
+        $post   = $this->toJson($data);
+        $url    = "https://api.weixin.qq.com/cgi-bin/message/mass/send?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return [
@@ -437,15 +449,15 @@ class WechatUtilNew extends WxCommon
     /**
      * 给同一标签的所有粉丝发消息
      *
-     * @param int   $tag_id 群发到的标签的tag_id, 0则表示发送给所有粉丝
+     * @param int $tag_id 群发到的标签的tag_id, 0则表示发送给所有粉丝
      * @param       $type   string (text,image,voice,mpvideo,mpnews,wxcard)
      * @param mixed $content
      * @return boolean|array
      */
     public function sendMsgToAll($tag_id, $type, $content)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $data = [
@@ -455,14 +467,14 @@ class WechatUtilNew extends WxCommon
 
         if ($type == 'text') {
             $data[$type]['content'] = $content; //text
-        } elseif (in_array($type, ['image', 'voice'])) {
+        } else if (in_array($type, ['image', 'voice'])) {
             $data[$type]['media_id'] = $content; //media_id
-        } elseif ($type == 'mpnews') {
-            $data[$type]['media_id'] = $content; //media_id
+        } else if ($type == 'mpnews') {
+            $data[$type]['media_id']            = $content; //media_id
             $data[$type]['send_ignore_reprint'] = 1;//图文消息被判定为转载时，是否继续群发。 1为继续群发（转载），0为停止群发
-        } elseif ($type == 'wxcard') {
+        } else if ($type == 'wxcard') {
             $data[$type]['card_id'] = $content; //card_id
-        } elseif ($type == 'mpvideo') {
+        } else if ($type == 'mpvideo') {
             //$content = {
             //    "media_id":"MEDIA_ID",
             //    "title":"TITLE",
@@ -472,11 +484,11 @@ class WechatUtilNew extends WxCommon
             $data[$type] = $content;
         }
 
-        $post = $this->toJson($data);
-        $url = "https://api.weixin.qq.com/cgi-bin/message/mass/sendall?access_token={$access_token}";
+        $post   = $this->toJson($data);
+        $url    = "https://api.weixin.qq.com/cgi-bin/message/mass/sendall?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return [
@@ -491,13 +503,13 @@ class WechatUtilNew extends WxCommon
      *
      * @param string|array $openids
      * @param              $type string (text,image,voice,mpvideo,mpnews,wxcard)
-     * @param mixed        $content
+     * @param mixed $content
      * @return boolean
      */
     public function sendMsg($openids, $type, $content)
     {
         if (empty($openids)) {
-            return true;
+            return TRUE;
         }
         if (is_string($openids)) {
             $openids = explode(',', $openids);
@@ -508,11 +520,11 @@ class WechatUtilNew extends WxCommon
         } else {
             $result = $this->sendMsgToOne($openids[0], $type, $content);
         }
-        if ($result === false) {
-            return false;
+        if ($result === FALSE) {
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
     }
 
     /**
@@ -520,17 +532,17 @@ class WechatUtilNew extends WxCommon
      * 文档：https://mp.weixin.qq.com/wiki?action=doc&id=mp1444738729
      *
      * @parem  type $path 素材地址
-     * @param string $type  类型有image,voice,video,thumb
-     * @param array  $param 目前是video类型需要
+     * @param string $type 类型有image,voice,video,thumb
+     * @param array $param 目前是video类型需要
      * @return {"media_id":MEDIA_ID,"url":URL}
      */
     public function uploadMaterial($path, $type, $param = [])
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post_arr = ['media' => '@'.$path];
+        $post_arr = ['media' => '@' . $path];
         if ($type == 'video') {
             $post_arr['description'] = $this->toJson(
                 [
@@ -540,10 +552,10 @@ class WechatUtilNew extends WxCommon
             );
         }
 
-        $url = "https://api.weixin.qq.com/cgi-bin/material/add_material?access_token={$access_token}&type={$type}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/add_material?access_token={$access_token}&type={$type}";
         $return = $this->requestAndCheck($url, 'POST', $post_arr);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return $return;
@@ -571,15 +583,15 @@ class WechatUtilNew extends WxCommon
      */
     public function uploadNews($articles)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(["articles" => $articles]);
-        $url = "https://api.weixin.qq.com/cgi-bin/material/add_news?access_token={$access_token}";
+        $post   = $this->toJson(["articles" => $articles]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/add_news?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return $return['media_id'];
@@ -594,15 +606,15 @@ class WechatUtilNew extends WxCommon
      */
     public function uploadNewsImage($path)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post_arr = ["media" => '@'.$path];
-        $url = "https://api.weixin.qq.com/cgi-bin/media/uploadimg?access_token={$access_token}";
-        $return = $this->requestAndCheck($url, 'POST', $post_arr);
-        if ($return === false) {
-            return false;
+        $post_arr = ["media" => '@' . $path];
+        $url      = "https://api.weixin.qq.com/cgi-bin/media/uploadimg?access_token={$access_token}";
+        $return   = $this->requestAndCheck($url, 'POST', $post_arr);
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return $return['url'];
@@ -618,15 +630,15 @@ class WechatUtilNew extends WxCommon
      */
     public function uploadTempMaterial($path, $type = 'image')
     {
-        if (!($access_token = $this->getAccessToken())) {
-            return false;
+        if ( !($access_token = $this->getAccessToken())) {
+            return FALSE;
         }
 
-        $post_arr = ['media' => '@'.$path];
-        $url = "https://api.weixin.qq.com/cgi-bin/media/upload?access_token={$access_token}&type={$type}";
-        $return = $this->requestAndCheck($url, 'POST', $post_arr);
-        if ($return === false) {
-            return false;
+        $post_arr = ['media' => '@' . $path];
+        $url      = "https://api.weixin.qq.com/cgi-bin/media/upload?access_token={$access_token}&type={$type}";
+        $return   = $this->requestAndCheck($url, 'POST', $post_arr);
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return $return;
@@ -637,7 +649,7 @@ class WechatUtilNew extends WxCommon
      * 文档：https://mp.weixin.qq.com/wiki?action=doc&id=mp1444738732&t=0.5904919423628598
      *
      * @param string $mediaId MEDIA_ID
-     * @param array  $article INDEX
+     * @param array $article INDEX
      *                        {
      *                        "title": TITLE,
      *                        "thumb_media_id": THUMB_MEDIA_ID,
@@ -647,13 +659,13 @@ class WechatUtilNew extends WxCommon
      *                        "content": CONTENT,
      *                        "content_source_url": CONTENT_SOURCE_URL
      *                        }
-     * @param number $index   要更新的文章在图文消息中的位置（多图文消息时，此字段才有意义），第一篇为0
+     * @param number $index 要更新的文章在图文消息中的位置（多图文消息时，此字段才有意义），第一篇为0
      * @return boolean
      */
     public function updateNews($mediaId, $article, $index = 0)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $post = $this->toJson(
@@ -664,13 +676,13 @@ class WechatUtilNew extends WxCommon
             ]
         );
 
-        $url = "https://api.weixin.qq.com/cgi-bin/material/update_news?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/update_news?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
     }
 
     /**
@@ -682,8 +694,8 @@ class WechatUtilNew extends WxCommon
     public function getNews($mediaId)
     {
         $wxdata = $this->getMaterial($mediaId);
-        if ($wxdata === false) {
-            return false;
+        if ($wxdata === FALSE) {
+            return FALSE;
         }
 
         //    [
@@ -707,7 +719,7 @@ class WechatUtilNew extends WxCommon
      *
      * @param string $mediaId
      * @return boolean
-    array video返回{
+     * array video返回{
      * "title":TITLE,
      * "description":DESCRIPTION,
      * "down_url":DOWN_URL,
@@ -715,17 +727,18 @@ class WechatUtilNew extends WxCommon
      */
     public function getMaterial($mediaId)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(['media_id' => $mediaId]);
-        $url = "https://api.weixin.qq.com/cgi-bin/material/get_material?access_token={$access_token}";
+        $post   = $this->toJson(['media_id' => $mediaId]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/get_material?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
-        return true;
+
+        return TRUE;
     }
 
     /**
@@ -736,39 +749,39 @@ class WechatUtilNew extends WxCommon
      */
     public function delMaterial($mediaId)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(['media_id' => $mediaId]);
-        $url = "https://api.weixin.qq.com/cgi-bin/material/del_material?access_token={$access_token}";
+        $post   = $this->toJson(['media_id' => $mediaId]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/del_material?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
-        return true;
+        return TRUE;
     }
 
     /**
      * 获取素材总数
      *
      * @return array|bool
-    //voice_count	语音总数量
+     * //voice_count    语音总数量
      * //video_count    视频总数量
      * //image_count    图片总数量
      * //news_count    图文总数量
      */
     public function getMaterialCount()
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $url = "https://api.weixin.qq.com/cgi-bin/material/get_materialcount?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/get_materialcount?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         return $return;
@@ -777,15 +790,15 @@ class WechatUtilNew extends WxCommon
     /**
      * 获取素材列表
      *
-     * @param string $type   素材的类型，图片（image）、视频（video）、语音 （voice）、图文（news）
-     * @param int    $offset 从全部素材的该偏移位置开始返回，0表示从第一个素材 返回
-     * @param int    $count  返回素材的数量，取值在1到20之间
+     * @param string $type 素材的类型，图片（image）、视频（video）、语音 （voice）、图文（news）
+     * @param int $offset 从全部素材的该偏移位置开始返回，0表示从第一个素材 返回
+     * @param int $count 返回素材的数量，取值在1到20之间
      * @return array|bool
      */
     public function getMaterialList($type, $offset, $count)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $post = $this->toJson(
@@ -796,10 +809,10 @@ class WechatUtilNew extends WxCommon
             ]
         );
 
-        $url = "https://api.weixin.qq.com/cgi-bin/material/batchget_material?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/batchget_material?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         /* 返回图文消息结构 */
@@ -847,14 +860,14 @@ class WechatUtilNew extends WxCommon
     /**
      * 创建临时二维码
      *
-     * @param int $expire   过期时间，单位秒，最大30天，即2592000秒
+     * @param int $expire 过期时间，单位秒，最大30天，即2592000秒
      * @param int $scene_id 场景id，用户自定义，目前支持1-100000
      * @return boolean
      */
     public function createTempQrcode($expire, $scene_id)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $post = $this->toJson(
@@ -869,10 +882,10 @@ class WechatUtilNew extends WxCommon
             ]
         );
 
-        $url = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         //        返回数据格式：
@@ -892,14 +905,14 @@ class WechatUtilNew extends WxCommon
      */
     public function getAllTemplateMsg()
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $url = "https://api.weixin.qq.com/cgi-bin/material/get_all_private_template?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/material/get_all_private_template?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'GET');
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         //返回数据格式：
@@ -922,16 +935,17 @@ class WechatUtilNew extends WxCommon
      */
     public function addTemplateMsg($template_sn)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(['template_id_short' => $template_sn]);
-        $url = "https://api.weixin.qq.com/cgi-bin/template/api_add_template?access_token={$access_token}";
+        $post   = $this->toJson(['template_id_short' => $template_sn]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/template/api_add_template?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
+
         return $return['template_id'];
     }
 
@@ -943,23 +957,24 @@ class WechatUtilNew extends WxCommon
      */
     public function delTemplateMsg($template_id)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson(['template_id' => $template_id]);
-        $url = "https://api.weixin.qq.com/cgi-bin/template/del_private_template?access_token={$access_token}";
+        $post   = $this->toJson(['template_id' => $template_id]);
+        $url    = "https://api.weixin.qq.com/cgi-bin/template/del_private_template?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
-        return true;
+
+        return TRUE;
     }
 
     public function sendTemplateMsg($openid, $template_id, $url, $data)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
         //var_dump($access_token);exit;
         $post = $this->toJson(
@@ -991,11 +1006,12 @@ class WechatUtilNew extends WxCommon
         //注：url和miniprogram都是非必填字段，若都不传则模板无跳转；若都传，会优先跳转至小程序。
         //开发者可根据实际需要选择其中一种跳转方式即可。当用户的微信客户端版本不支持跳小程序时，将会跳转至url
 
-        $url = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
+
         return $return;
     }
 
@@ -1008,17 +1024,38 @@ class WechatUtilNew extends WxCommon
      */
     public function createMenu($data)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
-        $post = $this->toJson($data);
-        $url = "https://api.weixin.qq.com/cgi-bin/menu/create?access_token={$access_token}";
+        $post   = $this->toJson($data);
+        $url    = "https://api.weixin.qq.com/cgi-bin/menu/create?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
-        return true;
+
+        return TRUE;
+    }
+
+
+    /**
+     * 创建个性化菜单
+     */
+    public function createConMenu($data)
+    {
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
+        }
+
+        $post   = $this->toJson($data);
+        $url    = sprintf(WxUrlConstant::MENU_ADDCONDITIONAL, $access_token);
+        $return = $this->requestAndCheck($url, 'POST', $post);
+        if ($return === FALSE) {
+            return FALSE;
+        }
+
+        return TRUE;
     }
 
     /**
@@ -1031,21 +1068,21 @@ class WechatUtilNew extends WxCommon
     public function getTicket($type = 'jsapi')
     {
         $ticket = Cache::store('redis')->get(sprintf(Constant::WEIXIN_JS_TICKET, 'doctor'));
-        if ($ticket != null && $ticket != '' && $ticket != false) {
+        if ($ticket != NULL && $ticket != '' && $ticket != FALSE) {
             return $ticket;
         }
 
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
-        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
+        $url    = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
         $return = $this->requestAndCheck($url, 'GET');
 
-
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
         Cache::store('redis')->set(sprintf(Constant::WEIXIN_JS_TICKET, 'doctor'), $return['ticket'], 7000);
+
         //Cache::set($key, $return['ticket'], 7000);
         return $return['ticket'];
     }
@@ -1053,21 +1090,21 @@ class WechatUtilNew extends WxCommon
     public function getTicketConsumer($type = 'jsapi')
     {
         $ticket = Cache::store('redis')->get(sprintf(Constant::WEIXIN_JS_TICKET, 'consumer'));
-        if ($ticket != null && $ticket != '' && $ticket != false) {
+        if ($ticket != NULL && $ticket != '' && $ticket != FALSE) {
             return $ticket;
         }
 
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
-        $url = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
+        $url    = sprintf(WxUrlConstant::GET_JSAPI_TICKET, $access_token, $type);
         $return = $this->requestAndCheck($url, 'GET');
 
-
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
         Cache::store('redis')->set(sprintf(Constant::WEIXIN_JS_TICKET, 'consumer'), $return['ticket'], 7000);
+
         //Cache::set($key, $return['ticket'], 7000);
         return $return['ticket'];
     }
@@ -1081,8 +1118,8 @@ class WechatUtilNew extends WxCommon
     public function getSignPackage($url = '')
     {
         $ticket = $this->getTicket();
-        if ($ticket === false) {
-            return false;
+        if ($ticket === FALSE) {
+            return FALSE;
         }
 
         // 注意 URL 一定要动态获取，不能 hardcode.
@@ -1095,15 +1132,14 @@ class WechatUtilNew extends WxCommon
         //        $string = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
         //        $signature = sha1($string);
 
-
         // 注意 URL 一定要动态获取，不能 hardcode.
         $protocol =
-            (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://"
+            ( !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://"
                 : "http://";
-        $url = "$protocol$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
+        $url      = "$protocol$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 
         $timestamp = time();
-        $nonceStr = $this->createNonceStr();
+        $nonceStr  = $this->createNonceStr();
 
         // 这里参数的顺序要按照 key 值 ASCII 码升序排序
         $string = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
@@ -1118,6 +1154,7 @@ class WechatUtilNew extends WxCommon
             "rawString" => $string,
             "signature" => $signature,
         ];
+
         return $signPackage;
     }
 
@@ -1130,21 +1167,21 @@ class WechatUtilNew extends WxCommon
             $ticket = $this->getTicketConsumer();
         }
 
-        if ($ticket === false) {
-            return false;
+        if ($ticket === FALSE) {
+            return FALSE;
         }
 
         $timestamp = time();
-        $nonceStr = $this->createNonceStr();
-        if (strpos($url, "#") !== false) {
+        $nonceStr  = $this->createNonceStr();
+        if (strpos($url, "#") !== FALSE) {
             $arr = explode("#", $url);
             $url = $arr[0];
         }
 
         // 这里参数的顺序要按照 key 值 ASCII 码升序排序
-        $string = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
+        $string    = "jsapi_ticket=$ticket&noncestr=$nonceStr&timestamp=$timestamp&url=$url";
         $signature = sha1($string);
-        if ($list != null) {
+        if ($list != NULL) {
             $jsApiList = $list;
         } else {
             $jsApiList = [
@@ -1161,7 +1198,7 @@ class WechatUtilNew extends WxCommon
         }
 
         $signPackage = [
-            "debug"     => false,
+            "debug"     => FALSE,
             "appId"     => $this->config['appid'],
             "timestamp" => $timestamp,
             "nonceStr"  => $nonceStr,
@@ -1182,10 +1219,11 @@ class WechatUtilNew extends WxCommon
     private function createNonceStr($length = 16)
     {
         $chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        $str = "";
+        $str   = "";
         for ($i = 0; $i < $length; $i++) {
             $str .= substr($chars, mt_rand(0, strlen($chars) - 1), 1);
         }
+
         return $str;
     }
 
@@ -1210,7 +1248,7 @@ class WechatUtilNew extends WxCommon
      */
     public function createReplyMsgOfText($fromUser, $toUser, $text)
     {
-        $time = time();
+        $time     = time();
         $template =
             "<xml>
             <ToUserName><![CDATA[$toUser]]></ToUserName>
@@ -1219,6 +1257,7 @@ class WechatUtilNew extends WxCommon
             <MsgType><![CDATA[text]]></MsgType>
             <Content><![CDATA[$text]]></Content>
             </xml>";
+
         return $template;
     }
 
@@ -1232,7 +1271,7 @@ class WechatUtilNew extends WxCommon
      */
     public function createReplyMsgOfImage($fromUser, $toUser, $mediaId)
     {
-        $time = time();
+        $time     = time();
         $template =
             "<xml>
             <ToUserName><![CDATA[$toUser]]></ToUserName>
@@ -1243,6 +1282,7 @@ class WechatUtilNew extends WxCommon
             <MediaId><![CDATA[$mediaId]]></MediaId>
             </Image>
             </xml>";
+
         return $template;
     }
 
@@ -1251,14 +1291,14 @@ class WechatUtilNew extends WxCommon
      *
      * @param string $fromUser
      * @param string $toUser
-     * @param array  $articles
+     * @param array $articles
      * @return string
      */
     public function createReplyMsgOfNews($fromUser, $toUser, $articles)
     {
         $articles = array_slice($articles, 0, 7);//最多支持7个
-        $num = count($articles);
-        if (!$num) {
+        $num      = count($articles);
+        if ( !$num) {
             return '';
         }
 
@@ -1273,7 +1313,7 @@ class WechatUtilNew extends WxCommon
             </item>";
         }
 
-        $time = time();
+        $time     = time();
         $template =
             "<xml>
             <ToUserName><![CDATA[$toUser]]></ToUserName>
@@ -1283,20 +1323,21 @@ class WechatUtilNew extends WxCommon
             <ArticleCount>$num</ArticleCount>
             <Articles>$itemTpl</Articles>
             </xml>";
+
         return $template;
     }
 
     /**
      * 创建临时二维码
      *
-     * @param int $expire   过期时间，单位秒，最大30天，即2592000秒
+     * @param int $expire 过期时间，单位秒，最大30天，即2592000秒
      * @param int $scene_id 场景id，用户自定义，目前支持1-100000
      * @return boolean
      */
     public function createPermanentQrcode($expire, $scene_id)
     {
-        if (!$access_token = $this->getAccessToken()) {
-            return false;
+        if ( !$access_token = $this->getAccessToken()) {
+            return FALSE;
         }
 
         $post = $this->toJson(
@@ -1311,10 +1352,10 @@ class WechatUtilNew extends WxCommon
             ]
         );
 
-        $url = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token={$access_token}";
+        $url    = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token={$access_token}";
         $return = $this->requestAndCheck($url, 'POST', $post);
-        if ($return === false) {
-            return false;
+        if ($return === FALSE) {
+            return FALSE;
         }
 
         //        返回数据格式：
@@ -1325,6 +1366,112 @@ class WechatUtilNew extends WxCommon
         //        }
 
         return $return;
+    }
+
+
+    /**
+     * 创建标签
+     *
+     * @param string $tagName
+     * @param int $type 0:妈妈端；1：医生端
+     *
+     * @return tagId
+     */
+    public function createTag($tagName = '', $tagKey, $type = 0)
+    {
+        if ( !$tagName) return 0;
+
+        $model    = new Weixin();
+        $tagWhere = ['tag_name' => $tagName, 'type' => $type];
+        $tagInfo  = $model->queryCommon('t_common_wechat_tag', $tagWhere, 'tag_id');
+        if ( !empty($tagInfo['tag_id'])) return $tagInfo['tag_id'];
+
+        $access_token = $this->getAccessToken(); // 获取公众号的基础access_token
+
+        $url     = sprintf(WxUrlConstant::CREATE_USER_TAG, $access_token);
+        $params  = ["tag" => ["name" => $tagName]];
+        $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
+
+        $sendRes = json_decode($sendRes, TRUE);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($sendRes), 'log');
+        if ($sendRes && !empty($sendRes['tag']['id'])) {
+            $tagData = ['tag_name' => $tagName, 'tag_key' => $tagKey, 'tag_id' => $sendRes['tag']['id'], 'type' => $type];
+            $model->insertCommon('t_common_wechat_tag', $tagData);
+
+            return $sendRes['tag']['id'];
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 删除标签
+     */
+    public function delTag($tagId = '', $type = 0)
+    {
+        if ( !$tagId) return FALSE;
+
+        $sql = "delete from t_common_wechat_tag where tag_id = " . $tagId . " and type = " . $type;
+        (new Weixin())->queryBySql($sql);
+
+        $access_token = $this->getAccessToken(); // 获取公众号的基础access_token
+
+        $url     = sprintf(WxUrlConstant::DELETE_USER_TAG, $access_token);
+        $params  = ["tag" => ["id" => $tagId]];
+        $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
+        $sendRes = json_decode($sendRes, TRUE);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($sendRes), 'log');
+
+        if ($sendRes && $sendRes['errcode'] == 0) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+    }
+
+
+    /**
+     * 批量给用户打标签
+     */
+    public function batchTagging($openidList = [], $tagId = 0)
+    {
+        if ( !$openidList || !$tagId) return FALSE;
+
+        $access_token = $this->getAccessToken(); // 获取公众号的基础access_token
+
+        $url     = sprintf(WxUrlConstant::BATCH_TAGS, $access_token);
+        $params  = ["openid_list" => $openidList, "tagid" => $tagId];
+        $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
+        $sendRes = json_decode($sendRes, TRUE);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($sendRes), 'log');
+
+        if ($sendRes && $sendRes['errcode'] == 0) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+    }
+
+    /**
+     * 批量取消用户标签
+     */
+    public function batchUnTagging($openidList = [], $tagId = 0)
+    {
+        if ( !$openidList || !$tagId) return FALSE;
+
+        $access_token = $this->getAccessToken(); // 获取公众号的基础access_token
+
+        $url     = sprintf(WxUrlConstant::BATCH_UN_TAGS, $access_token);
+        $params  = ["openid_list" => $openidList, "tagid" => $tagId];
+        $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
+        $sendRes = json_decode($sendRes, TRUE);
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($sendRes), 'log');
+
+        if ($sendRes && $sendRes['errcode'] == 0) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
     }
 
 }
