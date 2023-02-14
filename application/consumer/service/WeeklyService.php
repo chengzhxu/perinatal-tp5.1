@@ -22,6 +22,7 @@ class WeeklyService
 
             $date  = !empty($params['date']) ? $params['date'] : date('Y-m-d');
             $model = new Weixin();
+            $userId = !empty($params['userId']) ? $params['userId'] : 0;
 
             $deliveryField = 'id, is_born, pregnancy_date, delivery_time';
             if ( !$birthId) {
@@ -85,7 +86,7 @@ class WeeklyService
                 $task['taskTypeName'] = PregnateTaskModel::fetchTaskType($task['taskType']);
 
                 // 用户参与情况
-                $task['joinRes'] = $this->fetchTaskJoin($task['tId']);
+                $task['joinRes'] = $this->fetchTaskJoin($task['tId'], $userId);
             }
 
             $result = [
@@ -363,12 +364,12 @@ class WeeklyService
     }
 
 
-    private function fetchTaskJoin($id = 0)
+    private function fetchTaskJoin($id = 0, $unUserId = 0)
     {
         $model = new Weixin();
 
         $sql      = "select count(consumer_id) count from t_pregnate_weekly_complete_task 
-                        where is_delete = 0 and id = {$id} group by consumer_id";
+                        where is_delete = 0 and task_id = {$id} group by consumer_id";
         $countRes = $model->queryBySql($sql);
         $count    = $countRes ? $countRes[0]['count'] : 0;
 
@@ -376,12 +377,12 @@ class WeeklyService
         $headImgSql   = "select u.head_img_url from t_pregnate_weekly_complete_task t
                         inner join t_wx_consumer_info c on c.id = t.consumer_id 
                         inner join t_wx_user_info u on u.id = c.user_id 
-                        where t.is_delete = 0 
+                        where t.is_delete = 0 and t.task_id = {$id} 
                         group by t.consumer_id limit " . $headImgCount;
         $headImgRes   = $model->queryBySql($headImgSql);
         if (count($headImgRes) < $headImgCount) {
             $diffCount = $headImgCount - count($headImgRes);
-            $hiSql     = "select head_img_url from t_wx_user_info where head_img_url is not null";
+            $hiSql     = "select head_img_url from t_wx_user_info where id != {$unUserId} and head_img_url is not null";
             if ($headImgRes) {
                 $hiArr = "'" . implode("','", array_column($headImgRes, 'head_img_url')) . "'";
                 $hiSql .= " and head_img_url not in ({$hiArr})";

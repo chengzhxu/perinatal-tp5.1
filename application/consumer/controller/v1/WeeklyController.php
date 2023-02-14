@@ -22,6 +22,7 @@ class WeeklyController extends Controller
         $consumerId = $userInfo['id'];
 
         $params = $request->param();
+        $params['userId'] = $userInfo['user_id'];
 
         $birthId = isset($params['deliveryId']) ? $params['deliveryId'] : $userInfo['birthId'];
 
