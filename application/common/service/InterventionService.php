@@ -77,6 +77,9 @@ class InterventionService
 
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
 
+        $result['consumerInfo']['weightReport']['lastWeightInfo'] =
+            (new WeightService())->fetchLastWeightList($param['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
+
         return $result;
     }
 
@@ -96,7 +99,6 @@ class InterventionService
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
         $bmi                 = $this->bmi($consumerInfo);
-        $consumerInfo['bmi'] = $bmi;
 
         $consumer                     = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
         $weightDate                   = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime'], '', $birthId);
@@ -107,6 +109,9 @@ class InterventionService
         $consumerInfo['groupLabel'] = $data['currentGroup'];
 
         $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
+
+        $result['consumerInfo']['weightReport']['lastWeightInfo'] =
+            (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
 
         //医院商城配置
         if ($isStore) {
@@ -205,9 +210,7 @@ class InterventionService
                 }
 
                 // 加入体重数据
-                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
-                $distribution['weightReport']['lastWeightInfo'] =
-                (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['bmi'], $birthId);
+                $distribution['weightReport']                   = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
 
                 $distribution['illness'] = $illness;
@@ -324,9 +327,7 @@ class InterventionService
                 $distribution['foodTemplateList'] = $this->queryDietTemplate();
 
                 // 加入体重数据
-                $distribution['weightReport']                   = $distribution['consumerInfo']['weightReport'];
-                $distribution['weightReport']['lastWeightInfo'] =
-                    (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['bmi'], $birthId);
+                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
                 $distribution['permissions'] = $permissions;
 
