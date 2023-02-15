@@ -77,7 +77,7 @@ class InterventionService
 
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
 
-        $result['consumerInfo']['weightReport']['lastWeightInfo'] =
+        $result['weightReport']['lastWeightInfo'] =
             (new WeightService())->fetchLastWeightList($param['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
 
         return $result;
@@ -111,7 +111,7 @@ class InterventionService
 
         $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
 
-        $result['consumerInfo']['weightReport']['lastWeightInfo'] =
+        $result['weightReport']['lastWeightInfo'] =
             (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
 
         //医院商城配置
