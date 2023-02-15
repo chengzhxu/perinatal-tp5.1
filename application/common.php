@@ -923,7 +923,7 @@ if ( !function_exists('get_client_ip')) {
             $result['assetType'] = 2;
         }
 
-        $result['fileType'] = $fileType;
+        if ($result) $result['fileType'] = $fileType;
 
         return $result;
     }
