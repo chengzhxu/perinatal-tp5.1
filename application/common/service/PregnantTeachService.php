@@ -29,10 +29,19 @@ class PregnantTeachService
         try {
             if ( !$categoryId || !$hospitalId) return [];
 
+
+
             $field = 'title, desc, label, period_type periodType, period_val periodVal, frequency, group, 
                        count, gap_time gapTime';
             $sql   = "select " . $field . " from t_pregnant_teach_schema where is_delete = 0 and status = 1 
-                    and category_id = {$categoryId} and (hospital_id = 0 or hospital_id = $hospitalId)";
+                    and (hospital_id = 0 or hospital_id = $hospitalId)";
+            if (is_numeric($categoryId)) {
+                $sql .= " and category_id = " . $categoryId;
+            } else if (is_array($categoryId)) {
+                $categoryIds = implode(',', $categoryId);
+                $sql         .= " and category_id in (" . $categoryIds . ")";
+            }
+            $sql .= " order by sort desc, id desc";
 
             return (new Weixin())->queryBySql($sql);
         } catch (\Exception $e) {
