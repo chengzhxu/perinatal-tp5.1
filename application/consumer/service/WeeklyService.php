@@ -20,8 +20,8 @@ class WeeklyService
         try {
             if ( !$consumerId) return ['code' => 710001, 'msg' => '用户信息获取失败'];
 
-            $date  = !empty($params['date']) ? $params['date'] : date('Y-m-d');
-            $model = new Weixin();
+            $date   = !empty($params['date']) ? $params['date'] : date('Y-m-d');
+            $model  = new Weixin();
             $userId = !empty($params['userId']) ? $params['userId'] : 0;
 
             $deliveryField = 'id, is_born, pregnancy_date, delivery_time';
@@ -65,7 +65,7 @@ class WeeklyService
             if ($weeklyInfo['type'] == 0) {
                 $dueDate                    = dueDate($delivery['pregnancy_date']);
                 $weeklyInfo['age']          = gestationalWeek($delivery['pregnancy_date'], strtotime($date));   //孕周
-                $weeklyInfo['diffBornDays'] = DateUtil::strDateDiff($dueDate, $date);   //离出生天数
+                $weeklyInfo['diffBornDays'] = $dueDate > $date ? DateUtil::strDateDiff($dueDate, $date) : 0;   //离出生天数
             } else if ($delivery['delivery_time']) {
                 list($y, $m, $d) = gestationalAge($delivery['delivery_time'], $date);
                 $weeklyInfo['age'] = ($y > 0 ? $y . '岁' : '') . ($m > 0 ? $m . '月' : '') . ($d > 0 ? $d . '天' : ''); //月龄
