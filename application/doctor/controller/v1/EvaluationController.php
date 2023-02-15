@@ -198,7 +198,18 @@ class EvaluationController extends UserInfoController
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses, $feature, $births) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+
+        //更新胎次组别
+        $deliverySet = [
+            'group_label'      => $groupItem,
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'pregnancy_date'   => $baseInfo['lastMenstrual']
+        ];
+        if ($births) {
+            $deliverySet['births'] = $births;
+            $consumer->births      = $births;
+        }
 
         // 3. 更新孕妇端基本数据
         $consumer->last_menstrual      = $baseInfo['lastMenstrual'];
@@ -229,12 +240,6 @@ class EvaluationController extends UserInfoController
                 'registration_number' => $baseInfo['registrationNumber']
             ]);
 
-        //更新胎次组别
-        $deliverySet = [
-            'group_label'      => $groupItem,
-            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
-            'pregnancy_date'   => $baseInfo['lastMenstrual']
-        ];
         $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 判断是否发生ogtt模板消息

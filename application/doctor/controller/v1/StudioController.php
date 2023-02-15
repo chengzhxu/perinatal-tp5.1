@@ -1359,6 +1359,8 @@ class StudioController extends UserInfoController
         }
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $data);
 
+        $deliverySet = [];
+
         // 计算年龄
         $age = birthday($param['birthDate']);
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
@@ -1446,11 +1448,17 @@ class StudioController extends UserInfoController
                 // 如果ff == 1 更新测评结果结论
                 if ($ff == 1) {
                     $answers = $riskScreeningService->getAnswerList($param['consumerInfoId'], $birthId);
-                    list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
+                    list($groupItem, $illnesses, $feature, $births) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
+                    $consumerSet                = ['group_label' => $groupItem];
+                    $deliverySet['group_label'] = $groupItem;
+                    if ($births) {
+                        $deliverySet['births'] = $births;
+                        $consumerSet['births'] = $births;
+                    }
                     $weiXin->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $param['consumerInfoId'], 'is_delete' => 0],
-                        ['group_label' => $groupItem]
+                        $consumerSet
                     );
                     $evaluationService->doIllness($consumer, $illnesses, $birthId);
                     list($txt, $keyword) = $evaluationService->getSuggestion($consumer, FALSE);
@@ -1500,6 +1508,8 @@ class StudioController extends UserInfoController
                 $weightService->resetWeight($consumer, $birthId);
             }
         }
+
+        if ($deliverySet) $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         $this->riskIllnessAge($age, $param['consumerInfoId'], $birthId);
         // 进行当日体重处理

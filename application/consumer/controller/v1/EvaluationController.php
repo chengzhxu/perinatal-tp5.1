@@ -78,7 +78,14 @@ class EvaluationController extends Controller
         $age = birthday($consumer->birth_date);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses, $feature) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses, $feature, $births) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+
+        //更新胎次组别
+        $deliverySet = ['group_label' => $groupItem];
+        if ($births) {
+            $consumer->births      = $births;
+            $deliverySet['births'] = $births;
+        }
 
         // 3.更新数据
         $consumer->group_label   = $groupItem;
@@ -86,8 +93,7 @@ class EvaluationController extends Controller
         $consumer->is_audit      = 0;
         $consumer->save();
 
-        //更新胎次组别
-        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], ['group_label' => $groupItem]);
+        (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], $deliverySet);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
