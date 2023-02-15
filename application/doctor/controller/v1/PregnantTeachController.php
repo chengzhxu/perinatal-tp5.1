@@ -16,4 +16,16 @@ class PregnantTeachController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 获取菜单分类下的 schema
+     */
+    public function getTeachSchema(Request $request)
+    {
+
+
+        $result = (new PregnantTeachService())->getSchemaByCategory(1, 100);
+
+        self::returnMsg(200, $result);
+    }
 }

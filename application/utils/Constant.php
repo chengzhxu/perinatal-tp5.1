@@ -822,4 +822,7 @@ class Constant
     const CUSTOMER_SERVICE_KET = 'CUSTOMER_SERVICE';                //公众号菜单 联系客服 key
     const HOSPITAL_SERVICE_KET = 'HOSPITAL_SERVICE';                //公众号菜单 医院服务 key
     const HOSPITAL_SERVICE_TEXT = '本院暂未开通';
+
+    const PREGNANT_TEACH_CATEGORY_MENU = 'pregnant:teach:category:menu';
+    const PREGNANT_TEACH_CATEGORY_CHILDREN = 'pregnant:teach:category:children:%s';
 }

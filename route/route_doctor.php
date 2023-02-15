@@ -702,3 +702,9 @@ Route::group(['name' => ':version/doctor/dict/control'], function () {
     Route::rule('lists', 'doctor/:version.hospitalDict/getControlItemList', 'get|options');     //模块权限列表
     Route::rule('make', 'doctor/:version.hospitalDict/makeControlItem', 'post|options');     //模块权限控制
 })->middleware(['log']);
+
+//孕育科教
+Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
+    Route::rule('category', 'doctor/:version.PregnantTeach/getTeachCategory', 'get|options');     //科教菜单
+    Route::rule('schema', 'doctor/:version.PregnantTeach/getTeachSchema', 'get|options');     //科教 schema
+})->middleware(['log']);

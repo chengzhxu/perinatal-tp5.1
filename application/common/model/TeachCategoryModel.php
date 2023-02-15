@@ -16,7 +16,7 @@ class TeachCategoryModel extends Model
         return Db::name($this->table)
             ->where($where)
             ->field($field)
-            ->order('sort desc, id desc')
+            ->order('sort desc, id')
             ->select();
     }
 }

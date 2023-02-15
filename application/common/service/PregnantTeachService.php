@@ -2,14 +2,16 @@
 
 namespace app\common\service;
 
+use app\common\logic\redis\RedisManager;
 use app\common\model\TeachCategoryModel;
-use app\common\model\TeachSchemaModel;
 use app\common\model\TeachVideoModel;
 use app\common\model\Weixin;
+use app\utils\Constant;
 use think\facade\Log;
 
 class PregnantTeachService
 {
+
     /**
      * 获取菜单 Tree
      */
@@ -18,7 +20,18 @@ class PregnantTeachService
         $field        = 'id, title, parent_id parentId';
         $categoryList = (new TeachCategoryModel())->fetchCategoryList([], $field);
 
-        return $this->transCategoryTree($categoryList);
+        $result = $this->transCategoryTree($categoryList);
+
+        $redis = RedisManager::getRedisConn();
+
+        $cateMenu    = $redis->get(Constant::PREGNANT_TEACH_CATEGORY_MENU);
+        $newCateMenu = json_encode($result, JSON_UNESCAPED_UNICODE);
+        if ( !$cateMenu || $cateMenu != $newCateMenu) {
+            $redis->set(Constant::PREGNANT_TEACH_CATEGORY_MENU, $newCateMenu);
+            $this->setChildrenCode($categoryList, $redis);
+        }
+
+        return $result;
     }
 
     /**
@@ -29,17 +42,19 @@ class PregnantTeachService
         try {
             if ( !$categoryId || !$hospitalId) return [];
 
+            $redis       = RedisManager::getRedisConn();
+            $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_CHILDREN, $categoryId);
+            $childrenIds = $redis->get($redisKey);
 
-
-            $field = 'title, desc, label, period_type periodType, period_val periodVal, frequency, group, 
-                       count, gap_time gapTime';
+            $field = "id, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
+                       `count`, gap_time gapTime";
             $sql   = "select " . $field . " from t_pregnant_teach_schema where is_delete = 0 and status = 1 
                     and (hospital_id = 0 or hospital_id = $hospitalId)";
-            if (is_numeric($categoryId)) {
-                $sql .= " and category_id = " . $categoryId;
-            } else if (is_array($categoryId)) {
-                $categoryIds = implode(',', $categoryId);
-                $sql         .= " and category_id in (" . $categoryIds . ")";
+            if ($childrenIds) {
+                $childrenIds .= ",{$categoryId}";
+                $sql         .= " and category_id in (" . $childrenIds . ")";
+            } else {
+                $sql .= " and category_id = {$categoryId}";
             }
             $sql .= " order by sort desc, id desc";
 
@@ -96,11 +111,48 @@ class PregnantTeachService
             foreach ($list as $key => $row) {
                 if ($row['parentId'] == $pid) {
 //                    $row['level']      = $level;
-                    $children        = $this->transTeamTree($list, $row['id'], $level);
+                    $children = $this->transCategoryTree($list, $row['id'], $level);
+
                     $row['children'] = $children;
-                    $result[]        = $row;
+
+//                    if ( !empty($row['children'])) {
+////                        $redisKey      = sprintf(Constant::PREGNANT_TEACH_CATEGORY_CHILDREN, $row['id']);
+//                        $childrenIdArr = array_column($row['children'], 'id');
+////                        $this->redis->set($redisKey, implode(',', $childrenIdArr));
+//                        $this->childrenArr[$row['id']] = $childrenIdArr;
+//                    }
+                    $result[] = $row;
                     unset($list[$key]);
                 }
+            }
+        }
+
+        return $result;
+    }
+
+    private function setChildrenCode($categoryList, $redis = NULL)
+    {
+        if ( !$categoryList) return FALSE;
+        if ( !$redis) $redis = RedisManager::getRedisConn();
+
+        foreach ($categoryList as $row) {
+            $res      = $this->getChildrenId($categoryList, $row['id']);
+            $redisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_CHILDREN, $row['id']);
+            $redis->set($redisKey, implode(',', $res));
+        }
+    }
+
+    private function getChildrenId($data, $pid = 0)
+    {
+        static $result = [];
+        if (empty($data)) {
+            return [];
+        }
+        foreach ($data as $key => $val) {
+            if ($val['parentId'] == $pid) {
+                $result[] = $val['id'];
+                unset($data[$key]);
+                $this->getChildrenId($data, $val['id']);
             }
         }
 
