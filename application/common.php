@@ -903,4 +903,134 @@ if ( !function_exists('get_client_ip')) {
 
         return $birth ? $birth['id'] : 0;
     }
+
+    function getAssetInfo($url = '')
+    {
+        $result = [];
+
+        $fileType = getFileType($url);
+        if (strstr($fileType, 'image')) {
+            $img = getimagesize($url);
+
+            $result['width']     = $img['0'];
+            $result['height']    = $img['1'];
+            $result['duration']  = 0;
+            $result['cover']     = $url;
+            $result['parsable']  = 0;
+            $result['assetType'] = 1;
+        } else if (strstr($fileType, 'video')) {
+            $result              = getVideoInfo($url);
+            $result['assetType'] = 2;
+        }
+
+        $result['fileType'] = $fileType;
+
+        return $result;
+    }
+
+    function getVideoInfo($url = '')
+    {
+        $result = [];
+        // ff 分析url
+        if ($url) {
+            $cmd    = "ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,bit_rate -of default=nw=1 " . $url . ' 2>&1';
+            $output = [];
+            exec($cmd, $output, $return_var);
+
+            if ($return_var != 0) {
+                return []; //$this->json(500, $result, $return_var);
+            }
+
+            if (empty($output)) {
+                return []; //$this->json(500, $result, $return_var);
+            }
+
+            //生成cover
+            //$cover = getVideoCover($url);
+
+            //$result['cover'] = $cover;
+
+            $result['width']    = stringToInteger($output[0]);
+            $result['height']   = stringToInteger($output[1]);
+            $result['duration'] = stringToInteger($output[2]);
+        }
+
+        return $result;
+    }
+
+    function getFileType($url)
+    {
+        // 取文件后缀名
+        $str = strtolower(pathinfo($url, PATHINFO_EXTENSION));
+        // 图片格式
+        $image = ['webp', 'jpg', 'png', 'ico', 'bmp', 'gif', 'tif', 'pcx', 'tga', 'bmp', 'pxc', 'tiff', 'jpeg', 'exif', 'fpx', 'svg', 'psd', 'cdr', 'pcd', 'dxf', 'ufo', 'eps', 'ai', 'hdri'];
+        // 视频格式
+        $video = ['mp4', 'avi', '3gp', 'rmvb', 'gif', 'wmv', 'mkv', 'mpg', 'vob', 'mov', 'flv', 'swf', 'mp3', 'ape', 'wma', 'aac', 'mmf', 'amr', 'm4a', 'm4r', 'ogg', 'wav', 'wavpack', "ts", "m3u8"];
+        // 压缩格式
+        $zip = ['rar', 'zip', 'tar', 'cab', 'uue', 'jar', 'iso', 'z', '7-zip', 'ace', 'lzh', 'arj', 'gzip', 'bz2', 'tz'];
+        // 文档格式
+        $text = ['exe', 'doc', 'ppt', 'xls', 'wps', 'txt', 'lrc', 'wfs', 'torrent', 'html', 'htm', 'java', 'js', 'css', 'less', 'php', 'pdf', 'pps', 'host', 'box', 'docx', 'word', 'perfect', 'dot', 'dsf', 'efe', 'ini', 'json', 'lnk', 'log', 'msi', 'ost', 'pcs', 'tmp', 'xlsb'];
+        // 匹配不同的结果
+        if ($str) {
+            switch ($str) {
+                case in_array($str, $image):
+                    return 'image/' . $str;
+                    break;
+                case in_array($str, $video):
+                    return 'video/' . $str;
+                    break;
+                case in_array($str, $zip):
+                    return 'zip/' . $str;
+                    break;
+                case in_array($str, $text):
+                    return 'text/' . $str;
+                    break;
+                default:
+                    return 'not find';
+                    break;
+            }
+        } else {
+            return 'not find';
+        }
+    }
+
+    function stringToInteger($str)
+    {
+//        $string = 'Nrs 89,994,874.0098';
+//        output: 89994874.0098
+        $result = preg_replace("/[^0-9\.]/", '', $str);
+
+        return intval($result);
+    }
+
+    function getVideoCover($url)
+    {
+        $cover       = '';
+        $path_prefix = '/upload/asset/';
+        $md_url      = md5($url);
+        if ($md_url) {
+            $md_path = substr($md_url, 0, 2);
+
+            $root_path = $_SERVER['DOCUMENT_ROOT'];
+
+            if ( !$root_path) {
+                $root_path = realpath(__DIR__ . '/../../..') . '/www/admin';
+            }
+
+            $cover_file_path = $root_path . $path_prefix . $md_path;
+            if ( !is_dir(trim($cover_file_path))) {
+                mkdir($cover_file_path);
+            }
+
+            $cover_file_path = $cover_file_path . '/' . $md_url . '.jpg';
+            $time            = 1;
+
+            $str = "ffmpeg -i " . $url . " -y -f mjpeg -ss 3 -t " . $time . " -s 320x240 " . $cover_file_path;
+//            system($str);
+            exec($str . ' > /dev/null 2>&1', $output, $return_var);
+            $cover = $path_prefix . $md_path . '/' . $md_url . '.jpg';
+        }
+
+        return $cover;
+    }
 }
