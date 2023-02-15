@@ -78,7 +78,7 @@ class InterventionService
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
 
         $result['weightReport']['lastWeightInfo'] =
-            (new WeightService())->fetchLastWeightList($param['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
+            (new WeightService())->fetchLastWeightList($param['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['lastMenstrual'], $bmi, $birthId);
 
         return $result;
     }
@@ -112,7 +112,7 @@ class InterventionService
         $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
 
         $result['weightReport']['lastWeightInfo'] =
-            (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $bmi, $birthId);
+            (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['lastMenstrual'], $bmi, $birthId);
 
         //医院商城配置
         if ($isStore) {

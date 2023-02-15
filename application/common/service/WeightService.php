@@ -1005,7 +1005,7 @@ class WeightService
     /**
      * 获取用户最近体重增长数据
      */
-    public function fetchLastWeightList($consumerId, $pregnancyWeight = 0, $bmi = 0, $birthId = '')
+    public function fetchLastWeightList($consumerId, $pregnancyWeight = 0, $lastMenstrual = '', $bmi = 0, $birthId = '')
     {
         if ( !$consumerId || !$pregnancyWeight || !$bmi) return [];
 
@@ -1014,21 +1014,19 @@ class WeightService
         $model = new Weixin();
 
         //因为增重参照表没有0周，所以 gestation_age+1
-        $sql        = "select gestation_age + 1 gestation_age, pregnancy_weight from t_consumer_pregnancy_weight 
-                where consumer_id = {$consumerId} and delivery_id = {$birthId} and pregnancy_weight > 0 and is_delete = 0 
-                group by gestation_age order by gestation_age desc limit 3";
+        $sql        = "select record_date, weight from t_consumer_weight 
+                where consumer_id = {$consumerId} and delivery_id = {$birthId} and is_delete = 0 
+                order by record_date desc limit 3";
         $weightList = $model->queryBySql($sql);
 
         if ( !$weightList) return [];
 
-        $weeksArr = array_column($weightList, 'gestation_age');
-        $where    = [
-            ['weeks', 'in', $weeksArr],
+        $where   = [
             ['min_bmi', '<=', $bmi],
             ['max_bmi', '>=', $bmi],
         ];
-        $weekRes  = $model->queryCommonsOrder('t_pregnant_weight_reference', $where, 'weeks, min_val, max_val', 'id');
-        $weekArr  = [];
+        $weekRes = $model->queryCommonsOrder('t_pregnant_weight_reference', $where, 'weeks, min_val, max_val', 'id');
+        $weekArr = [];
         foreach ($weekRes as $w) {
             $weekArr[$w['weeks']] = [
                 'minVal' => $w['min_val'],
@@ -1038,13 +1036,14 @@ class WeightService
 
         $result = [];
         foreach ($weightList as $row) {
-            $weekItem = !empty($weekArr[$row['gestation_age']]) ? $weekArr[$row['gestation_age']] : [];
+            $gestationAge = $lastMenstrual ? week($lastMenstrual, strtotime($row['record_date'])) : '';
+            $weekItem     = !empty($weekArr[$gestationAge]) ? $weekArr[$gestationAge] : [];
             if ( !$weekItem) continue;
 
-            $diffWeight = $row['pregnancy_weight'] - $pregnancyWeight;
+            $diffWeight = $row['weight'] - $pregnancyWeight;
             $item       = [
                 'bmi'        => $bmi,
-                'weeks'      => $row['gestation_age'] - 1,
+                'weeks'      => $gestationAge,
                 'diffWeight' => $diffWeight,
                 'minVal'     => $weekItem['minVal'],
                 'maxVal'     => $weekItem['maxVal'],
