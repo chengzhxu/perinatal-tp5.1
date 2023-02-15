@@ -99,6 +99,7 @@ class InterventionService
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
         $bmi                 = $this->bmi($consumerInfo);
+        $consumerInfo['bmi'] = $bmi;
 
         $consumer                     = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
         $weightDate                   = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime'], '', $birthId);
@@ -210,7 +211,7 @@ class InterventionService
                 }
 
                 // 加入体重数据
-                $distribution['weightReport']                   = $distribution['consumerInfo']['weightReport'];
+                $distribution['weightReport'] = $distribution['consumerInfo']['weightReport'];
                 unset($distribution['consumerInfo']['weightReport']);
 
                 $distribution['illness'] = $illness;
