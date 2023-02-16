@@ -169,7 +169,15 @@ class DeliveryService
         if ($deliveryId) $where['id'] = $deliveryId;
         if ($isLabel) $where['is_born'] = 1;                    //妈妈端 - 只展示已出生
 
-        $model  = new Weixin();
+        $model = new Weixin();
+
+        $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
+        if ( !$consumer) return ['code' => 710001, 'msg' => '用户信息获取失败'];
+        if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) {
+            $filter = ['is_born' => 0, 'is_delete' => 0];
+            $model->updateCommon('t_delivery_result', $filter, ['is_delete' => 1]);
+        }
+
         $result = $model->queryCommonsOrder('t_delivery_result', $where, '
         id deliveryId, consumer_id consumerId, delivery_method deliveryMethod, delivery_result deliveryResult,
         is_born isBorn, macrosomia_num macrosomiaNum, pregnancy_date pregnancyDate, delivery_time deliveryTime, 
@@ -181,7 +189,15 @@ class DeliveryService
         if ( !empty($result)) {
             $ids         = [];
             $deliveryNum = count($result);
+            $unBornFlag  = 0;
+            $resetFlag   = FALSE;
             foreach ($result as $key => $value) {
+                if ($value['isBorn'] == 0 && $unBornFlag == 1) {               //处理重复数据
+                    $model->updateCommon('t_delivery_result', ['id' => $value['deliveryId']], ['is_delete' => 1]);
+                    $resetFlag = TRUE;
+                    continue;
+                }
+
                 if ($key > 9) break;
                 array_push($ids, $value['deliveryId']);
 
@@ -197,6 +213,7 @@ class DeliveryService
                     }
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
                 } else {
+                    $unBornFlag      = 1;
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
                     if ( !empty($value['pregnancyDate'])) $dueDate = dueDate($value['pregnancyDate']);
                 }
@@ -221,6 +238,13 @@ class DeliveryService
 
                 $data[$value['deliveryId']] = $value;
                 if ($isBaby) $data[$value['deliveryId']]['babyInfo'] = [];
+            }
+            if ($resetFlag) {
+                $deliveryNum = count($data);
+                foreach ($data as &$row) {
+                    $row['deliveryCnNum'] = Constant::CN_NUM[$deliveryNum];
+                    $deliveryNum--;
+                }
             }
             if ($isBaby) {
                 $babyInfo = $this->fetchBabyListByDelivery($ids);
