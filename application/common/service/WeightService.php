@@ -1036,14 +1036,15 @@ class WeightService
 
         $result = [];
         foreach ($weightList as $row) {
-            $gestationAge = $lastMenstrual ? week($lastMenstrual, strtotime($row['record_date'])) : '';
-            $weekItem     = !empty($weekArr[$gestationAge]) ? $weekArr[$gestationAge] : [];
+            $weeks = '';
+            if ($lastMenstrual) list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['record_date']), FALSE);
+            $weekItem = !empty($weekArr[$weeks]) ? $weekArr[$weeks] : [];
             if ( !$weekItem) continue;
 
             $diffWeight = $row['weight'] - $pregnancyWeight;
             $item       = [
                 'bmi'        => $bmi,
-                'weeks'      => $gestationAge,
+                'weeks'      => $weeks,
                 'diffWeight' => $diffWeight,
                 'minVal'     => $weekItem['minVal'],
                 'maxVal'     => $weekItem['maxVal'],
