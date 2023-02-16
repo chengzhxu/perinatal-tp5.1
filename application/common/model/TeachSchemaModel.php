@@ -2,6 +2,8 @@
 
 namespace app\common\model;
 
+use app\common\logic\redis\RedisManager;
+use app\utils\Constant;
 use think\Db;
 use think\Model;
 
@@ -19,5 +21,32 @@ class TeachSchemaModel extends Model
             ->field($field)
             ->order('sort desc, id desc')
             ->select();
+    }
+
+
+    /**
+     * 获取医院菜单下的 schema
+     */
+    public function fetchSchemaByHospitalCategory($hospitalId = 0, $categoryId = 0)
+    {
+        if ( !$hospitalId || !$categoryId) return [];
+
+        $redis       = RedisManager::getRedisConn();
+        $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
+        $childrenIds = $redis->get($redisKey);
+
+        $field = "id schemaId, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
+                       `count`, gap_time gapTime";
+        $sql   = "select " . $field . " from {$this->table} where is_delete = 0 and status = 1 
+                    and (hospital_id = 0 or hospital_id = $hospitalId)";
+        if ($childrenIds) {
+            $childrenIds .= ",{$categoryId}";
+            $sql         .= " and category_id in (" . $childrenIds . ")";
+        } else {
+            $sql .= " and category_id = {$categoryId}";
+        }
+        $sql .= " order by sort desc, id desc";
+
+        return $this->query($sql);
     }
 }

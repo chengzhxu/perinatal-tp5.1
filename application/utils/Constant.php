@@ -823,6 +823,6 @@ class Constant
     const HOSPITAL_SERVICE_KET = 'HOSPITAL_SERVICE';                //公众号菜单 医院服务 key
     const HOSPITAL_SERVICE_TEXT = '本院暂未开通';
 
-    const PREGNANT_TEACH_CATEGORY_MENU = 'pregnant:teach:category:menu';
-    const PREGNANT_TEACH_CATEGORY_CHILDREN = 'pregnant:teach:category:children:%s';
+    const PREGNANT_TEACH_CATEGORY_HOSPITAL_MENU = 'pregnant:teach:category:hospital:menu:%s';
+    const PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN = 'pregnant:teach:category:hospital:%s:children:%s';
 }

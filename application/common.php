@@ -917,10 +917,8 @@ if ( !function_exists('get_client_ip')) {
             $result['duration']  = 0;
             $result['cover']     = $url;
             $result['parsable']  = 0;
-            $result['assetType'] = 1;
         } else if (strstr($fileType, 'video')) {
-            $result              = getVideoInfo($url);
-            $result['assetType'] = 2;
+            $result = getVideoInfo($url);
         }
 
         if ($result) $result['fileType'] = $fileType;

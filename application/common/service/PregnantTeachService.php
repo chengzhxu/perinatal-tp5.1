@@ -4,6 +4,7 @@ namespace app\common\service;
 
 use app\common\logic\redis\RedisManager;
 use app\common\model\TeachCategoryModel;
+use app\common\model\TeachSchemaModel;
 use app\common\model\TeachVideoModel;
 use app\common\model\Weixin;
 use app\utils\Constant;
@@ -15,20 +16,27 @@ class PregnantTeachService
     /**
      * 获取菜单 Tree
      */
-    public function getCategoryTree()
+    public function getCategoryTree($hospitalId = 0)
     {
-        $field        = 'id, title, parent_id parentId';
-        $categoryList = (new TeachCategoryModel())->fetchCategoryList([], $field);
+        if ( !$hospitalId) return [];
 
+        $model = new TeachCategoryModel();
+
+        //获取医院自定义菜单
+        $categoryList = $model->fetchCategoryByHospital($hospitalId);
+        if ( !$categoryList) {          //没有设置自定义菜单 - 获取默认菜单
+            $field        = 'id, title, parent_id parentId';
+            $categoryList = $model->fetchCategoryList([], $field);
+        }
         $result = $this->transCategoryTree($categoryList);
 
-        $redis = RedisManager::getRedisConn();
-
-        $cateMenu    = $redis->get(Constant::PREGNANT_TEACH_CATEGORY_MENU);
-        $newCateMenu = json_encode($result, JSON_UNESCAPED_UNICODE);
+        $redis            = RedisManager::getRedisConn();
+        $hospitalRedisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_MENU, $hospitalId);
+        $cateMenu         = $redis->get($hospitalRedisKey);
+        $newCateMenu      = json_encode($result, JSON_UNESCAPED_UNICODE);
         if ( !$cateMenu || $cateMenu != $newCateMenu) {
-            $redis->set(Constant::PREGNANT_TEACH_CATEGORY_MENU, $newCateMenu);
-            $this->setChildrenCode($categoryList, $redis);
+            $redis->set($hospitalRedisKey, $newCateMenu);
+            $this->setChildrenCode($categoryList, $hospitalId, $redis);
         }
 
         return $result;
@@ -40,25 +48,7 @@ class PregnantTeachService
     public function getSchemaByCategory($categoryId = 0, $hospitalId = 0)
     {
         try {
-            if ( !$categoryId || !$hospitalId) return [];
-
-            $redis       = RedisManager::getRedisConn();
-            $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_CHILDREN, $categoryId);
-            $childrenIds = $redis->get($redisKey);
-
-            $field = "id, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
-                       `count`, gap_time gapTime";
-            $sql   = "select " . $field . " from t_pregnant_teach_schema where is_delete = 0 and status = 1 
-                    and (hospital_id = 0 or hospital_id = $hospitalId)";
-            if ($childrenIds) {
-                $childrenIds .= ",{$categoryId}";
-                $sql         .= " and category_id in (" . $childrenIds . ")";
-            } else {
-                $sql .= " and category_id = {$categoryId}";
-            }
-            $sql .= " order by sort desc, id desc";
-
-            return (new Weixin())->queryBySql($sql);
+            return (new TeachSchemaModel())->fetchSchemaByHospitalCategory($hospitalId, $categoryId);
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -75,10 +65,8 @@ class PregnantTeachService
             if ( !$schemaId) return [];
 
             $model = new TeachVideoModel();
-            $field = 'id, title, desc, taboo, muscle_group muscleGroup, equipment, guide, video_count videoCount,
-                       action_count actionCount, action_time actionTime, video_url videoUrl, duration, cover, attribute';
 
-            $result = $model->fetchVideoList(['schema_id' => $schemaId], $field);
+            $result = $model->fetchVideoBySchema($schemaId);
             foreach ($result as &$row) {
                 if ($row['videoUrl'] && !$row['duration'] && empty($row['attribute'])) {
                     $attribute = getAssetInfo($row['videoUrl']);
@@ -86,7 +74,7 @@ class PregnantTeachService
                         $set = ['attribute' => json_encode($attribute, JSON_UNESCAPED_UNICODE)];
                         if ( !empty($attribute['duration'])) $set['duration'] = $attribute['duration'];
 
-                        $model->where(['id' => $row['id']])->update($set);
+                        $model->where(['id' => $row['videoId']])->update($set);
                     }
                 }
                 if ( !empty($row['attribute'])) $row['attribute'] = json_decode($row['attribute'], TRUE);
@@ -130,14 +118,14 @@ class PregnantTeachService
         return $result;
     }
 
-    private function setChildrenCode($categoryList, $redis = NULL)
+    private function setChildrenCode($categoryList, $hospitalId, $redis = NULL)
     {
-        if ( !$categoryList) return FALSE;
+        if ( !$categoryList || !$hospitalId) return FALSE;
         if ( !$redis) $redis = RedisManager::getRedisConn();
 
         foreach ($categoryList as $row) {
             $res      = $this->getChildrenId($categoryList, $row['id']);
-            $redisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_CHILDREN, $row['id']);
+            $redisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $row['id']);
             $redis->set($redisKey, implode(',', $res));
         }
     }

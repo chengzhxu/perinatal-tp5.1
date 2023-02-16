@@ -707,4 +707,5 @@ Route::group(['name' => ':version/doctor/dict/control'], function () {
 Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
     Route::rule('category', 'doctor/:version.PregnantTeach/getTeachCategory', 'get|options');     //科教菜单
     Route::rule('schema', 'doctor/:version.PregnantTeach/getTeachSchema', 'get|options');     //科教 schema
+    Route::rule('video', 'doctor/:version.PregnantTeach/getVideoBySchema', 'get|options');     //schema - video
 })->middleware(['log']);
