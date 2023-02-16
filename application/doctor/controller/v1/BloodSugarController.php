@@ -167,6 +167,13 @@ class BloodSugarController extends UserInfoController
             "meals_record_plus", $startDate, $endDate, $consumerId, $birthId);
 
         krsort($res);
+
+        //未食用 数据
+        $noRecords = $bloodSugarModel->fetchNoRecord($startDate, $endDate, $consumerId, $birthId);
+        foreach ($noRecords as $r) {
+            $res[$r['record_date']][$r['record_type']]['noEat'] = 1;
+        }
+
         self::returnMsg(200, $res);
     }
 
@@ -1011,6 +1018,12 @@ class BloodSugarController extends UserInfoController
                     $result[$value['recordDate']]['food']['fatPercent']   = $totalValue ? round($fats / $totalValue * 100) : 0;
                     $result[$value['recordDate']]['food']['reFatPercent'] = $recommended['fat'][$gestationalWeek];
                 }
+            }
+
+            //未食用 数据
+            $noRecords = $bloodSugarModel->fetchNoRecord($startDate, $endDate, $consumerId, $birthId);
+            foreach ($noRecords as $r) {
+                $result[$r['record_date']]['food'][$r['record_type']]['noEat'] = 1;
             }
         }
 

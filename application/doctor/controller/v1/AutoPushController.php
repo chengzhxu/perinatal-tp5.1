@@ -45,10 +45,12 @@ class AutoPushController extends UserInfoController
             self::returnMsg(4400, [], $autoPushValidate->getError());
         }
 
+        $groupLabel = !empty($param['groupLabel']) ? $param['groupLabel'] : '';
         $data = [
             'week_num' => $param['weekNum'],
             'day_num' => $param['dayNum'],
-            'push_text' => $param['pushText']
+            'push_text' => $param['pushText'],
+            'group_label' => $groupLabel
         ];
 
         $weiXin = new Weixin();
@@ -80,7 +82,7 @@ class AutoPushController extends UserInfoController
 
         $addDay -= 1;
         $autoPushModel = new AutoPushModel();
-        $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay);
+        $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay, $groupLabel);
 
         self::returnMsg();
     }
@@ -97,7 +99,8 @@ class AutoPushController extends UserInfoController
     {
 
         $bloodSugarModel = new BloodSugarModel();
-        $result = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id autoId, week_num weekNum, day_num dayNum, push_text pushText');
+        $filed = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel';
+        $result = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], $filed);
 
         self::returnMsg(200, $result);
     }

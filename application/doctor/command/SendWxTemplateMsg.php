@@ -134,6 +134,7 @@ class SendWxTemplateMsg
                     if ($value['tempId'] == Constant::AUTO_VISIT_TEMPLATE && $value['pushText'] != '') {
                         if ( !isset($userList[$value['consumerId']]['pregnancy_news'])) continue;
                         if (in_array($value['consumerId'], $healthControlRes)) continue;
+                        if ($value['pushGroupLabel'] && $value['pushGroupLabel'] != "all" && $value['groupLabel'] != $value['pushGroupLabel']) continue;
 
                         $templateMsg             = json_decode($value['templateMsg'], TRUE);
                         $templateMsg['keyword1'] =

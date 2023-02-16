@@ -18,18 +18,19 @@ use think\Db;
 class AutoPushModel
 {
 
-    public function saveAutoPushInfo($relOutpatient, $userType, $visitId, $tempId, $addDay)
+    public function saveAutoPushInfo($relOutpatient, $userType, $visitId, $tempId, $addDay, $groupLabel = NULL)
     {
         Db::query("
         
-        INSERT INTO t_wx_pushnoticebatch(target_id, user_type, visit_id, push_time, temp_id) 
+        INSERT INTO t_wx_pushnoticebatch(target_id, user_type, visit_id, push_time, temp_id, group_label) 
         SELECT 
            DISTINCT
            consumerInfo.id,
            $userType,
            $visitId,
            DATE_ADD(consumerInfo.`last_menstrual`, INTERVAL $addDay DAY),
-           '$tempId'
+           '$tempId',
+           '$groupLabel'
            
         FROM
           `t_attention` attention 

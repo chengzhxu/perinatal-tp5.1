@@ -542,7 +542,7 @@ class EvaluationController extends UserInfoController
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
             'is_delete'         => 0,
             'type'              => $type,
-            'group_label'       => Constant::LOW_RISK_GROUP
+            'group_label'       => $param['groupLabel']//Constant::LOW_RISK_GROUP
         ];
 
         $data = [

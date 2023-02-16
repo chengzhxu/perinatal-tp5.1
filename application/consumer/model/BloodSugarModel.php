@@ -247,6 +247,25 @@ class BloodSugarModel
             ->select();
     }
 
+
+    public function fetchNoRecord($startDate, $endDate, $consumerId, $birthId = '')
+    {
+        if ( !$startDate || !$endDate || !$consumerId) return [];
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $where = [
+            ['record_date', '>=', $startDate],
+            ['record_date', '<=', $endDate],
+            ['consumer_id', '=', $consumerId],
+            ['delivery_id', '=', $birthId],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0],
+            ['extra_type', '=', 1],
+        ];
+
+        return $this->selectCommon('t_user_record_result', $where, 'record_type, record_date', 'id desc');
+    }
+
     public function queryDict($queryType, $queryKey, $sort = 'asc')
     {
         $subSql = Db::name('t_sys_dict_item')

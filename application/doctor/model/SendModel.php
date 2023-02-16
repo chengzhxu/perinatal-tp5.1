@@ -65,8 +65,10 @@ class SendModel
             ->order('visit.appointment_date desc')
             ->field(
                 'consumerInfo.id consumerId,
+                        consumerInfo.group_label groupLabel,
                            userInfo.openid, 
                            pushBatch.temp_id tempId, 
+                           pushBatch.group_label pushGroupLabel, 
                            item.item_value templateMsg,
                            item.item_value1 templateId,
                            doctorInfo.real_name doctorRealName,
