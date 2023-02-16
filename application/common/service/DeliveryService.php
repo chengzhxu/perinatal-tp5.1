@@ -174,7 +174,7 @@ class DeliveryService
         $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
         if ( !$consumer) return ['code' => 710001, 'msg' => '用户信息获取失败'];
         if ($consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) {
-            $filter = ['is_born' => 0, 'is_delete' => 0];
+            $filter = ['consumer_id' => $consumerId, 'is_born' => 0, 'is_delete' => 0];
             $model->updateCommon('t_delivery_result', $filter, ['is_delete' => 1]);
         }
 
