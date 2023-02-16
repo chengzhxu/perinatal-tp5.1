@@ -182,7 +182,7 @@ class DeliveryService
         id deliveryId, consumer_id consumerId, delivery_method deliveryMethod, delivery_result deliveryResult,
         is_born isBorn, macrosomia_num macrosomiaNum, pregnancy_date pregnancyDate, delivery_time deliveryTime, 
         group_label groupLabel, registration_number registrationNumber, pregnancy_weight pregnancyWeight, 
-        now_weight nowWeight, births', 'is_born, delivery_time desc');
+        now_weight nowWeight, births', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
 
         $data = [];
 
