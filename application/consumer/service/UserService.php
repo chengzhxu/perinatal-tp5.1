@@ -30,7 +30,7 @@ class UserService
     {
         $wxuserModel = new WxUserInfoModel();
         $conModel    = new WxConsumerInfoModel();
-        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, head_img_url');
+        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, nickname, head_img_url');
 
         if ( !empty($wxuserInfo)) {
             $set = [];
