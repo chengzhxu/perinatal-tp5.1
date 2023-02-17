@@ -34,8 +34,12 @@ class UserService
 
         if ( !empty($wxuserInfo)) {
             $set = [];
-            if ($wxuserInfo['head_img_url'] != $user['headimgurl']) $set['head_img_url'] = $user['headimgurl'];
-            if ($wxuserInfo['nickname'] != $user['nickname']) $set['nickname'] = $user['nickname'];
+            if ($user['headimgurl'] && $wxuserInfo['head_img_url'] != $user['headimgurl']) {
+                $set['head_img_url'] = $user['headimgurl'];
+            }
+            if ($user['nickname'] && $wxuserInfo['nickname'] != $user['nickname']) {
+                $set['nickname'] = $user['nickname'];
+            }
             if ($set) $wxuserModel->updateItem(['id' => $wxuserInfo['id']], $set);
 
             $con = $conModel->item(['user_id' => $wxuserInfo['id']], 'id');
