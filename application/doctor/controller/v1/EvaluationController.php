@@ -206,9 +206,23 @@ class EvaluationController extends UserInfoController
             'pregnancy_weight' => $baseInfo['pregnancyWeight'],
             'pregnancy_date'   => $baseInfo['lastMenstrual']
         ];
+        $consumerSet = [
+            'last_menstrual'      => $baseInfo['lastMenstrual'],
+            'due_date'            => dueDate($baseInfo['lastMenstrual']),
+            'birth_date'          => $baseInfo['birthDate'],
+            'height'              => $baseInfo['height'],
+            'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
+            'born_weight'         => $baseInfo['bornWeight'],
+            'group_label'         => $groupItem,
+            'profession'          => $baseInfo['profession'],
+            'educational_level'   => $baseInfo['educationalLevel'],
+            'household_income'    => $baseInfo['householdIncome'],
+            'registration_number' => $baseInfo['registrationNumber'],
+        ];
         if ($births) {
             $deliverySet['births'] = $births;
             $consumer->births      = $births;
+            $consumerSet['births'] = $births;
         }
 
         // 3. 更新孕妇端基本数据
@@ -225,21 +239,7 @@ class EvaluationController extends UserInfoController
         $consumer->registration_number = $baseInfo['registrationNumber'];
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId],
-            [
-                'last_menstrual'      => $baseInfo['lastMenstrual'],
-                'due_date'            => dueDate($baseInfo['lastMenstrual']),
-                'birth_date'          => $baseInfo['birthDate'],
-                'height'              => $baseInfo['height'],
-                'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
-                'born_weight'         => $baseInfo['bornWeight'],
-                'group_label'         => $groupItem,
-                'profession'          => $baseInfo['profession'],
-                'educational_level'   => $baseInfo['educationalLevel'],
-                'household_income'    => $baseInfo['householdIncome'],
-                'registration_number' => $baseInfo['registrationNumber']
-            ]);
-
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
         $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 判断是否发生ogtt模板消息
