@@ -24,13 +24,15 @@ class TeachVideoModel extends Model
     /**
      * 获取 schema 下的 video
      */
-    public function fetchVideoBySchema($schemaId = 0)
+    public function fetchVideoBySchema($schemaId = 0, $field = '')
     {
         if ( !$schemaId) return [];
 
-        $field = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, video.equipment, 
-                video.guide, video.video_count videoCount, video.action_count actionCount, video.action_time actionTime, 
-                video.video_url videoUrl, video.duration, video.cover, video.attribute";
+        if ( !$field) {
+            $field = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, 
+                video.equipment, video.guide, video.video_count videoCount, video.action_count actionCount, 
+                video.action_time actionTime, video.video_url videoUrl, video.duration, video.cover, video.attribute";
+        }
 
         $sql = "select {$field} from t_pregnant_teach_video video 
                 inner join t_pregnant_teach_schema_video sv on sv.video_id = video.id 

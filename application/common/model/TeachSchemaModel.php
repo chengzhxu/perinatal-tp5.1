@@ -29,10 +29,10 @@ class TeachSchemaModel extends Model
      */
     public function fetchSchemaByHospitalCategory($hospitalId = 0, $categoryId = 0)
     {
-        if ( !$hospitalId || !$categoryId) return [];
+        if ( !$hospitalId) return [];
 
-        $redis       = RedisManager::getRedisConn();
-        $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
+        $redis    = RedisManager::getRedisConn();
+        $redisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
         $childrenIds = $redis->get($redisKey);
 
         $field = "id schemaId, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
@@ -48,5 +48,21 @@ class TeachSchemaModel extends Model
         $sql .= " order by sort desc, id desc";
 
         return $this->query($sql);
+    }
+
+    public function findSchema($schemaID = 0, $field = '*')
+    {
+        if ( !$schemaID) return [];
+
+        $where = [
+            'id'        => $schemaID,
+            'status'    => 1,
+            'is_delete' => 0
+        ];
+
+        return Db::name($this->table)
+            ->where($where)
+            ->field($field)
+            ->find();
     }
 }
