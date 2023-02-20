@@ -188,8 +188,8 @@ class ReportCollectService
             $deliveryId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
                 ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
 
-            $page       = !empty($params['page']) ? $params['page'] : 1;
-            $pageSize   = !empty($params['pageSize']) ? $params['pageSize'] : 20;
+            $page     = !empty($params['page']) ? $params['page'] : 1;
+            $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 20;
 
             list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($deliveryId);
 
@@ -340,6 +340,7 @@ class ReportCollectService
             $set        = [];
             $cSet       = [];
             $logPrint   = [];
+            $logSend    = [];
             $sign       = 0;
             $signType   = '';
             $signIsOnly = 0;
@@ -363,6 +364,7 @@ class ReportCollectService
                         ];
                         $template       = Constant::WEIGHT_REPORT_TEMPLATE;
                         $signType       = 7;
+                        $logSend        = ['report_type' => Constant::WEIGHT];
                     } else if ($params['type'] == 2) {             //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                         $logPrint        = [
@@ -389,6 +391,7 @@ class ReportCollectService
                         $template        = Constant::RISK_SCREENING_TEMPLATE;
                         $signType        = 3;
                         $signIsOnly      = 1;
+                        $logSend         = ['report_type' => Constant::RISK];
                     } else if ($params['type'] == 2) {                //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                         $logPrint        = [
@@ -419,6 +422,7 @@ class ReportCollectService
                         ];
                         $template        = Constant::DIETARY_TEMPLATE;
                         $signType        = $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0] ? 2 : 5;
+                        $logSend         = ['report_type' => Constant::DIETARY];
                     } else if ($params['type'] == 2) {             //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                         $logPrint        = [
@@ -449,6 +453,7 @@ class ReportCollectService
                             $sendUrl         = $gdmSendRes['url'];
                             $template        = Constant::HEALTH_TEMPLATE;
                         }
+                        $logSend = ['report_type' => Constant::INTERVENTION];
                     } else if ($params['type'] == 2) {             //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                         $logPrint        = [
@@ -468,6 +473,7 @@ class ReportCollectService
                         (new BloodSugarService())->sendBloodReportMessage($consumer['real_name'], $params['reportId'],
                             $params['consumerId'], $consumer['openid']);
                         $signType = 8;
+                        $logSend  = ['report_type' => Constant::BLOOD];
                     } else if ($params['type'] == 2) {                //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                     }
@@ -491,6 +497,7 @@ class ReportCollectService
                         ];
                         $template       = Constant::ACCURATE_TEMPLATE;
                         $signType       = 6;
+                        $logSend        = ['report_type' => Constant::ACCURATE];
                     } else if ($params['type'] == 2) {             //打印
                         $set['is_print'] = $cSet['is_print'] = 1;
                         $logPrint        = [
@@ -511,6 +518,13 @@ class ReportCollectService
                 $model->updateCommon($this->table, ['id' => $cReport['id']], $cSet);
             }
             if ($logPrint) $model->insertCommon('t_log_print', $logPrint);
+            if ($logSend) {
+                $logSend['consumer_id'] = $params['consumerId'];
+                $logSend['delivery_id'] = $deliveryId;
+                $logSend['doctor_id']   = $docInfo['id'];
+                $logSend['report_id']   = $params['reportId'];
+                $model->insertCommon('t_log_send', $logSend);
+            }
             if ($sendArr && $template) {
                 $send = BaseUtil::sendInterventionInfo($sendArr, $consumer['openid'], 1, $template, $params['consumerId'], $sendUrl);
                 if ($signType && !empty($send) && $send['messageId'] != '') {

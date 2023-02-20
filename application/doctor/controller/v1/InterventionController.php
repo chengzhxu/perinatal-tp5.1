@@ -13,6 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\DoctorOperationService;
@@ -66,6 +67,8 @@ class InterventionController extends UserInfoController
 
             $result = $interventionService->getInterventionInfo($data, $consumerInfo);
             $interventionService->nextWeightRatioAndList($data['interventionId'], $result);
+
+            LogHandleModel::logView(Constant::INTERVENTION, $data['interventionId'], $this->userInfo['id'], $data['consumerId'], $birthId);
         } else {
             switch ($consumerInfo['pregnancyState']) {
                 case Constant::PREGNANCY_STATE[0] :
@@ -753,7 +756,7 @@ class InterventionController extends UserInfoController
         }
 
         $interventionId = $weiXin->insertCommon('t_log_intervention', $interventionData);
-        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSave' => 1 ,'isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
+        (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSave' => 1, 'isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
 
         //todo 同步OGTT
         if ( !empty($data['ogtt'])) (new InterventionService())->rewriteLastOgtt($data['consumer_id'], $data['ogtt'], $this->userInfo['id'], $birthId);

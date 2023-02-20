@@ -15,6 +15,7 @@ namespace app\doctor\controller\v1;
 use app\common\model\ConsumerWeightModel;
 use app\common\model\EvalPushTemplateModel;
 use app\common\model\LogGroupModel;
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -358,7 +359,7 @@ class EvaluationController extends UserInfoController
             // operationType == 1 未处理
             $res = $weiXin->queryCommon('t_consumer_warning',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                'weight_warning weightWarning');
+                'id, weight_warning weightWarning');
 
             if (empty($res)) {
                 self::returnMsg(444);
@@ -391,6 +392,8 @@ class EvaluationController extends UserInfoController
                             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 0], ['is_push' => 1]);
                     }
                 }
+
+                LogHandleModel::weight($res['id'], $week, $this->userInfo['id'], $consumerId, $birthId);
             } else {
                 // operationType == 2 已处理
 
