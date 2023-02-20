@@ -344,11 +344,11 @@ class EvaluationService
             //(new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
             $births = $consumer->births = $questions[41];
         }
-        if(isset($questions[4101]) && $questions[4101] == 1) {
+        if (isset($questions[4101]) && $questions[4101] == 1) {
             $births = 1;
-        }else if(isset($questions[4102]) && $questions[4102] == 1) {
+        } else if (isset($questions[4102]) && $questions[4102] == 1) {
             $births = 2;
-        }else if(isset($questions[4103]) && $questions[4103] == 1){
+        } else if (isset($questions[4103]) && $questions[4103] == 1) {
             $births = 3;
         }
 
@@ -493,7 +493,7 @@ class EvaluationService
 
         $constants = self::getConstants();
 
-        $groupLabels = $constants[$groupLabel];
+        $groupLabels = !empty($constants[$groupLabel]) ? $constants[$groupLabel] : [];
         foreach ($groupLabels as $key => $value) {
             if ( !in_array($key, $illnessLabels)) {
                 unset($groupLabels[$key]);
@@ -515,7 +515,7 @@ class EvaluationService
      */
     public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $groupLabel = $consumer->group_label;
+        $groupLabel    = $consumer->group_label;
         $illnessLabels = $this->getIllnessLabels($consumer->id, $groupLabel, $birthId);
 
         switch ($groupLabel) {
