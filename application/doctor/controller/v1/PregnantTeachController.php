@@ -43,8 +43,7 @@ class PregnantTeachController extends UserInfoController
      */
     public function getVideoBySchema(Request $request)
     {
-        $schemaId = $request->get('schemaId', 0);
-        $result   = (new PregnantTeachService())->getVideoBySchema($schemaId);
+        $result   = (new PregnantTeachService())->getVideoBySchema($request->param(), $this->userInfo['hospitalId']);
 
         self::returnMsg(200, $result);
     }
@@ -60,7 +59,7 @@ class PregnantTeachController extends UserInfoController
     }
 
     /**
-     * 新增 schema
+     * 更新 schema
      */
     public function updateTeachSchema(Request $request)
     {

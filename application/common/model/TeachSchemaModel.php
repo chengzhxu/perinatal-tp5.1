@@ -29,22 +29,27 @@ class TeachSchemaModel extends Model
      */
     public function fetchSchemaByHospitalCategory($hospitalId = 0, $categoryId = 0)
     {
-        if ( !$hospitalId) return [];
-
-        $redis    = RedisManager::getRedisConn();
-        $redisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
-        $childrenIds = $redis->get($redisKey);
+//        if ( !$hospitalId) return [];
 
         $field = "id schemaId, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
                        `count`, gap_time gapTime";
         $sql   = "select " . $field . " from {$this->table} where is_delete = 0 and status = 1 
                     and (hospital_id = 0 or hospital_id = $hospitalId)";
-        if ($childrenIds) {
-            $childrenIds .= ",{$categoryId}";
-            $sql         .= " and category_id in (" . $childrenIds . ")";
+
+        if ($hospitalId) {
+            $redis       = RedisManager::getRedisConn();
+            $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
+            $childrenIds = $redis->get($redisKey);
+            if ($childrenIds) {
+                $childrenIds .= ",{$categoryId}";
+                $sql         .= " and category_id in (" . $childrenIds . ")";
+            } else {
+                $sql .= " and category_id = {$categoryId}";
+            }
         } else {
             $sql .= " and category_id = {$categoryId}";
         }
+
         $sql .= " order by sort desc, id desc";
 
         return $this->query($sql);

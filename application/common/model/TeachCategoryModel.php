@@ -34,4 +34,27 @@ class TeachCategoryModel extends Model
 
         return $this->query($sql);
     }
+
+
+    public function getDefaultChildCate($categoryIdArr, $field = '')
+    {
+        if (!$categoryIdArr) return [];
+
+        $where = [
+            ['c.is_delete', '=', 0],
+        ];
+        if (is_array($categoryIdArr)) {
+            $where[] = ['c.parent_id', 'in', $categoryIdArr];
+        } else if (is_numeric($categoryIdArr)) {
+            $where[] = ['c.parent_id', '=', $categoryIdArr];
+        }
+        if ( !$field) $field = "c.id categoryId, c.title, c.short_desc shortDesc, c.introduce, c.parent_id parentId";
+
+        return Db::name($this->table)->alias('c')
+            ->join('t_pregnant_teach_category_doctor d', 'd.id = c.doctor_id', 'left')
+            ->where($where)
+            ->field($field)
+            ->order('c.sort desc')
+            ->select();
+    }
 }

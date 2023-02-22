@@ -439,3 +439,21 @@ Route::group(['name' => ':version/consumer/blood/pressure'], function () {
     Route::rule('item', 'consumer/:version.bloodPressure/findItemById', 'get|options');     //指定血压记录
     Route::rule('del', 'consumer/:version.bloodPressure/delItem', 'post|options');     //删除血压记录
 })->middleware(['log', 'cors', 'token']);
+
+//孕育科教
+Route::group(['name' => ':version/consumer/pregnant/teach'], function () {
+    //用户指定日期科教数据
+    Route::rule('date', 'consumer/:version.pregnantTeach/getVideoByDate', 'get|options');
+    //用户课程视频每日完成情况
+    Route::rule('status', 'consumer/:version.pregnantTeach/getVideoDayStatus', 'get|options');
+    //获取课程基础分类
+    Route::rule('category/base', 'consumer/:version.pregnantTeach/getBaseCategory', 'get|options');
+    //获取分类下的课程
+    Route::rule('category/schema', 'consumer/:version.pregnantTeach/getSchemaByCategory', 'get|options');
+    //获取课程下的视频信息
+    Route::rule('schema/video', 'consumer/:version.pregnantTeach/getVideoBySchema', 'get|options');
+    //替换课程信息
+    Route::rule('schema/replace', 'consumer/:version.pregnantTeach/replaceSchema', 'post|options');
+    //记录观看课程视频进度
+    Route::rule('video/watch', 'consumer/:version.pregnantTeach/watchVideo', 'post|options');
+})->middleware(['log', 'cors', 'token']);
