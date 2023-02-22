@@ -74,7 +74,7 @@ class SendWxTemplateMsg
 //            );
 //            $weChat      = new WechatUtilNew($config);
 //            $accessToken = $weChat->getAccessToken();
-            $result      = $send->selectSendConsumerList($pushTime);
+            $result = $send->selectSendConsumerList($pushTime);
             if ( !empty($result)) {
 
                 $idList = [];
@@ -136,15 +136,22 @@ class SendWxTemplateMsg
                         if (in_array($value['consumerId'], $healthControlRes)) continue;
                         if ($value['pushGroupLabel'] && $value['pushGroupLabel'] != "all" && $value['groupLabel'] != $value['pushGroupLabel']) continue;
 
-                        $templateMsg             = json_decode($value['templateMsg'], TRUE);
+                        $templateMsg = json_decode($value['templateMsg'], TRUE);
+//                        $templateMsg['keyword1'] =
+//                            str_replace('{keyword1}', '孕期健康指导提醒', $templateMsg['keyword1']);
+                        $groupLabelStr           = !empty(Constant::GROUP_LIST[$value['pushGroupLabel']])
+                            ? "您属于" . Constant::GROUP_LIST[$value['pushGroupLabel']] . "人群" : "";
+                        $templateMsg['first']    =
+                            str_replace('{first}', $groupLabelStr, $templateMsg['first']);
                         $templateMsg['keyword1'] =
-                            str_replace('{keyword1}', '孕期健康指导提醒', $templateMsg['keyword1']);
+                            str_replace('{keyword1}', sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword1']);
                         $templateMsg['keyword2'] =
-                            str_replace('{keyword2}', sprintf(Constant::CUSTOM_WEEK_DAY, $value['weekNum'], $value['dayNum']), $templateMsg['keyword2']);
-                        $templateMsg['remark']   =
-                            str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
+                            str_replace('{keyword2}', $value['pushText'], $templateMsg['keyword2']);
+//                        $templateMsg['remark']   =
+//                            str_replace('{remark}', $value['pushText'], $templateMsg['remark']);
 
-                        $message['content'] = sprintf($message['content'], $templateMsg['remark']);
+//                        $message['content'] = sprintf($message['content'], $templateMsg['remark']);
+                        $message['content'] = sprintf($message['content'], $value['pushText']);
                     }
 
                     if (isset($templateMsg)) {
