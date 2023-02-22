@@ -53,7 +53,7 @@ class TeachCustomModel extends Model
 
         $goStr = "";
         if ( !$onlyVideo) {
-            $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, video.duration";
+            $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, video.duration, video.cover";
         } else {
             $field = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, 
                 video.equipment, video.guide, video.video_count videoCount, video.action_count actionCount, 
@@ -98,6 +98,88 @@ class TeachCustomModel extends Model
             ->where($where)
             ->field($field)
             ->order('video.sort desc')
+            ->select();
+    }
+
+    /**
+     * 获取已完成的课程信息
+     */
+    public function getFinishedSchema($hospitalId, $consumerId, $birthId = NULL)
+    {
+        if ( !$hospitalId || !$consumerId) return [];
+
+        if ( !is_numeric($birthId)) findConsumerLastDeliveryId($consumerId);
+
+        $where = [
+            'c.consumer_id' => $consumerId,
+            'c.delivery_id' => $birthId,
+            'c.hospital_id' => $hospitalId,
+            'c.is_finish'   => 0
+        ];
+        //未完成的课程
+        $unFinishedList = Db::name($this->table)->alias('c')->where($where)->field('batch')
+            ->group('batch')->select();
+        $batchArr       = array_column($unFinishedList, 'batch');
+
+        $where['c.is_finish'] = 1;
+        $field                = "c.schema_id schemaId, s.title, s.cover, s.desc, s.label, s.period_type periodType, 
+                    s.period_val periodVal, s.frequency, s.group, s.count, s.gap_time gapTime, 
+                    max(c.date) startDate, min(c.date) endDate, c.batch, c.video_id videoId";
+        $finishedList         = Db::name($this->table)->alias('c')
+            ->join('t_pregnant_teach_schema s', 's.id = c.schema_id')
+            ->where($where)
+            ->whereNotIn('c.batch', $batchArr)
+            ->field($field)
+            ->group('c.schema_id')
+            ->order('s.sort desc')
+            ->select();
+        $videoIdArr           = array_column($finishedList, 'videoId');
+
+        if ( !$videoIdArr) return [];
+
+        $coverArr  = [];
+        $coverList = Db::name('t_pregnant_teach_video')->whereIn('id', $videoIdArr)->field('id, cover')->select();
+        foreach ($coverList as $c) {
+            $coverArr[$c['id']] = $c['cover'];
+        }
+
+        foreach ($finishedList as &$row) {
+            if (empty($row['cover']) && !empty($coverArr[$row['videoId']])) $row['cover'] = $coverArr[$row['videoId']];
+
+            unset($row['videoId']);
+        }
+
+        return $finishedList;
+    }
+
+    /**
+     * 获取课程下的视频
+     */
+    public function getVideoBySchemaBatch($schemaId, $consumerId, $batch = 0, $birthId = NULL)
+    {
+        if ( !$schemaId || !$consumerId) return [];
+
+        if ( !is_numeric($birthId)) findConsumerLastDeliveryId($consumerId);
+
+        $where = [
+            'c.consumer_id' => $consumerId,
+            'c.delivery_id' => $birthId,
+            'c.schema_id'   => $schemaId,
+            'c.batch'       => $batch,
+            'c.is_finish'   => 1,
+            'v.status'      => 1,
+            'v.is_delete'   => 0
+        ];
+
+        $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, 
+                    v.title title, v.taboo, v.muscle_group, v.video_url videoUrl, v.duration, v.cover";
+
+        return Db::name($this->table)->alias('c')
+            ->join('t_pregnant_teach_video v', 'v.id = c.video_id')
+            ->where($where)
+            ->field($field)
+            ->group('v.id')
+            ->order('v.sort desc')
             ->select();
     }
 }

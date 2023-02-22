@@ -123,4 +123,36 @@ class PregnantTeachController
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
+
+    /**
+     * 获取已完成的课程信息（非当前）
+     */
+    public function getFinishedSchema(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->param();
+
+        $params['consumerId'] = $userInfo['id'];
+        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+
+        $result = (new PregnantTeachService())->getFinishedSchema($params);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 获取已完成课程的视频信息
+     */
+    public function getFinishedSchemaVideo(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $params   = $request->param();
+
+        $params['consumerId'] = $userInfo['id'];
+        if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
+
+        $result = (new PregnantTeachService())->getFinishedSchemaVideo($params);
+
+        self::returnMsg(200, $result);
+    }
 }

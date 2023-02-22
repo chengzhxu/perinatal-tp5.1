@@ -31,7 +31,7 @@ class TeachSchemaModel extends Model
     {
 //        if ( !$hospitalId) return [];
 
-        $field = "id schemaId, title, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
+        $field = "id schemaId, title, cover, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
                        `count`, gap_time gapTime";
         $sql   = "select " . $field . " from {$this->table} where is_delete = 0 and status = 1 
                     and (hospital_id = 0 or hospital_id = $hospitalId)";

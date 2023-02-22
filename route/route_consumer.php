@@ -454,6 +454,10 @@ Route::group(['name' => ':version/consumer/pregnant/teach'], function () {
     Route::rule('schema/video', 'consumer/:version.pregnantTeach/getVideoBySchema', 'get|options');
     //替换课程信息
     Route::rule('schema/replace', 'consumer/:version.pregnantTeach/replaceSchema', 'post|options');
+    //完成的课程信息
+    Route::rule('finished/schemas', 'consumer/:version.pregnantTeach/getFinishedSchema', 'get|options');
+    //完成的课程视频信息
+    Route::rule('finished/schema/video', 'consumer/:version.pregnantTeach/getFinishedSchemaVideo', 'get|options');
     //记录观看课程视频进度
     Route::rule('video/watch', 'consumer/:version.pregnantTeach/watchVideo', 'post|options');
 })->middleware(['log', 'cors', 'token']);

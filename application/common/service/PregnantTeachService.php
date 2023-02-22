@@ -17,6 +17,7 @@ use think\facade\Log;
 class PregnantTeachService
 {
     protected $consumerCurrentSchemaId = 0;
+    protected $schemaCover = "";
 
     /**
      * 获取菜单 Tree
@@ -152,6 +153,7 @@ class PregnantTeachService
             $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
             if ( !$schemaId || !$consumerId) return [];
 
+            $date = !empty($params['date']) ? $params['date'] : date('Y-m-d');
             if ( !$hospitalId) {
                 $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, 'hospital.id');
                 if ( !$hospital) return [];
@@ -171,10 +173,23 @@ class PregnantTeachService
 
             $videoList       = [];
             $isCurrentSchema = 0;
+            $watchArr        = [];
             //用户当前课程视频
             if ($tcModel->findCurrentSchema($hospitalId, $consumerId, $birthId) == $schemaId) {
                 $isCurrentSchema = 1;
                 $videoList       = $tcModel->getConsumerVideoBySchema($schemaId, $hospitalId, $consumerId, $birthId, TRUE);
+                $watchWhere      = [
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'hospital_id' => $hospitalId,
+                    'date'        => $date,
+                    'schema_id'   => $schemaId,
+                    'status'      => 0
+                ];
+                $watchList       = $tcModel->where($watchWhere)->field('video_id, watch_duration, is_finish')->select();
+                foreach ($watchList as $w) {
+                    $watchArr['video_id'] = $w['is_finish'] == 1 ? -1 : $w['watch_duration'];
+                }
             }
             if ( !$videoList) $videoList = $model->fetchVideoBySchema($schemaId);     //课程默认视频
             foreach ($videoList as &$row) {
@@ -189,12 +204,17 @@ class PregnantTeachService
                     }
                 }
                 if ( !empty($row['attribute'])) $row['attribute'] = json_decode($row['attribute'], TRUE);
+
+                //视频观看进度
+                $wd                   = isset($watchArr[$row['videoId']]) ? ($watchArr[$row['videoId']] == -1 ? $row['duration'] : $watchArr[$row['videoId']]) : 0;
+                $row['watchProgress'] = $row['duration'] ? strval(round($wd / $row['duration'], 2) * 100) : 0;
             }
 
             return [
                 'schema'          => $schema,
                 'videList'        => $videoList,
-                'isCurrentSchema' => $isCurrentSchema
+                'isCurrentSchema' => $isCurrentSchema,
+                'isTrainingDay'   => $watchArr ? 1 : 0
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -338,7 +358,7 @@ class PregnantTeachService
             if (empty($params['schemaId'])) return ['code' => 710001, 'msg' => '方案传入失败'];
             $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
                 ? findConsumerLastDeliveryId($params['consumerId']) : $params['deliveryId'];
-            $cover   = !empty($params['cover']) ? $params['cover'] : 0;       //是否覆盖相同方案 - 1:是
+            $replace = !empty($params['replace']) ? $params['replace'] : 0;       //是否覆盖相同方案 - 1:是
 
             if ( !$hospitalId) {
                 $hospital = (new HospitalModel())->findConsumerHospitalIfo($params['consumerId'], 'hospital.id');
@@ -354,18 +374,18 @@ class PregnantTeachService
             if ( !$dateList) return ['code' => 710002, 'msg' => '训练方案解析失败'];
 
             $customModel = new TeachCustomModel();
-            if ($cover == 0) {
+            if ($replace == 0) {
                 $customWhere = [
                     ['consumer_id', '=', $params['consumerId']],
                     ['delivery_id', '=', $birthId],
                     ['hospital_id', '=', $hospitalId],
                     ['date', '>=', $dateList[0]],
                     ['date', '<=', end($dateList)],
-                    ['schema_id', '=', $params['schemaId']],
+//                    ['schema_id', '=', $params['schemaId']],
                     ['status', '=', 0]
                 ];
                 $custom      = $customModel->item($customWhere, 'id');
-                if ($custom) return ['code' => 710100, 'msg' => '该用户已有当前课程，请选择是否覆盖'];
+                if ($custom) return ['code' => 710100, 'msg' => '该用户已有当前课程，请选择是否替换'];
             }
 
             //作废已有课程（用户只能有一个在用课程）
@@ -382,6 +402,7 @@ class PregnantTeachService
             if ( !$videoList) return ['code' => 710003, 'msg' => '当前课程为空，请检查'];
 
             //设置用户训练计划
+            $batch      = 'SC' . time();
             $customData = [];
             foreach ($dateList as $date) {
                 foreach ($videoList as $video) {
@@ -393,7 +414,8 @@ class PregnantTeachService
                         'date'        => $date,
                         'schema_id'   => $params['schemaId'],
                         'video_id'    => $video['id'],
-                        'status'      => 0
+                        'status'      => 0,
+                        'batch'       => $batch
                     ];
                 }
             }
@@ -527,6 +549,7 @@ class PregnantTeachService
         if ($this->consumerCurrentSchemaId == $schemaId) {          //用户当前课程
             $watchList = (new TeachCustomModel())->getConsumerVideoBySchema($schemaId, $hospitalId, $consumerId, $birthId);
             foreach ($watchList as $row) {
+                if ( !$this->schemaCover) $this->schemaCover = $row['cover'];
                 $totalDuration += $row['duration'];
                 $wd            = $row['isFinish'] == 1 ? $row['duration'] : $row['watchDuration'];
                 $watchDuration += $wd;
@@ -541,7 +564,7 @@ class PregnantTeachService
             }
             $periodTotal = $this->getSchemaPeriodDays($periodType, $periodVal);          //周期天数（循环次数）
 
-            $videoList = (new TeachVideoModel())->fetchVideoBySchema($schemaId, 'video.id, video.duration');
+            $videoList = (new TeachVideoModel())->fetchVideoBySchema($schemaId, 'video.id, video.duration, video.cover');
             if ($videoList) {
                 $watchWhere = [
                     ['consumer_id', '=', $consumerId],
@@ -557,6 +580,7 @@ class PregnantTeachService
                 }
 
                 foreach ($videoList as $video) {
+                    if ( !$this->schemaCover) $this->schemaCover = $video['cover'];
                     $totalDuration += $video['duration'];
                     $wDuration     = isset($watchArr[$video['id']]) ? $watchArr[$video['id']] : 0;
                     $watchDuration += $wDuration;
@@ -565,7 +589,7 @@ class PregnantTeachService
             }
         }
 
-        return $totalDuration ? strval(round($watchDuration / $totalDuration, 4) * 100) : 0;
+        return $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0;
     }
 
 
@@ -593,12 +617,12 @@ class PregnantTeachService
                     $row['watchProgress'] = 100;
                     $watchDuration        += $row['duration'];
                 } else {
-                    $row['watchProgress'] = $row['duration'] ? strval(round($row['watchDuration'] / $row['duration'], 4) * 100) : 0;
+                    $row['watchProgress'] = $row['duration'] ? strval(round($row['watchDuration'] / $row['duration'], 2) * 100) : 0;
                     $watchDuration        += $row['watchDuration'];
                 }
                 $totalDuration += $row['duration'];
             }
-            $watchProgress = $totalDuration ? strval(round($watchDuration / $totalDuration, 4) * 100) : 0;
+            $watchProgress = $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0;
 
             return [
                 'videoList'          => $videoList,
@@ -699,8 +723,16 @@ class PregnantTeachService
                 $hospitalId = 0;
             }
 
+            $tcModel          = new TeachCustomModel();
+            $wsWhere          = [
+                'hospital_id' => $hospitalId,
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+            ];
+            $watchSchemaList  = $tcModel->where($wsWhere)->field('schema_id')->group('schema_id')->select();
+            $watchSchemaIdArr = array_column($watchSchemaList, 'schema_id');
             if ($cateList) {         //分类下的课程
-                $this->consumerCurrentSchemaId = (new TeachCustomModel())->findCurrentSchema($hospital['id'], $consumerId, $birthId);
+                $this->consumerCurrentSchemaId = $tcModel->findCurrentSchema($hospital['id'], $consumerId, $birthId);
 
                 foreach ($cateList as $key => &$row) {
                     $schemaList = (new TeachSchemaModel())->fetchSchemaByHospitalCategory($hospitalId, $row['categoryId']);
@@ -711,6 +743,8 @@ class PregnantTeachService
                     foreach ($schemaList as &$schema) {
                         $schema['watchProgress'] = $this->getConsumerSchemaProgress($hospital['id'], $consumerId, $schema['schemaId'], $schema['periodType'], $schema['periodVal'], $birthId);
                         $schema['currentSchema'] = $this->consumerCurrentSchemaId == $schema['schemaId'] ? 1 : 0;
+                        $schema['watched']       = in_array($schema['schemaId'], $watchSchemaIdArr) ? 1 : 0;
+                        if (empty($schema['cover']) && $this->schemaCover) $schema['cover'] = $this->schemaCover;
                     }
                     $row['schemaList'] = $schemaList;
                 }
@@ -721,6 +755,8 @@ class PregnantTeachService
                 foreach ($schemaList as &$schema) {
                     $schema['watchProgress'] = $this->getConsumerSchemaProgress($hospital['id'], $consumerId, $schema['schemaId'], $schema['periodType'], $schema['periodVal'], $birthId);
                     $schema['currentSchema'] = $this->consumerCurrentSchemaId == $schema['schemaId'] ? 1 : 0;
+                    $schema['watched']       = in_array($schema['schemaId'], $watchSchemaIdArr) ? 1 : 0;
+                    if (empty($schema['cover']) && $this->schemaCover) $schema['cover'] = $this->schemaCover;
                 }
 
                 $result['schemaList'] = $schemaList;
@@ -826,6 +862,64 @@ class PregnantTeachService
             }
 
             return $result;
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 获取已完成的课程信息
+     */
+    public function getFinishedSchema(array $params)
+    {
+        try {
+            $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
+            if ( !$consumerId) return [];
+
+            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
+                ? findConsumerLastDeliveryId($consumerId) : $params['deliveryId'];
+
+            $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, 'hospital.id');
+            if ( !$hospital) return [];
+
+            return (new TeachCustomModel())->getFinishedSchema($hospital['id'], $consumerId, $birthId);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * 获取已完成课程的视频信息
+     */
+    public function getFinishedSchemaVideo(array $params)
+    {
+        try {
+            $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
+            $schemaId   = !empty($params['schemaId']) ? $params['schemaId'] : 0;
+            $batch      = !empty($params['batch']) ? $params['batch'] : 0;
+            if ( !$consumerId || !$schemaId) return [];
+
+            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
+                ? findConsumerLastDeliveryId($consumerId) : $params['deliveryId'];
+
+            $schemaWhere = [
+                'id'     => $schemaId,
+                'status' => 1
+            ];
+            $schemaField = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
+            $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->select();
+            if ( !$schema) return [];
+
+            $videoList = (new TeachCustomModel())->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+
+            return [
+                'schema'    => $schema,
+                'videoList' => $videoList
+            ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
