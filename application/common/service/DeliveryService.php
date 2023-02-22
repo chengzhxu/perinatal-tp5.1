@@ -905,7 +905,7 @@ class DeliveryService
                     $age = gestationalWeek($delivery['pregnancy_date']);
                 } else if ($delivery['is_born'] == 1 && $deliveryDate && $delivery['delivery_result'] < 4) {
                     $days = DateUtil::strDateDiff(date('Y-m-d'), $deliveryDate) + 1;
-                    if ($days < 42) $age = '产后' . $days . '天';
+                    if ($days <= 42) $age = '产后' . $days . '天';
                 }
             }
         }
