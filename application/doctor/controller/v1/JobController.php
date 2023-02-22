@@ -296,13 +296,13 @@ class JobController
 
         if ( !empty($list)) {
             foreach ($list as $item => $value) {
-                $hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
+                //$hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
 
                 $array = [
                     'first'    => $value['realName'],
-                    'keyword1' => $hospital ? $hospital['name'] : '围产营养',
-                    'keyword2' => $value['realName'],
-                    'keyword3' => '健康宣教',
+                    'keyword1' => '指标异常预警，请随访预约',//$hospital ? $hospital['name'] : '围产营养',
+                    'keyword2' => '血糖',
+                    'keyword3' => date('Y-m-d'),
                 ];
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
