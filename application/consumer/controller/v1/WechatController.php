@@ -93,7 +93,8 @@ class WechatController extends Controller
                 !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
-            Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
+            $liveTimes  = 30 * 24 * 60 * 60;
+            Cookie::set('token', $parService->createUserToken($wxUser['openid'], 1, $liveTimes), 86000);
             Cookie::set('consumerUnionid', $wxUser['unionid'], 86000);
             if ($mpUser) Cookie::set('mpOpenid', $mpUser['openid'], 86000);
         }
@@ -102,11 +103,13 @@ class WechatController extends Controller
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo(Request $request, $code)
+    public function getWeixinUserInfo(Request $request)
     {
-        $relOutpatientId = $request->get("relOutpatientId", '');
-        $weiXin          = new Weixin();
-        $data            = $this->getOpenidFromMp($code);
+        $relOutpatientId = $request->param("relOutpatientId", '');
+        $code            = $request->param('code');
+
+        $weiXin = new Weixin();
+        $data   = $this->getOpenidFromMp($code);
         if (isset($data['errcode'])) {
             self::returnMsg(400, [], $data['errmsg']);
         }
@@ -205,14 +208,28 @@ class WechatController extends Controller
 
 
     /**
-     * 获取微信小程序用户信息
+     * 获取微信小程序用户信息 【兼容之前（:code）未更新用户】
      */
     public function getWxMpUserInfo(Request $request, $code)
     {
-        try {
-            $mpToken = $request->param('type');
-            if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
+        $params         = $request->param();
+        $params['code'] = $code;
 
+        $this->getWechatMpUser($params);
+    }
+
+
+    /**
+     * 获取微信小程序用户信息
+     */
+    private function getWechatMpUser(array $params)
+    {
+        try {
+            $mpToken = !empty($params['type']) ? $params['type'] : 'perinatal_consumer_manage';
+
+            if (empty($params['code'])) self::returnMsg(400, [], 'code 传入失败');
+
+            $code  = $params['code'];
             $model = new Weixin();
 
             $mpConWhere      = [
@@ -259,6 +276,14 @@ class WechatController extends Controller
 
             self::returnMsg($e->getCode(), [], $e->getMessage());
         }
+    }
+
+    /**
+     * 获取微信小程序用户信息
+     */
+    public function getWechatMpUserInfo(Request $request)
+    {
+        $this->getWechatMpUser($request->param());
     }
 
 

@@ -18,7 +18,7 @@ Route::group(
     ':version/doctor',
     function () {
         Route::rule('/getWeixinCode', 'doctor/:version.wechat/getWeixinCode'); //获取code
-        Route::rule('/getWeixinUserInfo/:code', 'doctor/:version.wechat/getWeixinUserInfo'); //获取微信userInfo
+        Route::rule('/getWeixinUserInfo', 'doctor/:version.wechat/getWeixinUserInfo', 'post|options'); //获取微信userInfo
         Route::rule('/index', 'doctor/:version.weixin/index'); //微信事件接入
 
         //注册
