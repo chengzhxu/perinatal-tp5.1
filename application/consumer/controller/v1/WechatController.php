@@ -93,7 +93,8 @@ class WechatController extends Controller
                 !empty($pathArr['relOutpatientId']) && $userService->saveAttention($consumerId, $pathArr['relOutpatientId']);
             }
 
-            Cookie::set('token', $parService->createUserToken($wxUser['openid']), 86000);
+            $liveTimes  = 30 * 24 * 60 * 60;
+            Cookie::set('token', $parService->createUserToken($wxUser['openid'], 1, $liveTimes), 86000);
             Cookie::set('consumerUnionid', $wxUser['unionid'], 86000);
             if ($mpUser) Cookie::set('mpOpenid', $mpUser['openid'], 86000);
         }
