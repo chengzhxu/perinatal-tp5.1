@@ -42,4 +42,27 @@ class LogHandleModel extends Model
 
         return Db::table('t_log_weight_handle')->insertGetId($data);
     }
+
+    public static function evaluationTime($type, $startTime, $consumerId, $endTime = NULL, $deliveryId = NULL, $opStatus = 0)
+    {
+        if ( !$type || !$startTime || !$consumerId) return FALSE;
+
+        if ( !is_numeric($deliveryId)) $deliveryId = findConsumerLastDeliveryId($consumerId);
+        if ( !$endTime) $endTime = date('Y-m-d H:i:s');
+
+        $filter = [
+            'consumer_id' => $consumerId,
+            'delivery_id' => $deliveryId,
+            'type'        => $type,
+            'op_status'   => 0
+        ];
+        if ($opStatus) {
+            Db::table('t_log_evaluation_time')->where($filter)->update(['op_status' => 1]);
+        }
+
+        $filter['begin_time'] = $startTime;
+        $filter['end_time']   = $endTime;
+
+        return Db::table('t_log_evaluation_time')->insertGetId($filter);
+    }
 }
