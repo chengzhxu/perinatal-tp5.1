@@ -207,15 +207,28 @@ class WechatController extends Controller
 
 
     /**
+     * 获取微信小程序用户信息 【兼容之前（:code）未更新用户】
+     */
+    public function getWxMpUserInfo(Request $request, $code)
+    {
+        $params         = $request->param();
+        $params['code'] = $code;
+
+        $this->getWechatMpUser($params);
+    }
+
+
+    /**
      * 获取微信小程序用户信息
      */
-    public function getWxMpUserInfo(Request $request)
+    private function getWechatMpUser(array $params)
     {
         try {
-            $mpToken = $request->param('type');
-            $code    = $request->param('code');
-            if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
+            $mpToken = !empty($params['type']) ? $params['type'] : 'perinatal_consumer_manage';
 
+            if (empty($params['code'])) self::returnMsg(400, [], 'code 传入失败');
+
+            $code  = $params['code'];
             $model = new Weixin();
 
             $mpConWhere      = [
@@ -262,6 +275,14 @@ class WechatController extends Controller
 
             self::returnMsg($e->getCode(), [], $e->getMessage());
         }
+    }
+
+    /**
+     * 获取微信小程序用户信息
+     */
+    public function getWechatMpUserInfo(Request $request)
+    {
+        $this->getWechatMpUser($request->param());
     }
 
 
