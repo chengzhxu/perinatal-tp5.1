@@ -40,6 +40,7 @@ class PregnantTeachService
         $hospitalRedisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_MENU, $hospitalId);
         $cateMenu         = $redis->get($hospitalRedisKey);
         $newCateMenu      = json_encode($result, JSON_UNESCAPED_UNICODE);
+
         if ( !$cateMenu || $cateMenu != $newCateMenu) {
             $redis->set($hospitalRedisKey, $newCateMenu);
             $childrenRedisKey = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, 0);
@@ -525,9 +526,9 @@ class PregnantTeachService
         }
     }
 
-    private function getChildrenId($data, $pid = 0)
+    private function getChildrenId($data, $pid = 0, &$result = [])
     {
-        static $result = [];
+//        static $result = [];
         if (empty($data)) {
             return [];
         }
@@ -535,7 +536,7 @@ class PregnantTeachService
             if ($val['parentId'] == $pid) {
                 $result[] = $val['id'];
                 unset($data[$key]);
-                $this->getChildrenId($data, $val['id']);
+                $this->getChildrenId($data, $val['id'], $result);
             }
         }
 
@@ -678,9 +679,20 @@ class PregnantTeachService
             foreach ($baseCateList as $key => &$row) {
                 $children = isset($childCateArr[$row['categoryId']]) ? $childCateArr[$row['categoryId']] : [];
 
+                $schemaCount = 0;
                 if ($children) {
-                    $row['children'][]    = $children;
-                    $row['childrenCount'] = count($children);
+                    foreach ($children as $ch) {
+                        $schemaRes = (new TeachSchemaModel())->fetchSchemaByHospitalCategory($hospital['id'], $ch['categoryId'], 'id');
+                        if (count($schemaRes)) {
+                            $row['children'][] = $ch;
+                            $schemaCount       += count($schemaRes);
+                        }
+                    }
+                    if ($schemaCount == 0) {
+                        unset($baseCateList[$key]);
+                    } else {
+                        $row['schemaCount'] = $schemaCount;
+                    }
                 } else {
                     unset($baseCateList[$key]);
                 }
@@ -729,7 +741,6 @@ class PregnantTeachService
                 $cateList = $thModel->getHospitalChildCate($hospitalId, $categoryId, $cateField);
             } else {                    //获取默认分类
                 $cateList   = (new TeachCategoryModel())->getDefaultChildCate($categoryId, $cateField);
-                $hospitalId = 0;
             }
 
             $tcModel          = new TeachCustomModel();

@@ -27,25 +27,23 @@ class TeachSchemaModel extends Model
     /**
      * 获取医院菜单下的 schema
      */
-    public function fetchSchemaByHospitalCategory($hospitalId = 0, $categoryId = 0)
+    public function fetchSchemaByHospitalCategory($hospitalId = 0, $categoryId = 0, $field = "")
     {
-//        if ( !$hospitalId) return [];
+        if ( !$hospitalId) return [];
 
-        $field = "id schemaId, title, cover, `desc`, label, period_type periodType, period_val periodVal, frequency, `group`, 
-                       `count`, gap_time gapTime";
-        $sql   = "select " . $field . " from {$this->table} where is_delete = 0 and status = 1 
+        if ( !$field) {
+            $field = "id schemaId, title, cover, `desc`, label, period_type periodType, period_val periodVal, 
+                        frequency, `group`, `count`, gap_time gapTime";
+        }
+        $sql = "select " . $field . " from {$this->table} where is_delete = 0 and status = 1 
                     and (hospital_id = 0 or hospital_id = $hospitalId)";
 
-        if ($hospitalId) {
-            $redis       = RedisManager::getRedisConn();
-            $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
-            $childrenIds = $redis->get($redisKey);
-            if ($childrenIds) {
-                $childrenIds .= ",{$categoryId}";
-                $sql         .= " and category_id in (" . $childrenIds . ")";
-            } else {
-                $sql .= " and category_id = {$categoryId}";
-            }
+        $redis       = RedisManager::getRedisConn();
+        $redisKey    = sprintf(Constant::PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN, $hospitalId, $categoryId);
+        $childrenIds = $redis->get($redisKey);
+        if ($childrenIds) {
+            $childrenIds .= ",{$categoryId}";
+            $sql         .= " and category_id in (" . $childrenIds . ")";
         } else {
             $sql .= " and category_id = {$categoryId}";
         }
