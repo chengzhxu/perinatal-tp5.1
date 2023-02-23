@@ -354,12 +354,13 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
-        $birthId = $request->put('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
         foreach ($data as $index => $consumerId) {
+            $birthId = $request->put('deliveryId', '');
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
             // operationType == 1 未处理
             $res = $weiXin->queryCommon('t_consumer_warning',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
