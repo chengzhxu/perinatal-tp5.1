@@ -200,6 +200,7 @@ class BirthService
             ['tab' => 't_weight_report', 'gapCol' => ''],
             ['tab' => 't_consumer_visit', 'gapCol' => ''],
             ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
+            ['tab' => 't_pregnant_teach_consumer_custom', 'gapCol' => ''],
         ];
     }
 
