@@ -207,10 +207,11 @@ class WechatController extends Controller
     /**
      * 获取微信小程序用户信息
      */
-    public function getWxMpUserInfo(Request $request, $code)
+    public function getWxMpUserInfo(Request $request)
     {
         try {
             $mpToken = $request->param('type');
+            $code    = $request->param('code');
             if ( !$mpToken) $mpToken = 'perinatal_consumer_manage';
 
             $model = new Weixin();
