@@ -811,8 +811,6 @@ class Constant
         'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
     ];
 
-    const CONSUMER_BIRTHS_ENUM = ['单胎', '双胎', '三胎及以上'];
-
     const HOSPITAL_PAY_TAG_NAME = '付费医院';
     const HOSPITAL_PAY_TAG_KEY = 'hospital_pay';
 
@@ -822,4 +820,6 @@ class Constant
     const CUSTOMER_SERVICE_KET = 'CUSTOMER_SERVICE';                //公众号菜单 联系客服 key
     const HOSPITAL_SERVICE_KET = 'HOSPITAL_SERVICE';                //公众号菜单 医院服务 key
     const HOSPITAL_SERVICE_TEXT = '本院暂未开通';
+
+    const CONSUMER_BIRTHS_ENUM = ['', '单胎', '双胎', '三胎及以上'];
 }

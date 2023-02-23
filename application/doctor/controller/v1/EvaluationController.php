@@ -198,7 +198,32 @@ class EvaluationController extends UserInfoController
         $age = birthday($baseInfo['birthDate']);
 
         // 2.孕妇端归组 低危组、高危组、疾病组（提示）
-        list($groupItem, $illnesses) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+        list($groupItem, $illnesses, $feature, $births) = $evaluationService->getGroupLabel($consumer, $questions, $bmi, $age);
+
+        //更新胎次组别
+        $deliverySet = [
+            'group_label'      => $groupItem,
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'pregnancy_date'   => $baseInfo['lastMenstrual']
+        ];
+        $consumerSet = [
+            'last_menstrual'      => $baseInfo['lastMenstrual'],
+            'due_date'            => dueDate($baseInfo['lastMenstrual']),
+            'birth_date'          => $baseInfo['birthDate'],
+            'height'              => $baseInfo['height'],
+            'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
+            'born_weight'         => $baseInfo['bornWeight'],
+            'group_label'         => $groupItem,
+            'profession'          => $baseInfo['profession'],
+            'educational_level'   => $baseInfo['educationalLevel'],
+            'household_income'    => $baseInfo['householdIncome'],
+            'registration_number' => $baseInfo['registrationNumber'],
+        ];
+        if ($births) {
+            $deliverySet['births'] = $births;
+            $consumer->births      = $births;
+            $consumerSet['births'] = $births;
+        }
 
         // 3. 更新孕妇端基本数据
         $consumer->last_menstrual      = $baseInfo['lastMenstrual'];
@@ -214,27 +239,7 @@ class EvaluationController extends UserInfoController
         $consumer->registration_number = $baseInfo['registrationNumber'];
 
         $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId],
-            [
-                'last_menstrual'      => $baseInfo['lastMenstrual'],
-                'due_date'            => dueDate($baseInfo['lastMenstrual']),
-                'birth_date'          => $baseInfo['birthDate'],
-                'height'              => $baseInfo['height'],
-                'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
-                'born_weight'         => $baseInfo['bornWeight'],
-                'group_label'         => $groupItem,
-                'profession'          => $baseInfo['profession'],
-                'educational_level'   => $baseInfo['educationalLevel'],
-                'household_income'    => $baseInfo['householdIncome'],
-                'registration_number' => $baseInfo['registrationNumber']
-            ]);
-
-        //更新胎次组别
-        $deliverySet = [
-            'group_label'      => $groupItem,
-            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
-            'pregnancy_date'   => $baseInfo['lastMenstrual']
-        ];
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
         $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 判断是否发生ogtt模板消息
@@ -349,12 +354,13 @@ class EvaluationController extends UserInfoController
         $data = [];
         ($consumerArray != [] && $data = $consumerArray);
         ($consumerId != '' && array_push($data, $consumerId));
-        $birthId = $request->put('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $weiXin = new Weixin();
 
         foreach ($data as $index => $consumerId) {
+            $birthId = $request->put('deliveryId', '');
+            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
             // operationType == 1 未处理
             $res = $weiXin->queryCommon('t_consumer_warning',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],

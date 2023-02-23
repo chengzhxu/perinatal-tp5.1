@@ -338,13 +338,21 @@ class EvaluationService
             }
         }
 
+        $births = 0;
         // 更改本次妊娠胎数
         if (isset($questions[41])) {
-            (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
-            $consumer->births = $questions[41];
+            //(new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumer->id], ['births' => $questions[41]]);
+            $births = $consumer->births = $questions[41];
+        }
+        if (isset($questions[4101]) && $questions[4101] == 1) {
+            $births = 1;
+        } else if (isset($questions[4102]) && $questions[4102] == 1) {
+            $births = 2;
+        } else if (isset($questions[4103]) && $questions[4103] == 1) {
+            $births = 3;
         }
 
-        return [$groupItem, $illnesses, $feature];
+        return [$groupItem, $illnesses, $feature, $births];
     }
 
     public function getRiskScreeningIllness(WxConsumerInfoModel $consumer, $questionList, $bmi, $age)
@@ -479,13 +487,13 @@ class EvaluationService
      * @datetime 2019/9/19 20:40
      *
      */
-    public function getIllnessLabels(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
+    public function getIllnessLabels($consumerId, $groupLabel, $birthId = '')
     {
-        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumer->id, $birthId);
+        $illnessLabels = ConsumerIllnessRepo::getIllnessLabel($consumerId, $birthId);
 
         $constants = self::getConstants();
 
-        $groupLabels = $constants[$consumer->group_label];
+        $groupLabels = !empty($constants[$groupLabel]) ? $constants[$groupLabel] : [];
         foreach ($groupLabels as $key => $value) {
             if ( !in_array($key, $illnessLabels)) {
                 unset($groupLabels[$key]);
@@ -507,9 +515,9 @@ class EvaluationService
      */
     public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $illnessLabels = $this->getIllnessLabels($consumer, $withGroupLabel, $birthId);
+        $groupLabel    = $consumer->group_label;
+        $illnessLabels = $this->getIllnessLabels($consumer->id, $groupLabel, $birthId);
 
-        $groupLabel = $consumer->group_label;
         switch ($groupLabel) {
             case WxConsumerInfoModel::LOW_RISK_GROUP:
                 $illnessLabelString = '无糖尿病史，无妊娠糖尿病的高危因素';

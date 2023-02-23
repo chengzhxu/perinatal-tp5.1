@@ -77,6 +77,9 @@ class InterventionService
 
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
 
+        $result['weightReport']['lastWeightInfo'] =
+            (new WeightService())->fetchLastWeightList($param['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['lastMenstrual'], $bmi, $birthId);
+
         return $result;
     }
 
@@ -106,13 +109,24 @@ class InterventionService
         $consumerInfo['pregnancy']  = $week == 'mid' ? 'middle' : $week;
         $consumerInfo['groupLabel'] = $data['currentGroup'];
 
-        $result = $this->getGroupHandle($data, $consumerInfo);
+        $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
+
+        $result['weightReport']['lastWeightInfo'] =
+            (new WeightService())->fetchLastWeightList($consumerInfo['consumerId'], $consumerInfo['pregnancyWeight'], $consumerInfo['lastMenstrual'], $bmi, $birthId);
 
         //医院商城配置
         if ($isStore) {
             $cHospital = (new HospitalModel())->findConsumerHospitalIfo($consumerInfo['consumerId'], 'hospital.id');
             if ($cHospital) $result['store'] = (new HospitalStoreService())->findStoreByHospital($cHospital['id'], 'gdm', $data['currentGroup'], $data['pregnancyState']);
         }
+
+        //高危标签
+        $highRiskIllnessLabel = [];
+        if ($data['currentGroup'] == Constant::HIGH_RISK_GROUP) {
+            $illnessLabel = (new EvaluationService())->getIllnessLabels($consumerInfo['consumerId'], $data['currentGroup'], $birthId);
+            if ($illnessLabel) $highRiskIllnessLabel = array_values($illnessLabel);
+        }
+        $result['highRiskIllnessLabel'] = $highRiskIllnessLabel;
 
         return $result;
     }
@@ -144,6 +158,7 @@ class InterventionService
 
         }
 
+        $highRiskIllnessLabel = [];
         switch ($consumerInfo['groupLabel']) {
             case Constant::LOW_RISK_GROUP :
 
@@ -201,12 +216,19 @@ class InterventionService
 
                 $distribution['illness'] = $illness;
 
+                if ($consumerInfo['groupLabel'] == Constant::HIGH_RISK_GROUP) {
+                    $illnessLabel = (new EvaluationService())->getIllnessLabels($consumerInfo['consumerId'], $consumerInfo['groupLabel'], $birthId);
+                    if ($illnessLabel) $highRiskIllnessLabel = array_values($illnessLabel);
+                }
+                $distribution['highRiskIllnessLabel'] = $highRiskIllnessLabel;
+
                 return $distribution;
         }
     }
 
-    public function getGroupHandle($interventionInfo, $consumerInfo)
+    public function getGroupHandle($interventionInfo, $consumerInfo, $birthId = '')
     {
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerInfo['consumerId']);
         /** 设置用户当时的生化指标 */
         $biochemical = [
             'physicalActivityLevel' => $interventionInfo['physicalActivityLevel'],

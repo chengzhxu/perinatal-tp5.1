@@ -30,12 +30,17 @@ class UserService
     {
         $wxuserModel = new WxUserInfoModel();
         $conModel    = new WxConsumerInfoModel();
-        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, head_img_url');
+        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, nickname, head_img_url');
 
         if ( !empty($wxuserInfo)) {
-            if ($wxuserInfo['head_img_url'] != $user['headimgurl']) {
-                $wxuserModel->updateItem(['id' => $wxuserInfo['id']], ['head_img_url' => $user['headimgurl']]);
+            $set = [];
+            if ($user['headimgurl'] && $wxuserInfo['head_img_url'] != $user['headimgurl']) {
+                $set['head_img_url'] = $user['headimgurl'];
             }
+            if ($user['nickname'] && $wxuserInfo['nickname'] != $user['nickname']) {
+                $set['nickname'] = $user['nickname'];
+            }
+            if ($set) $wxuserModel->updateItem(['id' => $wxuserInfo['id']], $set);
 
             $con = $conModel->item(['user_id' => $wxuserInfo['id']], 'id');
 

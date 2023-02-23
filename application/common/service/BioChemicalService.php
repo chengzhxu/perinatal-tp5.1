@@ -67,7 +67,7 @@ class BioChemicalService
             $weiXin = new Weixin();
             foreach ($indicatorList as $item => $value) {
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
-                if ($scope) {
+                if ($scope && is_numeric($value['value'])) {
                     if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
                         return ['code' => 6205, 'msg' => $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】'];
                     }

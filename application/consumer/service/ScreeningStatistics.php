@@ -32,7 +32,7 @@ class ScreeningStatistics
         $result['isSave'] = $consumer->is_evaluation == 1 ? 1 : 0;
 
         if ($consumer->group_label) $result['groupLabel'] = Constant::GROUP_LIST[$consumer->group_label];
-        $illnessLabel = (new EvaluationService())->getIllnessLabels($consumer, TRUE, $birthId);
+        $illnessLabel = (new EvaluationService())->getIllnessLabels($consumer->id, $consumer->group_label, $birthId);
         if($illnessLabel) $result['illnessLabel'] = array_values($illnessLabel);
 
         $weiXin = new Weixin();

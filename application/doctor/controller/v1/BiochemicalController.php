@@ -393,7 +393,7 @@ class BiochemicalController extends UserInfoController
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {
                 $scope = isset($indicatorScope[$value['indicatorCode']]) ? $indicatorScope[$value['indicatorCode']] : [];
-                if ($scope) {
+                if ($scope && is_numeric($value['value'])) {
                     if ($value['value'] < $scope['lowVal'] || $value['value'] > $scope['highVal']) {
                         self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
