@@ -102,11 +102,13 @@ class WechatController extends Controller
     }
 
     /** 获取微信userInfo 信息 */
-    public function getWeixinUserInfo(Request $request, $code)
+    public function getWeixinUserInfo(Request $request)
     {
-        $relOutpatientId = $request->get("relOutpatientId", '');
-        $weiXin          = new Weixin();
-        $data            = $this->getOpenidFromMp($code);
+        $relOutpatientId = $request->param("relOutpatientId", '');
+        $code            = $request->param('code');
+
+        $weiXin = new Weixin();
+        $data   = $this->getOpenidFromMp($code);
         if (isset($data['errcode'])) {
             self::returnMsg(400, [], $data['errmsg']);
         }
