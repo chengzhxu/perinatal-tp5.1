@@ -51,10 +51,27 @@ class TeachCategoryModel extends Model
         if ( !$field) $field = "c.id categoryId, c.title, c.short_desc shortDesc, c.introduce, c.parent_id parentId";
 
         return Db::name($this->table)->alias('c')
-            ->join('t_pregnant_teach_category_doctor d', 'd.id = c.doctor_id', 'left')
             ->where($where)
             ->field($field)
             ->order('c.sort desc')
             ->select();
+    }
+
+    public function findCateInfo($cateId){
+        if(!$cateId) return [];
+
+        $where = [
+            'c.id' => $cateId,
+            'c.is_delete' => 0
+        ];
+        $field = "c.title, c.short_desc shortDesc, c.introduce, d.head_img doctorHeadImg, d.name doctorName, 
+                d.title doctorTitle, d.department doctorDepartment, d.hospital_name doctorHospitalName, d.tags doctorTags";
+
+        return Db::name($this->table)->alias('c')
+            ->join('t_pregnant_teach_category_doctor d', 'd.id = c.doctor_id', 'left')
+            ->where($where)
+            ->field($field)
+            ->order('c.sort desc')
+            ->find();
     }
 }

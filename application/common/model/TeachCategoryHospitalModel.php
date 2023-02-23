@@ -47,7 +47,6 @@ class TeachCategoryHospitalModel extends Model
 
         return Db::name($this->table)->alias('ch')
             ->join('t_pregnant_teach_category c', 'c.id = ch.category_id')
-            ->join('t_pregnant_teach_category_doctor d', 'd.id = c.doctor_id', 'left')
             ->where($where)
             ->field($field)
             ->order('ch.sort desc, c.sort desc')

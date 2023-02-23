@@ -174,6 +174,8 @@ class PregnantTeachService
             $videoList       = [];
             $isCurrentSchema = 0;
             $watchArr        = [];
+            $totalDuration   = 0;             //视频总时长
+            $watchDuration   = 0;             //观看总时长
             //用户当前课程视频
             if ($tcModel->findCurrentSchema($hospitalId, $consumerId, $birthId) == $schemaId) {
                 $isCurrentSchema = 1;
@@ -208,13 +210,16 @@ class PregnantTeachService
                 //视频观看进度
                 $wd                   = isset($watchArr[$row['videoId']]) ? ($watchArr[$row['videoId']] == -1 ? $row['duration'] : $watchArr[$row['videoId']]) : 0;
                 $row['watchProgress'] = $row['duration'] ? strval(round($wd / $row['duration'], 2) * 100) : 0;
+                $totalDuration        += $row['duration'];
+                $watchDuration        += $wd;
             }
 
             return [
-                'schema'          => $schema,
-                'videList'        => $videoList,
-                'isCurrentSchema' => $isCurrentSchema,
-                'isTrainingDay'   => $watchArr ? 1 : 0
+                'schema'             => $schema,
+                'videList'           => $videoList,
+                'totalWatchProgress' => $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0,
+                'isCurrentSchema'    => $isCurrentSchema,
+                'isTrainingDay'      => $watchArr ? 1 : 0
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -708,14 +713,18 @@ class PregnantTeachService
             $result     = [];
             $hospitalId = $hospital['id'];
             $thModel    = new TeachCategoryHospitalModel();
+
+            //获取分类信息
+            $categoryInfo = (new TeachCategoryModel())->findCateInfo($categoryId);
+            if ( !$categoryInfo) return [];
+            $result['categoryInfo'] = $categoryInfo;
+
             $checkWhere = [
                 'is_delete'   => 0,
                 'hospital_id' => $hospitalId
             ];
             //判断医院是否有自定义分类
-            $cateField = "c.id categoryId, c.title, c.short_desc shortDesc, c.introduce, 
-                        d.head_img doctorHeadImg, d.name doctorName, d.title doctorTitle, d.department doctorDepartment,
-                        d.hospital_name doctorHospitalName, d.tags doctorTags";
+            $cateField = "c.id categoryId, c.title, c.short_desc shortDesc, c.introduce";
             if ($thModel->where($checkWhere)->field('id')->find()) {
                 $cateList = $thModel->getHospitalChildCate($hospitalId, $categoryId, $cateField);
             } else {                    //获取默认分类
@@ -729,8 +738,8 @@ class PregnantTeachService
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
             ];
-            $watchSchemaList  = $tcModel->where($wsWhere)->field('schema_id')->group('schema_id')->select();
-            $watchSchemaIdArr = array_column($watchSchemaList, 'schema_id');
+            $watchSchemaList  = $tcModel->where($wsWhere)->field('schema_id')->group('schema_id')->select()->toArray();
+            $watchSchemaIdArr = $watchSchemaList ? array_column($watchSchemaList, 'schema_id') : [];
             if ($cateList) {         //分类下的课程
                 $this->consumerCurrentSchemaId = $tcModel->findCurrentSchema($hospital['id'], $consumerId, $birthId);
 
