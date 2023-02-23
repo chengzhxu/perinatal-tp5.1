@@ -168,6 +168,17 @@ class ReportCollectService
                         $model->insertCommon($this->table, $cpData);
                     }
 
+                    if ($isSend >= 0) {
+                        $logSend = [
+                            'report_type' => $type,
+                            'consumer_id' => $consumerId,
+                            'delivery_id' => $report['delivery_id'],
+                            'doctor_id'   => $sender,
+                            'report_id'   => $report['id']
+                        ];
+                        $model->insertCommon('t_log_send', $logSend);
+                    }
+
                     $type = $row['type'];
                 }
             }
