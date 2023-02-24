@@ -9,6 +9,7 @@
 namespace app\doctor\controller\v1;
 
 use app\admin\model\HospitalModel;
+use app\common\model\TeachHospitalModel;
 use app\common\model\Weixin;
 use app\doctor\model\LoginModel;
 use app\doctor\validate\LoginValidate;
@@ -91,7 +92,7 @@ class LoginController
                 $medicalCommunityName = $mc['name'];
             }
             $serviceRes = $this->hospitalServiceRemind();       //医共体不提醒
-        }else{
+        } else {
             $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
         }
         $serviceExpireFlag       = $serviceRes['expireFlag'];           //服务是否即将到期标识
@@ -101,6 +102,15 @@ class LoginController
 
         //医院 续费/延期 提醒
         $renewRemindRes = $this->hospitalRenewRemind($data['hospitalId']);
+
+        //孕育科教
+        $pregnantTeachFlag = 0;
+        $thWhere           = [
+            ['hospital_id', '=', $data['hospitalId']],
+            ['status', '=', 1],
+            ['cutoff_time', '>=', date('Y-m-d H:i:s')]
+        ];
+        if ((new TeachHospitalModel())->where($thWhere)->field('id')->find()) $pregnantTeachFlag = 1;
 
         //服务关闭
         if ($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
@@ -165,7 +175,8 @@ class LoginController
                 'serviceRemindDate'       => $serviceRemindDate,
                 'hospitalRenewRemindRes'  => $renewRemindRes,
                 'medicalCommunityId'      => $medicalCommunityId,
-                'medicalCommunityName'    => $medicalCommunityName
+                'medicalCommunityName'    => $medicalCommunityName,
+                'pregnantTeachFlag'       => $pregnantTeachFlag
             ]
         );
     }
