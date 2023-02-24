@@ -313,35 +313,44 @@ class AuthController extends Controller
      */
     public function status(Request $request)
     {
-        $starttimes = DateUtil::getMsecTime();
-        $userInfo   = $request->userInfo;
+        try {
+            $starttimes = DateUtil::getMsecTime();
+            $userInfo   = $request->userInfo;
 
-        $weiXin    = new Weixin();
-        $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result',
-            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";params:" . json_encode($userInfo), 'log');
 
-        $data = [
-            'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
-            //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
-            'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0, //是否测评
-            'perfect_status'    => $userInfo['perfect_status'] == 1 ? 1 : 0,
-            'pregnancy_state'   => $userInfo['pregnancy_state'],
-            'nutrition_status'  => empty($nutrition) ? 0 : 1,
-        ];
+            $weiXin    = new Weixin();
+            $nutrition = $weiXin->queryCommon('t_ffq_questionnaire_result',
+                ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
 
-        //todo init consumer birth
-        (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
+            $data = [
+                'register_status'   => $userInfo['register_status'] == 1 ? 1 : 0, //是否注册
+                //'subscribe_status'  => $userInfo['subscribe_status'], //是否订阅
+                'evaluation_status' => $userInfo['is_evaluation'] == 1 ? 1 : 0, //是否测评
+                'perfect_status'    => $userInfo['perfect_status'] == 1 ? 1 : 0,
+                'pregnancy_state'   => $userInfo['pregnancy_state'],
+                'nutrition_status'  => empty($nutrition) ? 0 : 1,
+            ];
 
-        $logArr = [
-            'route'      => $request->url(),
-            'role_id'    => $userInfo['id'],
-            'params'     => json_encode($request->param()),
-            'return'     => json_encode($data),
-            'starttimes' => $starttimes,
-        ];
-        RequestUtil::log($logArr);
+            //todo init consumer birth
+            (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
 
-        self::returnMsg(200, $data, '');
+            $logArr = [
+                'route'      => $request->url(),
+                'role_id'    => $userInfo['id'],
+                'params'     => json_encode($request->param()),
+                'return'     => json_encode($data),
+                'starttimes' => $starttimes,
+            ];
+            RequestUtil::log($logArr);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . json_encode($data), 'log');
+
+            self::returnMsg(200, $data, '');
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            self::returnMsg($e->getCode(), [], $e->getMessage());
+        }
     }
 
     /**

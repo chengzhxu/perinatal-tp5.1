@@ -242,18 +242,21 @@ class WechatController extends Controller
             $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mpUser:" . json_encode($mpUser), 'log');
             if ($mpUser) {
-                Cookie::set('mpOpenid', $mpUser['openid'], 86000);
-                self::returnMsg(200, ['openid' => $mpUser['openid'], 'unionid' => $mpUser['unionid'], 'token' => $token]);
+                if ($mpUser['openid'] != $data['openid']) {
+                    $model->updateCommon('t_wx_mp_user_info', $mpUserWhere, ['openid' => $data['openid']]);
+                }
+            } else {
+                $mpUserWhere['openid'] = $data['openid'];
+                if ( !empty($data['unionid'])) $mpUserWhere['unionid'] = $data['unionid'];
+                $mpUserWhere['extension'] = json_encode($data, JSON_UNESCAPED_UNICODE);
+                $model->insertCommon('t_wx_mp_user_info', $mpUserWhere);
             }
 
-            $mpUserWhere['openid'] = $data['openid'];
-            if ( !empty($data['unionid'])) $mpUserWhere['unionid'] = $data['unionid'];
-            $mpUserWhere['extension'] = json_encode($data, JSON_UNESCAPED_UNICODE);
-            $model->insertCommon('t_wx_mp_user_info', $mpUserWhere);
-
             Cookie::set('mpOpenid', $data['openid'], 86000);
+            $result = ['openid' => $data['openid'], 'unionid' => $data['unionid'], 'token' => $token];
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . json_encode($result), 'log');
 
-            self::returnMsg(200, ['openid' => $data['openid'], 'unionid' => $data['unionid'], 'token' => $token]);
+            self::returnMsg(200, $result);
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -274,13 +277,18 @@ class WechatController extends Controller
             $expirationTime = '';
             $status         = 1;            //状态 - 1：无效；2：有效期低于三天；3：有效期超过三天
 
+            $log = ['isRefresh' => $isRefresh, 'token' => $token];
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";params:" . json_encode($log), 'log');
+
             if ($token) {
                 $redis    = RedisManager::getRedisConn();
                 $redisKey = sprintf(Constant::REDIS_CONSUMER_TOKEN, $token);
 
                 $openid = $redis->get($redisKey);
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";openid:" . $openid, 'log');
                 if ($openid) {
                     $userInfo = model('Weixin')->selectConInfo($openid);
+                    Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";userInfo:" . json_encode($userInfo), 'log');
                     if ($userInfo) {
                         $ttl            = $redis->ttl($redisKey);              //有效剩余时长（秒）
                         $consumer       = $userInfo[0];
@@ -306,6 +314,8 @@ class WechatController extends Controller
                 'token'          => $newToken ? $newToken : $token,
                 'expirationTime' => $expirationTime
             ];
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . json_encode($result), 'log');
+
             self::returnMsg(200, $result);
         } catch (\Exception $e) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";errorInfo:" . $e, 'log');

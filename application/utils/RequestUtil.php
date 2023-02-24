@@ -12,6 +12,8 @@ class RequestUtil
 
         if (empty($data['endtimes'])) $data['endtimes'] = DateUtil::getMsecTime();
         $data['difftimes'] = $data['endtimes'] - $data['starttimes'];
-        (new Weixin())->insertCommon('t_request_logs', $data);
+        if ($data['difftimes'] > 300) {             //2023-02-24
+            (new Weixin())->insertCommon('t_request_logs', $data);
+        }
     }
 }
