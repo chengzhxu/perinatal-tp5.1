@@ -529,7 +529,7 @@ class PregnantTeachService
             foreach ($list as $key => $row) {
                 if ($row['parentId'] == $pid) {
                     $children        = $this->transCategoryTree($list, $row['id'], $level);
-                    $row['children'] = $children;
+                    $row['children'] = $children ? $children : NULL;
                     $result[]        = $row;
                     unset($list[$key]);
                 }
