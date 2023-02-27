@@ -143,12 +143,22 @@ class PregnantTeachService
 
             $this->consumerCurrentSchemaId = (new TeachCustomModel())->findCurrentSchema($hospitalId, $consumerId, $birthId);
             $result                        = (new TeachSchemaModel())->fetchSchemaByHospitalCategory($hospitalId, $categoryId);
+            $currentSchemaProgress         = 0;
             foreach ($result as &$row) {
                 $row['watchProgress'] = $this->getConsumerSchemaProgress($hospitalId, $consumerId, $row['schemaId'], $row['periodType'], $row['periodVal'], $birthId);
-                $row['currentSchema'] = $this->consumerCurrentSchemaId == $row['schemaId'] ? 1 : 0;
+                $currentSchema        = 0;
+                if ($this->consumerCurrentSchemaId == $row['schemaId']) {
+                    $currentSchema         = 1;
+                    $currentSchemaProgress = $row['watchProgress'];
+                }
+                $row['currentSchema'] = $currentSchema;
             }
 
-            return $result;
+            return [
+                'currentSchemaProgress' => $currentSchemaProgress,
+                'currentSchemaId'       => $this->consumerCurrentSchemaId,
+                'schemaList'            => $result
+            ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
