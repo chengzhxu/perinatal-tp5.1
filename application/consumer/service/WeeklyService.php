@@ -254,7 +254,7 @@ class WeeklyService
     {
         if ( !$model) $model = new Weixin();
 
-        if ($days > 280) $days = 280;
+        if ($days > 294) $days = 294;
 
         $where = ['days' => $days, 'status' => 1];
         $field = 'baby_weight babyWeight, baby_height babyHeight, baby_keyword babyKeyword, cover, 
