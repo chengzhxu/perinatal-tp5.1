@@ -241,6 +241,12 @@ Route::group(
             Route::rule('/assignHospitalPermissions', 'admin/:version.hospital/assignHospitalPermissions', 'post|options');
         })->middleware(['admin']);
 
+        //孕育科教
+        Route::group(['name' => '/pregnant/teach/hospital'], function () {
+            Route::rule('category/set', 'admin/:version.PregnantTeach/setHospitalCategory', 'post|options');
+            Route::rule('schema/set', 'admin/:version.PregnantTeach/setHospitalSchema', 'post|options');
+        });
+
         //当前用户菜单信息
         Route::rule("/res/getCurUserMenu", "admin/:version.SysRes/getCurUserMenu", "get|options")->middleware(['admin']);
 

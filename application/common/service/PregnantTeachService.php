@@ -28,12 +28,8 @@ class PregnantTeachService
 
         $model = new TeachCategoryModel();
 
-        //获取医院自定义菜单
-        $categoryList = $model->fetchCategoryByHospital($hospitalId);
-        if ( !$categoryList) {          //没有设置自定义菜单 - 获取默认菜单
-            $field        = 'id, title, parent_id parentId';
-            $categoryList = $model->fetchCategoryList([], $field);
-        }
+        $categoryList = $this->getAllCategory($hospitalId, $model);
+
         $result = $this->transCategoryTree($categoryList);
 
         $redis            = RedisManager::getRedisConn();
@@ -51,13 +47,29 @@ class PregnantTeachService
         return $result;
     }
 
+    private function getAllCategory($hospitalId = 0, $model = NULL)
+    {
+        if ( !$hospitalId) return [];
+        if ( !$model) $model = new TeachCategoryModel();
+
+        //获取医院自定义菜单
+        $categoryList = $model->fetchCategoryByHospital($hospitalId);
+        if ( !$categoryList) {          //没有设置自定义菜单 - 获取默认菜单
+            $field        = 'id, title, parent_id parentId';
+            $categoryList = $model->fetchCategoryList([], $field);
+        }
+
+        return $categoryList;
+    }
+
     /**
      * 更新医院科教菜单
      */
-    public function updateCategory(array $params, $hospitalId = 0)
+    public function updateCategory(array $params)
     {
         Db::startTrans();
         try {
+            $hospitalId = !empty($params['hospitalId']) ? $params['hospitalId'] : 0;
             if ( !$hospitalId) return ['code' => 710001, 'msg' => '医院ID传入失败'];
 
             $categoryIdArr = !empty($params['categoryIdArr']) ? $params['categoryIdArr'] : [];
@@ -528,15 +540,27 @@ class PregnantTeachService
 
     private function getChildrenId($data, $pid = 0, &$result = [])
     {
-//        static $result = [];
-        if (empty($data)) {
-            return [];
-        }
+        if ( !$data) return [];
+
         foreach ($data as $key => $val) {
             if ($val['parentId'] == $pid) {
                 $result[] = $val['id'];
                 unset($data[$key]);
                 $this->getChildrenId($data, $val['id'], $result);
+            }
+        }
+
+        return $result;
+    }
+
+    private function getParentId($data, $id = 0, &$result = [])
+    {
+        if ( !$data) return [];
+
+        foreach ($data as $v) {
+            if ($v['id'] == $id) {
+                $result[] = $v['id'];
+                $result   = $this->getParentId($data, $v['parentId'], $result);
             }
         }
 
@@ -615,24 +639,30 @@ class PregnantTeachService
             $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, 'hospital.id');
             if ( !$hospital) return [];
 
-            $totalDuration = 0;             //视频总时长
-            $watchDuration = 0;             //观看总时长
-            $videoList     = (new TeachCustomModel())->getConsumerVideoByDate($hospital['id'], $consumerId, $deliveryId, $date);
-            foreach ($videoList as &$row) {
-                if ($row['isFinish'] == 1) {
-                    $row['watchProgress'] = 100;
-                    $watchDuration        += $row['duration'];
-                } else {
-                    $row['watchProgress'] = $row['duration'] ? strval(round($row['watchDuration'] / $row['duration'], 2) * 100) : 0;
-                    $watchDuration        += $row['watchDuration'];
+            $model          = new TeachCustomModel();
+            $totalDuration  = 0;             //视频总时长
+            $watchDuration  = 0;             //观看总时长
+            $videoList      = [];
+            $currenSchemaId = $model->findCurrentSchema($hospital, $consumerId, $deliveryId, $date);        //当前课程id
+            if ($currenSchemaId) {
+                $videoList = (new TeachCustomModel())->getConsumerVideoByDate($hospital['id'], $consumerId, $deliveryId, $date);
+                foreach ($videoList as &$row) {
+                    if ($row['isFinish'] == 1) {
+                        $row['watchProgress'] = 100;
+                        $watchDuration        += $row['duration'];
+                    } else {
+                        $row['watchProgress'] = $row['duration'] ? strval(round($row['watchDuration'] / $row['duration'], 2) * 100) : 0;
+                        $watchDuration        += $row['watchDuration'];
+                    }
+                    $totalDuration += $row['duration'];
                 }
-                $totalDuration += $row['duration'];
             }
             $watchProgress = $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0;
 
             return [
                 'videoList'          => $videoList,
-                'totalWatchProgress' => $watchProgress
+                'totalWatchProgress' => $watchProgress,
+                'currenSchemaId'     => $currenSchemaId
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -740,7 +770,7 @@ class PregnantTeachService
             if ($thModel->where($checkWhere)->field('id')->find()) {
                 $cateList = $thModel->getHospitalChildCate($hospitalId, $categoryId, $cateField);
             } else {                    //获取默认分类
-                $cateList   = (new TeachCategoryModel())->getDefaultChildCate($categoryId, $cateField);
+                $cateList = (new TeachCategoryModel())->getDefaultChildCate($categoryId, $cateField);
             }
 
             $tcModel          = new TeachCustomModel();
@@ -946,4 +976,120 @@ class PregnantTeachService
             return [];
         }
     }
+
+
+    /**
+     * 设置医院科教菜单
+     */
+    public function setHospitalCategory(array $params)
+    {
+        Db::startTrans();
+        try {
+            $hospitalId = !empty($params['hospitalId']) ? $params['hospitalId'] : 0;
+            if ( !$hospitalId) return ['code' => 710001, 'msg' => '医院ID传入失败'];
+
+            $categoryIdArr    = !empty($params['categoryIdArr']) ? $params['categoryIdArr'] : [];
+            $remCategoryIdArr = !empty($params['remCategoryIdArr']) ? $params['remCategoryIdArr'] : [];
+
+            $model = new TeachCategoryHospitalModel();
+
+            //移除
+            $remWhere = [
+                ['hospital_id', '=', $hospitalId],
+                ['category_id', 'in', $remCategoryIdArr]
+            ];
+            $model->where($remWhere)->update(['is_delete' => 1]);
+
+            //现有菜单
+            $allWhere          = ['hospital_id' => $hospitalId, 'is_delete' => 0];
+            $allCategoryIdList = $model->where($allWhere)->field('category_id')->select();
+            $allCategoryIdArr  = array_column($allCategoryIdList, 'category_id');
+
+            $data         = [];
+            $categoryList = $this->getAllCategory($hospitalId);
+            foreach ($categoryIdArr as $row) {
+                $cidArr = $this->getParentId($categoryList, $row);
+                foreach ($cidArr as $cid) {
+                    if ( !in_array($cid, $allCategoryIdArr)) {
+                        $data[] = [
+                            'category_id' => $cid,
+                            'hospital_id' => $hospitalId
+                        ];
+                    }
+                }
+            }
+            if ($data) $model->insertAll($data);
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Db::rollback();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
+    /**
+     * 设置医院课程
+     */
+    public function setHospitalSchema(array $params)
+    {
+        Db::startTrans();
+        try {
+            $hospitalId = !empty($params['hospitalId']) ? $params['hospitalId'] : 0;
+            $categoryId = !empty($params['categoryId']) ? $params['categoryId'] : 0;
+            $title      = !empty($params['title']) ? $params['title'] : '';
+            if ( !$hospitalId || !$categoryId || !$title) return ['code' => 710001, 'msg' => '参数传入失败'];
+
+            $videoIdArr  = !empty($params['videoIdArr']) ? $params['videoIdArr'] : [];
+            $remSchemaId = !empty($params['remSchemaId']) ? $params['remSchemaId'] : 0;
+
+            $schemaModel = new TeachSchemaModel();
+            if ($remSchemaId) {
+                $schemaModel->where(['id' => $remSchemaId, 'hospital_id' => $hospitalId])->update(['status' => 0]);
+            }
+
+            if ($videoIdArr) {
+                $data = [
+                    'hospital_id' => $hospitalId,
+                    'category_id' => $categoryId,
+                    'title'       => $title
+                ];
+                if ( !empty($params['cover'])) $data['cover'] = $params['cover'];
+                if ( !empty($params['desc'])) $data['desc'] = $params['desc'];
+                if ( !empty($params['label'])) $data['label'] = $params['label'];
+                if ( !empty($params['periodType'])) $data['period_type'] = $params['periodType'];
+                if ( !empty($params['periodVal'])) $data['period_val'] = $params['periodVal'];
+                if ( !empty($params['frequency'])) $data['frequency'] = $params['frequency'];
+                if ( !empty($params['group'])) $data['group'] = $params['group'];
+                if ( !empty($params['count'])) $data['count'] = $params['count'];
+                if ( !empty($params['gapTime'])) $data['gap_time'] = $params['gapTime'];
+                if ( !empty($params['sort'])) $data['sort'] = $params['sort'];
+
+                $schemaId = $schemaModel->insertGetId($data);
+                if ( !$schemaId) return ['code' => 710002, 'msg' => '课程添加失败'];
+
+                $videoData = [];
+                foreach ($videoIdArr as $vid) {
+                    $videoData[] = [
+                        'video_id'  => $vid,
+                        'schema_id' => $schemaId,
+                    ];
+                }
+                if ($videoData) (new TeachSchemaVideoModel())->insertGetId($videoData);
+            }
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Db::rollback();
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
+
+        return ['code' => 200, 'msg' => ''];
+    }
+
 }

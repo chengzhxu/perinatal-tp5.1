@@ -706,10 +706,7 @@ Route::group(['name' => ':version/doctor/dict/control'], function () {
 //孕育科教
 Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
     Route::rule('category', 'doctor/:version.PregnantTeach/getTeachCategory', 'get|options');     //科教菜单
-    Route::rule('category/update', 'doctor/:version.PregnantTeach/updateTeachCategory', 'post|options');     //科教菜单
     Route::rule('schema', 'doctor/:version.PregnantTeach/getTeachSchema', 'get|options');     //科教 schema
-    Route::rule('schema/add', 'doctor/:version.PregnantTeach/addTeachSchema', 'post|options');     //心在 schema
-    Route::rule('schema/update', 'doctor/:version.PregnantTeach/updateTeachSchema', 'post|options');     //更新 schema
     Route::rule('video', 'doctor/:version.PregnantTeach/getVideoBySchema', 'get|options');     //schema - video
     Route::rule('send', 'doctor/:version.PregnantTeach/sendSchema', 'post|options');     //发送 schema
 })->middleware(['log']);

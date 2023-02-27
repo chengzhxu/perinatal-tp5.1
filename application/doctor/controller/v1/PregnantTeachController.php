@@ -18,16 +18,6 @@ class PregnantTeachController extends UserInfoController
     }
 
     /**
-     * 更新医院科教菜单
-     */
-    public function updateTeachCategory(Request $request)
-    {
-        $result = (new PregnantTeachService())->updateCategory($request->param(), $this->userInfo['hospitalId']);
-
-        self::returnMsg($result['code'], [], $result['msg']);
-    }
-
-    /**
      * 获取菜单分类下的 schema
      */
     public function getTeachSchema(Request $request)
@@ -43,29 +33,9 @@ class PregnantTeachController extends UserInfoController
      */
     public function getVideoBySchema(Request $request)
     {
-        $result   = (new PregnantTeachService())->getVideoBySchema($request->param(), $this->userInfo['hospitalId']);
+        $result = (new PregnantTeachService())->getVideoBySchema($request->param(), $this->userInfo['hospitalId']);
 
         self::returnMsg(200, $result);
-    }
-
-    /**
-     * 新增 schema
-     */
-    public function addTeachSchema(Request $request)
-    {
-        $result = (new PregnantTeachService())->addSchema($request->param(), $this->userInfo['hospitalId']);
-
-        self::returnMsg($result['code'], [], $result['msg']);
-    }
-
-    /**
-     * 更新 schema
-     */
-    public function updateTeachSchema(Request $request)
-    {
-        $result = (new PregnantTeachService())->updateSchema($request->param(), $this->userInfo['hospitalId']);
-
-        self::returnMsg($result['code'], [], $result['msg']);
     }
 
     /**
