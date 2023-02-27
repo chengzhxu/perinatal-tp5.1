@@ -643,7 +643,7 @@ class PregnantTeachService
             $totalDuration  = 0;             //视频总时长
             $watchDuration  = 0;             //观看总时长
             $videoList      = [];
-            $currenSchemaId = $model->findCurrentSchema($hospital, $consumerId, $deliveryId, $date);        //当前课程id
+            $currenSchemaId = $model->findCurrentSchema($hospital['id'], $consumerId, $deliveryId, $date);        //当前课程id
             if ($currenSchemaId) {
                 $videoList = (new TeachCustomModel())->getConsumerVideoByDate($hospital['id'], $consumerId, $deliveryId, $date);
                 foreach ($videoList as &$row) {
