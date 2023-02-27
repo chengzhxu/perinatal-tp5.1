@@ -154,10 +154,13 @@ class PregnantTeachService
                 $row['currentSchema'] = $currentSchema;
             }
 
+            $sort = array_column($result, 'currentSchema');
+            array_multisort($sort, SORT_DESC, $result);
+
             return [
+                'schemaList'            => $result,
                 'currentSchemaProgress' => $currentSchemaProgress,
-                'currentSchemaId'       => $this->consumerCurrentSchemaId,
-                'schemaList'            => $result
+                'currentSchemaId'       => $this->consumerCurrentSchemaId
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
