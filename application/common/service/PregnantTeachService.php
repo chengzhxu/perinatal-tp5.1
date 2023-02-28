@@ -195,9 +195,13 @@ class PregnantTeachService
             $model   = new TeachVideoModel();
             $tcModel = new TeachCustomModel();
 
-            $field  = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
+            $field  = "category_id, title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
             $schema = (new TeachSchemaModel())->findSchema($schemaId, $field);
             if ( !$schema) return [];
+
+            //所属菜单分类
+            $cateField    = "title, short_desc shortDesc, introduce";
+            $categoryInfo = (new TeachCategoryModel())->where(['id' => $schema['category_id']])->field($cateField)->find();
 
             $videoList       = [];
             $isCurrentSchema = 0;
@@ -243,6 +247,7 @@ class PregnantTeachService
             }
 
             return [
+                'categoryInfo'       => $categoryInfo,
                 'schema'             => $schema,
                 'videList'           => $videoList,
                 'totalWatchProgress' => $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0,
