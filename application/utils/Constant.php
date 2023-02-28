@@ -387,6 +387,9 @@ class Constant
     /** 干预 */
     const INTERVENTION = 'intervention';
 
+    /** 血糖 */
+    const BLOOD = 'blood';
+
     /** 高危 */
     const RISK = 'risk';
 

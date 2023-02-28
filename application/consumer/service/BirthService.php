@@ -79,7 +79,7 @@ class BirthService
                             'group_label'         => $groupLabel,
                         ];
                         $deliveryId = $model->insertCommon($deliveryTable, $deItem);
-                        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ ".__METHOD__." ]" . json_encode(['insertDeliveryData' => $deItem], JSON_UNESCAPED_UNICODE), 'log');
+                        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode(['insertDeliveryData' => $deItem], JSON_UNESCAPED_UNICODE), 'log');
                         if ($deliveryId) $this->rewriteConsumerData($consumerId, $deliveryId, date('Y-m-d H:i:s'), TRUE);
                     } else if ($lastDeliveryId) {                          //拆分胎次记录
                         $this->rewriteConsumerData($consumerId, $lastDeliveryId, date('Y-m-d H:i:s'), TRUE);
@@ -200,6 +200,9 @@ class BirthService
             ['tab' => 't_weight_report', 'gapCol' => ''],
             ['tab' => 't_consumer_visit', 'gapCol' => ''],
             ['tab' => 't_consumer_visit_record', 'gapCol' => ''],
+            ['tab' => 't_log_send', 'gapCol' => ''],
+            ['tab' => 't_log_view', 'gapCol' => ''],
+            ['tab' => 't_log_evaluation_time', 'gapCol' => ''],
         ];
     }
 

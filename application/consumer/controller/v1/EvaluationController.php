@@ -12,6 +12,7 @@
 
 namespace app\consumer\controller\v1;
 
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\service\EvaluationService;
@@ -67,6 +68,12 @@ class EvaluationController extends Controller
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         if (empty($consumer) || $consumer->is_evaluation == 1) {
             self::returnMsg(6131);
+        }
+
+        //记录用时
+        if ( !empty($data['beginTime'])) {
+            $endTime = !empty($data['endTime']) ? $data['endTime'] : date('Y-m-d H:i:s');
+            LogHandleModel::evaluationTime('gdm', $data['beginTime'], $consumerId, $endTime, $userInfo['birthId'], 1);
         }
 
         // 删除相关表信息
