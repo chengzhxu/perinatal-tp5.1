@@ -111,8 +111,11 @@ class ConsumerVisitModel extends Model
 
     public function getConsumerVisitList($consumerId, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
+        $field = "id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, 
+                case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, 
+                visit_type visitType, create_time createTime";
         $data = Db::table("t_consumer_visit")
-            ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType")
+            ->field($field)
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
