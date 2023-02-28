@@ -21,6 +21,7 @@ use app\doctor\model\StudioModel;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\DateUtil;
 use think\Db;
 use think\facade\Cache;
 use think\facade\Log;
@@ -886,5 +887,28 @@ class DeliveryService
         }
 
         return [$pregnancyDate, $deliveryDate];
+    }
+
+    public function fetchConsumerDeliveryStatus($consumerId = 0)
+    {
+        $haveDelivery = 0;
+        $age          = '非孕期';
+        $deliveryDate = '';
+
+        if ($consumerId) {
+            $delivery = $this->findLastBirth($consumerId, 'is_born, pregnancy_date, delivery_time, delivery_result');
+            if ($delivery) {
+                $haveDelivery = 1;
+                $deliveryDate = $delivery['delivery_time'];
+                if ($delivery['is_born'] == 0 && $delivery['pregnancy_date']) {             //未出生 - 孕周
+                    $age = gestationalWeek($delivery['pregnancy_date']);
+                } else if ($delivery['is_born'] == 1 && $deliveryDate && $delivery['delivery_result'] < 4) {
+                    $days = DateUtil::strDateDiff(date('Y-m-d'), $deliveryDate) + 1;
+                    if ($days <= 42) $age = '产后' . $days . '天';
+                }
+            }
+        }
+
+        return [$haveDelivery, $age, $deliveryDate];
     }
 }
