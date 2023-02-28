@@ -186,6 +186,9 @@ class DeliveryService
                 if ($key > 9) break;
                 array_push($ids, $value['deliveryId']);
 
+                $stage = '';
+                if ($key == 0) $stage = '非孕期';
+
                 $deliveryResultString = '';
                 $deliveryMethodString = '';
                 $gestationalWeek      = '';
@@ -197,9 +200,18 @@ class DeliveryService
                         $deliveryResultString = substr($deliveryResultString, 0, strrpos($deliveryResultString, "（"));
                     }
                     if (isset($value['deliveryMethod'])) $deliveryMethodString = Constant::CONSUMER_DELIVERY_METHOD_ENUM[$value['deliveryMethod']];
+
+                    if ($key == 0) {
+                        if ($value['deliveryResult'] < 4 && $value['deliveryTime']) {
+                            $days = DateUtil::strDateDiff(date('Y-m-d'), $value['deliveryTime']) + 1;
+                            if ($days <= 42) $stage = '产后' . $days . '天';
+                        }
+                    }
                 } else {
                     $gestationalWeek = gestationalWeek($value['pregnancyDate']);
                     if ( !empty($value['pregnancyDate'])) $dueDate = dueDate($value['pregnancyDate']);
+
+                    if ($key == 0) $stage = $gestationalWeek;
                 }
 
                 if ($isLabel) {
@@ -214,6 +226,7 @@ class DeliveryService
 
                 $value['groupLabelStr']        = !empty($value['groupLabel']) ? Constant::GROUP_LIST[$value['groupLabel']] : '';
                 $value['gestationalWeek']      = $gestationalWeek;
+                $value['stage']                = $stage;
                 $value['dueDate']              = $dueDate;
                 $value['deliveryResultString'] = $deliveryResultString;
                 $value['deliveryMethodString'] = $deliveryMethodString;
