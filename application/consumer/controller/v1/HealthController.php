@@ -19,6 +19,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\repo\LogGroupRepo;
+use app\common\service\DeliveryService;
 use app\common\service\EvaluationService;
 use app\common\service\HospitalStoreService;
 use app\common\service\StudioService;
@@ -163,9 +164,13 @@ class HealthController extends Controller
         $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
 
         //是否有未读消息
+        $model     = new Weixin();
         $is_remind = 0;
         $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_review' => 0, 'is_delete' => 0];
-        if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
+        if ($model->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
+
+        //胎次状态
+        list($haveDelivery, $deliveryAge, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($consumerId);
 
         //会员到期时间
         //$vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
@@ -197,7 +202,10 @@ class HealthController extends Controller
                 'weightStatus' => $weightStatus == '增重合理' ? sprintf(Constant::GREEN_TEXT, $weightStatus) : sprintf(Constant::RED_TEXT, $weightStatus),
             ],
             'fmMiniProgramFlag'   => $fmMiniProgramFlag,
-            'store'               => $store
+            'store'               => $store,
+            'haveDelivery'        => $haveDelivery,
+            'deliveryAge'         => $deliveryAge,
+            'lastDeliveryDate'    => $deliveryDate
         ];
 
         $logArr = [

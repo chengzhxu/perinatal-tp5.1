@@ -91,7 +91,7 @@ class LoginController
                 $medicalCommunityName = $mc['name'];
             }
             $serviceRes = $this->hospitalServiceRemind();       //医共体不提醒
-        }else{
+        } else {
             $serviceRes = $this->hospitalServiceRemind($data['hospitalId'], $data['doctorId'], $data['serviceExpireTime']);
         }
         $serviceExpireFlag       = $serviceRes['expireFlag'];           //服务是否即将到期标识
@@ -155,6 +155,7 @@ class LoginController
                 'headImgUrl'              => $data['head_img_url'],
                 'accountType'             => $data['account_type'],
                 'hospitalId'              => $data['hospitalId'],
+                'doctorId'                => $data['doctorId'],
                 'hospitalName'            => $data['hospitalName'],
                 'outpatientId'            => $data['department_id'],
                 'outpatientName'          => $data['outpatientName'],

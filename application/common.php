@@ -506,6 +506,78 @@ function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
     return [$week, $day];
 }
 
+
+function gestationalAge($birthDay, $targetDate)
+{
+    $confinementTime = strtotime($birthDay);
+    $targetTime      = strtotime($targetDate);
+    if ($confinementTime > $targetTime) {
+        return [0, 0, 0];
+    }
+
+    if ($confinementTime == $targetTime) {
+        return [0, 0, 1];
+    }
+
+    $confinementDay   = date('d', $confinementTime);
+    $confinementMonth = date('m', $confinementTime);
+    $confinementYear  = date('Y', $confinementTime);
+
+    $targetDay   = date('d', $targetTime);
+    $targetMonth = date('m', $targetTime);
+    $targetYear  = date('Y', $targetTime);
+
+    $days   = 0;
+    $months = 0;
+    //计算年
+    $years = $targetYear - $confinementYear;
+
+    //计算月
+    if ($targetMonth < $confinementMonth) {
+        $months = (12 - $confinementMonth) + $targetMonth;
+        $years  -= 1;
+    } else {
+        $months = $targetMonth - $confinementMonth;
+    }
+
+    //计算日
+    //目标日数 大于 起始日数
+    if ($confinementDay <= $targetDay) {
+        $days = $targetDay - $confinementDay;
+    } else {
+        //起始当月天数
+        $confinemenMonthDay = date('t', strtotime($birthDay));
+
+        //目标上月天数
+        if ($targetMonth == 1) {
+            $targetMonthDay = 31;
+        } else {
+            $lastmonth      = ($targetMonth - 1);
+            $targetMonthDay = date('t', strtotime(date('Y-' . $lastmonth . '-01')));
+        }
+
+        //起始月份日数 < 目标上月天数
+        if ($confinementDay < $targetMonthDay) {
+            $days = ($targetMonthDay - $confinementDay) + $targetDay;
+        } else {
+            $days = ($confinemenMonthDay - $confinementDay) + $targetDay;
+        }
+        $months -= 1;
+    }
+
+    if ($months < 0) {
+        $months = 12 + $months;
+        $years  -= 1;
+    }
+
+    //首月天数+1
+    if ($years == 0 && $months == 0) {
+        $days += 1;
+    }
+
+    return [$years, $months, $days];
+}
+
 function week($lastMenstrual, $currTime = '', $flag = 0)
 {
     $curr = $currTime == '' ? strtotime(date('Y-m-d', time())) : $currTime;
