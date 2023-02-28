@@ -709,4 +709,5 @@ Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
     Route::rule('schema', 'doctor/:version.PregnantTeach/getTeachSchema', 'get|options');     //科教 schema
     Route::rule('video', 'doctor/:version.PregnantTeach/getVideoBySchema', 'get|options');     //schema - video
     Route::rule('send', 'doctor/:version.PregnantTeach/sendSchema', 'post|options');     //发送 schema
+    Route::rule('print', 'doctor/:version.PregnantTeach/printSchema', 'post|options');     //打印 schema
 })->middleware(['log']);

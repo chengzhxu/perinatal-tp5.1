@@ -7,9 +7,11 @@ use app\common\logic\redis\RedisManager;
 use app\common\model\TeachCategoryHospitalModel;
 use app\common\model\TeachCategoryModel;
 use app\common\model\TeachCustomModel;
+use app\common\model\TeachPrintModel;
 use app\common\model\TeachSchemaModel;
 use app\common\model\TeachSchemaVideoModel;
 use app\common\model\TeachVideoModel;
+use app\common\model\Weixin;
 use app\utils\Constant;
 use think\Db;
 use think\facade\Log;
@@ -463,6 +465,48 @@ class PregnantTeachService
         }
 
         return ['code' => 200, 'msg' => ''];
+    }
+
+    /**
+     * 打印课程
+     */
+    public function printSchema(array $params, $hospitalId = 0, $doctorId)
+    {
+        try {
+            if ( !$hospitalId || !$doctorId) return ['code' => 710001, 'msg' => '参数传入失败'];
+            if (empty($params['schemaId']) || empty($params['consumerId'])) return ['code' => 710002, 'msg' => '参数传入失败'];
+
+            $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $params['consumerId']], '*');
+            if ( !$consumer) return ['code' => 710002, 'msg' => '没有找到对应的用户信息'];
+
+            $deliveryId = !empty($params['deliveryId']) ? $params['deliveryId'] : '';
+            if ( !is_numeric($deliveryId)) $deliveryId = findConsumerLastDeliveryId($params['consumerId']);
+
+            //用户当前课程视频
+            $videoList = (new TeachCustomModel())->getConsumerVideoBySchema($params['schemaId'], $hospitalId, $params['consumerId'], $deliveryId, TRUE);
+            //课程默认视频
+            if ( !$videoList) $videoList = (new TeachVideoModel())->fetchVideoBySchema($params['schemaId']);
+
+            if ( !$videoList) return ['code' => 710002, 'msg' => '未找到课程对应的视频信息'];
+
+            $content = ['videoList' => $videoList, 'consumerInfo' => $consumer];
+            if ( !empty($params['doctorAdvice'])) $content['doctorAdvice'] = $params['doctorAdvice'];
+            $printData = [
+                'consumer_id' => $params['consumerId'],
+                'delivery_id' => $deliveryId,
+                'hospital_id' => $hospitalId,
+                'doctor_id'   => $doctorId,
+                'schema_id'   => $params['schemaId'],
+                'content'     => json_encode($content, JSON_UNESCAPED_UNICODE)
+            ];
+            (new TeachPrintModel())->insertGetId($printData);
+
+            return ['code' => 200, 'msg' => ''];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
     }
 
 

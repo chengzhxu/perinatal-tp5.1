@@ -51,4 +51,14 @@ class PregnantTeachController extends UserInfoController
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
+
+    /**
+     * 打印课程
+     */
+    public function printSchema(Request $request)
+    {
+        $result = (new PregnantTeachService())->printSchema($request->param(), $this->userInfo['hospitalId'], $this->userInfo['id']);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
 }
