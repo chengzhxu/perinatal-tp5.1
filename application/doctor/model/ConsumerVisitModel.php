@@ -12,7 +12,6 @@
 
 namespace app\doctor\model;
 
-
 use app\utils\Constant;
 use think\Db;
 use think\Model;
@@ -23,14 +22,14 @@ use think\Model;
  * @datetime    2019/8/9 18:56
  * @description :
  * @package     app\doctor\model
- * @property   int    $id
- * @property   int    $consumer_id
+ * @property   int $id
+ * @property   int $consumer_id
  * @property   string $appointment_date
  * @property   string $remark
  * @property   string $operate_remark
- * @property   int    $is_delete
- * @property   int    $op_status
- * @property  int     $outpatient_id
+ * @property   int $is_delete
+ * @property   int $op_status
+ * @property  int $outpatient_id
  */
 class ConsumerVisitModel extends Model
 {
@@ -44,7 +43,7 @@ class ConsumerVisitModel extends Model
     /**
      * 方法描述
      *
-     * @param $consumerId   : 患者id
+     * @param $consumerId : 患者id
      * @param $date         预约日期
      * @param $outpatientId 门诊id
      * @return array|false|\PDOStatement|string|\think\Collection
@@ -67,8 +66,8 @@ class ConsumerVisitModel extends Model
             ->whereRaw("date_format(appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             ->where([
                 "rel_outpatient_id" => $outpatientId,
-                "op_status" => 0,
-                "is_delete" => 0
+                "op_status"         => 0,
+                "is_delete"         => 0
             ])
             ->group("appointment_date")
             ->order('appointment_date desc')
@@ -93,8 +92,8 @@ class ConsumerVisitModel extends Model
     {
         $where = $flag == 1 ? "date_format(appointment_date, '%Y-%m-%d') >= :date1 and is_sign = 0"
             : "date_format(appointment_date, '%Y-%m-%d') < :date1 or is_sign = 1";
-        $date = date('Y-m-d', time());
-        $data = Db::table("t_consumer_visit")
+        $date  = date('Y-m-d', time());
+        $data  = Db::table("t_consumer_visit")
             ->field("id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, visit_type visitType, rel_outpatient_id createBy")
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
@@ -103,7 +102,7 @@ class ConsumerVisitModel extends Model
             ->whereRaw('op_status = 0 and  is_delete = 0')
             ->order('appointment_date', $orderColumn)
             // ->buildSql();
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         //echo $data; die;
         return $data;
@@ -111,19 +110,18 @@ class ConsumerVisitModel extends Model
 
     public function getConsumerVisitList($consumerId, $pageSize = '', $page = '', $orderColumn, $outpatientId, $map = [])
     {
-        $field = "id, remark, date_format(appointment_date , '%Y-%m-%d') appointmentDate,create_by docId, 
+        $field = "id, remark, date_format(appointment_date, '%Y-%m-%d') appointmentDate,create_by docId, 
                 case when is_sign is null then 0 else case is_sign when 0 then 1 when 1 then 2 end end as isSign, 
-                visit_type visitType, create_time createTime";
-        $data = Db::table("t_consumer_visit")
+                visit_type visitType, date_format(create_time, '%Y-%m-%d %H:%i') createTime";
+
+        return Db::table("t_consumer_visit")
             ->field($field)
             ->where("consumer_id", $consumerId)
             ->where("rel_outpatient_id", $outpatientId)
             ->where($map)
             ->whereRaw('op_status = 0 and  is_delete = 0')
             ->order('appointment_date', $orderColumn)
-            ->paginate($pageSize, false, ['page' => $page]);
-
-        return $data;
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function getVisit($map)
@@ -138,7 +136,7 @@ class ConsumerVisitModel extends Model
      * 方法描述 ：随访管理 按天统计信息
      *
      * @param $outpatientId : 门诊id
-     * @param $date         : 月份信息
+     * @param $date : 月份信息
      * @return array|false|\PDOStatement|string|\think\Collection
      * @throws DataNotFoundException
      * @throws ModelNotFoundException
@@ -150,7 +148,7 @@ class ConsumerVisitModel extends Model
     public function getVisitCalendarByOutpatientId($outpatientId, $date)
     {
         $where["rel_outpatient_id"] = $outpatientId;
-        $data = Db::name("t_consumer_visit")
+        $data                       = Db::name("t_consumer_visit")
             ->alias('visit')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = visit.consumer_id')
             ->field(
@@ -158,8 +156,8 @@ class ConsumerVisitModel extends Model
             )
             ->whereRaw("date_format(visit.appointment_date, '%Y-%m') = :date1", ['date1' => $date])
             ->where([
-                "visit.op_status" => 0,
-                "visit.is_delete" => 0,
+                "visit.op_status"        => 0,
+                "visit.is_delete"        => 0,
                 "consumerInfo.is_delete" => 0
             ])
             ->where($where)
@@ -174,9 +172,9 @@ class ConsumerVisitModel extends Model
      * 方法描述 : 随访管理 按天查询随访信息
      *
      * @param $outpatientId : 门诊id
-     * @param $date         : 日期
-     * @param $page         : 页数
-     * @param $pageSize     : 每页多少条信息
+     * @param $date : 日期
+     * @param $page : 页数
+     * @param $pageSize : 每页多少条信息
      * @return \think\Paginator
      * @throws \think\exception\DbException
      * @author   rule
@@ -206,14 +204,14 @@ class ConsumerVisitModel extends Model
             )
             ->where(
                 [
-                    't.rel_outpatient_id' => $outpatientId,
-                    't.appointment_date' => $date,
+                    't.rel_outpatient_id'  => $outpatientId,
+                    't.appointment_date'   => $date,
                     'wxConsumer.is_delete' => 0,
                 ]
             )
             ->whereRaw($where)
             ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $data;
     }
@@ -246,7 +244,7 @@ class ConsumerVisitModel extends Model
             )
             ->where(
                 [
-                    't.rel_outpatient_id' => $outpatientId,
+                    't.rel_outpatient_id'  => $outpatientId,
                     'wxConsumer.is_delete' => 0,
                 ]
             )
@@ -254,7 +252,7 @@ class ConsumerVisitModel extends Model
             ->where($map)
             ->whereRaw('t.op_status = 0 and  t.is_delete = 0')
             ->order('t.appointment_date desc, t.consumer_id desc')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
 
         return $data;
     }
