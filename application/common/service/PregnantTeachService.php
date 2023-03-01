@@ -398,6 +398,11 @@ class PregnantTeachService
             if (empty($params['schemaId'])) return ['code' => 710001, 'msg' => '方案传入失败'];
 
             $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            if ($birthId == 0) {
+                $delivery = (new DeliveryService())->findLastBirth($params['consumerId'], 'id');
+                if ( !$delivery) return ['code' => 710001, 'msg' => '胎次信息获取失败'];
+                $birthId = $delivery['id'];
+            }
             if ( !empty($params['deliveryId']) && $birthId != $params['deliveryId']) {
                 return ['code' => 710001, 'msg' => '仅能发送课程给现在胎次'];
             }
