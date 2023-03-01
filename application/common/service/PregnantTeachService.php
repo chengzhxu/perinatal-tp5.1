@@ -397,22 +397,22 @@ class PregnantTeachService
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
             if (empty($params['schemaId'])) return ['code' => 710001, 'msg' => '方案传入失败'];
 
-            $birthId = findConsumerLastDeliveryId($params['consumerId']);
-            if ($birthId == 0) {
-                $delivery = (new DeliveryService())->findLastBirth($params['consumerId'], 'id');
-                if ( !$delivery) return ['code' => 710001, 'msg' => '胎次信息获取失败'];
-                $birthId = $delivery['id'];
-            }
-            if ( !empty($params['deliveryId']) && $birthId != $params['deliveryId']) {
-                return ['code' => 710001, 'msg' => '仅能发送课程给现在胎次'];
-            }
+//            $birthId = findConsumerLastDeliveryId($params['consumerId']);
+//            if ($birthId == 0) {
+//                $delivery = (new DeliveryService())->findLastBirth($params['consumerId'], 'id');
+//                if ( !$delivery) return ['code' => 710001, 'msg' => '胎次信息获取失败'];
+//                $birthId = $delivery['id'];
+//            }
+//            if ( !empty($params['deliveryId']) && $birthId != $params['deliveryId']) {
+//                return ['code' => 710001, 'msg' => '仅能发送课程给现在胎次'];
+//            }
             $consumerField = "consumerInfo.real_name realName, userInfo.openid";
             $consumerInfo  = (new InterventionModel)->selectConsumerInfo($params['consumerId'], $consumerField);
             if ( !$consumerInfo) return ['code' => 710001, 'msg' => '未找到对应的用户信息'];
             list($haveDelivery, $stage, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($params['consumerId']);
 
-//            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
-//                ? findConsumerLastDeliveryId($params['consumerId']) : $params['deliveryId'];
+            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
+                ? findConsumerLastDeliveryId($params['consumerId']) : $params['deliveryId'];
             $replace = !empty($params['replace']) ? $params['replace'] : 0;       //是否覆盖相同方案 - 1:是
 
             if ( !$hospitalId) {
