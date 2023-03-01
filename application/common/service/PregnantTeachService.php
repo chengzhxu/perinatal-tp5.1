@@ -12,6 +12,8 @@ use app\common\model\TeachSchemaModel;
 use app\common\model\TeachSchemaVideoModel;
 use app\common\model\TeachVideoModel;
 use app\common\model\Weixin;
+use app\doctor\model\InterventionModel;
+use app\utils\BaseUtil;
 use app\utils\Constant;
 use think\Db;
 use think\facade\Log;
@@ -394,8 +396,18 @@ class PregnantTeachService
         try {
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
             if (empty($params['schemaId'])) return ['code' => 710001, 'msg' => '方案传入失败'];
-            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
-                ? findConsumerLastDeliveryId($params['consumerId']) : $params['deliveryId'];
+
+            $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            if ( !empty($params['deliveryId']) && $birthId != $params['deliveryId']) {
+                return ['code' => 710001, 'msg' => '仅能发送课程给现在胎次'];
+            }
+            $consumerField = "consumerInfo.real_name realName, userInfo.openid";
+            $consumerInfo  = (new InterventionModel)->selectConsumerInfo($params['consumerId'], $consumerField);
+            if ( !$consumerInfo) return ['code' => 710001, 'msg' => '未找到对应的用户信息'];
+            list($haveDelivery, $stage, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($params['consumerId']);
+
+//            $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
+//                ? findConsumerLastDeliveryId($params['consumerId']) : $params['deliveryId'];
             $replace = !empty($params['replace']) ? $params['replace'] : 0;       //是否覆盖相同方案 - 1:是
 
             if ( !$hospitalId) {
@@ -404,7 +416,7 @@ class PregnantTeachService
                 $hospitalId = $hospital['id'];
             }
 
-            $schemaField = 'period_type, period_val, frequency';
+            $schemaField = 'title, period_type, period_val, frequency, group, count, gap_time gapTime';
             $schema      = (new TeachSchemaModel())->findSchema($params['schemaId'], $schemaField);
             if ( !$schema) return ['code' => 710002, 'msg' => '未找到对应的训练方案信息'];
 
@@ -461,6 +473,22 @@ class PregnantTeachService
                 return ['code' => 710004, 'msg' => '课程方案发送失败'];
             }
 
+            //todo 发送模板消息
+            if ($doctorId && !empty($params['hospitalName']) && !empty($params['outpatientName'])) {
+                $periodType = $this->switchSchemaPeriodType($schema['period_type']);
+                $frequency  = $this->switchSchemaFrequency($schema['frequency']);
+                $remark     = "课程方案周期：" . $schema['period_val'] . $periodType . "\n方案训练频次：" . $frequency .
+                    "\n每天锻炼次数：" . $schema['count'] . "次\n每次锻炼组数：" . $schema['group'] . "组\n每组间隔时间：" .
+                    $schema['gapTime'] . "秒";
+                $array      = [
+                    'first'    => $consumerInfo['realName'] . '【' . $stage . '】',
+                    'keyword1' => $schema['title'],
+                    'keyword2' => $params['hospitalName'] . $params['outpatientName'] . '医生',
+                    'remark'   => $remark
+                ];
+                BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::PREGNANT_TEACH_SCHEMA_TEMPLATE, $params['consumerId']);
+            }
+
             Db::commit();
         } catch (\Exception $e) {
             Db::rollback();
@@ -471,6 +499,37 @@ class PregnantTeachService
 
         return ['code' => 200, 'msg' => ''];
     }
+
+    private function switchSchemaPeriodType($periodType = 0)
+    {
+        $text = '';
+        switch ($periodType) {
+            case 0:
+                $text = '天';
+                break;
+            case 1:
+                $text = '周';
+                break;
+        }
+
+        return $text;
+    }
+
+    private function switchSchemaFrequency($frequency = 0)
+    {
+        $text = '';
+        switch ($frequency) {
+            case 0:
+                $text = '每天';
+                break;
+            case 1:
+                $text = '隔天';
+                break;
+        }
+
+        return $text;
+    }
+
 
     /**
      * 打印课程

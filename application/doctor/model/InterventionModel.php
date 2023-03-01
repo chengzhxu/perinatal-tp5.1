@@ -39,18 +39,24 @@ class InterventionModel
      * @author   zhd
      * @date     2019-08-11 15:31:30
      */
-    public function selectConsumerInfo($consumerId)
+    public function selectConsumerInfo($consumerId, $field = "")
     {
+        if ( !$field) {
+            $field = "consumerInfo.id consumerId, consumerInfo.mobile, consumerInfo.real_name realName,
+                    consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,
+                    consumerInfo.height,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,
+                    consumerInfo.group_label groupLabel,
+                    (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, 
+                    userInfo.openid,consumerInfo.register_status registerStatus, consumerInfo.births, 
+                    consumerInfo.registration_number registrationNumber, consumerInfo.pregnancy_evaluation pregnancyEvaluation, 
+                    pregnancy_state pregnancyState";
+        }
 
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0')
             ->where('consumerInfo.id', '=', $consumerId)
-            ->field(
-                'consumerInfo.id consumerId, consumerInfo.mobile, consumerInfo.real_name realName,consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,consumerInfo.height
-            ,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,consumerInfo.group_label groupLabel,
-            (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, userInfo.openid,consumerInfo.register_status registerStatus, consumerInfo.births, consumerInfo.registration_number registrationNumber, consumerInfo.pregnancy_evaluation pregnancyEvaluation, pregnancy_state pregnancyState'
-            )
+            ->field($field)
             ->find();
     }
 

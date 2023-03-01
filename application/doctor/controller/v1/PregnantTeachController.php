@@ -47,6 +47,9 @@ class PregnantTeachController extends UserInfoController
         $hospitalId = $this->userInfo['hospitalId'];
         $doctorId   = $this->userInfo['id'];
 
+        $params['outpatientName'] = $this->userInfo['outpatientName'];
+        $params['hospitalName']   = $this->userInfo['hospitalName'];
+
         $result = (new PregnantTeachService())->sendSchemaToConsumer($params, $hospitalId, $doctorId);
 
         self::returnMsg($result['code'], [], $result['msg']);

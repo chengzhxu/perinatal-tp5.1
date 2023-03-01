@@ -39,6 +39,8 @@ Route::group(
         Route::rule('/menu/createWxMenu', 'doctor/:version.menu/createWxMenu', 'post|options');
         //微信发送模板消息定时任务
         Route::rule('/sendWxTemplateMsg', 'doctor/:version.send/sendWxTemplateMsg', 'get|options');
+        //刷新医院科教菜单（redis）
+        Route::rule('/hospital/category/refresh', 'doctor/:version.menu/refreshTeachCategory', 'get|options');
     }
 )->middleware('log');
 

@@ -39,7 +39,8 @@ class DeliveryController extends UserInfoController
         $consumerId = $param['consumerId'];
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $field             = "pregnancy_state pregnancyState, consumerInfo.last_menstrual lastMenstrual";
+        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId, $field);
         if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             self::returnMsg(4400, [], '孕前不可添加分娩结局');
         }

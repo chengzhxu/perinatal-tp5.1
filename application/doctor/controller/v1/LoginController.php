@@ -104,13 +104,7 @@ class LoginController
         $renewRemindRes = $this->hospitalRenewRemind($data['hospitalId']);
 
         //孕育科教
-        $pregnantTeachFlag = 0;
-        $thWhere           = [
-            ['hospital_id', '=', $data['hospitalId']],
-            ['status', '=', 1],
-            ['cutoff_time', '>=', date('Y-m-d H:i:s')]
-        ];
-        if ((new TeachHospitalModel())->where($thWhere)->field('id')->find()) $pregnantTeachFlag = 1;
+        $pregnantTeachFlag = (new TeachHospitalModel())->checkHospitalFlag($data['hospitalId']);
 
         //服务关闭
         if ($data['version_type'] == HospitalModel::VERSION_TYPE_CLOSE) self::returnMsg(10000);
@@ -176,7 +170,7 @@ class LoginController
                 'hospitalRenewRemindRes'  => $renewRemindRes,
                 'medicalCommunityId'      => $medicalCommunityId,
                 'medicalCommunityName'    => $medicalCommunityName,
-                'pregnantTeachFlag'       => $pregnantTeachFlag
+                'pregnantTeachFlag'       => $pregnantTeachFlag ? 1 : 0
             ]
         );
     }

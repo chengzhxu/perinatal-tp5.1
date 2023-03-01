@@ -41,7 +41,7 @@ class MessageService
     {
         if (!empty($message)) {
             $interventionModel = new InterventionModel();
-            $userInfo = $interventionModel->selectConsumerInfo($consumerId);
+            $userInfo = $interventionModel->selectConsumerInfo($consumerId, 'userInfo.openid');
 
             foreach ($message as $item => $value) {
                 subSendCustomMsg($userInfo['openid'], $value, WxUserInfoModel::USER_TYPE_CONSUMER);
