@@ -251,7 +251,7 @@ class PregnantTeachService
             return [
                 'categoryInfo'       => $categoryInfo,
                 'schema'             => $schema,
-                'videList'           => $videoList,
+                'videoList'           => $videoList,
                 'totalWatchProgress' => $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0,
                 'isCurrentSchema'    => $isCurrentSchema,
                 'isTrainingDay'      => $watchArr ? 1 : 0
