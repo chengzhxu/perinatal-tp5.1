@@ -1085,6 +1085,8 @@ class PregnantTeachService
             }
             foreach ($result as &$s) {
                 $s['watchProgress'] = $s['duration'] ? strval(round($s['watchDuration'] / $s['duration'], 2) * 100) : 0;
+                $s['startDate'] = date('Y.m.d', strtotime($s['startDate']));
+                $s['endDate'] = date('Y.m.d', strtotime($s['endDate']));
                 unset($s['watchDuration']);
                 unset($s['duration']);
                 unset($s['date']);
