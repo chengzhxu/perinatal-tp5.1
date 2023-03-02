@@ -1168,11 +1168,11 @@ class PregnantTeachService
 
             //现有菜单
             $allWhere          = ['hospital_id' => $hospitalId, 'is_delete' => 0];
-            $allCategoryIdList = $model->where($allWhere)->field('category_id')->select();
+            $allCategoryIdList = $model->where($allWhere)->field('category_id')->select()->toArray();
             $allCategoryIdArr  = array_column($allCategoryIdList, 'category_id');
 
             $data         = [];
-            $categoryList = $this->getAllCategory($hospitalId);
+            $categoryList = (new TeachCategoryModel())->fetchCategoryList([], 'id, parent_id parentId');
             foreach ($categoryIdArr as $row) {
                 $cidArr = $this->getParentId($categoryList, $row);
                 foreach ($cidArr as $cid) {
@@ -1188,6 +1188,7 @@ class PregnantTeachService
 
             Db::commit();
         } catch (\Exception $e) {
+            print_r($e);exit();
             Db::rollback();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 

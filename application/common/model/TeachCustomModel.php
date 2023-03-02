@@ -37,13 +37,22 @@ class TeachCustomModel extends Model
         if ( !$date) $date = date('Y-m-d');
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $sql = "select schema_id from {$this->table} 
+        $sql  = "select schema_id from {$this->table} 
                 where status = 0 and consumer_id = {$consumerId} and delivery_id = {$birthId} and hospital_id = {$hospitalId} 
                 and (date >= '{$date}' or date <= '{$date}') order by create_time desc limit 1";
+        $res  = $this->query($sql);
+        $flag = $res ? $res[0]['schema_id'] : 0;
 
-        $res = $this->query($sql);
+        if ( !$flag && $date == date('Y-m-d')) {
+            $where = [
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+                'hospital_id' => $hospitalId
+            ];
+            $this->where($where)->update(['status' => 1]);
+        }
 
-        return $res ? $res[0]['schema_id'] : 0;
+        return $flag;
     }
 
     public function getConsumerVideoBySchema($schemaId = 0, $hospitalId, $consumerId, $birthId = NULL, $onlyVideo = FALSE)
@@ -111,15 +120,15 @@ class TeachCustomModel extends Model
 
         if ( !is_numeric($birthId)) findConsumerLastDeliveryId($consumerId);
 
-        $where = [
+        $where       = [
             'c.consumer_id' => $consumerId,
             'c.delivery_id' => $birthId,
             'c.hospital_id' => $hospitalId,
         ];
-        $field                = "c.schema_id schemaId, s.title, s.cover, s.desc, s.label, s.period_type periodType, 
+        $field       = "c.schema_id schemaId, s.title, s.cover, s.desc, s.label, s.period_type periodType, 
                     s.period_val periodVal, s.frequency, s.group, s.count, s.gap_time gapTime, c.is_finish isFinish,
                     c.date, c.batch, c.video_id videoId, c.watch_duration watchDuration, v.duration, v.cover";
-        $watchedList         = Db::name($this->table)->alias('c')
+        $watchedList = Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_schema s', 's.id = c.schema_id')
             ->join('t_pregnant_teach_video v', 'v.id = c.video_id')
             ->where($where)
