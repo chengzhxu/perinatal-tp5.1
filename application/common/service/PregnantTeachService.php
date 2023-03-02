@@ -251,7 +251,7 @@ class PregnantTeachService
             return [
                 'categoryInfo'       => $categoryInfo,
                 'schema'             => $schema,
-                'videoList'           => $videoList,
+                'videoList'          => $videoList,
                 'totalWatchProgress' => $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0,
                 'isCurrentSchema'    => $isCurrentSchema,
                 'isTrainingDay'      => $watchArr ? 1 : 0
@@ -1085,8 +1085,8 @@ class PregnantTeachService
             }
             foreach ($result as &$s) {
                 $s['watchProgress'] = $s['duration'] ? strval(round($s['watchDuration'] / $s['duration'], 2) * 100) : 0;
-                $s['startDate'] = date('Y.m.d', strtotime($s['startDate']));
-                $s['endDate'] = date('Y.m.d', strtotime($s['endDate']));
+                $s['startDate']     = date('Y.m.d', strtotime($s['startDate']));
+                $s['endDate']       = date('Y.m.d', strtotime($s['endDate']));
                 unset($s['watchDuration']);
                 unset($s['duration']);
                 unset($s['date']);
@@ -1120,9 +1120,14 @@ class PregnantTeachService
                 'id'     => $schemaId,
                 'status' => 1
             ];
-            $schemaField = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
+            $schemaField = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime, category_id";
             $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->find();
             if ( !$schema) return [];
+
+            //所属菜单分类
+            $cateField    = "title, short_desc shortDesc, introduce";
+            $categoryInfo = (new TeachCategoryModel())->where(['id' => $schema['category_id']])->field($cateField)->find();
+            unset($schema['category_id']);
 
             $videoList       = (new TeachCustomModel())->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
             $isCurrentSchema = 0;
@@ -1132,6 +1137,7 @@ class PregnantTeachService
             }
 
             return [
+                'categoryInfo'    => $categoryInfo,
                 'schema'          => $schema,
                 'videoList'       => $videoList,
                 'isCurrentSchema' => $isCurrentSchema
@@ -1188,7 +1194,8 @@ class PregnantTeachService
 
             Db::commit();
         } catch (\Exception $e) {
-            print_r($e);exit();
+            print_r($e);
+            exit();
             Db::rollback();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
