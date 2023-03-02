@@ -127,7 +127,7 @@ class PregnantTeachController
     /**
      * 获取已完成的课程信息（非当前）
      */
-    public function getFinishedSchema(Request $request)
+    public function getWatchedSchema(Request $request)
     {
         $userInfo = $request->userInfo;
         $params   = $request->param();
@@ -135,7 +135,7 @@ class PregnantTeachController
         $params['consumerId'] = $userInfo['id'];
         if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
 
-        $result = (new PregnantTeachService())->getFinishedSchema($params);
+        $result = (new PregnantTeachService())->getWatchedSchema($params);
 
         self::returnMsg(200, $result);
     }
@@ -143,7 +143,7 @@ class PregnantTeachController
     /**
      * 获取已完成课程的视频信息
      */
-    public function getFinishedSchemaVideo(Request $request)
+    public function getWatchedSchemaVideo(Request $request)
     {
         $userInfo = $request->userInfo;
         $params   = $request->param();
@@ -151,7 +151,7 @@ class PregnantTeachController
         $params['consumerId'] = $userInfo['id'];
         if (empty($params['deliveryId'])) $params['deliveryId'] = $userInfo['birthId'];
 
-        $result = (new PregnantTeachService())->getFinishedSchemaVideo($params);
+        $result = (new PregnantTeachService())->getWatchedSchemaVideo($params);
 
         self::returnMsg(200, $result);
     }

@@ -26,6 +26,7 @@ class TeachCustomModel extends Model
         return Db::name($this->table)
             ->where($where)
             ->field($field)
+            ->order('date')
             ->select();
     }
 
@@ -104,7 +105,7 @@ class TeachCustomModel extends Model
     /**
      * 获取已完成的课程信息
      */
-    public function getFinishedSchema($hospitalId, $consumerId, $birthId = NULL)
+    public function getWatchedSchema($hospitalId, $consumerId, $birthId = NULL)
     {
         if ( !$hospitalId || !$consumerId) return [];
 
@@ -114,42 +115,36 @@ class TeachCustomModel extends Model
             'c.consumer_id' => $consumerId,
             'c.delivery_id' => $birthId,
             'c.hospital_id' => $hospitalId,
-            'c.is_finish'   => 0
         ];
-        //未完成的课程
-        $unFinishedList = Db::name($this->table)->alias('c')->where($where)->field('batch')
-            ->group('batch')->select();
-        $batchArr       = array_column($unFinishedList, 'batch');
-
-        $where['c.is_finish'] = 1;
         $field                = "c.schema_id schemaId, s.title, s.cover, s.desc, s.label, s.period_type periodType, 
-                    s.period_val periodVal, s.frequency, s.group, s.count, s.gap_time gapTime, 
-                    max(c.date) startDate, min(c.date) endDate, c.batch, c.video_id videoId";
-        $finishedList         = Db::name($this->table)->alias('c')
+                    s.period_val periodVal, s.frequency, s.group, s.count, s.gap_time gapTime, c.is_finish isFinish,
+                    c.date, c.batch, c.video_id videoId, c.watch_duration watchDuration, v.duration, v.cover";
+        $watchedList         = Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_schema s', 's.id = c.schema_id')
+            ->join('t_pregnant_teach_video v', 'v.id = c.video_id')
             ->where($where)
-            ->whereNotIn('c.batch', $batchArr)
             ->field($field)
-            ->group('c.schema_id')
-            ->order('s.sort desc')
+//            ->group('c.batch')
+            ->order('c.id desc, v.sort')
             ->select();
-        $videoIdArr           = array_column($finishedList, 'videoId');
 
-        if ( !$videoIdArr) return [];
+//        $videoIdArr           = array_column($watchedList, 'videoId');
 
-        $coverArr  = [];
-        $coverList = Db::name('t_pregnant_teach_video')->whereIn('id', $videoIdArr)->field('id, cover')->select();
-        foreach ($coverList as $c) {
-            $coverArr[$c['id']] = $c['cover'];
-        }
+//        if ( !$videoIdArr) return [];
+//
+//        $coverArr  = [];
+//        $coverList = Db::name('t_pregnant_teach_video')->whereIn('id', $videoIdArr)->field('id, cover')->select();
+//        foreach ($coverList as $c) {
+//            $coverArr[$c['id']] = $c['cover'];
+//        }
+//
+//        foreach ($watchedList as &$row) {
+//            if (empty($row['cover']) && !empty($coverArr[$row['videoId']])) $row['cover'] = $coverArr[$row['videoId']];
+//
+//            unset($row['videoId']);
+//        }
 
-        foreach ($finishedList as &$row) {
-            if (empty($row['cover']) && !empty($coverArr[$row['videoId']])) $row['cover'] = $coverArr[$row['videoId']];
-
-            unset($row['videoId']);
-        }
-
-        return $finishedList;
+        return $watchedList;
     }
 
     /**
@@ -166,13 +161,13 @@ class TeachCustomModel extends Model
             'c.delivery_id' => $birthId,
             'c.schema_id'   => $schemaId,
             'c.batch'       => $batch,
-            'c.is_finish'   => 1,
+//            'c.is_finish'   => 1,
             'v.status'      => 1,
             'v.is_delete'   => 0
         ];
 
-        $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, 
-                    v.title title, v.taboo, v.muscle_group, v.video_url videoUrl, v.duration, v.cover";
+        $field = "c.video_id videoId, sum(c.watch_duration) watchDuration, c.status,
+                    v.title title, v.taboo, v.muscle_group, v.video_url videoUrl, sum(v.duration) duration, v.cover";
 
         return Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_video v', 'v.id = c.video_id')

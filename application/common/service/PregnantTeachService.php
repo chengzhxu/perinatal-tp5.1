@@ -1018,14 +1018,17 @@ class PregnantTeachService
             $model  = new TeachCustomModel();
             $result = [];
 
-            $where = [
+            $where     = [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
                 'hospital_id' => $hospital['id'],
                 'status'      => 0
             ];
-            $lists = $model->lists($where, 'date, watch_duration, is_finish');
-            foreach ($lists as $row) {
+            $lists     = $model->lists($where, 'date, watch_duration, is_finish');
+            $startDate = $endDate = '';
+            foreach ($lists as $key => $row) {
+                if ($key == 0) $startDate = $row['date'];
+                $endDate = $row['date'];
                 if ( !isset($result[$row['date']])) {
                     if ($row['watch_duration'] == 0) $result[$row['date']] = 0;
                     if ($row['watch_duration'] > 0) $result[$row['date']] = 1;
@@ -1037,7 +1040,7 @@ class PregnantTeachService
                 }
             }
 
-            return $result;
+            return ['dateArr' => $result, 'startDate' => $startDate, 'endDate' => $endDate];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -1048,7 +1051,7 @@ class PregnantTeachService
     /**
      * 获取已完成的课程信息
      */
-    public function getFinishedSchema(array $params)
+    public function getWatchedSchema(array $params)
     {
         try {
             $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
@@ -1060,7 +1063,36 @@ class PregnantTeachService
             $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, 'hospital.id');
             if ( !$hospital) return [];
 
-            return (new TeachCustomModel())->getFinishedSchema($hospital['id'], $consumerId, $birthId);
+            $watchedList = (new TeachCustomModel())->getWatchedSchema($hospital['id'], $consumerId, $birthId);
+
+            $result = [];
+            foreach ($watchedList as $row) {
+                if (empty($result[$row['batch']])) {
+                    $result[$row['batch']]              = $row;
+                    $result[$row['batch']]['startDate'] = $row['date'];
+                    $result[$row['batch']]['endDate']   = $row['date'];
+                    if ($row['isFinish'] == 1) $result[$row['batch']]['watchDuration'] = $row['duration'];
+                } else {
+                    $result[$row['batch']]['duration'] += $row['duration'];
+                    if ($row['isFinish'] == 1) {
+                        $result[$row['batch']]['watchDuration'] += $row['duration'];
+                    } else {
+                        $result[$row['batch']]['watchDuration'] += $row['watchDuration'];
+                    }
+                    if ($row['date'] < $result[$row['batch']]['startDate']) $result[$row['batch']]['startDate'] = $row['date'];
+                    if ($row['date'] > $result[$row['batch']]['endDate']) $result[$row['batch']]['endDate'] = $row['date'];
+                }
+            }
+            foreach ($result as &$s) {
+                $s['watchProgress'] = $s['duration'] ? strval(round($s['watchDuration'] / $s['duration'], 2) * 100) : 0;
+                unset($s['watchDuration']);
+                unset($s['duration']);
+                unset($s['date']);
+                unset($s['videoId']);
+                unset($s['isFinish']);
+            }
+
+            return array_values($result);
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
@@ -1071,7 +1103,7 @@ class PregnantTeachService
     /**
      * 获取已完成课程的视频信息
      */
-    public function getFinishedSchemaVideo(array $params)
+    public function getWatchedSchemaVideo(array $params)
     {
         try {
             $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
@@ -1090,11 +1122,17 @@ class PregnantTeachService
             $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->select();
             if ( !$schema) return [];
 
-            $videoList = (new TeachCustomModel())->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+            $videoList       = (new TeachCustomModel())->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+            $isCurrentSchema = 0;
+            foreach ($videoList as &$v) {
+                if ($v['status'] == 0) $isCurrentSchema = 1;
+                $v['watchProgress'] = $v['duration'] ? strval(round($v['watchDuration'] / $v['duration'], 2) * 100) : 0;
+            }
 
             return [
-                'schema'    => $schema,
-                'videoList' => $videoList
+                'schema'          => $schema,
+                'videoList'       => $videoList,
+                'isCurrentSchema' => $isCurrentSchema
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
