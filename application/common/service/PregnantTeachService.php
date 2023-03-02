@@ -1121,7 +1121,7 @@ class PregnantTeachService
                 'status' => 1
             ];
             $schemaField = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
-            $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->select();
+            $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->find();
             if ( !$schema) return [];
 
             $videoList       = (new TeachCustomModel())->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
