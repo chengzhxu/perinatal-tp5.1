@@ -55,26 +55,31 @@ class TeachCustomModel extends Model
         return $flag;
     }
 
-    public function getConsumerVideoBySchema($schemaId = 0, $hospitalId, $consumerId, $birthId = NULL, $onlyVideo = FALSE)
+    public function getConsumerVideoBySchema($schemaId = 0, $hospitalId, $consumerId, $birthId = NULL, $onlyVideo = FALSE, $date = NULL)
     {
         if ( !$schemaId || !$hospitalId || !$consumerId) return [];
 
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if ( !$date) $date = date('Y-m-d');
 
+        $filterWhere = "";
         if ( !$onlyVideo) {
             $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, video.duration, video.cover";
             $goStr = " order by video.sort desc, video.id";
         } else {
-            $field = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, 
+            $field       = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, 
                 video.equipment, video.guide, video.video_count videoCount, video.action_count actionCount, 
-                video.action_time actionTime, video.video_url videoUrl, video.duration, video.cover, video.attribute";
-            $goStr = " group by video.id order by video.sort desc, video.id";
+                video.action_time actionTime, video.video_url videoUrl, video.duration, video.cover, video.attribute,
+                c.watch_duration watchDuration, c.is_finish isFinish";
+            $goStr       = " group by video.id order by video.sort desc, video.id";
+            $filterWhere = " and c.date = '{$date}' ";
         }
 
         $sql = "select {$field} from {$this->table} c 
                 inner join t_pregnant_teach_video video on video.id = c.video_id 
                 where c.schema_id = {$schemaId} and c.status = 0 and c.consumer_id = {$consumerId} and c.delivery_id = {$birthId} 
                 and c.hospital_id = {$hospitalId} and video.status = 1 and video.is_delete = 0 ";
+        if ($filterWhere) $sql .= $filterWhere;
         if ($goStr) $sql .= $goStr;
 
         return $this->query($sql);

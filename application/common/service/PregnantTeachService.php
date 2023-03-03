@@ -209,25 +209,27 @@ class PregnantTeachService
             $videoList       = [];
             $isCurrentSchema = 0;
             $currentSchemaId = $tcModel->findCurrentSchema($hospitalId, $consumerId, $birthId);
-            $watchArr        = [];
-            $totalDuration   = 0;             //视频总时长
-            $watchDuration   = 0;             //观看总时长
+//            $watchArr        = [];
+            $totalDuration = 0;             //视频总时长
+            $watchDuration = 0;             //观看总时长
+            $isTrainingDay = 0;             //是否训练日
             //用户当前课程视频
             if ($currentSchemaId == $schemaId) {
                 $isCurrentSchema = 1;
-                $videoList       = $tcModel->getConsumerVideoBySchema($schemaId, $hospitalId, $consumerId, $birthId, TRUE);
-                $watchWhere      = [
-                    'consumer_id' => $consumerId,
-                    'delivery_id' => $birthId,
-                    'hospital_id' => $hospitalId,
-                    'date'        => $date,
-                    'schema_id'   => $schemaId,
-                    'status'      => 0
-                ];
-                $watchList       = $tcModel->where($watchWhere)->field('video_id, watch_duration, is_finish')->select();
-                foreach ($watchList as $w) {
-                    $watchArr['video_id'] = $w['is_finish'] == 1 ? -1 : $w['watch_duration'];
-                }
+                $videoList       = $tcModel->getConsumerVideoBySchema($schemaId, $hospitalId, $consumerId, $birthId, TRUE, $date);
+                if ($videoList) $isTrainingDay = 1;
+//                $watchWhere      = [
+//                    'consumer_id' => $consumerId,
+//                    'delivery_id' => $birthId,
+//                    'hospital_id' => $hospitalId,
+//                    'date'        => $date,
+//                    'schema_id'   => $schemaId,
+//                    'status'      => 0
+//                ];
+//                $watchList       = $tcModel->where($watchWhere)->field('video_id, watch_duration, is_finish')->select();
+//                foreach ($watchList as $w) {
+//                    $watchArr[$w['video_id']] = $w['is_finish'] == 1 ? -1 : $w['watch_duration'];
+//                }
             }
             if ( !$videoList) $videoList = $model->fetchVideoBySchema($schemaId);     //课程默认视频
             foreach ($videoList as &$row) {
@@ -244,10 +246,16 @@ class PregnantTeachService
                 if ( !empty($row['attribute'])) $row['attribute'] = json_decode($row['attribute'], TRUE);
 
                 //视频观看进度
-                $wd                   = isset($watchArr[$row['videoId']]) ? ($watchArr[$row['videoId']] == -1 ? $row['duration'] : $watchArr[$row['videoId']]) : 0;
-                $row['watchProgress'] = $row['duration'] ? strval(round($wd / $row['duration'], 2) * 100) : 0;
-                $totalDuration        += $row['duration'];
-                $watchDuration        += $wd;
+//                $wd                   = isset($watchArr[$row['videoId']]) ? ($watchArr[$row['videoId']] == -1 ? $row['duration'] : $watchArr[$row['videoId']]) : 0;
+                if ($isTrainingDay) {
+                    $wd                   = $row['isFinish'] == 1 ? $row['duration'] : $row['watchDuration'];
+                    $row['watchProgress'] = $row['duration'] ? strval(round($wd / $row['duration'], 2) * 100) : 0;
+                    $watchDuration        += $wd;
+                } else {
+                    $row['watchProgress'] = 0;
+                    $watchDuration        += 0;
+                }
+                $totalDuration += $row['duration'];
             }
 
             return [
@@ -257,7 +265,7 @@ class PregnantTeachService
                 'totalWatchProgress' => $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0,
                 'isCurrentSchema'    => $isCurrentSchema,
                 'currentSchemaId'    => $currentSchemaId,
-                'isTrainingDay'      => $watchArr ? 1 : 0
+                'isTrainingDay'      => $isTrainingDay
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
@@ -966,9 +974,9 @@ class PregnantTeachService
             $consumerId    = !empty($params['consumerId']) ? $params['consumerId'] : 0;
             $schemaId      = !empty($params['schemaId']) ? $params['schemaId'] : 0;
             $videoId       = !empty($params['videoId']) ? $params['videoId'] : 0;
-            $watchDuration = !empty($params['watchDuration']) ? $params['watchDuration'] : 0;
+            $watchDuration = !empty($params['watchDuration']) ? round($params['watchDuration']) : 0;
             $date          = !empty($params['date']) ? $params['date'] : date('Y-m-d');
-            if ( !$consumerId || !$schemaId || !$videoId || !$watchDuration) return ['code' => 710001, 'msg' => '参数缺失'];
+            if ( !$consumerId || !$schemaId || !$videoId) return ['code' => 710001, 'msg' => '参数缺失'];
 
             $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
                 ? findConsumerLastDeliveryId($consumerId) : $params['deliveryId'];
@@ -1146,7 +1154,7 @@ class PregnantTeachService
             $categoryInfo = (new TeachCategoryModel())->where(['id' => $schema['category_id']])->field($cateField)->find();
             unset($schema['category_id']);
 
-            $videoList       = $tcModel->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+            $videoList = $tcModel->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
             foreach ($videoList as &$v) {
                 $v['watchProgress'] = $v['duration'] ? strval(round($v['watchDuration'] / $v['duration'], 2) * 100) : 0;
             }
