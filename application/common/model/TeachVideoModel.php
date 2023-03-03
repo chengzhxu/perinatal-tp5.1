@@ -37,7 +37,7 @@ class TeachVideoModel extends Model
         $sql = "select {$field} from t_pregnant_teach_video video 
                 inner join t_pregnant_teach_schema_video sv on sv.video_id = video.id 
                 where video.status = 1 and video.is_delete = 0 and sv.is_delete = 0 and sv.schema_id = {$schemaId} 
-                order by sv.sort desc, video.sort desc ";
+                order by sv.sort desc, video.sort desc, video.id";
 
         return $this->query($sql);
     }

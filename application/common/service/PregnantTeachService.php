@@ -204,6 +204,7 @@ class PregnantTeachService
             //所属菜单分类
             $cateField    = "title, short_desc shortDesc, introduce";
             $categoryInfo = (new TeachCategoryModel())->where(['id' => $schema['category_id']])->field($cateField)->find();
+            unset($schema['category_id']);
 
             $videoList       = [];
             $isCurrentSchema = 0;
@@ -771,9 +772,16 @@ class PregnantTeachService
             $totalDuration  = 0;             //视频总时长
             $watchDuration  = 0;             //观看总时长
             $videoList      = [];
+            $schema         = [];
             $currenSchemaId = $model->findCurrentSchema($hospital['id'], $consumerId, $deliveryId, $date);        //当前课程id
             if ($currenSchemaId) {
-                $videoList = (new TeachCustomModel())->getConsumerVideoByDate($hospital['id'], $consumerId, $deliveryId, $date);
+                $schemaWhere = [
+                    'id'     => $currenSchemaId,
+                    'status' => 1
+                ];
+                $schemaField = "title, desc, label, period_type periodType, period_val periodVal, frequency, group, count, gap_time gapTime";
+                $schema      = (new TeachSchemaModel())->where($schemaWhere)->field($schemaField)->find();
+                $videoList   = (new TeachCustomModel())->getConsumerVideoByDate($hospital['id'], $consumerId, $deliveryId, $date);
                 foreach ($videoList as &$row) {
                     if ($row['isFinish'] == 1) {
                         $row['watchProgress'] = 100;
@@ -788,6 +796,7 @@ class PregnantTeachService
             $watchProgress = $totalDuration ? strval(round($watchDuration / $totalDuration, 2) * 100) : 0;
 
             return [
+                'schema'             => $schema,
                 'videoList'          => $videoList,
                 'totalWatchProgress' => $watchProgress,
                 'currenSchemaId'     => $currenSchemaId
@@ -1202,8 +1211,6 @@ class PregnantTeachService
 
             Db::commit();
         } catch (\Exception $e) {
-            print_r($e);
-            exit();
             Db::rollback();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 

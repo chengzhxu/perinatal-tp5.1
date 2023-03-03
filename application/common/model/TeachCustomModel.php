@@ -61,19 +61,19 @@ class TeachCustomModel extends Model
 
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $goStr = "";
         if ( !$onlyVideo) {
             $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, video.duration, video.cover";
+            $goStr = " order by video.sort desc, video.id";
         } else {
             $field = "video.id videoId, video.title, video.desc, video.taboo, video.muscle_group muscleGroup, 
                 video.equipment, video.guide, video.video_count videoCount, video.action_count actionCount, 
                 video.action_time actionTime, video.video_url videoUrl, video.duration, video.cover, video.attribute";
-            $goStr = " group by video.id order by video.sort desc";
+            $goStr = " group by video.id order by video.sort desc, video.id";
         }
 
         $sql = "select {$field} from {$this->table} c 
                 inner join t_pregnant_teach_video video on video.id = c.video_id 
-                where c.status = 0 and c.consumer_id = {$consumerId} and c.delivery_id = {$birthId} 
+                where c.schema_id = {$schemaId} and c.status = 0 and c.consumer_id = {$consumerId} and c.delivery_id = {$birthId} 
                 and c.hospital_id = {$hospitalId} and video.status = 1 and video.is_delete = 0 ";
         if ($goStr) $sql .= $goStr;
 
@@ -107,7 +107,7 @@ class TeachCustomModel extends Model
             ->join('t_pregnant_teach_video video', 'video.id = c.video_id')
             ->where($where)
             ->field($field)
-            ->order('video.sort desc')
+            ->order('video.sort desc, video.id')
             ->select();
     }
 
