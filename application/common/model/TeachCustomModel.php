@@ -101,7 +101,9 @@ class TeachCustomModel extends Model
             'video.is_delete' => 0
         ];
         $field = "c.video_id videoId, c.watch_duration watchDuration, c.is_finish isFinish, c.schema_id schemaId, 
-                    video.title title, video.video_url videoUrl, video.duration, video.cover";
+                    video.title title, video.video_url videoUrl, video.duration, video.cover, video.equipment,
+                    video.desc, video.taboo, video.muscle_group muscleGroup, video.guide, video.video_count videoCount,
+                    video.action_count actionCount, video.action_time actionTime";
 
         return Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_video video', 'video.id = c.video_id')
@@ -175,8 +177,9 @@ class TeachCustomModel extends Model
             'v.is_delete'   => 0
         ];
 
-        $field = "c.video_id videoId, sum(c.watch_duration) watchDuration, c.status,
-                    v.title title, v.taboo, v.muscle_group, v.video_url videoUrl, sum(v.duration) duration, v.cover";
+        $field = "c.video_id videoId, sum(c.watch_duration) watchDuration, c.status,v.title title, v.taboo, v.desc,
+                    v.muscle_group muscleGroup, v.video_url videoUrl, sum(v.duration) duration, v.cover, v.equipment,
+                    v.guide, v.video_count videoCount, v.action_count actionCount, v.action_time actionTime";
 
         return Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_video v', 'v.id = c.video_id')

@@ -1147,7 +1147,6 @@ class PregnantTeachService
             unset($schema['category_id']);
 
             $videoList       = $tcModel->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
-            $isCurrentSchema = 0;
             foreach ($videoList as &$v) {
                 $v['watchProgress'] = $v['duration'] ? strval(round($v['watchDuration'] / $v['duration'], 2) * 100) : 0;
             }
