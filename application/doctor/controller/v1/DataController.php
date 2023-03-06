@@ -17,6 +17,7 @@ use app\doctor\model\DataModel;
 use app\doctor\validate\DataValidate;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
+use app\utils\DateUtil;
 use app\utils\ExcelUtil;
 use app\utils\RemarkUtil;
 use PHPExcel;
@@ -26,7 +27,8 @@ use think\facade\Env;
 use think\facade\Log;
 use think\Request;
 
-ini_set('memory_limit', '8192M');
+ini_set('memory_limit', '9999M');
+
 class DataController extends UserInfoController
 {
 
@@ -155,6 +157,10 @@ class DataController extends UserInfoController
                 self::returnMsg(5701);
             }
 
+            $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
+            if ($diffDays <= 0) self::returnMsg(5702, [], '数据周期选择错误');
+            if ($diffDays > 365) self::returnMsg(5702, [], '数据周期跨度不能超过一年');
+
             // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
             $dataModel = new DataModel();
             $where     = [
@@ -199,7 +205,7 @@ class DataController extends UserInfoController
             $excel = new PHPExcel();
 
             $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
-            $index = 0;
+            $index       = 0;
             // 根据类型进行数据操作
             $param['indicatorCode'] = [0 => $param['indicatorCode']];
             foreach ($param['indicatorCode'] as $item => $value) {
