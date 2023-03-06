@@ -158,6 +158,7 @@ class DataController extends UserInfoController
             }
 
             $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";diffDays:" . $diffDays, 'log');
             if ($diffDays <= 0) {
                 self::returnMsg(5702, [], '数据周期选择错误');
             }
