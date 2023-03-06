@@ -163,6 +163,7 @@ class DataController extends UserInfoController
                 self::returnMsg(5702, [], '数据周期选择错误');
             }
             if (intval($diffDays > 365)) {
+                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "returnDiff:" . $diffDays, 'log');
                 self::returnMsg(5702, [], '数据周期跨度不能超过一年');
             }
 
