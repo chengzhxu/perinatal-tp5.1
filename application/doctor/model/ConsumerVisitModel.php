@@ -190,6 +190,7 @@ class ConsumerVisitModel extends Model
             ->field(
                 "t.remark, date_format(t.appointment_date , '%Y-%m-%d') appointmentDate,
                  REPLACE(wxConsumer.mobile,SUBSTR(wxConsumer.mobile,4,4),'****') mobile,
+                 date_format(t.create_time , '%Y-%m-%d %H:%i') createTime,
                 (year(now()) - year(wxConsumer.birth_date) + 1) age,
                 wxConsumer.real_name consumerName,wxConsumer.id consumerId, t.delivery_id deliveryId, 
                 wxConsumer.last_menstrual as gestationalWeek,
@@ -237,6 +238,7 @@ class ConsumerVisitModel extends Model
                 case when t.is_sign is null then 0 else case t.is_sign when 0 then 1 when 1 then 2 end end as isSign,
                 t.remark visitContent,
                 t.id id,
+                date_format(t.create_time , '%Y-%m-%d %H:%i') createTime,
                 doctor.real_name doctorRealName,
                 t.visit_type visitType,
                 wxConsumer.pregnancy_state pregnancyState
