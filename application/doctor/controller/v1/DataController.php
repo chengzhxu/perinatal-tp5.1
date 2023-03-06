@@ -158,12 +158,10 @@ class DataController extends UserInfoController
             }
 
             $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
-            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";diffDays:" . $diffDays, 'log');
             if (intval($diffDays <= 0)) {
                 self::returnMsg(5702, [], '数据周期选择错误');
             }
             if (intval($diffDays > 365)) {
-                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "returnDiff:" . $diffDays, 'log');
                 self::returnMsg(5702, [], '数据周期跨度不能超过一年');
             }
 
