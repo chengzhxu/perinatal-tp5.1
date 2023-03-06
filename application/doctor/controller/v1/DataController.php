@@ -197,6 +197,7 @@ class DataController extends UserInfoController
             PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
             $excel = new PHPExcel();
 
+            $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
             $index = 0;
             // 根据类型进行数据操作
             $param['indicatorCode'] = [0 => $param['indicatorCode']];
@@ -227,8 +228,7 @@ class DataController extends UserInfoController
                     unset($date);
                 }
 
-                $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
-                if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
+                if ($value == 'evaluation_information' && !empty($permissions['all_evaluation_data']) && $permissions['all_evaluation_data'] == 0) {
                     $column = ['CC', 'BZ', 'BY', 'BX', 'BW', 'BV', 'BU', 'BT', 'BS', 'BR', 'BQ', 'BP', 'BO', 'BN', 'BM', 'BL', 'BK', 'BJ', 'BI', 'BH', 'BG', 'BF', 'AJ', 'AD', 'AC', 'Z', 'Y', 'P', 'J'];
                     foreach ($column as $i => $v) {
                         $excel->getActiveSheet()->removeColumn($v);
