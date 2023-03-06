@@ -153,7 +153,7 @@ class DataController extends UserInfoController
                 self::returnMsg(4400, [], $dataValidate->getError());
             }
 
-            if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+            if ( in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
                 self::returnMsg(5701);
             }
 
