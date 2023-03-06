@@ -23,6 +23,7 @@ use PHPExcel;
 use PHPExcel_CachedObjectStorageFactory;
 use PHPExcel_Settings;
 use think\facade\Env;
+use think\facade\Log;
 use think\Request;
 
 class DataController extends UserInfoController
@@ -141,117 +142,120 @@ class DataController extends UserInfoController
      */
     public function export(Request $request)
     {
-
-        $param        = $request->param();
-        $dataValidate = new DataValidate();
-        // 校验参数
-        if ( !$dataValidate->scene('scene')->check($param)) {
-            self::returnMsg(4400, [], $dataValidate->getError());
-        }
-
-        if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
-            self::returnMsg(5701);
-        }
-
-        // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
-        $dataModel = new DataModel();
-        $where     = [
-            ['attention.attention_source', '=', $this->userInfo['relOutpatientId']],
-            ['attention.source_type', '=', 3],
-            ['consumerInfo.register_status', '=', 1],
-            ['consumerInfo.is_evaluation', '=', 1],
-            ['consumerInfo.reg_time', '>=', $param['startTime']],
-            ['consumerInfo.reg_time', '<=', $param['endTime']],
-            ['attention.is_delete', '=', 0]
-        ];
-
-        $userList = $dataModel->selectUserInfoForExport($where);
-
-        $userArray = $this->userInfoChange($userList);
-
-        // 3、若查询用户不为空 则查询患者的记录数据
-
-        // 4、 查询导出映射关系信息
-        $originMapper = $dataModel->selectExportMapper(['is_delete' => 0, 'op_status' => 0]);
-        if (empty($originMapper)) {
-            self::returnMsg(999, [], '映射关系缺失异常');
-        }
-
-        $mapper = [];
-        foreach ($originMapper as $i => $v) {
-            $mapper[$v['indicatorCode']][] = $v;
-        }
-
-        // 5 查询导出信息详情 及 对应关系
-        $bloodSugarModel = new BloodSugarModel();
-        $exportInfo      = $bloodSugarModel->selectCommon('t_data_export', ['is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, sheet_name sheetName', 'sort asc');
-
-        $export = [];
-        foreach ($exportInfo as $i => $v) {
-            $export[$v['indicatorCode']] = $v['sheetName'];
-        }
-
-        $cacheMethod   = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
-        $cacheSettings = ['memoryCacheSize' => '512MB'];
-        PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
-        $excel = new PHPExcel();
-
-        $index = 0;
-        // 根据类型进行数据操作
-        $param['indicatorCode'] = [0 => $param['indicatorCode']];
-        foreach ($param['indicatorCode'] as $item => $value) {
-
-            if ($index > 0) {
-                $excel->createSheet();
+        try {
+            $param        = $request->param();
+            $dataValidate = new DataValidate();
+            // 校验参数
+            if ( !$dataValidate->scene('scene')->check($param)) {
+                self::returnMsg(4400, [], $dataValidate->getError());
             }
-            $excel->setActiveSheetIndex($index);
-            // 设置工作表名
-            $excel->getActiveSheet()->setTitle($export[$value]);
-            $userId   = array_keys($userArray);
-            $startRow = 2;
-            if (count($userId) > 200) {
-                $idArray = array_chunk($userId, 100);
-                foreach ($idArray as $a => $b) {
-                    $date = $this->templatesAndHeaders($value, $b);
 
-                    $endRow   = $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
-                    $startRow = $endRow;
+            if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+                self::returnMsg(5701);
+            }
 
+            // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
+            $dataModel = new DataModel();
+            $where     = [
+                ['attention.attention_source', '=', $this->userInfo['relOutpatientId']],
+                ['attention.source_type', '=', 3],
+                ['consumerInfo.register_status', '=', 1],
+                ['consumerInfo.is_evaluation', '=', 1],
+                ['consumerInfo.reg_time', '>=', $param['startTime']],
+                ['consumerInfo.reg_time', '<=', $param['endTime']],
+                ['attention.is_delete', '=', 0]
+            ];
+
+            $userList = $dataModel->selectUserInfoForExport($where);
+
+            $userArray = $this->userInfoChange($userList);
+
+            // 3、若查询用户不为空 则查询患者的记录数据
+
+            // 4、 查询导出映射关系信息
+            $originMapper = $dataModel->selectExportMapper(['is_delete' => 0, 'op_status' => 0]);
+            if (empty($originMapper)) {
+                self::returnMsg(999, [], '映射关系缺失异常');
+            }
+
+            $mapper = [];
+            foreach ($originMapper as $i => $v) {
+                $mapper[$v['indicatorCode']][] = $v;
+            }
+
+            // 5 查询导出信息详情 及 对应关系
+            $bloodSugarModel = new BloodSugarModel();
+            $exportInfo      = $bloodSugarModel->selectCommon('t_data_export', ['is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode, sheet_name sheetName', 'sort asc');
+
+            $export = [];
+            foreach ($exportInfo as $i => $v) {
+                $export[$v['indicatorCode']] = $v['sheetName'];
+            }
+
+            $cacheMethod   = PHPExcel_CachedObjectStorageFactory::cache_to_phpTemp;
+            $cacheSettings = ['memoryCacheSize' => '512MB'];
+            PHPExcel_Settings::setCacheStorageMethod($cacheMethod, $cacheSettings);
+            $excel = new PHPExcel();
+
+            $index = 0;
+            // 根据类型进行数据操作
+            $param['indicatorCode'] = [0 => $param['indicatorCode']];
+            foreach ($param['indicatorCode'] as $item => $value) {
+
+                if ($index > 0) {
+                    $excel->createSheet();
+                }
+                $excel->setActiveSheetIndex($index);
+                // 设置工作表名
+                $excel->getActiveSheet()->setTitle($export[$value]);
+                $userId   = array_keys($userArray);
+                $startRow = 2;
+                if (count($userId) > 200) {
+                    $idArray = array_chunk($userId, 100);
+                    foreach ($idArray as $a => $b) {
+                        $date = $this->templatesAndHeaders($value, $b);
+
+                        $endRow   = $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
+                        $startRow = $endRow;
+
+                        unset($date);
+                    }
+                } else {
+                    $date = $this->templatesAndHeaders($value, $userId);
+
+                    $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
                     unset($date);
                 }
-            } else {
-                $date = $this->templatesAndHeaders($value, $userId);
 
-                $this->writeFile($userArray, $date, $mapper['base'], $mapper[$value], $excel, $startRow);
-                unset($date);
-            }
-
-            $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
-            if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
-                $column = ['CC', 'BZ', 'BY', 'BX', 'BW', 'BV', 'BU', 'BT', 'BS', 'BR', 'BQ', 'BP', 'BO', 'BN', 'BM', 'BL', 'BK', 'BJ', 'BI', 'BH', 'BG', 'BF', 'AJ', 'AD', 'AC', 'Z', 'Y', 'P', 'J'];
-                foreach ($column as $i => $v) {
-                    $excel->getActiveSheet()->removeColumn($v);
+                $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
+                if ($value == 'evaluation_information' && $permissions['all_evaluation_data'] == 0) {
+                    $column = ['CC', 'BZ', 'BY', 'BX', 'BW', 'BV', 'BU', 'BT', 'BS', 'BR', 'BQ', 'BP', 'BO', 'BN', 'BM', 'BL', 'BK', 'BJ', 'BI', 'BH', 'BG', 'BF', 'AJ', 'AD', 'AC', 'Z', 'Y', 'P', 'J'];
+                    foreach ($column as $i => $v) {
+                        $excel->getActiveSheet()->removeColumn($v);
+                    }
                 }
+                $index++;
             }
-            $index++;
+
+            $objWriter = new \PHPExcel_Writer_CSV($excel);
+            $objWriter->setUseBOM(TRUE);
+
+            $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] . '.csv';
+
+            if(ob_get_length() > 0) {
+                ob_clean();
+            }
+
+            header("Content-Type: application/force-download");
+            header("Content-Type: application/octet-stream");
+            header("Content-Type: application/download");
+            header('Content-Disposition:inline;filename="' . $fileName . '"');
+            header('Content-Type: application/vnd.ms-excel; charset=gb18030');
+            $objWriter->save('php://output');
+            exit;
+        }catch (\Exception $e){
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . $e->getMessage() . $e->getFile() . $e->getLine(), 'log');
         }
-
-        $objWriter = new \PHPExcel_Writer_CSV($excel);
-        $objWriter->setUseBOM(TRUE);
-
-        $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] . '.csv';
-
-        if(ob_get_length() > 0) {
-            ob_clean();
-        }
-
-        header("Content-Type: application/force-download");
-        header("Content-Type: application/octet-stream");
-        header("Content-Type: application/download");
-        header('Content-Disposition:inline;filename="' . $fileName . '"');
-        header('Content-Type: application/vnd.ms-excel; charset=gb18030');
-        $objWriter->save('php://output');
-        exit;
 
     }
 
