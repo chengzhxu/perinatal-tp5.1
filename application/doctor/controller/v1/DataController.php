@@ -26,6 +26,7 @@ use think\facade\Env;
 use think\facade\Log;
 use think\Request;
 
+ini_set('memory_limit', '8192M');
 class DataController extends UserInfoController
 {
 
