@@ -12,15 +12,18 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\exception\FailureException;
 use app\common\model\AttentionModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
 use app\common\service\DeliveryService;
+use app\common\service\HospitalStoreService;
 use app\common\service\MiddleService;
 use app\common\service\WeightService;
 use app\common\service\PushService;
+use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\repo\AttentionRepo;
 use app\consumer\repo\WxConsumerInfoRepo;
 use app\consumer\service\BirthService;
@@ -329,15 +332,31 @@ class AuthController extends Controller
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
         ];
 
+        /* 5.医院信息 */
+        $field    = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], $field);
+        //$vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $userInfo['id']);
+
+        //家医小程序入口标识
+        $fmMiniProgramFlag = 0;
+        $config            = config('family_doctor_config');
+        $hospitalIdArr     = !empty($config['consumer_open_hospital']) ? explode(',', $config['consumer_open_hospital']) : [];
+        if ($hospitalIdArr && in_array($hospital['id'], $hospitalIdArr)) $fmMiniProgramFlag = 1;
+
+        //商城标识
+        $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
+
         //todo init consumer birth
         (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
 
         $logArr = [
-            'route'      => $request->url(),
-            'role_id'    => $userInfo['id'],
-            'params'     => json_encode($request->param()),
-            'return'     => json_encode($data),
-            'starttimes' => $starttimes,
+            'route'             => $request->url(),
+            'role_id'           => $userInfo['id'],
+            'params'            => json_encode($request->param()),
+            'return'            => json_encode($data),
+            'starttimes'        => $starttimes,
+            'fmMiniProgramFlag' => $fmMiniProgramFlag,
+            'store'             => $store,
         ];
         RequestUtil::log($logArr);
 
