@@ -117,10 +117,10 @@ class DataController extends UserInfoController
     /**
      * 方法描述 查询数据导出类型列表
      *
-     * @author   zhd
-     * @date     2020-05-25 19:46:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-05-25 19:46:30
      */
     public function selectExportList()
     {
@@ -135,10 +135,10 @@ class DataController extends UserInfoController
     /**
      * 方法描述 数据导出
      *
-     * @author   zhd
-     * @date     2020-05-25 19:46:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-05-25 19:46:30
      */
     public function export(Request $request)
     {
@@ -242,7 +242,7 @@ class DataController extends UserInfoController
 
             $fileName = date('YmdHi', time()) . '_' . $this->userInfo['id'] . '.csv';
 
-            if(ob_get_length() > 0) {
+            if (ob_get_length() > 0) {
                 ob_clean();
             }
 
@@ -253,7 +253,7 @@ class DataController extends UserInfoController
             header('Content-Type: application/vnd.ms-excel; charset=gb18030');
             $objWriter->save('php://output');
             exit;
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";return:" . $e->getMessage() . $e->getFile() . $e->getLine(), 'log');
         }
 
@@ -532,14 +532,17 @@ class DataController extends UserInfoController
 
         $userArray = [];
         foreach ($userList as $item => $value) {
+            $age = '';
             if (isset($value['birthDate']) && $value['birthDate'] != NULL) {
-
-                $value['age'] = birthday($value['birthDate']);
+                $age = birthday($value['birthDate']);
             }
+            $value['age'] = $age;
 
+            $bmi = '';
             if (isset($value['height']) && $value['height'] != NULL && isset($value['pregnancyWeight']) && $value['pregnancyWeight'] != NULL) {
-                $value['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
+                $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
             }
+            $value['bmi'] = $bmi;
 
             $userArray[$value['id']] = $value;
         }
