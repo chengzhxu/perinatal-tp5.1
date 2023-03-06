@@ -153,17 +153,17 @@ class DataController extends UserInfoController
                 self::returnMsg(4400, [], $dataValidate->getError());
             }
 
-            if ( in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
+            if ( !in_array($this->userInfo['positional_id'], Constant::EXPORT_DATA_PERMISSION)) {
                 self::returnMsg(5701);
             }
 
-            $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
-            if (intval($diffDays <= 0)) {
-                self::returnMsg(570001, [], '数据周期选择错误');
-            }
-            if (intval($diffDays > 365)) {
-                self::returnMsg(570002, [], '数据周期跨度不能超过一年');
-            }
+//            $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
+//            if (intval($diffDays <= 0)) {
+//                self::returnMsg(570001, [], '数据周期选择错误');
+//            }
+//            if (intval($diffDays > 365)) {
+//                self::returnMsg(570002, [], '数据周期跨度不能超过一年');
+//            }
 
             // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
             $dataModel = new DataModel();
