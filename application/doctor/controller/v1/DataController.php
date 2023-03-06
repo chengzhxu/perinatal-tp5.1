@@ -159,10 +159,10 @@ class DataController extends UserInfoController
 
             $diffDays = DateUtil::strDateDiff($param['endTime'], $param['startTime']);
             if (intval($diffDays <= 0)) {
-                self::returnMsg(5702, [], '数据周期选择错误');
+                self::returnMsg(570001, [], '数据周期选择错误');
             }
             if (intval($diffDays > 365)) {
-                self::returnMsg(5702, [], '数据周期跨度不能超过一年');
+                self::returnMsg(570002, [], '数据周期跨度不能超过一年');
             }
 
             // 1、查询该门诊注册时间在 startTime 和 endTime 之前的患者
