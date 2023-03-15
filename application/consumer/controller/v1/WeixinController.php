@@ -796,7 +796,7 @@ class WeixinController
             }
         }
 
-        $array[] = ['hospital_id', '=', 0];
+//        $array[] = ['hospital_id', '=', 0];
         $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content,jump_url');
 
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
