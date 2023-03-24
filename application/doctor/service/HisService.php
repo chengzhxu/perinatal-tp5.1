@@ -50,6 +50,7 @@ class HisService
                 'doctorInfo'   => [
                     'token'          => $doctorInfo['token'],
                     'openid'         => $doctorInfo['openid'],
+                    'unionid'        => $doctorInfo['unionid'],
                     'nickname'       => $doctorInfo['realName'],
                     'headImgUrl'     => $doctorInfo['headImgUrl'],
                     'accountType'    => $doctorInfo['accountType'],
@@ -61,7 +62,7 @@ class HisService
                     'realName'       => $doctorInfo['realName'],
                 ],
                 'consumerInfo' => $consumer,
-                'jumpPage' => $pageType
+                'jumpPage'     => $pageType
             ];
 
             return ['code' => 200, 'data' => $result, 'msg' => ''];
@@ -93,7 +94,7 @@ class HisService
     {
         if ( !$hospitalId) return [];
 
-        $field = "userInfo.openid, token.token, doctorInfo.real_name realName, hospital.id hospitalId, 
+        $field = "userInfo.openid, userInfo.unionid, token.token, doctorInfo.real_name realName, hospital.id hospitalId, 
                 hospital.name hospitalName, userInfo.head_img_url headImgUrl, doctorInfo.account_type accountType,
 	            doctorInfo.id doctorId, hospital.service_expire_time serviceExpireTime, hospital.version_type versionType,
 	            doctorInfo.department_id departmentId, outpatient.outpatient_name outpatientName";
