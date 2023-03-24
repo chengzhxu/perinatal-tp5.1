@@ -702,3 +702,8 @@ Route::group(['name' => ':version/doctor/dict/control'], function () {
     Route::rule('lists', 'doctor/:version.hospitalDict/getControlItemList', 'get|options');     //模块权限列表
     Route::rule('make', 'doctor/:version.hospitalDict/makeControlItem', 'post|options');     //模块权限控制
 })->middleware(['log']);
+
+//HIS 对接
+Route::group(['name' => ':version/doctor/his'], function () {
+    Route::rule('check', 'doctor/:version.his/check', 'post|options');     //解析参数
+})->middleware(['log']);

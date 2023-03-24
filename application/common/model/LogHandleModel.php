@@ -65,4 +65,18 @@ class LogHandleModel extends Model
 
         return Db::table('t_log_evaluation_time')->insertGetId($filter);
     }
+
+    public static function his($hospitalId = 0, $channel = NULL, $page = NULL, $params = NULL)
+    {
+        if ( !$hospitalId) return FALSE;
+
+        $data = [
+            'hospital_id' => $hospitalId,
+            'channel'     => $channel,
+            'page'        => $page,
+            'params'      => $params ? json_encode($params, JSON_UNESCAPED_UNICODE) : NULL
+        ];
+
+        return Db::table('t_his_log')->insertGetId($data);
+    }
 }
