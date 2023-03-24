@@ -12,7 +12,6 @@
 
 namespace app\admin\model;
 
-
 use app\utils\Constant;
 use think\Db;
 
@@ -24,7 +23,7 @@ class DataShowModel
         return Db::name('v_weichan_yingyang')
             ->where($map)
             ->order($order)
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function getDatePoor($where, $page, $pageSize, $order)
@@ -58,7 +57,7 @@ class DataShowModel
             risk_num riskNum,
             hospital_outpatient_id hospitalOutpatientId
             ')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
     public function getDatePoorBetween($where, $map, $page, $pageSize, $order, $recordStartDate, $recordEndDate)
@@ -94,25 +93,26 @@ class DataShowModel
             hospital_outpatient_id hospitalOutpatientId
             ")
             ->group('hospital_outpatient_id')
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
-    public function getHospitalInfo()
+    public function getHospitalInfo($hospitalId = 0)
     {
+        $where = [
+            'hospitalOutpatient.is_delete' => 0,
+            'hospitalOutpatient.op_status' => 0,
+            'hospital.op_status'           => 0,
+            'hospital.is_delete'           => 0,
+            'outpatient.op_status'         => 0,
+            'outpatient.is_delete'         => 0,
+        ];
+        if ($hospitalId) $where['hospital.id'] = $hospitalId;
+
         return Db::table('t_hospital_outpatient')
             ->alias('hospitalOutpatient')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id')
-            ->where(
-                [
-                    'hospitalOutpatient.is_delete' => 0,
-                    'hospitalOutpatient.op_status' => 0,
-                    'hospital.op_status' => 0,
-                    'hospital.is_delete' => 0,
-                    'outpatient.op_status' => 0,
-                    'outpatient.is_delete' => 0,
-                ]
-            )
+            ->where($where)
             ->field('hospitalOutpatient.id hospital_outpatient_id, case hospital.hospital_type when 0 then "未知" when 1 then "总基地" when 2 then "省级基地" when 3 then "首批项目单位" end as hospital_type, hospital.name hospital_name, hospital.province province, outpatient.outpatient_name,hospital.id hospital_id')
             ->select();
     }
@@ -129,8 +129,8 @@ class DataShowModel
                 [
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'doctorInfo.verify_status' => 3,
-                    'record.is_delete' => 0,
+                    'doctorInfo.verify_status'     => 3,
+                    'record.is_delete'             => 0,
                 ]
             )
             ->field('hospitalOutpatient.id hospitalOutpatientId, min(record.verify_time) verifyTime, count(DISTINCT doctorInfo.id) num')
@@ -145,7 +145,7 @@ class DataShowModel
             ['attention.is_delete', '=', 0],
             ['consumerInfo.perfect_status', '=', 1]
         ];
-        if($cutTime) $where[] = ['consumerInfo.reg_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['consumerInfo.reg_time', '<', $cutTime];
 
         return Db::table('t_attention')
             ->alias('attention')
@@ -163,7 +163,7 @@ class DataShowModel
             ['visit.is_delete', '=', 0],
             ['consumerInfo.perfect_status', '=', 1],
         ];
-        if($cutTime) $where[] = ['visit.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['visit.create_time', '<', $cutTime];
 
         return Db::table('t_consumer_visit')
             ->alias('visit')
@@ -184,7 +184,7 @@ class DataShowModel
             ['attention.user_type', '=', 2],
             ['attention.is_delete', '=', 0],
         ];
-        if($cutTime) $where[] = ['result.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['result.create_time', '<', $cutTime];
 
         return Db::table('t_ffq_questionnaire_result')
             ->alias('result')
@@ -205,7 +205,7 @@ class DataShowModel
             ['attention.user_type', '=', 2],
             ['attention.is_delete', '=', 0],
         ];
-        if($cutTime) $where[] = ['intervention.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['intervention.create_time', '<', $cutTime];
 
         return Db::table('t_log_intervention')
             ->alias('intervention')
@@ -222,17 +222,22 @@ class DataShowModel
 
         $where = [];
         switch ($pregnancyState) {
-            case Constant::PREGNANCY_STATE[0] : $where['pregnancy_evaluation'] = 1;break;
-            case Constant::PREGNANCY_STATE[1] : $where['is_evaluation'] = 1;break;
+            case Constant::PREGNANCY_STATE[0] :
+                $where['pregnancy_evaluation'] = 1;
+                break;
+            case Constant::PREGNANCY_STATE[1] :
+                $where['is_evaluation'] = 1;
+                break;
         }
+
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
             ->where(
                 [
                     'attention.source_type' => 3,
-                    'attention.user_type' => 2,
-                    'attention.is_delete' => 0,
+                    'attention.user_type'   => 2,
+                    'attention.is_delete'   => 0,
                 ]
             )
             ->where($where)
@@ -250,7 +255,7 @@ class DataShowModel
             ['accurate.is_save', '=', 1],
             ['accurate.is_delete', '=', 0],
         ];
-        if($cutTime) $where[] = ['accurate.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['accurate.create_time', '<', $cutTime];
 
         return Db::table('t_food_accurate')
             ->alias('accurate')
@@ -271,7 +276,7 @@ class DataShowModel
             ['report.is_save', '=', 1],
             ['report.is_delete', '=', 0],
         ];
-        if($cutTime) $where[] = ['report.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['report.create_time', '<', $cutTime];
 
         return Db::table('t_weight_report')
             ->alias('report')
@@ -292,7 +297,7 @@ class DataShowModel
             ['risk.is_delete', '=', 0],
             ['risk.is_send', '=', 1],
         ];
-        if($cutTime) $where[] = ['risk.create_time', '<', $cutTime];
+        if ($cutTime) $where[] = ['risk.create_time', '<', $cutTime];
 
         return Db::table('t_risk_screening_result')
             ->alias('risk')

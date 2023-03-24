@@ -86,19 +86,20 @@ class DataShowController extends Controller
     /**
      * 方法描述 数据记录
      *
-     * @author   zhd
-     * @date 2020-09-14 16:47:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-09-14 16:47:30
      */
     public function record(Request $request, DataShowService $dataShowService)
     {
 
-        $date = $request->post('date');           //截止日期
-        $cutTime = $date ? date("Y-m-d H:i:s", strtotime($date) + 3600 * 24) : '';
+        $date       = $request->post('date');           //截止日期
+        $hospitalId = $request->post('hospitalId');           //医院ID
+        $cutTime    = $date ? date("Y-m-d H:i:s", strtotime($date) + 3600 * 24) : '';
 
         $dataShowModel = new DataShowModel();
-        $hospital      = $dataShowModel->getHospitalInfo();
+        $hospital      = $dataShowModel->getHospitalInfo($hospitalId);
 
         $data = [];
         if ( !empty($hospital)) {
