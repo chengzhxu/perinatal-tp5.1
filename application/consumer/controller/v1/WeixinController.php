@@ -481,6 +481,7 @@ class WeixinController
      * */
     public function operateUserInfo(array $infoArr, $operateType = 0)
     {
+        $model    = new Weixin();
         $where    = ['openid' => $infoArr['openid'], 'is_delete' => 0];
         $queryRes = (new WxUserInfoModel())->item($where, 'id');
 
@@ -518,11 +519,16 @@ class WeixinController
             }
 
             trace($params);
-            model('Weixin')->updateCommon(
+            $model->updateCommon(
                 't_wx_user_info',
                 $where,
                 $params
             );
+
+            $consumer = $model->queryCommon('t_wx_consumer_info', ['user_id' => $queryRes['id']], 'id');
+            if ( !$consumer) {
+                $model->insertCommon('t_wx_consumer_info', ['user_id' => $queryRes['id'], 'sex' => $infoArr['sex']]);
+            }
 
         } else {
 
@@ -553,14 +559,14 @@ class WeixinController
 
                     trace($params);
                     $params['user_type'] = 1;
-                    $userIdQuery         = model('Weixin')->queryCommon(
+                    $userIdQuery         = $model->queryCommon(
                         't_wx_user_info',
                         ['openid' => $infoArr['openid'], 'is_delete' => 0, 'user_type' => 1],
                         'id,subscribe_status'
                     );
 
                     if ( !empty($userIdQuery) && $userIdQuery['subscribe_status'] != 1) {
-                        model('Weixin')->updateCommon(
+                        $model->updateCommon(
                             't_wx_user_info',
                             ['openid' => $infoArr['openid'], 'is_delete' => 0, 'user_type' => 1],
                             ['subscribe_status' => 1]
@@ -568,13 +574,13 @@ class WeixinController
                     }
 
                     if (empty($userIdQuery) || $userIdQuery['id'] == NULL) {
-                        $userId = model('Weixin')->insertCommon('t_wx_user_info', $params);
-                        model('Weixin')->insertCommon(
+                        $userId = $model->insertCommon('t_wx_user_info', $params);
+                        $model->insertCommon(
                             't_wx_consumer_info',
                             ['user_id' => $userId, 'sex' => $infoArr['sex']]
                         );
                     } else {
-                        model('Weixin')->insertCommon(
+                        $model->insertCommon(
                             't_wx_consumer_info',
                             ['user_id' => $userIdQuery['id'], 'sex' => $infoArr['sex']]
                         );
@@ -587,7 +593,7 @@ class WeixinController
                         'subscribe_status' => 2,
                         'unsubscribe_time' => date('Y-m-d H:i:s', $infoArr['unsubscribe_time']),
                     ];
-                    model('Weixin')->updateCommon(
+                    $model->updateCommon(
                         't_wx_user_info',
                         $where,
                         $params
@@ -796,7 +802,7 @@ class WeixinController
             }
         }
 
-        $array[] = ['hospital_id', '=', 0];
+        $array[]    = ['hospital_id', '=', 0];
         $contentRes = $model->queryCommon('t_wx_push_rule', $array, 'id,push_content,jump_url');
 
         if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
