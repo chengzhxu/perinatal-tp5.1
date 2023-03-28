@@ -86,9 +86,9 @@ class ClientController extends UserInfoController
         $result['mcReportCount']   = $mcReportCount;
 
         $dataService              = new DataService();
-        $result['registerCount']  = $dataService->registerCount($this->userInfo['hospital_id'], 'day');
-        $result['reportCount']    = $dataService->reportCount($this->userInfo['hospital_id'], 'day');
-        $result['pushVisitCount'] = $dataService->visitCount($this->userInfo['hospital_id'], 'day');
+        $result['dayRegisterCount']  = $dataService->registerCount($this->userInfo['hospital_id'], 'day');
+        $result['dayReportCount']    = $dataService->reportCount($this->userInfo['hospital_id'], 'day');
+        $result['dayPushVisitCount'] = $dataService->visitCount($this->userInfo['hospital_id'], 'day');
 
         self::returnMsg(200, $result);
     }

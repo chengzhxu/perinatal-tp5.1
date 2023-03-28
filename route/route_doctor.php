@@ -369,7 +369,7 @@ Route::group(['name' => ':version/doctor/data'], function () {
     // 数据导出
     Route::rule('varietyExport', 'doctor/:version.data/varietyExport', 'get|post|options');
 
-    //驾驶舱
+    //医院驾驶舱（数据统计）
     Route::rule('cage', 'doctor/:version.data/cageData', 'get|options');
     //用户注册趋势
     Route::rule('registerTrend', 'doctor/:version.data/registerTrend', 'get|options');

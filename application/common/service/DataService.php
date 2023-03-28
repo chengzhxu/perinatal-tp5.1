@@ -13,13 +13,11 @@
 namespace app\common\service;
 
 use app\admin\model\HospitalModel;
-use app\common\model\Weixin;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\Constant;
-use app\utils\DateUtil;
 use think\Db;
 use think\facade\Cache;
 
@@ -765,7 +763,6 @@ class DataService
                     else '' end as reportType, 
                     count(report.id) reportCount,
                     GROUP_CONCAT(DISTINCT consumer.id ) consumerId";
-
         $res = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')

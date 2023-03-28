@@ -826,6 +826,6 @@ class Constant
 
     const CONSUMER_BIRTHS_ENUM = ['', '单胎', '双胎', '三胎及以上'];
 
-    /** 医院用户注册数 */
+    //医院用户注册数
     const REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT = 'hospital:register_user_count:%s';
 }
