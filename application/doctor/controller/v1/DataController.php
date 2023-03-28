@@ -646,4 +646,37 @@ class DataController extends UserInfoController
 
         return $sub;
     }
+
+    /**
+     * 驾驶室
+     */
+    public function cageData(Request $request)
+    {
+        $data = (new DataService())->cageData($this->userInfo['hospital_id']);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 用户注册趋势
+     */
+    public function registerTrend(Request $request)
+    {
+        $params = $request->param();
+
+        $data = (new DataService())->registerTrend($params, $this->userInfo['hospital_id']);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
+     * 报告类型分布
+    */
+    public function reportData(Request $request){
+        $params = $request->param();
+
+        $data = (new DataService())->reportData($params, $this->userInfo['hospital_id']);
+
+        self::returnMsg(200, $data);
+    }
 }

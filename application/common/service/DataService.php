@@ -13,11 +13,15 @@
 namespace app\common\service;
 
 use app\admin\model\HospitalModel;
+use app\common\model\Weixin;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use app\utils\DateUtil;
+use think\Db;
+use think\facade\Cache;
 
 class DataService
 {
@@ -455,5 +459,381 @@ class DataService
         }
 
         return $data;
+    }
+
+    /**
+     * 医院注册数
+     */
+    public function registerCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['consumer.reg_time', '>=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d 00:00:00', strtotime("$present-$w" . "days"));
+                $where[]   = ['consumer.reg_time', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01 00:00:00', time());
+                $where[]  = ['consumer.reg_time', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->where($where)->field('count(DISTINCT(consumer.id)) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+    /**
+     * 医院报告数
+     */
+    public function reportCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['report.report_date', '=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d', strtotime("$present-$w" . "days"));
+                $where[]   = ['report.report_date', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01', time());
+                $where[]  = ['report.report_date', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
+            ->where($where)->field('count(report.id) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+    /**
+     * 医院随访数
+     */
+    public function visitCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId],
+            ['push.temp_id', 'in', [Constant::AUTO_VISIT_TEMPLATE, Constant::VISIT_TEMPLATE]]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['push.push_time', '=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d', strtotime("$present-$w" . "days"));
+                $where[]   = ['push.push_time', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01', time());
+                $where[]  = ['push.push_time', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_wx_pushnoticebatch push', 'push.target_id = consumer.id and push.user_type = 1 and push.is_delete = 0 and push.op_status = 0')
+            ->where($where)->field('count(push.id) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+
+    /**
+     * 驾驶舱
+     */
+    public function cageData($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $res = $this->cage($hospitalId);
+
+        $totalRegisterCount = $res ? $res['registerCount'] : 0;
+        $reportUserCount    = $res ? $res['reportCount'] : 0;
+        $oneReportUser      = $this->havingOneReport($hospitalId);
+
+        $gdmHighRes          = $this->gdm($hospitalId);
+        $highUserCount       = $gdmHighRes ? $gdmHighRes['userCount'] : 0;
+        $highReportUserCount = $gdmHighRes ? $gdmHighRes['reportCount'] : 0;
+
+        $gdmDiseaseRes          = $this->gdm($hospitalId, Constant::DISEASE_GROUP);
+        $diseaseUserCount       = $gdmDiseaseRes ? $gdmDiseaseRes['userCount'] : 0;
+        $diseaseReportUserCount = $gdmDiseaseRes ? $gdmDiseaseRes['reportCount'] : 0;
+
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId),
+            $totalRegisterCount,
+            1800
+        );
+
+        return [
+            'totalRegisterCount'       => number_format($totalRegisterCount),
+            'reportUserCount'          => number_format($reportUserCount),
+            'oneReportUserCount'       => number_format($oneReportUser),
+            'moreReportUserCount'      => number_format($reportUserCount - $oneReportUser),
+            'gdmHighUserCount'         => number_format($highUserCount),
+            'gdmHighUserCoverage'      => $totalRegisterCount ? round($highReportUserCount / $totalRegisterCount, 3) * 100 : 0,
+            'gdmHighReportCoverage'    => $highReportUserCount ? round($highUserCount / $highReportUserCount, 3) * 100 : 0,
+            'gdmDiseaseUserCount'      => number_format($diseaseUserCount),
+            'gdmDiseaseUserCoverage'   => $totalRegisterCount ? round($diseaseReportUserCount / $totalRegisterCount, 3) * 100 : 0,
+            'gdmDiseaseReportCoverage' => $diseaseReportUserCount ? round($diseaseUserCount / $diseaseReportUserCount, 3) * 100 : 0,
+        ];
+    }
+
+
+    private function cage($hospitalId = 0)
+    {
+        $where = ['hospital.id' => $hospitalId];
+        $field = "count(DISTINCT consumer.id) registerCount, count(DISTINCT report.consumer_id) reportCount";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
+            ->where($where)->field($field)->find();
+
+    }
+
+    private function havingOneReport($hospitalId = 0)
+    {
+        $where = ['hospital.id' => $hospitalId];
+        $field = " count(report.id) reportCount ";
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
+            ->where($where)->group('consumer.id')->having('reportCount = 1')->field($field)->select();
+
+        return count($res);
+    }
+
+    private function gdm($hospitalId = 0, $group = Constant::HIGH_RISK_GROUP)
+    {
+        $where = [
+            'hospital.id'          => $hospitalId,
+            'consumer.group_label' => $group
+        ];
+        $field = " count(DISTINCT consumer.id) userCount, count(DISTINCT report.consumer_id) reportCount ";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'")
+            ->where($where)->field($field)->find();
+    }
+
+    /**
+     * 用户注册趋势
+     */
+    public function registerTrend(array $params, $hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $num       = -10;
+        $type      = !empty($params['type']) ? $params['type'] : 0;      //分组类型 - 0：日；1：周；2：月
+        $startDate = !empty($params['startDate']) ? $params['startDate'] : NULL;
+        $endDate   = !empty($params['endDate']) ? $params['endDate'] : date('Y-m-d H:i:s');
+        switch ($type) {
+            case 0:             //日
+                $group = " date_format(consumer.reg_time, '%Y-%m-%d') ";
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " day"));
+                break;
+            case 1:             //周
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " weeks"));
+                $group = " date_format(consumer.reg_time, '%Y%u') ";
+                break;
+            case 2:             //月
+                $group = " date_format(consumer.reg_time, '%Y-%m') ";
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " month"));
+
+                break;
+        }
+
+        $where = [
+            ['hospital.id', '=', $hospitalId],
+            ['consumer.reg_time', '>=', $startDate],
+            ['consumer.reg_time', '<=', $endDate],
+        ];
+        $field = " {$group} date, count(consumer.id) count  ";
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->where($where)->group($group)->field($field)->select();
+
+        $total = $res ? array_sum(array_column($res, 'count')) : 0;
+
+        return [
+            'list' => $res,
+            'avg'  => $res ? number_format(ceil($total / count($res))) : 0
+        ];
+    }
+
+    /**
+     * 报告类型分布
+     */
+    public function reportData(array $params, $hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $num       = -10;
+        $type      = !empty($params['type']) ? $params['type'] : 0;      //分组类型 - 0：日；1：周；2：月
+        $startDate = !empty($params['startDate']) ? $params['startDate'] : NULL;
+        $endDate   = !empty($params['endDate']) ? $params['endDate'] : date('Y-m-d H:i:s');
+        switch ($type) {
+            case 0:             //日
+                $group = " date_format(report.report_date, '%Y-%m-%d') ";
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " day"));
+                break;
+            case 1:             //周
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " weeks"));
+                $group = " date_format(report.report_date, '%Y%u') ";
+                break;
+            case 2:             //月
+                $group = " date_format(report.report_date, '%Y-%m') ";
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " month"));
+
+                break;
+        }
+
+        $where = [
+            ['hospital.id', '=', $hospitalId],
+            ['report.report_date', '>=', $startDate],
+            ['report.report_date', '<=', $endDate],
+        ];
+        $field = " {$group} date, 
+                    case report.type 
+                    when 'weight' then '孕期体重增长干预指导' 
+                    when 'risk' then '营养风险筛查及干预指导' 
+                    when 'pregnancyEvaluation' then '孕前营养风险筛查及干预指导' 
+                    when 'gdm' then 'GDM风险筛查及干预指导' 
+                    when 'ffq' then 'FFQ-营养评估及干预指导' 
+                    when 'pregnancyFfq' then '孕前营养评估' 
+                    when 'blood' then '血糖预防报告' 
+                    when 'accurate' then '24小时膳食回顾法-营养评估及干预指导' 
+                    when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
+                    when 'dietaryGuidanceReport' then '膳食指导报告列表' 
+                    else '' end as reportType, 
+                    count(report.id) reportCount,
+                    GROUP_CONCAT(DISTINCT consumer.id ) consumerId";
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0")
+            ->where($where)->group("{$group}, report.type")->field($field)->select();
+
+        $registerCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId));
+        if ( !$registerCount) {
+            $regRes        = $this->cage($hospitalId);
+            $registerCount = $regRes ? $regRes['registerCount'] : 0;
+        }
+        $reportCount = array_sum(array_column($res, 'reportCount'));
+
+        $dateArr = array_unique(array_column($res, 'date'));
+        $typeArr = array_unique(array_column($res, 'reportType'));
+        $popRes  = [];
+        $tRes    = [];
+        foreach ($res as $r) {
+            $rCount                                       = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
+            $consumerId                                   = isset($popRes[$r['reportType']]['consumerId']) ? $popRes[$r['reportType']]['consumerId'] : [];
+            $cid                                          = $r['consumerId'] ? explode(',', $r['consumerId']) : [];
+            $cidArr                                       = array_unique(array_merge($consumerId, $cid));
+            $popRes[$r['reportType']]['reportCount']      = $r['reportCount'] + $rCount;
+            $popRes[$r['reportType']]['consumerId']       = $cidArr;
+            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 3) * 100) : 0;
+            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 3) * 100) : 0;
+
+            $tCount                             = isset($tRes[$r['date']][$r['reportType']]) ? $tRes[$r['date']][$r['reportType']] : 0;
+            $tRes[$r['date']][$r['reportType']] = $r['reportCount'] + $tCount;
+        }
+
+        $chartRes = [];
+        foreach ($dateArr as $d) {
+            $row  = isset($tRes[$d]) ? $tRes[$d] : [];
+            $item = [];
+            foreach ($typeArr as $t) {
+                $c      = isset($row[$t]) ? $row[$t] : 0;
+                $item[] = [
+                    'reportType' => $t,
+                    'value'      => $c
+                ];
+            }
+            $chartRes[$d] = $item;
+        }
+
+        $reportPieRes = [];                 //报告类型饼状分布
+        $userPieRes   = [];                 //用户饼状分布
+        foreach ($popRes as $k => $v) {
+            $reportPieRes[] = [
+                'reportType' => $k,
+                'value'      => $v['reportCount'],
+                'proportion' => $v['reportProportion']
+            ];
+            $userPieRes[]   = [
+                'reportType' => $k,
+                'value'      => count($v['consumerId']),
+                'proportion' => $v['userProportion']
+            ];
+        }
+
+        return [
+//            'list'         => $res,
+            'dateArr'      => array_values($dateArr),
+            'reportPieRes' => $reportPieRes,
+            'userChartRes' => $userPieRes,
+            '$chartRes'    => $chartRes
+        ];
     }
 }

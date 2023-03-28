@@ -3,6 +3,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
+use app\common\service\DataService;
 use app\doctor\model\ClientModel;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
@@ -83,6 +84,11 @@ class ClientController extends UserInfoController
         list($mcConsumerCount, $mcReportCount) = (new MedicalCommunityService())->getWorkbenchMcData($this->userInfo['hospital_id']);
         $result['mcConsumerCount'] = $mcConsumerCount;
         $result['mcReportCount']   = $mcReportCount;
+
+        $dataService              = new DataService();
+        $result['registerCount']  = $dataService->registerCount($this->userInfo['hospital_id'], 'day');
+        $result['reportCount']    = $dataService->reportCount($this->userInfo['hospital_id'], 'day');
+        $result['pushVisitCount'] = $dataService->visitCount($this->userInfo['hospital_id'], 'day');
 
         self::returnMsg(200, $result);
     }
