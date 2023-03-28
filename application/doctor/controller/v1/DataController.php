@@ -675,8 +675,8 @@ class DataController extends UserInfoController
     public function reportData(Request $request){
         $params = $request->param();
 
-        $data = (new DataService())->reportData($params, $this->userInfo['hospital_id']);
+        $result = (new DataService())->reportData($params, $this->userInfo['hospital_id']);
 
-        self::returnMsg(200, $data);
+        self::returnMsg(200, $result);
     }
 }
