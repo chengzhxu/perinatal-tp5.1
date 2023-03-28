@@ -37,11 +37,12 @@ class TeachCustomModel extends Model
         if ( !$date) $date = date('Y-m-d');
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $sql  = "select schema_id from {$this->table} 
+        $sql  = "select schema_id, MAX(date) maxDate, MIN(date) minDate from {$this->table} 
                 where status = 0 and consumer_id = {$consumerId} and delivery_id = {$birthId} and hospital_id = {$hospitalId} 
                 and (date >= '{$date}' or date <= '{$date}') order by create_time desc limit 1";
         $res  = $this->query($sql);
-        $flag = $res ? $res[0]['schema_id'] : 0;
+        $flag = 1;
+        if ( !$res || $date > $res[0]['maxDate'] || $date < $res[0]['minDate']) $flag = 0;
 
         if ( !$flag && $date == date('Y-m-d')) {
             $where = [
