@@ -41,8 +41,8 @@ class TeachCustomModel extends Model
                 where status = 0 and consumer_id = {$consumerId} and delivery_id = {$birthId} and hospital_id = {$hospitalId} 
                 and (date >= '{$date}' or date <= '{$date}') order by create_time desc limit 1";
         $res  = $this->query($sql);
-        $flag = 1;
-        if ( !$res || $date > $res[0]['maxDate'] || $date < $res[0]['minDate']) $flag = 0;
+        $flag = 0;
+        if ( $res && $date <= $res[0]['maxDate'] && $date >= $res[0]['minDate']) $flag = $res[0]['schema_id'];
 
         if ( !$flag && $date == date('Y-m-d')) {
             $where = [
@@ -185,7 +185,8 @@ class TeachCustomModel extends Model
 
         $field = "c.video_id videoId, sum(c.watch_duration) watchDuration, c.status,v.title title, v.taboo, v.desc,
                     v.muscle_group muscleGroup, v.video_url videoUrl, sum(v.duration) duration, v.cover, v.equipment,
-                    v.guide, v.video_count videoCount, v.action_count actionCount, v.action_time actionTime";
+                    v.guide, v.video_count videoCount, v.action_count actionCount, v.action_time actionTime, 
+                    GROUP_CONCAT(DISTINCT c.date ) customDate";
 
         return Db::name($this->table)->alias('c')
             ->join('t_pregnant_teach_video v', 'v.id = c.video_id')

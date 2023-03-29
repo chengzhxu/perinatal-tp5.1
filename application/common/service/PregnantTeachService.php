@@ -1130,6 +1130,7 @@ class PregnantTeachService
             $consumerId = !empty($params['consumerId']) ? $params['consumerId'] : 0;
             $schemaId   = !empty($params['schemaId']) ? $params['schemaId'] : 0;
             $batch      = !empty($params['batch']) ? $params['batch'] : 0;
+            $date       = !empty($params['date']) ? $params['date'] : date('Y-m-d');
             if ( !$consumerId || !$schemaId) return [];
 
             $birthId = (empty($params['deliveryId']) || !is_numeric($params['deliveryId']))
@@ -1154,8 +1155,10 @@ class PregnantTeachService
             $categoryInfo = (new TeachCategoryModel())->where(['id' => $schema['category_id']])->field($cateField)->find();
             unset($schema['category_id']);
 
-            $videoList = $tcModel->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+            $videoList     = $tcModel->getVideoBySchemaBatch($schemaId, $consumerId, $batch, $birthId);
+            $isTrainingDay = 0;
             foreach ($videoList as &$v) {
+                if (in_array($date, explode(',', $v['customDate']))) $isTrainingDay = 1;
                 $v['watchProgress'] = $v['duration'] ? strval(round($v['watchDuration'] / $v['duration'], 2) * 100) : 0;
             }
 
@@ -1165,6 +1168,7 @@ class PregnantTeachService
                 'videoList'       => $videoList,
                 'isCurrentSchema' => $currentSchemaId == $schemaId ? 1 : 0,
                 'currentSchemaId' => $currentSchemaId,
+                'isTrainingDay'   => $isTrainingDay,
             ];
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
