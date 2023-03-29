@@ -372,9 +372,9 @@ Route::group(['name' => ':version/doctor/data'], function () {
     //医院驾驶舱（数据统计）
     Route::rule('cage', 'doctor/:version.data/cageData', 'get|options');
     //用户注册趋势
-    Route::rule('registerTrend', 'doctor/:version.data/registerTrend', 'get|options');
+    Route::rule('dist/register', 'doctor/:version.data/registerTrend', 'get|options');
     //用户报告分布
-    Route::rule('reportDist', 'doctor/:version.data/reportData', 'get|options');
+    Route::rule('dist/report', 'doctor/:version.data/reportData', 'get|options');
 })->middleware('log');
 
 // job

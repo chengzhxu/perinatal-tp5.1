@@ -13,6 +13,7 @@
 namespace app\common\service;
 
 use app\admin\model\HospitalModel;
+use app\common\model\Weixin;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
@@ -584,19 +585,55 @@ class DataService
     {
         if ( !$hospitalId) return [];
 
-        $res = $this->cage($hospitalId);
-
+        $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
         $reportUserCount    = $res ? $res['reportCount'] : 0;
-        $oneReportUser      = $this->havingOneReport($hospitalId);
+        $oneReportUser      = $this->havingOneReport($hospitalId);          //一次报告用户数
 
-        $gdmHighRes          = $this->gdm($hospitalId);
+        $gdmHighRes          = $this->gdm($hospitalId);                         //gdm高危组
         $highUserCount       = $gdmHighRes ? $gdmHighRes['userCount'] : 0;
         $highReportUserCount = $gdmHighRes ? $gdmHighRes['reportCount'] : 0;
 
-        $gdmDiseaseRes          = $this->gdm($hospitalId, Constant::DISEASE_GROUP);
+        $gdmDiseaseRes          = $this->gdm($hospitalId, Constant::DISEASE_GROUP);     //gdm疾病组
         $diseaseUserCount       = $gdmDiseaseRes ? $gdmDiseaseRes['userCount'] : 0;
         $diseaseReportUserCount = $gdmDiseaseRes ? $gdmDiseaseRes['reportCount'] : 0;
+
+        //工具记录
+        $weightRes       = $this->weightData($hospitalId);        //体重
+        $weightUserCount = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
+        $weightCounts    = isset($weightRes['counts']) ? $weightRes['counts'] : 0;
+
+        $kcalRes       = $this->kcalData($hospitalId);        //膳食
+        $kcalUserCount = isset($kcalRes['userCount']) ? $kcalRes['userCount'] : 0;
+        $kcalCounts    = isset($kcalRes['counts']) ? $kcalRes['counts'] : 0;
+
+        $sbsRes         = $this->sbsData($hospitalId);        //运动 & 血糖
+        $sportUserCount = isset($sbsRes['sportsUserCount']) ? $sbsRes['sportsUserCount'] : 0;
+        $sportCounts    = isset($sbsRes['sportsCounts']) ? $sbsRes['sportsCounts'] : 0;
+        $bloodUserCount = isset($sbsRes['bloodUserCount']) ? $sbsRes['bloodUserCount'] : 0;
+        $bloodCounts    = isset($sbsRes['bloodCounts']) ? $sbsRes['bloodCounts'] : 0;
+
+        $pressureRes = $this->pressureData($hospitalId);        //血压
+        $bpUserCount = isset($pressureRes['userCount']) ? $pressureRes['userCount'] : 0;
+        $bpCounts    = isset($pressureRes['counts']) ? $pressureRes['counts'] : 0;
+
+        $toolsRes = [
+            'weightUserCount' => number_format($weightUserCount),
+            'weightCoverage'  => $totalRegisterCount ? strval(round($weightUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'weightUserAvg'   => $weightUserCount ? strval(round($weightCounts / $weightUserCount, 1)) : 0,
+            'kcalUserCount'   => number_format($kcalUserCount),
+            'kcalCoverage'    => $totalRegisterCount ? strval(round($kcalUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'kcalUserAvg'     => $kcalUserCount ? strval(round($kcalCounts / $kcalUserCount, 1)) : 0,
+            'sportUserCount'  => number_format($sportUserCount),
+            'sportCoverage'   => $totalRegisterCount ? strval(round($sportUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'sportUserAvg'    => $sportUserCount ? strval(round($sportCounts / $sportUserCount, 1)) : 0,
+            'bsUserCount'     => number_format($bloodUserCount),
+            'bsCoverage'      => $totalRegisterCount ? strval(round($bloodUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'bsUserAvg'       => $bloodUserCount ? strval(round($bloodCounts / $bloodUserCount, 1)) : 0,
+            'bpUserCount'     => number_format($bpUserCount),
+            'bpCoverage'      => $totalRegisterCount ? strval(round($bpUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'bpUserAvg'       => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
+        ];
 
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId),
@@ -610,11 +647,12 @@ class DataService
             'oneReportUserCount'       => number_format($oneReportUser),
             'moreReportUserCount'      => number_format($reportUserCount - $oneReportUser),
             'gdmHighUserCount'         => number_format($highUserCount),
-            'gdmHighUserCoverage'      => $totalRegisterCount ? round($highReportUserCount / $totalRegisterCount, 3) * 100 : 0,
-            'gdmHighReportCoverage'    => $highReportUserCount ? round($highUserCount / $highReportUserCount, 3) * 100 : 0,
+            'gdmHighUserCoverage'      => $totalRegisterCount ? strval(round($highReportUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'gdmHighReportCoverage'    => $highReportUserCount ? strval(round($highUserCount / $highReportUserCount, 2) * 100) : 0,
             'gdmDiseaseUserCount'      => number_format($diseaseUserCount),
-            'gdmDiseaseUserCoverage'   => $totalRegisterCount ? round($diseaseReportUserCount / $totalRegisterCount, 3) * 100 : 0,
-            'gdmDiseaseReportCoverage' => $diseaseReportUserCount ? round($diseaseUserCount / $diseaseReportUserCount, 3) * 100 : 0,
+            'gdmDiseaseUserCoverage'   => $totalRegisterCount ? strval(round($diseaseReportUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'gdmDiseaseReportCoverage' => $diseaseReportUserCount ? strval(round($diseaseUserCount / $diseaseReportUserCount, 2) * 100) : 0,
+            'toolsRes'                 => $toolsRes
         ];
     }
 
@@ -664,6 +702,98 @@ class DataService
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'")
+            ->where($where)->field($field)->find();
+    }
+
+    //体重
+    private function weightData($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $where = [
+            'hospital.id' => $hospitalId
+        ];
+        $field = "count(DISTINCT weight.consumer_id) userCount, count(weight.id) counts";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_consumer_weight weight", "weight.consumer_id = consumer.id and weight.is_delete = 0")
+            ->where($where)->field($field)->find();
+    }
+
+    //膳食
+    private function kcalData($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $where = [
+            'hospital.id' => $hospitalId
+        ];
+        $field = "count(DISTINCT kcal.consumer_id) userCount, count(DISTINCT kcal.record_date) counts";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_user_kcal_summary kcal", "kcal.consumer_id = consumer.id and kcal.is_delete = 0")
+            ->where($where)->field($field)->find();
+    }
+
+    //运动 & 血糖
+    private function sbsData($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $typeArr = ['motion_record', 'blood_sugar_record'];
+        $where   = [
+            ['hospital.id', '=', $hospitalId],
+            ['ind.report_code', 'in', $typeArr]
+        ];
+        $field   = " ind.report_code, count(DISTINCT res.consumer_id) userCount, count(DISTINCT res.record_date) resCount ";
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_user_record_result res", "res.consumer_id = consumer.id and res.is_delete = 0")
+            ->join("t_user_indicator ind", "ind.indicator_code =res.record_type ")
+            ->where($where)->field($field)->group('ind.report_code')->select();
+
+        $result = [];
+        foreach ($res as $r) {
+            if ($r['report_code'] == 'motion_record') {          //运动
+                $result['sportsUserCount'] = $r['userCount'];
+                $result['sportsCounts']    = $r['resCount'];
+            } else if ($r['report_code'] == 'blood_sugar_record') {          //血糖
+                $result['bloodUserCount'] = $r['userCount'];
+                $result['bloodCounts']    = $r['resCount'];
+            }
+        }
+
+        return $result;
+    }
+
+    //血压
+    private function pressureData($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $where = [
+            'hospital.id' => $hospitalId
+        ];
+        $field = "count(DISTINCT pre.consumer_id) userCount, count(DISTINCT pre.record_date) counts";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join("t_consumer_blood_pressure_record pre", "pre.consumer_id = consumer.id and pre.is_delete = 0")
             ->where($where)->field($field)->find();
     }
 
@@ -763,7 +893,7 @@ class DataService
                     else '' end as reportType, 
                     count(report.id) reportCount,
                     GROUP_CONCAT(DISTINCT consumer.id ) consumerId";
-        $res = Db::table('t_hospital')->alias('hospital')
+        $res   = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
@@ -789,8 +919,8 @@ class DataService
             $cidArr                                       = array_unique(array_merge($consumerId, $cid));
             $popRes[$r['reportType']]['reportCount']      = $r['reportCount'] + $rCount;
             $popRes[$r['reportType']]['consumerId']       = $cidArr;
-            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 3) * 100) : 0;
-            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 3) * 100) : 0;
+            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 2) * 100) : 0;
+            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 2) * 100) : 0;
 
             $tCount                             = isset($tRes[$r['date']][$r['reportType']]) ? $tRes[$r['date']][$r['reportType']] : 0;
             $tRes[$r['date']][$r['reportType']] = $r['reportCount'] + $tCount;
