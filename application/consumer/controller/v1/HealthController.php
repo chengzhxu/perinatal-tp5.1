@@ -168,9 +168,6 @@ class HealthController extends Controller
         $msgWhere  = ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_review' => 0, 'is_delete' => 0];
         if ((new Weixin())->countCommon('t_message_center', $msgWhere)) $is_remind = 1;
 
-        //所在医院是否开通孕育科教
-        $pregnantTeachFlag = (new TeachHospitalModel())->checkHospitalFlag($hospital['id']);
-
         //会员到期时间
         //$vipExpireTime = strtotime($consumer->vip_expire_time) > 0 ? date('Y-m-d', strtotime($consumer->vip_expire_time)) : '';
 
@@ -201,8 +198,7 @@ class HealthController extends Controller
                 'weightStatus' => $weightStatus == '增重合理' ? sprintf(Constant::GREEN_TEXT, $weightStatus) : sprintf(Constant::RED_TEXT, $weightStatus),
             ],
             'fmMiniProgramFlag'   => $fmMiniProgramFlag,
-            'store'               => $store,
-            'pregnantTeachFlag'   => $pregnantTeachFlag ? 1 : 0
+            'store'               => $store
         ];
 
         $logArr = [

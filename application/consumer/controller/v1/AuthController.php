@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\admin\model\HospitalModel;
 use app\common\exception\FailureException;
 use app\common\model\AttentionModel;
+use app\common\model\TeachHospitalModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -337,6 +338,9 @@ class AuthController extends Controller
         //商城标识
         $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
 
+        //所在医院是否开通孕育科教
+        $pregnantTeachFlag = (new TeachHospitalModel())->checkHospitalFlag($hospital['id']);
+
         //todo init consumer birth
         (new BirthService())->initConsumerBirth($userInfo['id'], $userInfo['pregnancy_state'], $userInfo['last_menstrual']);
 
@@ -349,6 +353,7 @@ class AuthController extends Controller
             'nutrition_status'  => empty($nutrition) ? 0 : 1,
             'fmMiniProgramFlag' => $fmMiniProgramFlag,
             'store'             => $store,
+            'pregnantTeachFlag' => $pregnantTeachFlag ? 1 : 0
         ];
 
         $logArr = [
