@@ -637,19 +637,20 @@ class DataService
         ];
 
         //医生开具报告
+        $limit = 3;
         $doctorReportRes   = $this->doctorReport($hospitalId);
         $doctorArr         = [];
         $reportArr         = [];
         $doctorReportCount = 0;
         foreach ($doctorReportRes as $k => $v) {
-            if ($k < 3) {
+            if ($k < $limit) {
                 $doctorArr[] = $v['realName'];
                 $reportArr[] = $v['reportCount'];
             } else {
                 $docName      = '其他';
-                $doctorArr[3] = $docName;
-                $otherCount   = isset($reportArr[3]) ? $reportArr[3] : 0;
-                $reportArr[3] = $v['reportCount'] + $otherCount;
+                $doctorArr[$limit] = $docName;
+                $otherCount   = isset($reportArr[$limit]) ? $reportArr[$limit] : 0;
+                $reportArr[$limit] = $v['reportCount'] + $otherCount;
             }
             $doctorReportCount += $v['reportCount'];
         }
@@ -671,14 +672,14 @@ class DataService
         $visitArr         = [];
         $doctorVisitCount = 0;
         foreach ($doctorVisitRes as $k => $v) {
-            if ($k < 3) {
+            if ($k < $limit) {
                 $doctorArr[] = $v['realName'];
                 $visitArr[]  = $v['visitCount'];
             } else {
                 $docName      = '其他';
-                $doctorArr[3] = $docName;
-                $otherCount   = isset($visitArr[3]) ? $visitArr[3] : 0;
-                $visitArr[3]  = $v['visitCount'] + $otherCount;
+                $doctorArr[$limit] = $docName;
+                $otherCount   = isset($visitArr[$limit]) ? $visitArr[$limit] : 0;
+                $visitArr[$limit]  = $v['visitCount'] + $otherCount;
             }
             $doctorVisitCount += $v['visitCount'];
         }
@@ -1054,7 +1055,8 @@ class DataService
             $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
         }
 
-        $gdmGroupRes = $this->gdmGroupData($hospitalId, $startDate, $endDate);
+        $model = new Weixin();
+        $gdmGroupRes = $this->gdmGroupData($hospitalId, $startDate, $endDate, $model);
         $gdmGroup    = [];
         $gdmList     = [];
         foreach ($gdmGroupRes as $r) {
@@ -1062,7 +1064,7 @@ class DataService
             $gdmList[]  = $r['userCount'];
         }
 
-        $riskGroupRes = $this->riskGroupData($hospitalId, $startDate, $endDate);
+        $riskGroupRes = $this->riskGroupData($hospitalId, $startDate, $endDate, $model);
         $riskGroup    = [];
         $riskList     = [];
         foreach ($riskGroupRes as $r) {
@@ -1070,7 +1072,7 @@ class DataService
             $riskList[]  = $r['userCount'];
         }
 
-        $weightGroupRes = $this->weightGroupData($hospitalId, $startDate, $endDate);
+        $weightGroupRes = $this->weightGroupData($hospitalId, $startDate, $endDate, $model);
         $weightGroup    = [];
         $weightList     = [];
         foreach ($weightGroupRes as $r) {
@@ -1120,9 +1122,11 @@ class DataService
     }
 
     //gdm报告分组统计
-    private function gdmGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    private function gdmGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL, $model = NULL)
     {
         if ( !$hospitalId) return [];
+
+        if ( !$model) $model = new Weixin();
 
         $sql = "SELECT  
                 case report.current_group
@@ -1142,13 +1146,15 @@ class DataService
                 and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
                 GROUP BY report.current_group";
 
-        return (new Weixin())->queryBySql($sql);
+        return $model->queryBySql($sql);
     }
 
     //营养高危报告分组统计
-    private function riskGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    private function riskGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL, $model = NULL)
     {
         if ( !$hospitalId) return [];
+
+        if ( !$model) $model = new Weixin();
 
         $sql = "SELECT  
                 case report.group_label
@@ -1166,13 +1172,15 @@ class DataService
                 and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
                 GROUP BY report.group_label";
 
-        return (new Weixin())->queryBySql($sql);
+        return $model->queryBySql($sql);
     }
 
     //营养高危报告分组统计
-    private function weightGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    private function weightGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL, $model = NULL)
     {
         if ( !$hospitalId) return [];
+
+        if ( !$model) $model = new Weixin();
 
         $sql = "SELECT  
                 case report.weight_flag
@@ -1190,6 +1198,6 @@ class DataService
                 and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
                 GROUP BY report.weight_flag";
 
-        return (new Weixin())->queryBySql($sql);
+        return $model->queryBySql($sql);
     }
 }
