@@ -588,6 +588,7 @@ class DataService
         $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
         $reportUserCount    = $res ? $res['reportCount'] : 0;
+        $totalReportCount   = $res ? $res['totalReportCount'] : 0;      //报告总数
         $oneReportUser      = $this->havingOneReport($hospitalId);          //一次报告用户数
 
         $gdmHighRes          = $this->gdm($hospitalId);                         //gdm高危组
@@ -635,6 +636,60 @@ class DataService
             'bpUserAvg'       => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
         ];
 
+        //医生开具报告
+        $doctorReportRes = $this->doctorReport($hospitalId);
+        $doctorArr       = [];
+        $reportArr       = [];
+        foreach ($doctorReportRes as $k => $v) {
+            if ($k < 3) {
+                $doctorArr[]                     = $v['realName'];
+                $reportArr[]                     = $v['reportCount'];
+            } else {
+                $docName      = '其他';
+                $doctorArr[3] = $docName;
+                $otherCount   = isset($reportArr[3]) ? $reportArr[3] : 0;
+                $reportArr[3] = $v['reportCount'] + $otherCount;
+            }
+        }
+        $systemReportCount = $this->systemReport($hospitalId);              //系统报告数
+        $doctorReportCount = $totalReportCount - $systemReportCount;
+        $reportRes         = [
+            'doctorChartRes'    => ['doctorArr' => $doctorArr, 'list' => $reportArr],
+            'totalReportCount'  => number_format($totalReportCount),
+            'doctorReportCount' => number_format($doctorReportCount),
+            'systemReportCount' => number_format($systemReportCount),
+            'doctorProportion'  => $totalReportCount ? strval(round($doctorReportCount / $totalReportCount, 2) * 100) : 0,
+            'systemProportion'  => $totalReportCount ? strval(round($systemReportCount / $totalReportCount, 2) * 100) : 0,
+        ];
+
+        //随访
+        $doctorVisitRes   = $this->doctorVisit($hospitalId);
+        $systemVisitCount = $this->systemVisit($hospitalId);
+        $doctorArr   = [];
+        $visitArr   = [];
+        $doctorVisitCount = 0;
+        foreach ($doctorVisitRes as $k => $v) {
+            if ($k < 3) {
+                $doctorArr[]                     = $v['realName'];
+                $visitArr[]                     = $v['visitCount'];
+            } else {
+                $docName      = '其他';
+                $doctorArr[3] = $docName;
+                $otherCount   = isset($visitArr[3]) ? $visitArr[3] : 0;
+                $visitArr[3] = $v['visitCount'] + $otherCount;
+            }
+            $doctorVisitCount += $v['visitCount'];
+        }
+        $totalVisitCount = $doctorVisitCount + $systemVisitCount;
+        $visitRes        = [
+            'doctorChartRes'   => ['doctorArr' => $doctorArr, 'list' => $visitArr],
+            'doctorVisitCount' => number_format($doctorVisitCount),
+            'totalVisitCount'  => number_format($totalVisitCount),
+            'systemVisitCount' => number_format($systemVisitCount),
+            'doctorProportion' => $totalVisitCount ? strval(round($doctorVisitCount / $totalVisitCount, 2) * 100) : 0,
+            'systemProportion' => $totalVisitCount ? strval(round($systemVisitCount / $totalVisitCount, 2) * 100) : 0,
+        ];
+
         Cache::store('redis')->set(
             sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId),
             $totalRegisterCount,
@@ -652,7 +707,9 @@ class DataService
             'gdmDiseaseUserCount'      => number_format($diseaseUserCount),
             'gdmDiseaseUserCoverage'   => $totalRegisterCount ? strval(round($diseaseReportUserCount / $totalRegisterCount, 2) * 100) : 0,
             'gdmDiseaseReportCoverage' => $diseaseReportUserCount ? strval(round($diseaseUserCount / $diseaseReportUserCount, 2) * 100) : 0,
-            'toolsRes'                 => $toolsRes
+            'toolsRes'                 => $toolsRes,
+            'reportRes'                => $reportRes,
+            'visitRes'                 => $visitRes
         ];
     }
 
@@ -660,14 +717,14 @@ class DataService
     private function cage($hospitalId = 0)
     {
         $where = ['hospital.id' => $hospitalId];
-        $field = "count(DISTINCT consumer.id) registerCount, count(DISTINCT report.consumer_id) reportCount";
+        $field = "count(DISTINCT consumer.id) registerCount, count(DISTINCT report.consumer_id) reportCount, count(report.id) totalReportCount";
 
         return Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
-            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and report.is_delete = 0')
             ->where($where)->field($field)->find();
 
     }
@@ -797,6 +854,72 @@ class DataService
             ->where($where)->field($field)->find();
     }
 
+    //医生工作 - 报告 & 随访
+    private function doctorReport($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $where = ['hospital.id' => $hospitalId];
+        $field = "doctor.id, doctor.real_name realName, count(report.id) reportCount ";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_wx_doctor_info doctor', 'doctor.hospital_id = hospital.id and doctor.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.doctor_id = doctor.id and report.is_delete = 0 and report.is_save = 1')
+            ->where($where)->group('doctor.id')->order('reportCount desc')->field($field)->select();
+    }
+
+    private function systemReport($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $sql = "SELECT  
+             count(report.id) reportCount 
+            FROM `t_hospital` `hospital` 
+            INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+            INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+            INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+            INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+            INNER JOIN `t_common_consumer_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 
+            WHERE  `hospital`.`id` = {$hospitalId}  and ( report.doctor_id = 0 or report.doctor_id is NULL )";
+
+        $res = (new Weixin())->queryBySql($sql);
+
+        return $res ? $res[0]['reportCount'] : 0;
+    }
+
+    //随访
+    private function doctorVisit($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $where = ['hospital.id' => $hospitalId];
+        $field = "doctor.id, doctor.real_name realName, count(visit.id) visitCount ";
+
+        return Db::table('t_hospital')->alias('hospital')
+            ->join('t_wx_doctor_info doctor', 'doctor.hospital_id = hospital.id and doctor.is_delete = 0')
+            ->join('t_consumer_visit visit', 'visit.create_by = doctor.id and visit.is_delete = 0 ')
+            ->where($where)->group('doctor.id')->order('visitCount desc')->field($field)->select();
+    }
+
+    private function systemVisit($hospitalId = 0)
+    {
+        if ( !$hospitalId) return [];
+
+        $sql = "SELECT  
+             count(visit.id) visitCount 
+            FROM `t_hospital` `hospital` 
+            INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+            INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+            INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+            INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+            INNER JOIN `t_consumer_visit` `visit` ON `visit`.`consumer_id`=consumer.id and visit.is_delete = 0 
+            WHERE  `hospital`.`id` = {$hospitalId}  and ( visit.create_by = 0 or visit.create_by is NULL )";
+
+        $res = (new Weixin())->queryBySql($sql);
+
+        return $res ? $res[0]['visitCount'] : 0;
+    }
+
     /**
      * 用户注册趋势
      */
@@ -841,8 +964,9 @@ class DataService
         $total = $res ? array_sum(array_column($res, 'count')) : 0;
 
         return [
-            'list' => $res,
-            'avg'  => $res ? number_format(ceil($total / count($res))) : 0
+            'list'    => array_column($res, 'count'),
+            'dateArr' => array_column($res, 'date'),
+            'avg'     => $res ? number_format(ceil($total / count($res))) : 0
         ];
     }
 
@@ -910,57 +1034,56 @@ class DataService
 
         $dateArr = array_unique(array_column($res, 'date'));
         $typeArr = array_unique(array_column($res, 'reportType'));
-        $popRes  = [];
-        $tRes    = [];
+//        $popRes  = [];
+        $tRes = [];
         foreach ($res as $r) {
-            $rCount                                       = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
-            $consumerId                                   = isset($popRes[$r['reportType']]['consumerId']) ? $popRes[$r['reportType']]['consumerId'] : [];
-            $cid                                          = $r['consumerId'] ? explode(',', $r['consumerId']) : [];
-            $cidArr                                       = array_unique(array_merge($consumerId, $cid));
-            $popRes[$r['reportType']]['reportCount']      = $r['reportCount'] + $rCount;
-            $popRes[$r['reportType']]['consumerId']       = $cidArr;
-            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 2) * 100) : 0;
-            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 2) * 100) : 0;
+//            $rCount                                       = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
+//            $consumerId                                   = isset($popRes[$r['reportType']]['consumerId']) ? $popRes[$r['reportType']]['consumerId'] : [];
+//            $cid                                          = $r['consumerId'] ? explode(',', $r['consumerId']) : [];
+//            $cidArr                                       = array_unique(array_merge($consumerId, $cid));
+//            $popRes[$r['reportType']]['reportCount']      = $r['reportCount'] + $rCount;
+//            $popRes[$r['reportType']]['consumerId']       = $cidArr;
+//            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 2) * 100) : 0;
+//            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 2) * 100) : 0;
 
-            $tCount                             = isset($tRes[$r['date']][$r['reportType']]) ? $tRes[$r['date']][$r['reportType']] : 0;
-            $tRes[$r['date']][$r['reportType']] = $r['reportCount'] + $tCount;
+            $tCount                             = isset($tRes[$r['reportType']][$r['date']]) ? $tRes[$r['reportType']][$r['date']] : 0;
+            $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
         }
 
         $chartRes = [];
-        foreach ($dateArr as $d) {
-            $row  = isset($tRes[$d]) ? $tRes[$d] : [];
+        foreach ($typeArr as $t) {
+            $row  = isset($tRes[$t]) ? $tRes[$t] : [];
             $item = [];
-            foreach ($typeArr as $t) {
-                $c      = isset($row[$t]) ? $row[$t] : 0;
-                $item[] = [
-                    'reportType' => $t,
-                    'value'      => $c
-                ];
+            foreach ($dateArr as $d) {
+                $item[] = isset($row[$d]) ? $row[$d] : 0;
             }
-            $chartRes[$d] = $item;
+            $chartRes[] = [
+                'typeName' => $t,
+                'res'      => $item
+            ];
         }
 
-        $reportPieRes = [];                 //报告类型饼状分布
-        $userPieRes   = [];                 //用户饼状分布
-        foreach ($popRes as $k => $v) {
-            $reportPieRes[] = [
-                'reportType' => $k,
-                'value'      => $v['reportCount'],
-                'proportion' => $v['reportProportion']
-            ];
-            $userPieRes[]   = [
-                'reportType' => $k,
-                'value'      => count($v['consumerId']),
-                'proportion' => $v['userProportion']
-            ];
-        }
+//        $reportPieRes = [];                 //报告类型饼状分布
+//        $userPieRes   = [];                 //用户饼状分布
+//        foreach ($popRes as $k => $v) {
+//            $reportPieRes[] = [
+//                'reportType' => $k,
+//                'value'      => $v['reportCount'],
+//                'proportion' => $v['reportProportion']
+//            ];
+//            $userPieRes[]   = [
+//                'reportType' => $k,
+//                'value'      => count($v['consumerId']),
+//                'proportion' => $v['userProportion']
+//            ];
+//        }
 
         return [
 //            'list'         => $res,
-            'dateArr'      => array_values($dateArr),
-            'reportPieRes' => $reportPieRes,
-            'userChartRes' => $userPieRes,
-            '$chartRes'    => $chartRes
+            'dateArr'  => array_values($dateArr),
+//            'reportPieRes' => $reportPieRes,
+//            'userChartRes' => $userPieRes,
+            'chartRes' => $chartRes
         ];
     }
 }
