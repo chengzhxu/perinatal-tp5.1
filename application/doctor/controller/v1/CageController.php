@@ -17,9 +17,9 @@ class CageController
      */
     public function index(Request $request)
     {
-        $hospitalId = $request->get('hospitalId');
+        $hospitalCode = $request->get('hospitalCode');
 
-        $data = (new CageService())->cageData($hospitalId);
+        $data = (new CageService())->cageData($hospitalCode);
 
         self::returnMsg(200, $data);
     }
@@ -39,7 +39,8 @@ class CageController
     /**
      * 报告类型分布
      */
-    public function reportData(Request $request){
+    public function reportData(Request $request)
+    {
         $params = $request->param();
 
         $result = (new CageService())->reportData($params);

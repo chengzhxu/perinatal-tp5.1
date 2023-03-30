@@ -12,9 +12,10 @@ class CageService
     /**
      * 驾驶舱
      */
-    public function cageData($hospitalId = 0)
+    public function cageData($hospitalCode = NULL)
     {
-        if ( !$hospitalId) return [];
+        $hospitalId = $this->decryptHospitalCode($hospitalCode);
+        if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
         $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
@@ -360,9 +361,10 @@ class CageService
      */
     public function registerTrend(array $params)
     {
-        $hospitalId = !empty($params['hospitalId']) ? $params['hospitalId'] : 0;
+        $hospitalCode = !empty($params['hospitalCode']) ? $params['hospitalCode'] : NULL;
+        $hospitalId   = $this->decryptHospitalCode($hospitalCode);
 
-        if ( !$hospitalId) return [];
+        if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
         $num       = -10;
         $type      = !empty($params['type']) ? $params['type'] : 0;      //分组类型 - 0：日；1：周；2：月
@@ -412,9 +414,10 @@ class CageService
      */
     public function reportData(array $params)
     {
-        $hospitalId = !empty($params['hospitalId']) ? $params['hospitalId'] : 0;
+        $hospitalCode = !empty($params['hospitalCode']) ? $params['hospitalCode'] : NULL;
+        $hospitalId   = $this->decryptHospitalCode($hospitalCode);
 
-        if ( !$hospitalId) return [];
+        if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
         $num       = -10;
         $type      = !empty($params['type']) ? $params['type'] : 0;      //分组类型 - 0：日；1：周；2：月
@@ -634,5 +637,16 @@ class CageService
                 GROUP BY report.weight_flag";
 
         return $model->queryBySql($sql);
+    }
+
+    private function decryptHospitalCode($hospitalCode = '')
+    {
+        if ( !$hospitalCode) return '';
+
+        $salt = config('app.hospital_cage_salt');
+
+        $decryptCode = base64_decode($hospitalCode);
+
+        return str_replace($salt, '', $decryptCode);
     }
 }
