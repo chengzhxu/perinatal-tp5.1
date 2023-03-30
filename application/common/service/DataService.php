@@ -588,8 +588,8 @@ class DataService
         $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
         $reportUserCount    = $res ? $res['reportCount'] : 0;
-        $totalReportCount   = $res ? $res['totalReportCount'] : 0;      //报告总数
-        $oneReportUser      = $this->havingOneReport($hospitalId);          //一次报告用户数
+//        $totalReportCount   = $res ? $res['totalReportCount'] : 0;      //报告总数
+        $oneReportUser = $this->havingOneReport($hospitalId);          //一次报告用户数
 
         $gdmHighRes          = $this->gdm($hospitalId);                         //gdm高危组
         $highUserCount       = $gdmHighRes ? $gdmHighRes['userCount'] : 0;
@@ -637,22 +637,24 @@ class DataService
         ];
 
         //医生开具报告
-        $doctorReportRes = $this->doctorReport($hospitalId);
-        $doctorArr       = [];
-        $reportArr       = [];
+        $doctorReportRes   = $this->doctorReport($hospitalId);
+        $doctorArr         = [];
+        $reportArr         = [];
+        $doctorReportCount = 0;
         foreach ($doctorReportRes as $k => $v) {
             if ($k < 3) {
-                $doctorArr[]                     = $v['realName'];
-                $reportArr[]                     = $v['reportCount'];
+                $doctorArr[] = $v['realName'];
+                $reportArr[] = $v['reportCount'];
             } else {
                 $docName      = '其他';
                 $doctorArr[3] = $docName;
                 $otherCount   = isset($reportArr[3]) ? $reportArr[3] : 0;
                 $reportArr[3] = $v['reportCount'] + $otherCount;
             }
+            $doctorReportCount += $v['reportCount'];
         }
         $systemReportCount = $this->systemReport($hospitalId);              //系统报告数
-        $doctorReportCount = $totalReportCount - $systemReportCount;
+        $totalReportCount  = $systemReportCount + $doctorReportCount;
         $reportRes         = [
             'doctorChartRes'    => ['doctorArr' => $doctorArr, 'list' => $reportArr],
             'totalReportCount'  => number_format($totalReportCount),
@@ -665,18 +667,18 @@ class DataService
         //随访
         $doctorVisitRes   = $this->doctorVisit($hospitalId);
         $systemVisitCount = $this->systemVisit($hospitalId);
-        $doctorArr   = [];
-        $visitArr   = [];
+        $doctorArr        = [];
+        $visitArr         = [];
         $doctorVisitCount = 0;
         foreach ($doctorVisitRes as $k => $v) {
             if ($k < 3) {
-                $doctorArr[]                     = $v['realName'];
-                $visitArr[]                     = $v['visitCount'];
+                $doctorArr[] = $v['realName'];
+                $visitArr[]  = $v['visitCount'];
             } else {
                 $docName      = '其他';
                 $doctorArr[3] = $docName;
                 $otherCount   = isset($visitArr[3]) ? $visitArr[3] : 0;
-                $visitArr[3] = $v['visitCount'] + $otherCount;
+                $visitArr[3]  = $v['visitCount'] + $otherCount;
             }
             $doctorVisitCount += $v['visitCount'];
         }
@@ -879,13 +881,14 @@ class DataService
             INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
             INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
             INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
-            INNER JOIN `t_common_consumer_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 
+            INNER JOIN `t_common_consumer_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
             WHERE  `hospital`.`id` = {$hospitalId}  and ( report.doctor_id = 0 or report.doctor_id is NULL )";
 
         $res = (new Weixin())->queryBySql($sql);
 
         return $res ? $res[0]['reportCount'] : 0;
     }
+
 
     //随访
     private function doctorVisit($hospitalId = 0)
@@ -1016,7 +1019,8 @@ class DataService
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportType, 
                     count(report.id) reportCount,
-                    GROUP_CONCAT(DISTINCT consumer.id ) consumerId";
+                    GROUP_CONCAT(DISTINCT consumer.id ) consumerId,
+                    count(DISTINCT consumer.id) consumerCount";
         $res   = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
@@ -1030,7 +1034,7 @@ class DataService
             $regRes        = $this->cage($hospitalId);
             $registerCount = $regRes ? $regRes['registerCount'] : 0;
         }
-        $reportCount = array_sum(array_column($res, 'reportCount'));
+//        $reportCount = array_sum(array_column($res, 'reportCount'));
 
         $dateArr = array_unique(array_column($res, 'date'));
         $typeArr = array_unique(array_column($res, 'reportType'));
@@ -1048,6 +1052,30 @@ class DataService
 
             $tCount                             = isset($tRes[$r['reportType']][$r['date']]) ? $tRes[$r['reportType']][$r['date']] : 0;
             $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
+        }
+
+        $gdmGroupRes = $this->gdmGroupData($hospitalId, $startDate, $endDate);
+        $gdmGroup    = [];
+        $gdmList     = [];
+        foreach ($gdmGroupRes as $r) {
+            $gdmGroup[] = $r['currentGroup'];
+            $gdmList[]  = $r['userCount'];
+        }
+
+        $riskGroupRes = $this->riskGroupData($hospitalId, $startDate, $endDate);
+        $riskGroup    = [];
+        $riskList     = [];
+        foreach ($riskGroupRes as $r) {
+            $riskGroup[] = $r['currentGroup'];
+            $riskList[]  = $r['userCount'];
+        }
+
+        $weightGroupRes = $this->weightGroupData($hospitalId, $startDate, $endDate);
+        $weightGroup    = [];
+        $weightList     = [];
+        foreach ($weightGroupRes as $r) {
+            $weightGroup[] = $r['weightFlag'];
+            $weightList[]  = $r['userCount'];
         }
 
         $chartRes = [];
@@ -1080,10 +1108,88 @@ class DataService
 
         return [
 //            'list'         => $res,
-            'dateArr'  => array_values($dateArr),
+            'dateArr'            => array_values($dateArr),
 //            'reportPieRes' => $reportPieRes,
 //            'userChartRes' => $userPieRes,
-            'chartRes' => $chartRes
+            'chartRes'           => $chartRes,
+            'totalRegisterCount' => $registerCount,
+            'gdmGroupRes'        => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
+            'riskGroupRes'       => ['riskGroup' => $riskGroup, 'list' => $riskList],
+            'weightGroupRes'     => ['weightGroup' => $weightGroup, 'list' => $weightList],
         ];
+    }
+
+    //gdm报告分组统计
+    private function gdmGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    {
+        if ( !$hospitalId) return [];
+
+        $sql = "SELECT  
+                case report.current_group
+                    when 'disease_group' then '疾病组' 
+                    when 'high_risk_group' then '高危组' 
+                    when 'low_risk_group' then '低危组' 
+                    when 'other_disease_group' then '其他疾病组'  
+                    else '' end as currentGroup, 
+                 count(DISTINCT report.consumer_id) userCount 
+                FROM `t_hospital` `hospital` 
+                INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+                INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+                INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+                INNER JOIN `t_log_intervention` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1 
+                WHERE  `hospital`.`id` = {$hospitalId}  and report.pregnancy_state = 'pregnant' and report.extra_type = 0 
+                and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
+                GROUP BY report.current_group";
+
+        return (new Weixin())->queryBySql($sql);
+    }
+
+    //营养高危报告分组统计
+    private function riskGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    {
+        if ( !$hospitalId) return [];
+
+        $sql = "SELECT  
+                case report.group_label
+                     when 'low_risk_group' then '低危' 
+                    when 'high_risk_group' then '高危'
+                    else '' end as currentGroup, 
+                 count(DISTINCT report.consumer_id) userCount 
+                FROM `t_hospital` `hospital` 
+                INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+                INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+                INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+                INNER JOIN `t_risk_screening_result` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
+                WHERE  `hospital`.`id` = {$hospitalId}  
+                and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
+                GROUP BY report.group_label";
+
+        return (new Weixin())->queryBySql($sql);
+    }
+
+    //营养高危报告分组统计
+    private function weightGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL)
+    {
+        if ( !$hospitalId) return [];
+
+        $sql = "SELECT  
+                case report.weight_flag
+                     when 1 then '低体重' 
+                    when 2 then '超重' 
+                    else '正常' end as weightFlag, 
+                 count(DISTINCT report.consumer_id) userCount 
+                FROM `t_hospital` `hospital` 
+                INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+                INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+                INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+                INNER JOIN `t_weight_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
+                WHERE  `hospital`.`id` = {$hospitalId}  
+                and report.create_time >= '{$startDate}' and report.create_time <= '{$endDate}'
+                GROUP BY report.weight_flag";
+
+        return (new Weixin())->queryBySql($sql);
     }
 }
