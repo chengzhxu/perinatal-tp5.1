@@ -31,6 +31,12 @@ class CageService
         $diseaseUserCount       = $gdmDiseaseRes ? $gdmDiseaseRes['userCount'] : 0;
         $diseaseReportUserCount = $gdmDiseaseRes ? $gdmDiseaseRes['reportCount'] : 0;
 
+        $model                   = new Weixin();
+        $beforeHighGroupCount    = $this->beforeGdmHigh($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //曾经有过高危
+        $beforeDiseaseGroupCount = $this->beforeGdmHigh($hospitalId, Constant::DISEASE_GROUP, $model);  //曾经有过疾病组
+        $gdmHigh2Low             = $this->beforeGdmGroup($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //当前低危&曾经有过高危
+        $gdmDisease2Low          = $this->beforeGdmGroup($hospitalId, Constant::DISEASE_GROUP, $model);  //当前低危&曾经有过疾病组
+
         //工具记录
         $weightRes       = $this->weightData($hospitalId);        //体重
         $weightUserCount = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
@@ -137,6 +143,8 @@ class CageService
             'oneReportUserCount'       => number_format($oneReportUser),
             'moreReportUserCount'      => number_format($reportUserCount - $oneReportUser),
             'gdmHighUserCount'         => number_format($highUserCount),
+            'gdmHighImCoverage'        => $beforeHighGroupCount ? strval(round($gdmHigh2Low / $beforeHighGroupCount, 2) * 100) : 0,
+            'gdmDiseaseImCoverage'     => $beforeDiseaseGroupCount ? strval(round($gdmDisease2Low / $beforeDiseaseGroupCount, 2) * 100) : 0,
             'gdmHighUserCoverage'      => $totalRegisterCount ? strval(round($highReportUserCount / $totalRegisterCount, 2) * 100) : 0,
             'gdmHighReportCoverage'    => $highReportUserCount ? strval(round($highUserCount / $highReportUserCount, 2) * 100) : 0,
             'gdmDiseaseUserCount'      => number_format($diseaseUserCount),
@@ -195,6 +203,50 @@ class CageService
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'")
             ->where($where)->field($field)->find();
+    }
+
+    private function beforeGdmGroup($hospitalId = 0, $group = Constant::HIGH_RISK_GROUP, $model = NULL)
+    {
+        if ( !$hospitalId) return [];
+
+        if ( !$model) $model = new Weixin();
+
+        $sql = "SELECT  
+                 count(DISTINCT log.consumer_id) userCount 
+                FROM `t_hospital` `hospital` 
+                INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+                INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+                INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+                INNER JOIN `t_log_group` `log` ON `log`.`consumer_id`=consumer.id and log.is_delete = 0
+                WHERE  `hospital`.`id` = {$hospitalId} and consumer.group_label = 'low_risk_group' 
+                and (log.group_label = '{$group}' or log.original_group_label = '$group')";
+
+        $res = $model->queryBySql($sql);
+
+        return $res ? $res[0]['userCount'] : 0;
+    }
+
+    private function beforeGdmHigh($hospitalId = 0, $group = Constant::HIGH_RISK_GROUP, $model = NULL)
+    {
+        if ( !$hospitalId) return [];
+
+        if ( !$model) $model = new Weixin();
+
+        $sql = "SELECT  
+                 count(DISTINCT log.consumer_id) userCount 
+                FROM `t_hospital` `hospital` 
+                INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
+                INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
+                INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
+                INNER JOIN `t_log_group` `log` ON `log`.`consumer_id`=consumer.id and log.is_delete = 0
+                WHERE  `hospital`.`id` = {$hospitalId} 
+                and (log.group_label = '{$group}' or log.original_group_label = '$group')";
+
+        $res = $model->queryBySql($sql);
+
+        return $res ? $res[0]['userCount'] : 0;
     }
 
     //体重
