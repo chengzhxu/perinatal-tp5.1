@@ -90,14 +90,6 @@ class ClientController extends UserInfoController
         $result['dayReportCount']    = $dataService->reportCount($this->userInfo['hospital_id'], 'day');
         $result['dayPushVisitCount'] = $dataService->visitCount($this->userInfo['hospital_id'], 'day');
 
-        $model               = new Weixin();
-        $flagWhere           = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
-        $storeFlag           = $model->queryCommon('t_hospital_store_config', $flagWhere, 'id');
-        $result['storeFlag'] = $storeFlag ? 1 : 0;              //商城标识
-
-        $cageFlag           = $model->queryCommon('t_hospital_cage_config', $flagWhere, 'id');
-        $result['cageFlag'] = $cageFlag ? 1 : 0;              //驾驶舱标识
-
         self::returnMsg(200, $result);
     }
 
