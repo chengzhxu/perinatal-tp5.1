@@ -144,7 +144,7 @@ class LoginController
             ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0, 'is_admin' => 1]
         );
 
-        $flagWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
+        $flagWhere = ['hospital_id' => $data['hospitalId'], 'is_enable' => 1];
         $storeFlag = $weiXin->queryCommon('t_hospital_store_config', $flagWhere, 'id'); //商城标识
         $cageFlag  = $weiXin->queryCommon('t_hospital_cage_config', $flagWhere, 'id'); //驾驶舱标识
 
