@@ -167,7 +167,7 @@ class CageService
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
-            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and report.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and report.is_delete = 0', 'left')
             ->where($where)->field($field)->find();
 
     }
@@ -201,7 +201,7 @@ class CageService
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
-            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'")
+            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'", 'left')
             ->where($where)->field($field)->find();
     }
 
@@ -517,7 +517,7 @@ class CageService
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
-            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0")
+            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0", 'left')
             ->where($where)->group("{$group}, report.type")->field($field)->select();
 
         $registerCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId));
