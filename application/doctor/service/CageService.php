@@ -74,50 +74,25 @@ class CageService
             'bpUserAvg'       => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
         ];
 
-        //医生开具报告
-        $limit             = 3;
-        $doctorReportRes   = $this->doctorReport($hospitalId);
-        $doctorArr         = [];
-        $reportArr         = [];
-        $doctorReportCount = 0;
-        foreach ($doctorReportRes as $k => $v) {
-            if ($k < $limit) {
-                $doctorArr[] = $v['realName'];
-                $reportArr[] = $v['reportCount'];
-            } else {
-                $docName           = '其他';
-                $doctorArr[$limit] = $docName;
-                $otherCount        = isset($reportArr[$limit]) ? $reportArr[$limit] : 0;
-                $reportArr[$limit] = $v['reportCount'] + $otherCount;
-            }
-            $doctorReportCount += $v['reportCount'];
-        }
-        $systemReportCount = $this->systemReport($hospitalId);              //系统报告数
-        $totalReportCount  = $systemReportCount + $doctorReportCount;
-        $reportRes         = [
-            'doctorChartRes'    => ['doctorArr' => $doctorArr, 'list' => $reportArr],
-            'totalReportCount'  => number_format($totalReportCount),
-            'doctorReportCount' => number_format($doctorReportCount),
-            'systemReportCount' => number_format($systemReportCount),
-            'doctorProportion'  => $totalReportCount ? strval(round($doctorReportCount / $totalReportCount, 2) * 100) : 0,
-            'systemProportion'  => $totalReportCount ? strval(round($systemReportCount / $totalReportCount, 2) * 100) : 0,
-        ];
-
+        $limit = 3;
         //随访
         $doctorVisitRes   = $this->doctorVisit($hospitalId);
         $systemVisitCount = $this->systemVisit($hospitalId);
         $doctorArr        = [];
         $visitArr         = [];
         $doctorVisitCount = 0;
+        $dArr             = [];
         foreach ($doctorVisitRes as $k => $v) {
             if ($k < $limit) {
-                $doctorArr[] = $v['realName'];
-                $visitArr[]  = $v['visitCount'];
+                $doctorArr[]          = $v['realName'];
+                $visitArr[]           = $v['visitCount'];
+                $dArr[$v['realName']] = $v['visitCount'];
             } else {
                 $docName           = '其他';
                 $doctorArr[$limit] = $docName;
                 $otherCount        = isset($visitArr[$limit]) ? $visitArr[$limit] : 0;
                 $visitArr[$limit]  = $v['visitCount'] + $otherCount;
+                $dArr[$docName]    = $v['visitCount'] + $otherCount;
             }
             $doctorVisitCount += $v['visitCount'];
         }
@@ -129,6 +104,36 @@ class CageService
             'systemVisitCount' => number_format($systemVisitCount),
             'doctorProportion' => $totalVisitCount ? strval(round($doctorVisitCount / $totalVisitCount, 2) * 100) : 0,
             'systemProportion' => $totalVisitCount ? strval(round($systemVisitCount / $totalVisitCount, 2) * 100) : 0,
+        ];
+        //医生开具报告
+        $doctorReportRes   = $this->doctorReport($hospitalId);
+        $doctorArr         = [];
+        $reportArr         = [];
+        $doctorReportCount = 0;
+        $vArr              = [];
+        foreach ($doctorReportRes as $k => $v) {
+            if ($k < $limit) {
+                $doctorArr[] = $v['realName'];
+                $reportArr[] = $v['reportCount'];
+                $vArr[]      = isset($dArr[$v['realName']]) ? $dArr[$v['realName']] : 0;
+            } else {
+                $docName           = '其他';
+                $doctorArr[$limit] = $docName;
+                $otherCount        = isset($reportArr[$limit]) ? $reportArr[$limit] : 0;
+                $reportArr[$limit] = $v['reportCount'] + $otherCount;
+                $vArr[]            = isset($dArr[$docName]) ? $dArr[$docName] : 0;
+            }
+            $doctorReportCount += $v['reportCount'];
+        }
+        $systemReportCount = $this->systemReport($hospitalId);              //系统报告数
+        $totalReportCount  = $systemReportCount + $doctorReportCount;
+        $reportRes         = [
+            'doctorChartRes'    => ['doctorArr' => $doctorArr, 'list' => $reportArr, 'visitList' => $vArr],
+            'totalReportCount'  => number_format($totalReportCount),
+            'doctorReportCount' => number_format($doctorReportCount),
+            'systemReportCount' => number_format($systemReportCount),
+            'doctorProportion'  => $totalReportCount ? strval(round($doctorReportCount / $totalReportCount, 2) * 100) : 0,
+            'systemProportion'  => $totalReportCount ? strval(round($systemReportCount / $totalReportCount, 2) * 100) : 0,
         ];
 
         Cache::store('redis')->set(
