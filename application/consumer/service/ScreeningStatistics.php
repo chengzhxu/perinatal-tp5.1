@@ -43,7 +43,7 @@ class ScreeningStatistics
         if ( !empty($item)) {
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
-                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
+                ['type' => 1, 'is_delete' => 0, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
             )->find();
             !empty($msg) && $result['diyMsg'] = $msg['push_text'];
         }
@@ -65,7 +65,7 @@ class ScreeningStatistics
             $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
-                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
+                ['type' => 1, 'is_delete' => 0, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['current_group']]
             )->find();
             !empty($msg) && $result['diyMsg'] = $msg['push_text'];
         }
@@ -85,7 +85,7 @@ class ScreeningStatistics
             $result['isSave'] = 1;
             $item['is_send'] == 1 && $result['isReady'] = 1;
             $msg = EvalPushTemplateModel::where(
-                ['type' => 2, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['group_label']]
+                ['type' => 1, 'is_delete' => 0, 'rel_outpatient_id' => $outpatientId, 'group_label' => $item['group_label']]
             )->find();
             !empty($msg) && $result['diyMsg'] = $msg['push_text'];
         }
