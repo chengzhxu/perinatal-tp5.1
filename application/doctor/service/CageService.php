@@ -482,16 +482,14 @@ class CageService
         $endDate   = !empty($params['endDate']) ? $params['endDate'] : date('Y-m-d H:i:s');
         switch ($type) {
             case 0:             //日
-                $group = " date_format(report.report_date, '%Y-%m-%d') ";
-                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " day"));
+                if ( !$startDate) $startDate = date('Y-m-d');
                 break;
             case 1:             //周
-                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " weeks"));
-                $group = " date_format(report.report_date, '%Y%u') ";
+                $day = date('w');
+                if ( !$startDate) $startDate = date('Y-m-d', strtotime('-' . $day . ' days'));
                 break;
             case 2:             //月
-                $group = " date_format(report.report_date, '%Y-%m') ";
-                if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " month"));
+                if ( !$startDate) $startDate = date('Y-m-01');
 
                 break;
         }
@@ -501,8 +499,7 @@ class CageService
             ['report.report_date', '>=', $startDate],
             ['report.report_date', '<=', $endDate],
         ];
-        $field = " {$group} date, 
-                    case report.type 
+        $field = "  case report.type 
                     when 'weight' then '孕期体重增长干预指导' 
                     when 'risk' then '营养风险筛查及干预指导' 
                     when 'pregnancyEvaluation' then '孕前营养风险筛查及干预指导' 
@@ -514,40 +511,19 @@ class CageService
                     when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportType, 
-                    count(report.id) reportCount,
-                    GROUP_CONCAT(DISTINCT consumer.id ) consumerId,
-                    count(DISTINCT consumer.id) consumerCount";
+                    count(report.id) reportCount";
         $res   = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0", 'left')
-            ->where($where)->group("{$group}, report.type")->field($field)->select();
+            ->where($where)->group("report.type")->field($field)->select();
 
         $registerCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT, $hospitalId));
         if ( !$registerCount) {
             $regRes        = $this->cage($hospitalId);
             $registerCount = $regRes ? $regRes['registerCount'] : 0;
-        }
-//        $reportCount = array_sum(array_column($res, 'reportCount'));
-
-//        $dateArr = array_unique(array_column($res, 'date'));
-        $typeArr = array_unique(array_column($res, 'reportType'));
-        $popRes  = [];
-//        $tRes = [];
-        foreach ($res as $r) {
-            $rCount = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
-//            $consumerId                                   = isset($popRes[$r['reportType']]['consumerId']) ? $popRes[$r['reportType']]['consumerId'] : [];
-//            $cid                                          = $r['consumerId'] ? explode(',', $r['consumerId']) : [];
-//            $cidArr                                       = array_unique(array_merge($consumerId, $cid));
-            $popRes[$r['reportType']]['reportCount'] = $r['reportCount'] + $rCount;
-//            $popRes[$r['reportType']]['consumerId']       = $cidArr;
-//            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 2) * 100) : 0;
-//            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 2) * 100) : 0;
-
-//            $tCount                             = isset($tRes[$r['reportType']][$r['date']]) ? $tRes[$r['reportType']][$r['date']] : 0;
-//            $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
         }
 
         $model       = new Weixin();
@@ -575,41 +551,8 @@ class CageService
             $weightList[]  = $r['userCount'];
         }
 
-        $chartRes = [];
-//        foreach ($typeArr as $t) {
-//            $row  = isset($tRes[$t]) ? $tRes[$t] : [];
-//            $item = [];
-//            foreach ($dateArr as $d) {
-//                $item[] = isset($row[$d]) ? $row[$d] : 0;
-//            }
-//            $chartRes[] = [
-//                'typeName' => $t,
-//                'res'      => $item
-//            ];
-//        }
-
-        $reportPieRes = [];                 //报告类型饼状分布
-//        $userPieRes   = [];                 //用户饼状分布
-        foreach ($popRes as $k => $v) {
-            $reportPieRes[] = [
-                'reportType' => $k,
-                'value'      => $v['reportCount'],
-//                'proportion' => $v['reportProportion']
-            ];
-//            $userPieRes[]   = [
-//                'reportType' => $k,
-//                'value'      => count($v['consumerId']),
-//                'proportion' => $v['userProportion']
-//            ];
-        }
-
         return [
-//            'list'         => $res,
-//            'dateArr'            => array_values($dateArr),
-//            'reportPieRes' => $reportPieRes,
-//            'userChartRes' => $userPieRes,
-//            'chartRes'           => $chartRes,
-            'PieChartRes'        => ['reportType' => array_column($reportPieRes, 'reportType'), 'list' => array_column($reportPieRes, 'value')],
+            'PieChartRes'        => ['reportType' => array_column($res, 'reportType'), 'list' => array_column($res, 'reportCount')],
             'totalRegisterCount' => $registerCount,
             'gdmGroupRes'        => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
             'riskGroupRes'       => ['riskGroup' => $riskGroup, 'list' => $riskList],
