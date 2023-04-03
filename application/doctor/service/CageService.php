@@ -429,15 +429,15 @@ class CageService
         $endDate   = !empty($params['endDate']) ? $params['endDate'] : date('Y-m-d H:i:s');
         switch ($type) {
             case 0:             //日
-                $group = " date_format(consumer.reg_time, '%Y-%m-%d') ";
+                $group = " date_format(consumer.reg_time, '%Y.%m.%d') ";
                 if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " day"));
                 break;
             case 1:             //周
                 if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " weeks"));
-                $group = " date_format(consumer.reg_time, '%Y%u') ";
+                $group = " date_format(consumer.reg_time, '%Y第%u周') ";
                 break;
             case 2:             //月
-                $group = " date_format(consumer.reg_time, '%Y-%m') ";
+                $group = " date_format(consumer.reg_time, '%Y.%m') ";
                 if ( !$startDate) $startDate = date('Y-m-d', strtotime($num . " month"));
 
                 break;
