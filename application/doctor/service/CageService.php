@@ -532,22 +532,22 @@ class CageService
         }
 //        $reportCount = array_sum(array_column($res, 'reportCount'));
 
-        $dateArr = array_unique(array_column($res, 'date'));
+//        $dateArr = array_unique(array_column($res, 'date'));
         $typeArr = array_unique(array_column($res, 'reportType'));
-//        $popRes  = [];
-        $tRes = [];
+        $popRes  = [];
+//        $tRes = [];
         foreach ($res as $r) {
-//            $rCount                                       = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
+            $rCount = isset($popRes[$r['reportType']]['reportCount']) ? $popRes[$r['reportType']]['reportCount'] : 0;
 //            $consumerId                                   = isset($popRes[$r['reportType']]['consumerId']) ? $popRes[$r['reportType']]['consumerId'] : [];
 //            $cid                                          = $r['consumerId'] ? explode(',', $r['consumerId']) : [];
 //            $cidArr                                       = array_unique(array_merge($consumerId, $cid));
-//            $popRes[$r['reportType']]['reportCount']      = $r['reportCount'] + $rCount;
+            $popRes[$r['reportType']]['reportCount'] = $r['reportCount'] + $rCount;
 //            $popRes[$r['reportType']]['consumerId']       = $cidArr;
 //            $popRes[$r['reportType']]['reportProportion'] = $reportCount ? strval(round(($r['reportCount'] + $rCount) / $reportCount, 2) * 100) : 0;
 //            $popRes[$r['reportType']]['userProportion']   = $registerCount ? strval(round(count($cidArr) / $registerCount, 2) * 100) : 0;
 
-            $tCount                             = isset($tRes[$r['reportType']][$r['date']]) ? $tRes[$r['reportType']][$r['date']] : 0;
-            $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
+//            $tCount                             = isset($tRes[$r['reportType']][$r['date']]) ? $tRes[$r['reportType']][$r['date']] : 0;
+//            $tRes[$r['reportType']][$r['date']] = $r['reportCount'] + $tCount;
         }
 
         $model       = new Weixin();
@@ -576,39 +576,40 @@ class CageService
         }
 
         $chartRes = [];
-        foreach ($typeArr as $t) {
-            $row  = isset($tRes[$t]) ? $tRes[$t] : [];
-            $item = [];
-            foreach ($dateArr as $d) {
-                $item[] = isset($row[$d]) ? $row[$d] : 0;
-            }
-            $chartRes[] = [
-                'typeName' => $t,
-                'res'      => $item
-            ];
-        }
-
-//        $reportPieRes = [];                 //报告类型饼状分布
-//        $userPieRes   = [];                 //用户饼状分布
-//        foreach ($popRes as $k => $v) {
-//            $reportPieRes[] = [
-//                'reportType' => $k,
-//                'value'      => $v['reportCount'],
-//                'proportion' => $v['reportProportion']
+//        foreach ($typeArr as $t) {
+//            $row  = isset($tRes[$t]) ? $tRes[$t] : [];
+//            $item = [];
+//            foreach ($dateArr as $d) {
+//                $item[] = isset($row[$d]) ? $row[$d] : 0;
+//            }
+//            $chartRes[] = [
+//                'typeName' => $t,
+//                'res'      => $item
 //            ];
+//        }
+
+        $reportPieRes = [];                 //报告类型饼状分布
+//        $userPieRes   = [];                 //用户饼状分布
+        foreach ($popRes as $k => $v) {
+            $reportPieRes[] = [
+                'reportType' => $k,
+                'value'      => $v['reportCount'],
+//                'proportion' => $v['reportProportion']
+            ];
 //            $userPieRes[]   = [
 //                'reportType' => $k,
 //                'value'      => count($v['consumerId']),
 //                'proportion' => $v['userProportion']
 //            ];
-//        }
+        }
 
         return [
 //            'list'         => $res,
-            'dateArr'            => array_values($dateArr),
+//            'dateArr'            => array_values($dateArr),
 //            'reportPieRes' => $reportPieRes,
 //            'userChartRes' => $userPieRes,
-            'chartRes'           => $chartRes,
+//            'chartRes'           => $chartRes,
+            'PieChartRes'        => ['reportType' => array_column($reportPieRes, 'reportType'), 'list' => array_column($reportPieRes, 'value')],
             'totalRegisterCount' => $registerCount,
             'gdmGroupRes'        => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
             'riskGroupRes'       => ['riskGroup' => $riskGroup, 'list' => $riskList],
