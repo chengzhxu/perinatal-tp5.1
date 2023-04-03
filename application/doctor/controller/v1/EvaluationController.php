@@ -568,7 +568,7 @@ class EvaluationController extends UserInfoController
         if (empty($item)) {
             EvalPushTemplateModel::create($data);
         } else {
-            EvalPushTemplateModel::update($data, ['id' => $item['id']]);
+            EvalPushTemplateModel::update($data, $filter);
         }
 
         self::returnMsg();
