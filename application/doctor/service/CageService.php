@@ -476,21 +476,16 @@ class CageService
 
         if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
-        $num       = -10;
         $type      = !empty($params['type']) ? $params['type'] : 0;      //分组类型 - 0：日；1：周；2：月
-        $startDate = !empty($params['startDate']) ? $params['startDate'] : NULL;
-        $endDate   = !empty($params['endDate']) ? $params['endDate'] : date('Y-m-d H:i:s');
+        $endDate   = date('Y-m-d H:i:s');
+        $startDate = date('Y-m-d');
         switch ($type) {
-            case 0:             //日
-                if ( !$startDate) $startDate = date('Y-m-d');
-                break;
             case 1:             //周
-                $day = date('w');
-                if ( !$startDate) $startDate = date('Y-m-d', strtotime('-' . $day . ' days'));
+                $day       = date('w');
+                $startDate = date('Y-m-d', strtotime('-' . $day . ' days'));
                 break;
             case 2:             //月
-                if ( !$startDate) $startDate = date('Y-m-01');
-
+                $startDate = date('Y-m-01');
                 break;
         }
 
