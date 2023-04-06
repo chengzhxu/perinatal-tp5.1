@@ -558,6 +558,11 @@ class Constant
             'content' => '亲爱的孕妈妈，你的在线评估已完成～',
             'isSend'  => 1,
         ],
+        'pregnant_teach_schema_template'              => [
+            'title'   => '孕育科教',
+            'content' => '亲爱的孕妈妈，建议您按时参加孕育科教课程，以帮助您更好的管理自身及胎儿健康！',
+            'isSend'  => 1,
+        ],
     ];
 
     const PREGNANCY_STATE = [
@@ -825,4 +830,9 @@ class Constant
     const HOSPITAL_SERVICE_TEXT = '本院暂未开通';
 
     const CONSUMER_BIRTHS_ENUM = ['', '单胎', '双胎', '三胎及以上'];
+
+    const PREGNANT_TEACH_CATEGORY_HOSPITAL_MENU = 'pregnant:teach:category:hospital:menu:%s';
+    const PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN = 'pregnant:teach:category:hospital:%s:children:%s';
+
+    const PREGNANT_TEACH_SCHEMA_TEMPLATE = 'pregnant_teach_schema_template';
 }

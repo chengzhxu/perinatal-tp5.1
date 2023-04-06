@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\admin\model\HospitalModel;
 use app\common\model\ConsumerVisitModel;
 use app\common\model\LogGroupModel;
+use app\common\model\TeachHospitalModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;

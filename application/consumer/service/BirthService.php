@@ -203,6 +203,8 @@ class BirthService
             ['tab' => 't_log_send', 'gapCol' => ''],
             ['tab' => 't_log_view', 'gapCol' => ''],
             ['tab' => 't_log_evaluation_time', 'gapCol' => ''],
+            ['tab' => 't_pregnant_teach_consumer_custom', 'gapCol' => ''],
+            ['tab' => 't_pregnant_teach_print', 'gapCol' => ''],
         ];
     }
 

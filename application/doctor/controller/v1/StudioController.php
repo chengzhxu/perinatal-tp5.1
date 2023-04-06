@@ -829,6 +829,12 @@ class StudioController extends UserInfoController
             $clinicalList             = $clinicalModel->selectClinicalByDelivery($consumerId, $birthId);
             $userInfo['clinicalList'] = $clinicalList;
 
+            //当前状态
+            list($haveDelivery, $stage, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($consumerId);
+            $userInfo['haveDelivery'] = $haveDelivery;
+            $userInfo['currentStage'] = $stage;
+            $userInfo['deliveryDate'] = $deliveryDate;
+
             self::returnMsg(200, $userInfo);
         }
     }

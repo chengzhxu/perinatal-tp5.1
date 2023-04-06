@@ -39,6 +39,8 @@ Route::group(
         Route::rule('/menu/createWxMenu', 'doctor/:version.menu/createWxMenu', 'post|options');
         //微信发送模板消息定时任务
         Route::rule('/sendWxTemplateMsg', 'doctor/:version.send/sendWxTemplateMsg', 'get|options');
+        //刷新医院科教菜单（redis）
+        Route::rule('/hospital/category/refresh', 'doctor/:version.menu/refreshTeachCategory', 'get|options');
     }
 )->middleware('log');
 
@@ -701,4 +703,13 @@ Route::group(['name' => ':version/doctor/blood/pressure'], function () {
 Route::group(['name' => ':version/doctor/dict/control'], function () {
     Route::rule('lists', 'doctor/:version.hospitalDict/getControlItemList', 'get|options');     //模块权限列表
     Route::rule('make', 'doctor/:version.hospitalDict/makeControlItem', 'post|options');     //模块权限控制
+})->middleware(['log']);
+
+//孕育科教
+Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
+    Route::rule('category', 'doctor/:version.PregnantTeach/getTeachCategory', 'get|options');     //科教菜单
+    Route::rule('schema', 'doctor/:version.PregnantTeach/getTeachSchema', 'get|options');     //科教 schema
+    Route::rule('video', 'doctor/:version.PregnantTeach/getVideoBySchema', 'get|options');     //schema - video
+    Route::rule('send', 'doctor/:version.PregnantTeach/sendSchema', 'post|options');     //发送 schema
+    Route::rule('print', 'doctor/:version.PregnantTeach/printSchema', 'post|options');     //打印 schema
 })->middleware(['log']);
