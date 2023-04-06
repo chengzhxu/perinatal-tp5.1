@@ -23,15 +23,18 @@ class CageService
 //        $totalReportCount   = $res ? $res['totalReportCount'] : 0;      //报告总数
         $oneReportUser = $this->havingOneReport($hospitalId);          //一次报告用户数
 
-        $gdmHighRes          = $this->gdm($hospitalId);                         //gdm高危组
-        $highUserCount       = $gdmHighRes ? $gdmHighRes['userCount'] : 0;
-        $highReportUserCount = $gdmHighRes ? $gdmHighRes['reportCount'] : 0;
-
-        $gdmDiseaseRes          = $this->gdm($hospitalId, Constant::DISEASE_GROUP);     //gdm疾病组
-        $diseaseUserCount       = $gdmDiseaseRes ? $gdmDiseaseRes['userCount'] : 0;
-        $diseaseReportUserCount = $gdmDiseaseRes ? $gdmDiseaseRes['reportCount'] : 0;
+        //分组统计
+        $groupRes = $this->groupLabel($hospitalId);
+        $groupHighUserCount = 0;
+        $groupDiseaseUserCount = 0;
+        foreach ($groupRes as $g){
+           if($g['group_label'] == 'high_risk_group') $groupHighUserCount = $g['userCount'];
+           if($g['group_label'] == 'disease_group') $groupDiseaseUserCount = $g['userCount'];
+        }
 
         $model                   = new Weixin();
+        $gdmReportCount          = $this->gdm($hospitalId, $model);                         //gdm 报告
+
         $beforeHighGroupCount    = $this->beforeGdmHigh($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //曾经有过高危
         $beforeDiseaseGroupCount = $this->beforeGdmHigh($hospitalId, Constant::DISEASE_GROUP, $model);  //曾经有过疾病组
         $gdmHigh2Low             = $this->beforeGdmGroup($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //当前低危&曾经有过高危
@@ -147,14 +150,14 @@ class CageService
             'reportUserCount'          => number_format($reportUserCount),
             'oneReportUserCount'       => number_format($oneReportUser),
             'moreReportUserCount'      => number_format($reportUserCount - $oneReportUser),
-            'gdmHighUserCount'         => number_format($highUserCount),
+            'gdmHighUserCount'         => number_format($groupHighUserCount),
             'gdmHighImCoverage'        => $beforeHighGroupCount ? strval(round($gdmHigh2Low / $beforeHighGroupCount, 2) * 100) : 0,
             'gdmDiseaseImCoverage'     => $beforeDiseaseGroupCount ? strval(round($gdmDisease2Low / $beforeDiseaseGroupCount, 2) * 100) : 0,
-            'gdmHighUserCoverage'      => $totalRegisterCount ? strval(round($highReportUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'gdmHighReportCoverage'    => $highReportUserCount ? strval(round($highUserCount / $highReportUserCount, 2) * 100) : 0,
-            'gdmDiseaseUserCount'      => number_format($diseaseUserCount),
-            'gdmDiseaseUserCoverage'   => $totalRegisterCount ? strval(round($diseaseReportUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'gdmDiseaseReportCoverage' => $diseaseReportUserCount ? strval(round($diseaseUserCount / $diseaseReportUserCount, 2) * 100) : 0,
+            'gdmHighUserCoverage'      => $totalRegisterCount ? strval(round($gdmReportCount / $totalRegisterCount, 2) * 100) : 0,
+            'gdmHighReportCoverage'    => $gdmReportCount ? strval(round($groupHighUserCount / $gdmReportCount, 2) * 100) : 0,
+            'gdmDiseaseUserCount'      => number_format($groupDiseaseUserCount),
+            'gdmDiseaseUserCoverage'   => $totalRegisterCount ? strval(round($gdmReportCount / $totalRegisterCount, 2) * 100) : 0,
+            'gdmDiseaseReportCoverage' => $gdmReportCount ? strval(round($groupDiseaseUserCount / $gdmReportCount, 2) * 100) : 0,
             'toolsRes'                 => $toolsRes,
             'reportRes'                => $reportRes,
             'visitRes'                 => $visitRes
@@ -193,21 +196,39 @@ class CageService
         return count($res);
     }
 
-    private function gdm($hospitalId = 0, $group = Constant::HIGH_RISK_GROUP)
-    {
+
+    private function groupLabel($hospitalId = 0){
         $where = [
-            'hospital.id'          => $hospitalId,
-            'consumer.group_label' => $group
+            'hospital.id'          => $hospitalId
         ];
-        $field = " count(DISTINCT consumer.id) userCount, count(DISTINCT report.consumer_id) reportCount ";
+        $field = " count(consumer.id) userCount, consumer.group_label ";
 
         return Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
-            ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'", 'left')
-            ->where($where)->field($field)->find();
+            ->where($where)->group('consumer.group_label')->field($field)->select();
+    }
+
+
+    private function gdm($hospitalId = 0, $model = NULL)
+    {
+        if ( !$model) $model = new Weixin();
+
+        $sql = "SELECT 
+                    count(DISTINCT consumer.id) userCount
+                    FROM t_hospital hospital
+                    INNER JOIN t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.hospital_id = hospital.id
+                    INNER JOIN t_attention attention on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
+                    INNER JOIN t_wx_consumer_info consumer on consumer.id = attention.attention_user and attention.is_delete = 0
+                    INNER JOIN t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0
+                    INNER JOIN t_common_consumer_report report on report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'
+                    WHERE hospital.id = {$hospitalId} ";
+
+        $res = $model->queryBySql($sql);
+
+        return $res ? $res[0]['userCount'] : 0;
     }
 
     private function beforeGdmGroup($hospitalId = 0, $group = Constant::HIGH_RISK_GROUP, $model = NULL)
@@ -609,7 +630,7 @@ class CageService
         return $model->queryBySql($sql);
     }
 
-    //营养高危报告分组统计
+    //体重报告分组统计
     private function weightGroupData($hospitalId = 0, $startDate = NULL, $endDate = NULL, $model = NULL)
     {
         if ( !$hospitalId) return [];
