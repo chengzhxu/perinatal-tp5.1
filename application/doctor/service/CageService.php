@@ -568,7 +568,7 @@ class CageService
         }
 
         return [
-            'PieChartRes'        => ['reportType' => array_column($res, 'reportType'), 'list' => array_column($res, 'reportCount')],
+            'pieChartRes'        => ['reportType' => array_column($res, 'reportType'), 'list' => array_column($res, 'reportCount')],
             'totalRegisterCount' => $registerCount,
             'gdmGroupRes'        => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
             'riskGroupRes'       => ['riskGroup' => $riskGroup, 'list' => $riskList],
