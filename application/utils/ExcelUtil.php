@@ -22,10 +22,10 @@ class ExcelUtil
         if ( !empty($data)) {
             $subStart = "A";
             foreach ($data as $item => $value) {
+                $excel->getActiveSheet()->getStyle($subStart)->getNumberFormat()->setFormatCode('@');
                 foreach ($mapper as $i => $v) {
                     $vv = is_array($value[$i]) ? implode("， ", $value[$i]) : $value[$i];
                     $excel->getActiveSheet()->setCellValue($subStart . $sub, $vv, \PHPExcel_Cell_DataType::TYPE_STRING);
-                    $excel->getActiveSheet()->getStyle($subStart . $sub)->getNumberFormat()->setFormatCode('@');
                     $subStart++;
                 }
                 $sub++;
