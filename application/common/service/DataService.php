@@ -372,6 +372,7 @@ class DataService
             if (empty($value['registrationNumber']) && !empty($cRegistrationNumber)) {
                 $data[$item]['registrationNumber'] = $cRegistrationNumber;
             }
+            $data[$item]['registrationNumber']  = strval($data[$item]['registrationNumber']);
             $data[$item]['cRegistrationNumber'] = $cRegistrationNumber;
             if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
                 $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
