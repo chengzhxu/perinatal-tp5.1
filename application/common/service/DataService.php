@@ -367,16 +367,12 @@ class DataService
                 $data[$item]['deliveryNum'] = Constant::CN_NUM[$deliveryNum];
             }
 
-            $cRegistrationNumber = strval($value['cRegistrationNumber']);
-            if (empty($value['registrationNumber']) && !empty($cRegistrationNumber)) {
-                $data[$item]['registrationNumber'] = $cRegistrationNumber;
+            if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
+                $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
             }
-            $registrationNumber = strval($data[$item]['registrationNumber']) . " ";
-//            if ($registrationNumber && (strlen($registrationNumber) > 9 || $registrationNumber[0] == 0)) {
-//                $registrationNumber = chunk_split($registrationNumber, strlen($registrationNumber) - 1, ' ');
-//            }
-            $data[$item]['registrationNumber']  = $registrationNumber;
-            $data[$item]['cRegistrationNumber'] = $cRegistrationNumber;
+            if (is_numeric($data[$item]['registrationNumber']) && strlen($data[$item]['registrationNumber']) > 9) {
+                $data[$item]['registrationNumber'] = chunk_split($data[$item]['registrationNumber'], strlen($data[$item]['registrationNumber']) - 1, ' ');
+            }
             if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
                 $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
             }
