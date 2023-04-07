@@ -358,6 +358,9 @@ class DataService
             $deliveryResult = '';
             if (isset($value['deliveryResult']) && !empty(Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']])) {
                 $deliveryResult = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+                if (strrpos($deliveryResult, "（")) {
+                    $deliveryResult = substr($deliveryResult, 0, strrpos($deliveryResult, "（"));
+                }
             }
             $data[$item]['deliveryResult'] = $deliveryResult;
             if (isset($value['deliveryNum'])) {
