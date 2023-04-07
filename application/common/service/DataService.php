@@ -368,9 +368,11 @@ class DataService
                 $data[$item]['deliveryNum'] = Constant::CN_NUM[$deliveryNum];
             }
 
-            if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
-                $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
+            $cRegistrationNumber = strval($value['cRegistrationNumber']);
+            if (empty($value['registrationNumber']) && !empty($cRegistrationNumber)) {
+                $data[$item]['registrationNumber'] = $cRegistrationNumber;
             }
+            $data[$item]['cRegistrationNumber'] = $cRegistrationNumber;
             if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
                 $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
             }
