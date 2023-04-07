@@ -371,10 +371,10 @@ class DataService
             if (empty($value['registrationNumber']) && !empty($cRegistrationNumber)) {
                 $data[$item]['registrationNumber'] = $cRegistrationNumber;
             }
-            $registrationNumber = strval($data[$item]['registrationNumber']);
-            if ($registrationNumber && (strlen($registrationNumber) > 9 || $registrationNumber[0] == 0)) {
-                $registrationNumber = chunk_split($registrationNumber, strlen($registrationNumber) - 1, ' ');
-            }
+            $registrationNumber = strval($data[$item]['registrationNumber']) . " ";
+//            if ($registrationNumber && (strlen($registrationNumber) > 9 || $registrationNumber[0] == 0)) {
+//                $registrationNumber = chunk_split($registrationNumber, strlen($registrationNumber) - 1, ' ');
+//            }
             $data[$item]['registrationNumber']  = $registrationNumber;
             $data[$item]['cRegistrationNumber'] = $cRegistrationNumber;
             if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
