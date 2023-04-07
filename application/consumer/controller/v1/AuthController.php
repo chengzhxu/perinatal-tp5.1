@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\admin\model\HospitalModel;
 use app\common\exception\FailureException;
 use app\common\model\AttentionModel;
+use app\common\model\LogHandleModel;
 use app\common\model\TeachHospitalModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -189,6 +190,7 @@ class AuthController extends Controller
         $weiXin = new Weixin();
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $set);
+        LogHandleModel::consumerUpdate($userInfo['id'], __METHOD__, 0, $userInfo, $set);
 
         //todo 同步用户到布谷中台
         //(new MiddleService())->syncConsumerToMiddle($params['mobile']);
@@ -278,6 +280,7 @@ class AuthController extends Controller
         }
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $data);
+        LogHandleModel::consumerUpdate($userInfo['id'], __METHOD__, $birthId, $userInfo, $data);
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumer                  = new WxConsumerInfoModel();

@@ -65,4 +65,20 @@ class LogHandleModel extends Model
 
         return Db::table('t_log_evaluation_time')->insertGetId($filter);
     }
+
+    public static function consumerUpdate($consumerId = 0, $func = NULL, $deliveryId = 0, $bConsumerInfo = NULL, $cConsumerInfo = NULL, $doctorId = 0)
+    {
+        if ( !$consumerId) return FALSE;
+
+        $data = [
+            'consumer_id'      => $consumerId,
+            'delivery_id'      => $deliveryId,
+            'doctor_id'        => $doctorId,
+            'before_consumer'  => $bConsumerInfo ? json_encode($bConsumerInfo, JSON_UNESCAPED_UNICODE) : NULL,
+            'current_consumer' => $cConsumerInfo ? json_encode($cConsumerInfo, JSON_UNESCAPED_UNICODE) : NULL,
+            'func'             => $func
+        ];
+
+        return Db::table('t_consumer_update_log')->insertGetId($data);
+    }
 }

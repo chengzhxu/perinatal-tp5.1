@@ -241,6 +241,7 @@ class EvaluationController extends UserInfoController
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+        LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $oldConsumer, $consumerSet, $this->userInfo['id']);
         $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         // 判断是否发生ogtt模板消息

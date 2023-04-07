@@ -144,6 +144,7 @@ class PregnancyController extends UserInfoController
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerInfo);
+        LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerInfo, $this->userInfo['id']);
         $deliverySet = [
             'now_weight'          => $baseInfo['nowWeight'],
             'registration_number' => $baseInfo['registrationNumber'],
