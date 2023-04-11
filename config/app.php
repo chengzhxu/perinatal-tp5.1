@@ -243,7 +243,7 @@ return [
 
     //HIS
     'his_config'                       => [
-        'cfEncryptKey' => env('HIS_CF_ENCRYPT_KEY', '101CFHISSALF'),
+        'cfEncryptKey' => env('HIS_CF_ENCRYPT_KEY', 'CPmSYhbCbBwVd6En'),
         'cfChannel'    => env('HIS_CF_CHANNEL', 'CFDRKWPG765791'),
     ],
 ];
