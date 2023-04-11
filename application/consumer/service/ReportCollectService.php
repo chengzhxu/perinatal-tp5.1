@@ -134,6 +134,7 @@ class ReportCollectService
                         if ($isPrint >= 0 && $cpRes['is_print'] !== $isPrint) $cpSet['is_print'] = $isPrint;
                         if ($isDelete >= 0 && $cpRes['is_delete'] !== $isDelete) $cpSet['is_delete'] = $isDelete;
                         if ($isSave >= 0 && $cpRes['is_save'] !== $isSave) $cpSet['is_save'] = $isSave;
+                        if ( !$cpRes['doctor_id'] && !empty($report['saver'])) $cpSet['doctor_id'] = $report['saver'];
                         if ($sender && $cpRes['doctor_id'] !== $sender) $cpSet['doctor_id'] = $sender;
                         if ($extensionParams) {
                             foreach ($extensionParams as $ek => $ev) {
@@ -151,14 +152,15 @@ class ReportCollectService
 //                            }
 //                        }
 
-                        $cpData = [
+                        $doctorId = !empty($report['sender']) ? $report['sender'] : (!empty($report['saver']) ? $report['saver'] : 0);
+                        $cpData   = [
                             'consumer_id' => $consumerId,
                             'delivery_id' => $report['delivery_id'],
                             'report_id'   => $report['id'],
                             'type'        => $type,
                             'report_date' => !empty($report['report_date']) ? $report['report_date'] : date('Y-m-d', strtotime($report['create_time'])),
                             'is_send'     => $report['is_send'],
-                            'doctor_id'   => $report['sender'],
+                            'doctor_id'   => $doctorId,
                             'is_print'    => isset($report['is_print']) ? $report['is_print'] : 0,
                             'is_save'     => isset($report['is_save']) ? $report['is_save'] : -1,
                             'is_delete'   => !empty($report['is_delete']) ? $report['is_delete'] : 0,
