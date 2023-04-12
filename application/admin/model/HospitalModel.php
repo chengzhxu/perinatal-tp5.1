@@ -410,6 +410,28 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
     }
 
 
+    //获取 Consumer 所属医院信息
+    public function findHospitalConsumer($mobile = NULL, $hospitalId = 0, $field = ['*'])
+    {
+        if ( !$mobile || !$hospitalId) return [];
+
+        $where = [
+            'consumer.mobile' => $mobile,
+            'hospital.id' => $hospitalId
+        ];
+
+        return Db::name('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->where($where)
+            ->order('attention.attention_time desc')
+            ->field($field)
+            ->find();
+    }
+
+
     //获取门诊所属医院
     public function findHospitalByRelOutpatient($relOutpatientId = 0, $field = ['*'])
     {

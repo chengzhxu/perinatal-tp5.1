@@ -713,3 +713,8 @@ Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
     Route::rule('send', 'doctor/:version.PregnantTeach/sendSchema', 'post|options');     //发送 schema
     Route::rule('print', 'doctor/:version.PregnantTeach/printSchema', 'post|options');     //打印 schema
 })->middleware(['log']);
+
+//HIS 对接
+Route::group(['name' => ':version/doctor/his'], function () {
+    Route::rule('check', 'doctor/:version.his/check', 'post|options');     //解析参数
+})->middleware(['log']);
