@@ -24,16 +24,16 @@ class CageService
         $oneReportUser = $this->havingOneReport($hospitalId);          //一次报告用户数
 
         //分组统计
-        $groupRes = $this->groupLabel($hospitalId);
-        $groupHighUserCount = 0;
+        $groupRes              = $this->groupLabel($hospitalId);
+        $groupHighUserCount    = 0;
         $groupDiseaseUserCount = 0;
-        foreach ($groupRes as $g){
-           if($g['group_label'] == 'high_risk_group') $groupHighUserCount = $g['userCount'];
-           if($g['group_label'] == 'disease_group') $groupDiseaseUserCount = $g['userCount'];
+        foreach ($groupRes as $g) {
+            if ($g['group_label'] == 'high_risk_group') $groupHighUserCount = $g['userCount'];
+            if ($g['group_label'] == 'disease_group') $groupDiseaseUserCount = $g['userCount'];
         }
 
-        $model                   = new Weixin();
-        $gdmReportCount          = $this->gdm($hospitalId, $model);                         //gdm 报告
+        $model          = new Weixin();
+        $gdmReportCount = $this->gdm($hospitalId, $model);                         //gdm 报告
 
         $beforeHighGroupCount    = $this->beforeGdmHigh($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //曾经有过高危
         $beforeDiseaseGroupCount = $this->beforeGdmHigh($hospitalId, Constant::DISEASE_GROUP, $model);  //曾经有过疾病组
@@ -197,9 +197,10 @@ class CageService
     }
 
 
-    private function groupLabel($hospitalId = 0){
+    private function groupLabel($hospitalId = 0)
+    {
         $where = [
-            'hospital.id'          => $hospitalId
+            'hospital.id' => $hospitalId
         ];
         $field = " count(consumer.id) userCount, consumer.group_label ";
 
@@ -639,8 +640,8 @@ class CageService
 
         $sql = "SELECT  
                 case report.weight_flag
-                     when 1 then '低体重' 
-                    when 2 then '超重' 
+                     when 1 then '超重' 
+                    when 2 then '低体重' 
                     else '正常' end as weightFlag, 
                  count(DISTINCT report.consumer_id) userCount 
                 FROM `t_hospital` `hospital` 
