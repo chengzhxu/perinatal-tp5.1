@@ -84,7 +84,7 @@ Route::group(['name' => ':version/doctor/biochemical'], function () {
 // 登陆
 Route::group(['name' => ':version/doctor/login'], function () {
     // 登陆
-    Route::rule('/', 'doctor/:version.login/login', 'post|options');
+    Route::rule('/', 'doctor/:version.login/login', 'post|options')->allowCrossDomain();
 
     // 忘记密码 通过短信修改密码
     Route::rule('/forgetPassword', 'doctor/:version.login/forgetPassword', 'post|options');
