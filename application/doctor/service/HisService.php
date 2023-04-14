@@ -94,6 +94,8 @@ class HisService
     {
         if ( !$hospitalId) return [];
 
+        $date = date('Y-m-d');
+
         $field = "userInfo.openid, userInfo.unionid, token.token, doctorInfo.real_name realName, hospital.id hospitalId, 
                 hospital.name hospitalName, userInfo.head_img_url headImgUrl, doctorInfo.account_type accountType,
 	            doctorInfo.id doctorId, hospital.service_expire_time serviceExpireTime, hospital.version_type versionType,
@@ -109,7 +111,7 @@ class HisService
                 WHERE doctorInfo.is_delete = 0 
                   AND userInfo.is_delete = 0 
                   AND userInfo.user_type = 0 
-                    AND token.is_admin = 1 and token.user_type = 0 AND hospital.id = {$hospitalId} ";
+                    AND token.is_admin = 1 and token.user_type = 0 AND hospital.id = {$hospitalId} and token.create_time > {$date} ";
 
         if ($isPrincipal) $sql .= " and doctorInfo.positional_id = 'principal' ";
 
