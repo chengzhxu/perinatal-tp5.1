@@ -111,7 +111,7 @@ class HisService
                 WHERE doctorInfo.is_delete = 0 
                   AND userInfo.is_delete = 0 
                   AND userInfo.user_type = 0 
-                    AND token.is_admin = 1 and token.user_type = 0 AND hospital.id = {$hospitalId} and token.create_time > {$date} ";
+                    AND token.is_admin = 1 and token.user_type = 0 AND hospital.id = {$hospitalId} and token.create_time > '{$date}' ";
 
         if ($isPrincipal) $sql .= " and doctorInfo.positional_id = 'principal' ";
 
