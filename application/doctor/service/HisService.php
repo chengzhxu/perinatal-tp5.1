@@ -47,7 +47,7 @@ class HisService
             if ( !$consumer) return ['code' => 710004, 'msg' => '没有找到对应的患者信息'];
 
             $model     = new Weixin();
-            $flagWhere = ['hospital_id' => $data['hospitalId'], 'is_enable' => 1];
+            $flagWhere = ['hospital_id' => $data['hospitalCode'], 'is_enable' => 1];
             $storeFlag = $model->queryCommon('t_hospital_store_config', $flagWhere, 'id'); //商城标识
             $cageFlag  = $model->queryCommon('t_hospital_cage_config', $flagWhere, 'id'); //驾驶舱标识
 
