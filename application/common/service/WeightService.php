@@ -15,6 +15,7 @@ namespace app\common\service;
 use app\admin\model\HospitalModel;
 use app\common\model\ConsumerPregnancyWeightModel;
 use app\common\model\ConsumerWeightModel;
+use app\common\model\LogHandleModel;
 use app\common\model\PregnantWeightReferenceModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
@@ -147,7 +148,9 @@ class WeightService
             ];
             $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
             if ( !$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
-                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['now_weight' => $weight]);
+                $consumerSet = ['now_weight' => $weight];
+                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+                LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerSet);
                 $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $weight]);
             }
         }

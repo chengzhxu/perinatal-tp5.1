@@ -13,6 +13,7 @@
 namespace app\consumer\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
@@ -87,6 +88,7 @@ class PregnancyController
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerInfo);
+        LogHandleModel::consumerUpdate($userInfo['id'], __METHOD__, $birthId, $userInfo, $consumerInfo);
         $deliverySet = [
             'now_weight'          => $baseInfo['nowWeight'],
             'registration_number' => $baseInfo['registrationNumber']
@@ -166,14 +168,15 @@ class PregnancyController
         $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
         if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
-        $weiXin = new Weixin();
-        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']],
-            [
-                'pregnancy_state'  => $param['pregnancyState'],
-                'last_menstrual'   => $param['lastMenstrual'],
-                'pregnancy_weight' => $param['pregnancyWeight'],
-                'births'           => $param['births']
-            ]);
+        $weiXin      = new Weixin();
+        $consumerSet = [
+            'pregnancy_state'  => $param['pregnancyState'],
+            'last_menstrual'   => $param['lastMenstrual'],
+            'pregnancy_weight' => $param['pregnancyWeight'],
+            'births'           => $param['births']
+        ];
+        $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $consumerSet);
+        LogHandleModel::consumerUpdate($userInfo['id'], __METHOD__, $birthId, $userInfo, $consumerSet);
 
         // 重置曲线
         $bmi           = CalculatUtil::bmi($userInfo['height'], $param['pregnancyWeight']);
@@ -221,7 +224,7 @@ class PregnancyController
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $birthId    = $request->get('deliveryId', '');
+        $birthId = $request->get('deliveryId', '');
         if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         //判断用户状态

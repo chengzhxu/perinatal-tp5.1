@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 
 use app\admin\model\HospitalModel;
 use app\common\model\LogGroupModel;
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\LogGroupRepo;
@@ -1364,6 +1365,7 @@ class StudioController extends UserInfoController
             $data['due_date']         = NULL;
         }
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $data);
+        LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $data, $this->userInfo['id']);
 
         $deliverySet = [];
 

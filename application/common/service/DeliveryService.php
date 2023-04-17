@@ -12,6 +12,7 @@
 
 namespace app\common\service;
 
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\consumer\model\BloodSugarModel;
@@ -111,6 +112,7 @@ class DeliveryService
                     'group_label'          => NULL
                 ];
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+                LogHandleModel::consumerUpdate($consumerId, __METHOD__, 0, $consumer, $consumerSet);
 
                 $pregnancyWeight = $deliveryInfo['pregnancy_weight'] ? $deliveryInfo['pregnancy_weight'] : $consumer['pregnancy_weight'];
                 $this->initDeliveryWeight($consumerId, 0, $consumer['height'], $pregnancyWeight, NULL, $weiXin);
@@ -380,6 +382,7 @@ class DeliveryService
             ];
             if ( !empty($params['nowWeight'])) $set['now_weight'] = $params['nowWeight'];
             $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
+            LogHandleModel::consumerUpdate($params['consumerId'], __METHOD__, 0, $consumerInfo, $set);
 
             //添加胎次记录
             $delivery = [
@@ -841,6 +844,7 @@ class DeliveryService
             if ($params['deliveryId'] == $currentBirthId || $currentBirthId == 0) {
                 if ($consumerSet) {
                     $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
+                    LogHandleModel::consumerUpdate($delivery['consumer_id'], __METHOD__, $params['deliveryId'], $consumer, $consumerSet);
                     if ( !empty($consumerSet['pregnancy_state'])) {
                         Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $delivery['consumer_id']), 0);
                     }

@@ -13,6 +13,7 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\ConsumerWeightModel;
+use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\WxConsumerInfoRepo;
@@ -144,6 +145,7 @@ class PregnancyController extends UserInfoController
 
         $weiXin = new Weixin();
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerInfo);
+        LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerInfo, $this->userInfo['id']);
         $deliverySet = [
             'now_weight'          => $baseInfo['nowWeight'],
             'registration_number' => $baseInfo['registrationNumber'],

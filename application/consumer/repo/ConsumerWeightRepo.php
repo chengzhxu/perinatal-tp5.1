@@ -15,6 +15,7 @@ namespace app\consumer\repo;
 use app\admin\model\HospitalModel;
 use app\common\model\ConsumerWeightModel;
 use app\common\model\DoctorOperateWeightLogModel;
+use app\common\model\LogHandleModel;
 use app\common\model\PregnantWeightAdviceModel;
 use app\common\model\PregnantWeightReferenceModel;
 use app\common\model\Weixin;
@@ -237,7 +238,8 @@ class ConsumerWeightRepo extends base
             $birthId = ( !empty($params['birthId']) && is_numeric($params['birthId']))
                 ? $params['birthId'] : findConsumerLastDeliveryId($params['consumerId']);
 
-            $set = [];
+            $set      = [];
+            $consumer = [];
             !empty($params['height']) && $set['height'] = $params['height'];
             !empty($params['pregnancyWeight']) && $set['pregnancy_weight'] = $params['pregnancyWeight'];
 
@@ -251,6 +253,7 @@ class ConsumerWeightRepo extends base
             if ($set) {
                 $model = new Weixin();
                 $model->updateCommon('t_wx_consumer_info', ['id' => $params['consumerId']], $set);
+                LogHandleModel::consumerUpdate($params['consumerId'], __METHOD__, $birthId, $consumer, $set);
                 if ( !empty($set['now_weight']) && $birthId) {
                     $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $set['now_weight']]);
                 }
@@ -694,7 +697,9 @@ class ConsumerWeightRepo extends base
                     $nowWeight       = $lastWeight['weight'];
                     $newGestationAge = week($consumerInfo['last_menstrual'], strtotime($lastWeight['record_date']), 1);
                 }
-                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], ['now_weight' => $nowWeight]);
+                $consumerSet = ['now_weight' => $nowWeight];
+                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+                LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumerInfo, $consumerSet);
 
                 $ageWhere = [
                     'consumer_id'   => $consumerId,

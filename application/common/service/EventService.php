@@ -85,10 +85,10 @@ class EventService
      */
     private function weightWarning($consumer, $weightChange, $gestationAge, $birthId = '')
     {
-        $weightChange = (string)$weightChange;
+//        $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
-        $curveWeight   = $weightService->lastCurveWeight($consumer->id);
+        $curveWeight   = $weightService->lastCurveWeight($consumer->id, $birthId);
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $isLast = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
