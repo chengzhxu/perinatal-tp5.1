@@ -372,6 +372,16 @@ Route::group(['name' => ':version/doctor/data'], function () {
     Route::rule('varietyExport', 'doctor/:version.data/varietyExport', 'get|post|options');
 })->middleware('log');
 
+// 医院驾驶舱 - 数据面板
+Route::group(['name' => ':version/doctor/cage'], function () {
+    //医院驾驶舱（数据统计）
+    Route::rule('index', 'doctor/:version.cage/index', 'get|options');
+    //用户注册趋势
+    Route::rule('dist/register', 'doctor/:version.cage/registerTrend', 'get|options');
+    //用户报告分布
+    Route::rule('dist/report', 'doctor/:version.cage/reportData', 'get|options');
+})->middleware('log');
+
 // job
 Route::group(['name' => ':version/doctor/job'], function () {
     // 查询生化报告列表

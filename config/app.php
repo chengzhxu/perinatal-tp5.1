@@ -246,4 +246,7 @@ return [
         'cfEncryptKey' => env('HIS_CF_ENCRYPT_KEY', 'CPmSYhbCbBwVd6En'),
         'cfChannel'    => env('HIS_CF_CHANNEL', 'CFDRKWPG765791'),
     ],
+
+    //医院驾驶仓 hospitalId 加密盐
+    'hospital_cage_salt'               => 'AdBpfEQjyxXeS7X7S2',
 ];

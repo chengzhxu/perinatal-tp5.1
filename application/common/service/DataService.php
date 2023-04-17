@@ -13,11 +13,14 @@
 namespace app\common\service;
 
 use app\admin\model\HospitalModel;
+use app\common\model\Weixin;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\DataModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\Constant;
+use think\Db;
+use think\facade\Cache;
 
 class DataService
 {
@@ -340,7 +343,6 @@ class DataService
 
     private function calculateConvert($data)
     {
-
         foreach ($data as $item => $value) {
             $data[$item]['bmi'] = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
 
@@ -355,6 +357,9 @@ class DataService
             $deliveryResult = '';
             if (isset($value['deliveryResult']) && !empty(Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']])) {
                 $deliveryResult = Constant::CONSUMER_DELIVERY_RESULT_ENUM[$value['deliveryResult']];
+                if (strrpos($deliveryResult, "（")) {
+                    $deliveryResult = substr($deliveryResult, 0, strrpos($deliveryResult, "（"));
+                }
             }
             $data[$item]['deliveryResult'] = $deliveryResult;
             if (isset($value['deliveryNum'])) {
@@ -364,6 +369,9 @@ class DataService
 
             if (empty($value['registrationNumber']) && !empty($value['cRegistrationNumber'])) {
                 $data[$item]['registrationNumber'] = $value['cRegistrationNumber'];
+            }
+            if (is_numeric($data[$item]['registrationNumber']) && $data[$item]['registrationNumber'][0] == 0) {
+                $data[$item]['registrationNumber'] = chunk_split($data[$item]['registrationNumber'], strlen($data[$item]['registrationNumber']) - 1, ' ');
             }
             if (empty($value['pregnancyWeight']) && !empty($value['cPregnancyWeight'])) {
                 $data[$item]['pregnancyWeight'] = $value['cPregnancyWeight'];
@@ -455,5 +463,122 @@ class DataService
         }
 
         return $data;
+    }
+
+    /**
+     * 医院注册数
+     */
+    public function registerCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['consumer.reg_time', '>=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d 00:00:00', strtotime("$present-$w" . "days"));
+                $where[]   = ['consumer.reg_time', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01 00:00:00', time());
+                $where[]  = ['consumer.reg_time', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->where($where)->field('count(DISTINCT(consumer.id)) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+    /**
+     * 医院报告数
+     */
+    public function reportCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['report.report_date', '=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d', strtotime("$present-$w" . "days"));
+                $where[]   = ['report.report_date', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01', time());
+                $where[]  = ['report.report_date', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
+            ->where($where)->field('count(report.id) num')->find();
+
+        return $res ? $res['num'] : 0;
+    }
+
+    /**
+     * 医院随访数
+     */
+    public function visitCount($hospitalId = 0, $type = NULL)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = [
+            ['hospital.id', '=', $hospitalId],
+            ['push.temp_id', 'in', [Constant::AUTO_VISIT_TEMPLATE, Constant::VISIT_TEMPLATE]]
+        ];
+
+        $present = date('Y-m-d');
+        switch ($type) {
+            case 'day':         //当日
+                $where[] = ['push.push_time', '=', $present];
+                break;
+            case 'week':            //当周
+                $first     = 1;//第一天为周一则为1，第一天为周末为0
+                $w         = date("w") ? date("w") - $first : 6;
+                $weekStart = date('Y-m-d', strtotime("$present-$w" . "days"));
+                $where[]   = ['push.push_time', '>=', $weekStart];
+                break;
+            case 'month':
+                $firstDay = date('Y-m-01', time());
+                $where[]  = ['push.push_time', '>=', $firstDay];
+                break;
+        }
+
+        $res = Db::table('t_hospital')->alias('hospital')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
+            ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
+            ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
+            ->join('t_wx_pushnoticebatch push', 'push.target_id = consumer.id and push.user_type = 1 and push.is_delete = 0 and push.op_status = 0')
+            ->where($where)->field('count(push.id) num')->find();
+
+        return $res ? $res['num'] : 0;
     }
 }

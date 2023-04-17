@@ -148,6 +148,10 @@ class LoginController
             ['token' => $uuid, 'openid' => $data['openid'], 'user_type' => 0, 'is_admin' => 1]
         );
 
+        $flagWhere = ['hospital_id' => $data['hospitalId'], 'is_enable' => 1];
+        $storeFlag = $weiXin->queryCommon('t_hospital_store_config', $flagWhere, 'id'); //商城标识
+        $cageFlag  = $weiXin->queryCommon('t_hospital_cage_config', $flagWhere, 'id'); //驾驶舱标识
+
         // 返回相关信息
         self::returnMsg(
             200,
@@ -171,7 +175,9 @@ class LoginController
                 'hospitalRenewRemindRes'  => $renewRemindRes,
                 'medicalCommunityId'      => $medicalCommunityId,
                 'medicalCommunityName'    => $medicalCommunityName,
-                'pregnantTeachFlag'       => $pregnantTeachFlag ? 1 : 0
+                'pregnantTeachFlag'       => $pregnantTeachFlag ? 1 : 0,
+                'storeFlag'               => $storeFlag ? 1 : 0,
+                'cageFlag'                => $cageFlag ? 1 : 0,
             ]
         );
     }

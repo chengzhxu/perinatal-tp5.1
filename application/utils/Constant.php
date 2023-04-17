@@ -835,4 +835,7 @@ class Constant
     const PREGNANT_TEACH_CATEGORY_HOSPITAL_CHILDREN = 'pregnant:teach:category:hospital:%s:children:%s';
 
     const PREGNANT_TEACH_SCHEMA_TEMPLATE = 'pregnant_teach_schema_template';
+
+    //医院用户注册数
+    const REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT = 'hospital:register_user_count:%s';
 }

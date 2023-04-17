@@ -12,7 +12,6 @@
 
 namespace app\utils;
 
-
 class ExcelUtil
 {
 
@@ -20,9 +19,10 @@ class ExcelUtil
     {
         // 添加数据集
         $sub = $startRow;
-        if (!empty($data)) {
+        if ( !empty($data)) {
             $subStart = "A";
             foreach ($data as $item => $value) {
+                $excel->getActiveSheet()->getStyle($subStart)->getNumberFormat()->setFormatCode('@');
                 foreach ($mapper as $i => $v) {
                     $vv = is_array($value[$i]) ? implode("， ", $value[$i]) : $value[$i];
                     $excel->getActiveSheet()->setCellValue($subStart . $sub, $vv, \PHPExcel_Cell_DataType::TYPE_STRING);
@@ -42,7 +42,7 @@ class ExcelUtil
         // 列标
         $start = "A";
         // 添加表头信息
-        if (!empty($mapper)) {
+        if ( !empty($mapper)) {
             foreach ($mapper as $i => $v) {
                 $excel->getActiveSheet()->SetCellValue($start . '1', $v);
                 $start++;
