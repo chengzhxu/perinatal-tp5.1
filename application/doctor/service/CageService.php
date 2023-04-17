@@ -174,6 +174,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and report.is_delete = 0', 'left')
             ->where($where)->field($field)->find();
@@ -189,6 +190,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join('t_common_consumer_report report', 'report.consumer_id = consumer.id and outpatient.is_delete = 0')
             ->where($where)->group('consumer.id')->having('reportCount = 1')->field($field)->select();
@@ -208,6 +210,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->where($where)->group('consumer.group_label')->field($field)->select();
     }
@@ -222,7 +225,8 @@ class CageService
                     FROM t_hospital hospital
                     INNER JOIN t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.hospital_id = hospital.id
                     INNER JOIN t_attention attention on attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0
-                    INNER JOIN t_wx_consumer_info consumer on consumer.id = attention.attention_user and attention.is_delete = 0
+                    INNER JOIN t_wx_consumer_info consumer on consumer.id = attention.attention_user and attention.is_delete = 0        
+                    INNER JOIN t_wx_user_info userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                     INNER JOIN t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0
                     INNER JOIN t_common_consumer_report report on report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'
                     WHERE hospital.id = {$hospitalId} ";
@@ -244,6 +248,7 @@ class CageService
                 INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
                 INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
                 INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                 INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
                 INNER JOIN `t_log_group` `log` ON `log`.`consumer_id`=consumer.id and log.is_delete = 0
                 WHERE  `hospital`.`id` = {$hospitalId} and consumer.group_label = 'low_risk_group' 
@@ -266,6 +271,7 @@ class CageService
                 INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
                 INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
                 INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0  
                 INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
                 INNER JOIN `t_log_group` `log` ON `log`.`consumer_id`=consumer.id and log.is_delete = 0
                 WHERE  `hospital`.`id` = {$hospitalId} 
@@ -290,6 +296,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_consumer_weight weight", "weight.consumer_id = consumer.id and weight.is_delete = 0")
             ->where($where)->field($field)->find();
@@ -309,6 +316,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_user_kcal_summary kcal", "kcal.consumer_id = consumer.id and kcal.is_delete = 0")
             ->where($where)->field($field)->find();
@@ -330,6 +338,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_user_record_result res", "res.consumer_id = consumer.id and res.is_delete = 0")
             ->join("t_user_indicator ind", "ind.indicator_code =res.record_type ")
@@ -363,6 +372,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_consumer_blood_pressure_record pre", "pre.consumer_id = consumer.id and pre.is_delete = 0")
             ->where($where)->field($field)->find();
@@ -392,6 +402,7 @@ class CageService
             INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
             INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
             INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+            INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
             INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
             INNER JOIN `t_common_consumer_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
             WHERE  `hospital`.`id` = {$hospitalId}  and ( report.doctor_id = 0 or report.doctor_id is NULL )";
@@ -426,6 +437,7 @@ class CageService
             INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
             INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
             INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+            INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
             INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
             INNER JOIN `t_consumer_visit` `visit` ON `visit`.`consumer_id`=consumer.id and visit.is_delete = 0 
             WHERE  `hospital`.`id` = {$hospitalId}  and ( visit.create_by = 0 or visit.create_by is NULL )";
@@ -476,6 +488,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->where($where)->group($group)->field($field)->select();
 
@@ -533,6 +546,7 @@ class CageService
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
+            ->join('t_wx_user_info userinfo', 'userinfo.id = consumer.user_id AND userinfo.user_type = 1 AND userinfo.is_delete = 0 ')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->join("t_common_consumer_report report", "report.consumer_id = consumer.id and outpatient.is_delete = 0", 'left')
             ->where($where)->group("report.type")->field($field)->select();
@@ -596,6 +610,7 @@ class CageService
                 INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
                 INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
                 INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                 INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
                 INNER JOIN `t_log_intervention` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1 
                 WHERE  `hospital`.`id` = {$hospitalId}  and report.pregnancy_state = 'pregnant' and report.extra_type = 0 
@@ -622,6 +637,7 @@ class CageService
                 INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
                 INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
                 INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                 INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
                 INNER JOIN `t_risk_screening_result` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
                 WHERE  `hospital`.`id` = {$hospitalId}  
@@ -648,6 +664,7 @@ class CageService
                 INNER JOIN `t_hospital_outpatient` `hospitalOutpatient` ON `hospitalOutpatient`.`hospital_id`=`hospital`.`id` 
                 INNER JOIN `t_attention` `attention` ON `attention`.`attention_source`=hospitalOutpatient.id and hospitalOutpatient.is_delete = 0 
                 INNER JOIN `t_wx_consumer_info` `consumer` ON `consumer`.`id`=attention.attention_user and attention.is_delete = 0 
+                INNER JOIN `t_wx_user_info` userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                 INNER JOIN `t_outpatient` `outpatient` ON `outpatient`.`id`=hospitalOutpatient.outpatient_id and outpatient.is_delete = 0 
                 INNER JOIN `t_weight_report` `report` ON `report`.`consumer_id`=consumer.id and report.is_delete = 0 and report.is_save = 1
                 WHERE  `hospital`.`id` = {$hospitalId}  
