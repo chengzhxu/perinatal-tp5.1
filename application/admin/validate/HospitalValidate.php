@@ -12,7 +12,6 @@
 
 namespace app\admin\validate;
 
-
 use think\Validate;
 
 /**
@@ -26,29 +25,31 @@ class HospitalValidate extends Validate
 {
 
     protected $rule = [
-        'name'     => 'require',
-        'province' => 'require',
-        'city'     => 'require',
-        'area'     => 'require',
-        'hospitalId'    => 'require',
-        'roleId'    => 'require',
+        'name'       => 'require',
+        'province'   => 'require',
+        'city'       => 'require',
+        'area'       => 'require',
+        'hospitalId' => 'require',
+        'roleId'     => 'require',
     ];
 
     protected $message = [
-        'name.require'     => '请输入医院名称',
-        'province.require' => '请输入省份',
-        'city.require'     => '请选择城市',
-        'area.require'     => '请输入区域',
+        'name.require'       => '请输入医院名称',
+        'province.require'   => '请输入省份',
+        'city.require'       => '请选择城市',
+        'area.require'       => '请输入区域',
         'hospitalId.require' => '请选择医院',
-        'roleId.require'    => '请选择角色',
+        'roleId.require'     => '请选择角色',
     ];
 
     protected $scene = [
         //新增字典
-        'add'     => [
+        'add'  => [
             'name',
             'province',
             'city',
+            'outpatientId',
+            'roleId'
         ],
         //新增字典明细
         'edit' => [

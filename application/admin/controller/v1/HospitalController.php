@@ -19,9 +19,11 @@ use app\utils\AdminSend;
 use app\utils\CommonUtil;
 use app\utils\Constant;
 use think\Controller;
+use think\Db;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
 use think\exception\DbException;
+use think\facade\Log;
 use think\Request;
 
 /**
@@ -113,28 +115,54 @@ class HospitalController extends Controller
      */
     public function add(Request $request)
     {
-        self::checkJson($request);
+        Db::startTrans();
+        try {
+            $data = $request->post();
+            self::checkJson($request);
 
-        $userInfo = $request->adminUserInfo;
+            $userInfo = $request->adminUserInfo;
 
-        $data = $request->post();
+            $validate = new HospitalValidate();
+            if ( !$validate->scene('add')->check($data)) {
 
-        $validate = new HospitalValidate();
-        if ( !$validate->scene('add')->check($data)) {
+                self::returnMsg(999, [], $validate->getError());
+            }
 
-            self::returnMsg(999, [], $validate->getError());
+            $checkName = HospitalModel::where(["name" => $data['name']])->find();
+            if ( !empty($checkName)) {
+                self::returnMsg(999, [], '医院信息已存在，请勿重复添加');
+            }
+
+            $outpatientId = $data['outpatientId'];              //门诊ID
+            $roleId       = $data['roleId'];                    //角色ID
+            unset($data['outpatientId']);
+            unset($data['roleId']);
+
+            $param              = CommonUtil::camelCaseToLine($data);
+            $param['create_by'] = $userInfo['userId'];
+            $hospitalModel      = new HospitalModel();
+            $hospitalId         = $hospitalModel->insertGetId($param);
+
+            //设置门诊
+            $oMsg = $this->doOutpatient($hospitalId, $outpatientId, $userInfo['userId']);
+            if ($oMsg) self::returnMsg(999, [], $oMsg);
+
+            //设置角色
+            $rMsg = $this->doHospitalRole($hospitalId, $roleId, $userInfo['userId']);
+            if ($rMsg) self::returnMsg(999, [], $rMsg);
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Db::rollback();
+            $err = [
+                'params'  => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
-
-        $checkName = HospitalModel::where(["name" => $data['name']])->find();
-        if ( !empty($checkName)) {
-
-            self::returnMsg(999, [], '医院信息已存在，请勿重复添加');
-        }
-
-        $param              = CommonUtil::camelCaseToLine($data);
-        $param['create_by'] = $userInfo['userId'];
-        $hospitalModel      = new HospitalModel();
-        $hospitalModel->save($param);
 
         self::returnMsg(200, [], '添加医院成功!');
     }
@@ -221,34 +249,49 @@ class HospitalController extends Controller
      */
     public function edit(Request $request)
     {
-        self::checkJson($request);
-        $userInfo = $request->adminUserInfo;
-        $data     = $request->put();
+        Db::startTrans();
+        try {
+            self::checkJson($request);
+            $userInfo = $request->adminUserInfo;
+            $data     = $request->put();
 
-        $validate = new HospitalValidate();
-        if ( !$validate->scene('edit')->check($data)) {
+            $validate = new HospitalValidate();
+            if ( !$validate->scene('edit')->check($data)) {
 
-            self::returnMsg(999, [], $validate->getError());
-        }
-
-        $checkId = HospitalModel::find($data['id']);
-        if ($checkId['is_delete'] == 1 || $checkId['op_status'] == 1) {
-
-            self::returnMsg(999, [], '医院信息已删除！');
-        }
-
-        if ($checkId['name'] != $data['name']) {
-            $checkName = HospitalModel::where(["name" => $data['name']])->find();
-            if ( !empty($checkName)) {
-
-                self::returnMsg(999, [], '医院信息已存在');
+                self::returnMsg(999, [], $validate->getError());
             }
-        }
 
-        $param              = CommonUtil::camelCaseToLine($data);
-        $param['update_by'] = $userInfo['userId'];
-        $hospitalModel      = new HospitalModel();
-        $hospitalModel->update($param, ["id" => $param['id']]);
+            $checkId = HospitalModel::find($data['id']);
+            if ($checkId['is_delete'] == 1 || $checkId['op_status'] == 1) {
+
+                self::returnMsg(999, [], '医院信息已删除！');
+            }
+
+            if ($checkId['name'] != $data['name']) {
+                $checkName = HospitalModel::where(["name" => $data['name']])->find();
+                if ( !empty($checkName)) {
+
+                    self::returnMsg(999, [], '医院信息已存在');
+                }
+            }
+
+            $param              = CommonUtil::camelCaseToLine($data);
+            $param['update_by'] = $userInfo['userId'];
+            $hospitalModel      = new HospitalModel();
+            $hospitalModel->update($param, ["id" => $param['id']]);
+
+            Db::commit();
+        } catch (\Exception $e) {
+            Db::rollback();
+            $err = [
+                'params'  => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
+        }
 
         self::returnMsg(200, [], '修改医院成功!');
     }
@@ -470,43 +513,55 @@ class HospitalController extends Controller
     {
         $data = $request->param();
 
-        $userInfo           = $request->adminUserInfo;
+        $userInfo = $request->adminUserInfo;
+
+        $msg = $this->doOutpatient($data['hospitalId'], $data['outpatientId'], $userInfo['userId']);
+
+        if ($msg) self::returnMsg(999, [], $msg);
+
+        self::returnMsg(200, [], '门诊激活成功');
+    }
+
+    private function doOutpatient($hospitalId = 0, $outpatientId = 0, $userId = 0)
+    {
+        if ( !$hospitalId || !$outpatientId) return "参数传入失败";
+
         $hospitalOutpatient = HospitalOutpatientModel::where(
             [
-                ['hospital_id', '=', $data['hospitalId']],
-                ['outpatient_id', '=', $data['outpatientId']],
+                ['hospital_id', '=', $hospitalId],
+                ['outpatient_id', '=', $outpatientId],
             ]
         )->find();
 
         $hospitalOutpatientModel = new HospitalOutpatientModel();
         if ( !empty($hospitalOutpatient)) {
             if ($hospitalOutpatient['is_delete'] == 1) {
-                self::returnMsg(999, [], '门诊信息已删除，不能激活');
+                return '门诊信息已删除，不能激活';
             }
 
             $hospitalOutpatientModel->update(
                 [
-                    'hospital_id'    => $data['hospitalId'],
-                    'outpatient_id'  => $data['outpatientId'],
-                    'create_user_id' => $userInfo['userId'],
+                    'hospital_id'    => $hospitalId,
+                    'outpatient_id'  => $outpatientId,
+                    'create_user_id' => $userId,
                     'op_status'      => 0,
                     'op_update_time' => date('Y-m-d H:i:s', time())
                 ],
                 [
-                    'id' => $data['hospitalOutpatientId'],
+                    'id' => $hospitalOutpatient['id'],
                 ]
             );
         } else {
             $hospitalOutpatientModel->insert(
                 [
-                    'hospital_id'    => $data['hospitalId'],
-                    'outpatient_id'  => $data['outpatientId'],
-                    'create_user_id' => $userInfo['userId'],
+                    'hospital_id'    => $hospitalId,
+                    'outpatient_id'  => $outpatientId,
+                    'create_user_id' => $userId,
                 ]
             );
         }
 
-        self::returnMsg(200, [], '门诊激活成功');
+        return "";
     }
 
     /**
@@ -785,23 +840,32 @@ class HospitalController extends Controller
         $data = $request->post();
 
         $userInfo = $request->adminUserInfo;
-        $createBy = $userInfo['userId'];
 
         $hospitalValidate = new HospitalValidate();
         if ( !$hospitalValidate->scene('setHospitalRole')->check($data)) {
             self::returnMsg(4400);
         }
 
-        $weiXin = new Weixin();
-        $res    = $weiXin->queryCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], 'id');
-
-        if ( !empty($res) && $res['id'] != NULL) {
-            $weiXin->updateCommon('t_hospital_role', ['hospital_id' => $data['hospitalId']], ['role_id' => $data['roleId'], 'create_by' => $createBy]);
-        } else {
-            $weiXin->insertCommon('t_hospital_role', ['hospital_id' => $data['hospitalId'], 'role_id' => $data['roleId'], 'create_by' => $createBy]);
-        }
+        $msg = $this->doHospitalRole($data['hospitalId'], $data['roleId'], $userInfo['userId']);
+        if ($msg) self::returnMsg(999, [], $msg);
 
         self::returnMsg();
+    }
+
+    private function doHospitalRole($hospitalId = 0, $roleId = 0, $userId = 0)
+    {
+        if ( !$hospitalId || !$roleId) return "参数传入失败";
+
+        $weiXin = new Weixin();
+        $res    = $weiXin->queryCommon('t_hospital_role', ['hospital_id' => $hospitalId], 'id');
+
+        if ( !empty($res) && $res['id'] != NULL) {
+            $weiXin->updateCommon('t_hospital_role', ['hospital_id' => $hospitalId], ['role_id' => $roleId, 'create_by' => $userId]);
+        } else {
+            $weiXin->insertCommon('t_hospital_role', ['hospital_id' => $hospitalId, 'role_id' => $roleId, 'create_by' => $userId]);
+        }
+
+        return "";
     }
 
 
