@@ -37,7 +37,7 @@ class HisService
             LogHandleModel::his($data['hospitalCode'], $channel, $pageType, $data);
 
             $doctorInfo = $this->findDoctorInfo($data['hospitalCode']);
-            if ( !$doctorInfo) $doctorInfo = $this->findDoctorInfo($data['hospitalCode'], FALSE);
+            if ( !$doctorInfo || empty($doctorInfo['token'])) $doctorInfo = $this->findDoctorInfo($data['hospitalCode'], FALSE);
 
 //            if ( !$doctorInfo) return ['code' => 710003, 'msg' => '未找到对应的账户信息'];
 
