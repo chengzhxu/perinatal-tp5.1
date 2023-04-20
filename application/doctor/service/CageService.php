@@ -17,6 +17,12 @@ class CageService
         $hospitalId = $this->decryptHospitalCode($hospitalCode);
         if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
+        $model = new Weixin();
+
+        $hWhere   = ['id' => $hospitalId, 'is_delete' => 0, 'op_status' => 0];
+        $hospital = $model->queryCommonOrder('t_hospital', $hWhere, 'name', 'id desc');
+        if ( !$hospital) return [];
+
         $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
         $reportUserCount    = $res ? $res['reportCount'] : 0;
@@ -32,7 +38,6 @@ class CageService
             if ($g['group_label'] == 'disease_group') $groupDiseaseUserCount = $g['userCount'];
         }
 
-        $model          = new Weixin();
         $gdmReportCount = $this->gdm($hospitalId, $model);                         //gdm 报告
 
         $beforeHighGroupCount    = $this->beforeGdmHigh($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //曾经有过高危
@@ -160,7 +165,8 @@ class CageService
             'gdmDiseaseReportCoverage' => $gdmReportCount ? strval(round($groupDiseaseUserCount / $gdmReportCount, 2) * 100) : 0,
             'toolsRes'                 => $toolsRes,
             'reportRes'                => $reportRes,
-            'visitRes'                 => $visitRes
+            'visitRes'                 => $visitRes,
+            'hospitalName'             => $hospital['name']
         ];
     }
 
