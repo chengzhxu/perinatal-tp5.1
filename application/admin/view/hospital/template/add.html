@@ -59,53 +59,53 @@
     form.render();
     var tableSelect = layui.tableSelect;
 
-    // tableSelect.render({
-    //     elem: '#outpatient',
-    //     checkedKey: 'id',
-    //     searchPlaceholder: '搜索',
-    //     table: {
-    //         url: '/v1/admin/api/outpatient/select',
-    //         headers: {token: localStorage.getItem("token")},
-    //         cols: [[
-    //             {type: 'radio'},
-    //             {field: 'id', title: 'ID'},
-    //             {field: 'name', title: '门诊名称'},
-    //             // {field: 'province', title: '门诊类别'}
-    //         ]]
-    //     },
-    //     done: function (elem, data) {
-    //         var NEWJSON = []
-    //         layui.each(data.data, function (index, item) {
-    //             NEWJSON.push(item.name)
-    //             $(".fsh-pop input[name=outpatientId]").val(item.id);
-    //         });
-    //
-    //         elem.val(NEWJSON.join(","))
-    //     }
-    // })
-    //
-    // tableSelect.render({
-    //     elem: '#role',
-    //     checkedKey: 'id',
-    //     searchPlaceholder: '搜索',
-    //     table: {
-    //         url: '/v1/admin/api/role/select',
-    //         headers: {token: localStorage.getItem("token")},
-    //         cols: [[
-    //             {type: 'radio'},
-    //             {field: 'id', title: 'ID'},
-    //             {field: 'name', title: '角色名称'}
-    //         ]]
-    //     },
-    //     done: function (elem, data) {
-    //         var NEWJSON = []
-    //         layui.each(data.data, function (index, item) {
-    //             NEWJSON.push(item.name)
-    //             $(".fsh-pop input[name=roleId]").val(item.id);
-    //         });
-    //
-    //         elem.val(NEWJSON.join(","))
-    //     }
-    // })
+    tableSelect.render({
+        elem: '#outpatient',
+        checkedKey: 'id',
+        searchPlaceholder: '搜索',
+        table: {
+            url: '/v1/admin/api/outpatient/select',
+            headers: {token: localStorage.getItem("token")},
+            cols: [[
+                {type: 'radio'},
+                {field: 'id', title: 'ID'},
+                {field: 'name', title: '门诊名称'},
+                // {field: 'province', title: '门诊类别'}
+            ]]
+        },
+        done: function (elem, data) {
+            var NEWJSON = []
+            layui.each(data.data, function (index, item) {
+                NEWJSON.push(item.name)
+                $(".fsh-pop input[name=outpatientId]").val(item.id);
+            });
+
+            elem.val(NEWJSON.join(","))
+        }
+    })
+
+    tableSelect.render({
+        elem: '#role',
+        checkedKey: 'id',
+        searchPlaceholder: '搜索',
+        table: {
+            url: '/v1/admin/api/role/select',
+            headers: {token: localStorage.getItem("token")},
+            cols: [[
+                {type: 'radio'},
+                {field: 'id', title: 'ID'},
+                {field: 'name', title: '角色名称'}
+            ]]
+        },
+        done: function (elem, data) {
+            var NEWJSON = []
+            layui.each(data.data, function (index, item) {
+                NEWJSON.push(item.name)
+                $(".fsh-pop input[name=roleId]").val(item.id);
+            });
+
+            elem.val(NEWJSON.join(","))
+        }
+    })
 
 </script>
