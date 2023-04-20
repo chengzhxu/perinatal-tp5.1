@@ -137,6 +137,8 @@ class HospitalController extends Controller
             $roleId       = $data['roleId'];                    //角色ID
             unset($data['outpatientId']);
             unset($data['roleId']);
+            if (isset($data['outpatientName'])) unset($data['outpatientName']);
+            if (isset($data['roleName'])) unset($data['roleName']);
 
             $param              = CommonUtil::camelCaseToLine($data);
             $param['create_by'] = $userInfo['userId'];
