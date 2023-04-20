@@ -39,7 +39,7 @@ class HisService
             $doctorInfo = $this->findDoctorInfo($data['hospitalCode']);
             if ( !$doctorInfo) $doctorInfo = $this->findDoctorInfo($data['hospitalCode'], FALSE);
 
-            if ( !$doctorInfo) return ['code' => 710003, 'msg' => '未找到对应的账户信息'];
+//            if ( !$doctorInfo) return ['code' => 710003, 'msg' => '未找到对应的账户信息'];
 
             $consumerField = ['consumer.id'];
             $consumer      = (new HospitalModel())->findHospitalConsumer($data['mobile'], $data['hospitalCode'], $consumerField);
@@ -51,21 +51,10 @@ class HisService
             $storeFlag = $model->queryCommon('t_hospital_store_config', $flagWhere, 'id'); //商城标识
             $cageFlag  = $model->queryCommon('t_hospital_cage_config', $flagWhere, 'id'); //驾驶舱标识
 
+            $doctorInfo['nickname'] = !empty($doctorInfo['realName']) ? $doctorInfo['realName'] : '';
+
             $result = [
-                'doctorInfo'   => [
-                    'token'          => $doctorInfo['token'],
-                    'openid'         => $doctorInfo['openid'],
-                    'unionid'        => $doctorInfo['unionid'],
-                    'nickname'       => $doctorInfo['realName'],
-                    'headImgUrl'     => $doctorInfo['headImgUrl'],
-                    'accountType'    => $doctorInfo['accountType'],
-                    'hospitalId'     => $data['hospitalCode'],
-                    'doctorId'       => $doctorInfo['doctorId'],
-                    'hospitalName'   => $doctorInfo['hospitalName'],
-                    'outpatientId'   => $doctorInfo['departmentId'],
-                    'outpatientName' => $doctorInfo['outpatientName'],
-                    'realName'       => $doctorInfo['realName'],
-                ],
+                'doctorInfo'   => $doctorInfo,
                 'consumerInfo' => $consumer,
                 'jumpPage'     => $pageType,
                 'storeFlag'    => $storeFlag ? 1 : 0,
@@ -106,19 +95,19 @@ class HisService
         $field = "userInfo.openid, userInfo.unionid, token.token, doctorInfo.real_name realName, hospital.id hospitalId, 
                 hospital.name hospitalName, userInfo.head_img_url headImgUrl, doctorInfo.account_type accountType,
 	            doctorInfo.id doctorId, hospital.service_expire_time serviceExpireTime, hospital.version_type versionType,
-	            doctorInfo.department_id departmentId, outpatient.outpatient_name outpatientName";
+	            doctorInfo.department_id outpatientId, outpatient.outpatient_name outpatientName";
 
         $sql = "SELECT {$field} from `t_wx_doctor_info` doctorInfo 
-                  JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
-                  left join t_hospital hospital on doctorInfo.hospital_id = hospital.id and hospital.is_delete = 0 and hospital.op_status = 0
-                  left join t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0
-                  left join t_hospital_outpatient  houtpatient on houtpatient.outpatient_id = outpatient.id and 
+                  INNER JOIN `t_wx_user_info` userInfo ON doctorInfo.user_id = userInfo.id 
+                  INNER JOIN t_hospital hospital on doctorInfo.hospital_id = hospital.id and hospital.is_delete = 0 and hospital.op_status = 0
+                  INNER JOIN t_outpatient outpatient on outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0
+                  INNER JOIN t_hospital_outpatient  houtpatient on houtpatient.outpatient_id = outpatient.id and 
                         doctorInfo.department_id = houtpatient.outpatient_id and houtpatient.hospital_id = hospital.id and houtpatient.is_delete = 0 
-                    left join t_log_token token on token.openid = userInfo.openid 
+                  LEFT JOIN t_log_token token on token.openid = userInfo.openid and token.is_admin = 1 and token.user_type = 0 and token.create_time > '{$date}' 
                 WHERE doctorInfo.is_delete = 0 
                   AND userInfo.is_delete = 0 
                   AND userInfo.user_type = 0 
-                    AND token.is_admin = 1 and token.user_type = 0 AND hospital.id = {$hospitalId} and token.create_time > '{$date}' ";
+                    AND hospital.id = {$hospitalId} ";
 
         if ($isPrincipal) $sql .= " and doctorInfo.positional_id = 'principal' ";
 
