@@ -210,7 +210,7 @@ class CageService
         $where = [
             'hospital.id' => $hospitalId
         ];
-        $field = " count(consumer.id) userCount, consumer.group_label ";
+        $field = " count(DISTINCT consumer.id) userCount, consumer.group_label ";
 
         return Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
@@ -488,7 +488,7 @@ class CageService
             ['consumer.reg_time', '>=', $startDate],
             ['consumer.reg_time', '<=', $endDate],
         ];
-        $field = " {$group} date, count(consumer.id) count  ";
+        $field = " {$group} date, count(DISTINCT consumer.id) count  ";
 
         $res = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
