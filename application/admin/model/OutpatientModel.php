@@ -62,4 +62,22 @@ class OutpatientModel extends Model
 
         return $res;
     }
+
+
+    public function outpatientSelect($keyword = '', $page, $pageSize)
+    {
+        $map = [];
+        if ($keyword) {
+            $map[] = ['outpatient_name', "like", "%" . $keyword . "%"];
+        }
+
+        $field = 'id, outpatient_name name';
+        $res = Db::name($this->table)
+            ->where($map)
+            ->whereRaw('is_delete = 0 and op_status = 0')
+            ->field($field)
+            ->paginate($pageSize, false, ['page' => $page])->toArray();
+
+        return $res;
+    }
 }

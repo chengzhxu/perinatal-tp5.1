@@ -176,7 +176,7 @@ Route::group(
         Route::group([], function () {
 
             //门诊
-            Route::rule('/outpatient/select', 'admin/:version.outpatient/firstHospital', 'get|options');
+            Route::rule('/outpatient/select', 'admin/:version.outpatient/firstOutpatient', 'get|options');
             Route::rule('/outpatient/list', 'admin/:version.outpatient/outpatientList', 'get|options');
 
             //删除医院信息
@@ -209,6 +209,7 @@ Route::group(
 
             // 查询角色列表
             Route::rule('/getRoleList', 'admin/:version.permissions/getRoleList', 'get|options');
+            Route::rule('/role/select', 'admin/:version.permissions/firstRole', 'get|options');
 
             // 查询角色权限列表
             Route::rule('/selectRolePermissionsList', 'admin/:version.permissions/selectRolePermissionsList', 'get|options');
