@@ -234,8 +234,9 @@ class CageService
                     INNER JOIN t_wx_consumer_info consumer on consumer.id = attention.attention_user and attention.is_delete = 0        
                     INNER JOIN t_wx_user_info userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                     INNER JOIN t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0
-                    INNER JOIN t_common_consumer_report report on report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'
-                    WHERE hospital.id = {$hospitalId} ";
+                    INNER JOIN t_log_intervention report on report.consumer_id = consumer.id and report.is_delete = 0
+                    WHERE attention.source_type = 3 and attention.user_type = 2 and attention.is_delete = 0 
+                    and hospital.id = {$hospitalId} ";
 
         $res = $model->queryBySql($sql);
 
