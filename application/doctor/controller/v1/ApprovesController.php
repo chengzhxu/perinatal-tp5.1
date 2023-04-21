@@ -13,7 +13,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\admin\model\DocInfoModel;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
@@ -27,21 +26,27 @@ class ApprovesController extends UserInfoController
     /**
      * 方法描述 医生认证
      *
-     * @author   zhd
-     * @date     2019-07-13 11:34:30
      * @param
      * @name time
      * @return \think\response\Json
+     * @author   zhd
+     * @date     2019-07-13 11:34:30
      */
     public function approve()
     {
-        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_NO) {
-            self::returnMsg(4409);
+        if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_ING) {
+            self::returnMsg(4409, [], '认证审核中，请耐心等待!');
         }
+        $statusArr = [
+            DocInfoModel::DOCTOR_STATUS_NO,
+            DocInfoModel::DOCTOR_STATUS_FAIL
+        ];
+        if ( !in_array($this->userInfo['verify_status'], $statusArr)) self::returnMsg(4409);
+
         $data = [
             'real_name'     => input('realName'),
             'hospital_id'   => input('hospitalId'),
-            'department_id'    => input('departmentId'),
+            'department_id' => input('departmentId'),
             'positional_id' => input('positionalId'),
             'sex'           => input('sex'),
         ];
@@ -55,7 +60,7 @@ class ApprovesController extends UserInfoController
                 'department_id' => 'require'
             ]
         );
-        if (!$validate->check($data)) {
+        if ( !$validate->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -70,7 +75,7 @@ class ApprovesController extends UserInfoController
             ['submit_verify_time' => date('Y-m-d H-i-s', time())]
         );
 
-        $txtParams = [
+        $txtParams  = [
             'wechat_code' => 1, // 微信事件类型，1=关注
             'push_type'   => 3,
         ];
