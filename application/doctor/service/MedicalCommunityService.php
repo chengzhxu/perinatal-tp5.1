@@ -2,6 +2,7 @@
 
 namespace app\doctor\service;
 
+use app\admin\model\DocInfoModel;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\repo\PermissionsRepo;
@@ -500,7 +501,7 @@ class MedicalCommunityService
             'mobile'           => $params['account'],
             'password'         => $password,
             'salt'             => $salt,
-            'verify_status'    => 3,
+            'verify_status'    => DocInfoModel::DOCTOR_STATUS_SUC,
             'account'          => $params['account'],
             'account_password' => $password,
             'user_id'          => $userInfoId,

@@ -8,6 +8,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\common\model\TeachHospitalModel;
 use app\common\model\Weixin;
@@ -77,7 +78,7 @@ class LoginController
             self::returnMsg(4411);
         }
 
-        if ($data['verify_status'] != 3) {
+        if ($data['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(5002);
         }
 
@@ -394,7 +395,7 @@ class LoginController
                 if ( !$this->checkMobile($sourceValue)) {
                     self::returnMsg(4401);
                 }
-                $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => 3]);
+                $count = $weiXIn->countCommon('t_wx_doctor_info', ['mobile' => $sourceValue, 'is_delete' => 0, 'verify_status' => DocInfoModel::DOCTOR_STATUS_SUC]);
                 if ($count == 0) {
                     self::returnMsg(4400, [], '手机号不存在或未完成认证');
                 }

@@ -13,6 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
+wuse app\admin\model\DocInfoModel;
 use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
@@ -140,7 +141,7 @@ class InterventionController extends UserInfoController
         if ($data['consumerId'] == NULL) {
             self::returnMsg(4400);
         }
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
 

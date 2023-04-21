@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\DocInfoModel;
 use app\common\logic\redis\RedisManager;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -29,7 +30,7 @@ class RegisterController extends UserInfoController
     public function register()
     {
 
-        if ($this->userInfo['verify_status'] != 0) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_NR) {
             self::returnMsg(4409, [], '您已注册成功');
         }
         $data = [
@@ -87,7 +88,7 @@ class RegisterController extends UserInfoController
         $salt = randomkeys(8);
         $data['password'] = md5($data['password'].$salt);
         $data['salt'] = $salt;
-        $data['verify_status'] = 1;
+        $data['verify_status'] = DocInfoModel::DOCTOR_STATUS_NO;
 
         unset($data['validate_code']);
         // 修改医生注册信息

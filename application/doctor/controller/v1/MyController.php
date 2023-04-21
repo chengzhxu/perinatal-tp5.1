@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\common\service\DictService;
 use app\utils\Constant;
@@ -35,7 +36,7 @@ class MyController extends UserInfoController
     public function getDoctorUserInfo()
     {
         /** 检查用户当前状态 */
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(5003);
         }
 
@@ -89,13 +90,13 @@ class MyController extends UserInfoController
             self::returnMsg(10000);
         }
 
-        if ($this->userInfo['verify_status'] == 0) {
+        if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_NR) {
             self::returnMsg(200, ['code' => 5001]);
-        } else if ($this->userInfo['verify_status'] == 1) {
+        } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_NO) {
             self::returnMsg(200, ['code' => 5002]);
-        } else if ($this->userInfo['verify_status'] == 2) {
+        } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_ING) {
             self::returnMsg(200, ['code' => 5003]);
-        } else if ($this->userInfo['verify_status'] == 3) {
+        } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(200, ['code' => 5004]);
         }
     }

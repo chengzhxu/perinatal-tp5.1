@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\common\model\LogGroupModel;
 use app\common\model\LogHandleModel;
@@ -61,7 +62,7 @@ class StudioController extends UserInfoController
     public function motherList()
     {
 
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
         $data = [
@@ -141,7 +142,7 @@ class StudioController extends UserInfoController
      */
     public function motherListAdmin(Request $request)
     {
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
         $data = [
@@ -474,7 +475,7 @@ class StudioController extends UserInfoController
      */
     public function countGroupNum()
     {
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
 
@@ -596,7 +597,7 @@ class StudioController extends UserInfoController
         $birthId = $request->param('deliveryId', '');
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
 
@@ -866,7 +867,7 @@ class StudioController extends UserInfoController
         if ( !$validate->check($data)) {
             self::returnMsg(4400);
         }
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
         $consumerInfo = model('Weixin')->queryCommon(
@@ -943,7 +944,7 @@ class StudioController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        if ($this->userInfo['verify_status'] != 3) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
         }
         $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))

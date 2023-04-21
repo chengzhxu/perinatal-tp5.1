@@ -14,6 +14,7 @@
 namespace app\doctor\controller\v1;
 
 
+use app\admin\model\DocInfoModel;
 use app\utils\Checkout;
 use app\utils\RemarkUtil;
 use app\utils\Send;
@@ -34,7 +35,7 @@ class ApprovesController extends UserInfoController
      */
     public function approve()
     {
-        if ($this->userInfo['verify_status'] != 1) {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_NO) {
             self::returnMsg(4409);
         }
         $data = [
@@ -58,7 +59,7 @@ class ApprovesController extends UserInfoController
             self::returnMsg(4400);
         }
 
-        $data['verify_status'] = 2;
+        $data['verify_status'] = DocInfoModel::DOCTOR_STATUS_ING;
         /** 更改用户信息 */
         model("Weixin")->updateCommon('t_wx_doctor_info', ['id' => $this->userInfo['id']], $data);
 

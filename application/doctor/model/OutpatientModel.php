@@ -13,6 +13,7 @@
 namespace app\doctor\model;
 
 
+use app\admin\model\DocInfoModel;
 use app\consumer\model\BloodSugarModel;
 use think\Db;
 
@@ -45,7 +46,7 @@ class OutpatientModel
             [
                 'hospital_id' => $hospital,
                 'department_id' => $outpatient,
-                'verify_status' => 3
+                'verify_status' => DocInfoModel::DOCTOR_STATUS_SUC
             ], 'id doctorId, real_name realName');
     }
 }
