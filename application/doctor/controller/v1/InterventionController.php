@@ -13,7 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
-wuse app\admin\model\DocInfoModel;
+use app\admin\model\DocInfoModel;
 use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\common\repo\WxConsumerInfoRepo;
@@ -660,7 +660,7 @@ class InterventionController extends UserInfoController
                 'item_value,item_value1,item_value2'
             );
             if (empty($giType)) {
-                self::returnMsg(5005);
+                self::returnMsg(5011);
             }
         }
         $result = [];

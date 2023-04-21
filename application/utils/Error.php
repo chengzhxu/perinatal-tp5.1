@@ -50,12 +50,13 @@ class Error
             case 5002:$msg = '用户未认证';break;
             case 5003:$msg = '用户认证审核中';break;
             case 5004:$msg = '用户已认证成功';break;
-            case 5005:$msg = '未知gi类型';break;
+            case 5005:$msg = '用户认证失败';break;
             case 5006:$msg = '您的分组暂无干预指导';break;
             case 5007:$msg = '非法的权限值';break;
             case 5008:$msg = '用户名已存在';break;
             case 5009:$msg = '所选时段预约人数已达上限，请更换其他时段';break;
             case 5010:$msg = '此随访为医生所创建，孕妇不可删除';break;
+            case 5011:$msg = '未知gi类型';break;
 
             // 医生端测评问卷
             case 5601:$msg = '该消费者不存在';break;

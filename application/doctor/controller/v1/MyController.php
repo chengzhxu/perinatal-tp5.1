@@ -16,6 +16,7 @@ namespace app\doctor\controller\v1;
 
 use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
+use app\common\model\Weixin;
 use app\common\service\DictService;
 use app\utils\Constant;
 use app\utils\QrCodeUtil;
@@ -90,6 +91,14 @@ class MyController extends UserInfoController
             self::returnMsg(10000);
         }
 
+        $vrWhere      = [
+            'doctor_id' => $this->userInfo['id'],
+            'is_delete' => 0,
+        ];
+        $vrField      = 'refuse_string';
+        $verifyRecord = (new Weixin())->queryCommonOrder('t_doctor_verify_record', $vrWhere, $vrField, 'id desc');
+        $refuseString = !empty($verifyRecord['refuse_string']) ? $verifyRecord['refuse_string'] : '';
+
         if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_NR) {
             self::returnMsg(200, ['code' => 5001]);
         } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_NO) {
@@ -98,6 +107,8 @@ class MyController extends UserInfoController
             self::returnMsg(200, ['code' => 5003]);
         } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(200, ['code' => 5004]);
+        } else if ($this->userInfo['verify_status'] == DocInfoModel::DOCTOR_STATUS_FAIL) {
+            self::returnMsg(200, ['code' => 5005, 'refuseString' => $refuseString]);
         }
     }
 
