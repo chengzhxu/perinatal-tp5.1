@@ -17,6 +17,12 @@ class CageService
         $hospitalId = $this->decryptHospitalCode($hospitalCode);
         if ( !$hospitalId || !is_numeric($hospitalId)) return [];
 
+        $model = new Weixin();
+
+        $hWhere   = ['id' => $hospitalId, 'is_delete' => 0, 'op_status' => 0];
+        $hospital = $model->queryCommonOrder('t_hospital', $hWhere, 'name', 'id desc');
+        if ( !$hospital) return [];
+
         $res                = $this->cage($hospitalId);                 //注册 & 报告数
         $totalRegisterCount = $res ? $res['registerCount'] : 0;
         $reportUserCount    = $res ? $res['reportCount'] : 0;
@@ -32,7 +38,6 @@ class CageService
             if ($g['group_label'] == 'disease_group') $groupDiseaseUserCount = $g['userCount'];
         }
 
-        $model          = new Weixin();
         $gdmReportCount = $this->gdm($hospitalId, $model);                         //gdm 报告
 
         $beforeHighGroupCount    = $this->beforeGdmHigh($hospitalId, Constant::HIGH_RISK_GROUP, $model);  //曾经有过高危
@@ -160,7 +165,8 @@ class CageService
             'gdmDiseaseReportCoverage' => $gdmReportCount ? strval(round($groupDiseaseUserCount / $gdmReportCount, 2) * 100) : 0,
             'toolsRes'                 => $toolsRes,
             'reportRes'                => $reportRes,
-            'visitRes'                 => $visitRes
+            'visitRes'                 => $visitRes,
+            'hospitalName'             => $hospital['name']
         ];
     }
 
@@ -204,7 +210,7 @@ class CageService
         $where = [
             'hospital.id' => $hospitalId
         ];
-        $field = " count(consumer.id) userCount, consumer.group_label ";
+        $field = " count(DISTINCT consumer.id) userCount, consumer.group_label ";
 
         return Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
@@ -228,8 +234,9 @@ class CageService
                     INNER JOIN t_wx_consumer_info consumer on consumer.id = attention.attention_user and attention.is_delete = 0        
                     INNER JOIN t_wx_user_info userInfo on userInfo.id = consumer.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0 
                     INNER JOIN t_outpatient outpatient on outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0
-                    INNER JOIN t_common_consumer_report report on report.consumer_id = consumer.id and outpatient.is_delete = 0 and report.type = 'gdm'
-                    WHERE hospital.id = {$hospitalId} ";
+                    INNER JOIN t_log_intervention report on report.consumer_id = consumer.id and report.is_delete = 0
+                    WHERE attention.source_type = 3 and attention.user_type = 2 and attention.is_delete = 0 
+                    and hospital.id = {$hospitalId} ";
 
         $res = $model->queryBySql($sql);
 
@@ -482,7 +489,7 @@ class CageService
             ['consumer.reg_time', '>=', $startDate],
             ['consumer.reg_time', '<=', $endDate],
         ];
-        $field = " {$group} date, count(consumer.id) count  ";
+        $field = " {$group} date, count(DISTINCT consumer.id) count  ";
 
         $res = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
