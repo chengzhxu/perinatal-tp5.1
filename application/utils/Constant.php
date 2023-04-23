@@ -287,7 +287,7 @@ class Constant
     const CONSUMER_INTERVENTION_OTHER = 'report-other?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 
     /** 围产在线营养管理工具医护端头像 */
-    const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
+    const DOCTOR_CHAT_HEAD_IMAGE = 'https://101file.doctopia.com.cn/wechatdocheadimg.png';
 
     const NO_MEALS_RECORD_IMAGE = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/food_no_icon.png';
 
