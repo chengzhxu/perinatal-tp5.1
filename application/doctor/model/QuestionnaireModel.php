@@ -23,6 +23,7 @@ class QuestionnaireModel
 
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
             ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = consumerInfo.id')
             ->where(
@@ -46,6 +47,7 @@ class QuestionnaireModel
 
         return Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', '`attention`.`attention_user` = consumerInfo.id and attention.user_type = 2')
             ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = `consumerInfo`.`id` AND result.is_delete = 0', 'left')
             ->join('`t_log_accurate` `accurate`', 'consumerInfo.`id` = accurate.`consumer_id` AND accurate.is_delete = 0', 'left')
@@ -76,6 +78,7 @@ class QuestionnaireModel
 
         $sql = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', '`attention`.`attention_user` = consumerInfo.id and attention.user_type = 2')
             ->join('t_ffq_questionnaire_result result', 'result.`consumer_id` = `consumerInfo`.`id` AND result.is_delete = 0', 'left')
             ->join('`t_log_accurate` `accurate`', 'consumerInfo.`id` = accurate.`consumer_id` AND accurate.is_delete = 0', 'left')
