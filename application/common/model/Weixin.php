@@ -152,7 +152,7 @@ class Weixin
     /**
      * 通用查询数据字典
      */
-    public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc')
+    public function queryDataDict($queryType, $page = 1, $pageSize = 15, $sort = 'asc', $where = [])
     {
         $field = 'di.id itemId,dn.id dictId,di.item_key,di.item_value,di.sort,di.item_value1,di.item_value2,
                     di.question_num questionNum, di.need_times needTimes, di.item_desc itemDesc, di.item_icon itemIcon, 
@@ -166,6 +166,7 @@ class Weixin
             ->where('di.op_status', 0)
             ->where('dn.is_delete', 0)
             ->where('dn.op_status', 0)
+            ->where($where)
             ->order('sort', $sort)
             ->field($field)
             ->paginate($pageSize, FALSE, ['page' => $page]);

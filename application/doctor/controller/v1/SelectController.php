@@ -13,10 +13,10 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\SelectModel;
+use app\utils\Constant;
 use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Request;
@@ -30,11 +30,11 @@ class SelectController
     /**
      * 方法描述 查询医院列表
      *
-     * @author   zhd
-     * @date     2019-07-13 12::07:30
      * @param
      * @name time
      * @return \think\response\Json
+     * @author   zhd
+     * @date     2019-07-13 12::07:30
      */
     public function selectHospital()
     {
@@ -48,29 +48,29 @@ class SelectController
             ];
             trace($data);
 
-            if ($data['page'] == null) {
+            if ($data['page'] == NULL) {
                 $data['page'] = 1;
             }
-            if ($data['pageSize'] == null) {
+            if ($data['pageSize'] == NULL) {
                 $data['pageSize'] = 15;
             }
             $search = [];
-            if (isset($data['hospitalName']) && $data['hospitalName'] != null) {
-                $search[] = ['name', 'like', '%'.$data['hospitalName'].'%'];
+            if (isset($data['hospitalName']) && $data['hospitalName'] != NULL) {
+                $search[] = ['name', 'like', '%' . $data['hospitalName'] . '%'];
             }
-            if (isset($data['province']) && $data['province'] != null) {
+            if (isset($data['province']) && $data['province'] != NULL) {
                 $search[] = ['province', '=', $data['province']];
             }
-            if (isset($data['city']) && $data['city'] != null) {
+            if (isset($data['city']) && $data['city'] != NULL) {
                 $search[] = ['city', '=', $data['city']];
             }
 
             $search[] = ['op_status', '=', '0'];
             $search[] = ['is_delete', '=', '0'];
-            $res = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
+            $res      = model('Weixin')->selectCommon('t_hospital', $search, 'id,name', $data['page'], $data['pageSize']);
 
             self::returnMsg(200, $res);
-        } elseif (request()->isOptions()) {
+        } else if (request()->isOptions()) {
 
             self::returnMsg(200);
         } else {
@@ -82,35 +82,40 @@ class SelectController
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date     2019-07-27 14:59:30
      * @param    * @param null $subType
      * @name       time
      * @param null $subType 字典目录code
      * @return \think\response\Json
+     * @author   zhd
+     * @date     2019-07-27 14:59:30
      */
-    public function selectDictItem($subType = null)
+    public function selectDictItem($subType = NULL)
     {
         if (request()->isGet()) {
             $data = [
                 'page'     => input('page'),
                 'pageSize' => input('pageSize'),
             ];
-            if ($subType == null || !isset($subType)) {
+            if ($subType == NULL || !isset($subType)) {
                 self::returnMsg(4400);
             }
 
-            if ($data['page'] == null) {
+            if ($data['page'] == NULL) {
                 $data['page'] = 1;
             }
-            if ($data['pageSize'] == null) {
+            if ($data['pageSize'] == NULL) {
                 $data['pageSize'] = 15;
             }
 
-            $res = model('Weixin')->queryDataDict($subType, $data['page'], $data['pageSize']);
+            $where = [];
+            if ($subType == 'user_duty') {
+                $where[] = ['di.item_key', '<>', Constant::MEDICAL_COMMUNITY_DEFAULT_CODE];
+            }
+
+            $res = (new Weixin())->queryDataDict($subType, $data['page'], $data['pageSize'], 'asc', $where);
 
             self::returnMsg(200, $res);
-        } elseif (request()->isOptions()) {
+        } else if (request()->isOptions()) {
 
             self::returnMsg();
         } else {
@@ -122,9 +127,9 @@ class SelectController
     /**
      * 方法描述 查询医院的科室
      *
+     * @param
      * @author   zhd
      * @date     2019-09-30 10:36:30
-     * @param
      */
     public function selectDepartment()
     {
@@ -133,15 +138,15 @@ class SelectController
             'page'       => input('page'),
             'pageSize'   => input('pageSize'),
         ];
-        if (empty($data) || $data['hospitalId'] == null) {
+        if (empty($data) || $data['hospitalId'] == NULL) {
             self::returnMsg(4400);
         }
 
-        $data['page'] = $data['page'] == null ? 1 : $data['page'];
-        $data['pageSize'] = $data['pageSize'] == null ? 15 : $data['pageSize'];
+        $data['page']     = $data['page'] == NULL ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
 
         $selectModel = new SelectModel();
-        $result = $selectModel->selectDepartment($data);
+        $result      = $selectModel->selectDepartment($data);
 
         self::returnMsg(200, $result);
     }
@@ -149,9 +154,9 @@ class SelectController
     public function getProvinceCity(Request $request)
     {
 
-        $type = $request->get('type', 1);
+        $type     = $request->get('type', 1);
         $province = $request->get('province', '');
-        $city = $request->get('city', '');
+        $city     = $request->get('city', '');
 
         $selectModel = new SelectModel();
         if ($city != '') {
@@ -161,12 +166,15 @@ class SelectController
 
         $result = [];
         switch ($type) {
-            case 1 : $result = $selectModel->selectProvince();break;
+            case 1 :
+                $result = $selectModel->selectProvince();
+                break;
             case 2 :
                 if ($province == '') {
                     self::returnMsg(4400);
                 }
-                $result = $selectModel->selectCity($province);break;
+                $result = $selectModel->selectCity($province);
+                break;
             default :
 
         }
