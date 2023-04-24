@@ -48,7 +48,10 @@ class MyController extends UserInfoController
         $res             = model('MyModel')->selectUserInfo($this->userInfo['id']);
         $res['doctorId'] = $this->userInfo['id'];
 
-        if (isset($res[0]) && empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
+        if (isset($res[0])) {
+            if (empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
+            $res[0]['doctorId'] = $this->userInfo['id'];
+        }
 
         self::returnMsg(200, $res);
     }
