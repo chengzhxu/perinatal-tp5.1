@@ -45,6 +45,7 @@ class Error
             case 4411:$msg = '用户信息为空';break;
             case 4412:$msg = '手机号已存在';break;
             case 4413:$msg = '不合法的字符';break;
+            case 4414:$msg = '密码长度不合法【5-20个字符】';break;
 
             case 5001:$msg = '用户未注册';break;
             case 5002:$msg = '用户未认证';break;

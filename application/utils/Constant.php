@@ -287,7 +287,7 @@ class Constant
     const CONSUMER_INTERVENTION_OTHER = 'report-other?consumerId=%s&interventionId=%s&isSend=1&flag=1';
 
     /** 围产在线营养管理工具医护端头像 */
-    const DOCTOR_CHAT_HEAD_IMAGE = 'http://101file.doctopia.com.cn/yyihuduantouxiang.png';
+    const DOCTOR_CHAT_HEAD_IMAGE = 'https://101file.doctopia.com.cn/wechatdocheadimg2.png';
 
     const NO_MEALS_RECORD_IMAGE = 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/food_no_icon.png';
 
@@ -423,142 +423,142 @@ class Constant
     const NO_WEIGHT = '未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
-        'visit_template'                => [
+        'visit_template'                 => [
             'title'   => '随访通知',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
             'isSend'  => 1,
         ],
-        'cancel_visit_template'         => [
+        'cancel_visit_template'          => [
             'title'   => '取消随访通知',
             'content' => '亲爱的用户，你的预约已取消，如有就诊需求请再次发起。',
             'isSend'  => 1,
         ],
-        'consumer_visit_template'       => [
+        'consumer_visit_template'        => [
             'title'   => '随访预约成功提醒',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
             'isSend'  => 0,
         ],
-        'weight_template'               => [
+        'weight_template'                => [
             'title'   => '体重记录提醒',
             'content' => '亲爱的孕妈妈，有一个体重记录任务在等您哟~请按时记录体重变化有助于更好的掌控自身孕期健康，请及时记录哟！可点击本条消息前往记录哦！',
             'isSend'  => 0,
         ],
-        'health_template'               => [
+        'health_template'                => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新健康指导报告已生成，可点击本条消息前往查看哦！',
             'isSend'  => 1,
         ],
-        'evaluation_template'           => [
+        'evaluation_template'            => [
             'title'   => '围产健康在线管理测评结果通知',
             'content' => '亲爱的用户，您好，您的测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
             'isSend'  => 1,
         ],
-        'pregnancy_evaluation_template' => [
+        'pregnancy_evaluation_template'  => [
             'title'   => '围产健康在线管理孕前测评结果通知',
             'content' => '亲爱的用户，您好，您的孕前测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
             'isSend'  => 1,
         ],
-        'dietary_template'              => [
+        'dietary_template'               => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
             'isSend'  => 1,
         ],
-        'accurate_template'             => [
+        'accurate_template'              => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
             'isSend'  => 1,
         ],
-        'weight_report_template'        => [
+        'weight_report_template'         => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期体重增长干预报告已生成，可点击本条消息前往查看哦！',
             'isSend'  => 1,
         ],
-        'detection_start_reminder'      => [
+        'detection_start_reminder'       => [
             'title'   => '口服葡萄糖耐量试验（OGTT）检测提醒',
             'content' => '亲爱的孕妈妈，您的宝宝已经24周了，如果您已经完成口服葡萄糖耐量试验（OGTT），点击本条消息快去填写检测结果吧，以便医生更清楚的了解您的情况哦！',
             'isSend'  => 0,
         ],
-        'audit_template'                => [
+        'audit_template'                 => [
             'title'   => '围产营养筛查与评估审核结果通知',
             'content' => '亲爱孕妈妈，您好，您的测评问卷已经审核。%s',
             'isSend'  => 1,
         ],
-        'ffq_reject_template'           => [
+        'ffq_reject_template'            => [
             'title'   => '围产营养筛查与评估报告测评结果通知',
             'content' => '亲爱的用户，您好，您的围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
             'isSend'  => 1,
         ],
-        'pregnancy_ffq_reject_template' => [
+        'pregnancy_ffq_reject_template'  => [
             'title'   => '孕前围产营养筛查与评估报告测评结果通知',
             'content' => '亲爱的用户，您好，您的孕前围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
             'isSend'  => 1,
         ],
-        'auto_visit_template'           => [
+        'auto_visit_template'            => [
             'title'   => '孕期体检消息提醒',
             'content' => '亲爱孕妈妈，您好，您有一条检测提醒。%s',
             'isSend'  => 1,
         ],
-        'risk_screening'                => [
+        'risk_screening'                 => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新营养高危因素筛查报告已生成，可点击本条消息前往查看哦',
             'isSend'  => 1,
         ],
-        'blood_sugar_low'               => [
+        'blood_sugar_low'                => [
             'title'   => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次发生低血糖情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
             'isSend'  => 0,
         ],
-        'blood_sugar_warning'           => [
+        'blood_sugar_warning'            => [
             'title'   => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次发生血糖偏低情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
             'isSend'  => 0,
         ],
-        'blood_sugar_high'              => [
+        'blood_sugar_high'               => [
             'title'   => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次出现高血糖，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
             'isSend'  => 0,
         ],
-        'blood_report_template'         => [
+        'blood_report_template'          => [
             'title'   => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新血糖指导报告已生成，可点击本条消息前往查看哦！',
             'isSend'  => 1,
         ],
-        'blood_sugar_record'            => [
+        'blood_sugar_record'             => [
             'title'   => '血糖记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录血糖，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend'  => 0,
         ],
-        'motion_record'                 => [
+        'motion_record'                  => [
             'title'   => '运动记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录运动，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend'  => 0,
         ],
-        'meals_record_plus'             => [
+        'meals_record_plus'              => [
             'title'   => '膳食记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend'  => 0,
         ],
-        'blood_incomplete_recode'       => [
+        'blood_incomplete_recode'        => [
             'title'   => '膳食记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录近两天的膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
             'isSend'  => 0,
         ],
-        'consumer_register'             => [
+        'consumer_register'              => [
             'title'   => '用户注册',
             'content' => '亲爱的孕妈妈，欢迎来到围产营养健康管理系统',
             'isSend'  => 1,
         ],
-        'weight_record'                 => [
+        'weight_record'                  => [
             'title'   => '体重记录',
             'content' => '亲爱的孕妈妈，您有一个体重记录任务哦～',
             'isSend'  => 1,
         ],
-        'screening_report'              => [
+        'screening_report'               => [
             'title'   => '筛查报告',
             'content' => '亲爱的孕妈妈，你的在线评估已完成～',
             'isSend'  => 1,
         ],
-        'pregnant_teach_schema_template'              => [
+        'pregnant_teach_schema_template' => [
             'title'   => '孕育科教',
             'content' => '亲爱的孕妈妈，建议您按时参加孕育科教课程，以帮助您更好的管理自身及胎儿健康！',
             'isSend'  => 1,

@@ -50,7 +50,7 @@ class RegisterController extends UserInfoController
         }
         // 密码长度校验
         if (strlen($data['password']) > 20 || strlen($data['password']) < 5) {
-            self::returnMsg(4400);
+            self::returnMsg(4414);
         }
         // 校验密码中是否存在汉字
         if (preg_match(Constant::CHECK_CHINESE, $data['password']) != 0) {
