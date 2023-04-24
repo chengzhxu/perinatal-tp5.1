@@ -23,6 +23,7 @@ class RiskScreeningModel
         return Db::table('t_risk_screening_result')
             ->alias('result')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
             ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id and delivery.id = result.delivery_id ')
             ->where(
@@ -62,6 +63,7 @@ class RiskScreeningModel
         return Db::table('t_risk_screening_result')
             ->alias('result')
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id')
             ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id and delivery.id = result.delivery_id')
             ->where(
