@@ -45,7 +45,8 @@ class MyController extends UserInfoController
             $this->myQrCode();
         }
         //$this->checkStatus($this->userInfo['verify_status']);
-        $res = model('MyModel')->selectUserInfo($this->userInfo['id']);
+        $res             = model('MyModel')->selectUserInfo($this->userInfo['id']);
+        $res['doctorId'] = $this->userInfo['id'];
 
         if (isset($res[0]) && empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
 
