@@ -23,6 +23,8 @@ Route::group(
 
         //注册
         Route::rule('/register', 'doctor/:version.register/register', 'post|options');
+        //校验验证码
+        Route::rule('/check/verification/code', 'doctor/:version.register/checkVerificationCode', 'post|options');
         //认证
         Route::rule('/approve', 'doctor/:version.Approves/approve', 'post|options');
         //查询医院列表

@@ -4,9 +4,7 @@
  * CreateTime: 2019/7/29 16:22
  */
 
-
 namespace app\admin\model;
-
 
 use think\Db;
 use think\Model;
@@ -22,10 +20,17 @@ class DocInfoModel extends Model
 {
     protected $table = 't_wx_doctor_info';
 
+    //医生审核状态
+    const DOCTOR_STATUS_NR = 0;                 //未注册
+    const DOCTOR_STATUS_NO = 1;                 //未认证
+    const DOCTOR_STATUS_ING = 2;                //审核中
+    const DOCTOR_STATUS_SUC = 3;                //认证成功
+    const DOCTOR_STATUS_FAIL = 4;               //认证失败
+
     /**
      * 方法描述 : 查询医生信息
      *
-     * @param mixed  $where
+     * @param mixed $where
      * @param string $page
      * @param string $pageSize
      * @return mixed|\think\Paginator
@@ -59,18 +64,20 @@ class DocInfoModel extends Model
             ->join('t_sys_dict_item sdi', 'twdi.positional_id = sdi.item_key', 'LEFT')
             ->join('t_outpatient outpatient', 'outpatient.id = twdi.department_id AND outpatient.is_delete = 0', 'LEFT')
 //            -> buildSql();
-            -> order("twdi.id", "desc")
-            ->paginate($pageSize, false, ['page' => $page]);
+            ->order("twdi.id", "desc")
+            ->paginate($pageSize, FALSE, ['page' => $page]);
+
 //        echo $res;exit;
         return $res;
     }
 
-    public function getDoctorInfo($doctorId) {
+    public function getDoctorInfo($doctorId)
+    {
         return Db::name('config')
             ->name('t_wx_doctor_info')
             ->alias('doctorInfo')
-            ->join('t_wx_user_info userInfo','doctorInfo.user_id = userInfo.id')
-            ->where(['doctorInfo.id' => $doctorId,'doctorInfo.is_delete' => 0,'userInfo.is_delete' => 0])
+            ->join('t_wx_user_info userInfo', 'doctorInfo.user_id = userInfo.id')
+            ->where(['doctorInfo.id' => $doctorId, 'doctorInfo.is_delete' => 0, 'userInfo.is_delete' => 0])
             ->field('doctorInfo.id,userInfo.openid,doctorInfo.verify_status')
             ->find();
     }

@@ -531,6 +531,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where($where)
             ->where($copy)
+            ->group('consumerInfo.id')
             ->order('weightWarning desc, consumerInfo.reg_time desc')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
@@ -953,11 +954,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.user_type = 2')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->where(
                 [
                     'attention.source_type'        => 3,
                     'attention.is_delete'          => 0,
-                    'consumerInfo.is_evaluation'   => 1,
+//                    'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
                     'consumerInfo.perfect_status'  => 1,
                     'consumerInfo.is_delete'       => 0,

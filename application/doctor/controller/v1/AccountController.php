@@ -8,6 +8,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\DocInfoModel;
 use app\common\model\Weixin;
 use app\doctor\model\LoginModel;
 use app\doctor\validate\AccountValidate;
@@ -91,7 +92,7 @@ class AccountController
             'hospital_id' => $param['hospitalId'],
             'department_id' => $param['departmentId'],
             'salt' => $salt,
-            'verify_status' => 3,
+            'verify_status' => DocInfoModel::DOCTOR_STATUS_SUC,
             'user_id' => $userInfoId,
             'account' => $param['username'],
             'account_password' => md5($param['password'] . $salt),

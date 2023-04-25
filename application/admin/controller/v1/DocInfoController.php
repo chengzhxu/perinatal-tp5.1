@@ -113,7 +113,7 @@ class DocInfoController extends Controller
         if (empty($doc) || $doc['verify_status'] == null) {
             self::returnMsg(4410);
         }
-        if ($doc['verify_status'] != 2) {
+        if ($doc['verify_status'] != DocInfoModel::DOCTOR_STATUS_ING) {
             self::returnMsg(4409);
         }
         // 修改医生认证记录
@@ -126,7 +126,7 @@ class DocInfoController extends Controller
         model('Weixin')->updateCommon(
             't_wx_doctor_info',
             ['id' => $data['doctorId'], 'is_delete' => 0],
-            ['verify_status' => 3]
+            ['verify_status' => DocInfoModel::DOCTOR_STATUS_SUC]
         );
         $content = querySendMsg($doc['openid'], ['push_type' => 4, 'wechat_code' => 1]);
         trace($content);
@@ -162,7 +162,7 @@ class DocInfoController extends Controller
         }
         $docInfoModel = new DocInfoModel();
         $doc = $docInfoModel->getDoctorInfo($data['doctorId']);
-        if ($doc['verify_status'] != 2) {
+        if ($doc['verify_status'] != DocInfoModel::DOCTOR_STATUS_ING) {
             self::returnMsg(4409);
         }
         model('Weixin')->updateCommon(
@@ -171,7 +171,7 @@ class DocInfoController extends Controller
                 'id'        => $data['doctorId'],
                 'is_delete' => 0,
             ],
-            ['verify_status' => 1]
+            ['verify_status' => DocInfoModel::DOCTOR_STATUS_FAIL]
         );
         // 修改医生认证记录
         model('Weixin')->updateCommon(

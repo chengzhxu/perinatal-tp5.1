@@ -14,6 +14,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\DocInfoModel;
 use app\common\logic\wechat\WechatUtilNew;
 use think\Db;
 use think\Facade\Log;
@@ -409,9 +410,9 @@ class WeixinController
     {
         // 从DB获取用户信息
         $userInfoDB = $this->getUserInfoFromDB($openid);
-        if ($userInfoDB[0]['verify_status'] == 0) {
+        if ($userInfoDB[0]['verify_status'] == DocInfoModel::DOCTOR_STATUS_NR) {
             $paramsArr['push_type'] = 1;
-        } elseif ($userInfoDB[0]['verify_status'] == 1) {
+        } elseif ($userInfoDB[0]['verify_status'] == DocInfoModel::DOCTOR_STATUS_NO) {
             $paramsArr['push_type'] = 2;
         } else {
             return null;

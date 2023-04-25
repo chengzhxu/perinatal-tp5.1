@@ -30,6 +30,7 @@ SELECT
    WHEN 2 THEN '女' 
    ELSE '保密' END AS sex, 
    doctorInfo.mobile, 
+   hospital.id hospitalId, 
    hospital.name hospitalName, 
    outpatient.outpatient_name department, 
    item.`item_value` positional, 

@@ -24,6 +24,7 @@ class AccurateMethodModel
         return Db::name('t_food_accurate')
             ->alias('accurate')
             ->join('t_wx_consumer_info consumerInfo', 'accurate.consumer_id = consumerInfo.id and accurate.is_delete = 0')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = accurate.saver and accurate.is_delete = 0', 'left')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
             ->join('t_sign_center sign', "sign.target_id = accurate.id and sign.sign_type = 6 and sign.is_delete = 0", 'left')
@@ -139,6 +140,7 @@ FROM
     {
         $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_log_accurate accurate', 'consumerInfo.`id` = accurate.`consumer_id`')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
             ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")
@@ -174,6 +176,7 @@ FROM
     {
         $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_log_accurate accurate', 'consumerInfo.`id` = accurate.`consumer_id`')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id AND attention.`user_type` = 2')
             ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")

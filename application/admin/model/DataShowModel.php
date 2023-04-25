@@ -129,7 +129,7 @@ class DataShowModel
                 [
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'doctorInfo.verify_status'     => 3,
+                    'doctorInfo.verify_status'     => DocInfoModel::DOCTOR_STATUS_SUC,
                     'record.is_delete'             => 0,
                 ]
             )

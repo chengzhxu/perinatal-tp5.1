@@ -124,6 +124,7 @@ class WeightModel
 
         $res = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_consumer_pregnancy_weight weight', 'consumerInfo.id = weight.consumer_id')
             ->where(
                 [
@@ -150,6 +151,7 @@ class WeightModel
 
         $res = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_consumer_weight weight', 'consumerInfo.id = weight.consumer_id')
             ->where(
                 [
@@ -168,6 +170,7 @@ class WeightModel
         return Db::table('t_weight_report')
             ->alias('report')
             ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`saver`')
             ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
             ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 7 and sign.is_delete = 0 and sign.consumer_id = report.consumer_id", 'left')
