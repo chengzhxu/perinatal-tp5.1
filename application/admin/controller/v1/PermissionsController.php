@@ -12,7 +12,8 @@
 
 namespace app\admin\controller\v1;
 
-
+use app\admin\model\HospitalModel;
+use app\admin\model\RoleModel;
 use app\admin\model\SysRoleModel;
 use app\admin\model\SysUserModel;
 use app\admin\model\SysUserRoleModel;
@@ -42,21 +43,21 @@ class PermissionsController extends Controller
     /**
      * 方法描述 查询权限列表
      *
-     * @author   zhd
-     * @date     2020-07-27 10:36:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-07-27 10:36:30
      */
     public function getPermissionsList(Request $request)
     {
 
-        $page = $request->get("page", 1);
+        $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-        $resId = $request->get("resId", '');
+        $resId    = $request->get("resId", '');
         $parentId = $request->get("parentId", '');
 
         $weiXin = new Weixin();
-        $where = [
+        $where  = [
             ['is_delete', '=', 0],
 
         ];
@@ -81,8 +82,8 @@ class PermissionsController extends Controller
         ];
 
         $bloodSugarModel = new BloodSugarModel();
-        $res = $bloodSugarModel->selectCommon('t_permissions_list', $where, 'id, parent_id pId, model_name name');
-        $resList = CommonUtil::camelCase($res);
+        $res             = $bloodSugarModel->selectCommon('t_permissions_list', $where, 'id, parent_id pId, model_name name');
+        $resList         = CommonUtil::camelCase($res);
 
         self::returnMsg(200, $resList);
     }
@@ -90,10 +91,10 @@ class PermissionsController extends Controller
     /**
      * 方法描述 新增权限管理
      *
+     * @param Request $request
+     * @param Request $request
      * @author   zhd
      * @date     2020-07-27 10:36:30
-     * @param    Request $request
-     * @param Request $request
      */
     public function insertPermissions(Request $request)
     {
@@ -102,14 +103,14 @@ class PermissionsController extends Controller
         $creteBy = $userInfo['userId'];
 
         $permissionsValidate = new PermissionsValidate();
-        $data = $request->post();
-        if (!$permissionsValidate->scene('add')->check($data)) {
+        $data                = $request->post();
+        if ( !$permissionsValidate->scene('add')->check($data)) {
             self::returnMsg(4400, $permissionsValidate->getError());
         }
 
         $weiXin = new Weixin();
-        $count = $weiXin->queryCommon('t_permissions_list', ['model_code' => $data['modelCode'], 'is_delete' => 0], 'id');
-        if (!empty($count) && $count['id'] != null) {
+        $count  = $weiXin->queryCommon('t_permissions_list', ['model_code' => $data['modelCode'], 'is_delete' => 0], 'id');
+        if ( !empty($count) && $count['id'] != NULL) {
             self::returnMsg(4400, [], '模块Code已存在!');
         }
 
@@ -117,10 +118,10 @@ class PermissionsController extends Controller
             [
                 'model_code' => $data['modelCode'],
                 'model_name' => $data['modelName'],
-                'create_by' => $creteBy,
-                'parent_id' => $data['parentId'],
-                'res_order' => $data['resOrder'],
-                'res_type'  => $data['resType'],
+                'create_by'  => $creteBy,
+                'parent_id'  => $data['parentId'],
+                'res_order'  => $data['resOrder'],
+                'res_type'   => $data['resType'],
             ]);
 
         self::returnMsg();
@@ -129,16 +130,16 @@ class PermissionsController extends Controller
     /**
      * 方法描述 删除权限
      *
-     * @author   zhd
-     * @date     2020-07-27 10:36:30
      * @param
      * @param Request $request
+     * @author   zhd
+     * @date     2020-07-27 10:36:30
      */
     public function updatePermissions(Request $request)
     {
         $userInfo = $request->adminUserInfo;
 
-        $creteBy = $userInfo['userId'];
+        $creteBy       = $userInfo['userId'];
         $permissionsId = $request->put("permissionsId", '');
 
         if ($permissionsId == '') {
@@ -154,15 +155,15 @@ class PermissionsController extends Controller
     /**
      * 方法描述  查询角色列表
      *
-     * @author   zhd
-     * @date     2020-07-27 13:43:30
      * @param    $request
      * @name time
+     * @author   zhd
+     * @date     2020-07-27 13:43:30
      */
     public function getRoleList(Request $request)
     {
 
-        $page = $request->get("page", 1);
+        $page     = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
 
         $weiXin = new Weixin();
@@ -171,20 +172,47 @@ class PermissionsController extends Controller
         self::returnMsg(200, $result);
     }
 
+
+    public function firstRole(Request $request)
+    {
+        $page     = $request->param('page', 1);
+        $pageSize = $request->param('limit', 10);
+        $keyword  = $request->param('keyword', '');
+
+        $map = [];
+        if ($keyword) $map[] = ['role_name', "like", '%' . $keyword . '%'];
+
+        $field = 'id, role_name name';
+        $data = RoleModel::where(
+            [
+                'is_delete' => 0,
+            ]
+        )->where($map)->field($field)->paginate($pageSize, FALSE, ['page' => $page])->toArray();
+
+        $result = [
+            'code'  => 0,
+            'msg'   => '成功',
+            'count' => $data['total'],
+            'data'  => $data['data'],
+        ];
+
+        return json($result);
+    }
+
     /**
      * 方法描述 为角色分配权限
      *
-     * @author   zhd
-     * @date     2020-07-27 13:54:30
      * @param    $request
      * @name          time
+     * @author   zhd
+     * @date     2020-07-27 13:54:30
      */
     public function assignPermissions(Request $request)
     {
 
-        $data = $request->post();
+        $data                = $request->post();
         $permissionsValidate = new PermissionsValidate();
-        if (!$permissionsValidate->scene('assignPermissions')->check($data)) {
+        if ( !$permissionsValidate->scene('assignPermissions')->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -192,9 +220,9 @@ class PermissionsController extends Controller
 
         $creteBy = $userInfo['userId'];
 
-        $weiXin = new Weixin();
+        $weiXin         = new Weixin();
         $permissionsIds = explode(',', rtrim($data['resIds'], ','));
-        if (!empty($permissionsIds)) {
+        if ( !empty($permissionsIds)) {
             // 删除所有的权限
             $weiXin->updateCommon('t_permissions_role', ['role_id' => $data['roleId'], 'is_delete' => 0], ['is_delete' => 1]);
             foreach ($permissionsIds as $item => $value) {
@@ -208,10 +236,10 @@ class PermissionsController extends Controller
     /**
      * 方法描述 查询角色权限
      *
-     * @author   zhd
-     * @date     2020-07-27 19:48:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-07-27 19:48:30
      */
     public function selectRolePermissionsList(Request $request)
     {
@@ -227,27 +255,27 @@ class PermissionsController extends Controller
         $data = $bloodSugarModel->selectCommon('t_permissions_role', ['role_id' => $roleId, 'is_delete' => 0], 'permissions_id, role_id');
 
         $array = [];
-        if (!empty($data)) {
+        if ( !empty($data)) {
             foreach ($data as $i => $v) {
                 $array[$v['permissions_id']] = $v;
             }
         }
 
         // 查询所有的权限
-        $list = $bloodSugarModel->selectCommon('t_permissions_list', ['is_delete' => 0], 'id, parent_id, model_name');
+        $list       = $bloodSugarModel->selectCommon('t_permissions_list', ['is_delete' => 0], 'id, parent_id, model_name');
         $resultData = [];
-        if (!empty($list)) {
+        if ( !empty($list)) {
             foreach ($list as $item => $value) {
                 $data = [
-                    'open'    => true,
+                    'open'    => TRUE,
                     'id'      => $value['id'],
                     'pId'     => $value['parent_id'],
                     'name'    => $value['model_name'],
-                    'nocheck' => false,
+                    'nocheck' => FALSE,
                 ];
 
-                if (!empty($array) && isset($array[$value['id']])) {
-                    $data['checked'] = true;
+                if ( !empty($array) && isset($array[$value['id']])) {
+                    $data['checked'] = TRUE;
                 }
 
                 if (0 == $value['parent_id']) {
@@ -268,19 +296,19 @@ class PermissionsController extends Controller
     /**
      * 方法描述 新增角色
      *
-     * @author   zhd
-     * @date     2020-07-27 20:24:30
      * @param    $request
      * @name          time
      * @param Request $request
+     * @author   zhd
+     * @date     2020-07-27 20:24:30
      */
     public function insertRole(Request $request)
     {
 
-        $data = $request->post();
+        $data                = $request->post();
         $permissionsValidate = new PermissionsValidate();
 
-        if (!$permissionsValidate->scene('insertRole')->check($data)) {
+        if ( !$permissionsValidate->scene('insertRole')->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -293,12 +321,6 @@ class PermissionsController extends Controller
 
         self::returnMsg();
     }
-
-
-
-
-
-
 
 
 }

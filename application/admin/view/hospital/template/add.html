@@ -1,37 +1,111 @@
+<script type="text/javascript" src="__PUBLIC__/static/layui/layui.all.js"></script>
+<link rel="stylesheet" href="__PUBLIC__/static/layui/css/layui.css"/>
+<script type="text/javascript" src="__PUBLIC__/static/js/tableSelect.js"></script>
 <form class="fsh-pop">
     <div id="add_form" class="layui-form">
         <div class="layui-form-item">
             <label class="layui-form-label"><i>*</i> 医院名称</label>
             <div class="layui-input-block">
-                <input type="text" name="name" lay-verify="required" maxlength="20" placeholder="请输入医院名称" class="layui-input"/>
+                <input type="text" name="name" lay-verify="required" maxlength="20" placeholder="请输入医院名称"
+                       class="layui-input"/>
             </div>
         </div>
         <div class="layui-form-item layui-form-text">
             <label class="layui-form-label"><i>*</i>省份</label>
             <div class="layui-input-block">
-                <input name="province"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+                <input name="province" lay-verify="required" placeholder="请输入省份" class="layui-input"/>
             </div>
         </div>
         <div class="layui-form-item layui-form-text">
             <label class="layui-form-label"><i>*</i>城市</label>
             <div class="layui-input-block">
-                <input name="city"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+                <input name="city" lay-verify="required" placeholder="请输入省份" class="layui-input"/>
             </div>
         </div>
         <div class="layui-form-item layui-form-text">
             <label class="layui-form-label"><i>*</i>区域</label>
             <div class="layui-input-block">
-                <input name="area"  lay-verify="required" placeholder="请输入省份" class="layui-input"/>
+                <input name="area" lay-verify="required" placeholder="请输入省份" class="layui-input"/>
             </div>
         </div>
-        <input name="supHospitalId"  type="hidden" lay-verify="required" class="layui-input" id = "supHospitalId"/>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i> 门诊选择</label>
+            <div class="layui-input-block">
+                <input type="text" placeholder="请选择医院门诊" autocomplete="off" class="layui-input"
+                       id="outpatient">
+            </div>
+        </div>
+        <input type="hidden" name="outpatientId" autocomplete="off" class="layui-input">
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label"><i>*</i> 角色选择</label>
+            <div class="layui-input-block">
+                <input type="text" placeholder="请选择角色" autocomplete="off" class="layui-input"
+                       id="role">
+            </div>
+        </div>
+        <input type="hidden" name="roleId" autocomplete="off" class="layui-input">
+        <input name="supHospitalId" type="hidden" lay-verify="required" class="layui-input" id="supHospitalId"/>
     </div>
 </form>
 <script>
     var userInfo = localStorage.getItem("userInfo");
-    if(userInfo != null) {
+    if (userInfo != null) {
         var hospitalId = userInfo.hospitalId;
 
         $("#supHospitalId").val(hospitalId);
     }
+
+    var form = layui.form;
+    form.render();
+    var tableSelect = layui.tableSelect;
+
+    tableSelect.render({
+        elem: '#outpatient',
+        checkedKey: 'id',
+        searchPlaceholder: '搜索',
+        table: {
+            url: '/v1/admin/api/outpatient/select',
+            headers: {token: localStorage.getItem("token")},
+            cols: [[
+                {type: 'radio'},
+                {field: 'id', title: 'ID'},
+                {field: 'name', title: '门诊名称'},
+                // {field: 'province', title: '门诊类别'}
+            ]]
+        },
+        done: function (elem, data) {
+            var NEWJSON = []
+            layui.each(data.data, function (index, item) {
+                NEWJSON.push(item.name)
+                $(".fsh-pop input[name=outpatientId]").val(item.id);
+            });
+
+            elem.val(NEWJSON.join(","))
+        }
+    })
+
+    tableSelect.render({
+        elem: '#role',
+        checkedKey: 'id',
+        searchPlaceholder: '搜索',
+        table: {
+            url: '/v1/admin/api/role/select',
+            headers: {token: localStorage.getItem("token")},
+            cols: [[
+                {type: 'radio'},
+                {field: 'id', title: 'ID'},
+                {field: 'name', title: '角色名称'}
+            ]]
+        },
+        done: function (elem, data) {
+            var NEWJSON = []
+            layui.each(data.data, function (index, item) {
+                NEWJSON.push(item.name)
+                $(".fsh-pop input[name=roleId]").val(item.id);
+            });
+
+            elem.val(NEWJSON.join(","))
+        }
+    })
+
 </script>

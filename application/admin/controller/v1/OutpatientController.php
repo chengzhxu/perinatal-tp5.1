@@ -54,6 +54,24 @@ class OutpatientController extends Controller
         self::returnMsgToCamelCase(200, $result);
     }
 
+    public function firstOutpatient(Request $request){
+        $page = $request->param('page', 1);
+        $pageSize = $request->param('limit', 100);
+        $keyword = $request->param('keyword', '');
+
+        $outpatientModel = new OutpatientModel();
+        $result = $outpatientModel->outpatientSelect($keyword, $page, $pageSize);
+
+        $result = [
+            'code'  => 0,
+            'msg'   => '成功',
+            'count' => $result['total'],
+            'data'  => $result['data'],
+        ];
+
+        return json($result);
+    }
+
     /**
      * 方法描述 : 门诊添加
      *
