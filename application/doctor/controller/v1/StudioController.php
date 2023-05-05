@@ -1471,7 +1471,7 @@ class StudioController extends UserInfoController
                     $deliverySet['group_label'] = $groupItem;
                     if ($births) {
                         $deliverySet['births'] = $births;
-                        $consumerSet['births'] = $births;
+                        if (empty($param['births'])) $consumerSet['births'] = $births;
                     }
                     $weiXin->updateCommon(
                         't_wx_consumer_info',
