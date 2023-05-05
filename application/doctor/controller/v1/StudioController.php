@@ -1379,7 +1379,7 @@ class StudioController extends UserInfoController
                 $weiXin = new Weixin();
                 $flag   = 0;
                 $ff     = 0;
-                // 判断年龄
+                // 判断年龄 - 高龄
                 $advanced = $weiXin->queryCommon('t_consumer_illness',
                     [
                         'consumer_id'   => $param['consumerInfoId'],
@@ -1402,15 +1402,24 @@ class StudioController extends UserInfoController
                         $ff = 1;
                     }
                 }
+                //判断年龄 - 低龄
+                $less = $weiXin->queryCommon('t_consumer_illness',
+                    [
+                        'consumer_id'   => $param['consumerInfoId'],
+                        'delivery_id'   => $birthId,
+                        'illness_label' => 'less_age',
+                        'is_delete'     => 0,
+                        'op_status'     => 0,
+                    ], 'id');
                 if ($age <= 18) {
                     $flag = 1;
-                    if (empty($advanced)) {
+                    if (empty($less)) {
                         $weiXin->insertCommon('t_consumer_illness',
                             ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'illness_label' => 'less_age']);
                         $ff = 1;
                     }
                 } else {
-                    if ( !empty($advanced)) {
+                    if ( !empty($less)) {
                         $weiXin->updateCommon('t_consumer_illness',
                             ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'illness_label' => 'less_age'], ['op_status' => 1]);
                         $ff = 1;
