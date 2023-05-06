@@ -17,6 +17,7 @@ use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\service\BirthService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\StudioModel;
 use app\doctor\repo\WxConsumerInfoRepo;
@@ -736,6 +737,9 @@ class DeliveryService
             }
             $deliveryInfo['bloodSign'] = $bloodSign;
         }
+
+        //未处理报告数
+        $deliveryInfo['untreatedReportCount'] = (new ReportCollectService())->fetchUnReportCount($consumerId, $deliveryId);
 
         return $deliveryInfo;
     }

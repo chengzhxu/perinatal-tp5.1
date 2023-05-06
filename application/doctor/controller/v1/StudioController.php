@@ -32,6 +32,7 @@ use app\common\service\WeightService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\model\ConsumerPayLogModel;
 use app\consumer\service\BirthService;
+use app\consumer\service\ReportCollectService;
 use app\doctor\model\BiochemicalModel;
 use app\doctor\model\ClinicalModel;
 use app\doctor\model\dict\HospitalControlDictItemModel;
@@ -830,6 +831,9 @@ class StudioController extends UserInfoController
             $clinicalModel            = new ClinicalModel();
             $clinicalList             = $clinicalModel->selectClinicalByDelivery($consumerId, $birthId);
             $userInfo['clinicalList'] = $clinicalList;
+
+            //未处理报告数
+            $userInfo['untreatedReportCount'] = (new ReportCollectService())->fetchUnReportCount($consumerId, $birthId);
 
             //当前状态
             list($haveDelivery, $stage, $deliveryDate) = (new DeliveryService())->fetchConsumerDeliveryStatus($consumerId);

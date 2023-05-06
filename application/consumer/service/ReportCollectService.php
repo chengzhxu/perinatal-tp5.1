@@ -631,13 +631,28 @@ class ReportCollectService
                 $model->updateCommon($this->table, ['id' => $report['id']], ['extension' => json_encode($extension, JSON_UNESCAPED_UNICODE)]);
             }
         } catch (\Exception $e) {
-            print_r($e);
-            exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             return $e->getMessage();
         }
 
         return 200;
+    }
+
+    public function fetchUnReportCount($consumerId = 0, $birthId = NULL)
+    {
+        if ( !$consumerId) return 0;
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $where = [
+            'consumer_id' => $consumerId,
+            'delivery_id' => $birthId,
+            'is_send'     => 0,
+            'is_print'    => 0,
+            'is_save'     => 0,
+            'is_delete'   => 0
+        ];
+
+        return Db::table($this->table)->where($where)->count();
     }
 }
