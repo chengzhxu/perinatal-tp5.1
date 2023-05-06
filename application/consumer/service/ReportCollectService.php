@@ -203,6 +203,7 @@ class ReportCollectService
 
             $page     = !empty($params['page']) ? $params['page'] : 1;
             $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 20;
+            $status   = !empty($params['status']) ? $params['status'] : 0;              //0:全部；1：已处理；2：未处理
 
             list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($deliveryId);
 
@@ -236,12 +237,22 @@ class ReportCollectService
                 if ($stateIdArr) $where[] = ['report.id', 'not in', $stateIdArr];
             }
             if ( !empty($params['type'])) $where[] = ['report.type', '=', $params['type']];
+            $raw = '1 = 1';
+            switch ($status) {
+                case 1:             //已处理
+                    $raw = 'report.is_send = 1 or report.is_print = 1 or report.is_save = 1';
+                    break;
+                case 2:             //未处理
+                    $raw = 'report.is_send = 0 and report.is_print = 0 and report.is_save = 0';
+                    break;
+            }
 
             $result = Db::name($this->table)
                 ->alias('report')
                 ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = report.doctor_id', 'left')
                 ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.department_id and outpatient.is_delete = 0', 'left')
                 ->where($where)
+                ->whereRaw($raw)
                 ->field($field)
                 ->order('report.report_date desc, report.create_time desc')
                 ->paginate($pageSize, FALSE, ['page' => $page]);
