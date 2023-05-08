@@ -388,6 +388,10 @@ class StudioController extends UserInfoController
                 }
 
                 $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
+                $weight               = !empty($value['pregnancyWeight']) ? $value['pregnancyWeight'] : $value['nowWeight'];
+                $bmi                  = '';
+                if ($weight && $value['height']) $bmi = CalculatUtil::bmi($value['height'], $weight);
+                $data[$item]['bmi'] = $bmi;
 
                 $data[$item]['visitNum']     = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
                 $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
