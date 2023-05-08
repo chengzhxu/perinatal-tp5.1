@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
@@ -29,13 +28,13 @@ class VisitService
     {
         $flag = (new EventService())->sendEvent('check_visit_limit',
             [
-                'outpatientId' => $relOutpatientId,
+                'outpatientId'    => $relOutpatientId,
                 'appointmentDate' => $appointmentDate,
-                'type' => $type
+                'type'            => $type
             ]
         );
 
-        if (!$flag) {
+        if ( !$flag) {
             self::returnMsg(5009);
         }
     }
@@ -43,7 +42,7 @@ class VisitService
     /**
      * 方法描述 : 随访预约日期
      *
-     * @param $num     : 比较大小
+     * @param $num : 比较大小
      * @param $strDate : 当前日期
      * @return array : 返回数组
      * @author   zhd
@@ -51,16 +50,16 @@ class VisitService
      */
     public function appointmentArray($num, $strDate)
     {
-        $date = array();
+        $date = [];
 
         if ($num >= 7) {
             $date[0] = DateUtil::dateBefore($strDate, 1);
             $date[1] = DateUtil::dateBefore($strDate, 3);
             $date[2] = DateUtil::dateBefore($strDate, 7);
-        } elseif ($num >= 3 && $num < 7) {
+        } else if ($num >= 3 && $num < 7) {
             $date[0] = DateUtil::dateBefore($strDate, 1);
             $date[1] = DateUtil::dateBefore($strDate, 3);
-        } elseif ($num >= 0 && $num < 3) {
+        } else if ($num >= 0 && $num < 3) {
 
             $date[0] = DateUtil::dateBefore($strDate, 1);
         }
@@ -72,7 +71,7 @@ class VisitService
      * 方法描述 : 添加随访通知信息
      *
      * @param $pushModelArray : 随访数组
-     * @param $param                     : 入参
+     * @param $param : 入参
      * @author   zhd
      * @datetime 2021-01-07 15:46:30
      */
@@ -80,13 +79,13 @@ class VisitService
     {
         //添加随访通知
         for ($i = 0; $i < count($pushModelArray); $i++) {
-            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->visit_id = $param['visitId'];
-            $wxPushnoticebatchModel->target_id = $param['consumer_id'];
-            $wxPushnoticebatchModel->user_type = 1;
+            $wxPushnoticebatchModel                 = new WxPushnoticebatchModel();
+            $wxPushnoticebatchModel->visit_id       = $param['visitId'];
+            $wxPushnoticebatchModel->target_id      = $param['consumer_id'];
+            $wxPushnoticebatchModel->user_type      = 1;
             $wxPushnoticebatchModel->operate_remark = "添加随访记录";
-            $wxPushnoticebatchModel->temp_id = "visit_template";
-            $wxPushnoticebatchModel->push_time = $pushModelArray[$i];
+            $wxPushnoticebatchModel->temp_id        = "visit_template";
+            $wxPushnoticebatchModel->push_time      = $pushModelArray[$i];
 
             $wxPushnoticebatchModel->save();
         }
@@ -96,11 +95,14 @@ class VisitService
     {
         switch ($visitType) {
             case 1:
-                return '09:00:00';break;
+                return '09:00:00';
+                break;
             case 2:
-                return '14:00:00';break;
+                return '14:00:00';
+                break;
             default:
-                return '';break;
+                return '';
+                break;
         }
     }
 
@@ -110,11 +112,12 @@ class VisitService
             1 => ['todayNum' => 0],
             2 => ['todayNum' => 0],
         ];
+        $maxNum = 1000;
 
         // 查询随访预约信息
         $visitModel = new VisitModel();
-        $data = $visitModel->countVisitNum($relOutpatient, $date);
-        if (!empty($data)) {
+        $data       = $visitModel->countVisitNum($relOutpatient, $date);
+        if ( !empty($data)) {
             foreach ($data as $item => $value) {
                 if ($value['visitType'] === 0 || $value['visitType'] === 1) {
                     $result[1]['todayNum'] += $value['num'];
@@ -127,19 +130,19 @@ class VisitService
 
         // 查询随访人数限制信息
         $weiXin = new Weixin();
-        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum, num');
+        $limit  = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum, num');
 
-        if (!empty($limit)) {
-            $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
-            $result[2]['limitNum'] = $limit['pmNum'] == null ? '∞' : $limit['pmNum'];
+        if ( !empty($limit)) {
+            $result[1]['limitNum'] = $limit['amNum'] == NULL ? '∞' : $limit['amNum'];
+            $result[2]['limitNum'] = $limit['pmNum'] == NULL ? '∞' : $limit['pmNum'];
         } else {
             $result[1]['limitNum'] = '∞';
             $result[2]['limitNum'] = '∞';
         }
 
         $res = [
-            'num' => $result[1]['todayNum'] + $result[2]['todayNum'],
-            'limitNum' => $limit['num'] == null ? '∞' : $limit['num'],
+            'num'      => $result[1]['todayNum'] + $result[2]['todayNum'],
+            'limitNum' => $limit['num'] ? $limit['num'] : $maxNum,
         ];
 
         return $res;

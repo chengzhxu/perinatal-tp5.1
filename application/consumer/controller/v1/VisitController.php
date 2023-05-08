@@ -76,7 +76,12 @@ class VisitController
 
         $param['is_sign'] = 0;
 
-        $weiXin    = new Weixin();
+        $weiXin = new Weixin();
+        if ( !empty($param['appointmentTime'])) {
+            $appointmentTime = $param['appointmentTime'];
+        } else {
+            $appointmentTime = (new VisitService())->switchTime($param['visitType']);
+        }
         $visitData = [
             'consumer_id'       => $userInfo['id'],
             'delivery_id'       => $userInfo['birthId'],
@@ -85,7 +90,7 @@ class VisitController
             'is_sign'           => 0,
             'rel_outpatient_id' => $param['createBy'],
             'visit_type'        => $param['visitType'],
-            'appointment_time'  => (new VisitService())->switchTime($param['visitType']),
+            'appointment_time'  => $appointmentTime,
         ];
         if ( !empty($param['hospitalId'])) $visitData['hospital_id'] = $param['hospitalId'];
         if ( !empty($param['outpatientId'])) $visitData['outpatient_id'] = $param['outpatientId'];
@@ -202,13 +207,17 @@ class VisitController
         $param['visitType'] = 0;
         (new VisitService())->checkVisitLimit($checkResult['rel_outpatient_id'], $param['appointmentDate'], $param['visitType']);
 
-        $param['appointmentTime'] = (new VisitService())->switchTime($param['visitType']);
+        if ( !empty($param['appointmentTime'])) {
+            $appointmentTime = $param['appointmentTime'];
+        } else {
+            $appointmentTime = (new VisitService())->switchTime($param['visitType']);
+        }
 
         $weiXin->updateCommon('t_consumer_visit', ['id' => $param['visitId']],
             [
                 'appointment_date' => $param['appointmentDate'],
                 'remark'           => $param['remark'],
-                'appointment_time' => $param['appointmentTime'],
+                'appointment_time' => $appointmentTime,
                 'visit_type'       => $param['visitType'],
             ]
         );
@@ -481,7 +490,8 @@ class VisitController
         $total = $consumerVisitModel->countHistoryTotal($where);
 
         $where1 = ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'],
-                   'is_delete' => 0, 'op_status' => 0, 'is_sign' => 1];
+                   'is_delete'   => 0, 'op_status' => 0, 'is_sign' => 1
+        ];
         // 就诊数量
         $bloodSugarModel = new BloodSugarModel();
         $seeNum          = $bloodSugarModel->selectCommon('t_consumer_visit', $where1, 'count(1) as countNum');

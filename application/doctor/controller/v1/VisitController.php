@@ -373,8 +373,12 @@ class VisitController extends UserInfoController
             );
             $param['is_sign'] = 0;
 
-            $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
-            $result                    = $consumerVisitModel->insertGetId($param);
+            if ( !empty($input['appointmentTime'])) {
+                $param['appointment_time'] = $input['appointmentTime'];
+            } else {
+                $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
+            }
+            $result = $consumerVisitModel->insertGetId($param);
 
             // 插入医生操作记录
             DoctorOperationService::doctorOperation($consumerInfo, $this->userInfo['id'], 'visit', $input['remark'], $this->userInfo['relOutpatientId'], 2, $result);
@@ -534,7 +538,11 @@ class VisitController extends UserInfoController
             $param['rel_outpatient_id'] = $this->userInfo['relOutpatientId'];
             $param['outpatient_id']     = $this->userInfo['relOutpatientId'];
 
-            $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
+            if ( !empty($input['appointmentTime'])) {
+                $param['appointment_time'] = $input['appointmentTime'];
+            } else {
+                $param['appointment_time'] = (new VisitService())->switchTime($input['visitType']);
+            }
 
             // 更新
             $consumerVisitModel = new ConsumerVisitModel();
