@@ -621,6 +621,32 @@ class VisitController extends UserInfoController
     }
 
     /**
+     * 获取指定日期的用户随访
+     */
+    public function getVisitsByDate(Request $request)
+    {
+        $consumerId = $request->get("consumerId", '');
+        $birthId    = $request->get('deliveryId', '');
+        $date       = $request->get('date', date('Y-m-d'));
+
+        if ($consumerId == '') self::returnMsg(4400);
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $where = [
+            'consumer_id'       => $consumerId,
+            'delivery_id'       => $birthId,
+            'appointment_date'  => $date,
+            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+            'is_delete'         => 0,
+            'op_status'         => 0,
+        ];
+        $field = 'id, visit_type visitType, appointment_time appointmentTime';
+        $list  = (new Weixin())->queryCommonsOrder('t_consumer_visit', $where, $field, 'visit_type, appointment_time');
+
+        self::returnMsg(200, ['visitList' => $list]);
+    }
+
+    /**
      * 方法描述 : 删除随访
      *
      * @param $id : 请求参数 id

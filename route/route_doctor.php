@@ -295,6 +295,8 @@ Route::group(
         Route::rule('/visit/:id', 'doctor/:version.visit/delete', 'delete|options')->pattern(['consumerId' => '\d+']);
         //修改随访
         Route::rule('/visit', 'doctor/:version.visit/editVisit', 'put|options');
+        //获取指定日期随访记录
+        Route::rule('/visit/date/lists', 'doctor/:version.visit/getVisitsByDate', 'get|options');
 
         // 查询用户历史随访数量
         Route::rule('/visit/total', 'doctor/:version.visit/queryUserHistoryVisitNum', 'get|options');
