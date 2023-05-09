@@ -18,6 +18,7 @@ use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\common\service\DictService;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\QrCodeUtil;
 use think\Request;
@@ -51,6 +52,7 @@ class MyController extends UserInfoController
         if (isset($res[0])) {
             if (empty($res[0]['headImgUrl'])) $res[0]['headImgUrl'] = Constant::DOCTOR_CHAT_HEAD_IMAGE;
             $res[0]['doctorId'] = $this->userInfo['id'];
+            if ($this->checkMobile($res[0]['mobile'])) $res[0]['mobile'] = CommonUtil::hideMobile($res[0]['mobile']);
         }
 
         self::returnMsg(200, $res);
