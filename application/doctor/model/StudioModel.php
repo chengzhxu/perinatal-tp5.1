@@ -627,6 +627,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
+            ->join('t_ffq_questionnaire_result ffq', 'ffq.consumer_id = consumerInfo.id and ffq.is_delete = 0
+                AND  ffq.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
@@ -659,7 +661,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 	                         consumerInfo.reg_time regTime,
 	                         consumerInfo.is_audit isAudit,
 	                         consumerInfo.audit_time auditTime,
+	                         consumerInfo.is_evaluation isEvaluation,
 	                         consumerInfo.group_label groupLabel,
+	                         max(ffq.id) ffqId,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
 	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName'
