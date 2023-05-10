@@ -999,4 +999,42 @@ class VisitController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 随访群发筛选项
+     */
+    public function fetchGroupOption(Request $request)
+    {
+        self::returnMsg(200, ['illnessGroup' => Constant::ILLNESS_GROUP]);
+    }
+
+    /**
+     * 随访群发筛选
+     */
+    public function fetchGroupConsumer(Request $request)
+    {
+        $params               = $request->get();
+        $params['hospitalId'] = $this->userInfo['hospitalId'];
+
+        $userCount = (new VisitService())->fetchGroupConsumer($params);
+
+        self::returnMsg(200, ['userCount' => $userCount]);
+    }
+
+    /**
+     * 追加随访群发用户
+     */
+    public function addGroupConsumer(Request $request)
+    {
+
+    }
+
+    /**
+     * 随访群发
+     */
+    public function sendGroup(Request $request)
+    {
+
+    }
+
 }

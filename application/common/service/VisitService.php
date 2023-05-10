@@ -12,13 +12,14 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\VisitModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\utils\BaseUtil;
+use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
+use think\facade\Log;
 
 class VisitService
 {
@@ -29,13 +30,13 @@ class VisitService
     {
         $flag = (new EventService())->sendEvent('check_visit_limit',
             [
-                'outpatientId' => $relOutpatientId,
+                'outpatientId'    => $relOutpatientId,
                 'appointmentDate' => $appointmentDate,
-                'type' => $type
+                'type'            => $type
             ]
         );
 
-        if (!$flag) {
+        if ( !$flag) {
             self::returnMsg(5009);
         }
     }
@@ -43,7 +44,7 @@ class VisitService
     /**
      * 方法描述 : 随访预约日期
      *
-     * @param $num     : 比较大小
+     * @param $num : 比较大小
      * @param $strDate : 当前日期
      * @return array : 返回数组
      * @author   zhd
@@ -51,16 +52,16 @@ class VisitService
      */
     public function appointmentArray($num, $strDate)
     {
-        $date = array();
+        $date = [];
 
         if ($num >= 7) {
             $date[0] = DateUtil::dateBefore($strDate, 1);
             $date[1] = DateUtil::dateBefore($strDate, 3);
             $date[2] = DateUtil::dateBefore($strDate, 7);
-        } elseif ($num >= 3 && $num < 7) {
+        } else if ($num >= 3 && $num < 7) {
             $date[0] = DateUtil::dateBefore($strDate, 1);
             $date[1] = DateUtil::dateBefore($strDate, 3);
-        } elseif ($num >= 0 && $num < 3) {
+        } else if ($num >= 0 && $num < 3) {
 
             $date[0] = DateUtil::dateBefore($strDate, 1);
         }
@@ -72,7 +73,7 @@ class VisitService
      * 方法描述 : 添加随访通知信息
      *
      * @param $pushModelArray : 随访数组
-     * @param $param                     : 入参
+     * @param $param : 入参
      * @author   zhd
      * @datetime 2021-01-07 15:46:30
      */
@@ -80,13 +81,13 @@ class VisitService
     {
         //添加随访通知
         for ($i = 0; $i < count($pushModelArray); $i++) {
-            $wxPushnoticebatchModel = new WxPushnoticebatchModel();
-            $wxPushnoticebatchModel->visit_id = $param['visitId'];
-            $wxPushnoticebatchModel->target_id = $param['consumer_id'];
-            $wxPushnoticebatchModel->user_type = 1;
+            $wxPushnoticebatchModel                 = new WxPushnoticebatchModel();
+            $wxPushnoticebatchModel->visit_id       = $param['visitId'];
+            $wxPushnoticebatchModel->target_id      = $param['consumer_id'];
+            $wxPushnoticebatchModel->user_type      = 1;
             $wxPushnoticebatchModel->operate_remark = "添加随访记录";
-            $wxPushnoticebatchModel->temp_id = "visit_template";
-            $wxPushnoticebatchModel->push_time = $pushModelArray[$i];
+            $wxPushnoticebatchModel->temp_id        = "visit_template";
+            $wxPushnoticebatchModel->push_time      = $pushModelArray[$i];
 
             $wxPushnoticebatchModel->save();
         }
@@ -96,11 +97,14 @@ class VisitService
     {
         switch ($visitType) {
             case 1:
-                return '09:00:00';break;
+                return '09:00:00';
+                break;
             case 2:
-                return '14:00:00';break;
+                return '14:00:00';
+                break;
             default:
-                return '';break;
+                return '';
+                break;
         }
     }
 
@@ -113,8 +117,8 @@ class VisitService
 
         // 查询随访预约信息
         $visitModel = new VisitModel();
-        $data = $visitModel->countVisitNum($relOutpatient, $date);
-        if (!empty($data)) {
+        $data       = $visitModel->countVisitNum($relOutpatient, $date);
+        if ( !empty($data)) {
             foreach ($data as $item => $value) {
                 if ($value['visitType'] === 0 || $value['visitType'] === 1) {
                     $result[1]['todayNum'] += $value['num'];
@@ -127,21 +131,140 @@ class VisitService
 
         // 查询随访人数限制信息
         $weiXin = new Weixin();
-        $limit = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum, num');
+        $limit  = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $relOutpatient, 'is_open' => 0, 'is_delete' => 0], 'am_num amNum, pm_num pmNum, num');
 
-        if (!empty($limit)) {
-            $result[1]['limitNum'] = $limit['amNum'] == null ? '∞' : $limit['amNum'];
-            $result[2]['limitNum'] = $limit['pmNum'] == null ? '∞' : $limit['pmNum'];
+        if ( !empty($limit)) {
+            $result[1]['limitNum'] = $limit['amNum'] == NULL ? '∞' : $limit['amNum'];
+            $result[2]['limitNum'] = $limit['pmNum'] == NULL ? '∞' : $limit['pmNum'];
         } else {
             $result[1]['limitNum'] = '∞';
             $result[2]['limitNum'] = '∞';
         }
 
         $res = [
-            'num' => $result[1]['todayNum'] + $result[2]['todayNum'],
-            'limitNum' => $limit['num'] == null ? '∞' : $limit['num'],
+            'num'      => $result[1]['todayNum'] + $result[2]['todayNum'],
+            'limitNum' => $limit['num'] == NULL ? '∞' : $limit['num'],
         ];
 
         return $res;
+    }
+
+
+    /**
+     * 随访群发筛选
+     */
+    public function fetchGroupConsumer(array $params)
+    {
+        try {
+            if (empty($params['hospitalId'])) return 0;
+
+            $model = new Weixin();
+
+            $whereSql = " where consumer.register_status = 1 and consumer.is_delete = 0 
+             and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 
+             and hospital.id = {$params['hospitalId']}";
+            $sql      = "select consumer.id, wu.openid from t_wx_consumer_info consumer
+                    inner join t_wx_user_info  wu on wu.id = consumer.user_id 
+                    inner join t_attention attention on attention.attention_user = consumer.id and attention.is_delete = 0 
+                    inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0 
+                    inner join t_hospital hospital on hospital.id = hospitalOutpatient.hospital_id ";
+
+            //疾病(标签)分组
+            if ( !empty($params['illnessGroup'])) {
+                $sql          .= " inner join t_consumer_illness illness on illness.consumer_id = consumer.id 
+                                and illness.op_status = 0 and and illness.is_delete = 0";
+                $illnessSql   = "";
+                $illnessRes   = Constant::ILLNESS_GROUP;
+                $illnessGroup = !is_array($params['illnessGroup']) ? json_decode($params['illnessGroup'], TRUE) : $params['illnessGroup'];
+                foreach ($illnessGroup as $k => $v) {
+                    $groupSql = "";
+                    if ( !empty($illnessRes[$k])) {
+                        $highIllnessLab = [];
+                        if ( !empty($illnessRes[$k][Constant::HIGH_RISK_GROUP]['illness'])) {
+                            $highIllnessLab = array_keys($illnessRes[$k]['high_risk_group']['illness']);
+                        }
+                        foreach ($v as $v1) {
+                            if ($v1['type'] == Constant::ALL) {
+                                $groupSql = "";
+                                continue;
+                            } else if ($v1['type'] == Constant::LOW_RISK_GROUP && !empty($highIllnessLab)) {
+                                $highIllnessLab = implode(',', $highIllnessLab);
+                                $groupSql       = " and illness.illness_label not in ({$highIllnessLab})";
+                                continue;
+                            } else if ( !empty($v1['illnessLabel'])) {
+                                $illnessLabel = is_array($v1['illnessLabel']) ? implode(',', $v1['illnessLabel']) : $v1['illnessLabel'];
+                                $groupSql     = " and illness.illness_label in ({$illnessLabel})";
+                            }
+                        }
+                    }
+                    if ($groupSql) $illnessSql .= $groupSql;
+                }
+                if ($illnessSql) $whereSql .= $illnessSql;
+            }
+
+            //孕育状态
+            if (isset($params['pregnancyState'])) {
+                $pregnancyState = Constant::PREGNANCY_STATE;
+                if ($params['pregnancyState'] == 0) {            //非孕期
+                    $whereSql .= " and consumer.pregnancy_state = '{$pregnancyState[0]}'";
+                } else {
+                    list($s, $e) = pregnancyPhase($params['pregnancyState']);
+                    $whereSql .= " and consumer.pregnancy_state = '{$pregnancyState[1]}' 
+                                and consumer.last_menstrual > '{$s}' and consumer.last_menstrual <= '{$e}'";
+                }
+            }
+
+            //增重状态
+            if ( !empty($params['weightState'])) {
+                switch ($params['weightState']) {
+                    case 1:                         //增重异常未处理
+                        $sql      .= " inner join t_consumer_warning warning on warning.consumer_id = consumer.id and warning.is_delete = 0 and warning.op_status = 0
+                                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                                inner join t_log_warning_push warningPush on warningPush.consumer_id = consumer.id AND warningPush.is_delete = 0 
+                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) = warningPush.gestational_week";
+                        $whereSql .= " and warning.weight_warning = 1 and (warningPush.is_push = 0 OR warningPush.is_push IS NULL)";
+                        break;
+                    case 2:                         //当前孕周未记录
+                        $sql      .= " inner join t_consumer_pregnancy_weight weight on weight.consumer_id = consumer.id 
+                        and weight.op_status = 0 and weight.is_delete = 0 
+                        AND  weight.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)";
+                        $whereSql .= " and weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) 
+                            and weight.weight_change IS NULL";
+                        break;
+                    case 3:                         //未记录
+                        $weightSql = "select GROUP_CONCAT(DISTINCT(w.consumer_id)) consumerId from t_wx_consumer_info consumer
+                                    inner join t_wx_user_info  wu on wu.id = consumer.user_id 
+                                    inner join t_attention attention on attention.attention_user = consumer.id and attention.is_delete = 0 
+                                    inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0 
+                                    inner join t_hospital hospital on hospital.id = hospitalOutpatient.hospital_id 
+                                    inner join t_consumer_weight w on w.consumer_id = consumer.id and w.delivery_id = 
+                                     (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                                    where hospital.id = {$params['hospitalId']} and w.is_delete = 0";
+                        $weightRes = $model->queryBySql($weightSql);
+                        if ($weightRes) $whereSql .= " and consumer.id not in ({$weightRes['consumerId']})";
+
+                        break;
+                }
+            }
+
+            //注册时间
+            if ( !empty($params['regStartTime']) && !empty($params['regEndTime'])) {
+                $whereSql .= " and consumer.reg_time >= '{$params['regStartTime']}' and consumer.reg_time <= '{$params['regEndTime']}'";
+            }
+
+            $sql .= $whereSql;
+            $res = $model->queryBySql($sql);
+
+            if ($res) {              //写入 redis， 等待发送时使用
+
+            }
+
+            return count($res);
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return 0;
+        }
     }
 }
