@@ -12,7 +12,7 @@ class CageService
     /**
      * 驾驶舱
      */
-    public function cageData($hospitalCode = NULL)
+    public function cageData($hospitalCode = NULL, $isMobile = 0)
     {
         $hospitalId = $this->decryptHospitalCode($hospitalCode);
         if ( !$hospitalId || !is_numeric($hospitalId)) return [];
@@ -82,7 +82,8 @@ class CageService
             'bpUserAvg'       => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
         ];
 
-        $limit = 3;
+        //手机端显示所有医生
+        $limit = $isMobile ? 999 : 3;
         //随访
         $doctorVisitRes   = $this->doctorVisit($hospitalId);
         $systemVisitCount = $this->systemVisit($hospitalId);

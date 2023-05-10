@@ -18,8 +18,9 @@ class CageController
     public function index(Request $request)
     {
         $hospitalCode = $request->get('hospitalCode');
+        $isMobile = $request->get('isMobile', 0);
 
-        $data = (new CageService())->cageData($hospitalCode);
+        $data = (new CageService())->cageData($hospitalCode, $isMobile);
 
         self::returnMsg(200, $data);
     }
