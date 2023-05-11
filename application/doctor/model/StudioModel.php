@@ -600,8 +600,31 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
     }
 
-    public function selectMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ')
+    public function selectMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ', $isMobile = 0)
     {
+        $field = "DISTINCT consumerInfo.id consumerId,
+                userInfo.head_img_url headImgUrl,
+                INSERT (consumerInfo.mobile, 4, 4, '****') mobile,
+                consumerInfo.real_name realName,
+                consumerInfo.height height, 
+                consumerInfo.pregnancy_weight pregnancyWeight,
+                consumerInfo.now_weight nowWeight,
+                 consumerInfo.last_menstrual lastMenstrual,
+                 consumerInfo.is_evaluation isEvaluation,
+                 consumerInfo.group_label groupLabel,
+                 max(ffq.id) ffqId,
+                 consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName";
+        if ( !$isMobile) {
+            $field .= ", consumerInfo.registration_number registrationNumber,
+                consumerInfo.birth_date birthDate,
+                consumerInfo.create_time, 
+                consumerInfo.reg_time regTime,
+                consumerInfo.is_audit isAudit,
+                 consumerInfo.audit_time auditTime,
+                 IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
+                 IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '合理', '增重异常已处理'), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '增重异常未处理', '增重异常已处理')) weightWarningString";
+        }
+
         return Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join(
@@ -645,28 +668,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             // ->whereRaw('TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),\'%Y-%m-%d\')) <= 42')
             ->group('consumerInfo.id')
             ->order('consumerInfo.reg_time desc')
-            ->field(
-                'DISTINCT consumerInfo.id consumerId,
-                            consumerInfo.registration_number registrationNumber,
-	                        userInfo.head_img_url headImgUrl,
-	                        INSERT (consumerInfo.mobile, 4, 4, "****") mobile,
-	                        consumerInfo.birth_date birthDate,
-	                        consumerInfo.real_name realName,
-	                        consumerInfo.height height,
-	                        consumerInfo.pregnancy_weight pregnancyWeight,
-	                        consumerInfo.now_weight nowWeight,
-	                         consumerInfo.create_time,
-	                         consumerInfo.last_menstrual lastMenstrual,
-	                         consumerInfo.reg_time regTime,
-	                         consumerInfo.is_audit isAudit,
-	                         consumerInfo.audit_time auditTime,
-	                         consumerInfo.is_evaluation isEvaluation,
-	                         consumerInfo.group_label groupLabel,
-	                         max(ffq.id) ffqId,
-	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
-                             IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString,
-	                         consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName'
-            )
+            ->field($field)
             ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
     }
 

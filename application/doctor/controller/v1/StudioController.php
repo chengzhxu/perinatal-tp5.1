@@ -158,6 +158,7 @@ class StudioController extends UserInfoController
         $data['page']     = $data['page'] == NULL ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
         $data['type']     = $data['type'] == NULL ? 'myConsumer' : $data['type'];
+        $isMobile         = input('isMobile', 0);
         /** 默认attention_source 为医生id */
 
         $regTimeStart   = $request->get("regTimeStart", '');
@@ -286,7 +287,7 @@ class StudioController extends UserInfoController
         $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $studioModel = new StudioModel();
-        $result      = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
+        $result      = $studioModel->selectMotherListAdmin($data, $where, $base, $raw, $isMobile);
 
         $total = $studioModel->countMotherListAdmin($data, $where, $base, $raw);
         $page  = getPage($data['page'], $data['pageSize'], $total[0]['total']);
@@ -299,108 +300,109 @@ class StudioController extends UserInfoController
             $idList         = [];
             $pregnantIdList = [];
             $birthService   = new BirthService();
-            foreach ($data as $item => $value) {
+            foreach ($data as $item => &$value) {
                 if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $value['consumerId'];
-                array_push($idList, $value['consumerId']);
-            }
-
-            $visitNumRes     = $studioModel->getVisitNumByConsumers($idList);
-            $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
-            $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
-
-            $deliveryRes = [];
-            foreach ($idList as $cid) {
-                $deliveryRes[$cid] = findConsumerLastDeliveryId($cid);
-            }
-
-            $weightModel     = new WeightModel();
-            $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
-            $consumerWeight  = $weightModel->getConsumerWeight($idList);
-            $pregnancy       = [];
-            $weightArr       = [];
-            foreach ($pregnancyWeight as $item => $value) {
-                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
-
-                $pregnancy[$value['consumerId']] = $value;
-            }
-            foreach ($consumerWeight as $item => $value) {
-                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
-
-                $weightArr[$value['consumerId']] = $value;
-            }
-
-            $clinicalModel = new ClinicalModel();
-            $clinicalList  = $clinicalModel->selectClinical($idList);
-            $clinical      = [];
-            foreach ($clinicalList as $item => $value) {
-                if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
-
-                if (isset($clinical[$value['consumerId']])) {
-                    array_push($clinical[$value['consumerId']], $value['clinicalTag']);
-                } else {
-                    $clinical[$value['consumerId']] = [];
-                    array_push($clinical[$value['consumerId']], $value['clinicalTag']);
-                }
-            }
-
-            foreach ($data as $item => $value) {
-                $data[$item]['clinicalList'] = [];
-                /*if ($value['illnessLabel'] != null) {
-                    $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
-                } else {
-                    $data[$item]['illnessLabelArray'] = [];
-                }*/
-                if ($value['birthDate'] != NULL) {
-                    $data[$item]['age'] = birthday($value['birthDate'], '-');
-                } else {
-                    $data[$item]['age'] = NULL;
-                }
-
-                $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
+                $weight = !empty($value['pregnancyWeight']) ? $value['pregnancyWeight'] : $value['nowWeight'];
+                $bmi    = '';
+                if ($weight && floatval($value['height']) > 0) $bmi = CalculatUtil::bmi($value['height'], $weight);
+                $value['bmi'] = $bmi;
                 // 根据末次生理期算出孕周，预产期
                 list($weeks, $days) = gestationalWeek($value['lastMenstrual'], '', FALSE);
-                $data[$item]['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                $value['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
                 if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
                     $pregnancyStateStr = '非孕期';
                 } else {
                     $pregnancyStateStr = pregnancyPhaseStr($weeks);
                 }
-                $data[$item]['pregnancyStateStr'] = $pregnancyStateStr;
-
-                if (isset($weightArr[$value['consumerId']])) {
-                    if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-                        $data[$item]['weightWarningString'] = "";
-                    } else if (empty($pregnancy[$value['consumerId']]['weightChange'])) {
-                        $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
-                    }
-                } else {
-                    $data[$item]['weightWarningString'] = Constant::NO_WEIGHT;
-                }
-
-                if (isset($clinical[$value['consumerId']])) {
-                    $data[$item]['clinicalList'] = $clinical[$value['consumerId']];
-                }
+                $value['pregnancyStateStr'] = $pregnancyStateStr;
 
                 if ($value['groupLabel'] != '') {
-                    $data[$item]['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                    $value['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
                 } else {
-                    $data[$item]['groupLabelString'] = '';
+                    $value['groupLabelString'] = '';
+                }
+                $value['isScreening'] = $value['ffqId'] ? 1 : 0;
+
+                array_push($idList, $value['consumerId']);
+            }
+            if ( !$isMobile) {
+                $visitNumRes     = $studioModel->getVisitNumByConsumers($idList);
+                $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
+                $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
+
+                $deliveryRes = [];
+                foreach ($idList as $cid) {
+                    $deliveryRes[$cid] = findConsumerLastDeliveryId($cid);
                 }
 
-                $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
-                $weight               = !empty($value['pregnancyWeight']) ? $value['pregnancyWeight'] : $value['nowWeight'];
-                $bmi                  = '';
-                if ($weight && floatval($value['height']) > 0) $bmi = CalculatUtil::bmi($value['height'], $weight);
-                $data[$item]['bmi'] = $bmi;
+                $weightModel     = new WeightModel();
+                $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
+                $consumerWeight  = $weightModel->getConsumerWeight($idList);
+                $pregnancy       = [];
+                $weightArr       = [];
+                foreach ($pregnancyWeight as $item => $value) {
+                    if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
 
-                $data[$item]['visitNum']     = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
-                $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
-                $data[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
-                $data[$item]['isScreening']  = $value['ffqId'] ? 1 : 0;
+                    $pregnancy[$value['consumerId']] = $value;
+                }
+                foreach ($consumerWeight as $item => $value) {
+                    if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
 
-                $birthService->initConsumerBirth($value['consumerId'], $value['pregnancyState'], $value['lastMenstrual'], $model);
+                    $weightArr[$value['consumerId']] = $value;
+                }
+
+                $clinicalModel = new ClinicalModel();
+                $clinicalList  = $clinicalModel->selectClinical($idList);
+                $clinical      = [];
+                foreach ($clinicalList as $item => $value) {
+                    if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
+
+                    if (isset($clinical[$value['consumerId']])) {
+                        array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+                    } else {
+                        $clinical[$value['consumerId']] = [];
+                        array_push($clinical[$value['consumerId']], $value['clinicalTag']);
+                    }
+                }
+
+                foreach ($data as $item => $value) {
+                    $data[$item]['clinicalList'] = [];
+                    /*if ($value['illnessLabel'] != null) {
+                        $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
+                    } else {
+                        $data[$item]['illnessLabelArray'] = [];
+                    }*/
+                    if ($value['birthDate'] != NULL) {
+                        $data[$item]['age'] = birthday($value['birthDate'], '-');
+                    } else {
+                        $data[$item]['age'] = NULL;
+                    }
+
+                    $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
+
+                    if (isset($weightArr[$value['consumerId']])) {
+                        if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                            $data[$item]['weightWarningString'] = "";
+                        } else if (empty($pregnancy[$value['consumerId']]['weightChange'])) {
+                            $data[$item]['weightWarningString'] = Constant::NO_WEEK_WEIGHT;
+                        }
+                    } else {
+                        $data[$item]['weightWarningString'] = Constant::NO_WEIGHT;
+                    }
+
+                    if (isset($clinical[$value['consumerId']])) {
+                        $data[$item]['clinicalList'] = $clinical[$value['consumerId']];
+                    }
+
+                    $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
+
+                    $data[$item]['visitNum']     = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
+                    $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
+                    $data[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
+
+                    $birthService->initConsumerBirth($value['consumerId'], $value['pregnancyState'], $value['lastMenstrual'], $model);
+                }
             }
-
         }
 
         //医院付费患者版
