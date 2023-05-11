@@ -14,11 +14,13 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\VisitModel;
+use app\doctor\model\VisitGroupHospitalModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\utils\BaseUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
+use think\facade\Cache;
 use think\facade\Log;
 
 class VisitService
@@ -151,18 +153,51 @@ class VisitService
 
 
     /**
+     * 获取群发随访记录
+     */
+    public function getGroupList(array $params)
+    {
+        if (empty($params['hospitalId']) || empty($params['doctorId'])) return [];
+
+        $page     = !empty($params['page']) ? $params['page'] : 1;
+        $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 10;
+        $table    = 't_group_visit_record';
+        $field    = 'id, content, param, add_consumer addConsumer';
+        $order    = 'create_time desc';
+        $where    = [
+            'hospital_id' => $params['hospitalId'],
+            'doctor_id'   => $params['doctorId']
+        ];
+
+        $res = (new Weixin())->selectCommon($table, $where, $field, $page, $pageSize, $order)->toArray();
+        if ( !empty($res['data'])) {
+//            $addConsumers = array_column($res['data'], 'addConsumer');
+            foreach ($res['data'] as &$row) {
+                $row['params']      = !empty($row['params']) ? json_decode($row['params'], TRUE) : [];
+//                $row['addConsumer'] = !empty($extend['addConsumerName']) ? $extend['addConsumerName'] : [];
+            }
+        }
+
+        //获取剩余次数
+        $surplusSendCount = (new VisitGroupHospitalModel())->getSurplusCount($params['hospitalId']);
+
+        return ['list' => $res, 'surplusSendCount' => $surplusSendCount];
+    }
+
+
+    /**
      * 随访群发筛选
      */
-    public function fetchGroupConsumer(array $params)
+    public function fetchGroupConsumer(array $params, $hospitalId = 0, $doctorId = 0)
     {
         try {
-            if (empty($params['hospitalId'])) return 0;
+            if ( !$hospitalId || !$doctorId) return 0;
 
             $model = new Weixin();
 
             $whereSql = " where consumer.register_status = 1 and consumer.is_delete = 0 
              and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 
-             and hospital.id = {$params['hospitalId']}";
+             and hospital.id = {$hospitalId}";
             $sql      = "select consumer.id, wu.openid from t_wx_consumer_info consumer
                     inner join t_wx_user_info  wu on wu.id = consumer.user_id 
                     inner join t_attention attention on attention.attention_user = consumer.id and attention.is_delete = 0 
@@ -172,7 +207,7 @@ class VisitService
             //疾病(标签)分组
             if ( !empty($params['illnessGroup'])) {
                 $sql          .= " inner join t_consumer_illness illness on illness.consumer_id = consumer.id 
-                                and illness.op_status = 0 and and illness.is_delete = 0";
+                                and illness.op_status = 0 and  illness.is_delete = 0";
                 $illnessSql   = "";
                 $illnessRes   = Constant::ILLNESS_GROUP;
                 $illnessGroup = !is_array($params['illnessGroup']) ? json_decode($params['illnessGroup'], TRUE) : $params['illnessGroup'];
@@ -188,12 +223,12 @@ class VisitService
                                 $groupSql = "";
                                 continue;
                             } else if ($v1['type'] == Constant::LOW_RISK_GROUP && !empty($highIllnessLab)) {
-                                $highIllnessLab = implode(',', $highIllnessLab);
-                                $groupSql       = " and illness.illness_label not in ({$highIllnessLab})";
+                                $highIllnessLab = implode("','", $highIllnessLab);
+                                $groupSql       = " and illness.illness_label not in ('{$highIllnessLab}')";
                                 continue;
                             } else if ( !empty($v1['illnessLabel'])) {
-                                $illnessLabel = is_array($v1['illnessLabel']) ? implode(',', $v1['illnessLabel']) : $v1['illnessLabel'];
-                                $groupSql     = " and illness.illness_label in ({$illnessLabel})";
+                                $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
+                                $groupSql     = " and illness.illness_label in ('{$illnessLabel}')";
                             }
                         }
                     }
@@ -203,9 +238,9 @@ class VisitService
             }
 
             //孕育状态
-            if (isset($params['pregnancyState'])) {
+            if ( !empty($params['pregnancyState'])) {
                 $pregnancyState = Constant::PREGNANCY_STATE;
-                if ($params['pregnancyState'] == 0) {            //非孕期
+                if ($params['pregnancyState'] == 4) {            //非孕期
                     $whereSql .= " and consumer.pregnancy_state = '{$pregnancyState[0]}'";
                 } else {
                     list($s, $e) = pregnancyPhase($params['pregnancyState']);
@@ -222,14 +257,14 @@ class VisitService
                                 AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
                                 inner join t_log_warning_push warningPush on warningPush.consumer_id = consumer.id AND warningPush.is_delete = 0 
                 AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
-                AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) = warningPush.gestational_week";
+                AND TIMESTAMPDIFF(WEEK,consumer.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) = warningPush.gestational_week";
                         $whereSql .= " and warning.weight_warning = 1 and (warningPush.is_push = 0 OR warningPush.is_push IS NULL)";
                         break;
                     case 2:                         //当前孕周未记录
                         $sql      .= " inner join t_consumer_pregnancy_weight weight on weight.consumer_id = consumer.id 
                         and weight.op_status = 0 and weight.is_delete = 0 
                         AND  weight.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)";
-                        $whereSql .= " and weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) 
+                        $whereSql .= " and weight.gestation_age = TIMESTAMPDIFF(WEEK,consumer.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d')) 
                             and weight.weight_change IS NULL";
                         break;
                     case 3:                         //未记录
@@ -240,9 +275,10 @@ class VisitService
                                     inner join t_hospital hospital on hospital.id = hospitalOutpatient.hospital_id 
                                     inner join t_consumer_weight w on w.consumer_id = consumer.id and w.delivery_id = 
                                      (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
-                                    where hospital.id = {$params['hospitalId']} and w.is_delete = 0";
+                                    where hospital.id = {$hospitalId} and w.is_delete = 0 
+                                        and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 ";
                         $weightRes = $model->queryBySql($weightSql);
-                        if ($weightRes) $whereSql .= " and consumer.id not in ({$weightRes['consumerId']})";
+                        if ($weightRes) $whereSql .= " and consumer.id not in ({$weightRes[0]['consumerId']})";
 
                         break;
                 }
@@ -253,11 +289,26 @@ class VisitService
                 $whereSql .= " and consumer.reg_time >= '{$params['regStartTime']}' and consumer.reg_time <= '{$params['regEndTime']}'";
             }
 
-            $sql .= $whereSql;
+            $sql .= $whereSql . " group by consumer.id";
             $res = $model->queryBySql($sql);
 
-            if ($res) {              //写入 redis， 等待发送时使用
 
+            if ($res) {              //写入 redis， 等待发送时使用
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_PARAMS, $doctorId),
+                    json_encode($params, JSON_UNESCAPED_UNICODE),
+                    1800
+                );
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_BASE_CONSUMER, $doctorId),
+                    implode(',', array_column($res, 'id')),
+                    1800
+                );
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_BASE_OPENID, $doctorId),
+                    implode(',', array_column($res, 'openid')),
+                    1800
+                );
             }
 
             return count($res);

@@ -314,6 +314,11 @@ Route::group(
 
         // 查询某天预约的人数
         Route::rule('/visit/getVisitNum', 'doctor/:version.visit/getVisitNumByDoctor', 'get|options');
+
+        //群发随访记录
+        Route::rule('/visit/group/list', 'doctor/:version.visit/fetchGroupList', 'get|options');
+        Route::rule('/visit/group/options', 'doctor/:version.visit/fetchGroupOption', 'get|options');
+        Route::rule('/visit/group/fetch', 'doctor/:version.visit/fetchGroupConsumer', 'get|options');
     }
 )->middleware('log');
 

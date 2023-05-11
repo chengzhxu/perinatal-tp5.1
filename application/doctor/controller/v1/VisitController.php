@@ -1011,12 +1011,25 @@ class VisitController extends UserInfoController
     /**
      * 随访群发筛选
      */
-    public function fetchGroupConsumer(Request $request)
+    public function fetchGroupList(Request $request)
     {
         $params               = $request->get();
         $params['hospitalId'] = $this->userInfo['hospitalId'];
+        $params['doctorId']   = $this->userInfo['id'];
 
-        $userCount = (new VisitService())->fetchGroupConsumer($params);
+        $res = (new VisitService())->getGroupList($params);
+
+        self::returnMsg(200, $res);
+    }
+
+    /**
+     * 随访群发筛选
+     */
+    public function fetchGroupConsumer(Request $request)
+    {
+        $params               = $request->post();
+
+        $userCount = (new VisitService())->fetchGroupConsumer($params, $this->userInfo['hospitalId'], $this->userInfo['id']);
 
         self::returnMsg(200, ['userCount' => $userCount]);
     }
