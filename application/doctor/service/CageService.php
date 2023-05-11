@@ -46,9 +46,9 @@ class CageService
         $gdmDisease2Low          = $this->beforeGdmGroup($hospitalId, Constant::DISEASE_GROUP, $model);  //当前低危&曾经有过疾病组
 
         //工具记录
-        $weightRes       = $this->weightData($hospitalId);        //体重
-        $weightUserCount = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
-        $weightCounts    = isset($weightRes['counts']) ? $weightRes['counts'] : 0;
+        $weightRes              = $this->weightData($hospitalId);        //体重
+        $weightUserCount        = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
+        $weightCounts           = isset($weightRes['counts']) ? $weightRes['counts'] : 0;
 
         $kcalRes       = $this->kcalData($hospitalId);        //膳食
         $kcalUserCount = isset($kcalRes['userCount']) ? $kcalRes['userCount'] : 0;
@@ -64,22 +64,30 @@ class CageService
         $bpUserCount = isset($pressureRes['userCount']) ? $pressureRes['userCount'] : 0;
         $bpCounts    = isset($pressureRes['counts']) ? $pressureRes['counts'] : 0;
 
+        $toolsUseCount = $weightCounts + $kcalCounts + $sportCounts + $bloodCounts + $bpCounts;
+
         $toolsRes = [
-            'weightUserCount' => number_format($weightUserCount),
-            'weightCoverage'  => $totalRegisterCount ? strval(round($weightUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'weightUserAvg'   => $weightUserCount ? strval(round($weightCounts / $weightUserCount, 1)) : 0,
-            'kcalUserCount'   => number_format($kcalUserCount),
-            'kcalCoverage'    => $totalRegisterCount ? strval(round($kcalUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'kcalUserAvg'     => $kcalUserCount ? strval(round($kcalCounts / $kcalUserCount, 1)) : 0,
-            'sportUserCount'  => number_format($sportUserCount),
-            'sportCoverage'   => $totalRegisterCount ? strval(round($sportUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'sportUserAvg'    => $sportUserCount ? strval(round($sportCounts / $sportUserCount, 1)) : 0,
-            'bsUserCount'     => number_format($bloodUserCount),
-            'bsCoverage'      => $totalRegisterCount ? strval(round($bloodUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'bsUserAvg'       => $bloodUserCount ? strval(round($bloodCounts / $bloodUserCount, 1)) : 0,
-            'bpUserCount'     => number_format($bpUserCount),
-            'bpCoverage'      => $totalRegisterCount ? strval(round($bpUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'bpUserAvg'       => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
+            'weightUserCount'     => number_format($weightUserCount),
+            'weightCoverage'      => $totalRegisterCount ? strval(round($weightUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'weightUserAvg'       => $weightUserCount ? strval(round($weightCounts / $weightUserCount, 1)) : 0,
+            'weightUseProportion' => $toolsUseCount ? strval(round($weightCounts / $toolsUseCount, 2) * 100) : 0,
+            'kcalUserCount'       => number_format($kcalUserCount),
+            'kcalCoverage'        => $totalRegisterCount ? strval(round($kcalUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'kcalUserAvg'         => $kcalUserCount ? strval(round($kcalCounts / $kcalUserCount, 1)) : 0,
+            'kcalUseProportion'   => $toolsUseCount ? strval(round($kcalCounts / $toolsUseCount, 2) * 100) : 0,
+            'sportUserCount'      => number_format($sportUserCount),
+            'sportCoverage'       => $totalRegisterCount ? strval(round($sportUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'sportUserAvg'        => $sportUserCount ? strval(round($sportCounts / $sportUserCount, 1)) : 0,
+            'sportUseProportion'  => $toolsUseCount ? strval(round($sportCounts / $toolsUseCount, 2) * 100) : 0,
+            'bsUserCount'         => number_format($bloodUserCount),
+            'bsCoverage'          => $totalRegisterCount ? strval(round($bloodUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'bsUserAvg'           => $bloodUserCount ? strval(round($bloodCounts / $bloodUserCount, 1)) : 0,
+            'bsUseProportion'     => $toolsUseCount ? strval(round($bloodCounts / $toolsUseCount, 2) * 100) : 0,
+            'bpUserCount'         => number_format($bpUserCount),
+            'bpCoverage'          => $totalRegisterCount ? strval(round($bpUserCount / $totalRegisterCount, 2) * 100) : 0,
+            'bpUserAvg'           => $bpUserCount ? strval(round($bpCounts / $bpUserCount, 1)) : 0,
+            'bpUseProportion'     => $toolsUseCount ? strval(round($bpCounts / $toolsUseCount, 2) * 100) : 0,
+            'toolsUseCount'       => $toolsUseCount
         ];
 
         //手机端显示所有医生
@@ -340,7 +348,7 @@ class CageService
             ['hospital.id', '=', $hospitalId],
             ['ind.report_code', 'in', $typeArr]
         ];
-        $field   = " ind.report_code, count(DISTINCT res.consumer_id) userCount, count(DISTINCT res.record_date) resCount ";
+        $field   = " ind.report_code, count(DISTINCT res.consumer_id) userCount, count(DISTINCT res.record_date) resCount";
 
         $res = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
@@ -536,6 +544,7 @@ class CageService
             ['hospital.id', '=', $hospitalId],
             ['report.report_date', '>=', $startDate],
             ['report.report_date', '<=', $endDate],
+            ['report.type', '<>', ""],
         ];
         $field = "  case report.type 
                     when 'weight' then '孕期体重增长干预指导' 
@@ -549,7 +558,8 @@ class CageService
                     when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportType, 
-                    count(report.id) reportCount";
+                    count(report.id) reportCount,
+                    GROUP_CONCAT(DISTINCT(consumer.id)) consumerIds";
         $res   = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
             ->join('t_attention attention', 'attention.attention_source = hospitalOutpatient.id and hospitalOutpatient.is_delete = 0')
@@ -590,12 +600,29 @@ class CageService
             $weightList[]  = $r['userCount'];
         }
 
+        $consumerIdArr             = array_column($res, 'consumerIds');
+        $totalReportUserCount      = count(array_unique(array_values($consumerIdArr)));
+        $reportUserCount           = [];
+        $reportUserCountProportion = [];
+        foreach ($res as $r) {
+            $c = count(explode(',', $r['consumerIds']));;
+            $reportUserCount[]           = $c;
+            $reportUserCountProportion[] = $totalReportUserCount ? strval(round($c / $totalReportUserCount, 2) * 100) : 0;
+        }
+        $pieChartRes = [
+            'reportType'          => array_column($res, 'reportType'),
+            'list'                => array_column($res, 'reportCount'),
+            'userCount'           => $reportUserCount,
+            'userCountProportion' => $reportUserCountProportion,
+        ];
+
         return [
-            'pieChartRes'        => ['reportType' => array_column($res, 'reportType'), 'list' => array_column($res, 'reportCount')],
-            'totalRegisterCount' => $registerCount,
-            'gdmGroupRes'        => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
-            'riskGroupRes'       => ['riskGroup' => $riskGroup, 'list' => $riskList],
-            'weightGroupRes'     => ['weightGroup' => $weightGroup, 'list' => $weightList],
+            'pieChartRes'          => $pieChartRes,
+            'totalRegisterCount'   => $registerCount,
+            'totalReportUserCount' => $totalReportUserCount,
+            'gdmGroupRes'          => ['gdmGroup' => $gdmGroup, 'list' => $gdmList],
+            'riskGroupRes'         => ['riskGroup' => $riskGroup, 'list' => $riskList],
+            'weightGroupRes'       => ['weightGroup' => $weightGroup, 'list' => $weightList],
         ];
     }
 
