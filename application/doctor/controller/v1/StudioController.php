@@ -300,30 +300,30 @@ class StudioController extends UserInfoController
             $idList         = [];
             $pregnantIdList = [];
             $birthService   = new BirthService();
-            foreach ($data as $item => &$value) {
-                if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $value['consumerId'];
-                $weight = !empty($value['pregnancyWeight']) ? $value['pregnancyWeight'] : $value['nowWeight'];
+            foreach ($data as &$row) {
+                if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $row['consumerId'];
+                $weight = !empty($row['pregnancyWeight']) ? $row['pregnancyWeight'] : $row['nowWeight'];
                 $bmi    = '';
-                if ($weight && floatval($value['height']) > 0) $bmi = CalculatUtil::bmi($value['height'], $weight);
-                $value['bmi'] = $bmi;
+                if ($weight && floatval($row['height']) > 0) $bmi = CalculatUtil::bmi($row['height'], $weight);
+                $row['bmi'] = $bmi;
                 // 根据末次生理期算出孕周，预产期
-                list($weeks, $days) = gestationalWeek($value['lastMenstrual'], '', FALSE);
-                $value['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
-                if ($value['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                list($weeks, $days) = gestationalWeek($row['lastMenstrual'], '', FALSE);
+                $row['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
                     $pregnancyStateStr = '非孕期';
                 } else {
                     $pregnancyStateStr = pregnancyPhaseStr($weeks);
                 }
-                $value['pregnancyStateStr'] = $pregnancyStateStr;
+                $row['pregnancyStateStr'] = $pregnancyStateStr;
 
-                if ($value['groupLabel'] != '') {
-                    $value['groupLabelString'] = Constant::GROUP_LIST[$value['groupLabel']];
+                if ($row['groupLabel'] != '') {
+                    $row['groupLabelString'] = Constant::GROUP_LIST[$row['groupLabel']];
                 } else {
-                    $value['groupLabelString'] = '';
+                    $row['groupLabelString'] = '';
                 }
-                $value['isScreening'] = $value['ffqId'] ? 1 : 0;
+                $row['isScreening'] = $row['ffqId'] ? 1 : 0;
 
-                array_push($idList, $value['consumerId']);
+                array_push($idList, $row['consumerId']);
             }
             if ( !$isMobile) {
                 $visitNumRes     = $studioModel->getVisitNumByConsumers($idList);
