@@ -13,7 +13,7 @@
 
 namespace app\doctor\controller\v1;
 
-
+use app\common\model\Weixin;
 use app\common\service\PermissionsService;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Checkout;
@@ -30,16 +30,20 @@ class PermissionsController extends UserInfoController
     /**
      * 方法描述  获取医生的所有权限(若医生无权限 则获取医院的权限)
      *
-     * @author   zhd
-     * @date     2020-07-28 17:45:30
      * @param    $request
      * @name time
      * @return array
+     * @author   zhd
+     * @date     2020-07-28 17:45:30
      */
     public function getDoctorPermissionsList(Request $request)
     {
-
         $permissionsList = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
+
+        //驾驶舱标识
+        $flagWhere                    = ['hospital_id' => $this->userInfo['hospitalId'], 'is_enable' => 1];
+        $cageFlag                     = (new Weixin())->queryCommon('t_hospital_cage_config', $flagWhere, 'id');
+        $permissionsList['cage_flag'] = $cageFlag;
 
         self::returnMsg(200, $permissionsList);
     }
