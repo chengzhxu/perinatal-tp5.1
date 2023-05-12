@@ -29,7 +29,7 @@ class VisitGroupHospitalModel extends Model
             return $row['total_count'] > $row['use_count'] ? $row['total_count'] - $row['use_count'] : 0;
         }
 
-        $totalCount = config('app.hospital_group_visit_count');
+        $totalCount = config('app.hospital_group_visit_total_count');
         $data       = [
             'hospital_id' => $hospitalId,
             'total_count' => $totalCount,

@@ -274,6 +274,12 @@ Route::group(
 Route::group(
     ':version/doctor',
     function () {
+        //群发随访记录
+        Route::rule('/visit/group/list', 'doctor/:version.visit/fetchGroupList', 'get|options');
+        Route::rule('/visit/group/options', 'doctor/:version.visit/fetchGroupOption', 'get|options');
+        Route::rule('/visit/group/fetch', 'doctor/:version.visit/fetchGroupConsumer', 'post|options');
+        Route::rule('/visit/group/add', 'doctor/:version.visit/addGroupConsumer', 'post|options');
+        Route::rule('/visit/group/send', 'doctor/:version.visit/sendGroup', 'post|options');
 
         // 保存随访人数限制
         Route::rule('/visit/saveVisitListInfo', 'doctor/:version.visit/saveVisitListInfo', 'post|options');
@@ -314,11 +320,6 @@ Route::group(
 
         // 查询某天预约的人数
         Route::rule('/visit/getVisitNum', 'doctor/:version.visit/getVisitNumByDoctor', 'get|options');
-
-        //群发随访记录
-        Route::rule('/visit/group/list', 'doctor/:version.visit/fetchGroupList', 'get|options');
-        Route::rule('/visit/group/options', 'doctor/:version.visit/fetchGroupOption', 'get|options');
-        Route::rule('/visit/group/fetch', 'doctor/:version.visit/fetchGroupConsumer', 'get|options');
     }
 )->middleware('log');
 
@@ -734,4 +735,8 @@ Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
 //HIS 对接
 Route::group(['name' => ':version/doctor/his'], function () {
     Route::rule('check', 'doctor/:version.his/check', 'post|options');     //解析参数
+})->middleware(['log']);
+
+Route::group(['name' => ':version/doctor/util'], function () {
+    Route::rule('visit/group/send', 'doctor/:version.util/asyncVisitGroup', 'post|options');     //随访群发异步
 })->middleware(['log']);

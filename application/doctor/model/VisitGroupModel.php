@@ -9,21 +9,25 @@ class VisitGroupModel extends Model
 {
     protected $table = 't_group_visit_record';
 
-    public function fetchList($hospitalId = 0, $doctorId = 0, $pageSi)
+    public function addData($data)
     {
-        if ( !$doctorId) return [];
+        if ( !$data) return FALSE;
 
-        $where = [
-            'hospital_id' => $hospitalId,
-            'doctor_id' => $doctorId
-        ];
-
-        $res = Db::name($this->table)
-            ->where($where)
-            ->field($field)
-            ->order('create_time desc')
-            ->paginate($pageSize, FALSE, ['page' => $page]);
-
-        return $res;
+        return Db::name($this->table)->insertGetId($data);
     }
+
+
+    public function getSurplusDayNum($hospitalId = 0)
+    {
+        if ( !$hospitalId) return 0;
+
+        $where = ['hospital_id' => $hospitalId];
+
+        $sendNum = Db::name($this->table)->where($where)->sum('send_count');
+
+        $maxCount = config('app.hospital_group_visit_day_num');
+
+        return $maxCount - $sendNum;
+    }
+
 }

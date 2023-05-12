@@ -14,13 +14,16 @@ namespace app\common\service;
 
 use app\common\model\Weixin;
 use app\consumer\model\VisitModel;
+use app\doctor\model\InterventionModel;
 use app\doctor\model\VisitGroupHospitalModel;
+use app\doctor\model\VisitGroupModel;
 use app\doctor\model\WxPushnoticebatchModel;
 use app\utils\BaseUtil;
 use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
 use think\facade\Cache;
+use think\facade\Env;
 use think\facade\Log;
 
 class VisitService
@@ -166,22 +169,53 @@ class VisitService
         $order    = 'create_time desc';
         $where    = [
             'hospital_id' => $params['hospitalId'],
-            'doctor_id'   => $params['doctorId']
+//            'doctor_id'   => $params['doctorId']
         ];
 
-        $res = (new Weixin())->selectCommon($table, $where, $field, $page, $pageSize, $order)->toArray();
+        $model = new Weixin();
+        $res = $model->selectCommon($table, $where, $field, $page, $pageSize, $order)->toArray();
         if ( !empty($res['data'])) {
-//            $addConsumers = array_column($res['data'], 'addConsumer');
+            $consumerArr = [];
+            foreach ($res['data'] as &$d){
+                if($d['addConsumer']) {
+                    $addConsumer = explode(',', $d['addConsumer']);
+                    $d['addConsumerArr'] = $addConsumer;
+                    $consumerArr = array_merge($consumerArr, $addConsumer);
+                }
+                unset($d['addConsumer']);
+            }
+
+            $consumerNameRes = [];
+            if($consumerArr ) {
+                $consumerIds = implode(',', array_unique($consumerArr));
+
+                $cSql = "select id, real_name from t_wx_consumer_info where id in ({$consumerIds})";
+                $cRes = $model->queryBySql($cSql);
+                foreach ($cRes as $r){
+                    $consumerNameRes[$r['id']] = $r['real_name'];
+                }
+            }
+
+
             foreach ($res['data'] as &$row) {
-                $row['params']      = !empty($row['params']) ? json_decode($row['params'], TRUE) : [];
-//                $row['addConsumer'] = !empty($extend['addConsumerName']) ? $extend['addConsumerName'] : [];
+                $row['param'] = !empty($row['param']) ? json_decode($row['param'], TRUE) : [];
+                $nameArr = [];
+                if($row['addConsumerArr']) {
+                    foreach ($row['addConsumerArr'] as $r){
+                        if(!empty($consumerNameRes[$r])) $nameArr[] = $consumerNameRes[$r];
+                    }
+                }
+                unset($row['addConsumerArr']);
+                $row['addConsumerNameArr'] = $nameArr;
             }
         }
 
-        //获取剩余次数
+        //获取医院发送剩余次数
         $surplusSendCount = (new VisitGroupHospitalModel())->getSurplusCount($params['hospitalId']);
+        //获取今日剩余发送用户数
+        $surplusDayNum = (new VisitGroupModel())->getSurplusDayNum($params['hospitalId']);
 
-        return ['list' => $res, 'surplusSendCount' => $surplusSendCount];
+        return ['list' => $res, 'surplusSendCount' => $surplusSendCount, 'surplusDayNum' => $surplusDayNum];
     }
 
 
@@ -292,7 +326,6 @@ class VisitService
             $sql .= $whereSql . " group by consumer.id";
             $res = $model->queryBySql($sql);
 
-
             if ($res) {              //写入 redis， 等待发送时使用
                 Cache::store('redis')->set(
                     sprintf(Constant::VISIT_GROUP_PARAMS, $doctorId),
@@ -316,6 +349,128 @@ class VisitService
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
             return 0;
+        }
+    }
+
+    /**
+     * 追加随访群发用户
+     */
+    public function addGroupConsumer(array $params, $doctorId = 0)
+    {
+        try {
+            if ( !$doctorId) return 0;
+
+            $baseConsumers   = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_BASE_CONSUMER, $doctorId), '');
+            $baseConsumerArr = $baseConsumers ? explode(',', $baseConsumers) : [];
+
+            $baseCount = count($baseConsumerArr);
+
+            if (empty($params['consumerIds'])) return $baseCount;
+
+            $sql              = "select consumer.id, wu.openid from t_wx_consumer_info consumer
+                    inner join t_wx_user_info  wu on wu.id = consumer.user_id 
+                    where consumer.id in({$params['consumerIds']}) 
+                    group by consumer.id ";
+            $res              = (new Weixin())->queryBySql($sql);
+            $addConsumerIdRes = array_column($res, 'id');
+            if ($res) {
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_ADD_CONSUMER, $doctorId),
+                    implode(',', $addConsumerIdRes),
+                    1800
+                );
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_ADD_OPENID, $doctorId),
+                    implode(',', array_column($res, 'openid')),
+                    1800
+                );
+            }
+
+            foreach ($addConsumerIdRes as $id) {
+                if ( !in_array($id, $baseConsumerArr)) $baseCount++;
+            }
+
+            return $baseCount;
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return 0;
+        }
+    }
+
+    /**
+     * 发送群发随访
+     */
+    public function sendVisitGroup(array $params, $hospitalId = 0, $doctorId = 0, $hospitalName = '', $doctorName = '')
+    {
+        try {
+            if ( !$doctorId) return ['code' => 810001, 'msg' => '医生信息获取失败'];
+            if (empty($params['content'])) return ['code' => 810002, 'msg' => '发送内容不能为空'];
+
+            $groupParams   = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_PARAMS, $doctorId));
+            $baseConsumers = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_BASE_CONSUMER, $doctorId));
+            $baseOpenids   = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_BASE_OPENID, $doctorId));
+            $addConsumers  = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_ADD_CONSUMER, $doctorId));
+            $addOpenids    = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_ADD_OPENID, $doctorId));
+
+            if ($baseConsumers || $addConsumers) {
+                $baseConsumerArr = $baseConsumers ? explode(',', $baseConsumers) : [];
+                $addConsumerArr  = $addConsumers ? explode(',', $addConsumers) : [];
+                $sendConsumerArr = array_unique(array_merge($baseConsumerArr, $addConsumerArr));
+                $sendCount       = count($sendConsumerArr);
+
+                //加入发送记录
+                $record = [
+                    'hospital_id'  => $hospitalId,
+                    'doctor_id'    => $doctorId,
+                    'content'      => json_encode($params['content'], JSON_UNESCAPED_UNICODE),
+                    'param'        => $groupParams,
+                    'consumer'     => $baseConsumers,
+                    'add_consumer' => $addConsumers,
+                    'send_count'   => $sendCount
+                ];
+               (new VisitGroupModel())->addData($record);
+
+                //记录站内消息
+                $vsContent = Constant::VISIT_GROUP_TEMPLATE_CONTENT;
+                $msgData   = [];
+                $msgRow    = [
+                    'message_type'    => Constant::VISIT_GROUP_TEMPLATE,
+                    'message_title'   => '随访提醒',
+                    'message_content' => $vsContent,
+                    'message_url'     => ''
+                ];
+                foreach ($sendConsumerArr as $cid) {
+                    if ($cid) {
+                        $msgRow['consumer_id'] = $cid;
+                        $msgRow['delivery_id'] = findConsumerLastDeliveryId($cid);
+
+                        $msgData[] = $msgRow;
+                    }
+                }
+                (new Weixin())->insertAllCommon('t_message_center', $msgData);
+
+                $baseOpenidArr = $baseOpenids ? explode(',', $baseOpenids) : [];
+                $addOpenidArr  = $addOpenids ? explode(',', $addOpenids) : [];
+                $allOpenidArr  = array_unique(array_merge($baseOpenidArr, $addOpenidArr));
+                if($allOpenidArr) {             //异步推送
+                    $host = Env::get('APP_ADMIN_URL') . '/v1/doctor/util/visit/group/send';
+                    $asyncParam =  [
+                        'openids' => implode(',', $allOpenidArr),
+                        'doctorName' => $doctorName,
+                        'hospitalName' => $hospitalName
+                    ];
+
+                    $return = curlByPost($host, $asyncParam, [], 1);
+                    Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($asyncParam) . ";return:" . $return, 'log');
+                }
+            }
+
+            return ['code' => 200, 'msg' => ''];
+        } catch (\Exception $e) {
+            Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+
+            return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
     }
 }

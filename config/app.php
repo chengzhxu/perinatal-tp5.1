@@ -250,6 +250,6 @@ return [
     //医院驾驶仓 hospitalId 加密盐
     'hospital_cage_salt'               => 'AdBpfEQjyxXeS7X7S2',
 
-    //随访群发医院初始次数
-    'hospital_group_visit_count'       => 30,
+    'hospital_group_visit_total_count' => 30,               //随访群发医院初始次数
+    'hospital_group_visit_day_num'     => 300,              //随访群发医院每天可发送用户数
 ];

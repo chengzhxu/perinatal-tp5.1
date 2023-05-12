@@ -1009,7 +1009,7 @@ class VisitController extends UserInfoController
     }
 
     /**
-     * 随访群发筛选
+     * 随访群发记录
      */
     public function fetchGroupList(Request $request)
     {
@@ -1027,7 +1027,7 @@ class VisitController extends UserInfoController
      */
     public function fetchGroupConsumer(Request $request)
     {
-        $params               = $request->post();
+        $params = $request->post();
 
         $userCount = (new VisitService())->fetchGroupConsumer($params, $this->userInfo['hospitalId'], $this->userInfo['id']);
 
@@ -1039,7 +1039,11 @@ class VisitController extends UserInfoController
      */
     public function addGroupConsumer(Request $request)
     {
+        $params = $request->post();
 
+        $userCount = (new VisitService())->addGroupConsumer($params, $this->userInfo['id']);
+
+        self::returnMsg(200, ['userCount' => $userCount]);
     }
 
     /**
@@ -1047,7 +1051,16 @@ class VisitController extends UserInfoController
      */
     public function sendGroup(Request $request)
     {
+        $params = $request->post();
 
+        $hospitalId   = $this->userInfo['hospitalId'];
+        $hospitalName = $this->userInfo['hospitalName'];
+        $doctorId     = $this->userInfo['id'];
+        $doctorName   = $this->userInfo['nickname'];
+
+        $result = (new VisitService())->sendVisitGroup($params, $hospitalId, $doctorId, $hospitalName, $doctorName);
+
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
 }
