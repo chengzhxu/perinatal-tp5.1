@@ -43,7 +43,7 @@ class PermissionsController extends UserInfoController
         //驾驶舱标识
         $flagWhere                    = ['hospital_id' => $this->userInfo['hospitalId'], 'is_enable' => 1];
         $cageFlag                     = (new Weixin())->queryCommon('t_hospital_cage_config', $flagWhere, 'id');
-        $permissionsList['cage_flag'] = $cageFlag;
+        $permissionsList['cage_flag'] = $cageFlag ? 1 : 0;
 
         self::returnMsg(200, $permissionsList);
     }
