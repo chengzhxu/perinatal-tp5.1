@@ -46,9 +46,9 @@ class CageService
         $gdmDisease2Low          = $this->beforeGdmGroup($hospitalId, Constant::DISEASE_GROUP, $model);  //当前低危&曾经有过疾病组
 
         //工具记录
-        $weightRes              = $this->weightData($hospitalId);        //体重
-        $weightUserCount        = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
-        $weightCounts           = isset($weightRes['counts']) ? $weightRes['counts'] : 0;
+        $weightRes       = $this->weightData($hospitalId);        //体重
+        $weightUserCount = isset($weightRes['userCount']) ? $weightRes['userCount'] : 0;
+        $weightCounts    = isset($weightRes['counts']) ? $weightRes['counts'] : 0;
 
         $kcalRes       = $this->kcalData($hospitalId);        //膳食
         $kcalUserCount = isset($kcalRes['userCount']) ? $kcalRes['userCount'] : 0;
@@ -558,6 +558,7 @@ class CageService
                     when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
                     else '' end as reportType, 
+                    report.type rt,
                     count(report.id) reportCount,
                     GROUP_CONCAT(DISTINCT(consumer.id)) consumerIds";
         $res   = Db::table('t_hospital')->alias('hospital')
@@ -602,18 +603,22 @@ class CageService
 
         $consumerIdArr             = array_column($res, 'consumerIds');
         $totalReportUserCount      = count(array_unique(array_values($consumerIdArr)));
+        $reportIconArr             = [];
         $reportUserCount           = [];
         $reportUserCountProportion = [];
         foreach ($res as $r) {
-            $c = count(explode(',', $r['consumerIds']));;
+            $c                           = count(explode(',', $r['consumerIds']));
             $reportUserCount[]           = $c;
             $reportUserCountProportion[] = $totalReportUserCount ? strval(round($c / $totalReportUserCount, 2) * 100) : 0;
+            $reportIconArr[]             = !empty(Constant::CAGE_REPORT_ICON[$r['rt']]) ? Constant::CAGE_REPORT_ICON[$r['rt']] : '';
+            unset($r['rt']);
         }
         $pieChartRes = [
             'reportType'          => array_column($res, 'reportType'),
             'list'                => array_column($res, 'reportCount'),
             'userCount'           => $reportUserCount,
             'userCountProportion' => $reportUserCountProportion,
+            'iconArr'             => $reportIconArr
         ];
 
         return [
