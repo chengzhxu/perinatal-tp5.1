@@ -821,16 +821,16 @@ class Constant
 
     //驾驶舱报告icon
     const CAGE_REPORT_ICON = [
-        'weight'                => 'https://101file.doctopia.com.cn/icon_weight.png',
-        'risk'                  => 'https://101file.doctopia.com.cn/icon_risk.png',
-        'pregnancyEvaluation'   => 'https://101file.doctopia.com.cn/icon_pregnancyEvaluation.png',
-        'gdm'                   => 'https://101file.doctopia.com.cn/icon_gdm.png',
-        'ffq'                   => 'https://101file.doctopia.com.cn/icon_ffq.png',
-        'pregnancyFfq'          => 'https://101file.doctopia.com.cn/icon_pregnancyFfq.png',
-        'blood'                 => 'https://101file.doctopia.com.cn/icon_blood.png',
-        'accurate'              => 'https://101file.doctopia.com.cn/icon_accurate.png',
-        'gdmAccurate'           => 'https://101file.doctopia.com.cn/icon_gdmAccurate.png',
-        'dietaryGuidanceReport' => 'https://101file.doctopia.com.cn/dietaryGuidanceReport.png',
+        'weight'                => 'https://101file.doctopia.com.cn/icon_weight2.png',
+        'risk'                  => 'https://101file.doctopia.com.cn/icon_risk2.png',
+        'pregnancyEvaluation'   => 'https://101file.doctopia.com.cn/icon_pregnancyEvaluation2.png',
+        'gdm'                   => 'https://101file.doctopia.com.cn/icon_gdm2.png',
+        'ffq'                   => 'https://101file.doctopia.com.cn/icon_ffq2.png',
+        'pregnancyFfq'          => 'https://101file.doctopia.com.cn/icon_pregnancyFfq2.png',
+        'blood'                 => 'https://101file.doctopia.com.cn/icon_blood2.png',
+        'accurate'              => 'https://101file.doctopia.com.cn/icon_accurate2.png',
+        'gdmAccurate'           => 'https://101file.doctopia.com.cn/icon_gdmAccurate2.png',
+        'dietaryGuidanceReport' => 'https://101file.doctopia.com.cn/icon_dietaryGuidanceReport2.png',
     ];
 
     const HOSPITAL_PAY_TAG_NAME = '付费医院';
