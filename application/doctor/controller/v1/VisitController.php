@@ -1063,4 +1063,19 @@ class VisitController extends UserInfoController
         self::returnMsg($result['code'], [], $result['msg']);
     }
 
+    /**
+     * 随访群发 - 再来一次
+     */
+    public function sendAgain(Request $request)
+    {
+        $id         = $request->param('id', 0);
+        $hospitalId = $this->userInfo['hospitalId'];
+        $doctorId   = $this->userInfo['id'];
+
+        $result = (new VisitService())->sendAgain($id, $hospitalId, $doctorId);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
 }
