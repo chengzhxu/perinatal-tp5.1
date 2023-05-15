@@ -453,7 +453,7 @@ class VisitService
                 $addOpenidArr  = $addOpenids ? explode(',', $addOpenids) : [];
                 $allOpenidArr  = array_unique(array_merge($baseOpenidArr, $addOpenidArr));
                 if ($allOpenidArr) {             //异步推送
-                    $host       = Env::get('APP_ADMIN_URL') . '/v1/doctor/util/visit/group/send';
+                    $host       = Env::get('APP_ADMIN_URL') . '/v1/doctor/tools/visit/group/send';
                     $asyncParam = [
                         'openids'      => implode(',', $allOpenidArr),
                         'doctorName'   => $doctorName,

@@ -738,6 +738,6 @@ Route::group(['name' => ':version/doctor/his'], function () {
     Route::rule('check', 'doctor/:version.his/check', 'post|options');     //解析参数
 })->middleware(['log']);
 
-Route::group(['name' => ':version/doctor/util'], function () {
-    Route::rule('visit/group/send', 'doctor/:version.util/asyncVisitGroup', 'post|options');     //随访群发异步
+Route::group(['name' => ':version/doctor/tools'], function () {
+    Route::rule('visit/group/send', 'doctor/:version.tools/asyncVisitGroup', 'post|options');     //随访群发异步
 })->middleware(['log']);
