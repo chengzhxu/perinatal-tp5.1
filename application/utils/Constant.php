@@ -828,7 +828,7 @@ class Constant
         'ffq'                   => 'https://101file.doctopia.com.cn/icon_ffq2.png',
         'pregnancyFfq'          => 'https://101file.doctopia.com.cn/icon_pregnancyFfq2.png',
         'blood'                 => 'https://101file.doctopia.com.cn/icon_blood2.png',
-        'accurate'              => 'https://101file.doctopia.com.cn/icon_accurate2.png',
+        'accurate'              => 'https://101file.doctopia.com.cn/item_accurate2.png',
         'gdmAccurate'           => 'https://101file.doctopia.com.cn/icon_gdmAccurate2.png',
         'dietaryGuidanceReport' => 'https://101file.doctopia.com.cn/icon_dietaryGuidanceReport2.png',
     ];
