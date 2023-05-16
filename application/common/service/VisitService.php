@@ -254,17 +254,20 @@ class VisitService
                         if ( !empty($illnessRes[$k][Constant::HIGH_RISK_GROUP]['illness'])) {
                             $highIllnessLab = array_keys($illnessRes[$k]['high_risk_group']['illness']);
                         }
+                        $highIllnessLabs = $highIllnessLab ? implode("','", $highIllnessLab) : '';
                         foreach ($v as $v1) {
                             if ($v1['type'] == Constant::ALL) {
                                 $groupSql = "";
                                 continue;
-                            } else if ($v1['type'] == Constant::LOW_RISK_GROUP && !empty($highIllnessLab)) {
-                                $highIllnessLab = implode("','", $highIllnessLab);
-                                $groupSql       = " and illness.illness_label not in ('{$highIllnessLab}')";
+                            } else if ($v1['type'] == Constant::LOW_RISK_GROUP && $highIllnessLabs) {
+                                $groupSql       = " and illness.illness_label not in ('{$highIllnessLabs}')";
                                 continue;
                             } else if ( !empty($v1['illnessLabel'])) {
                                 $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
                                 $groupSql     = " and illness.illness_label in ('{$illnessLabel}')";
+                            }else if($v1['type'] == Constant::HIGH_RISK_GROUP && $highIllnessLabs){
+                                $groupSql       = " and illness.illness_label in ('{$highIllnessLabs}')";
+                                continue;
                             }
                         }
                     }
