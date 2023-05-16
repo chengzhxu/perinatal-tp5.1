@@ -429,7 +429,8 @@ class VisitService
                     'param'        => $groupParams,
                     'consumer'     => $baseConsumers,
                     'add_consumer' => $addConsumers,
-                    'send_count'   => $sendCount
+                    'send_count'   => $sendCount,
+                    'send_date'    => date('Y-m-d')
                 ];
                 (new VisitGroupModel())->addData($record);
 
