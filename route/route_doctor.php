@@ -740,4 +740,5 @@ Route::group(['name' => ':version/doctor/his'], function () {
 
 Route::group(['name' => ':version/doctor/tools'], function () {
     Route::rule('visit/group/send', 'doctor/:version.tools/asyncVisitGroup', 'post|options');     //随访群发异步
+    Route::rule('media/info', 'doctor/:version.tools/getMediaById', 'get|options');     //获取公众号素材
 })->middleware(['log']);

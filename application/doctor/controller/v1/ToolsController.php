@@ -2,6 +2,7 @@
 
 namespace app\doctor\controller\v1;
 
+use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\utils\BaseUtil;
@@ -80,5 +81,15 @@ class ToolsController
         }
 
         exit;
+    }
+
+    public function getMediaById(Request $request)
+    {
+        $serverId = $request->param('serverId', 0);
+
+        $media = (new WechatUtilNew())->getMedia($serverId);
+
+        print_r($media);
+        exit();
     }
 }

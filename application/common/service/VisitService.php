@@ -165,7 +165,7 @@ class VisitService
         $page     = !empty($params['page']) ? $params['page'] : 1;
         $pageSize = !empty($params['pageSize']) ? $params['pageSize'] : 10;
         $table    = 't_group_visit_record';
-        $field    = 'id, content, param, add_consumer addConsumer';
+        $field    = 'id, content, param, add_consumer addConsumer, send_count sendCount, send_date sendDate, create_time';
         $order    = 'create_time desc';
         $where    = [
             'hospital_id' => $params['hospitalId'],
@@ -197,8 +197,11 @@ class VisitService
             }
 
             foreach ($res['data'] as &$row) {
-                $row['param'] = !empty($row['param']) ? json_decode($row['param'], TRUE) : [];
-                $nameArr      = [];
+                $row['param']    = !empty($row['param']) ? json_decode($row['param'], TRUE) : [];
+                $row['sendTime'] = date('H:i', strtotime($row['create_time']));
+                $row['sendDate'] = date('Y年m月d日', strtotime($row['sendDate']));
+                unset($row['create_time']);
+                $nameArr = [];
                 if ($row['addConsumerArr']) {
                     foreach ($row['addConsumerArr'] as $r) {
                         if ( !empty($consumerNameRes[$r])) $nameArr[] = $consumerNameRes[$r];
