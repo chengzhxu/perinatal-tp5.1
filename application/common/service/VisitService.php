@@ -341,6 +341,7 @@ class VisitService
 
             $sql .= $whereSql . " group by consumer.id";
             $res = $model->queryBySql($sql);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";visitGroupBaseSql:" . $sql, 'log');
 
             if ($res) {              //写入 redis， 等待发送时使用
                 Cache::store('redis')->set(
