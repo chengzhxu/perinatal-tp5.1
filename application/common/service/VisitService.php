@@ -275,14 +275,28 @@ class VisitService
 
             //孕育状态
             if ( !empty($params['pregnancyState'])) {
-                $pregnancyState = Constant::PREGNANCY_STATE;
-                if ($params['pregnancyState'] == 4) {            //非孕期
-                    $whereSql .= " and consumer.pregnancy_state = '{$pregnancyState[0]}'";
-                } else {
-                    list($s, $e) = pregnancyPhase($params['pregnancyState']);
-                    $whereSql .= " and consumer.pregnancy_state = '{$pregnancyState[1]}' 
-                                and consumer.last_menstrual > '{$s}' and consumer.last_menstrual <= '{$e}'";
+                $pregnancyState    = Constant::PREGNANCY_STATE;
+                $pregnancyStateArr = explode(',', $params['pregnancyState']);
+                $pSql              = "";
+                foreach ($pregnancyStateArr as $p) {
+                    if ($p == 4) {            //非孕期
+                        if ($pSql) {
+                            $pSql .= " or consumer.pregnancy_state = '{$pregnancyState[0]}'";
+                        } else {
+                            $pSql .= " and ( consumer.pregnancy_state = '{$pregnancyState[0]}' ";
+                        }
+                    } else {
+                        list($s, $e) = pregnancyPhase($p);
+                        if ($pSql) {
+                            $pSql .= " or ( consumer.pregnancy_state = '{$pregnancyState[1]}' 
+                                and consumer.last_menstrual > '{$s}' and consumer.last_menstrual <= '{$e}' ) ";
+                        } else {
+                            $pSql .= " and ( (consumer.pregnancy_state = '{$pregnancyState[1]}' 
+                                and consumer.last_menstrual > '{$s}' and consumer.last_menstrual <= '{$e}') ";
+                        }
+                    }
                 }
+                if ($pSql) $whereSql .= $pSql . " )";
             }
 
             //增重状态
