@@ -230,6 +230,7 @@ class VisitService
             if ( !$hospitalId || !$doctorId) return 0;
 
             $model = new Weixin();
+            $flag  = 0;
 
             $whereSql = " where consumer.register_status = 1 and consumer.is_delete = 0 
              and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 
@@ -260,20 +261,23 @@ class VisitService
                                 $groupSql = "";
                                 continue;
                             } else if ($v1['type'] == Constant::LOW_RISK_GROUP && $highIllnessLabs) {
-                                $groupSql       = " and illness.illness_label not in ('{$highIllnessLabs}')";
+                                $groupSql = " and illness.illness_label not in ('{$highIllnessLabs}')";
                                 continue;
                             } else if ( !empty($v1['illnessLabel'])) {
                                 $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
                                 $groupSql     = " and illness.illness_label in ('{$illnessLabel}')";
-                            }else if($v1['type'] == Constant::HIGH_RISK_GROUP && $highIllnessLabs){
-                                $groupSql       = " and illness.illness_label in ('{$highIllnessLabs}')";
+                            } else if ($v1['type'] == Constant::HIGH_RISK_GROUP && $highIllnessLabs) {
+                                $groupSql = " and illness.illness_label in ('{$highIllnessLabs}')";
                                 continue;
                             }
                         }
                     }
                     if ($groupSql) $illnessSql .= $groupSql;
                 }
-                if ($illnessSql) $whereSql .= $illnessSql;
+                if ($illnessSql) {
+                    $whereSql .= $illnessSql;
+                    $flag     = 1;
+                }
             }
 
             //孕育状态
@@ -299,7 +303,10 @@ class VisitService
                         }
                     }
                 }
-                if ($pSql) $whereSql .= $pSql . " )";
+                if ($pSql) {
+                    $whereSql .= $pSql . " )";
+                    $flag     = 1;
+                }
             }
 
             //增重状态
@@ -332,15 +339,17 @@ class VisitService
                                         and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 ";
                         $weightRes = $model->queryBySql($weightSql);
                         if ($weightRes) $whereSql .= " and consumer.id not in ({$weightRes[0]['consumerId']})";
-
                         break;
                 }
+                $flag = 1;
             }
 
             //注册时间
             if ( !empty($params['regStartTime']) && !empty($params['regEndTime'])) {
                 $whereSql .= " and consumer.reg_time >= '{$params['regStartTime']}' and consumer.reg_time <= '{$params['regEndTime']}'";
+                $flag     = 1;
             }
+            if ( !$flag) return 0;
 
             $sql .= $whereSql . " group by consumer.id";
             $res = $model->queryBySql($sql);
