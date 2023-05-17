@@ -743,7 +743,7 @@ class WechatUtilNew extends WxCommon
 
     /**
      * 获取临时素材
-    */
+     */
     public function getMedia($mediaId)
     {
         if ( !$access_token = $this->getAccessToken()) {
@@ -752,7 +752,8 @@ class WechatUtilNew extends WxCommon
 
         $url    = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
         $return = $this->requestAndCheck($url);
-        print_r($return);exit();
+        print_r($return);
+        exit();
         if ($return === FALSE) {
             return FALSE;
         }
@@ -1212,7 +1213,14 @@ class WechatUtilNew extends WxCommon
                 "onMenuShareAppMessage",
                 "onMenuShareTimeline",
                 "hideMenuItems",
-                "chooseWXPay"
+                "chooseWXPay",
+                "startRecord",
+                "stopRecord",
+                "onVoiceRecordEnd",
+                "playVoice",
+                "stopVoice",
+                "onVoicePlayEnd",
+                "uploadVoice"
             ];
         }
 
