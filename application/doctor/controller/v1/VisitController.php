@@ -1009,6 +1009,18 @@ class VisitController extends UserInfoController
     }
 
     /**
+     * 清空筛选项
+     */
+    public function clearGroupOption(Request $request)
+    {
+        $type = $request->param('type', 0);
+
+        (new VisitService())->clearGroupOption($this->userInfo['id'], $type);
+
+        self::returnMsg(200);
+    }
+
+    /**
      * 随访群发记录
      */
     public function fetchGroupList(Request $request)

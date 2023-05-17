@@ -156,6 +156,46 @@ class VisitService
 
 
     /**
+     * 清空群发随访筛选项
+     *
+     * @param int $type 类型 - 0：全部；1：基础筛选；2：追加筛选
+     *
+     */
+    public function clearGroupOption($doctorId = 0, $type = 0)
+    {
+        if ( !$doctorId) return FALSE;
+
+        $clearArr = [
+            sprintf(Constant::VISIT_GROUP_PARAMS, $doctorId),
+            sprintf(Constant::VISIT_GROUP_BASE_CONSUMER, $doctorId),
+            sprintf(Constant::VISIT_GROUP_BASE_OPENID, $doctorId),
+            sprintf(Constant::VISIT_GROUP_ADD_CONSUMER, $doctorId),
+            sprintf(Constant::VISIT_GROUP_ADD_OPENID, $doctorId)
+        ];
+
+        switch ($type) {
+            case 1:
+                unset($clearArr[3]);
+                unset($clearArr[4]);
+                break;
+            case 2:
+                unset($clearArr[0]);
+                unset($clearArr[1]);
+                unset($clearArr[2]);
+                break;
+        }
+
+        if ($clearArr) {
+            foreach ($clearArr as $k) {
+                Cache::store('redis')->rm($k);
+            }
+        }
+
+        return TRUE;
+    }
+
+
+    /**
      * 获取群发随访记录
      */
     public function getGroupList(array $params)
@@ -355,7 +395,16 @@ class VisitService
             $res = $model->queryBySql($sql);
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";visitGroupBaseSql:" . $sql, 'log');
 
+            //check追加用户
+            $addConsumers   = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_ADD_CONSUMER, $doctorId), '');
+            $addConsumerArr = $addConsumers ? explode(',', $addConsumers) : [];
+            $sendCount      = count($addConsumerArr);
+
             if ($res) {              //写入 redis， 等待发送时使用
+                $baseConsumerArr = array_column($res, 'id');
+                foreach ($baseConsumerArr as $k) {
+                    if ( !in_array($k, $addConsumerArr)) $sendCount++;
+                }
                 Cache::store('redis')->set(
                     sprintf(Constant::VISIT_GROUP_PARAMS, $doctorId),
                     json_encode($params, JSON_UNESCAPED_UNICODE),
@@ -363,7 +412,7 @@ class VisitService
                 );
                 Cache::store('redis')->set(
                     sprintf(Constant::VISIT_GROUP_BASE_CONSUMER, $doctorId),
-                    implode(',', array_column($res, 'id')),
+                    implode(',', $baseConsumerArr),
                     1800
                 );
                 Cache::store('redis')->set(
@@ -373,7 +422,7 @@ class VisitService
                 );
             }
 
-            return count($res);
+            return $sendCount;
         } catch (\Exception $e) {
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
 
