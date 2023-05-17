@@ -602,6 +602,7 @@ class VisitService
         }
 
         $result = [
+            'content'         => !empty($sendItem['content']) ? json_decode($sendItem['content'], TRUE) : [],
             'sendCount'       => $sendCount,
             'param'           => $fetchParam,
             'addConsumerInfo' => array_column($cRes, 'real_name')
