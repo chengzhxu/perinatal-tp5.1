@@ -242,7 +242,7 @@ class VisitService
                 $row['sendDate'] = date('Y年m月d日', strtotime($row['sendDate']));
                 unset($row['create_time']);
                 $nameArr = [];
-                if ($row['addConsumerArr']) {
+                if ( !empty($row['addConsumerArr'])) {
                     foreach ($row['addConsumerArr'] as $r) {
                         if ( !empty($consumerNameRes[$r])) $nameArr[] = $consumerNameRes[$r];
                     }
