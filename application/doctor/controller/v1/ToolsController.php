@@ -6,13 +6,17 @@ use app\common\logic\wechat\WechatUtilNew;
 use app\common\model\Weixin;
 use app\doctor\model\InterventionModel;
 use app\utils\BaseUtil;
+use app\utils\Checkout;
 use app\utils\Constant;
+use app\utils\Send;
 use think\facade\Cache;
 use think\facade\Log;
 use think\Request;
 
 class ToolsController
 {
+    use Send;
+    use Checkout;
 
     public function asyncVisitGroup(Request $request)
     {
@@ -83,13 +87,16 @@ class ToolsController
         exit;
     }
 
-    public function getMediaById(Request $request)
+    public function getVoice(Request $request)
     {
         $serverId = $request->param('serverId', 0);
 
-        $media = (new WechatUtilNew())->getMedia($serverId);
+        $mediaUrl = (new WechatUtilNew())->uploadVoice($serverId);
 
-        print_r($media);
-        exit();
+        if ($mediaUrl) {
+            self::returnMsg(200, ['mediaUrl' => $mediaUrl]);
+        }
+
+        self::returnMsg(4400, [], '操作失败，请联系管理员');
     }
 }

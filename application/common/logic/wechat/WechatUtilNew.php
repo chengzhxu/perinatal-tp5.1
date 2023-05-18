@@ -22,6 +22,7 @@ use think\Db;
 use think\Facade\Cache;
 use app\common\logic\redis\RedisManager;
 use app\utils\WxUrlConstant;
+use think\facade\Env;
 use think\facade\Log;
 
 /**
@@ -744,21 +745,33 @@ class WechatUtilNew extends WxCommon
     /**
      * 获取临时素材
      */
-    public function getMedia($mediaId)
+    public function uploadVoice($mediaId)
     {
         if ( !$access_token = $this->getAccessToken()) {
             return FALSE;
         }
 
-        $url    = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
-        $return = $this->requestAndCheck($url);
-        print_r($return);
-        exit();
-        if ($return === FALSE) {
-            return FALSE;
+        $url        = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
+        $fileName   = "wxupload_" . time() . rand(1111, 9999) . ".amr";
+        $mpFileName = "wxupload_" . time() . rand(1111, 9999) . ".mp3";
+
+        $rootPath   = $_SERVER['DOCUMENT_ROOT'];
+        $pathPrefix = '/wechat/media/';
+
+        $filePath = $rootPath . $pathPrefix;
+        if ( !is_dir(trim($filePath))) mkdir($filePath, 0777, TRUE);
+
+        $file = $filePath . "/" . $fileName;
+        downAndSaveFile($url, $file);
+
+        $res = uploadFileByGw($file);
+        if ($res) {
+            unlink($file);
+
+            return $res;
         }
 
-        return $return;
+        return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
     }
 
     /**
