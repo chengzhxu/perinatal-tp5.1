@@ -33,15 +33,22 @@ class PermissionsRepo
     {
         if ( !$consumerId) return [];
 
+        $attSql  = "select attention_user, attention_source from (
+                    SELECT attention_user, attention_source FROM t_attention
+                    where user_type = 2 and is_delete = 0 and source_type = 3 ";
+        if (is_array($consumerId)) {
+            $consumerIds = implode(',', $consumerId);
+            $attSql         .= " and attention_user in ({$consumerIds})";
+        } else {
+            $attSql .= " and attention_user = {$consumerId}";
+        }
+        $attSql .= " order by attention_time desc limit 9999999";
+
         $sql = "select 
                 distinct consumerInfo.id consumerId, permissionsList.model_name modelName, permissionsList.model_code modelCode
                 from t_wx_consumer_info consumerInfo 
                 left join (
-                     select attention_user, attention_source from (
-                    SELECT attention_user, attention_source FROM t_attention
-                    where user_type = 2 and is_delete = 0 and source_type = 3 
-                    order by attention_time desc 
-                    limit 9999999
+                     {$attSql}
                     )A
                     group by A.attention_user
                     ) attention on consumerInfo.id = attention.attention_user 
