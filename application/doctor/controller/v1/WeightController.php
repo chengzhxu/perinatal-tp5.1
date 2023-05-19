@@ -443,6 +443,30 @@ class WeightController extends UserInfoController
         self::returnMsg($result['code'], [], $result['msg']);
     }
 
+
+    /**
+     * 体重曲线数据
+     */
+    public function getChartData(Request $request)
+    {
+        $consumerId = $request->get('consumerId', '');
+        $deliveryId = $request->get('deliveryId', '');
+        $date       = $request->get('date', '');
+
+        $consumerInfo = [];
+        if ($consumerId) {
+            $interventionModel = new InterventionModel();
+            $field             = "consumerInfo.id, consumerInfo.pregnancy_state, consumerInfo.last_menstrual, 
+                consumerInfo.now_weight, consumerInfo.pregnancy_weight, consumerInfo.height, consumerInfo.birth_date";
+            $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId, $field);
+            if ($consumerInfo && $deliveryId) $consumerInfo['birthId'] = $deliveryId;
+        }
+
+        $result = (new ConsumerWeightRepo())->getChartData($consumerInfo, $date);
+
+        self::returnMsg(200, $result);
+    }
+
     private function filter($array)
     {
 

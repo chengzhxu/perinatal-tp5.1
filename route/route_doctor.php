@@ -526,6 +526,9 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     // 医生更新孕妈指定体重记录
     Route::rule('updateWeight', 'doctor/:version.weight/updateWeightByDoctor', 'post|options');
+
+    //体重曲线
+    Route::rule('chart', 'doctor/:version.weight/getChartData', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/autopush'], function () {
