@@ -791,8 +791,10 @@ class WechatUtilNew extends WxCommon
 
                 return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
             }
-        }catch (\Exception $e){
-            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($e), 'log');
+        } catch (\Exception $e) {
+            if ( !empty($file) && file_exists($file)) unlink($file);
+            if ( !empty($mpFile) && file_exists($mpFile)) unlink($mpFile);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "errMsg:" . $e->getMessage() . ";errLine:" . $e->getLine(), 'log');
 
             return FALSE;
         }
