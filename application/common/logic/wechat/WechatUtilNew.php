@@ -747,48 +747,54 @@ class WechatUtilNew extends WxCommon
      */
     public function uploadVoice($mediaId)
     {
-        if ( !$access_token = $this->getAccessToken()) {
-            return FALSE;
-        }
-
-        $url        = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
-        $fileName   = "wxupload_" . time() . rand(1111, 9999) . ".amr";
-        $mpFileName = "wxupload_" . time() . rand(1111, 9999) . ".mp3";
-
-        $rootPath   = $_SERVER['DOCUMENT_ROOT'];
-        $pathPrefix = '/wechat/media/';
-
-        $filePath = $rootPath . $pathPrefix;
-        if ( !is_dir(trim($filePath))) mkdir($filePath, 0777, TRUE);
-
-        $file = $filePath . "/" . $fileName;
-        downAndSaveFile($url, $file);
-
-        //amr to mp3
-        $mpFile = $rootPath . $pathPrefix . $mpFileName;
-        system("ffmpeg -i $file $mpFile");
-
-        if (filesize($mpFile) > 0) {
-            unlink($file);
-            $res = uploadFileByGw($mpFile);
-
-            if ($res) {
-                unlink($mpFile);
-
-                return $res;
+        try {
+            if ( !$access_token = $this->getAccessToken()) {
+                return FALSE;
             }
 
-            return Env::get('APP_ADMIN_URL') . $pathPrefix . $mpFileName;
-        } else {
-            $res = uploadFileByGw($file);
+            $url        = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
+            $fileName   = "wxupload_" . time() . rand(1111, 9999) . ".amr";
+            $mpFileName = "wxupload_" . time() . rand(1111, 9999) . ".mp3";
 
-            if ($res) {
+            $rootPath   = $_SERVER['DOCUMENT_ROOT'];
+            $pathPrefix = '/wechat/media/';
+
+            $filePath = $rootPath . $pathPrefix;
+            if ( !is_dir(trim($filePath))) mkdir($filePath, 0777, TRUE);
+
+            $file = $filePath . "/" . $fileName;
+            downAndSaveFile($url, $file);
+
+            //amr to mp3
+            $mpFile = $rootPath . $pathPrefix . $mpFileName;
+            exec("ffmpeg -i $file $mpFile");
+
+            if (filesize($mpFile) > 0) {
                 unlink($file);
+                $res = uploadFileByGw($mpFile);
 
-                return $res;
+                if ($res) {
+                    unlink($mpFile);
+
+                    return $res;
+                }
+
+                return Env::get('APP_ADMIN_URL') . $pathPrefix . $mpFileName;
+            } else {
+                $res = uploadFileByGw($file);
+
+                if ($res) {
+                    unlink($file);
+
+                    return $res;
+                }
+
+                return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
             }
+        }catch (\Exception $e){
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "res:" . json_encode($e), 'log');
 
-            return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
+            return FALSE;
         }
     }
 
