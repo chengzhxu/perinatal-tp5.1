@@ -258,6 +258,6 @@ return [
         'host'         => env('MIDDLE_HOST', 'https://t-ylygw.doctopia.com.cn'),
         'uploadBucket' => env('UPLOAD_BUCKET', 'ylyoss-dev-app'),
         'uploadType'   => "1",
-        'uploadBasic'  => env('UPLOAD_BASIC', 'c2FiZXI6c2FiZXJfc2VjcmV0'),
+        'uploadToken'  => env('UPLOAD_TOKEN', 'Basic c2FiZXI6c2FiZXJfc2VjcmV0'),
     ],
 ];

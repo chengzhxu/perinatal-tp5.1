@@ -764,14 +764,32 @@ class WechatUtilNew extends WxCommon
         $file = $filePath . "/" . $fileName;
         downAndSaveFile($url, $file);
 
-        $res = uploadFileByGw($file);
-        if ($res) {
+        //amr to mp3
+        $mpFile = $rootPath . $pathPrefix . $mpFileName;
+        system("ffmpeg -i $file $mpFile");
+
+        if (filesize($mpFile) > 0) {
             unlink($file);
+            $res = uploadFileByGw($mpFile);
 
-            return $res;
+            if ($res) {
+                unlink($mpFile);
+
+                return $res;
+            }
+
+            return Env::get('APP_ADMIN_URL') . $pathPrefix . $mpFileName;
+        } else {
+            $res = uploadFileByGw($file);
+
+            if ($res) {
+                unlink($file);
+
+                return $res;
+            }
+
+            return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
         }
-
-        return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
     }
 
     /**

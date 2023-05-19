@@ -1139,7 +1139,7 @@ if ( !function_exists('get_client_ip')) {
         $gwConfig = config("app.uploadConf");
         $url      = $gwConfig['host'] . '/yly-system/v1/oss/uploadFile';
         $param    = ['bucket' => $gwConfig['uploadBucket'], 'type' => $gwConfig['uploadType']];
-        $header   = ["Authorization:Basic {$gwConfig['uploadBasic']}"];
+        $header   = ["Authorization:{$gwConfig['uploadToken']}"];
 
         $result = curlFile($url, $param, $filename, $header);
 
