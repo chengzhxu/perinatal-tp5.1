@@ -767,7 +767,7 @@ class WechatUtilNew extends WxCommon
 
             //amr to mp3
             $mpFile = $rootPath . $pathPrefix . $mpFileName;
-            exec("ffmpeg -i $file $mpFile");
+            exec("ffmpeg -y -i $file $mpFile");
 
             if (filesize($mpFile) > 0) {
                 unlink($file);
