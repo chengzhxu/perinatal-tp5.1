@@ -124,7 +124,7 @@ class EvaluationController extends Controller
 
         /** 发送自定义消息 */
         // TODO
-        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem, 0);
+        (new SendService())->message($consumerId, 'gdm', Constant::PREGNANCY_STATE[1], $feature, $groupItem);
 
         // 发送模板消息
         $colorArr = [];
