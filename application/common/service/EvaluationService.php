@@ -438,11 +438,11 @@ class EvaluationService
             (isset($questions[51]) && $questions[51] >= 1) && ($illnesses['previousBirthHistory'][] = '早产') && (array_push($feature, 'premature_delivery'));
             (isset($questions[56]) && $questions[56] == 1) && ($illnesses['previousBirthHistory'][] = '既往妊娠并发症');
             if (isset($questions[57])) {
-                if (isset($questions[5701]) && $questions[5701] == 1) {
-                    $illnesses['previousBirthHistory'][] = '剖宫产＜24个月';
-                } else if ($questions[57] == 1) {
-                    $illnesses['previousBirthHistory'][] = '剖宫产史';
-                }
+//                if (isset($questions[5701]) && $questions[5701] == 1) {
+//                    $illnesses['previousBirthHistory'][] = '剖宫产＜24个月';
+//                } else if ($questions[57] == 1) {
+//                    $illnesses['previousBirthHistory'][] = '剖宫产史';
+//                }
                 (isset($questions[5702]) && $questions[5702] == 1) && ($illnesses['previousBirthHistory'][] = '顺产＜6个月');
             }
             (isset($questions[5202]) && $questions[5202] == 2) && ($illnesses['previousBirthHistory'][] = '产钳助产史');
