@@ -255,9 +255,9 @@ class VisitService
         //获取医院发送剩余次数
         $surplusSendCount = (new VisitGroupHospitalModel())->getSurplusCount($params['hospitalId']);
         //获取今日剩余发送用户数
-        $surplusDayNum = (new VisitGroupModel())->getSurplusDayNum($params['hospitalId']);
+        //$surplusDayNum = (new VisitGroupModel())->getSurplusDayNum($params['hospitalId']);
 
-        return ['list' => $res, 'surplusSendCount' => $surplusSendCount, 'surplusDayNum' => $surplusDayNum];
+        return ['list' => $res, 'surplusSendCount' => $surplusSendCount];
     }
 
 

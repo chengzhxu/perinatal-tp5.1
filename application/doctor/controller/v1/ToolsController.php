@@ -24,7 +24,15 @@ class ToolsController
         $doctorName   = $request->post('doctorName');
         $hospitalName = $request->post('hospitalName');
 
+        $model = new Weixin();
+        $date  = date('Y-m-d');
+
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . $openids, 'log');
+
+        $sendWhere = ['send_date' => $date];
+        $sendCount = $model->countCommon('t_group_visit_record', $sendWhere);
+        //基于公众号每日模板消息限额（100000次），留出余额供其他场景使用
+        if ($sendCount > 90000) exit;
 
         $vsContent = Constant::VISIT_GROUP_TEMPLATE_CONTENT;
 
@@ -54,7 +62,6 @@ class ToolsController
                 }
             }
 
-            $date        = date('Y-m-d');
             $sendOpenids = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_SEND_OPENID, $date), '');
 
             //获取当日已发送的用户（每天每个用户只接收一条推送）
@@ -69,19 +76,21 @@ class ToolsController
                 $newSendOpenids = implode(',', $openidArr);
             }
 
-            Cache::store('redis')->set(
-                sprintf(Constant::VISIT_GROUP_SEND_OPENID, $date),
-                $newSendOpenids,
-                60 * 60 * 24
-            );
+            if ($openidArr) {
+                Cache::store('redis')->set(
+                    sprintf(Constant::VISIT_GROUP_SEND_OPENID, $date),
+                    $newSendOpenids,
+                    60 * 60 * 24
+                );
 
-            $wechatConfig = (new Weixin())->queryCommon(
-                't_wx_config',
-                ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
-                '*'
-            );
+                $wechatConfig = $model->queryCommon(
+                    't_wx_config',
+                    ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0],
+                    '*'
+                );
 
-            BaseUtil::massConsumerTemplateMsg($res['item_value1'], $openidArr, $wechatConfig, $postData, $res['item_value2']);
+                BaseUtil::massConsumerTemplateMsg($res['item_value1'], $openidArr, $wechatConfig, $postData, $res['item_value2']);
+            }
         }
 
         exit;
