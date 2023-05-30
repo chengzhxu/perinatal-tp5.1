@@ -498,10 +498,11 @@ class VisitService
                 $sendCount       = count($sendConsumerArr);
 
                 //加入发送记录
-                $record = [
+                $sendContent = json_encode($params['content'], JSON_UNESCAPED_UNICODE);
+                $record      = [
                     'hospital_id'  => $hospitalId,
                     'doctor_id'    => $doctorId,
-                    'content'      => json_encode($params['content'], JSON_UNESCAPED_UNICODE),
+                    'content'      => $sendContent,
                     'param'        => $groupParams,
                     'consumer'     => $baseConsumers,
                     'add_consumer' => $addConsumers,
@@ -511,12 +512,12 @@ class VisitService
                 (new VisitGroupModel())->addData($record);
 
                 //记录站内消息
-                $vsContent = Constant::VISIT_GROUP_TEMPLATE_CONTENT;
-                $msgData   = [];
-                $msgRow    = [
+//                $vsContent = Constant::VISIT_GROUP_TEMPLATE_CONTENT;
+                $msgData = [];
+                $msgRow  = [
                     'message_type'    => Constant::VISIT_GROUP_TEMPLATE,
                     'message_title'   => '随访提醒',
-                    'message_content' => $vsContent,
+                    'message_content' => $sendContent,
                     'message_url'     => ''
                 ];
                 foreach ($sendConsumerArr as $cid) {
