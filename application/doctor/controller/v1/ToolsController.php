@@ -100,6 +100,8 @@ class ToolsController
     {
         $serverId = $request->param('serverId', 0);
 
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";serverId:" . $serverId, 'log');
+
         $mediaUrl = (new WechatUtilNew())->uploadVoice($serverId);
 
         if ($mediaUrl) {

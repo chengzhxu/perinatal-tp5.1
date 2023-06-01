@@ -752,7 +752,8 @@ class WechatUtilNew extends WxCommon
                 return FALSE;
             }
 
-            $url        = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
+            $url = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mediaUrl:" . $url, 'log');
             $fileName   = "wxupload_" . time() . rand(1111, 9999) . ".amr";
             $mpFileName = "wxupload_" . time() . rand(1111, 9999) . ".mp3";
 
