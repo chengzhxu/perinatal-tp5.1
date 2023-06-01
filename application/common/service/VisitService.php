@@ -404,7 +404,7 @@ class VisitService
             $sendCount      = count($addConsumerArr);
 
             if ( !$flag) {
-                $this->clearGroupOption($doctorId, 2);
+                $this->clearGroupOption($doctorId, 1);
 
                 return $sendCount;
             }
@@ -457,7 +457,7 @@ class VisitService
             $baseCount = count($baseConsumerArr);
 
             if (empty($params['consumerIds'])) {
-                $this->clearGroupOption($doctorId, 1);
+                $this->clearGroupOption($doctorId, 2);
 
                 return $baseCount;
             }
@@ -496,7 +496,7 @@ class VisitService
     /**
      * 发送群发随访
      */
-    public function sendVisitGroup(array $params, $hospitalId = 0, $doctorId = 0, $hospitalName = '', $doctorName = '')
+    public function sendVisitGroup(array $params, $hospitalId = 0, $doctorId = 0, $hospitalName = '', $outpatientName = '')
     {
         try {
             if ( !$doctorId) return ['code' => 810001, 'msg' => '医生信息获取失败'];
@@ -553,9 +553,10 @@ class VisitService
                 if ($allOpenidArr) {             //异步推送
                     $host       = Env::get('APP_ADMIN_URL') . '/v1/doctor/tools/visit/group/send';
                     $asyncParam = [
-                        'openids'      => implode(',', $allOpenidArr),
-                        'doctorName'   => $doctorName,
-                        'hospitalName' => $hospitalName
+                        'openids'        => implode(',', $allOpenidArr),
+                        'outpatientName' => $outpatientName,
+                        'hospitalName'   => $hospitalName,
+                        ''
                     ];
 
                     $return = curlByPost($host, $asyncParam, [], 1);

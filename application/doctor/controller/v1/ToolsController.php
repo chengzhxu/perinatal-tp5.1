@@ -20,9 +20,9 @@ class ToolsController
 
     public function asyncVisitGroup(Request $request)
     {
-        $openids      = $request->post('openids');
-        $doctorName   = $request->post('doctorName');
-        $hospitalName = $request->post('hospitalName');
+        $openids        = $request->post('openids');
+        $outpatientName = $request->post('outpatientName');
+        $hospitalName   = $request->post('hospitalName');
 
         $model = new Weixin();
         $date  = date('Y-m-d');
@@ -43,10 +43,9 @@ class ToolsController
             $templateArray = json_decode($template, TRUE);
 
             $sendArray = [
-                'keyword1' => $doctorName,
-                'keyword2' => $hospitalName,
+                'keyword1' => $vsContent,
+                'keyword2' => $hospitalName . $outpatientName,
                 'keyword3' => date('Y-m-d H:i'),
-                'remark'   => $vsContent
             ];
             foreach ($sendArray as $key => $value) {
                 $templateArray[$key] = str_replace('{' . $key . '}', $value, $templateArray[$key]);

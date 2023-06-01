@@ -1067,10 +1067,10 @@ class VisitController extends UserInfoController
 
         $hospitalId   = $this->userInfo['hospitalId'];
         $hospitalName = $this->userInfo['hospitalName'];
+        $outpatientName = $this->userInfo['outpatientName'];
         $doctorId     = $this->userInfo['id'];
-        $doctorName   = $this->userInfo['nickname'];
 
-        $result = (new VisitService())->sendVisitGroup($params, $hospitalId, $doctorId, $hospitalName, $doctorName);
+        $result = (new VisitService())->sendVisitGroup($params, $hospitalId, $doctorId, $hospitalName, $outpatientName);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
