@@ -779,8 +779,6 @@ class WechatUtilNew extends WxCommon
 
                     return $res;
                 }
-
-                return Env::get('APP_ADMIN_URL') . $pathPrefix . $mpFileName;
             } else {
                 $res = uploadFileByGw($file);
 
@@ -789,9 +787,9 @@ class WechatUtilNew extends WxCommon
 
                     return $res;
                 }
-
-                return Env::get('APP_ADMIN_URL') . $pathPrefix . $fileName;
             }
+
+            return FALSE;
         } catch (\Exception $e) {
             if ( !empty($file) && file_exists($file)) unlink($file);
             if ( !empty($mpFile) && file_exists($mpFile)) unlink($mpFile);
