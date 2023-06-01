@@ -39,4 +39,23 @@ class VisitGroupHospitalModel extends Model
 
         return $totalCount;
     }
+
+    public function subSurplusCount($hospitalId = 0)
+    {
+        if ( !$hospitalId) return FALSE;
+
+        $where = ['hospital_id' => $hospitalId, 'is_enable' => self::STATUS_ON];
+        $row   = Db::name($this->table)
+            ->where($where)
+            ->field('id, use_count')
+            ->find();
+
+        if ($row) {
+            $set = ['use_count' => $row['use_count'] + 1];
+
+            return Db::name($this->table)->where(['id' => $row['id']])->update($set);
+        }
+
+        return TRUE;
+    }
 }

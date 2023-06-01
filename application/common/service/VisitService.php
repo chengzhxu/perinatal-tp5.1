@@ -389,16 +389,17 @@ class VisitService
                 $whereSql .= " and consumer.reg_time >= '{$params['regStartTime']}' and consumer.reg_time <= '{$params['regEndTime']}'";
                 $flag     = 1;
             }
-            if ( !$flag) return 0;
-
-            $sql .= $whereSql . " group by consumer.id";
-            $res = $model->queryBySql($sql);
-            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";visitGroupBaseSql:" . $sql, 'log');
 
             //check追加用户
             $addConsumers   = Cache::store('redis')->get(sprintf(Constant::VISIT_GROUP_ADD_CONSUMER, $doctorId), '');
             $addConsumerArr = $addConsumers ? explode(',', $addConsumers) : [];
             $sendCount      = count($addConsumerArr);
+
+            if ( !$flag) return $sendCount;
+
+            $sql .= $whereSql . " group by consumer.id";
+            $res = $model->queryBySql($sql);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";visitGroupBaseSql:" . $sql, 'log');
 
             if ($res) {              //写入 redis， 等待发送时使用
                 $baseConsumerArr = array_column($res, 'id');
@@ -545,6 +546,8 @@ class VisitService
                     Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($asyncParam) . ";return:" . $return, 'log');
                 }
             }
+
+            (new VisitGroupHospitalModel())->subSurplusCount($hospitalId);
 
             return ['code' => 200, 'msg' => ''];
         } catch (\Exception $e) {
