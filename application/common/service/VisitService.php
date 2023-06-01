@@ -119,6 +119,7 @@ class VisitService
             1 => ['todayNum' => 0],
             2 => ['todayNum' => 0],
         ];
+        $maxNum = 1000;
 
         // 查询随访预约信息
         $visitModel = new VisitModel();
@@ -148,7 +149,7 @@ class VisitService
 
         $res = [
             'num'      => $result[1]['todayNum'] + $result[2]['todayNum'],
-            'limitNum' => $limit['num'] == NULL ? '∞' : $limit['num'],
+            'limitNum' => $limit['num'] ? $limit['num'] : $maxNum,
         ];
 
         return $res;
@@ -300,15 +301,22 @@ class VisitService
                             if ($v1['type'] == Constant::ALL) {
                                 $groupSql = "";
                                 continue;
-                            } else if ($v1['type'] == Constant::LOW_RISK_GROUP && $highIllnessLabs) {
-                                $groupSql = " and illness.illness_label not in ('{$highIllnessLabs}')";
+                            } else if ($v1['type'] == Constant::LOW_RISK_GROUP) {
+                                $groupSql .= " and consumer.group_label = '" . Constant::LOW_RISK_GROUP . "'";
+                                //if ($highIllnessLabs) $groupSql .= " and illness.illness_label not in ('{$highIllnessLabs}')";                                continue;
+                            } else if ($v1['type'] == Constant::OTHER_DISEASE_GROUP) {
+                                $groupSql .= " and consumer.group_label = '" . Constant::OTHER_DISEASE_GROUP . "'";
+                            } else if ($v1['type'] == Constant::DISEASE_GROUP) {
+                                $groupSql .= " and consumer.group_label = '" . Constant::DISEASE_GROUP . "'";
+                            } else if ($v1['type'] == Constant::HIGH_RISK_GROUP) {
+                                $groupSql .= " and consumer.group_label = '" . Constant::HIGH_RISK_GROUP . "'";
+                                //if ($highIllnessLabs) $groupSql .= " and illness.illness_label in ('{$highIllnessLabs}')";
                                 continue;
-                            } else if ( !empty($v1['illnessLabel'])) {
+                            }
+
+                            if ( !empty($v1['illnessLabel'])) {
                                 $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
-                                $groupSql     = " and illness.illness_label in ('{$illnessLabel}')";
-                            } else if ($v1['type'] == Constant::HIGH_RISK_GROUP && $highIllnessLabs) {
-                                $groupSql = " and illness.illness_label in ('{$highIllnessLabs}')";
-                                continue;
+                                $groupSql     .= " and illness.illness_label in ('{$illnessLabel}')";
                             }
                         }
                     }
