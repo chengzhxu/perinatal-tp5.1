@@ -403,7 +403,11 @@ class VisitService
             $addConsumerArr = $addConsumers ? explode(',', $addConsumers) : [];
             $sendCount      = count($addConsumerArr);
 
-            if ( !$flag) return $sendCount;
+            if ( !$flag) {
+                $this->clearGroupOption($doctorId, 2);
+
+                return $sendCount;
+            }
 
             $sql .= $whereSql . " group by consumer.id";
             $res = $model->queryBySql($sql);
@@ -452,7 +456,11 @@ class VisitService
 
             $baseCount = count($baseConsumerArr);
 
-            if (empty($params['consumerIds'])) return $baseCount;
+            if (empty($params['consumerIds'])) {
+                $this->clearGroupOption($doctorId, 1);
+
+                return $baseCount;
+            }
 
             $sql              = "select consumer.id, wu.openid from t_wx_consumer_info consumer
                     inner join t_wx_user_info  wu on wu.id = consumer.user_id 
