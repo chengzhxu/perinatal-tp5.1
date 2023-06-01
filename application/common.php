@@ -1141,7 +1141,7 @@ if ( !function_exists('get_client_ip')) {
         $param    = ['bucket' => $gwConfig['uploadBucket'], 'type' => $gwConfig['uploadType']];
         $header   = ["Authorization:{$gwConfig['uploadToken']}"];
 
-        $result = curlFile($url, $param, $filename, $header);
+        $result = curlFile($url, $param, $filename, $header, 60);
 
         if (empty($result)) {
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($param) . ";return:中台上传图片失败", 'log');
