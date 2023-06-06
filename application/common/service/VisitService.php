@@ -299,8 +299,10 @@ class VisitService
                         $highIllnessLabs = $highIllnessLab ? implode("','", $highIllnessLab) : '';
                         if($k == 'risk') {
                             $rSql = " and (1 = 1 ";
+                            $rFlag = 0;
                             $sql .= " inner join t_risk_screening_result risk on risk.consumer_id = consumer.id and risk.is_delete = 0";
                             foreach ($v as $v1) {
+                                $rFlag = 1;
                                 if ($v1['type'] == Constant::ALL) {
                                     continue;
                                 } else if ($v1['type'] == Constant::LOW_RISK_GROUP) {
@@ -319,11 +321,15 @@ class VisitService
                                     $rSql     .= " or illness.illness_label in ('{$illnessLabel}')";
                                 }
                             }
-                            $rSql .= " )";
-                            $groupSql .= $rSql;
+                            if($rFlag) {
+                                $rSql .= " )";
+                                $groupSql .= $rSql;
+                            }
                         }else{
+                            $rFlag = 0;
                             $fSql = " and (1 = 1 ";
                             foreach ($v as $v1) {
+                                $rFlag = 1;
                                 if ($v1['type'] == Constant::ALL) {
                                     continue;
                                 } else if ($v1['type'] == Constant::LOW_RISK_GROUP) {
@@ -343,8 +349,10 @@ class VisitService
                                     $fSql     .= " or illness.illness_label in ('{$illnessLabel}')";
                                 }
                             }
-                            $fSql .= " )";
-                            $groupSql .= $fSql;
+                            if($rFlag) {
+                                $fSql .= " )";
+                                $groupSql .= $fSql;
+                            }
                         }
                     }
                     if ($groupSql) $illnessSql .= $groupSql;
