@@ -432,6 +432,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     //医院更新付费状态 & 创建/取消用户标签
     Route::rule('hospital/version', 'doctor/:version.job/changeHospitalPayStatus', 'post|options');
+
+    //HIS 用户数据同步完善
+    Route::rule('hisSync', 'doctor/:version.job/syncHisConsumer', 'get|options');
 })->middleware('log');
 
 // permissions
@@ -734,4 +737,12 @@ Route::group(['name' => ':version/doctor/pregnant/teach'], function () {
 //HIS 对接
 Route::group(['name' => ':version/doctor/his'], function () {
     Route::rule('check', 'doctor/:version.his/check', 'post|options');     //解析参数
+})->middleware(['log']);
+
+//乌兰浩特 - 用户数据对接
+Route::group(['name' => ':version/his/consumer/sync'], function () {
+    Route::rule('base', 'doctor/:version.his/consumerBaseSync', 'post|options');     //用户基础信息同步
+    Route::rule('ogtt', 'doctor/:version.his/consumerOgttSync', 'post|options');     //OGTT信息同步
+    Route::rule('bp', 'doctor/:version.his/consumerBpSync', 'post|options');     //OGTT信息同步
+    Route::rule('register', 'doctor/:version.his/registerHisPerfect', 'post|options');     //注册信息匹配完善
 })->middleware(['log']);

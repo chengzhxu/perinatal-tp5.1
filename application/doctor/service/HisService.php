@@ -5,6 +5,7 @@ namespace app\doctor\service;
 use app\admin\model\HospitalModel;
 use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
+use app\doctor\model\HisSyncModel;
 use think\facade\Log;
 
 class HisService
@@ -116,5 +117,302 @@ class HisService
         $res = (new Weixin())->queryBySql($sql);
 
         return $res ? $res[0] : [];
+    }
+
+
+    /**
+     * 同步基础信息
+     */
+    public function syncConsumerBase($params)
+    {
+        try {
+            Log::info(__METHOD__ . " - params:" . json_encode($params, JSON_UNESCAPED_UNICODE));
+            if ( !$params) return FALSE;
+
+            $data = $this->decryptParams($params);
+            Log::info(__METHOD__ . " - decryptParams:" . json_encode($data, JSON_UNESCAPED_UNICODE));
+            if ( !$data) return FALSE;
+
+            if (empty($data['hospitalCode']) || empty($data['mobile'])) return FALSE;
+
+            $field        = 'hospital.id hospitalId, consumer.id consumerId';
+            $hospitalInfo = (new HospitalModel())->findHospitalByMobile($data['mobile'], $field);
+            Log::info(__METHOD__ . " - hospitalInfo:" . json_encode($hospitalInfo, JSON_UNESCAPED_UNICODE));
+            $model      = new Weixin();
+            $hisModel   = new HisSyncModel();
+            $consumer   = $this->tranceConsumer($data);
+            $isUse      = HisSyncModel::USE_OFF;
+            $isDone     = HisSyncModel::DONE_OFF;
+            $consumerId = 0;
+            if ($hospitalInfo && $hospitalInfo['hospitalId'] == $data['hospitalCode'] && $consumer) {        //匹配到医院的用户信息 - 更新
+                $consumerId = $hospitalInfo['consumerId'];
+                $where      = ['id' => $hospitalInfo['consumerId']];
+                $flag       = $model->updateCommon('t_wx_consumer_info', $where, $consumer);
+                $isUse      = HisSyncModel::USE_ON;
+                if ($flag) $isDone = HisSyncModel::DONE_ON;
+            }
+
+            $hisData = [
+                'consumer_id' => $consumerId,
+                'params'      => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'type'        => HisSyncModel::TYPE_BASE,
+                'is_use'      => $isUse,
+                'is_done'     => $isDone
+            ];
+            if ( !empty($data['realName'])) $hisData['real_name'] = $data['realName'];
+            if ( !empty($data['registrationNumber'])) $hisData['registration_number'] = $data['registrationNumber'];
+
+            $hisWhere = [
+                'mobile'      => $data['mobile'],
+                'hospital_id' => $data['hospitalCode']
+            ];
+            $hisRow   = $hisModel->fetchRow($hisWhere);
+            if ($hisRow) {
+                $hisModel->updateData($hisWhere, $hisData);
+            } else {
+                $hisData['hospital_id'] = $data['hospitalCode'];
+                $hisData['mobile']      = $data['mobile'];
+
+                $hisModel->addData($hisData);
+            }
+
+            Log::info(__METHOD__ . " - DONE");
+        } catch (\Exception $e) {
+            $err = [
+                'params'  => $params,
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+        }
+
+        return TRUE;
+    }
+
+    private function tranceConsumer($data)
+    {
+        if ( !$data) return [];
+
+        $consumer = [];
+
+        if ( !empty($data['registrationNumber'])) $consumer['registration_number'] = $data['registrationNumber'];
+        if ( !empty($data['gender'])) $consumer['sex'] = $data['gender'];
+        if ( !empty($data['pregnancyWeight'])) $consumer['pregnancy_weight'] = $data['pregnancyWeight'];
+        if ( !empty($data['height'])) $consumer['height'] = $data['height'];
+        if ( !empty($data['lastMenstrual'])) {
+            $consumer['last_menstrual'] = $data['lastMenstrual'];
+        } else if ( !empty($data['dueDate'])) {
+            $days                       = 42 * 7;
+            $consumer['last_menstrual'] = date('Y-m-d', strtotime("- {$days} days", strtotime($data['dueDate'])));
+        }
+
+        return $consumer;
+    }
+
+    private function tranceOgtt($data, $consumerId = 0, $birthId = NULL)
+    {
+        if ( !$data || empty($data['ogtt']) || !is_array($data['ogtt'])) return [];
+
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $ogttCode  = [1001, 1002, 1003];
+        $ogttWhere = [
+            ['consumer_id', '=', $consumerId],
+            ['indicator_code', 'in', $ogttCode],
+            ['is_delete', '=', 0],
+            ['op_status', '=', 0]
+        ];
+        $ogttField = 'indicator_code, report_date';
+        $ogttRes   = (new Weixin())->queryCommonsOrder('t_biochemical_results', $ogttWhere, $ogttField, 'report_date desc');
+        $ogttArr   = [];
+        foreach ($ogttRes as $o) {
+            $ogttArr[$o['report_date']][] = $o['indicator_code'];
+        }
+
+        $ogttData = [];
+        foreach ($data['ogtt'] as $date => $row) {
+            $ogttRows = !empty($ogttArr[$date]) ? $ogttArr[$date] : [];
+            foreach ($row as $code => $val) {
+                if (in_array($code, $ogttCode)) {
+                    if ($ogttRows || !in_array($code, $ogttRows)) {
+                        $ogttData[] = [
+                            'consumer_id'       => $consumerId,
+                            'delivery_id'       => $birthId,
+                            'indicator_code'    => $code,
+                            'report_date'       => $date,
+                            'user_result_value' => $val,
+                            'value_unit'        => 'mmol/L'
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $ogttData;
+    }
+
+
+    /**
+     * 同步OGTT
+     */
+    public function syncConsumerOgtt($params)
+    {
+        try {
+            Log::info(__METHOD__ . " - params:" . json_encode($params, JSON_UNESCAPED_UNICODE));
+            if ( !$params) return FALSE;
+
+            $data = $this->decryptParams($params);
+            Log::info(__METHOD__ . " - decryptParams:" . json_encode($data, JSON_UNESCAPED_UNICODE));
+            if ( !$data) return FALSE;
+
+            if (empty($data['hospitalCode']) || empty($data['mobile'])) return FALSE;
+
+            $field        = 'hospital.id hospitalId, consumer.id consumerId';
+            $hospitalInfo = (new HospitalModel())->findHospitalByMobile($data['mobile'], $field);
+            Log::info(__METHOD__ . " - hospitalInfo:" . json_encode($hospitalInfo, JSON_UNESCAPED_UNICODE));
+            $model    = new Weixin();
+            $hisModel = new HisSyncModel();
+
+            $isUse      = HisSyncModel::USE_OFF;
+            $isDone     = HisSyncModel::DONE_OFF;
+            $consumerId = 0;
+            if ($hospitalInfo && $hospitalInfo['hospitalId'] == $data['hospitalCode']) {        //匹配到医院的用户信息 - 更新
+                $consumerId = $hospitalInfo['consumerId'];
+                $isUse      = HisSyncModel::USE_ON;
+                $ogttData   = $this->tranceOgtt($data, $consumerId);
+                Log::info(__METHOD__ . " - ogttData:" . json_encode($ogttData, JSON_UNESCAPED_UNICODE));
+                if ($ogttData) {
+                    $model->insertAllCommon('t_biochemical_results', $ogttData);
+                    $isDone = HisSyncModel::DONE_ON;
+                }
+            }
+
+            $hisData = [
+                'consumer_id' => $consumerId,
+                'hospital_id' => $data['hospitalCode'],
+                'mobile'      => $data['mobile'],
+                'params'      => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'type'        => HisSyncModel::TYPE_BASE,
+                'is_use'      => $isUse,
+                'is_done'     => $isDone
+            ];
+            if ( !empty($data['realName'])) $hisData['real_name'] = $data['realName'];
+            if ( !empty($data['registrationNumber'])) $hisData['registration_number'] = $data['registrationNumber'];
+
+            $hisModel->addData($hisData);
+
+            Log::info(__METHOD__ . " - DONE");
+        } catch (\Exception $e) {
+            $err = [
+                'params'  => $params,
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+        }
+
+        return TRUE;
+    }
+
+    /**
+     * 注册数据完善
+     */
+    public function registerHisPerfect($consumerId, $mobile)
+    {
+        try {
+            if ( !$consumerId || !$mobile) return FALSE;
+
+            $field        = 'hospital.id hospitalId, consumer.id consumerId';
+            $hospitalInfo = (new HospitalModel())->findHospitalByMobile($mobile, $field);
+            Log::info(__METHOD__ . " - hospitalInfo:" . json_encode($hospitalInfo, JSON_UNESCAPED_UNICODE));
+
+            if ($hospitalInfo) {
+                $model    = new Weixin();
+                $hisModel = new HisSyncModel();
+                $hisWhere = [
+                    'mobile'      => $mobile,
+                    'hospital_id' => $hospitalInfo['hospitalId'],
+                    'is_use'      => HisSyncModel::USE_OFF
+                ];
+                $hisRows  = $hisModel->fetchRows($hisWhere);
+                Log::info(__METHOD__ . " - hisRows:" . json_encode($hisRows, JSON_UNESCAPED_UNICODE));
+                foreach ($hisRows as $row) {
+                    $hisSet = [];
+                    $data   = json_decode($row['params'], TRUE);
+                    switch ($row['type']) {
+                        case HisSyncModel::TYPE_BASE:
+                            $consumer = $this->tranceConsumer($data);
+                            if ($consumer) {
+                                $hisSet['is_use'] = HisSyncModel::USE_ON;
+                                $flag             = (new Weixin())->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumer);
+                                if ($flag) $hisSet['is_done'] = HisSyncModel::DONE_ON;
+                            }
+                            break;
+                        case HisSyncModel::TYPE_OGTT:
+                            $ogttData = $this->tranceOgtt($data, $consumerId);
+                            if ($ogttData) {
+                                $model->insertAllCommon('t_biochemical_results', $ogttData);
+                                $hisSet['is_use']  = HisSyncModel::USE_ON;
+                                $hisSet['is_done'] = HisSyncModel::DONE_ON;
+                            }
+                            break;
+                    }
+                    if ($hisSet) $hisModel->updateData(['id' => $row['id']], $hisSet);
+                }
+            }
+        } catch (\Exception $e) {
+            $err = [
+                'params'  => $mobile,
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+        }
+    }
+
+    /**
+     * 同步重试
+     */
+    public function againSyncConsumer()
+    {
+        try {
+            $list = (new HisSyncModel())->fetchAgainList();
+
+            $model    = new Weixin();
+            $hisModel = new HisSyncModel();
+            $hisIdArr = [];
+            foreach ($list as $row) {
+                $data = json_decode($row['params'], TRUE);
+                if ($data) {
+                    switch ($row['type']) {
+                        case HisSyncModel::TYPE_BASE:
+                            $consumer = $this->tranceConsumer($data);
+                            if ($consumer) {
+                                $flag = $model->updateCommon('t_wx_consumer_info', ['id' => $row['consumer_id']], $consumer);
+                                if ($flag) $hisIdArr[] = $row['id'];
+                            }
+                            break;
+                        case HisSyncModel::TYPE_OGTT:
+                            $ogttData = $this->tranceOgtt($data, $row['consumer_id']);
+                            if ($ogttData) {
+                                $model->insertAllCommon('t_biochemical_results', $ogttData);
+                                $hisIdArr[] = $row['id'];
+                            }
+                            break;
+                    }
+                }
+            }
+
+            if ($hisIdArr) {
+                $where = [['id', 'in', $hisIdArr]];
+                $hisModel->updateData($where, ['is_done' => HisSyncModel::DONE_ON]);
+            }
+        } catch (\Exception $e) {
+            $err = [
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+        }
     }
 }
