@@ -285,7 +285,8 @@ class VisitService
             //疾病(标签)分组
             if ( !empty($params['illnessGroup'])) {
                 $sql          .= " left join t_consumer_illness illness on illness.consumer_id = consumer.id 
-                                and illness.op_status = 0 and  illness.is_delete = 0";
+                                and illness.op_status = 0 and  illness.is_delete = 0 
+                                and illness.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)";
                 $illnessSql   = "";
                 $illnessRes   = Constant::ILLNESS_GROUP;
                 $illnessGroup = !is_array($params['illnessGroup']) ? json_decode($params['illnessGroup'], TRUE) : $params['illnessGroup'];
@@ -299,7 +300,8 @@ class VisitService
                         $highIllnessLabs = $highIllnessLab ? implode("','", $highIllnessLab) : '';
                         if ($k == 'risk') {
                             $rSql = "";
-                            $sql  .= " inner join t_risk_screening_result risk on risk.consumer_id = consumer.id and risk.is_delete = 0";
+                            $sql  .= " inner join t_risk_screening_result risk on risk.consumer_id = consumer.id and risk.is_delete = 0
+                            and risk.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ";
                             foreach ($v as $v1) {
                                 $rp = $rSql ? " or " : "";
                                 if ($v1['type'] == Constant::ALL) {
