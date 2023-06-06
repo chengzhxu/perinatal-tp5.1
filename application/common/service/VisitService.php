@@ -298,49 +298,53 @@ class VisitService
                         }
                         $highIllnessLabs = $highIllnessLab ? implode("','", $highIllnessLab) : '';
                         if($k == 'risk') {
+                            $rSql = " and (1 = 1 ";
                             $sql .= " inner join t_risk_screening_result risk on risk.consumer_id = consumer.id and risk.is_delete = 0";
                             foreach ($v as $v1) {
                                 if ($v1['type'] == Constant::ALL) {
-                                    $groupSql = "";
                                     continue;
                                 } else if ($v1['type'] == Constant::LOW_RISK_GROUP) {
-                                    $groupSql .= " and risk.group_label = '" . Constant::LOW_RISK_GROUP . "'";                        continue;
+                                    $rSql .= " or risk.group_label = '" . Constant::LOW_RISK_GROUP . "'";                        continue;
                                 } else if ($v1['type'] == Constant::OTHER_DISEASE_GROUP) {
-                                    $groupSql .= " and risk.group_label = '" . Constant::OTHER_DISEASE_GROUP . "'";
+                                    $rSql .= " or risk.group_label = '" . Constant::OTHER_DISEASE_GROUP . "'";
                                 } else if ($v1['type'] == Constant::DISEASE_GROUP) {
-                                    $groupSql .= " and risk.group_label = '" . Constant::DISEASE_GROUP . "'";
+                                    $rSql .= " or risk.group_label = '" . Constant::DISEASE_GROUP . "'";
                                 } else if ($v1['type'] == Constant::HIGH_RISK_GROUP) {
-                                    $groupSql .= " and risk.group_label = '" . Constant::HIGH_RISK_GROUP . "'";
+                                    $rSql .= " or risk.group_label = '" . Constant::HIGH_RISK_GROUP . "'";
                                     //if ($highIllnessLabs) $groupSql .= " and illness.illness_label in ('{$highIllnessLabs}')";
                                     continue;
                                 }
                                 if ( !empty($v1['illnessLabel'])) {
                                     $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
-                                    $groupSql     .= " and illness.illness_label in ('{$illnessLabel}')";
+                                    $rSql     .= " or illness.illness_label in ('{$illnessLabel}')";
                                 }
                             }
+                            $rSql .= " )";
+                            $groupSql .= $rSql;
                         }else{
+                            $fSql = " and (1 = 1 ";
                             foreach ($v as $v1) {
                                 if ($v1['type'] == Constant::ALL) {
-                                    $groupSql = "";
                                     continue;
                                 } else if ($v1['type'] == Constant::LOW_RISK_GROUP) {
-                                    $groupSql .= " and consumer.group_label = '" . Constant::LOW_RISK_GROUP . "'";
+                                    $fSql .= " or consumer.group_label = '" . Constant::LOW_RISK_GROUP . "'";
                                     //if ($highIllnessLabs) $groupSql .= " and illness.illness_label not in ('{$highIllnessLabs}')";                                continue;
                                 } else if ($v1['type'] == Constant::OTHER_DISEASE_GROUP) {
-                                    $groupSql .= " and consumer.group_label = '" . Constant::OTHER_DISEASE_GROUP . "'";
+                                    $fSql .= " or consumer.group_label = '" . Constant::OTHER_DISEASE_GROUP . "'";
                                 } else if ($v1['type'] == Constant::DISEASE_GROUP) {
-                                    $groupSql .= " and consumer.group_label = '" . Constant::DISEASE_GROUP . "'";
+                                    $fSql .= " or consumer.group_label = '" . Constant::DISEASE_GROUP . "'";
                                 } else if ($v1['type'] == Constant::HIGH_RISK_GROUP) {
-                                    $groupSql .= " and consumer.group_label = '" . Constant::HIGH_RISK_GROUP . "'";
+                                    $fSql .= " or consumer.group_label = '" . Constant::HIGH_RISK_GROUP . "'";
                                     //if ($highIllnessLabs) $groupSql .= " and illness.illness_label in ('{$highIllnessLabs}')";
                                     continue;
                                 }
                                 if ( !empty($v1['illnessLabel'])) {
                                     $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
-                                    $groupSql     .= " and illness.illness_label in ('{$illnessLabel}')";
+                                    $fSql     .= " or illness.illness_label in ('{$illnessLabel}')";
                                 }
                             }
+                            $fSql .= " )";
+                            $groupSql .= $fSql;
                         }
                     }
                     if ($groupSql) $illnessSql .= $groupSql;
