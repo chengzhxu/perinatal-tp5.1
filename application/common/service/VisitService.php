@@ -291,6 +291,8 @@ class VisitService
                 $illnessRes   = Constant::ILLNESS_GROUP;
                 $illnessGroup = !is_array($params['illnessGroup']) ? json_decode($params['illnessGroup'], TRUE) : $params['illnessGroup'];
                 foreach ($illnessGroup as $k => $v) {
+                    if ( !$v) continue;
+
                     $groupSql = "";
                     if ( !empty($illnessRes[$k])) {
                         $highIllnessLab = [];
