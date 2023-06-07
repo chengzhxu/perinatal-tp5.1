@@ -6,6 +6,7 @@ use app\admin\model\HospitalModel;
 use app\common\model\LogHandleModel;
 use app\common\model\Weixin;
 use app\doctor\model\HisSyncModel;
+use think\Db;
 use think\facade\Log;
 
 class HisService
@@ -159,7 +160,7 @@ class HisService
                 'is_use'      => $isUse,
                 'is_done'     => $isDone
             ];
-            if ( !empty($data['realName'])) $hisData['real_name'] = $data['realName'];
+            if ( !empty($data['name'])) $hisData['real_name'] = $data['name'];
             if ( !empty($data['registrationNumber'])) $hisData['registration_number'] = $data['registrationNumber'];
 
             $hisWhere = [
@@ -211,7 +212,7 @@ class HisService
 
     private function tranceOgtt($data, $consumerId = 0, $birthId = NULL)
     {
-        if ( !$data || empty($data['ogtt']) || !is_array($data['ogtt'])) return [];
+        if ( !$data || empty($data['data']) || !is_array($data['data'])) return [];
 
         if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
@@ -230,7 +231,7 @@ class HisService
         }
 
         $ogttData = [];
-        foreach ($data['ogtt'] as $date => $row) {
+        foreach ($data['data'] as $date => $row) {
             $ogttRows = !empty($ogttArr[$date]) ? $ogttArr[$date] : [];
             foreach ($row as $code => $val) {
                 if (in_array($code, $ogttCode)) {
@@ -279,11 +280,12 @@ class HisService
             if ($hospitalInfo && $hospitalInfo['hospitalId'] == $data['hospitalCode']) {        //匹配到医院的用户信息 - 更新
                 $consumerId = $hospitalInfo['consumerId'];
                 $isUse      = HisSyncModel::USE_ON;
+                $isDone     = HisSyncModel::DONE_ON;
                 $ogttData   = $this->tranceOgtt($data, $consumerId);
                 Log::info(__METHOD__ . " - ogttData:" . json_encode($ogttData, JSON_UNESCAPED_UNICODE));
                 if ($ogttData) {
-                    $model->insertAllCommon('t_biochemical_results', $ogttData);
-                    $isDone = HisSyncModel::DONE_ON;
+                    $flag = $model->insertAllCommon('t_biochemical_results', $ogttData);
+                    if ( !$flag) $isDone = HisSyncModel::DONE_OFF;
                 }
             }
 
@@ -292,11 +294,102 @@ class HisService
                 'hospital_id' => $data['hospitalCode'],
                 'mobile'      => $data['mobile'],
                 'params'      => json_encode($data, JSON_UNESCAPED_UNICODE),
-                'type'        => HisSyncModel::TYPE_BASE,
+                'type'        => HisSyncModel::TYPE_OGTT,
                 'is_use'      => $isUse,
                 'is_done'     => $isDone
             ];
-            if ( !empty($data['realName'])) $hisData['real_name'] = $data['realName'];
+            if ( !empty($data['name'])) $hisData['real_name'] = $data['name'];
+            if ( !empty($data['registrationNumber'])) $hisData['registration_number'] = $data['registrationNumber'];
+
+            $hisModel->addData($hisData);
+
+            Log::info(__METHOD__ . " - DONE");
+        } catch (\Exception $e) {
+            $err = [
+                'params'  => $params,
+                'errMsg'  => $e->getMessage(),
+                'errLine' => $e->getLine()
+            ];
+            Log::error(__METHOD__ . " - err: " . json_encode($err, JSON_UNESCAPED_UNICODE));
+        }
+
+        return TRUE;
+    }
+
+    private function tranceBp($data, $consumerId = 0, $birthId = NULL)
+    {
+        if ( !$data || empty($data['data']) || !is_array($data['data'])) return [];
+
+        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+
+        $sql     = "select record_date from t_consumer_blood_pressure_record 
+                where consumer_id = {$consumerId} and is_delete = 0 group by record_date ";
+        $res     = (new Weixin())->queryBySql($sql);
+        $dateArr = $res ? array_column($res, 'record_date') : [];
+
+        $bpData = [];
+        foreach ($data['data'] as $date => $row) {
+            if ( !in_array($date, $dateArr) && !empty($row['highVal']) && !empty($row['lowVal'])) {
+                $bpData[] = [
+                    'consumer_id'   => $consumerId,
+                    'delivery_id'   => $birthId,
+                    'record_date'   => $date,
+                    'record_time'   => $date . ' 16:00:00',
+                    'high_pressure' => $row['highVal'],
+                    'low_pressure'  => $row['lowVal'],
+                ];
+            }
+        }
+
+        return $bpData;
+    }
+
+    /**
+     * 同步血压数据
+     */
+    public function syncConsumerBp($params)
+    {
+        try {
+            Log::info(__METHOD__ . " - params:" . json_encode($params, JSON_UNESCAPED_UNICODE));
+            if ( !$params) return FALSE;
+
+            $data = $this->decryptParams($params);
+            Log::info(__METHOD__ . " - decryptParams:" . json_encode($data, JSON_UNESCAPED_UNICODE));
+            if ( !$data) return FALSE;
+
+            if (empty($data['hospitalCode']) || empty($data['mobile'])) return FALSE;
+
+            $field        = 'hospital.id hospitalId, consumer.id consumerId';
+            $hospitalInfo = (new HospitalModel())->findHospitalByMobile($data['mobile'], $field);
+            Log::info(__METHOD__ . " - hospitalInfo:" . json_encode($hospitalInfo, JSON_UNESCAPED_UNICODE));
+            $model    = new Weixin();
+            $hisModel = new HisSyncModel();
+
+            $isUse      = HisSyncModel::USE_OFF;
+            $isDone     = HisSyncModel::DONE_OFF;
+            $consumerId = 0;
+            if ($hospitalInfo && $hospitalInfo['hospitalId'] == $data['hospitalCode']) {        //匹配到医院的用户信息 - 更新
+                $consumerId = $hospitalInfo['consumerId'];
+                $isUse      = HisSyncModel::USE_ON;
+                $isDone     = HisSyncModel::DONE_ON;
+                $bpData     = $this->tranceBp($data, $consumerId);
+                Log::info(__METHOD__ . " - bpData:" . json_encode($bpData, JSON_UNESCAPED_UNICODE));
+                if ($bpData) {
+                    $flag = $model->insertAllCommon('t_consumer_blood_pressure_record', $bpData);
+                    if ( !$flag) $isDone = HisSyncModel::DONE_OFF;
+                }
+            }
+
+            $hisData = [
+                'consumer_id' => $consumerId,
+                'hospital_id' => $data['hospitalCode'],
+                'mobile'      => $data['mobile'],
+                'params'      => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'type'        => HisSyncModel::TYPE_BP,
+                'is_use'      => $isUse,
+                'is_done'     => $isDone
+            ];
+            if ( !empty($data['name'])) $hisData['real_name'] = $data['name'];
             if ( !empty($data['registrationNumber'])) $hisData['registration_number'] = $data['registrationNumber'];
 
             $hisModel->addData($hisData);
@@ -349,11 +442,21 @@ class HisService
                             }
                             break;
                         case HisSyncModel::TYPE_OGTT:
-                            $ogttData = $this->tranceOgtt($data, $consumerId);
+                            $ogttData          = $this->tranceOgtt($data, $consumerId);
+                            $hisSet['is_use']  = HisSyncModel::USE_ON;
+                            $hisSet['is_done'] = HisSyncModel::DONE_ON;
                             if ($ogttData) {
-                                $model->insertAllCommon('t_biochemical_results', $ogttData);
-                                $hisSet['is_use']  = HisSyncModel::USE_ON;
-                                $hisSet['is_done'] = HisSyncModel::DONE_ON;
+                                $flag = $model->insertAllCommon('t_biochemical_results', $ogttData);
+                                if ( !$flag) $hisSet['is_done'] = HisSyncModel::DONE_OFF;
+                            }
+                            break;
+                        case HisSyncModel::TYPE_BP:
+                            $bpData            = $this->tranceBp($data, $consumerId);
+                            $hisSet['is_use']  = HisSyncModel::USE_ON;
+                            $hisSet['is_done'] = HisSyncModel::DONE_ON;
+                            if ($bpData) {
+                                $flag = $model->insertAllCommon('t_consumer_blood_pressure_record', $bpData);
+                                if ( !$flag) $hisSet['is_done'] = HisSyncModel::DONE_OFF;
                             }
                             break;
                     }
@@ -393,10 +496,17 @@ class HisService
                             }
                             break;
                         case HisSyncModel::TYPE_OGTT:
-                            $ogttData = $this->tranceOgtt($data, $row['consumer_id']);
+                            $hisIdArr[] = $row['id'];
+                            $ogttData   = $this->tranceOgtt($data, $row['consumer_id']);
                             if ($ogttData) {
                                 $model->insertAllCommon('t_biochemical_results', $ogttData);
-                                $hisIdArr[] = $row['id'];
+                            }
+                            break;
+                        case HisSyncModel::TYPE_BP:
+                            $hisIdArr[] = $row['id'];
+                            $bpData     = $this->tranceBp($data, $row['consumer_id']);
+                            if ($bpData) {
+                                $model->insertAllCommon('t_consumer_blood_pressure_record', $bpData);
                             }
                             break;
                     }

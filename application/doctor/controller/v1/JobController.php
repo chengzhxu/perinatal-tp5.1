@@ -934,6 +934,8 @@ class JobController
     */
     public function syncHisConsumer(){
         (new HisService())->againSyncConsumer();
+
+        self::returnMsg();
     }
 
 

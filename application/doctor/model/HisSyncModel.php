@@ -61,6 +61,6 @@ class HisSyncModel extends Model
             ['consumer_id', '>', 0]
         ];
 
-        Db::name($this->table)->where($where)->select();
+        return Db::name($this->table)->where($where)->select();
     }
 }

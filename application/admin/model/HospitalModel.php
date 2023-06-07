@@ -419,6 +419,7 @@ SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND is_dele
             ->join('t_wx_consumer_info consumer', 'consumer.id = attention.attention_user and attention.is_delete = 0')
             ->join('t_outpatient outpatient', 'outpatient.id = hospitalOutpatient.outpatient_id and outpatient.is_delete = 0')
             ->where(['consumer.mobile' => $mobile])
+            ->order('attention.attention_time desc')
             ->field($field)
             ->find();
     }
