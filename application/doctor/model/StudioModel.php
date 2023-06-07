@@ -612,7 +612,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                  consumerInfo.last_menstrual lastMenstrual,
                  consumerInfo.is_evaluation isEvaluation,
                  consumerInfo.group_label groupLabel,
-                 max(ffq.id) ffqId,
+                 max(res.id) ffqId,
                  consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName";
         if ( !$isMobile) {
             $field .= ", consumerInfo.registration_number registrationNumber,
@@ -649,8 +649,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
-            ->join('t_ffq_questionnaire_result ffq', 'ffq.consumer_id = consumerInfo.id and ffq.is_delete = 0
-                AND  ffq.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+            ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0
+                AND  res.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
