@@ -601,8 +601,11 @@ class CageService
             $weightList[]  = $r['userCount'];
         }
 
-        $consumerIdArr             = array_column($res, 'consumerIds');
-        $totalReportUserCount      = count(array_unique(array_values($consumerIdArr)));
+        $consumerIdArr        = array_column($res, 'consumerIds');
+        $amConsumers          = implode(',', array_values($consumerIdArr));
+        $amConsumerArr        = explode(',', $amConsumers);
+        $totalReportUserCount = count(array_unique($amConsumerArr));
+
         $reportIconArr             = [];
         $reportUserCount           = [];
         $reportUserCountProportion = [];
