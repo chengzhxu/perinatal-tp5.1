@@ -22,6 +22,7 @@ use think\Db;
 use think\Facade\Cache;
 use app\common\logic\redis\RedisManager;
 use app\utils\WxUrlConstant;
+use think\facade\Env;
 use think\facade\Log;
 
 /**
@@ -742,6 +743,63 @@ class WechatUtilNew extends WxCommon
     }
 
     /**
+     * 获取临时素材
+     */
+    public function uploadVoice($mediaId)
+    {
+        try {
+            if ( !$access_token = $this->getAccessToken()) {
+                return FALSE;
+            }
+
+            $url = sprintf(WxUrlConstant::GET_MEDIA, $access_token, $mediaId);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mediaUrl:" . $url, 'log');
+            $fileName   = "wxupload_" . time() . rand(1111, 9999) . ".amr";
+            $mpFileName = "wxupload_" . time() . rand(1111, 9999) . ".mp3";
+
+            $rootPath   = $_SERVER['DOCUMENT_ROOT'];
+            $pathPrefix = '/wechat/media/';
+
+            $filePath = $rootPath . $pathPrefix;
+            if ( !is_dir(trim($filePath))) mkdir($filePath, 0777, TRUE);
+
+            $file = $filePath . "/" . $fileName;
+            downAndSaveFile($url, $file);
+
+            //amr to mp3
+            $mpFile = $rootPath . $pathPrefix . $mpFileName;
+            exec("ffmpeg -y -i $file $mpFile");
+
+            if (filesize($mpFile) > 0) {
+                unlink($file);
+                $res = uploadFileByGw($mpFile);
+
+                if ($res) {
+                    unlink($mpFile);
+
+                    return $res;
+                }
+            } else {
+                $res = uploadFileByGw($file);
+
+                if ($res) {
+                    unlink($file);
+
+                    return $res;
+                }
+            }
+
+            return FALSE;
+        } catch (\Exception $e) {
+            if ( !empty($file) && file_exists($file)) unlink($file);
+            if ( !empty($mpFile) && file_exists($mpFile)) unlink($mpFile);
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "errMsg:" . $e->getMessage() . ";errLine:" . $e->getLine(), 'log');
+
+            return FALSE;
+        }
+    }
+
+    /**
      * 删除素材，包括图文
      *
      * @param string $mediaId
@@ -1193,7 +1251,14 @@ class WechatUtilNew extends WxCommon
                 "onMenuShareAppMessage",
                 "onMenuShareTimeline",
                 "hideMenuItems",
-                "chooseWXPay"
+                "chooseWXPay",
+                "startRecord",
+                "stopRecord",
+                "onVoiceRecordEnd",
+                "playVoice",
+                "stopVoice",
+                "onVoicePlayEnd",
+                "uploadVoice"
             ];
         }
 

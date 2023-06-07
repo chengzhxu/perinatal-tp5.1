@@ -852,4 +852,13 @@ class Constant
 
     //医院用户注册数
     const REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT = 'hospital:register_user_count:%s';
+
+    const VISIT_GROUP_PARAMS = 'visit:group:%s:params';
+    const VISIT_GROUP_BASE_CONSUMER = 'visit:group:base:%s:consumer';
+    const VISIT_GROUP_BASE_OPENID = 'visit:group:base:%s:openid';
+    const VISIT_GROUP_ADD_CONSUMER = 'visit:group:add:%s:consumer';
+    const VISIT_GROUP_ADD_OPENID = 'visit:group:add:%s:openid';
+    const VISIT_GROUP_SEND_OPENID = 'visit:group:send:%s:openid';
+    const VISIT_GROUP_TEMPLATE = 'visit_group';
+    const VISIT_GROUP_TEMPLATE_CONTENT = '您有一条新的随访提醒';
 }

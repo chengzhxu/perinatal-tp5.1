@@ -17,6 +17,7 @@ use app\common\service\DeliveryService;
 use app\utils\Constant;
 use phpmailer\PHPMailer;
 use think\facade\Cache;
+use think\facade\Log;
 
 /**
  * http请求
@@ -106,6 +107,36 @@ function curlGet($url, $header = "")
     curl_close($curl);
 
     return $out_put;
+}
+
+function curlFile($url, $data, $file, $header = [], $timeOut = 20)
+{
+    $data = array_merge($data, ['file' => new CURLFILE($file)]);
+    $curl = curl_init();
+    curl_setopt_array($curl, [
+        CURLOPT_URL            => $url,
+        CURLOPT_RETURNTRANSFER => TRUE,
+        CURLOPT_ENCODING       => "",
+        CURLOPT_MAXREDIRS      => 10,
+        CURLOPT_TIMEOUT        => $timeOut,
+        CURLOPT_FOLLOWLOCATION => TRUE,
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST  => "POST",
+        CURLOPT_POSTFIELDS     => $data,
+        CURLOPT_HTTPHEADER     => $header
+    ]);
+
+    $data  = curl_exec($curl);
+    $error = curl_errno($curl);
+    if ($error) {
+        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";url:" . $url . ";return:" . $error, 'log');
+
+        return "";
+    }
+
+    curl_close($curl);
+
+    return $data;
 }
 
 /**
@@ -505,7 +536,6 @@ function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
 
     return [$week, $day];
 }
-
 
 function gestationalAge($birthDay, $targetDate)
 {
@@ -984,11 +1014,11 @@ if ( !function_exists('get_client_ip')) {
         if (strstr($fileType, 'image')) {
             $img = getimagesize($url);
 
-            $result['width']     = $img['0'];
-            $result['height']    = $img['1'];
-            $result['duration']  = 0;
-            $result['cover']     = $url;
-            $result['parsable']  = 0;
+            $result['width']    = $img['0'];
+            $result['height']   = $img['1'];
+            $result['duration'] = 0;
+            $result['cover']    = $url;
+            $result['parsable'] = 0;
         } else if (strstr($fileType, 'video')) {
             $result = getVideoInfo($url);
         }
@@ -1102,6 +1132,43 @@ if ( !function_exists('get_client_ip')) {
         }
 
         return $cover;
+    }
+
+    function uploadFileByGw($filename)
+    {
+        $gwConfig = config("app.uploadConf");
+        $url      = $gwConfig['host'] . '/yly-system/v1/oss/uploadFile';
+        $param    = ['bucket' => $gwConfig['uploadBucket'], 'type' => $gwConfig['uploadType']];
+        $header   = ["Authorization:{$gwConfig['uploadToken']}"];
+
+        $result = curlFile($url, $param, $filename, $header, 60);
+
+        if (empty($result)) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($param) . ";return:中台上传图片失败", 'log');
+
+            return FALSE;
+        }
+
+        $urlResult = json_decode($result, TRUE);
+        if (empty($urlResult['data']['url'])) {
+            Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";param:" . json_encode($param) . ";return:中台上传图片失败2", 'log');
+
+            return FALSE;
+        }
+
+        return $urlResult['data']['url'];
+    }
+
+    function downAndSaveFile($url, $savePath)
+    {
+        ob_start();
+        readfile($url);
+        $img = ob_get_contents();
+        ob_end_clean();
+        $size = strlen($img);
+        $fp   = fopen($savePath, 'a');
+        fwrite($fp, $img);
+        fclose($fp);
     }
 
     /*

@@ -249,4 +249,15 @@ return [
 
     //医院驾驶仓 hospitalId 加密盐
     'hospital_cage_salt'               => 'AdBpfEQjyxXeS7X7S2',
+
+    'hospital_group_visit_total_count' => 30,               //随访群发医院初始次数
+    'hospital_group_visit_day_num'     => 300,              //随访群发医院每天可发送用户数
+
+    //中台上传配置
+    'uploadConf' => [
+        'host'         => env('MIDDLE_HOST', 'https://t-ylygw.doctopia.com.cn'),
+        'uploadBucket' => env('UPLOAD_BUCKET', 'ylyoss-dev-app'),
+        'uploadType'   => "1",
+        'uploadToken'  => env('UPLOAD_TOKEN', 'Basic c2FiZXI6c2FiZXJfc2VjcmV0'),
+    ],
 ];

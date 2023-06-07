@@ -1033,4 +1033,95 @@ class VisitController extends UserInfoController
 
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 随访群发筛选项
+     */
+    public function fetchGroupOption(Request $request)
+    {
+        self::returnMsg(200, ['illnessGroup' => Constant::ILLNESS_GROUP]);
+    }
+
+    /**
+     * 清空筛选项
+     */
+    public function clearGroupOption(Request $request)
+    {
+        $type = $request->param('type', 0);
+
+        (new VisitService())->clearGroupOption($this->userInfo['id'], $type);
+
+        self::returnMsg(200);
+    }
+
+    /**
+     * 随访群发记录
+     */
+    public function fetchGroupList(Request $request)
+    {
+        $params               = $request->get();
+        $params['hospitalId'] = $this->userInfo['hospitalId'];
+        $params['doctorId']   = $this->userInfo['id'];
+
+        $res = (new VisitService())->getGroupList($params);
+
+        self::returnMsg(200, $res);
+    }
+
+    /**
+     * 随访群发筛选
+     */
+    public function fetchGroupConsumer(Request $request)
+    {
+        $params = $request->post();
+
+        $userCount = (new VisitService())->fetchGroupConsumer($params, $this->userInfo['hospitalId'], $this->userInfo['id']);
+
+        self::returnMsg(200, ['userCount' => $userCount]);
+    }
+
+    /**
+     * 追加随访群发用户
+     */
+    public function addGroupConsumer(Request $request)
+    {
+        $params = $request->post();
+
+        $userCount = (new VisitService())->addGroupConsumer($params, $this->userInfo['id']);
+
+        self::returnMsg(200, ['userCount' => $userCount]);
+    }
+
+    /**
+     * 随访群发
+     */
+    public function sendGroup(Request $request)
+    {
+        $params = $request->post();
+
+        $hospitalId   = $this->userInfo['hospitalId'];
+        $hospitalName = $this->userInfo['hospitalName'];
+        $outpatientName = $this->userInfo['outpatientName'];
+        $doctorId     = $this->userInfo['id'];
+
+        $result = (new VisitService())->sendVisitGroup($params, $hospitalId, $doctorId, $hospitalName, $outpatientName);
+
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
+
+    /**
+     * 随访群发 - 再来一次
+     */
+    public function sendAgain(Request $request)
+    {
+        $id         = $request->param('id', 0);
+        $hospitalId = $this->userInfo['hospitalId'];
+        $doctorId   = $this->userInfo['id'];
+
+        $result = (new VisitService())->sendAgain($id, $hospitalId, $doctorId);
+        $data   = !empty($result['data']) ? $result['data'] : [];
+
+        self::returnMsg($result['code'], $data, $result['msg']);
+    }
+
 }
