@@ -819,6 +819,20 @@ class Constant
         'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
     ];
 
+    //驾驶舱报告icon
+    const CAGE_REPORT_ICON = [
+        'weight'                => 'https://101file.doctopia.com.cn/icon_weight2.png',
+        'risk'                  => 'https://101file.doctopia.com.cn/icon_risk2.png',
+        'pregnancyEvaluation'   => 'https://101file.doctopia.com.cn/icon_pregnancyEvaluation2.png',
+        'gdm'                   => 'https://101file.doctopia.com.cn/icon_gdm2.png',
+        'ffq'                   => 'https://101file.doctopia.com.cn/icon_ffq2.png',
+        'pregnancyFfq'          => 'https://101file.doctopia.com.cn/icon_pregnancyFfq2.png',
+        'blood'                 => 'https://101file.doctopia.com.cn/icon_blood2.png',
+        'accurate'              => 'https://101file.doctopia.com.cn/item_accurate2.png',
+        'gdmAccurate'           => 'https://101file.doctopia.com.cn/icon_gdmAccurate2.png',
+        'dietaryGuidanceReport' => 'https://101file.doctopia.com.cn/icon_dietaryGuidanceReport2.png',
+    ];
+
     const HOSPITAL_PAY_TAG_NAME = '付费医院';
     const HOSPITAL_PAY_TAG_KEY = 'hospital_pay';
 
