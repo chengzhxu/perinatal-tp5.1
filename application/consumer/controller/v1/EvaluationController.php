@@ -149,11 +149,11 @@ class EvaluationController extends Controller
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
         $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
         $array       = [
-            'keyword1' => 'GDM',
-            'keyword2' => $keyword2,
-            'keyword3' => date('Y-m-d H:i'),
-            'keyword4' => '待出报告',
-            'remark'   => $message
+            'keyword1' => date('Y-m-d H:i'),
+            'keyword2' => 'GDM - 【' . $keyword2 . '】',
+            'keyword3' => $message,
+//            'keyword4' => '待出报告',
+//            'remark'   => $message
         ];
         $url         = Constant::CONSUMER_MY_REPORT_URL;
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
