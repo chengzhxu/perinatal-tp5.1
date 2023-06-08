@@ -54,11 +54,17 @@ class CageService
         $kcalUserCount = isset($kcalRes['userCount']) ? $kcalRes['userCount'] : 0;
         $kcalCounts    = isset($kcalRes['counts']) ? $kcalRes['counts'] : 0;
 
-        $sbsRes         = $this->sbsData($hospitalId);        //运动 & 血糖
-        $sportUserCount = isset($sbsRes['sportsUserCount']) ? $sbsRes['sportsUserCount'] : 0;
-        $sportCounts    = isset($sbsRes['sportsCounts']) ? $sbsRes['sportsCounts'] : 0;
-        $bloodUserCount = isset($sbsRes['bloodUserCount']) ? $sbsRes['bloodUserCount'] : 0;
-        $bloodCounts    = isset($sbsRes['bloodCounts']) ? $sbsRes['bloodCounts'] : 0;
+        //运动 & 血糖
+        $sportUserCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_SPORT_USER_COUNT, $hospitalId));
+        $sportCounts    = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_SPORT_RECORD_COUNT, $hospitalId));
+        $bloodUserCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_USER_COUNT, $hospitalId));
+        $bloodCounts    = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_RECORD_COUNT, $hospitalId));
+
+//        $sbsRes         = $this->sbsData($hospitalId);
+//        $sportUserCount = isset($sbsRes['sportsUserCount']) ? $sbsRes['sportsUserCount'] : 0;
+//        $sportCounts    = isset($sbsRes['sportsCounts']) ? $sbsRes['sportsCounts'] : 0;
+//        $bloodUserCount = isset($sbsRes['bloodUserCount']) ? $sbsRes['bloodUserCount'] : 0;
+//        $bloodCounts    = isset($sbsRes['bloodCounts']) ? $sbsRes['bloodCounts'] : 0;
 
         $pressureRes = $this->pressureData($hospitalId);        //血压
         $bpUserCount = isset($pressureRes['userCount']) ? $pressureRes['userCount'] : 0;
@@ -339,7 +345,7 @@ class CageService
     }
 
     //运动 & 血糖
-    private function sbsData($hospitalId = 0)
+    public function sbsData($hospitalId = 0)
     {
         if ( !$hospitalId) return [];
 
@@ -360,18 +366,40 @@ class CageService
             ->join("t_user_indicator ind", "ind.indicator_code =res.record_type ")
             ->where($where)->field($field)->group('ind.report_code')->select();
 
-        $result = [];
+        $sportUserCount = 0;
+        $sportCounts    = 0;
+        $bloodUserCount = 0;
+        $bloodCounts    = 0;
         foreach ($res as $r) {
             if ($r['report_code'] == 'motion_record') {          //运动
-                $result['sportsUserCount'] = $r['userCount'];
-                $result['sportsCounts']    = $r['resCount'];
+                $sportUserCount = $r['userCount'];
+                $sportCounts    = $r['resCount'];
             } else if ($r['report_code'] == 'blood_sugar_record') {          //血糖
-                $result['bloodUserCount'] = $r['userCount'];
-                $result['bloodCounts']    = $r['resCount'];
+                $bloodUserCount = $r['userCount'];
+                $bloodCounts    = $r['resCount'];
             }
         }
 
-        return $result;
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_USER_COUNT, $hospitalId),
+            $bloodUserCount,
+            3600
+        );
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_RECORD_COUNT, $hospitalId),
+            $bloodCounts,
+            3600
+        );
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_HOSPITAL_CAGE_SPORT_USER_COUNT, $hospitalId),
+            $sportUserCount,
+            3600
+        );
+        Cache::store('redis')->set(
+            sprintf(Constant::REDIS_HOSPITAL_CAGE_SPORT_RECORD_COUNT, $hospitalId),
+            $sportCounts,
+            3600
+        );
     }
 
     //血压

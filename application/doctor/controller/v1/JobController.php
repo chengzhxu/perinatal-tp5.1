@@ -31,6 +31,7 @@ use app\consumer\service\ReportCollectService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
+use app\doctor\service\CageService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -925,6 +926,23 @@ class JobController
                 $wechatObj->batchUnTagging([$openid], $unTagId);
             }
         }
+    }
+
+
+    /**
+     * 驾驶舱 - （血压&运动）数据读取
+     */
+    public function refreshCage(Request $request)
+    {
+        $hospitalIds = $request->get('hospitalId', 7);
+
+        $hospitalIdArr = explode(',', $hospitalIds);
+        $cageService   = new CageService();
+        foreach ($hospitalIdArr as $hospitalId) {
+            $cageService->sbsData($hospitalId);
+        }
+
+        exit();
     }
 
 

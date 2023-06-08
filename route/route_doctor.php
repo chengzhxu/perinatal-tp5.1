@@ -440,6 +440,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     //医院更新付费状态 & 创建/取消用户标签
     Route::rule('hospital/version', 'doctor/:version.job/changeHospitalPayStatus', 'post|options');
+
+    //驾驶舱 - 统计血糖&运动用户记录数据
+    Route::rule('cage', 'doctor/:version.job/refreshCage', 'get|options');
 })->middleware('log');
 
 // permissions

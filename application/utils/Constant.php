@@ -853,6 +853,12 @@ class Constant
     //医院用户注册数
     const REDIS_HOSPITAL_REGISTER_CONSUMER_COUNT = 'hospital:register_user_count:%s';
 
+    //血糖和运动医院用户数据统计 (记录表太大，查询太慢)
+    const REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_USER_COUNT = 'hospital:cage:blood_sugar:user:%s';
+    const REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_RECORD_COUNT = 'hospital:cage:blood_sugar:record:%s';
+    const REDIS_HOSPITAL_CAGE_SPORT_USER_COUNT = 'hospital:cage:sport:user:%s';
+    const REDIS_HOSPITAL_CAGE_SPORT_RECORD_COUNT = 'hospital:cage:sport:record:%s';
+
     const VISIT_GROUP_PARAMS = 'visit:group:%s:params';
     const VISIT_GROUP_BASE_CONSUMER = 'visit:group:base:%s:consumer';
     const VISIT_GROUP_BASE_OPENID = 'visit:group:base:%s:openid';
