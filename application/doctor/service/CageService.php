@@ -59,12 +59,13 @@ class CageService
         $sportCounts    = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_SPORT_RECORD_COUNT, $hospitalId));
         $bloodUserCount = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_USER_COUNT, $hospitalId));
         $bloodCounts    = Cache::store('redis')->get(sprintf(Constant::REDIS_HOSPITAL_CAGE_BLOOD_SUGAR_RECORD_COUNT, $hospitalId));
-
-//        $sbsRes         = $this->sbsData($hospitalId);
-//        $sportUserCount = isset($sbsRes['sportsUserCount']) ? $sbsRes['sportsUserCount'] : 0;
-//        $sportCounts    = isset($sbsRes['sportsCounts']) ? $sbsRes['sportsCounts'] : 0;
-//        $bloodUserCount = isset($sbsRes['bloodUserCount']) ? $sbsRes['bloodUserCount'] : 0;
-//        $bloodCounts    = isset($sbsRes['bloodCounts']) ? $sbsRes['bloodCounts'] : 0;
+        if ( !$sportUserCount || !$bloodUserCount) {
+            $sbsRes         = $this->sbsData($hospitalId);
+            $sportUserCount = $sbsRes['sportUserCount'];
+            $sportCounts    = $sbsRes['sportCounts'];
+            $bloodUserCount = $sbsRes['bloodUserCount'];
+            $bloodCounts    = $sbsRes['bloodCounts'];
+        }
 
         $pressureRes = $this->pressureData($hospitalId);        //血压
         $bpUserCount = isset($pressureRes['userCount']) ? $pressureRes['userCount'] : 0;
@@ -400,6 +401,13 @@ class CageService
             $sportCounts,
             3600
         );
+
+        return [
+            'sportUserCount' => $sportUserCount,
+            'sportCounts'    => $sportCounts,
+            'bloodUserCount' => $bloodUserCount,
+            'bloodCounts'    => $bloodCounts,
+        ];
     }
 
     //血压
