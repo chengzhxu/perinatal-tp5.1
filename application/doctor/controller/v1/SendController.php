@@ -51,9 +51,14 @@ class SendController extends UserInfoController
             self::returnMsg(4400, [], $sendValidate->getError());
         }
 
+        $id = !empty($param['messageId']) ? $param['messageId'] : 0;
+
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $param['pushEvent'] = $param['illnessGroup'];
-            $sendService->saveProgestation($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
+            $rt                 = $sendService->saveProgestation($id, $this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
+            if (is_string($rt)) self::returnMsg(4400, [], $rt);
+
+            self::returnMsg(200, ['id' => $rt]);
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
@@ -72,11 +77,61 @@ class SendController extends UserInfoController
                     }
                 }
             }
-            $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
+            $rt = $sendService->savePregnant($this->userInfo['relOutpatientId'], $this->userInfo['id'], $param);
+            if (is_string($rt)) self::returnMsg(4400, [], $rt);
+
+            self::returnMsg(200, ['id' => $rt]);
         }
 
         self::returnMsg();
     }
+
+    /**
+     * 获取指定自定义事件消息推送
+     */
+    public function findCustomMessage(Request $request)
+    {
+        $id = $request->get('messageId', 0);
+
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+
+        $field = 'id messageId, push_message pushMessage, pregnancy_state pregnancyState, message_title messageTitle, 
+        push_event pushEvent, group_label groupLabel, illness_group illnessGroup';
+        $item  = (new Weixin())->queryCommon('t_push_custom_message', ['id' => $id], $field);
+
+        self::returnMsg(200, $item);
+    }
+
+    /**
+     * 开启/关闭 自定义事件消息推送
+     */
+    public function openCustomMessage(Request $request)
+    {
+
+        $status = $request->post('isOpen', 0);
+        $id     = $request->post('messageId', 0);
+
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+
+        $table = 't_push_custom_message';
+        $model = new Weixin();
+        if ($status == 0) {
+            $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
+        } else {
+            $field   = 'rel_outpatient_id, pregnancy_state, group_label, push_event';
+            $message = $model->queryCommon($table, ['id' => $id], $field);
+            if ( !$message) self::returnMsg(4400, [], '消息事件获取失败');
+
+            $flag = (new SendService())->checkCustomMessageOne($message['rel_outpatient_id'], $message['push_event'],
+                $message['pregnancy_state'], $message['group_label'], $id);
+            if ( !$flag) self::returnMsg(4400, [], '此分组已使用其他消息文案，开启前请先将其关闭');
+
+            $model->updateCommon($table, ['id' => $id], ['is_open' => 1]);
+        }
+
+        self::returnMsg();
+    }
+
 
     /**
      * 方法描述 删除自定义消息
@@ -111,17 +166,26 @@ class SendController extends UserInfoController
      */
     public function customMessageList(Request $request)
     {
+        $isOpen   = $request->get('isOpen', NULL);
+        $page     = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 20);
 
-        $sendModel = new SendModel();
-        $data      = $sendModel->getCustomMessageList($this->userInfo['relOutpatientId']);
+        $where = [
+            'is_delete'         => 0,
+            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+        ];
+        if (is_numeric($isOpen)) $where['is_open'] = $isOpen;
 
-        if ( !empty($data)) {
-            foreach ($data as $item => $value) {
-                $data[$item]['illnessGroup'] = json_decode($value['illnessGroup']);
-            }
+        $field = 'id messageId, push_message pushMessage, pregnancy_state pregnancyState, message_title messageTitle, 
+        push_event pushEvent, group_label groupLabel, illness_group illnessGroup, is_open isOpen';
+
+        $res = (new Weixin())->selectCommon('t_evaluation_push_template',
+            $where, $field, $page, $pageSize, 'is_open desc, id desc');
+        foreach ($res as &$row) {
+            $row['illnessGroup'] = json_decode($row['illnessGroup']);
         }
 
-        self::returnMsg(200, $data);
+        self::returnMsg(200, $res);
     }
 
 

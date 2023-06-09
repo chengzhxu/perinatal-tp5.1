@@ -12,7 +12,6 @@
 
 namespace app\common\service;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
@@ -30,88 +29,116 @@ class SendService
 
     public function savePregnant($relOutpatientId, $doctorId, $param)
     {
-        $pushRule = count($param['pushRule']) == 1 && $param['pushRule'][0] == Constant::ALL ? Constant::ALL : json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE);
+        $pushRule            = count($param['pushRule']) == 1 && $param['pushRule'][0] == Constant::ALL ? Constant::ALL : json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE);
         $param['groupLabel'] = $param['groupLabel'] == '' ? Constant::ALL : $param['groupLabel'];
 
-        $data = [
+        $table = 't_push_custom_message';
+        $data  = [
             'rel_outpatient_id' => $relOutpatientId,
-            'push_event' => $param['pushEvent'],
-            'pregnancy_state' => Constant::PREGNANCY_STATE[1],
-            'push_rule' => $pushRule,
-            'push_message' => $param['pushMessage'],
-            'group_label' => $param['groupLabel'],
-            'rule_num' => $pushRule == Constant::ALL ? 0 : count($param['pushRule']),
-            'illness_group' => json_encode($param['illnessGroup'], JSON_UNESCAPED_UNICODE)
+            'push_event'        => $param['pushEvent'],
+            'pregnancy_state'   => Constant::PREGNANCY_STATE[1],
+            'push_rule'         => $pushRule,
+            'push_message'      => $param['pushMessage'],
+            'group_label'       => $param['groupLabel'],
+            'rule_num'          => $pushRule == Constant::ALL ? 0 : count($param['pushRule']),
+            'illness_group'     => json_encode($param['illnessGroup'], JSON_UNESCAPED_UNICODE)
         ];
-
         $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $param['pushEvent'], $param['groupLabel'], $param['pushRule']);
 
-        if (isset($param['messageId']) && $param['messageId'] != '' ) {
+        if (isset($param['messageId']) && $param['messageId'] != '') {
+            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open';
+            $item  = $this->weiXin->queryCommon($table, ['id' => $param['messageId']], $field);
+            if ( !$item) return '未找到对应的事件消息';
+
+            if ($item['is_open'] == 1) {
+                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
+                    $item['pregnancy_state'], $item['group_label'], $param['messageId']);
+                if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
+            }
+
             $data['update_by'] = $doctorId;
-            $this->weiXin->updateCommon('t_push_custom_message', ['id' => $param['messageId']], $data);
+            $this->weiXin->updateCommon($table, ['id' => $param['messageId']], $data);
         } else {
-            $data['create_by'] = $doctorId;
-            $this->weiXin->insertCommon('t_push_custom_message', $data);
+            $data['create_by']  = $doctorId;
+            $param['messageId'] = $this->weiXin->insertCommon($table, $data);
         }
+
+        return $param['messageId'];
     }
 
-    public function saveProgestation($relOutpatientId, $doctorId, $pushEvent, $pushMessage, $illnessGroup)
+    public function saveProgestation($id, $relOutpatientId, $doctorId, $pushEvent, $pushMessage, $illnessGroup)
     {
+        $table = 't_push_custom_message';
+        $model = new Weixin();
 
-        $count = $this->weiXin->countCommon('t_push_custom_message',
-            [
-                'rel_outpatient_id' => $relOutpatientId,
-                'is_delete' => 0,
-                'push_event' => $pushEvent,
-                'pregnancy_state' => Constant::PREGNANCY_STATE[0]
-            ]);
+        $data                  = [
+            'push_message'  => $pushMessage,
+            'update_by'     => $doctorId,
+            'rule_num'      => 0,
+            'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
+        ];
+        $data['message_title'] = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
 
-        if ($count == 0) {
-            $data = [
-                'rel_outpatient_id' => $relOutpatientId,
-                'push_event' => $pushEvent,
-                'push_message' => $pushMessage,
-                'create_by' => $doctorId,
-                'pregnancy_state' => Constant::PREGNANCY_STATE[0],
-                // TODO 孕前消息发送部分组和规则
-                'group_label' => Constant::ALL,
-                'push_rule' => Constant::ALL,
-                'rule_num' => 0,
-                'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
-            ];
-            $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $pushEvent, $data['group_label'], $data['push_rule']);
+        if ($id) {               //修改
+            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open';
+            $item  = $model->queryCommon($table, ['id' => $id], $field);
+            if ( !$item) return '未找到对应的事件消息';
 
-            $this->weiXin->insertCommon('t_push_custom_message', $data);
+            if ($item['is_open'] == 1) {
+                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
+                    $item['pregnancy_state'], $item['group_label'], $id);
+                if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
+            }
+
+            $model->updateCommon($table, ['id' => $id], $data);
         } else {
+            $data['pregnancy_state']   = Constant::PREGNANCY_STATE[0];
+            $data['push_event']        = $pushEvent;
+            $data['create_by']         = $doctorId;
+            $data['group_label']       = Constant::ALL;
+            $data['push_rule']         = Constant::ALL;
+            $data['rel_outpatient_id'] = $relOutpatientId;
 
-            $messageTitle = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
-            $this->weiXin->updateCommon('t_push_custom_message',
-                [
-                    'rel_outpatient_id' => $relOutpatientId,
-                    'push_event' => $pushEvent,
-                    'is_delete' => 0,
-                    'pregnancy_state' => Constant::PREGNANCY_STATE[0],
-                ],
-                [
-                    'push_message' => $pushMessage,
-                    'update_by' => $doctorId,
-                    'message_title' => $messageTitle,
-                    'rule_num' => 0,
-                    'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
-                ]);
+            $id = $model->insertCommon($table, $data);
         }
+
+        return $id;
     }
 
-    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = null, $isSend = 1)
+
+    public function checkCustomMessageOne($relOutpatientId, $pushEvent, $pregnancyState, $groupLabel, $id)
+    {
+        $cWhere = [
+            ['rel_outpatient_id', '=', $relOutpatientId],
+            ['push_event', '=', $pushEvent],
+            ['pregnancy_state', '=', $pregnancyState],
+            ['is_delete', '=', 0],
+            ['is_open', '=', 1],
+            ['id', '<>', $id],
+        ];
+        $table  = 't_push_custom_message';
+        $model  = new Weixin();
+
+        //孕前 - 同条件开启状态仅一条;    孕期 - 除全部组，同条件开启状态仅一条
+        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $groupLabel != 'all') {
+            $row = $model->queryCommon($table, $cWhere, 'id');
+            if ($row) return FALSE;
+        }
+
+        return TRUE;
+    }
+
+
+    public function message($consumerId, $pushEvent, $pregnancyState, $pushRule, $groupLabel = NULL, $isSend = 1)
     {
 
-        $weiXin = new Weixin();
+        $weiXin        = new Weixin();
         $relOutpatient = $weiXin->queryCommonOrder('t_attention',
             [
                 'attention_user' => $consumerId,
-                'user_type' => 2,
-                'source_type' => 3,
-                'is_delete' => 0,
+                'user_type'      => 2,
+                'source_type'    => 3,
+                'is_delete'      => 0,
             ], '*', 'attention_time desc');
 
         if (empty($relOutpatient)) {
@@ -131,19 +158,19 @@ class SendService
         ];
 
         $bloodSugarModel = new BloodSugarModel();
-        $data = $bloodSugarModel->selectCommon('t_push_custom_message', $where, 'push_message pushMessage, push_rule pushRule, group_label groupLabel');
+        $data            = $bloodSugarModel->selectCommon('t_push_custom_message', $where, 'push_message pushMessage, push_rule pushRule, group_label groupLabel');
 
         $message = [];
 
-        if (!empty($data)) {
+        if ( !empty($data)) {
             foreach ($data as $item => $value) {
-                if ($groupLabel !== null && $groupLabel == $value['groupLabel']) {
+                if ($groupLabel !== NULL && $groupLabel == $value['groupLabel']) {
                     if ($value['pushRule'] != '') {
                         if (Constant::ALL == $value['pushRule']) {
                             array_push($message, $value['pushMessage']);
                         } else {
                             $flag = $this->validate($pushRule, $value['pushRule']);
-                            if (!$flag) {
+                            if ( !$flag) {
                                 continue;
                             } else {
                                 array_push($message, $value['pushMessage']);
@@ -167,20 +194,20 @@ class SendService
 
         $messageTitle = Constant::REPORT_MAPPING[$pregnancyState][$pushEvent];
 
-        if($isSend) MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, null);
+        if ($isSend) MessageService::sendAndRecord($message, $messageTitle, $pushEvent, $consumerId, NULL);
 
     }
 
     private function validate($local, $pushRule)
     {
-        $i = json_decode($pushRule, true);
+        $i = json_decode($pushRule, TRUE);
         foreach ($i as $i1 => $v1) {
-            if (!in_array($v1, $local)) {
-                return false;
+            if ( !in_array($v1, $local)) {
+                return FALSE;
             }
         }
 
-        return true;
+        return TRUE;
     }
 
     private function messageTitle($pregnancy, $event, $group, $illness)
@@ -190,10 +217,10 @@ class SendService
 
         if ($pregnancy == Constant::PREGNANCY_STATE[1] && isset(Constant::ILLNESS_GROUP[$event][$group])) {
             $local = Constant::ILLNESS_GROUP[$event][$group];
-            $var2 = $local['name'];
-            $var3 = '';
+            $var2  = $local['name'];
+            $var3  = '';
 
-            if (!empty($local['illness']) && is_array($illness) && !empty($illness)) {
+            if ( !empty($local['illness']) && is_array($illness) && !empty($illness)) {
                 foreach ($illness as $item => $value) {
                     $var3 .= $local['illness'][$value] . '/';
                 }

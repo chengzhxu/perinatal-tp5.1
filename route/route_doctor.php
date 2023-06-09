@@ -568,6 +568,12 @@ Route::group(['name' => ':version/doctor/send'], function () {
     // 保存自定义事件消息推送
     Route::rule('saveCustomMessage', 'doctor/:version.send/saveCustomMessage', 'post|options');
 
+    // 获取指定自定义事件消息推送
+    Route::rule('info', 'doctor/:version.send/findCustomMessage', 'get|options');
+
+    // 更新指定自定义事件消息推送状态
+    Route::rule('status', 'doctor/:version.send/openCustomMessage', 'post|options');
+
     // 删除自定义事件消息
     Route::rule('delCustomMessage', 'doctor/:version.send/delCustomMessage', 'put|options');
 
