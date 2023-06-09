@@ -53,7 +53,7 @@ class SendModel
             )
             ->join(
                 't_auto_push autoPush',
-                'autoPush.id = pushBatch.visit_id and autoPush.is_delete = 0 and autoPush.is_open = 0',
+                'autoPush.id = pushBatch.visit_id and autoPush.is_delete = 0 and autoPush.is_open = 1',
                 'left'
             )
             ->join(

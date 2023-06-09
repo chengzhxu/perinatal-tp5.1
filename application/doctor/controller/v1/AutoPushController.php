@@ -12,7 +12,6 @@
 
 namespace app\doctor\controller\v1;
 
-
 use app\common\model\Weixin;
 use app\consumer\model\BloodSugarModel;
 use app\doctor\model\AutoPushModel;
@@ -28,10 +27,10 @@ class AutoPushController extends UserInfoController
     /**
      * 方法描述 保存自动退送信息
      *
-     * @author   zhd
-     * @date 2021-01-12 15:49:30
      * @param Request $request
      * @name time
+     * @author   zhd
+     * @date 2021-01-12 15:49:30
      */
     public function operationAutoPushRole(Request $request)
     {
@@ -40,28 +39,28 @@ class AutoPushController extends UserInfoController
 
         $autoPushValidate = new AutoPushValidate();
         // 校验 不合法添加信息
-        if (!$autoPushValidate->scene('insertAutoPushRole')->check($param)) {
+        if ( !$autoPushValidate->scene('insertAutoPushRole')->check($param)) {
 
             self::returnMsg(4400, [], $autoPushValidate->getError());
         }
 
         $groupLabel = !empty($param['groupLabel']) ? $param['groupLabel'] : '';
-        $data = [
-            'week_num' => $param['weekNum'],
-            'day_num' => $param['dayNum'],
-            'push_text' => $param['pushText'],
+        $data       = [
+            'week_num'    => $param['weekNum'],
+            'day_num'     => $param['dayNum'],
+            'push_text'   => $param['pushText'],
             'group_label' => $groupLabel
         ];
 
         $weiXin = new Weixin();
-        if (isset($param['autoId']) && $param['autoId'] != null) {
+        if (isset($param['autoId']) && $param['autoId'] != NULL) {
             $weiXin->updateCommon('t_auto_push', ['id' => $param['autoId']], $data);
 
             // 删除推送时间记录
             $weiXin->updateCommon('t_wx_pushnoticebatch',
                 [
-                    'visit_id' => $param['autoId'],
-                    'temp_id' => Constant::AUTO_VISIT_TEMPLATE,
+                    'visit_id'  => $param['autoId'],
+                    'temp_id'   => Constant::AUTO_VISIT_TEMPLATE,
                     'is_delete' => 0,
                     'op_status' => 0,
                 ],
@@ -71,7 +70,7 @@ class AutoPushController extends UserInfoController
             );
         } else {
             $data['hospital_outpatient_id'] = $this->userInfo['relOutpatientId'];
-            $param['autoId'] = $weiXin->insertCommon('t_auto_push', $data);
+            $param['autoId']                = $weiXin->insertCommon('t_auto_push', $data);
         }
 
         // 计算门诊患者的消息推送数据
@@ -80,7 +79,7 @@ class AutoPushController extends UserInfoController
             self::returnMsg(4400, [], '请选择正确的日期');
         }
 
-        $addDay -= 1;
+        $addDay        -= 1;
         $autoPushModel = new AutoPushModel();
         $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay, $groupLabel);
 
@@ -90,17 +89,25 @@ class AutoPushController extends UserInfoController
     /**
      * 方法描述 护球孕周自动推送配置列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-15 15:53:30
      * @name time
-     * @param Request $request
      */
     public function getAutoPushList(Request $request)
     {
+        $groupLabel = $request->get('groupLabel', '');
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 20);
 
-        $bloodSugarModel = new BloodSugarModel();
-        $filed = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel';
-        $result = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], $filed);
+        $where = [
+            'hospital_outpatient_id' => $this->userInfo['relOutpatientId'],
+            'is_delete'              => 0
+        ];
+        if ($groupLabel) $where['group_label'] = $groupLabel;
+
+        $filed  = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel, is_open isOpen';
+        $result = (new Weixin())->selectCommon('t_auto_push', $where, $filed, $page, $pageSize, 'is_open desc, id desc');
 
         self::returnMsg(200, $result);
     }
@@ -108,41 +115,39 @@ class AutoPushController extends UserInfoController
     /**
      * 方法描述 开启/关闭自动推送
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-15 15:58:30
      * @name time
-     * @param Request $request
      */
     public function openAutoPush(Request $request)
     {
 
-        $open = $request->post('isOpen', '');
+        $status = $request->post('isOpen', 0);
+        $id = $request->post('autoId', 0);
 
-        if ($open === '') {
-            self::returnMsg(4400);
-        }
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
 
-        $weiXin = new Weixin();
-        $count = $weiXin->countCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0]);
-        if ($count == 0) {
-            $weiXin->insertCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_open' => $open]);
+        $table = 't_auto_push';
+        $model = new Weixin();
+        if ($status == 0) {
+            $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
         } else {
-            $weiXin->updateCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
-        }
+            $template = $model->queryCommon($table, ['id' => $id], 'hospital_outpatient_id, group_label');
+            if ( !$template) self::returnMsg(4400, [], '模板获取失败');
 
-        $bloodSugarModel = new BloodSugarModel();
-        $data = $bloodSugarModel->selectCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id limitId');
-        if (!empty($data)) {
-
-            $weiXin->updateCommon('t_auto_push', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId']], ['is_open' => $open]);
-            $limitList = array_column($data, 'limitId');
-            $update = [
-                ['visit_id', 'in', $limitList],
-                ['temp_id', '=', Constant::AUTO_VISIT_TEMPLATE],
-                ['user_type', '=', 1],
+            //判断该门诊下是否有开启相同分组的模板信息
+            $cWhere = [
+                ['group_label', '=', $template['group_label']],
+                ['hospital_outpatient_id', '=', $template['hospital_outpatient_id']],
+                ['id', '<>', $id],
+                ['is_open', '=', 1],
                 ['is_delete', '=', 0],
             ];
-            $weiXin->updateCommon('t_wx_pushnoticebatch', $update, ['op_status' => $open]);
+            $row    = $model->queryCommon($table, $cWhere, 'id');
+            if ($row) self::returnMsg(831001, [], '此分组已使用其他宣教信息，开启前请先将其关闭');
+
+            $model->updateCommon($table, ['id' => $id], ['is_open' => 1]);
         }
 
         self::returnMsg();
@@ -151,15 +156,15 @@ class AutoPushController extends UserInfoController
     /**
      * 方法描述 查询自动推送开启状态
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-01-18 15:00:00
      * @name time
-     * @param Request $request
      */
     public function getAutoOpenStatus(Request $request)
     {
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen');
+        $res    = $weiXin->queryCommon('t_auto_rule', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen');
 
         $isOpen = empty($res) ? 1 : $res['isOpen'];
 
@@ -169,11 +174,11 @@ class AutoPushController extends UserInfoController
     /**
      * 方法描述 删除自动推送配置
      *
-     * @author   zhd
-     * @date ${DATE} ${TIME}
      * @param * @param Request $request
      * @name time
      * @param Request $request
+     * @author   zhd
+     * @date ${DATE} ${TIME}
      */
     public function delAutoPush(Request $request)
     {
@@ -189,8 +194,8 @@ class AutoPushController extends UserInfoController
 
         $weiXin->updateCommon('t_wx_pushnoticebatch',
             [
-                'temp_id' => Constant::AUTO_VISIT_TEMPLATE,
-                'visit_id' => $autoId,
+                'temp_id'   => Constant::AUTO_VISIT_TEMPLATE,
+                'visit_id'  => $autoId,
                 'op_status' => 0,
                 'user_type' => 1
             ], ['op_status' => 1]);

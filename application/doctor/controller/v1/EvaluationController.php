@@ -460,7 +460,8 @@ class EvaluationController extends UserInfoController
                     [
                         'group_label'       => Constant::LOW_RISK_GROUP,
                         'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                        'is_delete'         => 0
+                        'is_delete'         => 0,
+                        'is_open'         => 1
                     ], 'id, push_text pushText');
 
                 if (empty($push)) {
@@ -547,13 +548,14 @@ class EvaluationController extends UserInfoController
             self::returnMsg(4400, [], $validate->getError());
         }
 
-        $type   = !empty($param['type']) ? $param['type'] : 1;
-        $filter = [
-            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-            'is_delete'         => 0,
-            'type'              => $type,
-            'group_label'       => $param['groupLabel']//Constant::LOW_RISK_GROUP
-        ];
+        $id   = !empty($param['templateId']) ? $param['templateId'] : 0;
+        $type = !empty($param['type']) ? $param['type'] : 1;
+//        $filter = [
+//            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
+//            'is_delete'         => 0,
+//            'type'              => $type,
+//            'group_label'       => $param['groupLabel']//Constant::LOW_RISK_GROUP
+//        ];
 
         $data = [
             'doctor_id'         => $this->userInfo['id'],
@@ -564,12 +566,12 @@ class EvaluationController extends UserInfoController
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
         ];
 
-        $item = EvalPushTemplateModel::where($filter)->find();
+//        $item = EvalPushTemplateModel::where($filter)->find();
 
-        if (empty($item)) {
+        if ( !$id) {
             EvalPushTemplateModel::create($data);
         } else {
-            EvalPushTemplateModel::update($data, $filter);
+            EvalPushTemplateModel::update($data, ['id' => $id]);
         }
 
         self::returnMsg();
@@ -613,22 +615,57 @@ class EvaluationController extends UserInfoController
     {
 
         $groupLabel = $request->get('groupLabel', '');
+        $page       = $request->get('page', 1);
+        $pageSize   = $request->get('pageSize', 20);
 
         $where = [
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
             ['is_delete', '=', 0]
         ];
-
-        if ($groupLabel != '') {
-            $where[] = ['group_label', '=', $groupLabel];
-        }
+        if ($groupLabel) $where[] = ['group_label', '=', $groupLabel];
+        $field = 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel, is_open isOpen';
 
         // 查询自定义推送模板
-        $bloodSugarModel = new BloodSugarModel();
-        $template        = $bloodSugarModel->selectCommon('t_evaluation_push_template',
-            $where, 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel', 'id desc');
+        $res = (new Weixin())->selectCommon('t_evaluation_push_template',
+            $where, $field, $page, $pageSize, 'is_open desc, id desc');
 
-        self::returnMsg(200, $template);
+        self::returnMsg(200, $res);
+    }
+
+
+    /**
+     * 设置推送模板状态
+     */
+    public function setPushTemplateStatus(Request $request)
+    {
+        $id     = $request->post('templateId', 0);
+        $status = $request->post('isOpen', 0);
+
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+
+        $table = 't_evaluation_push_template';
+        $model = new Weixin();
+        if ($status == 0) {
+            $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
+        } else {
+            $template = $model->queryCommon($table, ['id' => $id], 'rel_outpatient_id, group_label');
+            if ( !$template) self::returnMsg(4400, [], '模板获取失败');
+
+            //判断该门诊下是否有开启相同分组的模板信息
+            $cWhere = [
+                ['group_label', '=', $template['group_label']],
+                ['rel_outpatient_id', '=', $template['rel_outpatient_id']],
+                ['id', '<>', $id],
+                ['is_open', '=', 1],
+                ['is_delete', '=', 0],
+            ];
+            $row    = $model->queryCommon($table, $cWhere, 'id');
+            if ($row) self::returnMsg(831001, [], '此分组已使用其他审核文案，开启前请先将其关闭');
+
+            $model->updateCommon($table, ['id' => $id], ['is_open' => 1]);
+        }
+
+        self::returnMsg();
     }
 
 }
