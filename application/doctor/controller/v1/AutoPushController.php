@@ -156,6 +156,21 @@ class AutoPushController extends UserInfoController
     }
 
     /**
+     * 获取指定模板消息内容
+     */
+    public function findAutoPush(Request $request)
+    {
+        $id = $request->get('id', 0);
+
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+
+        $field = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel';
+        $item  = (new Weixin())->queryCommon('t_auto_push', ['id' => $id], $field);
+
+        self::returnMsg(200, $item);
+    }
+
+    /**
      * 方法描述 查询自动推送开启状态
      *
      * @param Request $request

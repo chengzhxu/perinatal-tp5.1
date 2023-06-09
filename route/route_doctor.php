@@ -135,6 +135,7 @@ Route::group(
         // 获取推送模板列表
         Route::rule('/getPushTemplate', 'doctor/:version.evaluation/getPushTemplate', 'get|options');
         Route::rule('/status', 'doctor/:version.evaluation/setPushTemplateStatus', 'post|options');
+        Route::rule('/info', 'doctor/:version.evaluation/findPushTemplate', 'get|options');
 
         // 获取审核时间
         Route::rule('/getAuditNum', 'doctor/:version.evaluation/getAuditNum', 'get|options');
@@ -550,6 +551,7 @@ Route::group(['name' => ':version/doctor/autopush'], function () {
 
     // 开启/关闭自动推送
     Route::rule('openAutoPush', 'doctor/:version.autoPush/openAutoPush', 'post|options');
+    Route::rule('info', 'doctor/:version.autoPush/findAutoPush', 'get|options');
 
     // 获取孕周自动推送配置列表
     Route::rule('getAutoPushList', 'doctor/:version.autoPush/getAutoPushList', 'get|options');

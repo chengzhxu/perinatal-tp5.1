@@ -670,4 +670,19 @@ class EvaluationController extends UserInfoController
         self::returnMsg();
     }
 
+    /**
+     * 获取指定模板消息内容
+     */
+    public function findPushTemplate(Request $request)
+    {
+        $id = $request->get('id', 0);
+
+        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+
+        $field = 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel';
+        $item  = (new Weixin())->queryCommon('t_evaluation_push_template', ['id' => $id], $field);
+
+        self::returnMsg(200, $item);
+    }
+
 }
