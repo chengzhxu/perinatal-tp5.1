@@ -179,7 +179,7 @@ class SendController extends UserInfoController
         $field = 'id messageId, push_message pushMessage, pregnancy_state pregnancyState, message_title messageTitle, 
         push_event pushEvent, group_label groupLabel, illness_group illnessGroup, is_open isOpen';
 
-        $res = (new Weixin())->selectCommon('t_evaluation_push_template',
+        $res = (new Weixin())->selectCommon('t_push_custom_message',
             $where, $field, $page, $pageSize, 'is_open desc, id desc');
         foreach ($res as &$row) {
             $row['illnessGroup'] = json_decode($row['illnessGroup']);
