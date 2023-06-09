@@ -571,6 +571,21 @@ class EvaluationController extends UserInfoController
         if ( !$id) {
             EvalPushTemplateModel::create($data);
         } else {
+            $model = new Weixin();
+            $item  = $model->queryCommon('t_evaluation_push_template', ['id' => $id], 'is_open');
+            if ( !$item) self::returnMsg(4400, [], '未找到对应的数据信息');
+            if ($item['is_open'] == 1) {      //check 是否有已开启相同分组的数据
+                $cWhere = [
+                    ['group_label', '=', $param['groupLabel']],
+                    ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
+                    ['id', '<>', $id],
+                    ['is_open', '=', 1],
+                    ['is_delete', '=', 0],
+                ];
+                $row    = $model->queryCommon('t_evaluation_push_template', $cWhere, 'id');
+                if ($row) self::returnMsg(831001, [], '此分组已使用其他审核文案，保存前请先将其关闭');
+            }
+
             EvalPushTemplateModel::update($data, ['id' => $id]);
         }
 

@@ -54,6 +54,20 @@ class AutoPushController extends UserInfoController
 
         $weiXin = new Weixin();
         if (isset($param['autoId']) && $param['autoId'] != NULL) {
+            $item = $weiXin->queryCommon('t_auto_push', ['id' => $param['autoId']], 'is_open');
+            if ( !$item) self::returnMsg(4400, [], '未找到对应的数据');
+            if ($item['is_open'] == 1 && $groupLabel) {
+                $cWhere = [
+                    ['group_label', '=', $groupLabel],
+                    ['hospital_outpatient_id', '=', $this->userInfo['relOutpatientId']],
+                    ['id', '<>', $param['autoId']],
+                    ['is_open', '=', 1],
+                    ['is_delete', '=', 0],
+                ];
+                $row    = $weiXin->queryCommon('t_auto_push', $cWhere, 'id');
+                if ($row) self::returnMsg(4400, [], '此分组已使用其他宣教信息，保存前请先将其关闭');
+            }
+
             $weiXin->updateCommon('t_auto_push', ['id' => $param['autoId']], $data);
 
             // 删除推送时间记录
