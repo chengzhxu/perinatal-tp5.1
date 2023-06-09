@@ -97,7 +97,7 @@ class AutoPushController extends UserInfoController
         $autoPushModel = new AutoPushModel();
         $autoPushModel->saveAutoPushInfo($this->userInfo['relOutpatientId'], 1, $param['autoId'], Constant::AUTO_VISIT_TEMPLATE, $addDay, $groupLabel);
 
-        self::returnMsg();
+        self::returnMsg(200, ['id' => $param['autoId']]);
     }
 
     /**

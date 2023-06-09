@@ -568,11 +568,11 @@ class EvaluationController extends UserInfoController
 
 //        $item = EvalPushTemplateModel::where($filter)->find();
 
+        $model = new Weixin();
         if ( !$id) {
-            EvalPushTemplateModel::create($data);
+            $id = $model->insertCommon('t_evaluation_push_template', $data);
         } else {
-            $model = new Weixin();
-            $item  = $model->queryCommon('t_evaluation_push_template', ['id' => $id], 'is_open');
+            $item = $model->queryCommon('t_evaluation_push_template', ['id' => $id], 'is_open');
             if ( !$item) self::returnMsg(4400, [], '未找到对应的数据信息');
             if ($item['is_open'] == 1) {      //check 是否有已开启相同分组的数据
                 $cWhere = [
@@ -589,7 +589,7 @@ class EvaluationController extends UserInfoController
             EvalPushTemplateModel::update($data, ['id' => $id]);
         }
 
-        self::returnMsg();
+        self::returnMsg(200, ['id' => $id]);
     }
 
     /**
