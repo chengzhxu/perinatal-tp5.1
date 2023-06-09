@@ -461,7 +461,7 @@ class EvaluationController extends UserInfoController
                         'group_label'       => Constant::LOW_RISK_GROUP,
                         'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
                         'is_delete'         => 0,
-                        'is_open'         => 1
+                        'is_open'           => 1
                     ], 'id, push_text pushText');
 
                 if (empty($push)) {
@@ -615,6 +615,7 @@ class EvaluationController extends UserInfoController
     {
 
         $groupLabel = $request->get('groupLabel', '');
+        $status     = $request->get('isOpen', NULL);
         $page       = $request->get('page', 1);
         $pageSize   = $request->get('pageSize', 20);
 
@@ -623,6 +624,7 @@ class EvaluationController extends UserInfoController
             ['is_delete', '=', 0]
         ];
         if ($groupLabel) $where[] = ['group_label', '=', $groupLabel];
+        if (is_numeric($status)) $where[] = ['is_open', '=', $status];
         $field = 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel, is_open isOpen';
 
         // 查询自定义推送模板

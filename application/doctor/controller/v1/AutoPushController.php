@@ -97,6 +97,7 @@ class AutoPushController extends UserInfoController
     public function getAutoPushList(Request $request)
     {
         $groupLabel = $request->get('groupLabel', '');
+        $status     = $request->get('isOpen', NULL);
         $page       = $request->get('page', 1);
         $pageSize   = $request->get('pageSize', 20);
 
@@ -105,6 +106,7 @@ class AutoPushController extends UserInfoController
             'is_delete'              => 0
         ];
         if ($groupLabel) $where['group_label'] = $groupLabel;
+        if (is_numeric($status)) $where['is_open'] = $status;
 
         $filed  = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel, is_open isOpen';
         $result = (new Weixin())->selectCommon('t_auto_push', $where, $filed, $page, $pageSize, 'is_open desc, id desc');
@@ -124,7 +126,7 @@ class AutoPushController extends UserInfoController
     {
 
         $status = $request->post('isOpen', 0);
-        $id = $request->post('autoId', 0);
+        $id     = $request->post('autoId', 0);
 
         if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
 
