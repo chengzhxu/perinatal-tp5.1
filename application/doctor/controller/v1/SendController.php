@@ -166,14 +166,18 @@ class SendController extends UserInfoController
      */
     public function customMessageList(Request $request)
     {
-        $isOpen   = $request->get('isOpen', NULL);
-        $page     = $request->get('page', 1);
-        $pageSize = $request->get('pageSize', 20);
+        $isOpen         = $request->get('isOpen', NULL);
+        $page           = $request->get('page', 1);
+        $pageSize       = $request->get('pageSize', 20);
+        $pregnancyState = $request->get('pregnancyState', '');
+        $type           = $request->get('type', '');
 
         $where = [
             'is_delete'         => 0,
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
         ];
+        if ($pregnancyState) $where['pregnancy_state'] = $pregnancyState;
+        if ($type) $where['push_event'] = $type;
         if (is_numeric($isOpen)) $where['is_open'] = $isOpen;
 
         $field = 'id messageId, push_message pushMessage, pregnancy_state pregnancyState, message_title messageTitle, 
