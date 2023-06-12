@@ -768,7 +768,7 @@ class DataModel extends Model
                     result.id messageId,
                     result.consumer_id consumerId,
                     result.message_content messageContent,
-                    result.create_time sendTime,
+                    result.update_time sendTime,
                     consumerInfo.group_label groupLabel,
                     consumerInfo.real_name realName,
                     consumerInfo.last_menstrual lastMenstrual,
