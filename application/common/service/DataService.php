@@ -275,6 +275,45 @@ class DataService
 
                 return $result;
                 break;
+
+            case 'audit_template';
+                $where[] = ['result.message_type', '=', "audit_template"];
+                $obj     = $dataModel->messageCenter($where, $hospitalOutpatientId);
+                $result  = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array   = $result->toArray();
+
+                $data = $this->calculateMsgCenter($array['data']);
+
+                if ($opt == 2) return $data;
+
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
+                break;
+            case 'auto_visit_template';
+                $where[] = ['result.message_type', '=', "auto_visit_template"];
+                $where[] = ['result.message_content', 'not like', "%s%"];
+                $obj     = $dataModel->messageCenter($where, $hospitalOutpatientId);
+                $result  = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array   = $result->toArray();
+
+                $data = $this->calculateMsgCenter($array['data']);
+
+                if ($opt == 2) return $data;
+
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
+                break;
+            case 'visit_template';
+                $where[] = ['result.message_type', '=', "visit_template"];
+                $where[] = ['result.message_content', 'not like', "%s%"];
+                $obj     = $dataModel->messageCenter($where, $hospitalOutpatientId);
+                $result  = $obj->paginate($pageSize, FALSE, ['page' => $page]);
+                $array   = $result->toArray();
+
+                $data = $this->calculateMsgCenter($array['data']);
+
+                if ($opt == 2) return $data;
+
+                return ['page' => getPage($page, $pageSize, $array['total']), 'data' => $data];
+                break;
             default :
 
         }
@@ -310,6 +349,9 @@ class DataService
         if (isset($param['illnessList']) && $param['illnessList'] != NULL && is_array($param['illnessList'])) {
             // array_push($where, ['illness.illness', 'in', $param['illnessList']]);
             $where['illnessList'] = $param['illnessList'];
+        }
+        if (isset($param['realName']) && $param['realName'] != NULL) {
+            array_push($where, ['consumerInfo.real_name', 'like', "%{$param['realName']}%"]);
         }
 
         return $where;
@@ -383,6 +425,22 @@ class DataService
             }
 
             if (isset($value['groupLabel'])) $data[$item]['groupLabel'] = Constant::GROUP_LIST[$value['groupLabel']];
+        }
+
+        return $data;
+    }
+
+    private function calculateMsgCenter($data = [])
+    {
+        foreach ($data as &$row) {
+            if ( !empty($row['groupLabel'])) $row['groupLabel'] = Constant::GROUP_LIST[$row['groupLabel']];
+
+            $gestationalWeek = '';
+            if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1] && !empty($row['lastMenstrual'])) {
+                $gestationalWeek = gestationalWeek($row['lastMenstrual']);
+            }
+            $row['gestationalWeek'] = $gestationalWeek;
+            if ( !empty($row['birthDate'])) $row['age'] = birthday($row['birthDate']);
         }
 
         return $data;

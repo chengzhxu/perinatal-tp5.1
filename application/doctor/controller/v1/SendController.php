@@ -186,7 +186,7 @@ class SendController extends UserInfoController
         $res = (new Weixin())->selectCommon('t_push_custom_message',
             $where, $field, $page, $pageSize, 'is_open desc, id desc');
         foreach ($res as &$row) {
-            $row['illnessGroup'] = json_decode($row['illnessGroup']);
+            $row['illnessGroup'] = json_decode($row['illnessGroup'], TRUE);
         }
 
         self::returnMsg(200, $res);

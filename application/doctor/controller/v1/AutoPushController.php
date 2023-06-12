@@ -112,6 +112,7 @@ class AutoPushController extends UserInfoController
     {
         $groupLabel = $request->get('groupLabel', '');
         $status     = $request->get('isOpen', NULL);
+        $week       = $request->get('week', NULL);
         $page       = $request->get('page', 1);
         $pageSize   = $request->get('pageSize', 20);
 
@@ -121,6 +122,7 @@ class AutoPushController extends UserInfoController
         ];
         if ($groupLabel) $where['group_label'] = $groupLabel;
         if (is_numeric($status)) $where['is_open'] = $status;
+        if ($week) $where['week_num'] = $week;
 
         $filed  = 'id autoId, week_num weekNum, day_num dayNum, push_text pushText, group_label groupLabel, is_open isOpen';
         $result = (new Weixin())->selectCommon('t_auto_push', $where, $filed, $page, $pageSize, 'is_open desc, id desc');
