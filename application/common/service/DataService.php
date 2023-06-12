@@ -435,12 +435,13 @@ class DataService
         foreach ($data as &$row) {
             if ( !empty($row['groupLabel'])) $row['groupLabel'] = Constant::GROUP_LIST[$row['groupLabel']];
 
-            $gestationalWeek = '';
+            $gestationalWeek = 0;
             if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1] && !empty($row['lastMenstrual'])) {
                 $gestationalWeek = gestationalWeek($row['lastMenstrual']);
             }
             $row['gestationalWeek'] = $gestationalWeek;
-            if ( !empty($row['birthDate'])) $row['age'] = birthday($row['birthDate']);
+
+            $row['age'] = !empty($row['birthDate']) ? birthday($row['birthDate']) : 0;
         }
 
         return $data;
