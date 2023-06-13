@@ -32,8 +32,8 @@ class SendService
         $pushRule            = count($param['pushRule']) == 1 && $param['pushRule'][0] == Constant::ALL ? Constant::ALL : json_encode($param['pushRule'], JSON_UNESCAPED_UNICODE);
         $param['groupLabel'] = $param['groupLabel'] == '' ? Constant::ALL : $param['groupLabel'];
 
-        $table = 't_push_custom_message';
-        $data  = [
+        $table                 = 't_push_custom_message';
+        $data                  = [
             'rel_outpatient_id' => $relOutpatientId,
             'push_event'        => $param['pushEvent'],
             'pregnancy_state'   => Constant::PREGNANCY_STATE[1],
@@ -116,8 +116,9 @@ class SendService
             ['is_open', '=', 1],
             ['id', '<>', $id],
         ];
-        $table  = 't_push_custom_message';
-        $model  = new Weixin();
+        if ($groupLabel && $groupLabel != 'all') $cWhere[] = ['group_label', '=', $groupLabel];
+        $table = 't_push_custom_message';
+        $model = new Weixin();
 
         //孕前 - 同条件开启状态仅一条;    孕期 - 除全部组，同条件开启状态仅一条
         if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $groupLabel != 'all') {
