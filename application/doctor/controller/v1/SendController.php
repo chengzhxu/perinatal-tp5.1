@@ -54,8 +54,8 @@ class SendController extends UserInfoController
         $id = !empty($param['messageId']) ? $param['messageId'] : 0;
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
-            $param['pushEvent'] = $param['illnessGroup'];
-            $rt                 = $sendService->saveProgestation($id, $this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
+            if ( !empty($param['illnessGroup'])) $param['pushEvent'] = $param['illnessGroup'];
+            $rt = $sendService->saveProgestation($id, $this->userInfo['relOutpatientId'], $this->userInfo['id'], $param['pushEvent'], $param['pushMessage'], $param['illnessGroup']);
             if (is_string($rt)) self::returnMsg(4400, [], $rt);
 
             self::returnMsg(200, ['id' => $rt]);
