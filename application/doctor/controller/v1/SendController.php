@@ -118,12 +118,12 @@ class SendController extends UserInfoController
         if ($status == 0) {
             $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
         } else {
-            $field   = 'rel_outpatient_id, pregnancy_state, group_label, push_event';
+            $field   = 'rel_outpatient_id, pregnancy_state, group_label, push_event, push_rule';
             $message = $model->queryCommon($table, ['id' => $id], $field);
             if ( !$message) self::returnMsg(4400, [], '消息事件获取失败');
 
             $flag = (new SendService())->checkCustomMessageOne($message['rel_outpatient_id'], $message['push_event'],
-                $message['pregnancy_state'], $message['group_label'], $id);
+                $message['pregnancy_state'], $message['group_label'], $id, $message['push_rule']);
             if ( !$flag) self::returnMsg(4400, [], '此分组已使用其他消息文案，开启前请先将其关闭');
 
             $model->updateCommon($table, ['id' => $id], ['is_open' => 1]);

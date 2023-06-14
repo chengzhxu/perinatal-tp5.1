@@ -46,13 +46,13 @@ class SendService
         $data['message_title'] = $this->messageTitle($data['pregnancy_state'], $param['pushEvent'], $param['groupLabel'], $param['pushRule']);
 
         if (isset($param['messageId']) && $param['messageId'] != '') {
-            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open';
+            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open, push_rule';
             $item  = $this->weiXin->queryCommon($table, ['id' => $param['messageId']], $field);
             if ( !$item) return '未找到对应的事件消息';
 
             if ($item['is_open'] == 1) {
                 $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
-                    $item['pregnancy_state'], $item['group_label'], $param['messageId']);
+                    $item['pregnancy_state'], $item['group_label'], $param['messageId'], $item['push_rule']);
                 if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
             }
 
@@ -80,13 +80,13 @@ class SendService
         $data['message_title'] = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
 
         if ($id) {               //修改
-            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open';
+            $field = 'rel_outpatient_id, group_label, push_event, pregnancy_state, is_open, push_rule';
             $item  = $model->queryCommon($table, ['id' => $id], $field);
             if ( !$item) return '未找到对应的事件消息';
 
             if ($item['is_open'] == 1) {
                 $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
-                    $item['pregnancy_state'], $item['group_label'], $id);
+                    $item['pregnancy_state'], $item['group_label'], $id, $item['push_rule']);
                 if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
             }
 
@@ -106,7 +106,7 @@ class SendService
     }
 
 
-    public function checkCustomMessageOne($relOutpatientId, $pushEvent, $pregnancyState, $groupLabel, $id)
+    public function checkCustomMessageOne($relOutpatientId, $pushEvent, $pregnancyState, $groupLabel, $id, $pushRule = 'all')
     {
         $cWhere = [
             ['rel_outpatient_id', '=', $relOutpatientId],
@@ -115,8 +115,9 @@ class SendService
             ['is_delete', '=', 0],
             ['is_open', '=', 1],
             ['id', '<>', $id],
+            ['group_label', '=', $groupLabel]
         ];
-        if ($groupLabel && $groupLabel != 'all') $cWhere[] = ['group_label', '=', $groupLabel];
+        if ($pushRule == Constant::ALL) $cWhere[] = ['push_rule', '=', $pushRule];
         $table = 't_push_custom_message';
         $model = new Weixin();
 
@@ -155,13 +156,16 @@ class SendService
             ['push_event', '=', $pushEvent],
             ['pregnancy_state', '=', $pregnancyState],
             ['is_delete', '=', 0],
-            ['rule_num', 'in', [0, $ruleNum]],
+            ['is_open', '=', 1],
+//            ['rule_num', 'in', [0, $ruleNum]],
         ];
+        $field = 'push_message pushMessage, push_rule pushRule, group_label groupLabel';
 
-        $bloodSugarModel = new BloodSugarModel();
-        $data            = $bloodSugarModel->selectCommon('t_push_custom_message', $where, 'push_message pushMessage, push_rule pushRule, group_label groupLabel');
+        $model = new Weixin();
+        $data  = $model->queryCommonsOrder('t_push_custom_message', $where, $field, 'update_time desc');
 
         $message = [];
+        $tMsg    = '';
 
         if ( !empty($data)) {
             foreach ($data as $item => $value) {
@@ -170,10 +174,12 @@ class SendService
                         if (Constant::ALL == $value['pushRule']) {
                             array_push($message, $value['pushMessage']);
                         } else {
-                            $flag = $this->validate($pushRule, $value['pushRule']);
+                            $ruleArr = json_decode($value['pushRule'], TRUE);
+                            $flag    = $this->validateCustomMsg($pushRule, $ruleArr);
                             if ( !$flag) {
                                 continue;
                             } else {
+                                if (count($ruleArr) == count($pushRule)) $tMsg = $value['pushMessage'];
                                 array_push($message, $value['pushMessage']);
                             }
                         }
@@ -184,9 +190,11 @@ class SendService
                     array_push($message, $value['pushMessage']);
                 }
             }
+
+            if ( !$tMsg && $message) $tMsg = $message[0];
             Cache::store('redis')->set(
                 sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId),
-                $message ? $message[0] : '',
+                $tMsg,
                 600
             );
         } else {
@@ -204,6 +212,19 @@ class SendService
         $i = json_decode($pushRule, TRUE);
         foreach ($i as $i1 => $v1) {
             if ( !in_array($v1, $local)) {
+                return FALSE;
+            }
+        }
+
+        return TRUE;
+    }
+
+    private function validateCustomMsg($local, $pushRule)
+    {
+        if ( !$local) return FALSE;
+
+        foreach ($local as $l) {
+            if ( !in_array($l, $pushRule)) {
                 return FALSE;
             }
         }
