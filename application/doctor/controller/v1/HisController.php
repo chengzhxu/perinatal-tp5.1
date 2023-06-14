@@ -64,32 +64,6 @@ class HisController
      */
     public function consumerBpSync(Request $request)
     {
-        $arr = [
-            'hospitalCode' => 81,
-            'mobile' => '15811223344',
-            'name' => '张三',
-            'registrationNumber' => '123abc456xyz',
-            'gender' => 1,
-            'data' => [
-                '2023-04-12' => [
-                    '1001' => 5.7,
-                    '1002' => 10.6,
-                    '1003' => 7
-                ],
-                '2023-05-08' => [
-                    '1001' => 6.4,
-                    '1003' => 8.1
-                ]
-            ]
-        ];
-
-        $info = json_encode($arr, JSON_UNESCAPED_UNICODE);
-
-//        print_r($info);exit();
-
-        print_r(aesEncrypt($info, 'CPmSYhbCbBwVd6En'));exit();
-
-
         $params = $request->post();
 
         (new HisService())->syncConsumerBp($params);
