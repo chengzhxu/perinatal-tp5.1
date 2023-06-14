@@ -533,7 +533,7 @@ class EventService
             return FALSE;
         }
 
-        $data = $weiXin->queryCommon('t_push_custom_message', ['rel_outpatient_id' => $attention['attention_source'], 'push_event' => $event, 'is_delete' => 0], 'push_message pushMessage');
+        $data = $weiXin->queryCommon('t_push_custom_message', ['rel_outpatient_id' => $attention['attention_source'], 'push_event' => $event, 'is_delete' => 0, 'is_open' => 1], 'push_message pushMessage');
         // 若未设置 则推送默认文案
         if (empty($data) || $data['pushMessage'] == '') {
 
