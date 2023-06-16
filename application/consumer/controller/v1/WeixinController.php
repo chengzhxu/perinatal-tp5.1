@@ -256,12 +256,10 @@ class WeixinController
                 //$mpCardContent = $this->getSubscribeSendMsg($openid);
 
                 $msgArray = [
-                    'keyword1' => $hospitalName,
-                    'keyword2' => $outpatientName,
-                    'keyword3' => $outpatientName . '医生',
-                    'keyword4' => '以医院实体卡为准',
-                    'keyword5' => $realName,
-                    'remark'   => $contentStr
+                    'keyword1' => '以医院实体卡为准',
+                    'keyword2' => date('Y-m-d'),
+                    'keyword3' => $hospitalName,
+                    'keyword4' => $contentStr
                 ];
                 $msgRes   = BaseUtil::sendInterventionInfo($msgArray, $openid, 1, Constant::CONSUMER_REGISTER_TEMPLATE, $conInfo[0]['id']);
                 Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]-WxTmpMsg:" . json_encode($msgRes), 'log');
