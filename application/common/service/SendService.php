@@ -51,8 +51,8 @@ class SendService
             if ( !$item) return '未找到对应的事件消息';
 
             if ($item['is_open'] == 1) {
-                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
-                    $item['pregnancy_state'], $item['group_label'], $param['messageId'], $item['push_rule']);
+                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $param['pushEvent'],
+                    Constant::PREGNANCY_STATE[1], $param['groupLabel'], $param['messageId'], $pushRule );
                 if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
             }
 
