@@ -75,6 +75,7 @@ class SendService
             'push_message'  => $pushMessage,
             'update_by'     => $doctorId,
             'rule_num'      => 0,
+            'push_event'    => $pushEvent,
             'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
         ];
         $data['message_title'] = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
@@ -85,15 +86,13 @@ class SendService
             if ( !$item) return '未找到对应的事件消息';
 
             if ($item['is_open'] == 1) {
-                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $item['push_event'],
+                $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $pushEvent,
                     $item['pregnancy_state'], $item['group_label'], $id, $item['push_rule']);
                 if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
             }
-
             $model->updateCommon($table, ['id' => $id], $data);
         } else {
             $data['pregnancy_state']   = Constant::PREGNANCY_STATE[0];
-            $data['push_event']        = $pushEvent;
             $data['create_by']         = $doctorId;
             $data['group_label']       = Constant::ALL;
             $data['push_rule']         = Constant::ALL;
