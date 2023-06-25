@@ -87,7 +87,7 @@ class SendService
 
             if ($item['is_open'] == 1) {
                 $flag = $this->checkCustomMessageOne($item['rel_outpatient_id'], $pushEvent,
-                    $item['pregnancy_state'], $item['group_label'], $id, $item['push_rule']);
+                    Constant::PREGNANCY_STATE[0], Constant::ALL, $id, Constant::ALL);
                 if ( !$flag) return '此分组已使用其他消息文案，保存前请先将其关闭';
             }
             $model->updateCommon($table, ['id' => $id], $data);
