@@ -72,11 +72,14 @@ class SendService
         $model = new Weixin();
 
         $data                  = [
-            'push_message'  => $pushMessage,
-            'update_by'     => $doctorId,
-            'rule_num'      => 0,
-            'push_event'    => $pushEvent,
-            'illness_group' => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
+            'pregnancy_state'   => Constant::PREGNANCY_STATE[0],
+            'push_message'      => $pushMessage,
+            'update_by'         => $doctorId,
+            'rule_num'          => 0,
+            'group_label'       => Constant::ALL,
+            'push_rule'         => Constant::ALL,
+            'push_event'        => $pushEvent,
+            'illness_group'     => json_encode($illnessGroup, JSON_UNESCAPED_UNICODE)
         ];
         $data['message_title'] = $this->messageTitle(Constant::PREGNANCY_STATE[0], $pushEvent, Constant::ALL, Constant::ALL);
 
@@ -92,10 +95,7 @@ class SendService
             }
             $model->updateCommon($table, ['id' => $id], $data);
         } else {
-            $data['pregnancy_state']   = Constant::PREGNANCY_STATE[0];
             $data['create_by']         = $doctorId;
-            $data['group_label']       = Constant::ALL;
-            $data['push_rule']         = Constant::ALL;
             $data['rel_outpatient_id'] = $relOutpatientId;
 
             $id = $model->insertCommon($table, $data);
@@ -120,11 +120,8 @@ class SendService
         $table = 't_push_custom_message';
         $model = new Weixin();
 
-        //孕前 - 同条件开启状态仅一条;    孕期 - 除全部组，同条件开启状态仅一条
-        if ($pregnancyState == Constant::PREGNANCY_STATE[0] || $groupLabel != 'all') {
-            $row = $model->queryCommon($table, $cWhere, 'id');
-            if ($row) return FALSE;
-        }
+        $row = $model->queryCommon($table, $cWhere, 'id');
+        if ($row) return FALSE;
 
         return TRUE;
     }
