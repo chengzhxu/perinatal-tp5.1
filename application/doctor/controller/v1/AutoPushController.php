@@ -63,6 +63,8 @@ class AutoPushController extends UserInfoController
                     ['id', '<>', $param['autoId']],
                     ['is_open', '=', 1],
                     ['is_delete', '=', 0],
+                    ['week_num', '=', $param['weekNum']],
+                    ['day_num', '=', $param['dayNum']]
                 ];
                 $row    = $weiXin->queryCommon('t_auto_push', $cWhere, 'id');
                 if ($row) self::returnMsg(4400, [], '此分组已使用其他宣教信息，保存前请先将其关闭');
@@ -151,7 +153,7 @@ class AutoPushController extends UserInfoController
         if ($status == 0) {
             $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
         } else {
-            $template = $model->queryCommon($table, ['id' => $id], 'hospital_outpatient_id, group_label');
+            $template = $model->queryCommon($table, ['id' => $id], 'hospital_outpatient_id, group_label, week_num, day_num');
             if ( !$template) self::returnMsg(4400, [], '模板获取失败');
 
             //判断该门诊下是否有开启相同分组的模板信息
@@ -161,6 +163,8 @@ class AutoPushController extends UserInfoController
                 ['id', '<>', $id],
                 ['is_open', '=', 1],
                 ['is_delete', '=', 0],
+                ['week_num', '=', $template['week_num']],
+                ['day_num', '=', $template['day_num']]
             ];
             $row    = $model->queryCommon($table, $cWhere, 'id');
             if ($row) self::returnMsg(831001, [], '此分组已使用其他宣教信息，开启前请先将其关闭');
