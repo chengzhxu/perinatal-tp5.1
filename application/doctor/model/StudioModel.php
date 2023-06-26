@@ -694,7 +694,8 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
                 AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0', 'left')
+            ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0
+                AND  res.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1 ', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
