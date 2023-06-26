@@ -114,9 +114,9 @@ class SendService
             ['is_delete', '=', 0],
             ['is_open', '=', 1],
             ['id', '<>', $id],
-            ['group_label', '=', $groupLabel]
+            ['group_label', '=', $groupLabel],
+            ['push_rule', '=', $pushRule]
         ];
-        if ($pushRule == Constant::ALL) $cWhere[] = ['push_rule', '=', $pushRule];
         $table = 't_push_custom_message';
         $model = new Weixin();
 

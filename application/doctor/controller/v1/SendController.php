@@ -62,15 +62,13 @@ class SendController extends UserInfoController
         }
 
         if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
+            $param['pushRule'] = [];
+            $param['groupLabel'] = '';
             if ( !empty($param['illnessGroup'])) {
-                $param['pushEvent'] = $param['illnessGroup'][0][0];
                 if (isset($param['illnessGroup'][0][1])) {
                     $param['groupLabel'] = $param['illnessGroup'][0][1];
-                } else {
-                    $param['groupLabel'] = '';
                 }
 
-                $param['pushRule'] = [];
                 foreach ($param['illnessGroup'] as $item => $value) {
                     if (isset($value[2])) {
                         array_push($param['pushRule'], $value[2]);
