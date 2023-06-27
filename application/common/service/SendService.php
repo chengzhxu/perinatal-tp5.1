@@ -171,7 +171,12 @@ class SendService
                             array_push($message, $value['pushMessage']);
                         } else {
                             $ruleArr = json_decode($value['pushRule'], TRUE);
-                            $flag    = $this->validateCustomMsg($pushRule, $ruleArr);
+                            if ($pushRule && $ruleArr) {
+                                $flag    = $this->validateCustomMsg($pushRule, $ruleArr);
+                            } else {
+                                // 都为空时 通过
+                                $flag = TRUE;
+                            }
                             if ( !$flag) {
                                 continue;
                             } else {
@@ -186,7 +191,6 @@ class SendService
                     array_push($message, $value['pushMessage']);
                 }
             }
-
             if ( !$tMsg && $message) $tMsg = $message[0];
             Cache::store('redis')->set(
                 sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId),
