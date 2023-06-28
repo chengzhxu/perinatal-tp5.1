@@ -32,6 +32,7 @@ use app\consumer\service\BirthService;
 use app\consumer\service\PayService;
 use app\consumer\validate\ConsumerInfoValidate;
 use app\doctor\model\InterventionModel;
+use app\doctor\service\HisService;
 use app\utils\CalculatUtil;
 use app\utils\Checkout;
 use app\utils\Constant;
@@ -191,6 +192,14 @@ class AuthController extends Controller
 
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $userInfo['id']], $set);
         LogHandleModel::consumerUpdate($userInfo['id'], __METHOD__, 0, $userInfo, $set);
+
+        // 查询是否有匹配的 HIS 数据（异步）
+        $host       = Env::get('APP_ADMIN_URL') . '/v1/his/consumer/sync/register';
+        $asyncParam = [
+            'consumerId' => $userInfo['id'],
+            'mobile'     => $params['mobile']
+        ];
+        curlByPost($host, $asyncParam, [], 1);
 
         //todo 同步用户到布谷中台
         //(new MiddleService())->syncConsumerToMiddle($params['mobile']);

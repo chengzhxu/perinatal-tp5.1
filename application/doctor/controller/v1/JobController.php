@@ -31,6 +31,7 @@ use app\consumer\service\ReportCollectService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
+use app\doctor\service\HisService;
 use app\doctor\service\CageService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
@@ -926,6 +927,16 @@ class JobController
                 $wechatObj->batchUnTagging([$openid], $unTagId);
             }
         }
+    }
+
+
+    /**
+     * 完善用户 HIS 数据 （重试机制）
+    */
+    public function syncHisConsumer(){
+        (new HisService())->againSyncConsumer();
+
+        self::returnMsg();
     }
 
 

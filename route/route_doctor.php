@@ -445,6 +445,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     //驾驶舱 - 统计血糖&运动用户记录数据
     Route::rule('cage', 'doctor/:version.job/refreshCage', 'get|options');
+
+    //HIS 用户数据同步完善
+    Route::rule('hisSync', 'doctor/:version.job/syncHisConsumer', 'get|options');
 })->middleware('log');
 
 // permissions
@@ -759,4 +762,12 @@ Route::group(['name' => ':version/doctor/his'], function () {
 Route::group(['name' => ':version/doctor/tools'], function () {
     Route::rule('visit/group/send', 'doctor/:version.tools/asyncVisitGroup', 'post|options');     //随访群发异步
     Route::rule('media/voice/info', 'doctor/:version.tools/getVoice', 'get|options');     //获取公众号素材
+})->middleware(['log']);
+
+//乌兰浩特 - 用户数据对接
+Route::group(['name' => ':version/his/consumer/sync'], function () {
+    Route::rule('base', 'doctor/:version.his/consumerBaseSync', 'post|options');     //用户基础信息同步
+    Route::rule('ogtt', 'doctor/:version.his/consumerOgttSync', 'post|options');     //OGTT信息同步
+    Route::rule('bp', 'doctor/:version.his/consumerBpSync', 'post|options');     //OGTT信息同步
+    Route::rule('register', 'doctor/:version.his/registerHisPerfect', 'post|options');     //注册信息匹配完善
 })->middleware(['log']);

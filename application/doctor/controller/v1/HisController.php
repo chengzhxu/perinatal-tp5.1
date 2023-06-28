@@ -32,4 +32,55 @@ class HisController
 
         self::returnMsg($result['code'], $data, $result['msg']);
     }
+
+
+    /**
+     * HIS 用户基础信息数据同步
+     */
+    public function consumerBaseSync(Request $request)
+    {
+        $params = $request->post();
+
+        (new HisService())->syncConsumerBase($params);
+
+        self::returnMsg();
+    }
+
+
+    /**
+     * 用户 OGTT 信息同步
+     */
+    public function consumerOgttSync(Request $request)
+    {
+        $params = $request->post();
+
+        (new HisService())->syncConsumerOgtt($params);
+
+        self::returnMsg();
+    }
+
+    /**
+     * 用户血压信息同步
+     */
+    public function consumerBpSync(Request $request)
+    {
+        $params = $request->post();
+
+        (new HisService())->syncConsumerBp($params);
+
+        self::returnMsg();
+    }
+
+
+    /**
+     * 注册信息匹配完善
+     */
+    public function registerHisPerfect(Request $request)
+    {
+        $consumerId = $request->post('consumerId', 0);
+        $mobile     = $request->post('mobile', '');
+
+        (new HisService())->registerHisPerfect($consumerId, $mobile);
+    }
+
 }
