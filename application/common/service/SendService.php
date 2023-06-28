@@ -171,12 +171,7 @@ class SendService
                             array_push($message, $value['pushMessage']);
                         } else {
                             $ruleArr = json_decode($value['pushRule'], TRUE);
-                            if ($pushRule && $ruleArr) {
-                                $flag    = $this->validateCustomMsg($pushRule, $ruleArr);
-                            } else {
-                                // 都为空时 通过
-                                $flag = TRUE;
-                            }
+                            $flag    = $this->validateCustomMsg($pushRule, $ruleArr);
                             if ( !$flag) {
                                 continue;
                             } else {
@@ -221,7 +216,8 @@ class SendService
 
     private function validateCustomMsg($local, $pushRule)
     {
-        if ( !$local) return FALSE;
+        // 都为空时 返回TRUE
+        if (!$local) return !$pushRule;
 
         foreach ($local as $l) {
             if ( !in_array($l, $pushRule)) {
