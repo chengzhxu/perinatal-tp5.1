@@ -49,6 +49,7 @@ use think\Request;
 use think\Validate;
 use app\utils\YlySignService;
 use app\consumer\service\PartnerService;
+use think\facade\Env;
 
 class AuthController extends Controller
 {
