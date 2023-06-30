@@ -240,6 +240,27 @@ class HealthController extends Controller
     }
 
     /**
+     * 获取医院的商品列表
+     */
+    public function getHospitalGoodsList(Request $request)
+    {
+        $userInfo   = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $field    = ['hospital.id'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+
+        $data = [];
+        if ($hospital) $data = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'home');
+        // 没有开通服务
+        if (!$data) self::returnMsg(70001,[],'所在医院未开通商城服务');
+
+        $data = (new HospitalStoreService())->selectGoodsListByHospital($hospital['id']);
+
+        self::returnMsg(200, $data);
+    }
+
+    /**
      * 方法描述 获取健康中心列表
      *
      * @param Request $request
