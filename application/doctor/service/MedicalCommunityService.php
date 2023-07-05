@@ -79,13 +79,23 @@ class MedicalCommunityService
             'consumerId'     => '患者ID',
             'consumerName'   => '患者姓名',
             'groupLabel'     => 'GDM情况',
+            'birthDate'      => '患者出生日期',
+            'age'            => '患者年龄',
+            'pregnancyState' => '患者孕育状态',
+            'dueState'       => '患者孕育阶段',
+            'lastMenstrual'  => '末次生理期',
+            'dueDate'        => '预产期',
+            'crDate'         => '扫码日期',
+            'crTime'         => '扫码时间',
+            'regDate'        => '围产注册日期',
+            'regTime'        => '围产注册时间',
             'hospitalName'   => '所属医院',
             'departmentName' => '所属科室',
-            'mcName'         => '来源医共体',
+            'mcName'         => '来源医共体'
         ];
 
         $result = $this->getExportMcData($mcId, $hospitalId, $startData, $endData);
-
+        print_r($result);exit();
         $fileName = '医共体引流用户数据';
         $excel    = new \PHPExcel();
         $excel->setActiveSheetIndex(0);
@@ -120,6 +130,26 @@ class MedicalCommunityService
         if ( !$mcId && !$hospitalId) return [];
 
         $sql = " select cast(consumerInfo.id  as  char) as consumerId, consumerInfo.real_name as consumerName, 
+                    DATE_FORMAT(consumerInfo.birth_date,'%Y-%m-%d')  as birthDate,
+                    TIMESTAMPDIFF(YEAR,consumerInfo.birth_date,CURDATE()) as age,
+                    (case when consumerInfo.pregnancy_state='pregnant' then '孕期' 
+                        when consumerInfo.pregnancy_state='progestation' then '孕前'
+                        end) as pregnancyState,
+                    case 
+                        when consumerInfo.due_date > (curdate() + interval 280 day) then '备孕中'
+                        when consumerInfo.due_date <= (curdate() + interval 280 day) and consumerInfo.due_date > (curdate() + interval 196 day) then '孕早期'
+                        when consumerInfo.due_date <= (curdate() + interval 196 day) and consumerInfo.due_date > (curdate() + interval 91 day) then '孕中期'
+                        when consumerInfo.due_date <= (curdate() + interval 91 day) and consumerInfo.due_date > (curdate()) then '孕晚期'
+                        when consumerInfo.due_date <= (curdate()) and consumerInfo.due_date > (curdate() - interval 6 month) then '0-6个月'
+                        when consumerInfo.due_date < curdate() - interval 6 month then '6个月+'
+                        when consumerInfo.due_date is null then ''
+                    end as dueState,
+                    DATE_FORMAT(consumerInfo.last_menstrual,'%Y-%m-%d')  as lastMenstrual,
+                    DATE_FORMAT(consumerInfo.due_date,'%Y-%m-%d')  as dueDate,
+                    DATE_FORMAT(mcr.create_time,'%Y-%m-%d')  as crDate,
+                    mcr.create_time crTime,
+                    DATE_FORMAT(consumerInfo.reg_time,'%Y-%m-%d')  as regDate,
+                    consumerInfo.reg_time as regTime,
                     hospital.name as hospitalName, 
                     outpatient.outpatient_name as departmentName, mc.name as mcName
                     from t_wx_consumer_info consumerInfo 
