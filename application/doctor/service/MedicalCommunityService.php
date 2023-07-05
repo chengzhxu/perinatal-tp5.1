@@ -95,7 +95,6 @@ class MedicalCommunityService
         ];
 
         $result = $this->getExportMcData($mcId, $hospitalId, $startData, $endData);
-        print_r($result);exit();
         $fileName = '医共体引流用户数据';
         $excel    = new \PHPExcel();
         $excel->setActiveSheetIndex(0);
