@@ -18,6 +18,7 @@ class BloodSugarModel
     {
         $field = 'result.id resultId, result.record_date recordDate, 
         case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, 
+        case when right(result.base_value, 1) != 0 then result.base_value else round(result.base_value) end as baseValue,
         result.record_type indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
         result.record_target_date recordTargetDate, result.extra_type extraType, 
         result.start_time startTime, result.end_time endTime';

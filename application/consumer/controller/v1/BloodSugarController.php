@@ -859,6 +859,12 @@ class BloodSugarController
                     }
                 }
             }
+            if (isset($value['baseValue']) && $value['baseValue'] != '') {
+                if ($value['baseValue'] < 0) {
+                    self::returnMsg(4400, [], '基础值不正确');
+                }
+                $flag = 1;
+            }
         }
 
         if ($flag == 0) {
@@ -877,6 +883,9 @@ class BloodSugarController
 
             if ($item['value'] == '') {
                 $item['value'] = NULL;
+            }
+            if (!isset($value['baseValue']) || $item['baseValue'] == '' || $item['baseValue'] < 0) {
+                $item['baseValue'] = NULL;
             }
 
             $startTime = !empty($item['startTime']) ? $item['startTime'] : '';
@@ -944,7 +953,8 @@ class BloodSugarController
                 $weiXin->updateCommon(
                     't_user_record_result',
                     $where,
-                    ['record_key'         => $recordKey, 'record_value' => $item['value'], 'value_unit' => $item['valueUnit'],
+                    ['record_key'         => $recordKey, 'record_value' => $item['value'], 'base_value' => $item['baseValue'],
+                        'value_unit' => $item['valueUnit'],
                      'record_target_date' => $recordTargetDate, 'extra_type' => $extraType, 'start_time' => $startTime, 'end_time' => $endTime
                     ]
                 );
@@ -993,6 +1003,7 @@ class BloodSugarController
                             'record_date'        => $param['recordDate'],
                             'record_type'        => $item['indicatorCode'],
                             'record_value'       => $item['value'],
+                            'base_value'         => $item['baseValue'],
                             'consumer_id'        => $userInfo['id'],
                             'delivery_id'        => $birthId,
                             'value_unit'         => $item['valueUnit'],
@@ -1026,7 +1037,7 @@ class BloodSugarController
 
                         if ( !empty($isExist) && $isExist['id'] != NULL) {
                             $weiXin->updateCommon('t_user_record_result', $queryWhere,
-                                ['record_value' => $item['value'], 'value_unit' => $item['valueUnit'], 'start_time' => $startTime, 'end_time' => $endTime]);
+                                ['record_value' => $item['value'], 'base_value' => $item['baseValue'], 'value_unit' => $item['valueUnit'], 'start_time' => $startTime, 'end_time' => $endTime]);
                         } else {
 
                             // TODO 操作食物记录信息
@@ -1049,6 +1060,7 @@ class BloodSugarController
                                     'record_date'        => $param['recordDate'],
                                     'record_type'        => $item['indicatorCode'],
                                     'record_value'       => $item['value'],
+                                    'base_value'         => $item['baseValue'],
                                     'consumer_id'        => $userInfo['id'],
                                     'delivery_id'        => $birthId,
                                     'value_unit'         => $item['valueUnit'],
@@ -1081,6 +1093,7 @@ class BloodSugarController
                             [
                                 'record_key'         => $recordKey,
                                 'record_value'       => $item['value'],
+                                'base_value'         => $item['baseValue'],
                                 'value_unit'         => $item['valueUnit'],
                                 'record_target_date' => isset($item['recordTargetDate']) ? $item['recordTargetDate'] : NULL,
                                 'extra_type'         => $extraType
