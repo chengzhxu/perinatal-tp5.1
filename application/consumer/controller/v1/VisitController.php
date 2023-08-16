@@ -465,6 +465,17 @@ class VisitController
         self::returnMsg(200, $result);
     }
 
+    public function getVisitLimitInfo(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $outpatientId = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'outpatient.id');
+
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
+
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 方法描述 查询用户历史随访数量
      *
