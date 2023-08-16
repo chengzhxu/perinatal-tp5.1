@@ -512,7 +512,7 @@ class EventService
                 ['op_status', '=', 0]
             ]);
 
-        if ($num > $visitLimit['num']) {
+        if (!empty($visitLimit['num']) && $num > $visitLimit['num']) {
             return FALSE;
         }
 
