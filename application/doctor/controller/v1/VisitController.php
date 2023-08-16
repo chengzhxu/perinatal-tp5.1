@@ -959,17 +959,21 @@ class VisitController extends UserInfoController
         $param        = $request->post();
         $outpatientId = $this->userInfo['relOutpatientId'];
 
-        if ($param['num'] == '') {
+        if (empty($param['limitDay'])) {
             self::returnMsg(4400);
         }
+        $data = [['num' => $param['num']],
+            ['limit_day' => $param['limitDay']],
+            ['remark_tip' => $param['remarkTip']],
+            ['hospital_outpatient_id' => $outpatientId]];
 
         $weiXin = new Weixin();
         $count  = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
         if ($count == 0) {
-            $weiXin->insertCommon('t_visit_limit', ['num' => $param['num'], 'hospital_outpatient_id' => $outpatientId]);
+            $weiXin->insertCommon('t_visit_limit', $data);
         } else {
             $weiXin->updateCommon('t_visit_limit',
-                ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], ['num' => $param['num']]);
+                ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], $data);
         }
 
         self::returnMsg();
@@ -1012,7 +1016,7 @@ class VisitController extends UserInfoController
     public function getVisitLimitInfo(Request $request)
     {
         $weiXin = new Weixin();
-        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen, am_num amNum, pm_num pmNum');
+        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
 
         self::returnMsg(200, $result);
     }
