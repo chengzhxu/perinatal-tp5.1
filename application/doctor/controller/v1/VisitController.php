@@ -962,10 +962,10 @@ class VisitController extends UserInfoController
         if (empty($param['limitDay'])) {
             self::returnMsg(4400);
         }
-        $data = [['num' => $param['num']],
-            ['limit_day' => $param['limitDay']],
-            ['remark_tip' => $param['remarkTip']],
-            ['hospital_outpatient_id' => $outpatientId]];
+        $data = ['num' => $param['num'],
+            'limit_day' => $param['limitDay'],
+            'remark_tip' => $param['remarkTip'],
+            'hospital_outpatient_id' => $outpatientId];
 
         $weiXin = new Weixin();
         $count  = $weiXin->countCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0]);
