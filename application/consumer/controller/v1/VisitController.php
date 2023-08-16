@@ -467,8 +467,11 @@ class VisitController
 
     public function getVisitLimitInfo(Request $request)
     {
-        $userInfo = $request->userInfo;
-        $outpatientId = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'outpatient.id');
+        $outpatientId = $request->param('createBy', 0);
+        if (empty($outpatientId)) {
+            $userInfo = $request->userInfo;
+            $outpatientId = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'outpatient.id');
+        }
 
         $weiXin = new Weixin();
         $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
