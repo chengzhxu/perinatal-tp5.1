@@ -474,7 +474,7 @@ class VisitController
         }
 
         $weiXin = new Weixin();
-        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
+        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $outpatientId, 'is_delete' => 0, 'is_open' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
 
         self::returnMsg(200, $result);
     }

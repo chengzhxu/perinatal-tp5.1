@@ -1022,6 +1022,17 @@ class VisitController extends UserInfoController
     }
 
     /**
+     * 获取打开的随访限制信息
+     */
+    public function getOpenVisitLimitInfo(Request $request)
+    {
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_visit_limit', ['hospital_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0, 'is_open' => 0], 'is_open isOpen, num, limit_day limitDay, remark_tip remarkTip');
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
      * 方法描述 查询某天预约的人数
      *
      * @param

@@ -323,6 +323,9 @@ Route::group(
 
         // 获取随访限制信息
         Route::rule('/visit/getVisitLimitInfo', 'doctor/:version.visit/getVisitLimitInfo', 'get|options');
+        // 获取打开的随访限制信息
+        Route::rule('/visit/getOpenVisitLimitInfo', 'doctor/:version.visit/getOpenVisitLimitInfo', 'get|options');
+
 
         // 查询某天预约的人数
         Route::rule('/visit/getVisitNum', 'doctor/:version.visit/getVisitNumByDoctor', 'get|options');
