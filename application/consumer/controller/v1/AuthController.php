@@ -473,5 +473,28 @@ class AuthController extends Controller
 
         self::returnMsg();
     }
+
+    /**
+     * 用户注销
+     * @param Request $request
+     * @return void
+     */
+    public function cancelAccount(Request $request) {
+        $userInfo          = $request->userInfo;
+        $userModel = new WxConsumerInfoModel();
+        $wxUserModel = new WxUserInfoModel();
+        $attModel    = new AttentionModel();
+
+        $userModel->save(['is_delete' => 1], ['id' => $userInfo['id']]);
+        $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
+        $attModel->save(['is_delete' => 1], ['attention_user' => $userInfo['id']]);
+        $model = new Weixin();
+        $data = $model->queryCommon('t_wx_mp_user_info', ['openid' => $userInfo['openid'], 'is_delete' => 0], '*');
+        if (!empty($data)) {
+            $model->updateCommon('t_wx_mp_user_info', ['openid' => $userInfo['openid']], ['is_delete' => 1]);
+        }
+
+        self::returnMsg(200, [], 'success');
+    }
 }
 

@@ -40,6 +40,8 @@ Route::group(':version/consumer', function () {
         Route::rule('protocolCoincide', 'consumer/:version.auth/protocolCoincide', 'get|options');
 
         Route::rule('recodeProtocolCoincide', 'consumer/:version.auth/recodeProtocolCoincide', 'post|options');
+        // 注销用户
+        Route::rule('cancel-account', 'consumer/:version.auth/cancelAccount', 'post|options');
     });
 
     // evaluation
