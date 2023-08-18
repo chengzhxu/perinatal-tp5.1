@@ -75,7 +75,8 @@ class WechatController extends Controller
             if ($mpConfig) {
                 $mpUserWhere = [
                     'consumer_id' => $consumerId,
-                    'mp_id'       => $mpConfig['id']
+                    'mp_id'       => $mpConfig['id'],
+                    'is_delete'   => 0
                 ];
                 $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
             }
@@ -254,7 +255,8 @@ class WechatController extends Controller
 
             $mpUserWhere = [
                 'consumer_id' => $consumer['id'],
-                'mp_id'       => $this->mp_config['id']
+                'mp_id'       => $this->mp_config['id'],
+                'is_delete'   => 0
             ];
             $mpUser      = $model->queryCommon('t_wx_mp_user_info', $mpUserWhere, '*');
             Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";mpUser:" . json_encode($mpUser), 'log');

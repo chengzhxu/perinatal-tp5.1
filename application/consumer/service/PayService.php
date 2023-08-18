@@ -103,7 +103,7 @@ class PayService
                 if ( !$mpConfig) return ['code' => 610001, 'msg' => '小程序配置异常，请联系管理员'];
 
                 $mpUser = $model->queryCommon('t_wx_mp_user_info',
-                    ['consumer_id' => $params['consumerId'], 'mp_id' => $mpConfig['id']], 'openid');
+                    ['consumer_id' => $params['consumerId'], 'mp_id' => $mpConfig['id'], 'is_delete' => 0], 'openid');
                 if ( !$mpUser || empty($mpUser['openid'])) return ['code' => 610001, 'msg' => '小程序用户获取失败，请联系管理员'];
 
                 $openId = $mpUser['openid'];
