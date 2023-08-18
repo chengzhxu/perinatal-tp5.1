@@ -489,9 +489,9 @@ class AuthController extends Controller
         $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
         $attModel->save(['is_delete' => 1], ['attention_user' => $userInfo['id']]);
         $model = new Weixin();
-        $data = $model->queryCommon('t_wx_mp_user_info', ['openid' => $userInfo['openid'], 'is_delete' => 0], '*');
+        $data = $model->queryCommon('t_wx_mp_user_info', ['unionid' => $userInfo['unionid'], 'is_delete' => 0], '*');
         if (!empty($data)) {
-            $model->updateCommon('t_wx_mp_user_info', ['openid' => $userInfo['openid']], ['is_delete' => 1]);
+            $model->updateCommon('t_wx_mp_user_info', ['unionid' => $userInfo['unionid']], ['is_delete' => 1]);
         }
 
         self::returnMsg(200, [], 'success');
