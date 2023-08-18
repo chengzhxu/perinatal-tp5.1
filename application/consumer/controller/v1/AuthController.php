@@ -167,7 +167,7 @@ class AuthController extends Controller
 
             $uuid = str_replace('-', '', uuid());
             $removeMobile = $params['mobile'].'_remove_'.$uuid;
-            $userModel->save(['is_delete' => 1], ['id' => $userInfo['id'], 'mobile' => $removeMobile]);
+            $userModel->save(['is_delete' => 1, 'mobile' => $removeMobile], ['id' => $userInfo['id']]);
             $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
             $wxUserModel->save(['openid' => $userInfo['openid'], 'unionid' => $userInfo['unionid']],
                 ['id' => $userItem['user_id']]
@@ -489,7 +489,7 @@ class AuthController extends Controller
 
         $uuid = str_replace('-', '', uuid());
         $removeMobile = $userInfo['mobile'].'_remove_'.$uuid;
-        $userModel->save(['is_delete' => 1], ['id' => $userInfo['id'], 'mobile' => $removeMobile]);
+        $userModel->save(['is_delete' => 1, 'mobile' => $removeMobile], ['id' => $userInfo['id']]);
         $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
         $attModel->save(['is_delete' => 1], ['attention_user' => $userInfo['id']]);
         $model = new Weixin();
