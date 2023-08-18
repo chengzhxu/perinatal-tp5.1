@@ -157,7 +157,7 @@ class AuthController extends Controller
         }
 
         $userModel = new WxConsumerInfoModel();
-        $userItem  = $userModel->item(['mobile' => $params['mobile']], 'id,user_id,perfect_status');
+        $userItem  = $userModel->item(['mobile' => $params['mobile'], 'is_delete' => 0], 'id,user_id,perfect_status');
 
         //对接北京妇产的临时解决方案,没得办法了。。。。
         if ( !empty($userItem) && !empty($userInfo['id']) && $userItem['id'] != $userInfo['id']) {
