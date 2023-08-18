@@ -160,7 +160,7 @@ class AuthController extends Controller
         $userItem  = $userModel->item(['mobile' => $params['mobile']], 'id,user_id,perfect_status');
 
         //对接北京妇产的临时解决方案,没得办法了。。。。
-        if ( !empty($userItem) && $userItem['id'] != $userInfo['id']) {
+        if ( !empty($userItem) && !empty($userInfo['id']) && $userItem['id'] != $userInfo['id']) {
 
             $attModel    = new AttentionModel();
             $wxUserModel = new WxUserInfoModel();
