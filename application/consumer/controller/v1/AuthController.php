@@ -165,8 +165,7 @@ class AuthController extends Controller
             $attModel    = new AttentionModel();
             $wxUserModel = new WxUserInfoModel();
 
-            $uuid = str_replace('-', '', uuid());
-            $removeMobile = $params['mobile'].'_remove_'.$uuid;
+            $removeMobile = $params['mobile'].'_remove_'.time();
             $userModel->save(['is_delete' => 1, 'mobile' => $removeMobile], ['id' => $userInfo['id']]);
             $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
             $wxUserModel->save(['openid' => $userInfo['openid'], 'unionid' => $userInfo['unionid']],
@@ -487,8 +486,7 @@ class AuthController extends Controller
         $wxUserModel = new WxUserInfoModel();
         $attModel    = new AttentionModel();
 
-        $uuid = str_replace('-', '', uuid());
-        $removeMobile = $userInfo['mobile'].'_remove_'.$uuid;
+        $removeMobile = $userInfo['mobile'].'_remove_'.time();
         $userModel->save(['is_delete' => 1, 'mobile' => $removeMobile], ['id' => $userInfo['id']]);
         $wxUserModel->save(['is_delete' => 1], ['openid' => $userInfo['openid']]);
         $attModel->save(['is_delete' => 1], ['attention_user' => $userInfo['id']]);
