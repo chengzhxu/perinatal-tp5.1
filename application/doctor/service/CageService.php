@@ -189,7 +189,7 @@ class CageService
 
     private function cage($hospitalId = 0)
     {
-        $where = ['hospital.id' => $hospitalId];
+        $where = ['hospital.id' => $hospitalId, 'attention.user_type' => 2, 'consumer.perfect_time' => 1];
         $field = "count(DISTINCT consumer.id) registerCount, count(DISTINCT report.consumer_id) reportCount, count(report.id) totalReportCount";
 
         return Db::table('t_hospital')->alias('hospital')
