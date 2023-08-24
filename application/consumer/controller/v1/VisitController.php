@@ -470,7 +470,7 @@ class VisitController
         $outpatientId = $request->param('createBy', 0);
         if (empty($outpatientId)) {
             $userInfo = $request->userInfo;
-            $outpatientId = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'outpatient.id');
+            $outpatientId = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'hospitalOutpatient.id');
         }
 
         $weiXin = new Weixin();
