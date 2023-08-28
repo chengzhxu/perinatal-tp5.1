@@ -119,7 +119,6 @@ class VisitService
             1 => ['todayNum' => 0],
             2 => ['todayNum' => 0],
         ];
-        $maxNum = 1000;
 
         // 查询随访预约信息
         $visitModel = new VisitModel();
@@ -149,7 +148,7 @@ class VisitService
 
         $res = [
             'num'      => $result[1]['todayNum'] + $result[2]['todayNum'],
-            'limitNum' => $limit['num'] ? $limit['num'] : $maxNum,
+            'limitNum' => $limit['num'] ? $limit['num'] : 0,
         ];
 
         return $res;
