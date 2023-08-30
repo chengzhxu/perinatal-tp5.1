@@ -24,7 +24,7 @@ class DeviceController extends \think\Controller
         $weiXin = new Weixin();
         $data = $weiXin->queryCommonsOrder('t_device_bind_list',
             ['consumer_id' => $consumerId, 'type' => $type, 'is_delete' => 0],
-            'id, device_id deviceId, model, mac, sn', 'create_time DESC');
+            'id, device_id deviceId, model, mac, sn, params', 'create_time DESC');
 
         self::returnMsg(200, $data);
     }
@@ -42,7 +42,7 @@ class DeviceController extends \think\Controller
             'sn' => $request->param('sn', ''),
             'type' => $request->param('type', ''),
             'manufacture' => $request->param('manufacture', ''),
-            'params' => json_encode($request->param('deviceId', ''),JSON_UNESCAPED_UNICODE),
+            'params' => $request->param('params', ''),
         ];
 
         $weiXin = new Weixin();
