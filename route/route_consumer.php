@@ -125,6 +125,16 @@ Route::group(':version/consumer', function () {
         Route::rule('del', 'consumer/:version.weight/delRecord', 'post|options');
     });
 
+    // device
+    Route::group(['name' => 'device'], function () {
+        // 我的绑定的设备
+        Route::rule('boundList', 'consumer/:version.device/boundList', 'get|options');
+        // 绑定设备
+        Route::rule('bind', 'consumer/:version.device/bind', 'post|options');
+        // 删除设备
+        Route::rule('delete', 'consumer/:version.device/delete', 'post|options');
+    });
+
     // my
     Route::group(['name' => 'my'], function () {
         // 我的首页
