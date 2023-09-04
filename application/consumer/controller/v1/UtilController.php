@@ -33,7 +33,7 @@ class UtilController extends Controller
     public function goodsClick(Request $request)
     {
         $userInfo  = $request->userInfo;
-        $hospital      = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], ['hospital.id']);
+        $hospital      = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'hospital.id');
         $data = [
             'consumer_id' => $userInfo['id'],
             'hospital_id' => $hospital['id'],
