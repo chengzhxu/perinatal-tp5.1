@@ -162,6 +162,8 @@ Route::group(':version/consumer', function () {
     Route::group(['name' => 'util'], function () {
         // 商城日志
         Route::rule('store/log', 'consumer/:version.util/storeLog', 'post|options');
+        // 商品点击日志
+        Route::rule('goods/click', 'consumer/:version.util/goodsClick', 'post|options');
     });
 
     //微信jssdk
