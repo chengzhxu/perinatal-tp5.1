@@ -2,7 +2,9 @@
 
 namespace app\consumer\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
+use app\common\service\TagsService;
 use app\utils\Send;
 use think\Request;
 
@@ -51,6 +53,18 @@ class DeviceController extends \think\Controller
             'device_id' => $data['device_id'], 'is_delete' => 0],'id');
         if (empty($row)) {
             $weiXin->insertCommon('t_device_bind_list',$data);
+        }
+
+        //给用户打上 体重秤 的标签  环境不同id不同 先查
+        $tagId = $weiXin->queryCommon('t_consumer_tags', ['name' => '智能体重秤'], 'id');
+        if (!empty($tagId)) {
+            $hospital      = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'hospital.id');
+            (new TagsService())->makeConsumerTag([
+                'consumerId' => $consumerId,
+                'hospitalId' => $hospital,
+                'tagId' => $tagId,
+                'type' => 0
+            ]);
         }
         self::returnMsg(200, [],'');
     }
