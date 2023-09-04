@@ -59,12 +59,14 @@ class DeviceController extends \think\Controller
         $tagId = $weiXin->queryCommon('t_consumer_tags', ['name' => '智能体重秤'], 'id');
         if (!empty($tagId)) {
             $hospital      = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'hospital.id');
-            (new TagsService())->makeConsumerTag([
-                'consumerId' => $consumerId,
-                'hospitalId' => $hospital,
-                'tagId' => $tagId,
-                'type' => 0
-            ]);
+            try {
+                (new TagsService())->makeConsumerTag([
+                    'consumerId' => $consumerId,
+                    'hospitalId' => $hospital,
+                    'tagId' => $tagId,
+                    'type' => 0
+                ]);
+            } catch (\Exception $e) {}
         }
         self::returnMsg(200, [],'');
     }
