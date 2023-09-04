@@ -56,7 +56,7 @@ class DeviceController extends \think\Controller
         }
 
         //给用户打上 体重秤 的标签  环境不同id不同 先查
-        $tagId = $weiXin->queryCommon('t_consumer_tags', ['name' => '智能体重秤'], 'id');
+        $tagId = $weiXin->queryCommon('t_common_tags', ['name' => '智能体重秤'], 'id');
         if (!empty($tagId)) {
             $hospital      = (new HospitalModel())->findConsumerHospitalIfo($userInfo['id'], 'hospital.id');
             try {
