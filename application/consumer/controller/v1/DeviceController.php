@@ -62,8 +62,8 @@ class DeviceController extends \think\Controller
             try {
                 (new TagsService())->makeConsumerTag([
                     'consumerId' => $consumerId,
-                    'hospitalId' => $hospital,
-                    'tagId' => $tagId,
+                    'hospitalId' => $hospital['id'],
+                    'tagId' => $tagId['id'],
                     'type' => 0
                 ]);
             } catch (\Exception $e) {}
