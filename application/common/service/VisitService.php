@@ -299,6 +299,12 @@ class VisitService
                             and risk.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ";
                         foreach ($v as $v1) {
                             $rp = $rSql ? " or " : "";
+
+                            if ( !empty($v1['illnessLabel'])) {
+                                $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
+                                $rSql         .= " $rp illness.illness_label in ('{$illnessLabel}')";
+                                continue;
+                            }
                             if ($v1['type'] == Constant::ALL) {
                                 $rSql .= " $rp risk.id > 0 ";
                                 continue;
@@ -314,10 +320,6 @@ class VisitService
                                 //if ($highIllnessLabs) $groupSql .= " and illness.illness_label in ('{$highIllnessLabs}')";
                                 continue;
                             }
-                            if ( !empty($v1['illnessLabel'])) {
-                                $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
-                                $rSql         .= " $rp illness.illness_label in ('{$illnessLabel}')";
-                            }
                         }
                         if ($rSql) {
                             $rSql     = " and ( " . $rSql . ")";
@@ -332,6 +334,13 @@ class VisitService
                         $fSql = "";
                         foreach ($v as $v1) {
                             $rp = $fSql ? " or " : "";
+
+                            if ( !empty($v1['illnessLabel'])) {
+                                $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
+                                $fSql         .= " $rp illness.illness_label in ('{$illnessLabel}')";
+                                continue;
+                            }
+
                             if ($v1['type'] == Constant::ALL) {
                                 if ($k == 'ffq') {
                                     $fSql .= " $rp ffq.id > 0";
@@ -351,10 +360,6 @@ class VisitService
                                 //if ($highIllnessLabs) $groupSql .= " and illness.illness_label in ('{$highIllnessLabs}')";
                                 continue;
                             }
-                            if ( !empty($v1['illnessLabel'])) {
-                                $illnessLabel = is_array($v1['illnessLabel']) ? implode("','", $v1['illnessLabel']) : $v1['illnessLabel'];
-                                $fSql         .= " $rp illness.illness_label in ('{$illnessLabel}')";
-                            }
                         }
                         if ($fSql) {
                             $fSql     = " and (" . $fSql . ")";
@@ -369,7 +374,7 @@ class VisitService
                     $flag     = 1;
                 }
             }
-
+//            print_r($whereSql);exit();
             //孕育状态
             if ( !empty($params['pregnancyState'])) {
                 $pregnancyState    = Constant::PREGNANCY_STATE;
