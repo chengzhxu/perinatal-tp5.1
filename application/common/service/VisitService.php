@@ -340,7 +340,6 @@ class VisitService
                                 $fSql         .= " $rp illness.illness_label in ('{$illnessLabel}')";
                                 continue;
                             }
-
                             if ($v1['type'] == Constant::ALL) {
                                 if ($k == 'ffq') {
                                     $fSql .= " $rp ffq.id > 0";
@@ -402,6 +401,12 @@ class VisitService
                     $whereSql .= $pSql . " )";
                     $flag     = 1;
                 }
+            }
+
+            //患者标签
+            if ( !empty($params['tags'])) {
+                $sql .= " inner join t_consumer_tags tags on tags.consumer_id = consumer.id and tags.tag_id in ({$params['tags']})";
+                $flag     = 1;
             }
 
             //增重状态
