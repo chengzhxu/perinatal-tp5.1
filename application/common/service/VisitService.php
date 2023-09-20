@@ -375,8 +375,8 @@ class VisitService
             }
 //            print_r($whereSql);exit();
             //孕育状态
+            $pregnancyState    = Constant::PREGNANCY_STATE;
             if ( !empty($params['pregnancyState'])) {
-                $pregnancyState    = Constant::PREGNANCY_STATE;
                 $pregnancyStateArr = explode(',', $params['pregnancyState']);
                 $pSql              = "";
                 foreach ($pregnancyStateArr as $p) {
@@ -401,6 +401,12 @@ class VisitService
                     $whereSql .= $pSql . " )";
                     $flag     = 1;
                 }
+            } else {
+                // 过滤所有超过42周的患者
+                $start = 7 * 42;
+                $s = date('Y-m-d', strtotime("- {$start} days", time()));
+                $whereSql .= " and (consumer.pregnancy_state = '{$pregnancyState[0]}' or
+                 (consumer.pregnancy_state = '{$pregnancyState[1]}' and consumer.last_menstrual > '{$s}'))";
             }
 
             //患者标签
