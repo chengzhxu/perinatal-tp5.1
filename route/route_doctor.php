@@ -774,3 +774,9 @@ Route::group(['name' => ':version/his/consumer/sync'], function () {
     Route::rule('bp', 'doctor/:version.his/consumerBpSync', 'post|options');     //OGTT信息同步
     Route::rule('register', 'doctor/:version.his/registerHisPerfect', 'post|options');     //注册信息匹配完善
 })->middleware(['log']);
+
+// 血糖
+Route::group(['name' => ':version/doctor/cgm'], function () {
+    Route::rule('callback', 'doctor/:version.cgm/callback', 'post|options');
+    Route::rule('sync', 'doctor/:version.cgm/glucometerSync', 'post|options');
+})->middleware(['log']);

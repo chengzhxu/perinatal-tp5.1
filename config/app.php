@@ -250,6 +250,17 @@ return [
     //医院驾驶仓 hospitalId 加密盐
     'hospital_cage_salt'               => 'AdBpfEQjyxXeS7X7S2',
 
+    //血糖仪
+    'cgm_config'             => [
+        //硅基配置
+        'sisensing' => [
+            'appKey' => env('CGM_SISENSING_APPKEY', 'yibkkm4x3md3it7u'),
+            'secret' => env('CGM_SISENSING_SECRET', 'NNfhRBnACz3YQzhUV0r6Z0YHumMO2ecv'),
+            'sign_secret' => env('CGM_SISENSING_SIGNSECRET', 'IC5C10JIeYIuGF7b'),
+            'host' => env('CGM_SISENSING_HOST', 'https://api-open.sisensing.com')
+        ]
+    ],
+
     'hospital_group_visit_total_count' => 30,               //随访群发医院初始次数
     'hospital_group_visit_day_num'     => 300,              //随访群发医院每天可发送用户数
 

@@ -6,6 +6,7 @@ use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\common\service\TagsService;
 use app\utils\Send;
+use think\Exception;
 use think\Request;
 
 class DeviceController extends \think\Controller
@@ -35,6 +36,7 @@ class DeviceController extends \think\Controller
     {
         $userInfo   = $request->userInfo;
         $consumerId = $userInfo['id'];
+        $type = $request->param('type', '');
 
         $data = [
             'consumer_id' => $consumerId,
@@ -42,7 +44,7 @@ class DeviceController extends \think\Controller
             'model' => $request->param('model', ''),
             'mac' => $request->param('mac', ''),
             'sn' => $request->param('sn', ''),
-            'type' => $request->param('type', ''),
+            'type' => $type,
             'manufacture' => $request->param('manufacture', ''),
             'params' => $request->param('params', ''),
         ];
