@@ -8,7 +8,7 @@ use app\utils\Send;
 use think\facade\Log;
 use think\Request;
 
-class CgmController extends UserInfoController
+class CgmController
 {
     use Send;
 

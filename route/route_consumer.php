@@ -491,3 +491,8 @@ Route::group(['name' => ':version/consumer/pregnant/teach'], function () {
     //记录观看课程视频进度
     Route::rule('video/watch', 'consumer/:version.pregnantTeach/watchVideo', 'post|options');
 })->middleware(['log', 'cors', 'token']);
+
+//cgm
+Route::group(['name' => ':version/consumer/cgm'], function () {
+    Route::rule('dataByDate', 'consumer/:version.cgm/dataByDate', 'get|options');
+})->middleware(['log', 'cors', 'token']);
