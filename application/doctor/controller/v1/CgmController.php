@@ -24,28 +24,25 @@ class CgmController
         $type = $request->param('type',0);
         $content = $request->param('content');
 
-        Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ":" . json_encode($content) , 'log');
-
         $result = 'FAIL';
         if (!empty($content) && $type == 201) {
             $cgmConfig = config('app.cgm_config')['sisensing'];
-            $mySignature = md5($appId + $nonce + json_encode($content) + $cgmConfig['sign_secret']);
+            $mySignature = md5($appId . $nonce . json_encode(["content" => $content, "type" => 201]) . $cgmConfig['sign_secret']);
             //校验签名
-            if ($mySignature == $signatureApp && $content['isAuthorized']) {
-                $wx = new Weixin();
-                $row = $wx->queryCommon('t_wx_consumer_info',
-                    ['mobile' => $content['thirdBizId'], 'is_delete' => 0],
-                    'id');
-                if (!empty($row)) {
-                    $result = 'SUCCESS';
-                    $wx->insertCommon('t_glucometer_bind',
-                        ['consumer_id' => $row['id'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
-                }
+            if (strtoupper($mySignature) == $signatureApp && $content['isAuthorized']) {
+                $result = 'SUCCESS';
+                (new Weixin())->insertCommon('t_glucometer_bind',
+                    ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
+                // 成功后需要同步历史数据
             }
         }
 
         $response = self::getinstance();
         $response->create($result, 'string', 200)->send();
+    }
+
+    public function syncAllData(Request $request) {
+
     }
 
     public function glucometerSync(Request $request) {
