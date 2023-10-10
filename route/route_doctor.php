@@ -778,5 +778,5 @@ Route::group(['name' => ':version/his/consumer/sync'], function () {
 // 血糖
 Route::group(['name' => ':version/doctor/cgm'], function () {
     Route::rule('callback', 'doctor/:version.cgm/callback', 'post|options');
-    Route::rule('sync', 'doctor/:version.cgm/glucometerSync', 'post|options');
+    Route::rule('syncAllData', 'doctor/:version.cgm/syncAllData', 'post|options');
 })->middleware(['log']);

@@ -3,8 +3,10 @@
 namespace app\doctor\controller\v1;
 
 use app\common\model\Weixin;
+use app\doctor\service\CgmService;
 use app\doctor\service\DeviceService;
 use app\utils\Send;
+use think\facade\Env;
 use think\facade\Log;
 use think\Request;
 
@@ -34,6 +36,8 @@ class CgmController
                 (new Weixin())->insertCommon('t_glucometer_bind',
                     ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
                 // 成功后需要同步历史数据
+                curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
+                    ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
             }
         }
 
@@ -42,7 +46,12 @@ class CgmController
     }
 
     public function syncAllData(Request $request) {
+        $consumerId = $request->param('consumerId');
+        $type = $request->param('type');
+        $bizId = $request->param('bizId');
 
+        $result = (new CgmService())->syncAllData($consumerId, $type, $bizId);
+        self::returnMsg( $result['code'], [], $result['msg']);
     }
 
     public function glucometerSync(Request $request) {
