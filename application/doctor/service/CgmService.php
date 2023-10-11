@@ -22,11 +22,12 @@ class CgmService
             //硅基配置
             $config = $this->cgmConfig['sisensing'];
             $response = curlByPost($config['host'] . '/open/merchant/token',
-                ['appKey' => $config['appKey'], 'secret' => $config['secret']], [], 10);
+                json_encode(['appKey' => $config['appKey'], 'secret' => 'NNfhRBnACz3YQzhUV0r6Z0YHumMO2ecv']),
+                array('Content-Type: application/json'), 10);
+            $response = json_decode($response, TRUE);
             if (!empty($response) && $response['code'] == 200) {
                 $data = $response['data'];
                 $expires = intval($data['expires_in'] / 1000) - time() - 10 * 60;
-                Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ":" . json_encode($data), 'log');
                 $redis->set('cgm:sisensing:auth:access_token', $data['access_token'], $expires);
                 $accessToken = $data['access_token'];
             }
@@ -35,11 +36,6 @@ class CgmService
     }
 
     public function syncAllData($consumerId, $type = 'sisensing', $bizId ) {
-        $accessToken = $this->checkAuth();
-        if (empty($accessToken)) {
-            // 出错了
-            return ["code" => 400, "msg" => '获取设备列表失败'];
-        }
         $wx = new Weixin();
         if (empty($bizId)) {
             $row = $wx->queryCommon('t_glucometer_bind',
@@ -52,9 +48,9 @@ class CgmService
                 return ["code" => 400, "msg" => '业务资源ID为空'];
             }
         }
-
         $config = $this->cgmConfig['sisensing'];
-        $response1 = curlGet($config['host'] . '/open/device/list?pageNum=1&pageSize=100&bizId' . $bizId);
+        $response1 = curlGet($config['host'] . '/open/device/list?pageNum=1&pageSize=100&bizId=' . $bizId, $this->sisensingRequestHeader());
+        $response1 = json_decode($response1, TRUE);
         if (empty($response1) || $response1['code'] != 200) {
             // 出错退出
             return ["code" => 400, "msg" => '获取设备列表失败'];
@@ -64,13 +60,17 @@ class CgmService
                 $row = $wx ->queryCommon('t_glucometer_record',
                     ['consumer_id' => $consumerId, 'device_id' => $device['deviceId'], 'type' => $type],
                 'MAX(index) maxIndex, MIN(index) minIndex');
+                print_r($row);exit();
                 if (!empty($row)) {
-
-                    $response2 = curlGet($config['host'] . '/open/device/glucose?pageNum=1&pageSize');
+                    $response2 = curlGet($config['host'] . '/open/device/glucose?pageNum=1&pageSize', $this->sisensingRequestHeader());
                 }
             }
         }
+        return ["code" => 200, "msg" => "成功"];
+    }
 
+    function sisensingRequestHeader() {
+        return 'Authorization: ' . $this->checkAuth();
     }
 
 }

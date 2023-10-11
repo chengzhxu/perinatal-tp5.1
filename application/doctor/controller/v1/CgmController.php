@@ -33,16 +33,22 @@ class CgmController
             //校验签名
             if (strtoupper($mySignature) == $signatureApp && $content['isAuthorized']) {
                 $result = 'SUCCESS';
-                (new Weixin())->insertCommon('t_glucometer_bind',
-                    ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
-                // 成功后需要同步历史数据
-                curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
-                    ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
+                $wx = new Weixin();
+                $row = $wx->queryCommon('t_glucometer_bind',
+                    ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]],
+                '*');
+                if (empty($row)) {
+                    $wx->insertCommon('t_glucometer_bind',
+                        ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
+                    // 成功后需要同步历史数据
+                    curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
+                        ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
+                }
             }
         }
 
         $response = self::getinstance();
-        $response->create($result, 'string', 200)->send();
+        $response->create(['code' => 200, 'msg' => $result, 'timestamp' => time(), 'data' => $result], 'json', 200)->send();
     }
 
     public function syncAllData(Request $request) {
