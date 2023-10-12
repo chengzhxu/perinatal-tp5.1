@@ -3,6 +3,7 @@
 namespace app\doctor\service;
 
 use app\common\model\Weixin;
+use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
 use think\facade\Cache;
 use think\facade\Log;
@@ -132,16 +133,14 @@ class CgmService
         $bloodList = [];
         if (empty($cgmData) && empty($fingertipData)) {
             //没有cgm和新的指尖血 就读老的表
-            $blood = $wx->queryCommonsOrder('t_log_blood_sugar',
-                [
-                    ['record_date', '=', $date],
-                    ['is_delete', '=', 0],
-                    ['consumer_id', '=', $consumerId],
-                ], 'consumer_id consumerId, is_mark isMark, record_value recordValue, record_type recordType', 'update_time asc');
-            if (!empty($blood)) {
-                foreach ($blood as $i => $v) {
-                    $bloodList[$v['recordType']] = $v['recordValue'];
-                }
+            $blood = $wx->queryBySql("SELECT result.id resultId, result.record_date recordDate, 
+        case when right(result.record_value, 1) != 0 then result.record_value else round(result.record_value) end as value, 
+        case when right(result.base_value, 1) != 0 then result.base_value else round(result.base_value) end as baseValue,
+        indicator.indicator_code indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
+        result.record_target_date recordTargetDate, result.extra_type extraType, 
+        result.start_time startTime, result.end_time endTime FROM t_user_indicator indicator LEFT JOIN t_user_record_result result ON indicator.indicator_code = result.record_type AND result.is_delete = 0 AND result.op_status = 0 AND result.consumer_id = {$consumerId} AND record_date = '{$date}' WHERE indicator.report_code = 'blood_sugar_record' AND indicator.is_delete = 0 AND indicator.op_status = 0 ");
+            foreach ($blood as $v) {
+                $bloodList[$v['indicatorCode']] = $v;
             }
         }
 //        else if (!empty($cgmData)) {
