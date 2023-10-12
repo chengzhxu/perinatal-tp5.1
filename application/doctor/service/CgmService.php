@@ -127,7 +127,7 @@ class CgmService
         $startTime = $date . '00:00:00';
         $endTime = $date . '23:59:59';
         $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM t_glucometer_record WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
-        $fingertipData = $wx->queryBySql("SELECT `value`, record_time recordTime FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
+        $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
 //        $cgmNumData = [];
         $bloodList = [];
         if (empty($cgmData) && empty($fingertipData)) {
