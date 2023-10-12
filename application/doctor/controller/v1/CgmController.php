@@ -19,11 +19,11 @@ class CgmController
      */
     public function callback(Request $request)
     {
-        $appId = $request->header('appId','');
-        $nonce = $request->header('nonce','');
-        $signatureApp = $request->header('signature-app','');
+        $appId = $request->header('appId', '');
+        $nonce = $request->header('nonce', '');
+        $signatureApp = $request->header('signature-app', '');
 
-        $type = $request->param('type',0);
+        $type = $request->param('type', 0);
         $content = $request->param('content');
 
         $result = 'FAIL';
@@ -36,7 +36,7 @@ class CgmController
                 $wx = new Weixin();
                 $row = $wx->queryCommon('t_glucometer_bind',
                     ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]],
-                '*');
+                    '*');
                 if (empty($row)) {
                     $wx->insertCommon('t_glucometer_bind',
                         ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
@@ -51,18 +51,20 @@ class CgmController
         $response->create(['code' => 200, 'msg' => $result, 'timestamp' => time(), 'data' => $result], 'json', 200)->send();
     }
 
-    public function syncAllData(Request $request) {
+    public function syncAllData(Request $request)
+    {
         $consumerId = $request->param('consumerId');
-        $type = $request->param('type');
+        $type = $request->param('type', 'sisensing');
         $bizId = $request->param('bizId');
 
         $result = (new CgmService())->syncAllData($consumerId, $type, $bizId);
-        self::returnMsg( $result['code'], [], $result['msg']);
+        self::returnMsg($result['code'], [], $result['msg']);
     }
 
-    public function glucometerSync(Request $request) {
-        $userId = $request->param('userId','');
-        $dataList = $request->param('dataList',array());
+    public function glucometerSync(Request $request)
+    {
+        $userId = $request->param('userId', '');
+        $dataList = $request->param('dataList', array());
 
         $result = (new DeviceService())->glucometerDataSync($userId, $dataList);
 

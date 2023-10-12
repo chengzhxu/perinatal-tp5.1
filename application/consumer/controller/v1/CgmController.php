@@ -2,23 +2,20 @@
 
 namespace app\consumer\controller\v1;
 
+use app\doctor\service\CgmService;
 use think\Request;
+use \think\Controller;
 
-class CgmController extends \think\Controller
+class CgmController extends Controller
 {
-    public function dataByDate(Request $request) {
-        $date = $request->param('date','');
-        $userInfo   = $request->userInfo;
+    public function dataByDate(Request $request)
+    {
+        $date = $request->param('date', date('Y.m.d'));
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        // 返回内容
-        // 用户手机号
-        // 从硅基获取最新数据
-        // 获取指尖血糖数据
-        // 获取老的血糖数据 正常异常次数
-        // 获取cgm血糖数据
-        // 授权的品牌数组
-
+        $result = (new CgmService())->getDataByDate($consumerId, $date);
+        self::returnMsg($result['code'], $result['data'], $result['msg']);
         // insert ignore into
     }
 }

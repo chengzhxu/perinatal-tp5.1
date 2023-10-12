@@ -15,9 +15,11 @@ class CgmService
     {
         $this->cgmConfig = config('app.cgm_config');
     }
-    public function checkAuth() {
-        $redis    = Cache::store('redis');
-        $accessToken   = $redis->get('cgm:sisensing:auth:access_token');
+
+    public function checkAuth()
+    {
+        $redis = Cache::store('redis');
+        $accessToken = $redis->get('cgm:sisensing:auth:access_token');
         if (empty($accessToken)) {
             //硅基配置
             $config = $this->cgmConfig['sisensing'];
@@ -35,7 +37,8 @@ class CgmService
         return $accessToken;
     }
 
-    public function syncAllData($consumerId, $type = 'sisensing', $bizId ) {
+    public function syncAllData($consumerId, $type, $bizId)
+    {
         $wx = new Weixin();
         if (empty($bizId)) {
             $row = $wx->queryCommon('t_glucometer_bind',
@@ -48,7 +51,7 @@ class CgmService
                 return ["code" => 400, "msg" => '业务资源ID为空'];
             }
         }
-        $config = $this->cgmConfig['sisensing'];
+        $config = $this->cgmConfig[$type];
         $response1 = curlGet($config['host'] . '/open/device/list?pageNum=1&pageSize=100&bizId=' . $bizId, $this->sisensingRequestHeader());
         $response1 = json_decode($response1, TRUE);
         if (empty($response1) || $response1['code'] != 200) {
@@ -57,20 +60,96 @@ class CgmService
         }
         if (!empty($response1['data']['records'])) {
             foreach ($response1['data']['records'] as $device) {
-                $row = $wx ->queryCommon('t_glucometer_record',
-                    ['consumer_id' => $consumerId, 'device_id' => $device['deviceId'], 'type' => $type],
-                'MAX(index) maxIndex, MIN(index) minIndex');
-                print_r($row);exit();
-                if (!empty($row)) {
-                    $response2 = curlGet($config['host'] . '/open/device/glucose?pageNum=1&pageSize', $this->sisensingRequestHeader());
+                $maxIndex = $wx->queryBySql("SELECT MAX(`index`) maxIdx from t_glucometer_record WHERE consumer_id = {$consumerId} AND device_id = '{$device['deviceId']}' AND `type` = '{$type}'");
+                if (empty($maxIndex['maxIdx']) || $maxIndex['maxIdx'] < $device['index']) {
+                    $startIdx = empty($maxIndex['maxIdx']) ? 60 : $maxIndex['maxIdx'];
+                    $response2 = curlGet($config['host'] . '/open/device/glucose?pageNum=1&pageSize=50000&deviceId=' . $device['deviceId'] . '&index=' . $startIdx . '&bizId=' . $bizId, $this->sisensingRequestHeader());
+                    $response2 = json_decode($response2, TRUE);
+                    if (empty($response2) || $response2['code'] != 200) {
+                        return ["code" => 400, "msg" => '获取数据失败'];
+                    }
+                    if (!empty($response2['data']['records'])) {
+                        foreach ($response2['data']['records'] as $record) {
+                            $date = date('Y-m-d H:i:s', floor($record['t'] / 1000));
+                            $wx->queryBySql("INSERT IGNORE INTO t_glucometer_record (`consumer_id`, `device_id`, `value`, `index`, `trend`, `ast`, `time`, `type`) VALUES ({$consumerId}, '{$device['deviceId']}', {$record['v']}, {$record['i']}, {$record['s']}, {$record['ast']}, '{$date}', '{$type}')");
+                        }
+                    }
                 }
             }
         }
         return ["code" => 200, "msg" => "成功"];
     }
 
-    function sisensingRequestHeader() {
+    function sisensingRequestHeader()
+    {
         return 'Authorization: ' . $this->checkAuth();
     }
 
+    function ayncLastData($consumerId, $brands)
+    {
+        foreach ($brands as $brand) {
+            $config = $this->cgmConfig[$brand['type']];
+            $response = curlGet($config['host'] . '/open/device/list?pageNum=1&pageSize=100&bizId=' . $brand['biz_id'], $this->sisensingRequestHeader());
+            $response = json_decode($response, TRUE);
+            if (!empty($response) && $response['code'] == 200 && !empty($response['data']['records'])) {
+                $device = $response['data']['records'][0];
+                $wx = new Weixin();
+                $row = $wx->queryCommon('t_glucometer_record',
+                    ['consumer_id' => $consumerId, 'device_id' => $device['deviceId'], 'type' => $brand['type']],
+                    'MAX(`index`) maxIndex');
+                if (empty($row['maxIndex']) || $row['maxIndex'] < $device['index']) {
+                    $startIdx = empty($row['maxIndex']) ? 60 : $row['maxIndex'];
+                    $response = curlGet($config['host'] . '/open/device/glucose?pageNum=1&pageSize=50000&deviceId=' . $device['deviceId'] . '&index=' . $startIdx . '&bizId=' . $brand['biz_id'],
+                        $this->sisensingRequestHeader());
+                    $response = json_decode($response, TRUE);
+                    if (!empty($response['data']['records'])) {
+                        foreach ($response['data']['records'] as $record) {
+                            $date = date('Y-m-d H:i:s', floor($record['t'] / 1000));
+                            $wx->queryBySql("INSERT IGNORE INTO t_glucometer_record (`consumer_id`, `device_id`, `value`, `index`, `trend`, `ast`, `time`, `type`) VALUES ({$consumerId}, '{$device['deviceId']}', {$record['v']}, {$record['i']}, {$record['s']}, {$record['ast']}, '{$date}', '{$brand['type']}')");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public function getDataByDate($consumerId, $date)
+    {
+        $wx = new Weixin();
+        $brands = $wx->queryCommonsOrder('t_glucometer_bind', ['consumer_id' => $consumerId, 'state' => 0], '*', 'update_time asc');
+        $brandTypes = array();
+        if (!empty($brands)) {
+            $this->ayncLastData($consumerId, $brands);
+            foreach ($brands as $brand) {
+                array_push($brandTypes, $brand['type']);
+            }
+        }
+        $startTime = $date . '00:00:00';
+        $endTime = $date . '23:59:59';
+        $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM t_glucometer_record WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
+        $fingertipData = $wx->queryBySql("SELECT `value`, record_time recordTime FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
+//        $cgmNumData = [];
+        $bloodList = [];
+        if (empty($cgmData) && empty($fingertipData)) {
+            //没有cgm和新的指尖血 就读老的表
+            $blood = $wx->queryCommonsOrder('t_log_blood_sugar',
+                [
+                    ['record_date', '=', $date],
+                    ['is_delete', '=', 0],
+                    ['consumer_id', '=', $consumerId],
+                ], 'consumer_id consumerId, is_mark isMark, record_value recordValue, record_type recordType', 'update_time asc');
+            if (!empty($blood)) {
+                foreach ($blood as $i => $v) {
+                    $bloodList[$v['recordType']] = $v['recordValue'];
+                }
+            }
+        }
+//        else if (!empty($cgmData)) {
+//            $abnormalCount = $wx->countCommon('t_glucometer_record', [['consumerId', '=', $consumerId], ['time', '>=', $startTime], ['time', '<=', $endTime], ['ast', '>=', 5], ['ast', '<=', 6]]);
+//            $normalCount = $wx->countCommon('t_glucometer_record', [['consumerId', '=', $consumerId], ['time', '>=', $startTime], ['time', '<=', $endTime], ['ast', '=', 1]]);
+//            $cgmNumData['normalCnt'] = $normalCount;
+//            $cgmNumData['abnormalCnt'] = $abnormalCount;
+//        }
+        return ['code' => 200, 'msg' => 'success', 'data' => ['consumerId' => $consumerId, 'brandTypes' => $brandTypes, 'cgmList' => $cgmData, 'fingerTipList' => $fingertipData, 'oldData' => $bloodList]];
+    }
 }
