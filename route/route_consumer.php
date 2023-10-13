@@ -495,4 +495,5 @@ Route::group(['name' => ':version/consumer/pregnant/teach'], function () {
 //cgm
 Route::group(['name' => ':version/consumer/cgm'], function () {
     Route::rule('dataByDate', 'consumer/:version.cgm/dataByDate', 'get|options');
+    Route::rule('brands', 'consumer/:version.cgm/brandList', 'get|options');
 })->middleware(['log', 'cors', 'token']);
