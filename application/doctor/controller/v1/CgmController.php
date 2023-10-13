@@ -34,16 +34,10 @@ class CgmController
             if (strtoupper($mySignature) == $signatureApp && $content['isAuthorized']) {
                 $result = 'SUCCESS';
                 $wx = new Weixin();
-                $row = $wx->queryCommon('t_glucometer_bind',
-                    ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]],
-                    '*');
-                if (empty($row)) {
-                    $wx->insertCommon('t_glucometer_bind',
-                        ['consumer_id' => $content['thirdBizId'], 'type' => 'sisensing', 'biz_id' => $content['bizIds'][0]]);
-                    // 成功后需要同步历史数据
-                    curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
-                        ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
-                }
+                $wx->queryBySql("INSERT INTO t_glucometer_bind (consumer_id, `type`, biz_id, `state`) VALUES ({$content['thirdBizId']}, 'sisensing', '{$content['bizIds'][0]}', 0) ON DUPLICATE KEY UPDATE `state` = VALUES(`state`)");
+                // 成功后需要同步历史数据
+                curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
+                    ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
             }
         }
 

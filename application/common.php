@@ -42,7 +42,7 @@ function httpRequest($url, $method = 'GET', $fields = [])
     if ($method != 'GET') {
         $hadFile = FALSE;
         curl_setopt($ch, CURLOPT_POST, TRUE);
-        if ( !empty($fields)) {
+        if (!empty($fields)) {
 
             if (is_array($fields)) {
                 /* 支持文件上传 */
@@ -52,7 +52,7 @@ function httpRequest($url, $method = 'GET', $fields = [])
                     foreach ($fields as $key => $value) {
                         if ($this->isPostHasFile($value)) {
                             $fields[$key] = new \CURLFile(realpath(ltrim($value, '@')));
-                            $hadFile      = TRUE;
+                            $hadFile = TRUE;
                         }
                     }
                 } else if (defined('CURLOPT_SAFE_UPLOAD')) {
@@ -66,7 +66,7 @@ function httpRequest($url, $method = 'GET', $fields = [])
                     }
                 }
             }
-            $fields = ( !$hadFile && is_array($fields)) ? http_build_query($fields) : $fields;
+            $fields = (!$hadFile && is_array($fields)) ? http_build_query($fields) : $fields;
             curl_setopt($ch, CURLOPT_POSTFIELDS, $fields);
         }
     }
@@ -91,7 +91,7 @@ function curlGet($url, $header = "")
 {
 
     $headerFinal = (is_array($header)) ? $header : [$header];
-    $curl        = curl_init();
+    $curl = curl_init();
     curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'GET');
     curl_setopt($curl, CURLOPT_URL, $url);
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headerFinal);
@@ -114,19 +114,19 @@ function curlFile($url, $data, $file, $header = [], $timeOut = 20)
     $data = array_merge($data, ['file' => new CURLFILE($file)]);
     $curl = curl_init();
     curl_setopt_array($curl, [
-        CURLOPT_URL            => $url,
+        CURLOPT_URL => $url,
         CURLOPT_RETURNTRANSFER => TRUE,
-        CURLOPT_ENCODING       => "",
-        CURLOPT_MAXREDIRS      => 10,
-        CURLOPT_TIMEOUT        => $timeOut,
+        CURLOPT_ENCODING => "",
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => $timeOut,
         CURLOPT_FOLLOWLOCATION => TRUE,
-        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST  => "POST",
-        CURLOPT_POSTFIELDS     => $data,
-        CURLOPT_HTTPHEADER     => $header
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => "POST",
+        CURLOPT_POSTFIELDS => $data,
+        CURLOPT_HTTPHEADER => $header
     ]);
 
-    $data  = curl_exec($curl);
+    $data = curl_exec($curl);
     $error = curl_errno($curl);
     if ($error) {
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . ";url:" . $url . ";return:" . $error, 'log');
@@ -156,8 +156,8 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
     $header = empty($header) ? [] : $header;
     //支持json数据数据提交
     if ($data_type == 'json') {
-        $post_data   = json_encode($post_data);
-        $header      = array_merge(
+        $post_data = json_encode($post_data);
+        $header = array_merge(
             $header,
             [
                 'Content-Type: app/json; charset=utf-8',
@@ -167,7 +167,7 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
         $post_string = $post_data;
     } else {
         if ($data_type == 'raw') {
-            $header      = array_merge(
+            $header = array_merge(
                 $header,
                 [
                     'X-AjaxPro-Method:ShowList',
@@ -178,8 +178,8 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
             $post_string = $post_data;
         } else {
             if ($data_type == 'raw+json') {
-                $post_data   = json_encode($post_data);
-                $header      = array_merge(
+                $post_data = json_encode($post_data);
+                $header = array_merge(
                     $header,
                     [
                         'X-AjaxPro-Method:ShowList',
@@ -208,7 +208,7 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
     curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
     curl_setopt($ch, CURLOPT_HTTPHEADER, $header); //模拟的header头
-    $result  = curl_exec($ch);
+    $result = curl_exec($ch);
     $errorno = curl_errno($ch);
 
     if ($errorno) {
@@ -225,7 +225,7 @@ function curlPost($url, $post_data = [], $header = "", $data_type = "", $timeout
     return $result;
 }
 
-if ( !function_exists('curlByPost')) {
+if (!function_exists('curlByPost')) {
     function curlByPost($url, $param, $header = [], $timeOut = 20)
     {
         $ch = curl_init();
@@ -239,7 +239,7 @@ if ( !function_exists('curlByPost')) {
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
         }
 
-        if ( !empty($header)) {
+        if (!empty($header)) {
             curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
         }
 
@@ -278,7 +278,7 @@ function curlRequest($url, $method, $headers, $params)
     if (empty($headers)) {
         $headers = ['Content-type: text/json'];
     } else {
-        if ( !is_array($headers)) {
+        if (!is_array($headers)) {
             parse_str($headers, $headers);
         }
     }
@@ -312,7 +312,7 @@ function curlRequest($url, $method, $headers, $params)
     }
     // getting response from server
     $response = curl_exec($ch);
-    $errorno  = curl_errno($ch);
+    $errorno = curl_errno($ch);
     if ($errorno) {
         return ['error' => '请求错误', 'errorno' => $errorno, 'errmsg' => curl_error($ch)];
     }
@@ -340,17 +340,17 @@ function curlRequest($url, $method, $headers, $params)
 function margeArray($arr)
 {
 
-    if ( !empty($arr)) {
+    if (!empty($arr)) {
         if (is_array($arr)) {
             $data = $arr;
 
         } else {
             $array = $arr->toArray();
-            $data  = [
+            $data = [
                 'page' => [
-                    'page'      => isset($array['current_page']) ? $array['current_page'] : NULL,
-                    'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : NULL,
-                    'total'     => isset($array['total']) ? $array['total'] : NULL,
+                    'page' => isset($array['current_page']) ? $array['current_page'] : NULL,
+                    'pageSize' => isset($array['per_page']) ? (int)$array['per_page'] : NULL,
+                    'total' => isset($array['total']) ? $array['total'] : NULL,
                     'totalPage' => isset($array['last_page']) ? $array['last_page'] : NULL,
                 ],
                 'data' => $array['data'],
@@ -375,17 +375,17 @@ function margeArray($arr)
 function margeArrayToCamelCase($arr)
 {
 
-    if ( !empty($arr)) {
+    if (!empty($arr)) {
         if (is_array($arr)) {
             $data = $arr;
 
         } else {
             $array = $arr->toArray();
-            $data  = [
+            $data = [
                 'page' => [
-                    'page'      => isset($array['current_page']) ? $array['current_page'] : NULL,
-                    'pageSize'  => isset($array['per_page']) ? (int)$array['per_page'] : NULL,
-                    'total'     => isset($array['total']) ? $array['total'] : NULL,
+                    'page' => isset($array['current_page']) ? $array['current_page'] : NULL,
+                    'pageSize' => isset($array['per_page']) ? (int)$array['per_page'] : NULL,
+                    'total' => isset($array['total']) ? $array['total'] : NULL,
                     'totalPage' => isset($array['last_page']) ? $array['last_page'] : NULL,
                 ],
                 'data' => \app\utils\CommonUtil::camelCase($array['data']),
@@ -404,7 +404,7 @@ function margeArrayToCamelCase($arr)
 function querySendMsg($openid, $paramsArr)
 {
     // 继续组装查询参数
-    $array      = [
+    $array = [
         ['wechat_code', '=', $paramsArr['wechat_code']],
         ['push_type', '=', $paramsArr['push_type']],
         ['is_delete', '=', 0],
@@ -413,7 +413,7 @@ function querySendMsg($openid, $paramsArr)
         ['push_end_time', '>=', date('Y-m-d H:i:s', time())],
     ];
     $contentRes = model('Weixin')->queryCommon('t_wx_push_rule', $array, 'id,push_content', 1);
-    if ( !empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
+    if (!empty($contentRes) && $contentRes['push_content'] != NULL) { // 查得到
         $content = $contentRes['push_content'];
     } else {
         $content = ' ';
@@ -428,9 +428,9 @@ function querySendMsg($openid, $paramsArr)
 function getPage($page, $pageSize, $total)
 {
     return $pageObj = [
-        'page'      => $page,
-        'pageSize'  => $pageSize,
-        'total'     => (int)$total,
+        'page' => $page,
+        'pageSize' => $pageSize,
+        'total' => (int)$total,
         'totalPage' => ceil($total / $pageSize),
     ];
 }
@@ -449,17 +449,17 @@ function getPage($page, $pageSize, $total)
 function birthday($birthday, $symbol = '-', $currentTime = '')
 {
     $unixTime = strtotime($birthday);
-    if ( !$unixTime) return '';
+    if (!$unixTime) return '';
 
     list($by, $bm, $bd) = explode($symbol, $birthday);
 
     if ($currentTime) {
-        $cm  = date('n', $currentTime);
-        $cd  = date('j', $currentTime);
+        $cm = date('n', $currentTime);
+        $cd = date('j', $currentTime);
         $age = date('Y', $currentTime) - $by - 1;
     } else {
-        $cm  = date('n');
-        $cd  = date('j');
+        $cm = date('n');
+        $cd = date('j');
         $age = date('Y') - $by - 1;
     }
 
@@ -514,9 +514,9 @@ function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
     if ($last == $curr) {
         return $isStr ? '0' . Constant::WEEK_DAY . '1' . Constant::DAY : [0, 0];
     }
-    $time   = $curr - $last;
+    $time = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17
-    $day    = $dayAll % Constant::WEEK; //3
+    $day = $dayAll % Constant::WEEK; //3
     if ($day == 0) $day = 7;
     $week = ($dayAll - $day) / Constant::WEEK; //2
 
@@ -529,7 +529,7 @@ function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
     }
     if ($week >= 42) {
         $week = 42;
-        $day  = 0;
+        $day = 0;
     }
 
     if ($isStr) return $week . Constant::WEEK_DAY . $day . Constant::DAY;
@@ -540,7 +540,7 @@ function gestationalWeek($lastMenstrual, $currTime = '', $isStr = TRUE)
 function gestationalAge($birthDay, $targetDate)
 {
     $confinementTime = strtotime($birthDay);
-    $targetTime      = strtotime($targetDate);
+    $targetTime = strtotime($targetDate);
     if ($confinementTime > $targetTime) {
         return [0, 0, 0];
     }
@@ -549,15 +549,15 @@ function gestationalAge($birthDay, $targetDate)
         return [0, 0, 1];
     }
 
-    $confinementDay   = date('d', $confinementTime);
+    $confinementDay = date('d', $confinementTime);
     $confinementMonth = date('m', $confinementTime);
-    $confinementYear  = date('Y', $confinementTime);
+    $confinementYear = date('Y', $confinementTime);
 
-    $targetDay   = date('d', $targetTime);
+    $targetDay = date('d', $targetTime);
     $targetMonth = date('m', $targetTime);
-    $targetYear  = date('Y', $targetTime);
+    $targetYear = date('Y', $targetTime);
 
-    $days   = 0;
+    $days = 0;
     $months = 0;
     //计算年
     $years = $targetYear - $confinementYear;
@@ -565,7 +565,7 @@ function gestationalAge($birthDay, $targetDate)
     //计算月
     if ($targetMonth < $confinementMonth) {
         $months = (12 - $confinementMonth) + $targetMonth;
-        $years  -= 1;
+        $years -= 1;
     } else {
         $months = $targetMonth - $confinementMonth;
     }
@@ -582,7 +582,7 @@ function gestationalAge($birthDay, $targetDate)
         if ($targetMonth == 1) {
             $targetMonthDay = 31;
         } else {
-            $lastmonth      = ($targetMonth - 1);
+            $lastmonth = ($targetMonth - 1);
             $targetMonthDay = date('t', strtotime(date('Y-' . $lastmonth . '-01')));
         }
 
@@ -597,7 +597,7 @@ function gestationalAge($birthDay, $targetDate)
 
     if ($months < 0) {
         $months = 12 + $months;
-        $years  -= 1;
+        $years -= 1;
     }
 
     //首月天数+1
@@ -615,9 +615,9 @@ function week($lastMenstrual, $currTime = '', $flag = 0)
     if ($last == $curr) {
         return 1;
     }
-    $time   = $curr - $last;
+    $time = $curr - $last;
     $dayAll = $time / Constant::TWO_HOURS + 1; //17
-    $day    = $dayAll % Constant::WEEK; //3
+    $day = $dayAll % Constant::WEEK; //3
     if ($day == 0) $day = 7;
     $week = ($dayAll - $day) / Constant::WEEK; //2
 
@@ -630,7 +630,7 @@ function week($lastMenstrual, $currTime = '', $flag = 0)
     }
     if ($week >= 42) {
         $week = 42;
-        $day  = 0;
+        $day = 0;
     }
     if ($day !== 0 && $flag == 0) {
         $week++;
@@ -664,7 +664,7 @@ function xml2Array($xml)
     //禁止引用外部xml实体
     libxml_disable_entity_loader(TRUE);
     $xmlstring = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
-    $val       = json_decode(json_encode($xmlstring), TRUE);
+    $val = json_decode(json_encode($xmlstring), TRUE);
 
     return $val;
 
@@ -676,7 +676,7 @@ function xml2Array($xml)
 function randomkeys($length = 20, $number = FALSE)
 {
     $pattern = $number ? '1234567890' : '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
-    $key     = '';
+    $key = '';
     for ($i = 0; $i < $length; $i++) {
         $key .= $pattern[mt_rand(0, strlen($pattern) - 1)];
     }
@@ -690,9 +690,9 @@ function randomkeys($length = 20, $number = FALSE)
 function arrayPlusOne($array)
 {
     $arrayNum = count($array);
-    $i        = 1;
-    $j        = 0;
-    $target   = [];
+    $i = 1;
+    $j = 0;
+    $target = [];
     while ($i <= $arrayNum) {
         $target[$arrayNum - $j] = $array[$arrayNum - $i];
         $i++;
@@ -705,11 +705,11 @@ function arrayPlusOne($array)
 function uuid()
 {
     $chars = md5(uniqid(mt_rand(), TRUE) . time());
-    $uuid  = substr($chars, 0, 8) . '-';
-    $uuid  .= substr($chars, 8, 4) . '-';
-    $uuid  .= substr($chars, 12, 4) . '-';
-    $uuid  .= substr($chars, 16, 4) . '-';
-    $uuid  .= substr($chars, 20, 12);
+    $uuid = substr($chars, 0, 8) . '-';
+    $uuid .= substr($chars, 8, 4) . '-';
+    $uuid .= substr($chars, 12, 4) . '-';
+    $uuid .= substr($chars, 16, 4) . '-';
+    $uuid .= substr($chars, 20, 12);
 
     return $uuid;
 }
@@ -729,7 +729,7 @@ function uuid()
 function subSendCustomMsg($openid, $content, $userType = 0)
 {
     if ($userType == 1) {
-        $config    =
+        $config =
             model('Weixin')->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
         $wechatObj = new WechatUtilNew($config);
     } else {
@@ -738,11 +738,11 @@ function subSendCustomMsg($openid, $content, $userType = 0)
 
     $access_token = $wechatObj->getAccessToken(); // 获取公众号的基础access_token
 
-    $url     = sprintf(\app\utils\WxUrlConstant::SEND_CUSTOM_MESSAGE, $access_token);
-    $params  = [
-        "touser"  => $openid,
+    $url = sprintf(\app\utils\WxUrlConstant::SEND_CUSTOM_MESSAGE, $access_token);
+    $params = [
+        "touser" => $openid,
         "msgtype" => "text",
-        "text"    => ["content" => $content],
+        "text" => ["content" => $content],
     ];
     $sendRes = curlPost($url, json_encode($params, JSON_UNESCAPED_UNICODE));
 
@@ -754,7 +754,7 @@ function subSendCustomMsg($openid, $content, $userType = 0)
     }
 }
 
-if ( !function_exists('get_client_ip')) {
+if (!function_exists('get_client_ip')) {
     /**
      * 获得ip
      *
@@ -789,7 +789,7 @@ if ( !function_exists('get_client_ip')) {
         }
         // IP地址合法验证
         $long = sprintf("%u", ip2long($ip));
-        $ip   = $long ? [$ip, $long] : ['0.0.0.0', 0];
+        $ip = $long ? [$ip, $long] : ['0.0.0.0', 0];
 
         return $ip[$type];
     }
@@ -834,10 +834,10 @@ if ( !function_exists('get_client_ip')) {
 
     function restore_array($arr)
     {
-        if ( !is_array($arr)) {
+        if (!is_array($arr)) {
             return $arr;
         }
-        $c   = 0;
+        $c = 0;
         $new = [];
         foreach ($arr as $key => $value) {
             $new[$c] = $value;
@@ -907,13 +907,13 @@ if ( !function_exists('get_client_ip')) {
     {
         $mail = new PHPMailer();
         $mail->isSMTP();// 使用SMTP服务
-        $mail->CharSet    = "utf8";
-        $mail->Host       = "smtp.exmail.qq.com";// 发送方的SMTP服务器地址
-        $mail->SMTPAuth   = TRUE;// 是否使用身份验证
-        $mail->Username   = 'itservice@doctopia.com.cn';/// 发送方的邮箱用户名
-        $mail->Password   = 'Shanghai2018';// 发送方的邮箱密码
+        $mail->CharSet = "utf8";
+        $mail->Host = "smtp.exmail.qq.com";// 发送方的SMTP服务器地址
+        $mail->SMTPAuth = TRUE;// 是否使用身份验证
+        $mail->Username = 'itservice@doctopia.com.cn';/// 发送方的邮箱用户名
+        $mail->Password = 'Shanghai2018';// 发送方的邮箱密码
         $mail->SMTPSecure = "ssl";// 使用ssl协议方式
-        $mail->Port       = 465;
+        $mail->Port = 465;
 
         $mail->setFrom("itservice@doctopia.com.cn", "admin");// 设置发件人信息
 
@@ -924,7 +924,7 @@ if ( !function_exists('get_client_ip')) {
         $mail->IsHTML(TRUE);
         $mail->Body = $data;
 
-        if ( !$mail->send()) {
+        if (!$mail->send()) {
             return FALSE;
         } else {
             return TRUE;
@@ -934,10 +934,10 @@ if ( !function_exists('get_client_ip')) {
     function convertGestational($num)
     {
 
-        $end   = ($num - 1) * 7;
+        $end = ($num - 1) * 7;
         $start = $num * 7 - 1;
-        $s     = (date('Y-m-d', strtotime("- {$start} days", time())));
-        $e     = date('Y-m-d', strtotime("- {$end} days", time()));
+        $s = (date('Y-m-d', strtotime("- {$start} days", time())));
+        $e = date('Y-m-d', strtotime("- {$end} days", time()));
 
         return [$s, $e];
     }
@@ -948,15 +948,15 @@ if ( !function_exists('get_client_ip')) {
         switch ($phase) {
             case 1 :
                 $start = 7 * 14 - 1;
-                $end   = 0;
+                $end = 0;
                 break;
             case 2 :
                 $start = 7 * 28 - 1;
-                $end   = 7 * 14 - 1;
+                $end = 7 * 14 - 1;
                 break;
             case 3 :
                 $start = 7 * 42;
-                $end   = 7 * 28 - 1;
+                $end = 7 * 28 - 1;
                 break;
         }
 
@@ -992,13 +992,13 @@ if ( !function_exists('get_client_ip')) {
 
     function findConsumerLastDeliveryId($consumerId = 0)
     {
-        if ( !$consumerId) return FALSE;
+        if (!$consumerId) return FALSE;
 
         $birthId = Cache::store('redis')->get(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $consumerId));
         if (is_numeric($birthId) && $birthId >= 0) return $birthId;
 
         $consumer = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'pregnancy_state');
-        if ( !$consumer || $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) return 0;
+        if (!$consumer || $consumer['pregnancy_state'] == Constant::PREGNANCY_STATE[0]) return 0;
 
         (new BirthService())->initConsumerBirth($consumerId);
         $birth = (new DeliveryService())->findLastBirth($consumerId, 'id');
@@ -1014,10 +1014,10 @@ if ( !function_exists('get_client_ip')) {
         if (strstr($fileType, 'image')) {
             $img = getimagesize($url);
 
-            $result['width']    = $img['0'];
-            $result['height']   = $img['1'];
+            $result['width'] = $img['0'];
+            $result['height'] = $img['1'];
             $result['duration'] = 0;
-            $result['cover']    = $url;
+            $result['cover'] = $url;
             $result['parsable'] = 0;
         } else if (strstr($fileType, 'video')) {
             $result = getVideoInfo($url);
@@ -1033,7 +1033,7 @@ if ( !function_exists('get_client_ip')) {
         $result = [];
         // ff 分析url
         if ($url) {
-            $cmd    = "ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,bit_rate -of default=nw=1 " . $url . ' 2>&1';
+            $cmd = "ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,bit_rate -of default=nw=1 " . $url . ' 2>&1';
             $output = [];
             exec($cmd, $output, $return_var);
 
@@ -1050,8 +1050,8 @@ if ( !function_exists('get_client_ip')) {
 
             //$result['cover'] = $cover;
 
-            $result['width']    = stringToInteger($output[0]);
-            $result['height']   = stringToInteger($output[1]);
+            $result['width'] = stringToInteger($output[0]);
+            $result['height'] = stringToInteger($output[1]);
             $result['duration'] = stringToInteger($output[2]);
         }
 
@@ -1105,25 +1105,25 @@ if ( !function_exists('get_client_ip')) {
 
     function getVideoCover($url)
     {
-        $cover       = '';
+        $cover = '';
         $path_prefix = '/upload/asset/';
-        $md_url      = md5($url);
+        $md_url = md5($url);
         if ($md_url) {
             $md_path = substr($md_url, 0, 2);
 
             $root_path = $_SERVER['DOCUMENT_ROOT'];
 
-            if ( !$root_path) {
+            if (!$root_path) {
                 $root_path = realpath(__DIR__ . '/../../..') . '/www/admin';
             }
 
             $cover_file_path = $root_path . $path_prefix . $md_path;
-            if ( !is_dir(trim($cover_file_path))) {
+            if (!is_dir(trim($cover_file_path))) {
                 mkdir($cover_file_path);
             }
 
             $cover_file_path = $cover_file_path . '/' . $md_url . '.jpg';
-            $time            = 1;
+            $time = 1;
 
             $str = "ffmpeg -i " . $url . " -y -f mjpeg -ss 3 -t " . $time . " -s 320x240 " . $cover_file_path;
 //            system($str);
@@ -1137,9 +1137,9 @@ if ( !function_exists('get_client_ip')) {
     function uploadFileByGw($filename)
     {
         $gwConfig = config("app.uploadConf");
-        $url      = $gwConfig['host'] . '/yly-system/v1/oss/uploadFile';
-        $param    = ['bucket' => $gwConfig['uploadBucket'], 'type' => $gwConfig['uploadType']];
-        $header   = ["Authorization:{$gwConfig['uploadToken']}"];
+        $url = $gwConfig['host'] . '/yly-system/v1/oss/uploadFile';
+        $param = ['bucket' => $gwConfig['uploadBucket'], 'type' => $gwConfig['uploadType']];
+        $header = ["Authorization:{$gwConfig['uploadToken']}"];
 
         $result = curlFile($url, $param, $filename, $header, 60);
 
@@ -1166,7 +1166,7 @@ if ( !function_exists('get_client_ip')) {
         $img = ob_get_contents();
         ob_end_clean();
         $size = strlen($img);
-        $fp   = fopen($savePath, 'a');
+        $fp = fopen($savePath, 'a');
         fwrite($fp, $img);
         fclose($fp);
     }
@@ -1180,7 +1180,7 @@ if ( !function_exists('get_client_ip')) {
      */
     function aesEncrypt($data, $key = '')
     {
-        if ( !$data || !$key) return NULL;
+        if (!$data || !$key) return NULL;
 
         if (is_array($data)) $data = json_encode($data, JSON_UNESCAPED_UNICODE);
         $data = openssl_encrypt($data, 'AES-128-ECB', $key, OPENSSL_RAW_DATA);
@@ -1197,7 +1197,7 @@ if ( !function_exists('get_client_ip')) {
      */
     function aesDecrypt($data, $key = '')
     {
-        if ( !$data || !$key) return NULL;
+        if (!$data || !$key) return NULL;
 
         $encrypted = base64_decode($data);
 

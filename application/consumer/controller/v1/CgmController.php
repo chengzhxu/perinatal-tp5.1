@@ -32,4 +32,15 @@ class CgmController extends Controller
         $result = $wx->queryCommonsOrder('t_glucometer_bind', ['consumer_id' => $consumerId], 'consumer_id consumerId, type, biz_id bizId, state', 'state asc');
         self::returnMsg(200, $result, 'success');
     }
+
+    public function deleteGrant(Request $request)
+    {
+        $type = $request->param('type', '');
+        $bizId = $request->param('bizId', '');
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $result = (new CgmService())->deleteGrant($consumerId, $type, $bizId);
+        self::returnMsg($result['code'], [], $result['msg']);
+    }
 }

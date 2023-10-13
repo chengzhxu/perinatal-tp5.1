@@ -496,4 +496,5 @@ Route::group(['name' => ':version/consumer/pregnant/teach'], function () {
 Route::group(['name' => ':version/consumer/cgm'], function () {
     Route::rule('dataByDate', 'consumer/:version.cgm/dataByDate', 'get|options');
     Route::rule('brands', 'consumer/:version.cgm/brandList', 'get|options');
+    Route::rule('deleteGrant', 'consumer/:version.cgm/deleteGrant', 'post|options');
 })->middleware(['log', 'cors', 'token']);

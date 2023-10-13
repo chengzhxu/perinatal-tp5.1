@@ -151,4 +151,18 @@ class CgmService
 //        }
         return ['code' => 200, 'msg' => 'success', 'data' => ['consumerId' => $consumerId, 'brandTypes' => $brandTypes, 'cgmList' => $cgmData, 'fingerTipList' => $fingertipData, 'oldData' => $bloodList]];
     }
+
+    public function deleteGrant($consumerId, $type, $bizId)
+    {
+        if (empty($type) || empty($bizId)) {
+            return ['code' => 4400, 'msg' => '传参不能为空'];
+        }
+        $config = $this->cgmConfig[$type];
+        $response = curlRequest($config['host'] . '/open/grant', "DELETE", [$this->sisensingRequestHeader()], ['bizId' => $bizId]);
+        $response = json_decode($response, TRUE);
+        if ($response && $response['code'] == 200 && $response['data'] == "SUCCESS") {
+            (new Weixin())->updateCommon('t_glucometer_bind', ['consumer_id' => $consumerId, 'type' => $type], ['state' => 1]);
+        }
+        return ['code' => $response['code'], 'msg' => $response['msg']];
+    }
 }
