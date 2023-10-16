@@ -3,6 +3,7 @@
 namespace app\doctor\service;
 
 use app\common\model\Weixin;
+use app\common\service\BloodSugarService;
 use app\consumer\model\BloodSugarModel;
 use app\utils\Constant;
 use think\facade\Cache;
@@ -139,7 +140,13 @@ class CgmService
         indicator.indicator_code indicatorCode, result.value_unit valueUnit, result.record_key recordKey, 
         result.record_target_date recordTargetDate, result.extra_type extraType, 
         result.start_time startTime, result.end_time endTime FROM t_user_indicator indicator LEFT JOIN t_user_record_result result ON indicator.indicator_code = result.record_type AND result.is_delete = 0 AND result.op_status = 0 AND result.consumer_id = {$consumerId} AND record_date = '{$date}' WHERE indicator.report_code = 'blood_sugar_record' AND indicator.is_delete = 0 AND indicator.op_status = 0 ");
+            $bloodSugarService = new BloodSugarService();
             foreach ($blood as $v) {
+                $new = $bloodSugarService->addMarkAndProperties($v['value'], $v['indicatorCode']);
+                if (!empty($new)) {
+                    $v['mark'] = $new['mark'];
+                    $v['property'] = $new['property'];
+                }
                 $bloodList[$v['indicatorCode']] = $v;
             }
         }
