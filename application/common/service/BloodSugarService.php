@@ -263,13 +263,14 @@ class BloodSugarService extends AbstractWarning
     public function addMarkAndProperties($value, $indicatorCode)
     {
         if (empty($value) || empty($indicatorCode)) return null;
-
+        $result = [];
         $bloodSugar = $this->bloodContext(new BloodSugarModel());
         $mark = $this->bloodWarning($indicatorCode, $value);
+        $result['mark'] = $mark;
         if ($mark != NULL && isset($bloodSugar[$mark]) && isset($bloodSugar[$mark][$indicatorCode])) {
-            return ['mark' => $mark, 'property' => $bloodSugar[$mark][$indicatorCode]];
+            $result['property'] = $bloodSugar[$mark][$indicatorCode];
         }
-        return null;
+        return $result;
     }
 
     private function bloodMark($mark)

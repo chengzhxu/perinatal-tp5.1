@@ -33,6 +33,26 @@ class CgmController extends Controller
         self::returnMsg(200, $result, 'success');
     }
 
+    public function addFingertipBlood(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
+
+        $date = $request->param('date', '');
+        $value = $request->param('value', '');
+
+        // 记录时间不能大于当前时间
+        if (strtotime($date) > time()) {
+            self::returnMsg(4400, [], '记录时间不能大于当前时间');
+        }
+        if (!(0 < $value && $value <= 50)) {
+            self::returnMsg(4400, [], '参数值必须在' . 0 . '-' . 50 . '之间');
+        }
+        $wx = new Weixin();
+        $wx->insertCommon('t_cgm_fingertip_record', ['consumer_id' => $consumerId, 'value' => $value, 'record_time' => $date]);
+        self::returnMsg(200, [], 'success');
+    }
+
     public function deleteGrant(Request $request)
     {
         $type = $request->param('type', '');
