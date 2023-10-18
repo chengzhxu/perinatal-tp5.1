@@ -79,6 +79,8 @@ class CgmService
                 }
             }
         }
+        //更新更新时间
+        $wx->updateCommon('t_glucometer_bind', ['consumer_id' => $consumerId, 'type' => $type], ['update_time' => date('Y-m-d H:i:s', time())]);
         return ["code" => 200, "msg" => "成功"];
     }
 

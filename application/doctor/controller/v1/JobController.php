@@ -31,6 +31,7 @@ use app\consumer\service\ReportCollectService;
 use app\doctor\command\SendWxTemplateMsg;
 use app\doctor\model\InterventionModel;
 use app\doctor\model\JobModel;
+use app\doctor\service\CgmService;
 use app\doctor\service\HisService;
 use app\doctor\service\CageService;
 use app\utils\BaseUtil;
@@ -61,7 +62,7 @@ class JobController
     public function weightWarningTemplate()
     {
 
-        $jObModel      = new JobModel();
+        $jObModel = new JobModel();
         $weightWarning = $jObModel->selectWeightWarningList();
         if (empty($weightWarning)) {
             trace('未查找到预警人群，任务结束');
@@ -95,10 +96,10 @@ class JobController
         if ($content != '') {
             $jobModel = new JobModel();
             $ogttList = $jobModel->getSendOgttList();
-            if ( !empty($ogttList)) {
+            if (!empty($ogttList)) {
                 //关闭推送用户
-                $controlKey         = 'ogtt';
-                $controlRes         = (new PushControlService())->getControlConsumer($controlKey);
+                $controlKey = 'ogtt';
+                $controlRes = (new PushControlService())->getControlConsumer($controlKey);
                 $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
 
                 $weiXin = new Weixin();
@@ -124,7 +125,7 @@ class JobController
             ->field('id, last_menstrual')
             ->select();
 
-        if ( !empty($result)) {
+        if (!empty($result)) {
             $weiXin = new Weixin();
             foreach ($result as $item => $value) {
                 $weiXin->updateCommon('t_wx_consumer_info', ['id' => $value['id']], ['due_date' => dueDate($value['last_menstrual'])]);
@@ -140,9 +141,9 @@ class JobController
     public function createWeightCurve()
     {
         $bloodSugarModel = new BloodSugarModel();
-        $result          = $bloodSugarModel->selectCommon('t_wx_consumer_info', ['is_evaluation' => 0, 'perfect_status' => 1], 'id, height, pregnancy_weight pregnancyWeight');
+        $result = $bloodSugarModel->selectCommon('t_wx_consumer_info', ['is_evaluation' => 0, 'perfect_status' => 1], 'id, height, pregnancy_weight pregnancyWeight');
 
-        if ( !empty($result)) {
+        if (!empty($result)) {
             $weightService = new WeightService();
 
             foreach ($result as $item => $value) {
@@ -165,45 +166,45 @@ class JobController
     {
 
         $jobModel = new JobModel();
-        $res      = $jobModel->getOtherGroupList();
+        $res = $jobModel->getOtherGroupList();
 
         $evaluationService = new EvaluationService();
-        if ( !empty($res)) {
+        if (!empty($res)) {
             foreach ($res as $i => $v) {
 
-                $consumer     = new WxConsumerInfoModel();
+                $consumer = new WxConsumerInfoModel();
                 $consumer->id = $v['consumerId'];
                 // 当前组是转组
                 $evaluation = json_decode($v['evaluationKeyword'], TRUE);
 
                 if (count($evaluation) === 2) {
                     $keyword = ['高血压', '高脂血症'];
-                    $txt     = '亲爱的孕妈妈，您患有高血压和高脂血症，亟需引起重视。
+                    $txt = '亲爱的孕妈妈，您患有高血压和高脂血症，亟需引起重视。
 妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。
 而妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
 因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
 ';
-                    $txt     = str_replace("\n", "<br />", $txt);
+                    $txt = str_replace("\n", "<br />", $txt);
                     $evaluationService->addResult($consumer, $txt, $keyword);
 
                 }
 
                 if (in_array('高血压', $evaluation)) {
                     $keyword = ['高血压'];
-                    $txt     = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
+                    $txt = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
 妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。妊娠期高血压与膳食有着密不可分的联系。
 因此建议孕妈妈及时向医生咨询，并关注日常的饮食，定期复诊
 ';
-                    $txt     = str_replace("\n", "<br />", $txt);
+                    $txt = str_replace("\n", "<br />", $txt);
                     $evaluationService->addResult($consumer, $txt, $keyword);
                 }
 
                 if (in_array('高脂血症', $evaluation)) {
                     $keyword = ['高脂血症'];
-                    $txt     = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
+                    $txt = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
 因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
 ';
-                    $txt     = str_replace("\n", "<br />", $txt);
+                    $txt = str_replace("\n", "<br />", $txt);
                     $evaluationService->addResult($consumer, $txt, $keyword);
                 }
             }
@@ -221,19 +222,19 @@ class JobController
     public function warningTimingDispose()
     {
 
-        $jobModel      = new JobModel();
-        $weiXin        = new Weixin();
-        $data          = $jobModel->warningDisposeList();
+        $jobModel = new JobModel();
+        $weiXin = new Weixin();
+        $data = $jobModel->warningDisposeList();
         $operationType = 1;
 
-        if ( !empty($data)) {
+        if (!empty($data)) {
             foreach ($data as $datum => $value) {
-                $week    = week($value['lastMenstrual'], '', 1);
+                $week = week($value['lastMenstrual'], '', 1);
                 $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
                 $warningPush = $weiXin->queryCommon('t_log_warning_push',
                     ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], 'id');
-                $birthId     = findConsumerLastDeliveryId($value['consumerId']);
+                $birthId = findConsumerLastDeliveryId($value['consumerId']);
 
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
@@ -270,8 +271,8 @@ class JobController
     {
 
         $jobModel = new JobModel();
-        $list     = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
-        if ( !empty($list)) {
+        $list = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
+        if (!empty($list)) {
             foreach ($list as $item => $hospital) {
                 $hospitalId = $hospital['hospitalId'];
                 $this->composeAndSend($hospitalId, $jobModel);
@@ -294,14 +295,14 @@ class JobController
     {
 
         $jobModel = new JobModel();
-        $list     = $jobModel->highBloodVisitTemp();
+        $list = $jobModel->highBloodVisitTemp();
 
-        if ( !empty($list)) {
+        if (!empty($list)) {
             foreach ($list as $item => $value) {
                 //$hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
 
                 $array = [
-                    'first'    => $value['realName'],
+                    'first' => $value['realName'],
                     'keyword1' => '指标异常预警，请随访预约',//$hospital ? $hospital['name'] : '围产营养',
                     'keyword2' => '血糖',
                     'keyword3' => date('Y-m-d'),
@@ -318,12 +319,12 @@ class JobController
         $jobModel = new JobModel();
         // 1、 检查具有权限的用户群体
         $hospitalList = $jobModel->selectMonitorHospitalList('create_blood_sugar_report');
-        if ( !empty($hospitalList)) {
-            $bloodSugarModel   = new BloodSugarModel();
+        if (!empty($hospitalList)) {
+            $bloodSugarModel = new BloodSugarModel();
             $interventionModel = new InterventionModel();
             $bloodSugarService = new BloodSugarService();
 
-            $key  = 0;
+            $key = 0;
             $dict = (new InterventionModel())->queryDataDict('auto_blood_send');
             foreach ($dict as $i => $v) {
                 if ($v['item_key'] == 'key') {
@@ -333,20 +334,20 @@ class JobController
             $date = date('Y-m-d', time());
 
             foreach ($hospitalList as $item => $value) {
-                $page     = 1;
+                $page = 1;
                 $pageSize = 500;
-                $flag     = TRUE;
+                $flag = TRUE;
                 while ($flag) {
                     $list = $jobModel->selectConsumerBloodList($value['hospitalId'], $date, $page, $pageSize);
                     if (count($list) != 0) {
                         foreach ($list as $i => $v) {
-                            $birthId      = findConsumerLastDeliveryId($v['consumerId']);
+                            $birthId = findConsumerLastDeliveryId($v['consumerId']);
                             $intervention = $interventionModel->getDistributionList($v['consumerId'], $birthId);
-                            if ( !empty($intervention)) {
+                            if (!empty($intervention)) {
                                 if ($intervention['distributionList'] != '' && $intervention['distributionList'] != 'null') {
                                     $context = $bloodSugarService->checkBloodAndMeal($v['consumerId'], $date, $intervention['totalHeat'], $bloodSugarModel, $birthId);
 
-                                    if ( !empty($context)) {
+                                    if (!empty($context)) {
                                         $bloodSugarService->createBloodReport($v, $context, $intervention['distributionList'], $date, $key);
                                     }
                                 }
@@ -382,19 +383,19 @@ class JobController
         }
 
         $jobModel = new JobModel();
-        $list     = $jobModel->selectMonitorHospitalList($extra);
-        if ( !empty($list)) {
-            $bloodSugarModel   = new BloodSugarModel();
-            $date              = date('Y-m-d', time());
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
+            $bloodSugarModel = new BloodSugarModel();
+            $date = date('Y-m-d', time());
             $sendConsumerIdArr = [];            //防止用户属于多个医院，重复推送
             foreach ($list as $item => $value) {
                 switch ($extra) {
                     case 'blood_incomplete_recode' :
 
                         $dataLatest = $jobModel->selectIncompletePeople($value['hospitalId'], $date);
-                        if ( !empty($dataLatest)) {
-                            $controlKey         = 'dietary';
-                            $controlRes         = (new PushControlService())->getControlConsumer($controlKey);    //关闭用户
+                        if (!empty($dataLatest)) {
+                            $controlKey = 'dietary';
+                            $controlRes = (new PushControlService())->getControlConsumer($controlKey);    //关闭用户
                             $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
                             foreach ($dataLatest as $i => $v) {
                                 //已推送 or 关闭推送
@@ -406,23 +407,23 @@ class JobController
 
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
                                 //判断是否在孕期内
-                                if ( !$this->checkPregnancyByDueDate($dueDate)) {
+                                if (!$this->checkPregnancyByDueDate($dueDate)) {
                                     Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "extra:" . $extra . ";consumerId:" . $v['consumerId'] . ";dueDate:" . $dueDate . ";message:不在孕期内", 'log');
                                     continue;
                                 }
 
-                                $meal   = $bloodSugarModel->getMealType($v['consumerId'], $date);
+                                $meal = $bloodSugarModel->getMealType($v['consumerId'], $date);
                                 $recode = explode(',', $v['recordType']);
-                                $flag   = empty($meal) ? TRUE : $this->trailInComplete($meal, $recode, Constant::BLOOD_MEAL_MAPPER);
-                                if ( !$flag && (array_search(1001, $recode) !== FALSE || array_search(1002, $recode) !== FALSE)) {
-                                    $yesterday     = date("Y-m-d", strtotime("-1 day"));
+                                $flag = empty($meal) ? TRUE : $this->trailInComplete($meal, $recode, Constant::BLOOD_MEAL_MAPPER);
+                                if (!$flag && (array_search(1001, $recode) !== FALSE || array_search(1002, $recode) !== FALSE)) {
+                                    $yesterday = date("Y-m-d", strtotime("-1 day"));
                                     $mealYesterday = $bloodSugarModel->getMealType($v['consumerId'], $yesterday);
-                                    $flag          = empty($mealYesterday) ? TRUE : $this->trailInComplete($mealYesterday, $recode, Constant::SPECIAL_BLOOD_MEAL_MAPPER);
+                                    $flag = empty($mealYesterday) ? TRUE : $this->trailInComplete($mealYesterday, $recode, Constant::SPECIAL_BLOOD_MEAL_MAPPER);
                                 }
 
                                 if ($flag) {
                                     $array = [
-                                        'first'    => $v['realName'],
+                                        'first' => $v['realName'],
                                         'keyword2' => date('Y-m-d H:i', time()),
                                         'keyword3' => $v['realName'],
                                     ];
@@ -455,11 +456,11 @@ class JobController
                             $dataLatest = $jobModel->selectMonitorPeople($value['hospitalId'], $extra, $lapse);
                         }
 
-                        if ( !empty($dataLatest)) {
+                        if (!empty($dataLatest)) {
                             $sendMsg = !empty(Constant::VARIOUS_MONITOR_MSG_ARR[$extra]) ? Constant::VARIOUS_MONITOR_MSG_ARR[$extra] : '';
-                            if ( !$sendMsg) $sendMsg = '你好，医生监测到你已经连续%s天没有记录数据了，请配合进行健康管理，减少孕产期不良后果。';
+                            if (!$sendMsg) $sendMsg = '你好，医生监测到你已经连续%s天没有记录数据了，请配合进行健康管理，减少孕产期不良后果。';
 
-                            $controlRes         = $controlKey ? (new PushControlService())->getControlConsumer($controlKey) : [];    //关闭用户
+                            $controlRes = $controlKey ? (new PushControlService())->getControlConsumer($controlKey) : [];    //关闭用户
                             $controlConsumerRes = !empty($controlRes[$controlKey]) ? $controlRes[$controlKey] : [];
 
                             foreach ($dataLatest as $i => $v) {
@@ -471,12 +472,12 @@ class JobController
 
                                 $dueDate = !empty($v['dueDate']) ? $v['dueDate'] : '';
                                 //判断是否在孕期内
-                                if ( !$this->checkPregnancyByDueDate($dueDate)) {
+                                if (!$this->checkPregnancyByDueDate($dueDate)) {
                                     Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "extra:" . $extra . ";consumerId:" . $v['consumerId'] . ";dueDate:" . $dueDate . ";message:不在孕期内", 'log');
                                     continue;
                                 }
 
-                                $date     = date('Y-m-d');
+                                $date = date('Y-m-d');
                                 $diffDays = DateUtil::strDateDiff($date, $v['lapseDate']);
 
                                 if ($diffDays <= 0) continue;
@@ -486,7 +487,7 @@ class JobController
                                 $array = [
                                     'keyword2' => $diffDays . '天',
                                     'keyword3' => $date,
-                                    'remark'   => $remark
+                                    'remark' => $remark
                                 ];
                                 BaseUtil::sendInterventionInfo($array, $v['openid'], 1, $extra, $v['consumerId']);
                             }
@@ -502,7 +503,7 @@ class JobController
     //判断是否在孕期内
     private function checkPregnancyByDueDate($dueDate)
     {
-        if ( !$dueDate) return FALSE;
+        if (!$dueDate) return FALSE;
 
         $maxDiffTimes = time() + 294 * 24 * 3600;        //42周
         $minDiffTimes = time() - 14 * 24 * 3600;            //延长2周
@@ -518,15 +519,15 @@ class JobController
     public function hospitalServiceExpireRemind(Request $request)
     {
         $targetType = $request->get('targetType', '');              //目标类型
-        $targetVal  = $request->get('targetVal', '');                //目标值
+        $targetVal = $request->get('targetVal', '');                //目标值
 
         if ($targetType == '' || $targetVal == '') self::returnMsg(4400);
 
         $targetArr = explode(',', $targetVal);
-        if ( !$targetArr) self::returnMsg(4400);
+        if (!$targetArr) self::returnMsg(4400);
 
-        $dictKey      = 'hospital_service_expire_remind';
-        $mobileSize   = 50;
+        $dictKey = 'hospital_service_expire_remind';
+        $mobileSize = 50;
         $hospitalSize = 30;
 
         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . "targetType:" . $targetType . ";targetVal:" . $targetVal, 'log');
@@ -573,14 +574,14 @@ class JobController
 
         if ($sql) {
             $result = (new Weixin())->queryBySql($sql);
-            if ( !empty($result)) {
+            if (!empty($result)) {
                 $pushedArr = [];
                 foreach ($result as $row) {
                     $expireTimes = strtotime($row['expireTime']);
                     $expireTimes = strtotime($row['expireTime']);
-                    if ( !empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)) {
+                    if (!empty($row['mobile']) && $expireTimes > time() && !in_array($row['openid'], $pushedArr)) {
                         $pushedArr[] = $row['openid'];
-                        $array       = [
+                        $array = [
                             'keyword1' => $row['hospitalName'],
                             'keyword2' => date('Y年m月d日', $expireTimes),
                         ];
@@ -611,8 +612,8 @@ class JobController
         }
 
         $jobModel = new JobModel();
-        $list     = $jobModel->selectMonitorHospitalList($extra);
-        if ( !empty($list)) {
+        $list = $jobModel->selectMonitorHospitalList($extra);
+        if (!empty($list)) {
 
         }
     }
@@ -630,7 +631,7 @@ class JobController
             if (isset($proportion[$value])) {
                 $local = $proportion[$value];
                 foreach ($local as $i => $v) {
-                    if ( !isset($mealList[$v])) {
+                    if (!isset($mealList[$v])) {
 
                         return TRUE;
                     }
@@ -647,17 +648,17 @@ class JobController
         try {
             $params = $request->param();
 
-            $isUpdate   = !empty($params['isUpdate']) ? $params['isUpdate'] : 0;
-            $homePage   = !empty($params['homePage']) ? $params['homePage'] : '';
-            $gdmPage    = !empty($params['gdmPage']) ? $params['gdmPage'] : '';
+            $isUpdate = !empty($params['isUpdate']) ? $params['isUpdate'] : 0;
+            $homePage = !empty($params['homePage']) ? $params['homePage'] : '';
+            $gdmPage = !empty($params['gdmPage']) ? $params['gdmPage'] : '';
             $weightPage = !empty($params['weightPage']) ? $params['weightPage'] : '';
 
-            if ( !$homePage && !$gdmPage && !$weightPage) self::returnMsg(810001, [], '地址参数不完整');
+            if (!$homePage && !$gdmPage && !$weightPage) self::returnMsg(810001, [], '地址参数不完整');
 
             $model = new Weixin();
 
             $hospitalWhere = ['is_delete' => 0];
-            $hospitalRes   = $model->queryCommonsOrder('t_hospital', $hospitalWhere, 'id', 'id desc');
+            $hospitalRes = $model->queryCommonsOrder('t_hospital', $hospitalWhere, 'id', 'id desc');
             foreach ($hospitalRes as $row) {
                 $flag = TRUE;
                 $item = $model->queryCommon('t_hospital_store_config', ['hospital_id' => $row['id']], 'id');
@@ -686,12 +687,12 @@ class JobController
                         $typeArr = ['low_risk_group', 'high_risk_group', 'disease_group', 'other_disease_group'];
                         foreach ($typeArr as $t) {
                             $data[] = [
-                                'hospital_id'     => $row['id'],
-                                'item_key'        => 'gdm',
-                                'item_val'        => $t,
+                                'hospital_id' => $row['id'],
+                                'item_key' => 'gdm',
+                                'item_val' => $t,
                                 'pregnancy_state' => 'pregnant',
-                                'store_url'       => $gdmPage,
-                                'is_enable'       => 1
+                                'store_url' => $gdmPage,
+                                'is_enable' => 1
                             ];
                         }
                     }
@@ -699,23 +700,23 @@ class JobController
                         $typeArr = ['normal', 'thin', 'fat'];
                         foreach ($typeArr as $t) {
                             $data[] = [
-                                'hospital_id'     => $row['id'],
-                                'item_key'        => 'weight',
-                                'item_val'        => $t,
+                                'hospital_id' => $row['id'],
+                                'item_key' => 'weight',
+                                'item_val' => $t,
                                 'pregnancy_state' => 'pregnant',
-                                'store_url'       => $weightPage,
-                                'is_enable'       => 1
+                                'store_url' => $weightPage,
+                                'is_enable' => 1
                             ];
                         }
                     }
                     if ($homePage) {
                         $data[] = [
-                            'hospital_id'     => $row['id'],
-                            'item_key'        => 'home',
-                            'item_val'        => NULL,
+                            'hospital_id' => $row['id'],
+                            'item_key' => 'home',
+                            'item_val' => NULL,
                             'pregnancy_state' => NULL,
-                            'store_url'       => $homePage,
-                            'is_enable'       => 1
+                            'store_url' => $homePage,
+                            'is_enable' => 1
                         ];
                     }
 
@@ -740,27 +741,27 @@ class JobController
             return FALSE;
 
             $consumerId = $request->get('consumerId', 0);
-            $type       = $request->get('type', '');
-            if ( !$type) {
+            $type = $request->get('type', '');
+            if (!$type) {
                 print_r('type is empty!');
                 exit();
             }
 
-            $model    = new Weixin();
-            $limit    = 500;
-            $tSql     = " is_delete = 0 ";
-            $repTab   = 't_common_consumer_report';
+            $model = new Weixin();
+            $limit = 500;
+            $tSql = " is_delete = 0 ";
+            $repTab = 't_common_consumer_report';
             $repWhere = ['type' => $type];
             if ($consumerId) {
                 $repWhere['consumer_id'] = $consumerId;
-                $tSql                    .= " and consumer_id = " . $consumerId;
+                $tSql .= " and consumer_id = " . $consumerId;
             }
             $repRow = $model->queryCommonOrder($repTab, $repWhere, 'report_id', 'report_id desc');
             $lastId = $repRow ? $repRow['report_id'] : 0;
 
             $isMore = TRUE;
-            $table  = '';
-            $field  = 'id, consumer_id, delivery_id, is_send, create_time';
+            $table = '';
+            $field = 'id, consumer_id, delivery_id, is_send, create_time';
             switch ($type) {
                 case "weight":          //体重
                     $table = 't_weight_report';
@@ -787,7 +788,7 @@ class JobController
                     break;
             }
 
-            if ( !$table) {
+            if (!$table) {
                 print_r('type is invalid!');
                 exit();
             }
@@ -799,21 +800,21 @@ class JobController
                 if (count($res) < $limit) $isMore = FALSE;
 
                 foreach ($res as $r) {
-                    $item       = [
+                    $item = [
                         'consumer_id' => $r['consumer_id'],
                         'delivery_id' => $r['delivery_id'],
-                        'report_id'   => $r['id'],
+                        'report_id' => $r['id'],
                         'report_date' => !empty($r['report_date']) ? $r['report_date'] : date('Y-m-d', strtotime($r['create_time'])),
-                        'type'        => $type,
-                        'is_send'     => $r['is_send'],
-                        'is_print'    => isset($r['is_print']) ? $r['is_print'] : 0,
-                        'is_delete'   => !empty($r['is_delete']) ? $r['is_delete'] : 0,
+                        'type' => $type,
+                        'is_send' => $r['is_send'],
+                        'is_print' => isset($r['is_print']) ? $r['is_print'] : 0,
+                        'is_delete' => !empty($r['is_delete']) ? $r['is_delete'] : 0,
                         'create_time' => $r['create_time']
                     ];
                     $existWhere = [
                         'consumer_id' => $r['consumer_id'],
-                        'report_id'   => $r['id'],
-                        'type'        => $type
+                        'report_id' => $r['id'],
+                        'type' => $type
                     ];
                     if ($model->queryCommon($repTab, $existWhere, 'id')) {
                         continue;
@@ -839,26 +840,26 @@ class JobController
     public function changeHospitalPayStatus(Request $request)
     {
         try {
-            $hospitalId  = $request->get('hospitalId', '');
+            $hospitalId = $request->get('hospitalId', '');
             $versionType = $request->get('versionType', 0);
 
-            if ( !$hospitalId) self::returnMsg(810001, [], '医院ID传入失败');
+            if (!$hospitalId) self::returnMsg(810001, [], '医院ID传入失败');
 
-            $model         = new Weixin();
+            $model = new Weixin();
             $hospitalIdArr = explode(',', $hospitalId);
 
             if ($hospitalIdArr) {
 
                 $hospitalIds = implode(',', $hospitalIdArr);
-                $where       = [['id', 'in', $hospitalIdArr]];
+                $where = [['id', 'in', $hospitalIdArr]];
                 $model->updateCommon('t_hospital', $where, ['version_type' => $versionType]);
 
-                $config     = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
-                $wechatObj  = new WechatUtilNew($config);
-                $payTagId   = $wechatObj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
+                $config = $model->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+                $wechatObj = new WechatUtilNew($config);
+                $payTagId = $wechatObj->createTag(Constant::HOSPITAL_PAY_TAG_NAME, Constant::HOSPITAL_PAY_TAG_KEY);
                 $unPayTagId = $wechatObj->createTag(Constant::HOSPITAL_UN_PAY_TAG_NAME, Constant::HOSPITAL_UN_PAY_TAG_KEY);
                 if ($payTagId && $unPayTagId) {
-                    $sql     = "select userInfo.openid 
+                    $sql = "select userInfo.openid 
                                     from t_wx_consumer_info consumerInfo 
                                     inner join t_wx_user_info userInfo on userInfo.id = consumerInfo.user_id and userInfo.is_delete = 0 and userInfo.user_type = 1 and userInfo.subscribe_status = 1
                                     left join (
@@ -877,10 +878,10 @@ class JobController
                     $userRes = $model->queryBySql($sql);
 
                     if ($versionType == HospitalModel::VERSION_TYPE_PAY) {               //付费版打标签
-                        $batchTag   = $payTagId;
+                        $batchTag = $payTagId;
                         $unBatchTag = $unPayTagId;
                     } else {
-                        $batchTag   = $unPayTagId;
+                        $batchTag = $unPayTagId;
                         $unBatchTag = $payTagId;
                     }
                     $openidList = [];
@@ -910,19 +911,19 @@ class JobController
 
     private function batchOpenidTag($openidList = [], $tagId = 0, $unTagId = 0, $wechatObj = NULL)
     {
-        if ( !$wechatObj) {
-            $config    = (new Weixin())->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
+        if (!$wechatObj) {
+            $config = (new Weixin())->queryCommon('t_wx_config', ['wechat_code' => 'perinatal_consumer', 'is_delete' => 0], '*');
             $wechatObj = new WechatUtilNew($config);
         }
 
         $res = $wechatObj->batchTagging($openidList, $tagId);
-        if ( !$res) {         //批量操作失败 - 单个操作
+        if (!$res) {         //批量操作失败 - 单个操作
             foreach ($openidList as $openid) {
                 $wechatObj->batchTagging([$openid], $tagId);
             }
         }
         $unRes = $wechatObj->batchUnTagging($openidList, $unTagId);
-        if ( !$unRes) {         //批量操作失败 - 单个操作
+        if (!$unRes) {         //批量操作失败 - 单个操作
             foreach ($openidList as $openid) {
                 $wechatObj->batchUnTagging([$openid], $unTagId);
             }
@@ -932,8 +933,9 @@ class JobController
 
     /**
      * 完善用户 HIS 数据 （重试机制）
-    */
-    public function syncHisConsumer(){
+     */
+    public function syncHisConsumer()
+    {
         (new HisService())->againSyncConsumer();
 
         self::returnMsg();
@@ -948,7 +950,7 @@ class JobController
         $hospitalIds = $request->get('hospitalId', 7);
 
         $hospitalIdArr = explode(',', $hospitalIds);
-        $cageService   = new CageService();
+        $cageService = new CageService();
         foreach ($hospitalIdArr as $hospitalId) {
             $cageService->sbsData($hospitalId);
         }
@@ -965,18 +967,18 @@ class JobController
         try {
             $consumerId = $request->get('consumerId', 0);
 
-            $model         = new Weixin();
-            $birthService  = new BirthService();
+            $model = new Weixin();
+            $birthService = new BirthService();
             $consumerTable = 't_wx_consumer_info';
-            $limit         = 300;
+            $limit = 300;
 
             //REDIS记录上次更新位置，增量更新
-            $redis    = RedisManager::getRedisConn();
+            $redis = RedisManager::getRedisConn();
             $redisKey = 'consumer:init:birth:index';
             $redis->set($redisKey, 0);
             $gapId = $redis->get($redisKey) ? $redis->get($redisKey) : 0;
 
-            $isMore        = TRUE;
+            $isMore = TRUE;
             $consumerField = 'id, last_menstrual, pregnancy_state';
             while ($isMore) {
                 $sql = "select {$consumerField} from {$consumerTable} where is_delete = 0 ";
@@ -1050,6 +1052,18 @@ class JobController
             print_r($e);
             exit();
             Log::error('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]", ['message:' => $e->getMessage()]);
+        }
+    }
+
+    public function cgmSyncJob(Request $request)
+    {
+        $wx = new Weixin();
+        $list = $wx->queryCommonsOrder('t_glucometer_bind', [], '*', 'update_time desc');
+        if (!empty($list)) {
+            $cgm = new CgmService();
+            foreach ($list as $item) {
+                $cgm->syncAllData($item['consumer_id'], $item['type'], $item['biz_id']);
+            }
         }
     }
 }

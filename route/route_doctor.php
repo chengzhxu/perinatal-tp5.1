@@ -451,6 +451,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
 
     //HIS 用户数据同步完善
     Route::rule('hisSync', 'doctor/:version.job/syncHisConsumer', 'get|options');
+    // 同步cgm设备的数据
+    Route::rule('cgmSyncJob', 'doctor/:version.job/cgmSyncJob', 'get|options');
 })->middleware('log');
 
 // permissions
