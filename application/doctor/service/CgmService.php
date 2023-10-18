@@ -137,12 +137,16 @@ class CgmService
         if ($sDate > $eDate) {
             return ['code' => 4400, 'data' => [], 'msg' => '起始日期不能大于结束日期'];
         }
+        $wx = new Weixin();
+        $brands = $wx->queryCommonsOrder('t_glucometer_bind', ['consumer_id' => $consumerId], '*', 'update_time asc');
+        if (empty($brands)) {
+            return ['code' => 200, 'data' => [], 'msg' => 'no brands'];
+        }
         $data = [];
         while ($sDate <= $eDate) {
             $dateStr = date_format($sDate, 'Y-m-d');
             $bTime = $dateStr . ' 00:00:00';
             $eTime = $dateStr . ' 23:59:59';
-            $wx = new Weixin();
             $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM t_glucometer_record WHERE consumer_id = {$consumerId} AND `time` >= '{$bTime}' AND `time` <= '{$eTime}' AND `value` > 0 order by `time` asc");
             $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$bTime}' AND record_time <= '{$eTime}' order by record_time asc");
             $data[] = ['date' => $dateStr, 'cgmList' => empty($cgmData) ? [] : $cgmData, 'fingertipList' => empty($fingertipData) ? [] : $fingertipData];
