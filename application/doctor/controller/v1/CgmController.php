@@ -2,12 +2,11 @@
 
 namespace app\doctor\controller\v1;
 
+use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
+use app\common\service\TagsService;
 use app\doctor\service\CgmService;
-use app\doctor\service\DeviceService;
 use app\utils\Send;
-use think\facade\Env;
-use think\facade\Log;
 use think\Request;
 
 class CgmController
@@ -38,6 +37,20 @@ class CgmController
                 // 成功后需要同步历史数据
                 curlByPost(config('app.location.api_host') . '/v1/doctor/cgm/syncAllData',
                     ['consumerId' => $content['thirdBizId'], 'type' => 'sisensing', 'bizId' => $content['bizIds'][0]], [], 1);
+                // 给用户打CGM 标签
+                $tagId = $wx->queryCommon('t_common_tags', ['name' => 'CGM'], 'id');
+                if (!empty($tagId)) {
+                    $hospital = (new HospitalModel())->findConsumerHospitalIfo($content['thirdBizId'], 'hospital.id');
+                    try {
+                        (new TagsService())->makeConsumerTag([
+                            'consumerId' => $content['thirdBizId'],
+                            'hospitalId' => $hospital['id'],
+                            'tagId' => $tagId['id'],
+                            'type' => 0
+                        ]);
+                    } catch (\Exception $e) {
+                    }
+                }
             }
         }
 
@@ -55,13 +68,20 @@ class CgmController
         self::returnMsg($result['code'], [], $result['msg']);
     }
 
-    public function glucometerSync(Request $request)
+    public function dataByRange(Request $request)
     {
-        $userId = $request->param('userId', '');
-        $dataList = $request->param('dataList', array());
+        $consumerId = $request->param('consumerId', '');
+        $beginDate = $request->param('beginDate', '');
+        $endDate = $request->param('endDate', '');
 
-        $result = (new DeviceService())->glucometerDataSync($userId, $dataList);
+        $result = (new CgmService())->dataByRange($consumerId, $beginDate, $endDate);
+        self::returnMsg($result['code'], $result['data'], $result['msg']);
+    }
 
-        self::returnMsg($result['code'], [], $result['msg']);
+    public function lastSync(Request $request)
+    {
+        $consumerId = $request->param('consumerId', '');
+        (new CgmService())->ayncLastData($consumerId);
+        self::returnMsg(200, [], 'success');
     }
 }

@@ -779,4 +779,6 @@ Route::group(['name' => ':version/his/consumer/sync'], function () {
 Route::group(['name' => ':version/doctor/cgm'], function () {
     Route::rule('callback', 'doctor/:version.cgm/callback', 'post|options');
     Route::rule('syncAllData', 'doctor/:version.cgm/syncAllData', 'post|options');
+    Route::rule('dataByRange', 'doctor/:version.cgm/dataByRange', 'get|options');
+    Route::rule('lastSync', 'doctor/:version.cgm/lastSync', 'get|options');
 })->middleware(['log']);

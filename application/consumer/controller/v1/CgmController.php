@@ -14,7 +14,7 @@ class CgmController extends Controller
 
     public function dataByDate(Request $request)
     {
-        $date = $request->param('date', date('Y.m.d'));
+        $date = $request->param('date', date('Y-m-d'));
         $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
