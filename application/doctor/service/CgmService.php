@@ -185,7 +185,7 @@ class CgmService
                 $new = $bloodSugarService->addMarkAndProperties($v['value'], $v['indicatorCode']);
                 if (!empty($new)) {
                     $v['mark'] = $new['mark'];
-                    $v['property'] = $new['property'];
+                    $v['property'] = empty($new['property']) ? '' : $new['property'];
                 }
                 $bloodList[$v['indicatorCode']] = $v;
             }
