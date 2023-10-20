@@ -163,7 +163,7 @@ class CgmService
     public function getDataByDate($consumerId, $date)
     {
         $wx = new Weixin();
-        $brandTypes = $this->ayncLastData();
+        $brandTypes = $this->ayncLastData($consumerId);
 
         $startTime = $date . ' 00:00:00';
         $endTime = $date . ' 23:59:59';
