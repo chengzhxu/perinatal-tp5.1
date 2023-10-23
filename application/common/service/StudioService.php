@@ -836,7 +836,6 @@ class StudioService
     {
         if (!$consumerId) return [];
         if (!$date) $date = date('Y-m-d', time());
-        $date = '2022-03-09';
         if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 是否有cgm
