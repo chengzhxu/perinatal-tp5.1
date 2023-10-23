@@ -25,6 +25,7 @@ use app\doctor\model\dict\HospitalControlDictItemModel;
 use app\doctor\model\dict\HospitalControlDictItemRemindModel;
 use app\doctor\model\StudioModel;
 use app\doctor\model\VisitRecordModel;
+use app\doctor\service\CgmService;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
 use app\utils\InterventionTemplateUtil;
@@ -50,13 +51,13 @@ class StudioService
         $weiXin = new Weixin();
 
         $studioModel = new StudioModel();
-        $hos         = $studioModel->countUseHealthCenter($consumerId);
+        $hos = $studioModel->countUseHealthCenter($consumerId);
 
         $status = $userInfo['pregnancy_state'] == Constant::PREGNANCY_STATE[0] ? 'consumer_progestation_report' : 'consumer_health_center';
 
-        $res      = $weiXin->queryDataDict($status, 1, 99);
+        $res = $weiXin->queryDataDict($status, 1, 99);
         $resArray = $res->toArray();
-        $data     = $resArray['data'];
+        $data = $resArray['data'];
 
         if (empty($hos)) {
 
@@ -68,12 +69,12 @@ class StudioService
         }
 
         // 查询用户权限列表数据
-        $bloodSugarModel  = new BloodSugarModel();
+        $bloodSugarModel = new BloodSugarModel();
         $centerPermission = $bloodSugarModel->selectCommon('t_report_permission',
             [
                 'rel_outpatient_id' => $hos[0]['relOutpatientId'],
-                'is_delete'         => 0,
-                'pregnancy_state'   => $userInfo['pregnancy_state'],
+                'is_delete' => 0,
+                'pregnancy_state' => $userInfo['pregnancy_state'],
             ], 'center_value centerValue, 1 flag');
 
         $target = [];
@@ -101,7 +102,7 @@ class StudioService
         $dictList = $this->getCenterList($consumerId, $userInfo);
 
         $consumerServiceFlag = 1;       //付费用户权限标识
-        $isDidDict           = 0;             //是否做过筛查
+        $isDidDict = 0;             //是否做过筛查
 
         if ($hospitalVersionType == HospitalModel::VERSION_TYPE_CONSUMER_PAY && !$isVip) {           //用户付费版本
             $consumerServiceFlag = 0;
@@ -111,24 +112,24 @@ class StudioService
             $model = new Weixin();
             //获取医院推荐筛查
             $dictWhere = ['hospital_id' => $hospitalId, 'is_delete' => 0];
-            $dict      = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
-            if ( !$dict) {       //获取默认推荐筛查
+            $dict = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
+            if (!$dict) {       //获取默认推荐筛查
                 $dictWhere = ['is_detault' => 1, 'is_delete' => 0];
-                $dict      = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
+                $dict = $model->queryCommon('t_sys_dict_recommended', $dictWhere, 'item_key');
             }
-            if ( !empty($dict['item_key'])) {
+            if (!empty($dict['item_key'])) {
                 $topDict = [];
                 foreach ($dictList as $key => &$row) {
                     $row['isRecommend'] = 0;
                     if ($row['item_value'] == $dict['item_key']) {           //置顶(推荐)
                         $row['isRecommend'] = 1;
-                        $topDict            = $row;
+                        $topDict = $row;
                         unset($dictList[$key]);
                     }
                 }
 
                 //是否做过筛查
-                if ( !$consumerServiceFlag) {
+                if (!$consumerServiceFlag) {
                     $visitModel = new VisitRecordModel();
                     $visitParam = ['consumerId' => $consumerId];
                     switch ($dict['item_key']) {
@@ -156,9 +157,9 @@ class StudioService
 
         //医院控制项
         $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospitalId, 'item_key');
-        $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+        $hospitalItemKey = array_column($hospitalDictList, 'item_key');
 
-        $remind          = [];              //医院门诊提醒文案
+        $remind = [];              //医院门诊提醒文案
         $consumerItemKey = [];              //用户控制项（打开）
         if ($hospitalItemKey) {
             $rWhere = [
@@ -167,9 +168,9 @@ class StudioService
             ];
             $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
 
-            $cWhere           = ['hospital_id' => $hospitalId, 'consumer_id' => $consumerId];
+            $cWhere = ['hospital_id' => $hospitalId, 'consumer_id' => $consumerId];
             $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
-            $consumerItemKey  = array_column($consumerDictList, 'item_key');
+            $consumerItemKey = array_column($consumerDictList, 'item_key');
         }
 
         foreach ($dictList as &$row) {
@@ -181,10 +182,10 @@ class StudioService
         }
 
         return [
-            'dictList'            => $dictList,
+            'dictList' => $dictList,
             'consumerServiceFlag' => $consumerServiceFlag,
-            'isDidDict'           => $isDidDict,
-            'controlRemindText'   => $remind ? $remind['text'] : ''
+            'isDidDict' => $isDidDict,
+            'controlRemindText' => $remind ? $remind['text'] : ''
         ];
     }
 
@@ -194,22 +195,22 @@ class StudioService
         /** 查询缓存 */
         $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
         if ($temp == NULL || $temp == FALSE) {
-            $weiXin       = new Weixin();
+            $weiXin = new Weixin();
             $distribution = $weiXin->queryCommon(
                 't_nutrition_distribution',
                 ['template_type' => $hotCardValue, 'is_delete' => 0],
                 'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
             );
-            if ( !empty($distribution)) {
+            if (!empty($distribution)) {
                 $weightRatio = json_decode($distribution['weightRatio'], TRUE);
                 foreach ($weightRatio['food'] as $item => $value) {
                     $weightRatio['food'][$item]['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
                 }
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], TRUE);
-                $distribution['recipe']           = [json_decode($distribution['recipe'], TRUE)];
-                $distribution['weightRatio']      = $weightRatio;
+                $distribution['recipe'] = [json_decode($distribution['recipe'], TRUE)];
+                $distribution['weightRatio'] = $weightRatio;
 
-                $distribution['radio']     = CalculatUtil::calculateRadio($distribution['distributionList']);
+                $distribution['radio'] = CalculatUtil::calculateRadio($distribution['distributionList']);
                 $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], TRUE);
 
                 /** 添加入缓存 */
@@ -239,29 +240,29 @@ class StudioService
 
         // 1. 查询是否存在医院自定义的对应食谱模板
         $bloodSugarModel = new BloodSugarModel();
-        $recipeList      = $bloodSugarModel->selectCommon('t_recipe_template',
+        $recipeList = $bloodSugarModel->selectCommon('t_recipe_template',
             [
-                'calorie'           => $hotCardValue,
+                'calorie' => $hotCardValue,
                 'rel_outpatient_id' => $relOutpatientId,
-                'is_delete'         => 0
+                'is_delete' => 0
             ], 'calorie, food_num foodNum, title, recipe, distribution_list distributionList, weight_ratio weightRatio, is_default isDefault, radio');
 
         $recipe = [
-            'recipeList'    => [],
+            'recipeList' => [],
             'defaultRecipe' => [],
-            'computer'      => []
+            'computer' => []
         ];
 
         foreach ($recipeList as $item => $value) {
-            $local                  = [
-                'calorie'          => $value['calorie'],
-                'foodNum'          => $value['foodNum'],
-                'title'            => $value['isDefault'] == 1 ? $value['title'] . '（医院模板）' : $value['title'],
-                'recipe'           => json_decode($value['recipe'], TRUE),
+            $local = [
+                'calorie' => $value['calorie'],
+                'foodNum' => $value['foodNum'],
+                'title' => $value['isDefault'] == 1 ? $value['title'] . '（医院模板）' : $value['title'],
+                'recipe' => json_decode($value['recipe'], TRUE),
                 'distributionList' => json_decode($value['distributionList'], TRUE),
-                'weightRatio'      => json_decode($value['weightRatio'], TRUE),
-                'isDefault'        => $value['isDefault'],
-                'radio'            => json_decode($value['radio'], TRUE),
+                'weightRatio' => json_decode($value['weightRatio'], TRUE),
+                'isDefault' => $value['isDefault'],
+                'radio' => json_decode($value['radio'], TRUE),
             ];
             $recipe['recipeList'][] = $local;
 
@@ -271,16 +272,16 @@ class StudioService
         }
 
         // 获取系统内置模板
-        $computer           = $this->hotCardTemplate($hotCardValue);
+        $computer = $this->hotCardTemplate($hotCardValue);
         $recipe['computer'] = [
-            'calorie'          => $hotCardValue,
-            'foodNum'          => $computer['weightRatio']['total_num']['num'],
-            'title'            => '内置模板（系统默认）',
-            'recipe'           => $computer['recipe'],
+            'calorie' => $hotCardValue,
+            'foodNum' => $computer['weightRatio']['total_num']['num'],
+            'title' => '内置模板（系统默认）',
+            'recipe' => $computer['recipe'],
             'distributionList' => $computer['distributionList'],
-            'weightRatio'      => $computer['weightRatio'],
-            'isDefault'        => 1,
-            'radio'            => $computer['radio'],
+            'weightRatio' => $computer['weightRatio'],
+            'isDefault' => 1,
+            'radio' => $computer['radio'],
         ];
 
         $recipe['oldRecipe'] = $computer['oldRecipe'];
@@ -297,19 +298,19 @@ class StudioService
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
             $visitTime = !empty($params['visitTime']) ? $params['visitTime'] : '';
-            if ( !$visitTime) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
+            if (!$visitTime) return ['code' => 610001, 'msg' => '复诊时间不能为空'];
             $timePoint = !empty($params['timePoint']) ? $params['timePoint'] : 'am';        //am：上午； pm：下午
             if ($timePoint == 'pm') {
                 $visitTime = date('Y-m-d H:i', strtotime($visitTime) + 12 * 3600);
             }
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             $visitWhere = [
-                'consumer_id'      => $params['consumerId'],
-                'delivery_id'      => $birthId,
+                'consumer_id' => $params['consumerId'],
+                'delivery_id' => $birthId,
                 'appointment_date' => date('Y-m-d', strtotime($visitTime)),
-                'is_delete'        => 0,
-                'op_status'        => 0
+                'is_delete' => 0,
+                'op_status' => 0
             ];
             (new Weixin())->updateCommon('t_consumer_visit', $visitWhere, ['is_sign' => 1]);
 
@@ -318,11 +319,11 @@ class StudioService
             $visitData = [
                 'consumer_id' => $params['consumerId'],
                 'delivery_id' => $birthId,
-                'visit_time'  => $visitTime
+                'visit_time' => $visitTime
             ];
-            if ( !$visitModel->where($visitData)->find()) {
+            if (!$visitModel->where($visitData)->find()) {
                 $visitData['rel_outpatient_id'] = $params['relOutpatientId'];
-                if ( !(new VisitRecordModel())->insertGetId($visitData)) {
+                if (!(new VisitRecordModel())->insertGetId($visitData)) {
                     return ['code' => 610002, 'msg' => '复诊记录添加失败'];
                 }
             }
@@ -344,62 +345,62 @@ class StudioService
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户ID不能为空'];
 
-            $birthId    = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
+            $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
                 ? $params['deliveryId'] : findConsumerLastDeliveryId($params['consumerId']);
             $visitModel = new VisitRecordModel();
 
-            $visitWhere   = [
+            $visitWhere = [
                 'consumer_id' => $params['consumerId'],
                 'delivery_id' => $birthId,
-                'is_delete'   => 0
+                'is_delete' => 0
             ];
             $visitDateRes = $visitModel->where($visitWhere)->select()->toArray();
 
-            $gdmList    = $visitModel->getInterventionList($params, $birthId);       //GDM
-            $riskList   = $visitModel->getRiskList($params, $birthId);              //高危筛查
-            $ffqList    = $visitModel->getFfqList($params, $birthId);                //FFQ
-            $foodList   = $visitModel->getFoodList($params, $birthId);              //24小时膳食
+            $gdmList = $visitModel->getInterventionList($params, $birthId);       //GDM
+            $riskList = $visitModel->getRiskList($params, $birthId);              //高危筛查
+            $ffqList = $visitModel->getFfqList($params, $birthId);                //FFQ
+            $foodList = $visitModel->getFoodList($params, $birthId);              //24小时膳食
             $weightList = $visitModel->getWeightList($params, $birthId);              //孕期体重
-            $bloodList  = $visitModel->getBloodList($params, $birthId);              //血糖预防报告
+            $bloodList = $visitModel->getBloodList($params, $birthId);              //血糖预防报告
 
             $visitRes = [];
 
             foreach ($gdmList as $row) {
                 $type = 'gdm';
                 if ($row['extraType'] == 1) {
-                    $type              = 'dietaryGuidanceReport';
+                    $type = 'dietaryGuidanceReport';
                     $row['groupLabel'] = '';
                 }
                 $row['type'] = $type;
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
             foreach ($riskList as $row) {
                 $row['type'] = 'risk';
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
             foreach ($ffqList as $row) {
                 $row['type'] = 'ffq';
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
             foreach ($foodList as $row) {
                 $row['type'] = $row['channelType'] == 1 ? 'gdmFood' : 'food';
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
             foreach ($weightList as $row) {
                 $row['type'] = 'weight';
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
             foreach ($bloodList as $row) {
                 $row['type'] = 'blood';
-                $visitRes[]  = $row;
+                $visitRes[] = $row;
             }
 
             foreach ($visitDateRes as $row) {
-                if ( !empty($row['visit_time'])) {
+                if (!empty($row['visit_time'])) {
                     $visitRes[] = [
                         'createTime' => $row['visit_time'],
-                        'id'         => $row['id'],
-                        'type'       => 'visitFinish',
+                        'id' => $row['id'],
+                        'type' => 'visitFinish',
                         'groupLabel' => ''
                     ];
                 }
@@ -409,15 +410,15 @@ class StudioService
             array_multisort($sortCols, SORT_DESC, $visitRes);
 
             $toDay = '';
-            $item  = [];
+            $item = [];
             foreach ($visitRes as $row) {
                 if ($row['type'] == 'weight' || $row['type'] == 'blood') {
-                    $date        = $row['recordDate'];
+                    $date = $row['recordDate'];
                     $row['time'] = date('H:i', strtotime($row['createTime']));
                     unset($row['recordDate']);
                 } else {
-                    $dateTime    = strtotime($row['createTime']);
-                    $date        = date('Y-m-d', $dateTime);
+                    $dateTime = strtotime($row['createTime']);
+                    $date = date('Y-m-d', $dateTime);
                     $row['time'] = date('H:i', $dateTime);
                 }
                 unset($row['createTime']);
@@ -427,10 +428,10 @@ class StudioService
                         'date' => $toDay,
                         'item' => $item
                     ];
-                    $item     = [];
+                    $item = [];
                 }
                 $item[] = $row;
-                $toDay  = $date;
+                $toDay = $date;
             }
             if ($item) $result[] = ['date' => $toDay, 'item' => $item];
         } catch (\Exception $e) {
@@ -454,14 +455,14 @@ class StudioService
 
             $where = ['id' => $params['id']];
             $visit = $visitModel->where($where)->find();
-            if ( !$visit || $visit['consumer_id'] != $params['consumerId']) {
+            if (!$visit || $visit['consumer_id'] != $params['consumerId']) {
                 return ['code' => 610002, 'msg' => '未找到对应的复诊记录'];
             }
             $set = [
-                'is_delete'   => 1,
+                'is_delete' => 1,
                 'update_time' => date('Y-m-d H:i:s')
             ];
-            if ( !$visitModel->update($set, $where)) return ['code' => 610002, 'msg' => '撤销复诊记录失败'];
+            if (!$visitModel->update($set, $where)) return ['code' => 610002, 'msg' => '撤销复诊记录失败'];
         } catch (\Exception $e) {
             return ['code' => $e->getCode(), 'msg' => $e->getMessage()];
         }
@@ -474,7 +475,7 @@ class StudioService
      */
     public function findConsumerNextVisit($consumerId)
     {
-        if ( !$consumerId) return [];
+        if (!$consumerId) return [];
 
         $visitInfo = (new EvaluationModel())->getVisitList($consumerId, TRUE);
         if ($visitInfo && !$visitInfo['remark']) $visitInfo['remark'] = '随访';
@@ -492,20 +493,20 @@ class StudioService
     {
         try {
             if (empty($params['consumerId'])) return ['code' => 610001, 'msg' => '用户信息传入失败'];
-            $date     = !empty($params['data']) ? $params['date'] : date('Y-m-d', time());
+            $date = !empty($params['data']) ? $params['date'] : date('Y-m-d', time());
             $userInfo = !empty($params['userInfo']) ? $params['userInfo'] : [];
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
+            if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($params['consumerId']);
 
             //血压记录
-            $bpWhere             = ['consumer_id' => $params['consumerId'], 'date' => date('Y-m-d')];
+            $bpWhere = ['consumer_id' => $params['consumerId'], 'date' => date('Y-m-d')];
             $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
-            $bloodPressureData   = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
+            $bloodPressureData = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : [];
 
             $result = [
-                'bloodResult'         => $this->getConsumerBloodRecordByDate($params['consumerId'], $date, $birthId),
-                'weightResult'        => $this->getConsumerWeightRecordByDate($params['consumerId'], $date, $birthId),
-                'sportsResult'        => $this->getConsumerSportsRecordByDate($params['consumerId'], $date, $birthId),
-                'kcalResult'          => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo, $birthId),
+                'bloodResult' => $this->getConsumerBloodRecordByDate($params['consumerId'], $date, $birthId),
+                'weightResult' => $this->getConsumerWeightRecordByDate($params['consumerId'], $date, $birthId),
+                'sportsResult' => $this->getConsumerSportsRecordByDate($params['consumerId'], $date, $birthId),
+                'kcalResult' => $this->getKcalRecordByDate($params['consumerId'], $date, $userInfo, $birthId),
                 'bloodPressureResult' => $bloodPressureData
             ];
 
@@ -523,27 +524,27 @@ class StudioService
     public function getConsumerToolList($consumerInfo)
     {
         try {
-            if ( !$consumerInfo) return ['code' => 610001, 'msg' => '用户信息获取失败'];
+            if (!$consumerInfo) return ['code' => 610001, 'msg' => '用户信息获取失败'];
 
-            $consumerId     = $consumerInfo['id'];
+            $consumerId = $consumerInfo['id'];
             $pregnancyState = !empty($consumerInfo['pregnancy_state']) ? $consumerInfo['pregnancy_state'] : Constant::PREGNANCY_STATE[1];
 
             $hospitalModel = new HospitalModel();
-            $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerId, ['hospital.id, outpatient.id outpatientId']);
-            if ( !$hospital) return ['code' => 610002, 'msg' => '用户所属医院信息获取失败'];
+            $hospital = $hospitalModel->findConsumerHospitalIfo($consumerId, ['hospital.id, outpatient.id outpatientId']);
+            if (!$hospital) return ['code' => 610002, 'msg' => '用户所属医院信息获取失败'];
 
             $toolType = !empty(Constant::CONSUMER_TOOLS[$pregnancyState])
                 ? Constant::CONSUMER_TOOLS[$pregnancyState] : Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]];
 
             //孕育阶段所有工具
-            $field    = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
+            $field = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
             $dictList = $hospitalModel->queryDataDict($toolType, [], 'asc', $field);
 
             //医院控制工具（关闭）
             $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
-            $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+            $hospitalItemKey = array_column($hospitalDictList, 'item_key');
 
-            $remind          = [];              //医院门诊提醒文案
+            $remind = [];              //医院门诊提醒文案
             $consumerItemKey = [];              //用户控制工具（打开）
             if ($hospitalItemKey) {
                 $rWhere = [
@@ -552,9 +553,9 @@ class StudioService
                 ];
                 $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
 
-                $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerId];
+                $cWhere = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerId];
                 $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
-                $consumerItemKey  = array_column($consumerDictList, 'item_key');
+                $consumerItemKey = array_column($consumerDictList, 'item_key');
             }
 
             foreach ($dictList as &$row) {
@@ -563,7 +564,7 @@ class StudioService
                     $isClose = 1;
                 }
                 $row['isClose'] = $isClose;
-                $row['record']  = $this->getConsumerToolData($row['itemValue'], $consumerInfo);
+                $row['record'] = $this->getConsumerToolData($row['itemValue'], $consumerInfo);
             }
 
             $result = ['result' => $dictList, 'remindText' => $remind ? $remind['text'] : ''];
@@ -579,8 +580,8 @@ class StudioService
 
     private function getConsumerToolData($toolType = '', $consumerInfo, $date = '')
     {
-        if ( !$toolType || !$consumerInfo) return [];
-        if ( !$date) $date = date('Y-m-d', time());
+        if (!$toolType || !$consumerInfo) return [];
+        if (!$date) $date = date('Y-m-d', time());
         $birthId = $consumerInfo['birthId'];
 
         $result = NULL;
@@ -599,9 +600,9 @@ class StudioService
                 $result = $this->getConsumerSportsRecordByDate($consumerInfo['id'], $date, $birthId);
                 break;
             case 'blood_pressure_tool':         //血压
-                $bpWhere             = ['consumer_id' => $consumerInfo['id'], 'date' => $date, 'delivery_id' => $birthId];
+                $bpWhere = ['consumer_id' => $consumerInfo['id'], 'date' => $date, 'delivery_id' => $birthId];
                 $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
-                $result              = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : NULL;
+                $result = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : NULL;
                 break;
         }
 
@@ -615,23 +616,23 @@ class StudioService
     public function getRecordsByConsumer($consumerInfo, $birthId = '')
     {
         try {
-            if ( !$consumerInfo) return [];
+            if (!$consumerInfo) return [];
 
-            if ( !is_numeric($birthId)) $birthId = $consumerInfo['birthId'];
+            if (!is_numeric($birthId)) $birthId = $consumerInfo['birthId'];
 
             $hospitalModel = new HospitalModel();
-            $hospital      = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);
-            if ( !$hospital) return [];
+            $hospital = $hospitalModel->findConsumerHospitalIfo($consumerInfo['id'], ['hospital.id, outpatient.id outpatientId']);
+            if (!$hospital) return [];
 
             //孕育阶段所有工具
-            $field    = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
+            $field = 'di.item_key itemKey,di.item_value itemValue,di.item_icon itemIcon';
             $dictList = $hospitalModel->queryDataDict(Constant::CONSUMER_TOOLS[Constant::PREGNANCY_STATE[1]], [], 'asc', $field);
 
             //医院控制工具（关闭）
             $hospitalDictList = (new HospitalControlDictItemModel())->fetchRowsByHospitalId($hospital['id'], 'item_key');
-            $hospitalItemKey  = array_column($hospitalDictList, 'item_key');
+            $hospitalItemKey = array_column($hospitalDictList, 'item_key');
 
-            $remind          = [];              //医院门诊提醒文案
+            $remind = [];              //医院门诊提醒文案
             $consumerItemKey = [];              //用户控制工具（打开）
             if ($hospitalItemKey) {
                 $rWhere = [
@@ -640,9 +641,9 @@ class StudioService
                 ];
                 $remind = (new HospitalControlDictItemRemindModel())->fetchRow($rWhere, 'text');
 
-                $cWhere           = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerInfo['id']];
+                $cWhere = ['hospital_id' => $hospital['id'], 'consumer_id' => $consumerInfo['id']];
                 $consumerDictList = (new ConsumerControlDictModel())->fetchRows($cWhere, 'item_key');
-                $consumerItemKey  = array_column($consumerDictList, 'item_key');
+                $consumerItemKey = array_column($consumerDictList, 'item_key');
             }
 
             foreach ($dictList as &$row) {
@@ -651,30 +652,30 @@ class StudioService
                     $isClose = 1;
                 }
                 $row['isClose'] = $isClose;
-                $row['record']  = $this->getConsumerRecord($row['itemValue'], $consumerInfo, $birthId);
+                $row['record'] = $this->getConsumerRecord($row['itemValue'], $consumerInfo, $birthId);
             }
 
             //追加用药记录
             $dictList[] = [
-                'itemKey'   => '用药记录',
+                'itemKey' => '用药记录',
                 'itemValue' => 'medicine',
-                'isClose'   => 0,
-                'itemIcon'  => Constant::CONSUMER_MEDICINE_RECORD_ICON,
-                'record'    => $this->getLastMedicineByConsumer($consumerInfo['id'], $birthId)
+                'isClose' => 0,
+                'itemIcon' => Constant::CONSUMER_MEDICINE_RECORD_ICON,
+                'record' => $this->getLastMedicineByConsumer($consumerInfo['id'], $birthId)
             ];
 
             //追加生化记录
             $dictList[] = [
-                'itemKey'   => '生化指标',
+                'itemKey' => '生化指标',
                 'itemValue' => 'biochemical',
-                'isClose'   => 0,
-                'itemIcon'  => Constant::CONSUMER_MEDICINE_RECORD_ICON,
-                'record'    => $this->getLastBiochemical($consumerInfo['id'], $birthId)
+                'isClose' => 0,
+                'itemIcon' => Constant::CONSUMER_MEDICINE_RECORD_ICON,
+                'record' => $this->getLastBiochemical($consumerInfo['id'], $birthId)
             ];
 
             return [
-                'result'         => $dictList,
-                'remindText'     => $remind ? $remind['text'] : '',
+                'result' => $dictList,
+                'remindText' => $remind ? $remind['text'] : '',
                 'pregnancyState' => $consumerInfo['pregnancy_state']
             ];
         } catch (\Exception $e) {
@@ -686,24 +687,24 @@ class StudioService
 
     private function getConsumerRecord($toolType, $userInfo, $birthId = '')
     {
-        if ( !$toolType || !$userInfo) return [];
+        if (!$toolType || !$userInfo) return [];
 
         $result = NULL;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($userInfo['id']);
 
         switch ($toolType) {
             case 'weight_tool':         //体重
                 $weightArray = ConsumerWeightRepo::get7DayWeight($userInfo['id'], $birthId);
-                $weights     = array_column($weightArray, 'weight');
+                $weights = array_column($weightArray, 'weight');
 
-                $weight          = isset($weights[0]) ? $weights[0] : '';
+                $weight = isset($weights[0]) ? $weights[0] : '';
                 $pregnancyWeight = $userInfo['pregnancy_weight'] ? $userInfo['pregnancy_weight'] : $userInfo['now_weight'];
-                $weightStatus    = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
+                $weightStatus = (new ConsumerWeightRepo())->checkConsumerWeightStatus($userInfo['pregnancy_state'], $weight, $userInfo['last_menstrual'], $userInfo['height'], $pregnancyWeight);
 
                 $result = [
-                    'weight'       => $weight,
-                    'list'         => array_column($weightArray, 'weight'),
-                    'recordDate'   => isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '',
+                    'weight' => $weight,
+                    'list' => array_column($weightArray, 'weight'),
+                    'recordDate' => isset($weightArray[0]['record_date']) ? $weightArray[0]['record_date'] : '',
                     'weightStatus' => $weightStatus == '增重合理' ? sprintf(Constant::GREEN_TEXT, $weightStatus) : sprintf(Constant::RED_TEXT, $weightStatus),
                 ];
                 break;
@@ -723,7 +724,7 @@ class StudioService
                 if ($res) $result = $res[0];
                 break;
             case 'blood_sugar_tool':         //血糖
-                $sql    = "select result.record_date recordDate, indicator.indicator_name indicatorName, 
+                $sql = "select result.record_date recordDate, indicator.indicator_name indicatorName, 
                         result.record_value recordValue, result.value_unit valueUnit, '毫摩尔/升' zhValueUnit
                         from t_user_record_result result 
                         inner join t_user_indicator indicator on result.record_type = indicator.indicator_code  
@@ -754,9 +755,9 @@ class StudioService
                 if ($res) $result = $res[0];
                 break;
             case 'blood_pressure_tool':         //血压
-                $field  = 'record_date recordDate, high_pressure highVal, low_pressure lowVal';
-                $where  = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0];
-                $order  = 'record_time desc';
+                $field = 'record_date recordDate, high_pressure highVal, low_pressure lowVal';
+                $where = ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'is_delete' => 0];
+                $order = 'record_time desc';
                 $result = (new Weixin())->queryCommonOrder('t_consumer_blood_pressure_record', $where, $field, $order);
                 break;
         }
@@ -769,9 +770,9 @@ class StudioService
      */
     public function getLastMedicineByConsumer($consumerId, $birthId = '')
     {
-        if ( !$consumerId) return [];
+        if (!$consumerId) return [];
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $sql = "select result.record_date recordDate, medicine.medicine_name indicatorName, 
                         result.record_value recordValue, result.value_unit valueUnit, result.extra_type extraType
                         from t_user_record_result result 
@@ -799,10 +800,10 @@ class StudioService
      */
     public function getLastBiochemical($consumerId = 0, $deliveryId = 0)
     {
-        if ( !$consumerId) return [];
+        if (!$consumerId) return [];
 
         $result = (new BiochemicalModel())->selectLastBiochemical($consumerId, $deliveryId);
-        $res    = [];
+        $res = [];
         foreach ($result as $r) {
             if (empty($res[$r['reportCode']])) {
                 $res[$r['reportCode']] = [
@@ -813,10 +814,10 @@ class StudioService
             }
 
             $res[$r['reportCode']]['item'][] = [
-                'indicatorCode'   => $r['indicatorCode'],
+                'indicatorCode' => $r['indicatorCode'],
                 'userResultValue' => $r['userResultValue'],
-                'valueUnit'       => $r['valueUnit'],
-                'indicatorName'   => $r['indicatorName'],
+                'valueUnit' => $r['valueUnit'],
+                'indicatorName' => $r['indicatorName'],
             ];
         }
 
@@ -833,23 +834,34 @@ class StudioService
      */
     private function getConsumerBloodRecordByDate($consumerId, $date, $birthId = '')
     {
-        if ( !$consumerId) return [];
-        if ( !$date) $date = date('Y-m-d', time());
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$consumerId) return [];
+        if (!$date) $date = date('Y-m-d', time());
+        $date = '2022-03-09';
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $bloodSql = "select r.record_value, r.value_unit, i.indicator_name 
+        // 是否有cgm
+        $cgm = (new CgmService())->getLastRecord($consumerId, $date);
+        if (empty($cgm)) {
+            $bloodSql = "select r.record_value, r.value_unit, i.indicator_name 
                             from t_user_record_result r 
                             inner join t_user_indicator i on i.indicator_code = r.record_type 
                             where i.report_code = 'blood_sugar_record' 
                             and r.record_date = '" . $date . "' and r.record_value is not null 
                             and consumer_id = " . $consumerId . " and delivery_id = " . $birthId . " and r.is_delete = 0 
                             order by i.sort desc limit 1";
-        $bloodRes = (new Weixin())->queryBySql($bloodSql);
-        if ($bloodRes) {
+            $bloodRes = (new Weixin())->queryBySql($bloodSql);
+            if ($bloodRes) {
+                return [
+                    'value' => $bloodRes[0]['record_value'],
+                    'unit' => '毫摩尔/升',//$bloodRes[0]['value_unit'],
+                    'typeName' => $bloodRes[0]['indicator_name']
+                ];
+            }
+        } else {
             return [
-                'value'    => $bloodRes[0]['record_value'],
-                'unit'     => '毫摩尔/升',//$bloodRes[0]['value_unit'],
-                'typeName' => $bloodRes[0]['indicator_name']
+                'value' => floatval($cgm[0]['value']),
+                'unit' => '毫摩尔/升',//$bloodRes[0]['value_unit'],
+                'typeName' => date('H:i', strtotime($cgm[0]['time']))
             ];
         }
 
@@ -865,9 +877,9 @@ class StudioService
      */
     private function getConsumerWeightRecordByDate($consumerId, $date, $birthId = '')
     {
-        if ( !$consumerId) return [];
-        if ( !$date) $date = date('Y-m-d', time());
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$consumerId) return [];
+        if (!$date) $date = date('Y-m-d', time());
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $sql = "SELECT weight, record_date from t_consumer_weight where consumer_id = {$consumerId}  
                    and delivery_id = {$birthId} and is_delete = 0 order by record_date desc limit 2";
@@ -875,17 +887,17 @@ class StudioService
         if ($res) {
             if ($res[0]['record_date'] != $date) return [];
 
-            $diffVal  = '';              //体重变化值
+            $diffVal = '';              //体重变化值
             $diffType = 0;              //体重变化类型 - 0：增长；1：下降
-            $result   = [
+            $result = [
                 'value' => $res[0]['weight'],
-                'unit'  => '公斤',
+                'unit' => '公斤',
             ];
             if (count($res) > 1) {
                 $diffVal = round(($res[0]['weight'] - $res[1]['weight']), 2);
                 if ($diffVal < 0) $diffType = 1;
             }
-            $result['diffType']  = $diffType;
+            $result['diffType'] = $diffType;
             $result['diffValue'] = abs($diffVal);
 
             return $result;
@@ -903,9 +915,9 @@ class StudioService
      */
     private function getConsumerSportsRecordByDate($consumerId, $date, $birthId = '')
     {
-        if ( !$consumerId) return [];
-        if ( !$date) $date = date('Y-m-d', time());
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$consumerId) return [];
+        if (!$date) $date = date('Y-m-d', time());
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $sql = "select sum(r.record_value) recordValue from t_user_record_result r 
                 inner join t_user_indicator i on i.indicator_code = r.record_type 
@@ -916,7 +928,7 @@ class StudioService
         if ($res && !empty($res[0]['recordValue'])) {
             return [
                 'value' => $res[0]['recordValue'],
-                'unit'  => '分钟'
+                'unit' => '分钟'
             ];
         }
 
@@ -928,9 +940,9 @@ class StudioService
      */
     private function getKcalRecordByDate($consumerId, $date, $userInfo, $birthId = '')
     {
-        if ( !$consumerId || !$userInfo) return [];
-        if ( !$date) $date = date('Y-m-d', time());
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$consumerId || !$userInfo) return [];
+        if (!$date) $date = date('Y-m-d', time());
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $model = new Weixin();
         $group = $userInfo['group_label'];
@@ -940,27 +952,27 @@ class StudioService
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
                 'record_date' => $date,
-                'is_delete'   => 0,
+                'is_delete' => 0,
             ],
             '*'
         );
-        $totalKcal       = 0;
-        if ( !empty($userKcalSummary) && floatval($userKcalSummary['total_kcal']) > 0) {
+        $totalKcal = 0;
+        if (!empty($userKcalSummary) && floatval($userKcalSummary['total_kcal']) > 0) {
             $totalKcal = round((float)$userKcalSummary['total_kcal']);
         }
 
-        $res                   = $model->queryCommonOrder('t_log_intervention',
+        $res = $model->queryCommonOrder('t_log_intervention',
             [
-                'consumer_id'     => $consumerId,
-                'delivery_id'     => $birthId,
-                'is_delete'       => 0, 'op_status' => 0,
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+                'is_delete' => 0, 'op_status' => 0,
                 'pregnancy_state' => Constant::PREGNANCY_STATE[1]
             ],
             'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
             'id desc'
         );
         $physicalActivityLevel = !empty($res['physicalActivityLevel']) ? $res['physicalActivityLevel'] : 'light_physical_activity';
-        $totalHeat             = !empty($res['totalHeat']) ? $res['totalHeat'] : 0;
+        $totalHeat = !empty($res['totalHeat']) ? $res['totalHeat'] : 0;
 
         // 低危组处理
         if ($group == Constant::LOW_RISK_GROUP || $group == Constant::OTHER_DISEASE_GROUP) {
@@ -993,10 +1005,10 @@ class StudioService
         $lackKcal = round($target) - $totalKcal;
 
         return [
-            'totalKcal'  => $totalKcal,                  //当日总摄入量
+            'totalKcal' => $totalKcal,                  //当日总摄入量
             'targetKcal' => round($target),              //推荐摄入量
-            'lackKcal'   => $lackKcal > 0 ? $lackKcal : 0,  //剩余摄入量
-            'unit'       => '千卡'
+            'lackKcal' => $lackKcal > 0 ? $lackKcal : 0,  //剩余摄入量
+            'unit' => '千卡'
         ];
     }
 
@@ -1012,7 +1024,7 @@ class StudioService
             'item_value'
         );
         // 计算热卡值
-        $bmi  = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
+        $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
         $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
         // 获取当前孕周
         /** 计算相应的干预指导模板值 */
