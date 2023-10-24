@@ -26,7 +26,7 @@ class CgmService
             //硅基配置
             $config = $this->cgmConfig['sisensing'];
             $response = curlByPost($config['host'] . '/open/merchant/token',
-                json_encode(['appKey' => $config['appKey'], 'secret' => 'NNfhRBnACz3YQzhUV0r6Z0YHumMO2ecv']),
+                json_encode(['appKey' => $config['appKey'], 'secret' => $config['secret']]),
                 array('Content-Type: application/json'), 10);
             $response = json_decode($response, TRUE);
             if (!empty($response) && $response['code'] == 200) {
