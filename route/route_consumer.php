@@ -201,6 +201,8 @@ Route::group(':version/consumer/bloodsugar', function () {
 
     // 获取血糖记录信息
     Route::rule('queryRecodeInfo', 'consumer/:version.bloodSugar/queryRecodeInfo', 'get|options');
+    // 获取最后一次血糖记录，可能是cgm或新的指尖血
+    Route::rule('queryLastRecode', 'consumer/:version.bloodSugar/queryLastRecode', 'get|options');
 
     // 操作血糖记录信息
     Route::rule('operationBloodSugarInfo', 'consumer/:version.bloodSugar/operationBloodSugarInfo', 'post|options');

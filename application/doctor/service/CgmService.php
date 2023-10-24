@@ -229,11 +229,16 @@ class CgmService
     public function getLastRecord($consumerId, $date)
     {
         $wx = new Weixin();
-        $startTime = $date . ' 00:00:00';
-        $endTime = $date . ' 23:59:59';
         $table = $this->getRecordTable($consumerId);
-        $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` desc limit 1");
-        $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time desc limit 1");
+        if (empty($date)) {
+            $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `value` > 0 order by `time` desc limit 1");
+            $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} order by record_time desc limit 1");
+        } else {
+            $startTime = $date . ' 00:00:00';
+            $endTime = $date . ' 23:59:59';
+            $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` desc limit 1");
+            $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time desc limit 1");
+        }
         if (empty($cgmData)) {
             return $fingertipData;
         } else if (empty($fingertipData)) {
