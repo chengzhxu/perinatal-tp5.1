@@ -141,8 +141,7 @@ class Constant
 
     const REDIS_ADMIN_LOGIN = 'redis:admin:login:%s';
 
-    const REDIS_BLOOD_CONTEXT = 'blood:context';
-
+    const REDIS_BLOOD_CONTEXT = 'blood:context:%s';
     const LOGIN_ERROR_COUNT = 5;
 
     /** 食物交换表 */
@@ -247,10 +246,10 @@ class Constant
 
 
     const VARIOUS_MONITOR_MSG_ARR = [
-        'meals_record_plus'  => '你好，医生监测到你已经连续%s天没有记录膳食数据了，请配合进行健康管理，减少孕产期不良后果。',
-        'motion_record'      => '你好，医生监测到你已经连续%s天没有记录运动数据了，请配合进行健康管理，减少孕产期不良后果。',
+        'meals_record_plus' => '你好，医生监测到你已经连续%s天没有记录膳食数据了，请配合进行健康管理，减少孕产期不良后果。',
+        'motion_record' => '你好，医生监测到你已经连续%s天没有记录运动数据了，请配合进行健康管理，减少孕产期不良后果。',
         'blood_sugar_record' => '你好，医生监测到你已经连续%s天没有记录血糖数据了，请配合进行健康管理，减少孕产期不良后果。',
-        'weight_record'      => '你好，医生监测到你已经连续%s天没有记录体重数据了，请配合进行健康管理，减少孕产期不良后果。'
+        'weight_record' => '你好，医生监测到你已经连续%s天没有记录体重数据了，请配合进行健康管理，减少孕产期不良后果。'
     ];
 
     /** 食物交换类别 */
@@ -339,26 +338,26 @@ class Constant
 
     /** 食物重量 */
     const FOOD_WEIGHT = [
-        'valley_potato'   => 25,
-        'milk_class'      => 160,
-        'meat_egg_class'  => 50,
-        'bean_class'      => 25,
+        'valley_potato' => 25,
+        'milk_class' => 160,
+        'meat_egg_class' => 50,
+        'bean_class' => 25,
         'vegetable_class' => 500,
-        'fruit_class'     => 200,
-        'oil_class'       => 10,
-        'nuts_class'      => 15
+        'fruit_class' => 200,
+        'oil_class' => 10,
+        'nuts_class' => 15
     ];
 
     /** 食物类别 */
     const FOOD_CLASS = [
-        'valley_potato'   => '谷薯类',
-        'milk_class'      => '奶类',
-        'meat_egg_class'  => '肉蛋类',
-        'bean_class'      => '大豆类及制品',
+        'valley_potato' => '谷薯类',
+        'milk_class' => '奶类',
+        'meat_egg_class' => '肉蛋类',
+        'bean_class' => '大豆类及制品',
         'vegetable_class' => '蔬菜类',
-        'fruit_class'     => '水果类',
-        'oil_class'       => '油脂类',
-        'nuts_class'      => '坚果类',
+        'fruit_class' => '水果类',
+        'oil_class' => '油脂类',
+        'nuts_class' => '坚果类',
     ];
 
     /** 微信图片media id */
@@ -423,145 +422,145 @@ class Constant
     const NO_WEIGHT = '未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
-        'visit_template'                 => [
-            'title'   => '随访通知',
+        'visit_template' => [
+            'title' => '随访通知',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'cancel_visit_template'          => [
-            'title'   => '取消随访通知',
+        'cancel_visit_template' => [
+            'title' => '取消随访通知',
             'content' => '亲爱的用户，你的预约已取消，如有就诊需求请再次发起。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'consumer_visit_template'        => [
-            'title'   => '随访预约成功提醒',
+        'consumer_visit_template' => [
+            'title' => '随访预约成功提醒',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'weight_template'                => [
-            'title'   => '体重记录提醒',
+        'weight_template' => [
+            'title' => '体重记录提醒',
             'content' => '亲爱的孕妈妈，有一个体重记录任务在等您哟~请按时记录体重变化有助于更好的掌控自身孕期健康，请及时记录哟！可点击本条消息前往记录哦！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'health_template'                => [
-            'title'   => '健康报告通知',
+        'health_template' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新健康指导报告已生成，可点击本条消息前往查看哦！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'evaluation_template'            => [
-            'title'   => '围产健康在线管理测评结果通知',
+        'evaluation_template' => [
+            'title' => '围产健康在线管理测评结果通知',
             'content' => '亲爱的用户，您好，您的测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'pregnancy_evaluation_template'  => [
-            'title'   => '围产健康在线管理孕前测评结果通知',
+        'pregnancy_evaluation_template' => [
+            'title' => '围产健康在线管理孕前测评结果通知',
             'content' => '亲爱的用户，您好，您的孕前测评问卷未通过医生审核。点击本条消息进行修改，请按照医生的备注，修改并重新提交您的测评问卷。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'dietary_template'               => [
-            'title'   => '健康报告通知',
+        'dietary_template' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'accurate_template'              => [
-            'title'   => '健康报告通知',
+        'accurate_template' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期营养评估报告已生成，可点击本条消息前往查看哦！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'weight_report_template'         => [
-            'title'   => '健康报告通知',
+        'weight_report_template' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新孕期体重增长干预报告已生成，可点击本条消息前往查看哦！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'detection_start_reminder'       => [
-            'title'   => '口服葡萄糖耐量试验（OGTT）检测提醒',
+        'detection_start_reminder' => [
+            'title' => '口服葡萄糖耐量试验（OGTT）检测提醒',
             'content' => '亲爱的孕妈妈，您的宝宝已经24周了，如果您已经完成口服葡萄糖耐量试验（OGTT），点击本条消息快去填写检测结果吧，以便医生更清楚的了解您的情况哦！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'audit_template'                 => [
-            'title'   => '围产营养筛查与评估审核结果通知',
+        'audit_template' => [
+            'title' => '围产营养筛查与评估审核结果通知',
             'content' => '亲爱孕妈妈，您好，您的测评问卷已经审核。%s',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'ffq_reject_template'            => [
-            'title'   => '围产营养筛查与评估报告测评结果通知',
+        'ffq_reject_template' => [
+            'title' => '围产营养筛查与评估报告测评结果通知',
             'content' => '亲爱的用户，您好，您的围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'pregnancy_ffq_reject_template'  => [
-            'title'   => '孕前围产营养筛查与评估报告测评结果通知',
+        'pregnancy_ffq_reject_template' => [
+            'title' => '孕前围产营养筛查与评估报告测评结果通知',
             'content' => '亲爱的用户，您好，您的孕前围产营养筛查与评估报告未通过医生审核:%s。请按照驳回原因，修改并重新提交您的测评问卷。点击本条消息进行修改。',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'auto_visit_template'            => [
-            'title'   => '孕期体检消息提醒',
+        'auto_visit_template' => [
+            'title' => '孕期体检消息提醒',
             'content' => '亲爱孕妈妈，您好，您有一条检测提醒。%s',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'risk_screening'                 => [
-            'title'   => '健康报告通知',
+        'risk_screening' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新营养高危因素筛查报告已生成，可点击本条消息前往查看哦',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'blood_sugar_low'                => [
-            'title'   => '随访预约提醒',
+        'blood_sugar_low' => [
+            'title' => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次发生低血糖情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'blood_sugar_warning'            => [
-            'title'   => '随访预约提醒',
+        'blood_sugar_warning' => [
+            'title' => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次发生血糖偏低情况，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'blood_sugar_high'               => [
-            'title'   => '随访预约提醒',
+        'blood_sugar_high' => [
+            'title' => '随访预约提醒',
             'content' => '亲爱的孕妈妈，由于您多次出现高血糖，为了您和胎儿的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'blood_report_template'          => [
-            'title'   => '健康报告通知',
+        'blood_report_template' => [
+            'title' => '健康报告通知',
             'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新血糖指导报告已生成，可点击本条消息前往查看哦！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'blood_sugar_record'             => [
-            'title'   => '血糖记录任务',
+        'blood_sugar_record' => [
+            'title' => '血糖记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录血糖，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'motion_record'                  => [
-            'title'   => '运动记录任务',
+        'motion_record' => [
+            'title' => '运动记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录运动，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'meals_record_plus'              => [
-            'title'   => '膳食记录任务',
+        'meals_record_plus' => [
+            'title' => '膳食记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'blood_incomplete_recode'        => [
-            'title'   => '膳食记录任务',
+        'blood_incomplete_recode' => [
+            'title' => '膳食记录任务',
             'content' => '亲爱的孕妈妈，建议您按时记录近两天的膳食，以帮助您更好的管理自身及胎儿健康，请及时记录哟！',
-            'isSend'  => 0,
+            'isSend' => 0,
         ],
-        'consumer_register'              => [
-            'title'   => '用户注册',
+        'consumer_register' => [
+            'title' => '用户注册',
             'content' => '亲爱的孕妈妈，欢迎来到围产营养健康管理系统',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'weight_record'                  => [
-            'title'   => '体重记录',
+        'weight_record' => [
+            'title' => '体重记录',
             'content' => '亲爱的孕妈妈，您有一个体重记录任务哦～',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
-        'screening_report'               => [
-            'title'   => '筛查报告',
+        'screening_report' => [
+            'title' => '筛查报告',
             'content' => '亲爱的孕妈妈，你的在线评估已完成～',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
         'pregnant_teach_schema_template' => [
-            'title'   => '孕育科教',
+            'title' => '孕育科教',
             'content' => '亲爱的孕妈妈，建议您按时参加孕育科教课程，以帮助您更好的管理自身及胎儿健康！',
-            'isSend'  => 1,
+            'isSend' => 1,
         ],
     ];
 
@@ -576,7 +575,7 @@ class Constant
     //用户工具
     const CONSUMER_TOOLS = [
         'progestation' => 'pregnancy_tools',                //孕前工具
-        'pregnant'     => 'gestation_tools'                 //孕期工具
+        'pregnant' => 'gestation_tools'                 //孕期工具
     ];
 
     const SIGH_LIST = [
@@ -603,8 +602,8 @@ class Constant
         ],
 
         Constant::PREGNANCY_STATE[1] => [
-            'gdm'  => 'GDM筛查',
-            'ffq'  => '孕期营养及生活方式快速评估（FFQ等）',
+            'gdm' => 'GDM筛查',
+            'ffq' => '孕期营养及生活方式快速评估（FFQ等）',
             'risk' => '孕期高危因素筛查'
         ]
     ];
@@ -616,103 +615,103 @@ class Constant
     ];
 
     const DATA_SHOW_MAPPING = [
-        'hospitalId'                  => '医院ID',
-        'recordDate'                  => '日期',
-        'province'                    => '省份',
-        'hospitalName'                => '医院名称',
-        'hospitalType'                => '医院类型',
-        'outpatientName'              => '科室',
-        'verifyDoctorNum'             => '认证医生数',
-        'regConsumerNum'              => '注册患者数',
-        'increaseConsumerNum'         => '昨日新增注册患者数',
-        'firstVerifyTime'             => '医生首次认证时间',
-        'increaseVisitNum'            => '昨日预约随访人数',
-        'visitNum'                    => '预约随访总数',
-        'increaseReportNum'           => '昨日生成报告份数',
-        'reportTotal'                 => '生成报告总份数',
-        'ffqNumProgestation'          => '孕前FFQ报告生成总份数',
+        'hospitalId' => '医院ID',
+        'recordDate' => '日期',
+        'province' => '省份',
+        'hospitalName' => '医院名称',
+        'hospitalType' => '医院类型',
+        'outpatientName' => '科室',
+        'verifyDoctorNum' => '认证医生数',
+        'regConsumerNum' => '注册患者数',
+        'increaseConsumerNum' => '昨日新增注册患者数',
+        'firstVerifyTime' => '医生首次认证时间',
+        'increaseVisitNum' => '昨日预约随访人数',
+        'visitNum' => '预约随访总数',
+        'increaseReportNum' => '昨日生成报告份数',
+        'reportTotal' => '生成报告总份数',
+        'ffqNumProgestation' => '孕前FFQ报告生成总份数',
         'interventionNumProgestation' => '孕前高危筛查报告生成总份数',
-        'ffqNumPregnant'              => '孕期FFQ报告生成总份数',
-        'interventionNumPregnant'     => '孕期GDM报告生成总份数',
-        'accurateNum'                 => '孕期24小时膳食报告生成总份数',
-        'riskNum'                     => '孕期高危筛查报告生成总份数',
-        'weightNum'                   => '孕期体重增长干预报告生成总份数',
-        'hospitalOutpatientId'        => '门诊id',
+        'ffqNumPregnant' => '孕期FFQ报告生成总份数',
+        'interventionNumPregnant' => '孕期GDM报告生成总份数',
+        'accurateNum' => '孕期24小时膳食报告生成总份数',
+        'riskNum' => '孕期高危筛查报告生成总份数',
+        'weightNum' => '孕期体重增长干预报告生成总份数',
+        'hospitalOutpatientId' => '门诊id',
     ];
 
     const ALL = 'all';
 
     const ILLNESS_GROUP = [
-        'gdm'  => [
-            Constant::ALL                 => ['name' => '全部组', 'illness' => []],
-            Constant::LOW_RISK_GROUP      => ['name' => '低危组', 'illness' => []],
-            Constant::HIGH_RISK_GROUP     => [
-                'name'    => '高危组',
+        'gdm' => [
+            Constant::ALL => ['name' => '全部组', 'illness' => []],
+            Constant::LOW_RISK_GROUP => ['name' => '低危组', 'illness' => []],
+            Constant::HIGH_RISK_GROUP => [
+                'name' => '高危组',
                 'illness' => [
-                    'fat'                       => '肥胖',
+                    'fat' => '肥胖',
                     'polycystic_ovary_syndrome' => '多囊卵巢综合症',
-                    'hyperuricemia'             => '高尿酸血症',
-                    'hepatitis_b'               => '乙肝表面抗原阳性HBsAg(+)',
-                    'over_hemoglobin'           => '血红蛋白大于130g/L',
-                    'vvc'                       => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
-                    'history_gdm'               => '前次GDM史',
-                    'multiplets'                => '多胎',
-                    'advanced_age'              => '高龄',
-                    'less_age'                  => '低龄',
-                    'giant_birth_history'       => '巨大儿分娩史'
+                    'hyperuricemia' => '高尿酸血症',
+                    'hepatitis_b' => '乙肝表面抗原阳性HBsAg(+)',
+                    'over_hemoglobin' => '血红蛋白大于130g/L',
+                    'vvc' => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
+                    'history_gdm' => '前次GDM史',
+                    'multiplets' => '多胎',
+                    'advanced_age' => '高龄',
+                    'less_age' => '低龄',
+                    'giant_birth_history' => '巨大儿分娩史'
                 ]
             ],
-            Constant::DISEASE_GROUP       => [
-                'name'    => '疾病组',
+            Constant::DISEASE_GROUP => [
+                'name' => '疾病组',
                 'illness' => [
-                    'diabetes'       => '糖尿病',
+                    'diabetes' => '糖尿病',
                     'ogtt_exception' => 'OGTT异常'
                 ]
             ],
             Constant::OTHER_DISEASE_GROUP => [
-                'name'    => '其他疾病组',
+                'name' => '其他疾病组',
                 'illness' => [
                     'high_blood_pressure' => '高血压',
-                    'hyperlipidemia'      => '高脂血症',
+                    'hyperlipidemia' => '高脂血症',
                 ]
             ],
         ],
         'risk' => [
-            Constant::ALL             => ['name' => '全部组', 'illness' => []],
-            Constant::LOW_RISK_GROUP  => ['name' => '低危组', 'illness' => []],
+            Constant::ALL => ['name' => '全部组', 'illness' => []],
+            Constant::LOW_RISK_GROUP => ['name' => '低危组', 'illness' => []],
             Constant::HIGH_RISK_GROUP => [
-                'name'    => '高危组',
+                'name' => '高危组',
                 'illness' => [
-                    'bmigt'                     => 'BMI：≥ 24',
-                    'ltbmi'                     => 'BMI：< 18.5',
-                    'advanced_age'              => '年龄：≥35岁',
-                    'less_age'                  => '年龄：≤18岁',
-                    'diabetes'                  => '孕妇既往史：糖尿病',
-                    'high_blood_pressure'       => '孕妇既往史：高血压',
-                    'hyperlipidemia'            => '孕妇既往史：高脂血症',
-                    'anemia'                    => '孕妇既往史：贫血',
-                    'hyperthyroidism'           => '孕妇既往史：甲亢',
-                    'hypothyroidism'            => '孕妇既往史：甲减',
+                    'bmigt' => 'BMI：≥ 24',
+                    'ltbmi' => 'BMI：< 18.5',
+                    'advanced_age' => '年龄：≥35岁',
+                    'less_age' => '年龄：≤18岁',
+                    'diabetes' => '孕妇既往史：糖尿病',
+                    'high_blood_pressure' => '孕妇既往史：高血压',
+                    'hyperlipidemia' => '孕妇既往史：高脂血症',
+                    'anemia' => '孕妇既往史：贫血',
+                    'hyperthyroidism' => '孕妇既往史：甲亢',
+                    'hypothyroidism' => '孕妇既往史：甲减',
                     'polycystic_ovary_syndrome' => '孕妇既往史：多囊卵巢综合症',
-                    'hyperuricemia'             => '孕妇既往史：高尿酸血症',
-                    'hepatitis_b'               => '孕妇既往史：乙肝表面抗原阳性HBsAg(+)',
-                    'over_hemoglobin'           => '孕妇既往史：血红蛋白大于130g/L',
-                    'vvc'                       => '孕妇既往史：反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
-                    'familial_diabetes'         => '家族病史：父母或兄弟姐妹患有糖尿病',
-                    'history_gdm'               => '既往妊娠并发症：GDM',
-                    'premature_delivery'        => '既往妊娠并发症：早产',
-                    'gestational_hypertension'  => '既往妊娠并发症：妊娠高血压',
-                    'giant_birth_history'       => '既往分娩史：巨大儿分娩',
-                    'low_weight_birth_history'  => '既往分娩史：低出生体重儿分娩',
-                    'gemellary_pregnancy'       => '本次双胎妊娠',
-                    'triplet_pregnancy'         => '本次三胎及以上妊娠',
-                    'anemia_pregnancy'          => '本次妊娠贫血',
-                    'ivf'                       => '本次妊娠IVF',
-                    'early_over_weight'         => '本次妊娠孕早期体重＞2kg',
+                    'hyperuricemia' => '孕妇既往史：高尿酸血症',
+                    'hepatitis_b' => '孕妇既往史：乙肝表面抗原阳性HBsAg(+)',
+                    'over_hemoglobin' => '孕妇既往史：血红蛋白大于130g/L',
+                    'vvc' => '孕妇既往史：反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
+                    'familial_diabetes' => '家族病史：父母或兄弟姐妹患有糖尿病',
+                    'history_gdm' => '既往妊娠并发症：GDM',
+                    'premature_delivery' => '既往妊娠并发症：早产',
+                    'gestational_hypertension' => '既往妊娠并发症：妊娠高血压',
+                    'giant_birth_history' => '既往分娩史：巨大儿分娩',
+                    'low_weight_birth_history' => '既往分娩史：低出生体重儿分娩',
+                    'gemellary_pregnancy' => '本次双胎妊娠',
+                    'triplet_pregnancy' => '本次三胎及以上妊娠',
+                    'anemia_pregnancy' => '本次妊娠贫血',
+                    'ivf' => '本次妊娠IVF',
+                    'early_over_weight' => '本次妊娠孕早期体重＞2kg',
                 ]
             ],
         ],
-        'ffq'  => [
+        'ffq' => [
 
         ]
 
@@ -722,24 +721,24 @@ class Constant
 
     const INSTRUCT_TYPE = [
         Constant::PREGNANCY_STATE[0] => [
-            'gdm'    => '孕前膳食处方报告',
-            'ffq'    => '孕前营养快速评估报告',
+            'gdm' => '孕前膳食处方报告',
+            'ffq' => '孕前营养快速评估报告',
             'weight' => '孕前体重增长干预报告',
         ],
 
         Constant::PREGNANCY_STATE[1] => [
-            'gdm'      => 'GDM/其他高危孕妇干预指导报告',
-            'ffq'      => '孕期营养及生活方式评估报告',
-            'risk'     => '孕期营养高危因素筛查报告',
-            'weight'   => '孕期体重增长干预报告',
+            'gdm' => 'GDM/其他高危孕妇干预指导报告',
+            'ffq' => '孕期营养及生活方式评估报告',
+            'risk' => '孕期营养高危因素筛查报告',
+            'weight' => '孕期体重增长干预报告',
             'accurate' => '孕期营养快速评估报告'
         ]
     ];
 
     const GROUP_LIST = [
-        Constant::LOW_RISK_GROUP      => 'GDM低危组',
-        Constant::HIGH_RISK_GROUP     => 'GDM高危组',
-        Constant::DISEASE_GROUP       => 'GDM疾病组',
+        Constant::LOW_RISK_GROUP => 'GDM低危组',
+        Constant::HIGH_RISK_GROUP => 'GDM高危组',
+        Constant::DISEASE_GROUP => 'GDM疾病组',
         Constant::OTHER_DISEASE_GROUP => 'GDM其他疾病组'
     ];
 
@@ -763,8 +762,8 @@ class Constant
 
     const VARIOUS_MONITOR_LIST = [
         'blood_sugar_record' => 'blood_monitor',
-        'meals_record_plus'  => 'dict_monitor',
-        'motion_record'      => 'sport_monitor',
+        'meals_record_plus' => 'dict_monitor',
+        'motion_record' => 'sport_monitor',
     ];
 
     //生化指标
@@ -812,24 +811,24 @@ class Constant
 
     //胎次记录Icon
     const CONSUMER_DELIVERY_RECORD_ICON = [
-        'weight'        => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/weightToolIcon.png',
-        'kacl'          => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/foodToolIcon.png',
-        'sport'         => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/sportToolIcon.png',
-        'bloodSugar'    => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/bloodToolIcon.png',
+        'weight' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/weightToolIcon.png',
+        'kacl' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/foodToolIcon.png',
+        'sport' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/sportToolIcon.png',
+        'bloodSugar' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/bloodToolIcon.png',
         'bloodPressure' => 'https://yly-resource.oss-cn-shenzhen.aliyuncs.com/weichan/img/pressureToolIcon.png',
     ];
 
     //驾驶舱报告icon
     const CAGE_REPORT_ICON = [
-        'weight'                => 'https://101file.doctopia.com.cn/icon_weight2.png',
-        'risk'                  => 'https://101file.doctopia.com.cn/icon_risk2.png',
-        'pregnancyEvaluation'   => 'https://101file.doctopia.com.cn/icon_pregnancyEvaluation2.png',
-        'gdm'                   => 'https://101file.doctopia.com.cn/icon_gdm2.png',
-        'ffq'                   => 'https://101file.doctopia.com.cn/icon_ffq2.png',
-        'pregnancyFfq'          => 'https://101file.doctopia.com.cn/icon_pregnancyFfq2.png',
-        'blood'                 => 'https://101file.doctopia.com.cn/icon_blood2.png',
-        'accurate'              => 'https://101file.doctopia.com.cn/item_accurate2.png',
-        'gdmAccurate'           => 'https://101file.doctopia.com.cn/icon_gdmAccurate2.png',
+        'weight' => 'https://101file.doctopia.com.cn/icon_weight2.png',
+        'risk' => 'https://101file.doctopia.com.cn/icon_risk2.png',
+        'pregnancyEvaluation' => 'https://101file.doctopia.com.cn/icon_pregnancyEvaluation2.png',
+        'gdm' => 'https://101file.doctopia.com.cn/icon_gdm2.png',
+        'ffq' => 'https://101file.doctopia.com.cn/icon_ffq2.png',
+        'pregnancyFfq' => 'https://101file.doctopia.com.cn/icon_pregnancyFfq2.png',
+        'blood' => 'https://101file.doctopia.com.cn/icon_blood2.png',
+        'accurate' => 'https://101file.doctopia.com.cn/item_accurate2.png',
+        'gdmAccurate' => 'https://101file.doctopia.com.cn/icon_gdmAccurate2.png',
         'dietaryGuidanceReport' => 'https://101file.doctopia.com.cn/icon_dietaryGuidanceReport2.png',
     ];
 

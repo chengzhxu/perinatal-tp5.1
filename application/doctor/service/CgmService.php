@@ -181,8 +181,25 @@ class CgmService
         result.record_target_date recordTargetDate, result.extra_type extraType, 
         result.start_time startTime, result.end_time endTime FROM t_user_indicator indicator LEFT JOIN t_user_record_result result ON indicator.indicator_code = result.record_type AND result.is_delete = 0 AND result.op_status = 0 AND result.consumer_id = {$consumerId} AND record_date = '{$date}' WHERE indicator.report_code = 'blood_sugar_record' AND indicator.is_delete = 0 AND indicator.op_status = 0 ");
             $bloodSugarService = new BloodSugarService();
+
+            $pregnancyState = 'non-pregnancy';
+            $delivers = $wx->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+            //根据分娩记录 查看当前时间是不是孕期
+            if (!empty($delivers)) {
+                $curTime = strtotime($date);
+                foreach ($delivers as $delivery) {
+                    if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
+                        break;
+                    }
+                    if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
+                        // 孕期
+                        $pregnancyState = 'pregnancy';
+                        break;
+                    }
+                }
+            }
             foreach ($blood as $v) {
-                $new = $bloodSugarService->addMarkAndProperties($v['value'], $v['indicatorCode']);
+                $new = $bloodSugarService->addMarkAndProperties($v['value'], $v['indicatorCode'], $pregnancyState);
                 if (!empty($new)) {
                     $v['mark'] = $new['mark'];
                     $v['property'] = empty($new['property']) ? '' : $new['property'];
@@ -190,12 +207,7 @@ class CgmService
                 $bloodList[$v['indicatorCode']] = $v;
             }
         }
-//        else if (!empty($cgmData)) {
-//            $abnormalCount = $wx->countCommon('t_glucometer_record', [['consumerId', '=', $consumerId], ['time', '>=', $startTime], ['time', '<=', $endTime], ['ast', '>=', 5], ['ast', '<=', 6]]);
-//            $normalCount = $wx->countCommon('t_glucometer_record', [['consumerId', '=', $consumerId], ['time', '>=', $startTime], ['time', '<=', $endTime], ['ast', '=', 1]]);
-//            $cgmNumData['normalCnt'] = $normalCount;
-//            $cgmNumData['abnormalCnt'] = $abnormalCount;
-//        }
+
         return ['code' => 200, 'msg' => 'success', 'data' => ['consumerId' => $consumerId, 'brandTypes' => $brandTypes, 'cgmList' => $cgmData, 'fingerTipList' => $fingertipData, 'oldData' => $bloodList]];
     }
 

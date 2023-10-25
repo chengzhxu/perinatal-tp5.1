@@ -20,7 +20,6 @@ class CgmController extends Controller
 
         $result = (new CgmService())->getDataByDate($consumerId, $date);
         self::returnMsg($result['code'], $result['data'], $result['msg']);
-        // insert ignore into
     }
 
     public function brandList(Request $request)
