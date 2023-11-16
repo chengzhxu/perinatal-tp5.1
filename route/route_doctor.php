@@ -783,4 +783,6 @@ Route::group(['name' => ':version/doctor/cgm'], function () {
     Route::rule('syncAllData', 'doctor/:version.cgm/syncAllData', 'post|options');
     Route::rule('dataByRange', 'doctor/:version.cgm/dataByRange', 'get|options');
     Route::rule('lastSync', 'doctor/:version.cgm/lastSync', 'get|options');
+    Route::rule('bounds', 'doctor/:version.cgm/bounds', 'get|options');//获取医院的cgm上下限
+    Route::rule('setBounds', 'doctor/:version.cgm/setBounds', 'post|options');//设置医院的cgm上下限
 })->middleware(['log']);

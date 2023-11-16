@@ -2,6 +2,7 @@
 
 namespace app\doctor\service;
 
+use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\common\service\BloodSugarService;
 use app\consumer\model\BloodSugarModel;
@@ -131,7 +132,7 @@ class CgmService
         return $brandTypes;
     }
 
-    public function dataByRange($consumerId, $beginDate, $endDate)
+    public function dataByRange($consumerId, $hospitalId, $beginDate, $endDate)
     {
         if (empty($consumerId) || empty($beginDate) || empty($endDate)) {
             return ['code' => 4400, 'data' => [], 'msg' => '参数不能为空'];
@@ -146,6 +147,8 @@ class CgmService
         if (empty($brands)) {
             return ['code' => 200, 'data' => [], 'msg' => 'no brands'];
         }
+        //获取医院设置的上下限
+        $hospitalBounds = $this->getHospitalBounds($hospitalId);
         $data = [];
         $table = $this->getRecordTable($consumerId);
         while ($sDate <= $eDate) {
@@ -154,7 +157,8 @@ class CgmService
             $eTime = $dateStr . ' 23:59:59';
             $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$bTime}' AND `time` <= '{$eTime}' AND `value` > 0 order by `time` asc");
             $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$bTime}' AND record_time <= '{$eTime}' order by record_time asc");
-            $data[] = ['date' => $dateStr, 'cgmList' => empty($cgmData) ? [] : $cgmData, 'fingertipList' => empty($fingertipData) ? [] : $fingertipData];
+            $isPregnancy = $this->isPregnancyByDate($dateStr, $consumerId);
+            $data[] = ['date' => $dateStr, 'cgmList' => empty($cgmData) ? [] : $cgmData, 'fingertipList' => empty($fingertipData) ? [] : $fingertipData, 'cgmBounds' => $hospitalBounds[$isPregnancy ? 'pregnancy' : 'nonpregnancy']];
             $sDate = date_add($sDate, date_interval_create_from_date_string('1 days'));
         }
         return ['code' => 200, 'data' => $data, 'msg' => 'success'];
@@ -170,8 +174,10 @@ class CgmService
         $table = $this->getRecordTable($consumerId);
         $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
         $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
-//        $cgmNumData = [];
+
+        $isPregnancy = $this->isPregnancyByDate($date, $consumerId);
         $bloodList = [];
+        $cgmBounds = [];
         if (empty($cgmData) && empty($fingertipData)) {
             //没有cgm和新的指尖血 就读老的表
             $blood = $wx->queryBySql("SELECT result.id resultId, result.record_date recordDate, 
@@ -181,23 +187,7 @@ class CgmService
         result.record_target_date recordTargetDate, result.extra_type extraType, 
         result.start_time startTime, result.end_time endTime FROM t_user_indicator indicator LEFT JOIN t_user_record_result result ON indicator.indicator_code = result.record_type AND result.is_delete = 0 AND result.op_status = 0 AND result.consumer_id = {$consumerId} AND record_date = '{$date}' WHERE indicator.report_code = 'blood_sugar_record' AND indicator.is_delete = 0 AND indicator.op_status = 0 ");
             $bloodSugarService = new BloodSugarService();
-
-            $pregnancyState = 'non-pregnancy';
-            $delivers = $wx->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
-            //根据分娩记录 查看当前时间是不是孕期
-            if (!empty($delivers)) {
-                $curTime = strtotime($date);
-                foreach ($delivers as $delivery) {
-                    if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
-                        break;
-                    }
-                    if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
-                        // 孕期
-                        $pregnancyState = 'pregnancy';
-                        break;
-                    }
-                }
-            }
+            $pregnancyState = $isPregnancy ? 'pregnancy' : 'non-pregnancy';
             foreach ($blood as $v) {
                 $new = $bloodSugarService->addMarkAndProperties($v['value'], $v['indicatorCode'], $pregnancyState);
                 if (!empty($new)) {
@@ -206,9 +196,14 @@ class CgmService
                 }
                 $bloodList[$v['indicatorCode']] = $v;
             }
+        } else {
+            //有cgm或新的指尖血数据 需要返回医院设置的cgm范围
+            $hospitalInfo = (new HospitalModel())->findConsumerHospitalIfo($consumerId, 'hospital.id');
+            $hospitalBounds = $this->getHospitalBounds($hospitalInfo['id']);
+            $cgmBounds = $hospitalBounds[$isPregnancy ? 'pregnancy' : 'nonpregnancy'];
         }
 
-        return ['code' => 200, 'msg' => 'success', 'data' => ['consumerId' => $consumerId, 'brandTypes' => $brandTypes, 'cgmList' => $cgmData, 'fingerTipList' => $fingertipData, 'oldData' => $bloodList]];
+        return ['code' => 200, 'msg' => 'success', 'data' => ['consumerId' => $consumerId, 'brandTypes' => $brandTypes, 'cgmList' => $cgmData, 'fingerTipList' => $fingertipData, 'oldData' => $bloodList, 'cgmBounds' => $cgmBounds]];
     }
 
     public function deleteGrant($consumerId, $type, $bizId)
@@ -257,5 +252,46 @@ class CgmService
             return $cgmData;
         }
         return strtotime($cgmData[0]['time']) > strtotime($fingertipData[0]['time']) ? $cgmData : $fingertipData;
+    }
+
+    public function getHospitalBounds($hospitalId)
+    {
+        $sqlData = (new Weixin())->queryCommonsOrder('t_hospital_cgm_bound', ['hospital_id' => $hospitalId], 'lower_limit lowerLimit, upper_limit upperLimit, type, warning, warning_lower warningLower, warning_upper warningUpper', 'type');
+        $result = [];
+        if (!empty($sqlData)) {
+            foreach ($sqlData as $data) {
+                if ($data['type'] == 0) {
+                    $result['pregnancy'] = $data;
+                } else if ($data['type'] == 1) {
+                    $result['nonpregnancy'] = $data;
+                }
+            }
+        }
+        if (!isset($result['pregnancy'])) {
+            $result['pregnancy'] = ['lowerLimit' => 3.9, 'upperLimit' => 7.8, 'type' => 0, 'warning' => 0, 'warningLower' => 0, 'warningUpper' => 0];
+        }
+        if (!isset($result['nonpregnancy'])) {
+            $result['nonpregnancy'] = ['lowerLimit' => 3.9, 'upperLimit' => 7.8, 'type' => 1, 'warning' => 0, 'warningLower' => 0, 'warningUpper' => 0];
+        }
+        return $result;
+    }
+
+    public function isPregnancyByDate($date, $consumerId)
+    {
+        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+        //根据分娩记录 查看当前时间是不是孕期
+        if (!empty($delivers)) {
+            $curTime = strtotime($date);
+            foreach ($delivers as $delivery) {
+                if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
+                    break;
+                }
+                if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
+                    // 孕期
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

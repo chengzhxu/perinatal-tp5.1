@@ -6,6 +6,7 @@ use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
 use app\common\service\TagsService;
 use app\doctor\service\CgmService;
+use app\doctor\service\TokenService;
 use app\utils\Send;
 use think\Request;
 
@@ -70,11 +71,19 @@ class CgmController
 
     public function dataByRange(Request $request)
     {
+        $tokenRes = (new TokenService())->checkToken();
+        if (empty($tokenRes['data'])) {
+            self::returnMsg($tokenRes['code'], [], 'token不正确');
+        }
+        $hospitalId = $tokenRes['data']['hospitalId'];
+        if (empty($hospitalId)) {
+            self::returnMsg(4400, [], 'token不正确');
+        }
         $consumerId = $request->param('consumerId', '');
         $beginDate = $request->param('beginDate', '');
         $endDate = $request->param('endDate', '');
 
-        $result = (new CgmService())->dataByRange($consumerId, $beginDate, $endDate);
+        $result = (new CgmService())->dataByRange($consumerId, $hospitalId, $beginDate, $endDate);
         self::returnMsg($result['code'], $result['data'], $result['msg']);
     }
 
@@ -83,5 +92,39 @@ class CgmController
         $consumerId = $request->param('consumerId', '');
         (new CgmService())->ayncLastData($consumerId);
         self::returnMsg(200, [], 'success');
+    }
+
+    public function setBounds(Request $request)
+    {
+        $tokenRes = (new TokenService())->checkToken();
+        if (empty($tokenRes['data'])) {
+            self::returnMsg($tokenRes['code'], [], 'token不正确');
+        }
+        $hospitalId = $tokenRes['data']['hospitalId'];
+        $type = $request->param('type', -1);
+        if (empty($hospitalId) || $type < 0 || $type > 1) {
+            self::returnMsg(4400, [], '参数不正确');
+        }
+        $lowerLimit = $request->param('lowerLimit', 0);
+        $upperLimit = $request->param('upperLimit', 0);
+        $warning = $request->param('warning', 0);
+        $warningLower = $request->param('warningLower', 0);
+        $warningUpper = $request->param('warningUpper', 0);
+        (new Weixin())->queryBySql("INSERT INTO t_hospital_cgm_bound (hospital_id, lower_limit, upper_limit, `type`, warning, warning_lower, warning_upper) VALUES ({$hospitalId}, {$lowerLimit}, {$upperLimit}, {$type},{$warning}, {$warningLower}, {$warningUpper}) ON DUPLICATE KEY UPDATE lower_limit=VALUES(lower_limit), upper_limit=VALUES(upper_limit), warning=VALUES(warning), warning_lower=VALUES(warning_lower), warning_upper=VALUES(warning_upper)");
+        self::returnMsg(200, [], 'success');
+    }
+
+    public function bounds(Request $request)
+    {
+        $tokenRes = (new TokenService())->checkToken();
+        if (empty($tokenRes['data'])) {
+            self::returnMsg($tokenRes['code'], [], 'token不正确');
+        }
+        $hospitalId = $tokenRes['data']['hospitalId'];
+        if (empty($hospitalId)) {
+            self::returnMsg(4400, [], 'token不正确');
+        }
+        $result = (new CgmService())->getHospitalBounds($hospitalId);
+        self::returnMsg(200, $result, 'success');
     }
 }
