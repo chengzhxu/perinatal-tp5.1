@@ -39,6 +39,7 @@ class CgmController extends Controller
 
         $date = $request->param('date', '');
         $value = $request->param('value', '');
+        $id = $request->param('id', '');
 
         // 记录时间不能大于当前时间
         if (strtotime($date) > time()) {
@@ -48,7 +49,21 @@ class CgmController extends Controller
             self::returnMsg(4400, [], '参数值必须在' . 0 . '-' . 50 . '之间');
         }
         $wx = new Weixin();
-        $wx->insertCommon('t_cgm_fingertip_record', ['consumer_id' => $consumerId, 'value' => $value, 'record_time' => $date]);
+        if (!empty($id)) {
+            $wx->updateCommon('t_cgm_fingertip_record', ['id' => $id], ['value' => $value, 'record_time' => $date]);
+        } else {
+            $wx->insertCommon('t_cgm_fingertip_record', ['consumer_id' => $consumerId, 'value' => $value, 'record_time' => $date]);
+        }
+        self::returnMsg(200, [], 'success');
+    }
+
+    public function deleteFingertipBlood(Request $request)
+    {
+        $id = $request->param('id', '');
+        if (empty($id)) {
+            self::returnMsg(4400, [], 'id参数有问题');
+        }
+        (new Weixin())->updateCommon('t_cgm_fingertip_record', ['id' => $id], ['is_delete' => 1]);
         self::returnMsg(200, [], 'success');
     }
 
