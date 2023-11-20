@@ -298,9 +298,13 @@ class JobController
         $list = $jobModel->highBloodVisitTemp();
 
         if (!empty($list)) {
+            $controlRes = (new PushControlService())->getControlConsumer('blood_sugar');    //关闭用户
+            $controlConsumerRes = !empty($controlRes['blood_sugar']) ? $controlRes['blood_sugar'] : [];
             foreach ($list as $item => $value) {
                 //$hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
-
+                if (in_array($value['consumerId'], $controlConsumerRes)) {
+                    continue;
+                }
                 $array = [
                     'first' => $value['realName'],
                     'keyword1' => '指标异常预警，请随访预约',//$hospital ? $hospital['name'] : '围产营养',
@@ -365,7 +369,7 @@ class JobController
     }
 
     /**
-     * 方法描述 运动、膳食、血糖
+     * 运动、膳食、血糖 提醒记录的定时任务
      *
      * @param * @param Request $request
      * @name time
@@ -1055,6 +1059,9 @@ class JobController
         }
     }
 
+    /*
+     * CGM 从设备方同步数据
+     */
     public function cgmSyncJob(Request $request)
     {
         $wx = new Weixin();
@@ -1065,5 +1072,50 @@ class JobController
                 $cgm->syncAllData($item['consumer_id'], $item['type'], $item['biz_id']);
             }
         }
+    }
+
+    /*
+     * CGM 异常推送
+     */
+    public function cgmWarningPushJob(Request $request)
+    {
+        $wx = new Weixin();
+        $hospitalList = $wx->queryCommonsOrder('t_hospital_cgm_bound', ['warning_permissions' => 1, 'warning' => 1], 'hospital_id hospitalId, type, warning_lower warningLower, warning_upper warningUpper', 'hospital_id');
+        if (!empty($hospitalList)) {
+            //关闭了血糖推送的用户
+            $controlRes = (new PushControlService())->getControlConsumer('blood_sugar');
+            $controlConsumerRes = !empty($controlRes['blood_sugar']) ? $controlRes['blood_sugar'] : [];
+            $sendConsumerIdArr = [];            //防止用户属于多个医院，重复推送
+            $jobModel = new JobModel();
+            $cgmService = new CgmService();
+            $date = date('Y-m-d', strtotime('-1 day', time()));
+            foreach ($hospitalList as $hospital) {
+                $peopleList = $jobModel->selectCGMPeople($hospital['hospitalId'], ($hospital['type'] + 1) % 2);
+                if (!empty($peopleList)) {
+                    foreach ($peopleList as $people) {
+                        //已推送 or 关闭推送
+                        if (in_array($people['consumerId'], $sendConsumerIdArr) || in_array($people['consumerId'], $controlConsumerRes)) {
+                            continue;
+                        }
+                        $sendConsumerIdArr[] = $people['consumerId'];
+                        $cgmList = $cgmService->getCGMListByDate($people['consumerId'], $date);
+                        foreach ($cgmList as $cgm) {
+                            if ($cgm['value'] > floatval($hospital['warningUpper']) || $cgm['value'] < floatval($hospital['warningLower'])) {
+                                // 异常 发送模版消息
+                                $array = [
+                                    'first' => $people['realName'],
+                                    'keyword1' => 'CGM血糖异常预警，请随访预约',
+                                    'keyword2' => '昨日CGM血糖异常',
+                                    'keyword3' => $date,
+                                ];
+                                BaseUtil::sendInterventionInfo($array, $people['openid'], 1, Constant::CGM_WARNING_TEMPLATE, $people['consumerId']);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        exit();
     }
 }

@@ -453,6 +453,9 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('hisSync', 'doctor/:version.job/syncHisConsumer', 'get|options');
     // 同步cgm设备的数据
     Route::rule('cgmSyncJob', 'doctor/:version.job/cgmSyncJob', 'get|options');
+    // cgm血糖异常推送
+    Route::rule('cgmWarningPushJob', 'doctor/:version.job/cgmWarningPushJob', 'get|options');
+
 })->middleware('log');
 
 // permissions

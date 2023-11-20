@@ -256,7 +256,7 @@ class CgmService
 
     public function getHospitalBounds($hospitalId)
     {
-        $sqlData = (new Weixin())->queryCommonsOrder('t_hospital_cgm_bound', ['hospital_id' => $hospitalId], 'lower_limit lowerLimit, upper_limit upperLimit, type, warning, warning_lower warningLower, warning_upper warningUpper', 'type');
+        $sqlData = (new Weixin())->queryCommonsOrder('t_hospital_cgm_bound', ['hospital_id' => $hospitalId], 'lower_limit lowerLimit, upper_limit upperLimit, type, warning_permissions warningPermissions, warning, warning_lower warningLower, warning_upper warningUpper', 'type');
         $result = [];
         if (!empty($sqlData)) {
             foreach ($sqlData as $data) {
@@ -293,5 +293,15 @@ class CgmService
             }
         }
         return false;
+    }
+
+    public function getCGMListByDate($consumerId, $date)
+    {
+        $wx = new Weixin();
+        $startTime = $date . ' 00:00:00';
+        $endTime = $date . ' 23:59:59';
+        $table = $this->getRecordTable($consumerId);
+        $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
+        return empty($cgmData) ? [] : $cgmData;
     }
 }

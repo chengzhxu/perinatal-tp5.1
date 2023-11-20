@@ -23,16 +23,16 @@ class JobModel
     /**
      * 方法描述 查询体重预警人群所在的门诊和出现的次数
      *
+     * @return array|null|\PDOStatement|string|\think\Model
      * @author   zhd
      * @date     2020-06-03 15:31:30
      * @name     time
-     * @return array|null|\PDOStatement|string|\think\Model
      */
     public function selectWeightWarningList()
     {
 
         // 计算差值时间
-        $yesterday = date("Y-m-d",strtotime("-1 day"));
+        $yesterday = date("Y-m-d", strtotime("-1 day"));
         $start = $yesterday . ' 00:00:00';
         $end = $yesterday . ' 23:59:59';
 
@@ -59,10 +59,10 @@ GROUP BY source.attention_source ");
     /**
      * 方法描述 查询门诊里的医生
      *
-     * @author   zhd
-     * @date     2020-06-03 15:31:30
      * @param
      * @name time
+     * @author   zhd
+     * @date     2020-06-03 15:31:30
      */
     public function selectOutpatientDoctor($outpatientList)
     {
@@ -121,11 +121,11 @@ group by result.`consumer_id`
     /**
      * 方法描述 查询最后记录体重的时间与当前时间超过30天的预警状态患者
      *
-     * @author   zhd
-     * @date 2021-06-25 16:28:30
      * @param
      * @name time
      * @return array|\PDOStatement|string|\think\Collection
+     * @author   zhd
+     * @date 2021-06-25 16:28:30
      */
     public function warningDisposeList()
     {
@@ -215,7 +215,8 @@ group by result.`consumer_id`
     }
 
 
-    public function selectWeightPeople($hospital, $lapse){
+    public function selectWeightPeople($hospital, $lapse)
+    {
         $lastDays = $lapse * 3 + 1;
         $lastDate = date('Y-m-d', strtotime("-{$lastDays} days"));      //超过三次则不再发送提醒
         $where = [
@@ -293,7 +294,7 @@ group by result.`consumer_id`
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
             ->where(
                 [
-                    'statistic.end_date' => date("Y-m-d",strtotime("-1 day")),
+                    'statistic.end_date' => date("Y-m-d", strtotime("-1 day")),
                     'statistic.is_delete' => 0,
                     'consumerInfo.is_delete' => 0,
                     'userInfo.is_delete' => 0
@@ -347,5 +348,32 @@ group by result.`consumer_id`
             userInfo.openid
             ')
             ->paginate($pageSize, false, ['page' => $page]);
+    }
+
+    public function selectCGMPeople($hospital, $type)
+    {
+        $where = [
+            ['attention.source_type', '=', 3],
+            ['attention.user_type', '=', 2],
+            ['hospitalOutpatient.hospital_id', '=', $hospital],
+            ['hospitalOutpatient.is_delete', '=', 0],
+            ['userInfo.user_type', '=', 1],
+            ['consumerInfo.pregnancy_state', '=', Constant::PREGNANCY_STATE[$type]],
+        ];
+        return Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_attention attention', 'consumerInfo.id = attention.attention_user')
+            ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id')
+            ->join('t_glucometer_bind bind', 'bind.consumer_id = consumerInfo.id and bind.state = 0')
+            ->where($where)
+            ->field("
+            distinct 
+            consumerInfo.id consumerId, 
+            userInfo.openid, 
+            consumerInfo.real_name realName
+            ")
+            ->group('consumerInfo.id')
+            ->select();
     }
 }

@@ -139,6 +139,9 @@ class BloodSugarService extends AbstractWarning
                     $bloodList[$v['recordType']] = $v['recordValue'];
                 }
             }
+            //关闭了推送的用户
+            $controlRes = (new PushControlService())->getControlConsumer('blood_sugar');
+            $controlConsumerRes = !empty($controlRes['blood_sugar']) ? $controlRes['blood_sugar'] : [];
 
             $bloodSugar = $this->bloodContext($bloodSugarModel, 'pregnancy');
             foreach ($indicatorList as $item => $value) {
@@ -246,8 +249,10 @@ class BloodSugarService extends AbstractWarning
                     'record_num' => $recordNum
                 ];
 
-                $this->checkResultAndSend($consumer, $statistic['lowNum'], $data['low_num'], 'low');
-                $this->checkResultAndSend($consumer, $statistic['warningNum'], $data['warning_num'], 'warning');
+                if (!in_array($consumerId, $controlConsumerRes)) {
+                    $this->checkResultAndSend($consumer, $statistic['lowNum'], $data['low_num'], 'low');
+                    $this->checkResultAndSend($consumer, $statistic['warningNum'], $data['warning_num'], 'warning');
+                }
 
                 $weiXin->updateCommon('t_blood_sugar_statistic', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'start_date' => $statistic['startDate'], 'end_date' => $statistic['endDate'], 'is_delete' => 0], $data);
             } else {

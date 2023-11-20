@@ -236,6 +236,8 @@ class Constant
 
     /** 血糖预警随访高微信模板 */
     const BLOOD_SUGAR_HIGH = 'blood_sugar_high';
+    /** CGM异常微信模版 */
+    const CGM_WARNING_TEMPLATE = 'cgm_warning_template';
 
     const INDICATORS_EXCEPTION_INFO = '今日%s位孕妇体重出现异常';
 
@@ -422,6 +424,11 @@ class Constant
     const NO_WEIGHT = '未记录';
 
     const TEMPLATE_MAPPER_TITLE = [
+        'cgm_warning_template' => [
+            'title' => 'CGM血糖异常提醒',
+            'content' => '亲爱的用户，由于您昨日CGM血糖指标异常，为了您的健康，请您尽快就诊，可在随访服务-随访预约中进行预约。',
+            'isSend' => 0,
+        ],
         'visit_template' => [
             'title' => '随访通知',
             'content' => '亲爱的用户，您好，您已成功预约 %s 的随访，请携带就诊卡，挂号后准时前往就诊科室报到，按时就诊。',
