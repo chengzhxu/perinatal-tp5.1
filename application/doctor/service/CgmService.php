@@ -156,7 +156,7 @@ class CgmService
             $bTime = $dateStr . ' 00:00:00';
             $eTime = $dateStr . ' 23:59:59';
             $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$bTime}' AND `time` <= '{$eTime}' AND `value` > 0 order by `time` asc");
-            $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND is_delete = 1 AND record_time >= '{$bTime}' AND record_time <= '{$eTime}' order by record_time asc");
+            $fingertipData = $wx->queryBySql("SELECT `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND is_delete = 0 AND record_time >= '{$bTime}' AND record_time <= '{$eTime}' order by record_time asc");
             $isPregnancy = $this->isPregnancyByDate($dateStr, $consumerId);
             $data[] = ['date' => $dateStr, 'cgmList' => empty($cgmData) ? [] : $cgmData, 'fingertipList' => empty($fingertipData) ? [] : $fingertipData, 'cgmBounds' => $hospitalBounds[$isPregnancy ? 'pregnancy' : 'nonpregnancy']];
             $sDate = date_add($sDate, date_interval_create_from_date_string('1 days'));
@@ -173,7 +173,7 @@ class CgmService
         $endTime = $date . ' 23:59:59';
         $table = $this->getRecordTable($consumerId);
         $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
-        $fingertipData = $wx->queryBySql("SELECT `id`, `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND is_delete = 1 AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
+        $fingertipData = $wx->queryBySql("SELECT `id`, `value`, record_time `time` FROM t_cgm_fingertip_record WHERE consumer_id = {$consumerId} AND is_delete = 0 AND record_time >= '{$startTime}' AND record_time <= '{$endTime}' order by record_time asc");
 
         $isPregnancy = $this->isPregnancyByDate($date, $consumerId);
         $bloodList = [];
