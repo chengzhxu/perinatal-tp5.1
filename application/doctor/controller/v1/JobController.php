@@ -301,15 +301,16 @@ class JobController
             $controlRes = (new PushControlService())->getControlConsumer('blood_sugar');    //关闭用户
             $controlConsumerRes = !empty($controlRes['blood_sugar']) ? $controlRes['blood_sugar'] : [];
             foreach ($list as $item => $value) {
-                //$hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name');
                 if (in_array($value['consumerId'], $controlConsumerRes)) {
                     continue;
                 }
+                $hospital = (new HospitalModel())->findConsumerHospitalIfo($value['consumerId'], 'hospital.name hospitalName');
                 $array = [
-                    'first' => $value['realName'],
-                    'keyword1' => '指标异常预警，请随访预约',//$hospital ? $hospital['name'] : '围产营养',
-                    'keyword2' => '血糖',
-                    'keyword3' => date('Y-m-d'),
+                    'first' => $value['real_name'],
+                    'keyword1' => '血糖超标提醒-' . ($hospital ? $hospital['hospitalName'] : '围产营养'),
+                    'keyword2' => '血糖超出预警标准，建议尽快复诊',//$consumer['real_name'],
+                    'keyword3' => date('Y年m月d日'),
+                    'keyword4' => '待预约',
                 ];
                 BaseUtil::sendInterventionInfo($array, $value['openid'], 1, 'blood_sugar_high', $value['consumerId']);
             }
@@ -1092,6 +1093,7 @@ class JobController
             foreach ($hospitalList as $hospital) {
                 $peopleList = $jobModel->selectCGMPeople($hospital['hospitalId'], ($hospital['type'] + 1) % 2);
                 if (!empty($peopleList)) {
+                    $hospitalName = $wx->queryCommon('t_hospital', ['id' => $hospital['hospitalId']], 'name hospitalName');
                     foreach ($peopleList as $people) {
                         //已推送 or 关闭推送
                         if (in_array($people['consumerId'], $sendConsumerIdArr) || in_array($people['consumerId'], $controlConsumerRes)) {
@@ -1103,9 +1105,10 @@ class JobController
                             // 异常 发送模版消息
                             $array = [
                                 'first' => $people['realName'],
-                                'keyword1' => 'CGM血糖异常预警，请随访预约',
-                                'keyword2' => '昨日CGM血糖异常',
-                                'keyword3' => $date,
+                                'keyword1' => 'CGM超标提醒-' . ($hospitalName ? $hospitalName['hospitalName'] : '围产营养'),
+                                'keyword2' => '昨日血糖超出医院预警标准，建议尽快复诊',
+                                'keyword3' => date('Y年m月d日', strtotime($date)),
+                                'keyword4' => '待预约',
                             ];
                             BaseUtil::sendInterventionInfo($array, $people['openid'], 1, Constant::CGM_WARNING_TEMPLATE, $people['consumerId']);
                         }

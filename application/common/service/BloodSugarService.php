@@ -337,13 +337,13 @@ class BloodSugarService extends AbstractWarning
         if ($flag !== FALSE) {
             $template = $flag == 'low' ? Constant::BLOOD_SUGAR_LOW : Constant::BLOOD_SUGAR_WARNING;
             if ($template != '') {
-                //$hospital = (new HospitalModel())->findConsumerHospitalIfo($consumer['id'], 'hospital.name');
-
+                $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumer['id'], 'hospital.name hospitalName');
                 $array = [
                     'first' => $consumer['real_name'],
-                    'keyword1' => '指标异常预警，请随访预约',//$hospital ? $hospital['name'] : '围产营养',
-                    'keyword2' => '血糖',//$consumer['real_name'],
-                    'keyword3' => date('Y-m-d'),
+                    'keyword1' => '血糖超标提醒-' . ($hospital ? $hospital['hospitalName'] : '围产营养'),
+                    'keyword2' => '血糖超出预警标准，建议尽快复诊',//$consumer['real_name'],
+                    'keyword3' => date('Y年m月d日'),
+                    'keyword4' => '待预约',
                 ];
                 BaseUtil::sendInterventionInfo($array, $consumer['openid'], 1, $template, $consumer['id']);
             }
