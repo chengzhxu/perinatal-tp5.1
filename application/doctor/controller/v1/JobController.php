@@ -1098,19 +1098,16 @@ class JobController
                             continue;
                         }
                         $sendConsumerIdArr[] = $people['consumerId'];
-                        $cgmList = $cgmService->getCGMListByDate($people['consumerId'], $date);
-                        foreach ($cgmList as $cgm) {
-                            if ($cgm['value'] > floatval($hospital['warningUpper']) || $cgm['value'] < floatval($hospital['warningLower'])) {
-                                // 异常 发送模版消息
-                                $array = [
-                                    'first' => $people['realName'],
-                                    'keyword1' => 'CGM血糖异常预警，请随访预约',
-                                    'keyword2' => '昨日CGM血糖异常',
-                                    'keyword3' => $date,
-                                ];
-                                BaseUtil::sendInterventionInfo($array, $people['openid'], 1, Constant::CGM_WARNING_TEMPLATE, $people['consumerId']);
-                                break;
-                            }
+                        $hasWarning = $cgmService->hasCGMWarningByDate($people['consumerId'], $date, floatval($hospital['warningLower']), floatval($hospital['warningUpper']));
+                        if ($hasWarning) {
+                            // 异常 发送模版消息
+                            $array = [
+                                'first' => $people['realName'],
+                                'keyword1' => 'CGM血糖异常预警，请随访预约',
+                                'keyword2' => '昨日CGM血糖异常',
+                                'keyword3' => $date,
+                            ];
+                            BaseUtil::sendInterventionInfo($array, $people['openid'], 1, Constant::CGM_WARNING_TEMPLATE, $people['consumerId']);
                         }
                     }
                 }

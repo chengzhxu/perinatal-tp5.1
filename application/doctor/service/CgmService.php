@@ -295,13 +295,13 @@ class CgmService
         return false;
     }
 
-    public function getCGMListByDate($consumerId, $date)
+    public function hasCGMWarningByDate($consumerId, $date, $min, $max)
     {
         $wx = new Weixin();
         $startTime = $date . ' 00:00:00';
         $endTime = $date . ' 23:59:59';
         $table = $this->getRecordTable($consumerId);
-        $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 order by `time` asc");
-        return empty($cgmData) ? [] : $cgmData;
+        $cgmData = $wx->queryBySql("SELECT `value`, `ast`, `time` FROM {$table} WHERE consumer_id = {$consumerId} AND `time` >= '{$startTime}' AND `time` <= '{$endTime}' AND `value` > 0 AND (`value` > {$max} OR `value` < {$min}) LIMIT 1");
+        return !empty($cgmData);
     }
 }
