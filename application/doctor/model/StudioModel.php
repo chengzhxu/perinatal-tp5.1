@@ -35,8 +35,8 @@ class StudioModel
     public function selectMotherListForDoctor($where, $base, $str, $page = 1, $pageSize = 15)
     {
         $where['source_type'] = 2;
-        $where['user_type']   = 2;
-        $where['is_delete']   = 0;
+        $where['user_type'] = 2;
+        $where['is_delete'] = 0;
 
         $sql = Db::name('config')
             ->name('t_attention')
@@ -93,8 +93,8 @@ class StudioModel
     public function selectMotherListForHospital($where, $base, $str, $page = 1, $pageSize = 15)
     {
         $where['attention.source_type'] = 1;
-        $where['attention.user_type']   = 2;
-        $where['attention.is_delete']   = 0;
+        $where['attention.user_type'] = 2;
+        $where['attention.is_delete'] = 0;
 
         $res = Db::name('config')
             ->name('t_wx_consumer_info')
@@ -148,9 +148,9 @@ class StudioModel
     public function selectMotherListNational($data, $str, $isNull, $page = 1, $pageSize = 15)
     {
         $where = [
-            'consumerInfo.is_delete'       => 0,
-            'userInfo.is_delete'           => 0,
-            'consumerInfo.is_evaluation'   => 1,
+            'consumerInfo.is_delete' => 0,
+            'userInfo.is_delete' => 0,
+            'consumerInfo.is_evaluation' => 1,
             'consumerInfo.register_status' => 1,
         ];
 
@@ -200,9 +200,9 @@ class StudioModel
     public function selectMotherListHospital($hospitalId, $base, $str, $isNull, $page = 1, $pageSize = 15)
     {
         $where = [
-            'consumerInfo.is_delete'       => 0,
-            'userInfo.is_delete'           => 0,
-            'consumerInfo.is_evaluation'   => 1, //TODO
+            'consumerInfo.is_delete' => 0,
+            'userInfo.is_delete' => 0,
+            'consumerInfo.is_evaluation' => 1, //TODO
             'consumerInfo.register_status' => 1,
         ];
 
@@ -325,9 +325,9 @@ GROUP BY consumerInfo.`group_label` ',
     public function countGroupNumMyNum($hospitalId)
     {
         $where = [
-            'attention.is_delete'   => 0,
+            'attention.is_delete' => 0,
             'attention.source_type' => 2,
-            'attention.user_type'   => 2,
+            'attention.user_type' => 2,
         ];
 
         return Db::name('config')
@@ -383,9 +383,9 @@ GROUP BY consumerInfo.`group_label` ',
     {
         $array = [
             'attention.attention_source' => $doctorId,
-            'attention.source_type'      => 2,
-            'attention.user_type'        => 2,
-            'attention.is_delete'        => 0,
+            'attention.source_type' => 2,
+            'attention.user_type' => 2,
+            'attention.is_delete' => 0,
         ];
 
         return Db::name('config')
@@ -420,7 +420,7 @@ GROUP BY consumerInfo.`group_label` ',
      */
     public function selectConsumerInfo($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('config')->query(
             "
@@ -475,10 +475,10 @@ GROUP BY consumerInfo.id,consumerInfo.`real_name`,consumerInfo.mobile,item1.item
     public function countConsumerScan($hospitalId, $consumerId)
     {
         $array = [
-            'source_type'    => 2,
-            'user_type'      => 2,
+            'source_type' => 2,
+            'user_type' => 2,
             'attention_user' => $consumerId,
-            'is_delete'      => 0,
+            'is_delete' => 0,
         ];
 
         return Db::name('config')
@@ -522,11 +522,11 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where(
                 [
-                    'attention.is_delete'          => 0,
+                    'attention.is_delete' => 0,
                     // 'consumerInfo.is_evaluation'   => 1,
-                    'consumerInfo.perfect_status'  => 1,
+                    'consumerInfo.perfect_status' => 1,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete'       => 0,
+                    'consumerInfo.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -586,10 +586,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where(
                 [
-                    'attention.is_delete'          => 0,
-                    'consumerInfo.perfect_status'  => 1,
+                    'attention.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete'       => 0,
+                    'consumerInfo.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -614,7 +614,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                  consumerInfo.group_label groupLabel,
                  max(res.id) ffqId,
                  consumerInfo.pregnancy_state pregnancyState, GROUP_CONCAT(DISTINCT tags.name ) tagsName";
-        if ( !$isMobile) {
+        if (!$isMobile) {
             $field .= ", consumerInfo.registration_number registrationNumber,
                 consumerInfo.birth_date birthDate,
                 consumerInfo.create_time, 
@@ -636,30 +636,35 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
             ->join(
+                '( SELECT id, consumer_id FROM t_delivery_result WHERE is_delete = 0 GROUP BY consumer_id ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC ) `delivery`',
+                '`delivery`.consumer_id = consumerInfo.id',
+                'left'
+            )
+            ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
                 'left'
             )
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                AND  `warning`.delivery_id = `delivery`.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  `warning`.delivery_id = `delivery`.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0
-                AND  res.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                AND  res.delivery_id = `delivery`.id ', 'left')
             ->where(
                 "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
             )
             ->where(
                 [
-                    'attention.is_delete'          => 0,
+                    'attention.is_delete' => 0,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'consumerInfo.perfect_status'  => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
                 ]
             )
             ->where($where)
@@ -685,17 +690,22 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
             ->join(
+                '( SELECT id, consumer_id FROM t_delivery_result WHERE is_delete = 0 GROUP BY consumer_id ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC ) `delivery`',
+                '`delivery`.consumer_id = consumerInfo.id',
+                'left'
+            )
+            ->join(
                 't_consumer_illness illness',
                 'illness.consumer_id = consumerInfo.id AND illness.is_delete = 0 AND illness.op_status = 0',
                 'left'
             )
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                AND  `warning`.delivery_id = `delivery`.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  `warning`.delivery_id = `delivery`.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
             ->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id and res.is_delete = 0
-                AND  res.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                AND  res.delivery_id = `delivery`.id ', 'left')
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1 ', 'left')
             ->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
@@ -705,10 +715,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where(
                 [
-                    'attention.is_delete'          => 0,
+                    'attention.is_delete' => 0,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'consumerInfo.perfect_status'  => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
                 ]
             )
             ->where($where)
@@ -721,14 +731,14 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function getVisitNumByConsumers($consumerIdArr = NULL)
     {
-        if ( !$consumerIdArr) return [];
+        if (!$consumerIdArr) return [];
 
         $where = [
             ['consumer_id', 'in', $consumerIdArr],
             ['is_delete', '=', 0],
             ['op_status', '=', 0],
         ];
-        $res   = Db::name('t_consumer_visit')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+        $res = Db::name('t_consumer_visit')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
 
         $result = [];
         foreach ($res as $r) {
@@ -740,13 +750,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function getVisitSignNumByConsumers($consumerIdArr = NULL)
     {
-        if ( !$consumerIdArr) return [];
+        if (!$consumerIdArr) return [];
 
         $where = [
             ['consumer_id', 'in', $consumerIdArr],
             ['is_delete', '=', 0],
         ];
-        $res   = Db::name('t_consumer_visit_record')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+        $res = Db::name('t_consumer_visit_record')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
 
         $result = [];
         foreach ($res as $r) {
@@ -758,13 +768,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function getScreeningNumByConsumers($consumerIdArr = NULL)
     {
-        if ( !$consumerIdArr) return [];
+        if (!$consumerIdArr) return [];
 
         $where = [
             ['consumer_id', 'in', $consumerIdArr],
             ['is_delete', '=', 0],
         ];
-        $res   = Db::name('t_ffq_questionnaire_result')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
+        $res = Db::name('t_ffq_questionnaire_result')->where($where)->field('consumer_id, count(1) count')->group('consumer_id')->select();
 
         $result = [];
         foreach ($res as $r) {
@@ -789,13 +799,13 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             )
             ->where(
                 [
-                    'attention.is_delete'          => 0,
+                    'attention.is_delete' => 0,
                     // 'consumerInfo.is_evaluation'   => 1,
-                    'consumerInfo.perfect_status'  => 1,
+                    'consumerInfo.perfect_status' => 1,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.source_type'        => 3,
-                    'attention.attention_source'   => $relOutpatientId,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.source_type' => 3,
+                    'attention.attention_source' => $relOutpatientId,
                 ]
             )
             ->field(
@@ -830,15 +840,15 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record and record.consumer_id = reportAnalyze.consumer_id')
             ->where(
                 [
-                    'attention.source_type'        => 3,
+                    'attention.source_type' => 3,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.perfect_status'  => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
-                    'reportAnalyze.report_date'    => $now,
-                    'reportAnalyze.is_delete'      => 0,
-                    'record.is_delete'             => 0,
-                    'reportAnalyze.is_have'        => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete' => 0,
+                    'reportAnalyze.report_date' => $now,
+                    'reportAnalyze.is_delete' => 0,
+                    'record.is_delete' => 0,
+                    'reportAnalyze.is_have' => 0,
                 ]
             )
             ->where($row)
@@ -870,15 +880,15 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_report_record record', 'consumerInfo.`pregnancy_state` = record.pregnancy_state AND reportAnalyze.report_date = record.first_record and record.consumer_id = reportAnalyze.consumer_id')
             ->where(
                 [
-                    'attention.source_type'        => 3,
+                    'attention.source_type' => 3,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.perfect_status'  => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
-                    'reportAnalyze.report_date'    => $now,
-                    'reportAnalyze.is_delete'      => 0,
-                    'record.is_delete'             => 0,
-                    'reportAnalyze.is_have'        => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete' => 0,
+                    'reportAnalyze.report_date' => $now,
+                    'reportAnalyze.is_delete' => 0,
+                    'record.is_delete' => 0,
+                    'reportAnalyze.is_have' => 0,
                 ]
             )
             ->where($row)
@@ -926,11 +936,11 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left')
             ->where(
                 [
-                    'attention.source_type'        => 3,
+                    'attention.source_type' => 3,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.perfect_status'  => 1,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->whereRaw('((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))')
@@ -966,12 +976,12 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->where(
                 [
-                    'attention.source_type'        => 3,
-                    'attention.is_delete'          => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
 //                    'consumerInfo.is_evaluation'   => 1,
                     'consumerInfo.register_status' => 1,
-                    'consumerInfo.perfect_status'  => 1,
-                    'consumerInfo.is_delete'       => 0,
+                    'consumerInfo.perfect_status' => 1,
+                    'consumerInfo.is_delete' => 0,
                 ]
             )
             ->where(
@@ -996,21 +1006,21 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
      */
     public function countIsBothManagement($hospitalId, $departmentId, $consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'intervention.doctor_id = doctorInfo.id')
             ->where(
                 [
-                    'doctorInfo.hospital_id'       => $hospitalId,
-                    'doctorInfo.department_id'     => $departmentId,
-                    'intervention.consumer_id'     => $consumerId,
-                    'intervention.delivery_id'     => $birthId,
+                    'doctorInfo.hospital_id' => $hospitalId,
+                    'doctorInfo.department_id' => $departmentId,
+                    'intervention.consumer_id' => $consumerId,
+                    'intervention.delivery_id' => $birthId,
                     'intervention.pregnancy_state' => Constant::PREGNANCY_STATE[1],
-                    'doctorInfo.is_delete'         => 0,
-                    'intervention.is_delete'       => 0,
-                    'intervention.op_status'       => 0,
+                    'doctorInfo.is_delete' => 0,
+                    'intervention.is_delete' => 0,
+                    'intervention.op_status' => 0,
                 ]
             )
             ->count();
@@ -1018,7 +1028,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function getScreeningReportList($consumerId, $prefix, $where, $page, $pageSize, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_ffq_questionnaire_result')
             ->alias('result')
@@ -1029,7 +1039,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             result.is_save isSave, result.is_send isSend, result.is_print isPrint, result.id resultId, '{$prefix}' recordName, operation_token operationToken, edition_record editionRecord")
             ->where(
                 [
-                    'consumerInfo.id'    => $consumerId,
+                    'consumerInfo.id' => $consumerId,
                     'result.delivery_id' => $birthId
                 ]
             )
@@ -1047,15 +1057,15 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_hospital hospital', 'hospital.`id` = hospitalOutpatient.`hospital_id`')
             ->where(
                 [
-                    'attention.is_delete'          => 0,
+                    'attention.is_delete' => 0,
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'hospital.is_delete'           => 0,
-                    'hospital.op_status'           => 0,
-                    'hospital.is_use_center'       => 1,
-                    'attention.source_type'        => 3,
-                    'attention.user_type'          => 2,
-                    'attention.attention_user'     => $consumerId,
+                    'hospital.is_delete' => 0,
+                    'hospital.op_status' => 0,
+                    'hospital.is_use_center' => 1,
+                    'attention.source_type' => 3,
+                    'attention.user_type' => 2,
+                    'attention.attention_user' => $consumerId,
                 ]
             )
             ->field('hospitalOutpatient.id relOutpatientId')
@@ -1064,19 +1074,19 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
 
     public function countInterventionNum($consumerId, $hospitalId, $outpatientId, $pregnancyState, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_log_intervention')
             ->alias('intervention')
             ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.id = intervention.doctor_id')
             ->where(
                 [
-                    'intervention.consumer_id'     => $consumerId,
-                    'doctorInfo.hospital_id'       => $hospitalId,
-                    'doctorInfo.department_id'     => $outpatientId,
-                    'intervention.is_delete'       => 0,
-                    'intervention.op_status'       => 0,
-                    'intervention.delivery_id'     => $birthId,
+                    'intervention.consumer_id' => $consumerId,
+                    'doctorInfo.hospital_id' => $hospitalId,
+                    'doctorInfo.department_id' => $outpatientId,
+                    'intervention.is_delete' => 0,
+                    'intervention.op_status' => 0,
+                    'intervention.delivery_id' => $birthId,
                     'intervention.pregnancy_state' => $pregnancyState
                 ]
             )
@@ -1093,10 +1103,10 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 [
                     'illness.op_status' => 0,
                     'illness.is_delete' => 0,
-                    'item.is_delete'    => 0,
-                    'item.op_status'    => 0,
-                    'dn.is_delete'      => 0,
-                    'dn.op_status'      => 0,
+                    'item.is_delete' => 0,
+                    'item.op_status' => 0,
+                    'dn.is_delete' => 0,
+                    'dn.op_status' => 0,
                 ]
             )
             ->whereIn('illness.consumer_id', $idList)
@@ -1105,7 +1115,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
 
         $result = [];
-        if ( !empty($data)) {
+        if (!empty($data)) {
             foreach ($data as $item => $value) {
                 $result[$value['consumer_id']][$value['item_value1']] = $value['illnessLabel'];
             }
