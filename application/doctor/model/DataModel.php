@@ -149,9 +149,9 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
-                    'result.is_delete'           => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -173,7 +173,7 @@ class DataModel extends Model
     public function riskInfoDetail($where, $hospitalOutpatientId)
     {
 
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -193,10 +193,10 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
-                    'result.is_delete'           => 0,
-                    'illness.is_delete'          => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -211,7 +211,7 @@ class DataModel extends Model
             result.group_label groupLabel,
             result.update_time screeningTime,
             consumerInfo.attending_group attendingGroup,
-            GROUP_CONCAT(illness.illness) illnessList
+            GROUP_CONCAT(distinct illness.illness) illnessList
             ')
             ->order('result.id desc')
             ->group('consumerInfo.id');
@@ -220,7 +220,7 @@ class DataModel extends Model
     public function countRiskInfoDetail($where, $hospitalOutpatientId)
     {
 
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -240,10 +240,10 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
-                    'result.is_delete'           => 0,
-                    'illness.is_delete'          => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'illness.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -262,8 +262,8 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field("
@@ -294,8 +294,8 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field("
@@ -315,7 +315,7 @@ class DataModel extends Model
 
     public function weightRecordData($where, $having, $hospitalOutpatientId)
     {
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -334,9 +334,9 @@ class DataModel extends Model
             ->join('t_risk_screening_illness illness', 'illness.consumer_id = consumerInfo.id and illness.is_delete = 0', 'left')
             ->where(
                 [
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
                 ]
             )
@@ -389,7 +389,7 @@ class DataModel extends Model
             ->join('t_wx_consumer_info consumerInfo', 'consumerInfo.id = result.consumer_id')
             ->where(
                 [
-                    'result.is_delete'         => 0,
+                    'result.is_delete' => 0,
                     'result.rel_outpatient_id' => $hospitalOutpatientId
                 ]
             )
@@ -416,12 +416,12 @@ class DataModel extends Model
             ->join('(select consumer_id, min(create_time) screeningDate from t_answer where is_delete = 0 ' . $where . ' group by consumer_id) answer', 'answer.consumer_id = consumerInfo.id')
             ->where(
                 [
-                    'consumerInfo.is_evaluation'  => 1,
-                    'consumerInfo.is_delete'      => 0,
+                    'consumerInfo.is_evaluation' => 1,
+                    'consumerInfo.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field('
@@ -449,12 +449,12 @@ class DataModel extends Model
             ->join('(select consumer_id, min(create_time) screeningDate from t_answer where is_delete = 0 ' . $where . ' group by consumer_id) answer', 'answer.consumer_id = consumerInfo.id')
             ->where(
                 [
-                    'consumerInfo.is_evaluation'  => 1,
-                    'consumerInfo.is_delete'      => 0,
+                    'consumerInfo.is_evaluation' => 1,
+                    'consumerInfo.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field('
@@ -472,12 +472,12 @@ class DataModel extends Model
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
                 [
-                    'consumerInfo.is_delete'      => 0,
+                    'consumerInfo.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
-                    'result.is_delete'            => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -518,12 +518,12 @@ class DataModel extends Model
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
                 [
-                    'consumerInfo.is_delete'      => 0,
+                    'consumerInfo.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
-                    'result.is_delete'            => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -547,9 +547,9 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
-                    'result.is_delete'           => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where);
@@ -558,7 +558,7 @@ class DataModel extends Model
     public function weightExceptionRisk($where, $having, $hospitalOutpatientId)
     {
 
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -597,8 +597,8 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -636,7 +636,7 @@ class DataModel extends Model
 
     public function weightExceptionStatistics($where, $having, $hospitalOutpatientId)
     {
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -656,8 +656,8 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where);
@@ -666,7 +666,7 @@ class DataModel extends Model
     public function statistics($where, $hospitalOutpatientId)
     {
 
-        $sub         = Db::table('t_risk_screening_illness')
+        $sub = Db::table('t_risk_screening_illness')
             ->where(['is_delete' => 0])
             ->field('distinct consumer_id');
         $illnessList = [];
@@ -677,7 +677,7 @@ class DataModel extends Model
         $subQuery = $sub->buildSql();
         unset($where['illnessList']);
 
-        $total  = Db::table('t_wx_consumer_info')
+        $total = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result result', 'result.consumer_id = consumerInfo.id')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
@@ -685,9 +685,9 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
-                    'result.is_delete'           => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -695,12 +695,12 @@ class DataModel extends Model
             ->group('result.group_label')
             ->select();
         $result = [
-            'total'                   => 0,
+            'total' => 0,
             Constant::HIGH_RISK_GROUP => 0,
-            Constant::LOW_RISK_GROUP  => 0,
+            Constant::LOW_RISK_GROUP => 0,
         ];
 
-        if ( !empty($total)) {
+        if (!empty($total)) {
             foreach ($total as $item => $value) {
                 if ($value['groupLabel'] == Constant::HIGH_RISK_GROUP) {
                     $result[Constant::HIGH_RISK_GROUP] = $value['num'];
@@ -712,7 +712,7 @@ class DataModel extends Model
             $result['total'] = $result[Constant::LOW_RISK_GROUP] + $result[Constant::HIGH_RISK_GROUP];
         }
 
-        $illness       = Db::table('t_wx_consumer_info')
+        $illness = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->join($subQuery . ' riskIllness', 'riskIllness.consumer_id = consumerInfo.id', isset($illnessList) && !empty($illnessList) ? 'inner' : 'left')
@@ -721,8 +721,8 @@ class DataModel extends Model
             ->where(
                 [
                     'attention.attention_source' => $hospitalOutpatientId,
-                    'attention.source_type'      => 3,
-                    'attention.is_delete'        => 0,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where)
@@ -730,12 +730,12 @@ class DataModel extends Model
             ->group('illness.illness')
             ->select();
         $riskScreening = (new HospitalModel())->queryDataDict('risk_screening_illness', []);
-        $merge         = [];
+        $merge = [];
         foreach ($riskScreening as $item => $value) {
             $merge[$value['item_key']] = 0;
         }
 
-        if ( !empty($illness)) {
+        if (!empty($illness)) {
             foreach ($illness as $item => $value) {
                 $merge[$value['illness']] = $value['num'];
             }
@@ -754,12 +754,12 @@ class DataModel extends Model
             ->join('t_attention attention', 'attention.attention_user = consumerInfo.id and attention.user_type = 2')
             ->where(
                 [
-                    'consumerInfo.is_delete'      => 0,
+                    'consumerInfo.is_delete' => 0,
                     'consumerInfo.perfect_status' => 1,
-                    'attention.attention_source'  => $hospitalOutpatientId,
-                    'attention.source_type'       => 3,
-                    'attention.is_delete'         => 0,
-                    'result.is_delete'            => 0,
+                    'attention.attention_source' => $hospitalOutpatientId,
+                    'attention.source_type' => 3,
+                    'attention.is_delete' => 0,
+                    'result.is_delete' => 0,
                 ]
             )
             ->where($where)
