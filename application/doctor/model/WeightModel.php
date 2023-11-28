@@ -33,12 +33,13 @@ class WeightModel
             )
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('(SELECT * FROM (SELECT DISTINCT * FROM t_delivery_result t WHERE is_delete = 0 ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC) t GROUP BY t.consumer_id) delivery', 'delivery.consumer_id = consumerInfo.id ', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 
-                    and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                    and  `warning`.delivery_id = delivery.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  warningPush.delivery_id = delivery.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
+            ->join('(SELECT * FROM (SELECT DISTINCT * FROM t_consumer_pregnancy_weight WHERE is_delete = 0 AND weight_change IS NOT NULL AND gestation_age != 0 ORDER BY gestation_age DESC) ss GROUP BY ss.delivery_id) `weight`', '`weight`.`consumer_id` = consumerInfo.id AND weight.delivery_id = delivery.id', 'left')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -58,6 +59,7 @@ class WeightModel
             ->group('consumerInfo.id')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
+                            delivery.id deliveryId,
                             consumerInfo.registration_number registrationNumber,
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
@@ -87,12 +89,13 @@ class WeightModel
             )
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('(SELECT * FROM (SELECT DISTINCT * FROM t_delivery_result t WHERE is_delete = 0 ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC) t GROUP BY t.consumer_id) delivery', 'delivery.consumer_id = consumerInfo.id ', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 
-                        and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)', 'left')
+                    and  `warning`.delivery_id = delivery.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  warningPush.delivery_id = delivery.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
+            ->join('(SELECT * FROM (SELECT DISTINCT * FROM t_consumer_pregnancy_weight WHERE is_delete = 0 AND weight_change IS NOT NULL AND gestation_age != 0 ORDER BY gestation_age DESC) ss GROUP BY ss.delivery_id) `weight`', '`weight`.`consumer_id` = consumerInfo.id AND  weight.delivery_id = delivery.id', 'left')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -138,7 +141,7 @@ class WeightModel
                     weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
-        foreach ($res as &$row){
+        foreach ($res as &$row) {
             $row['weightLowLimit'] = floatval($row['weightLowLimit']);
             $row['weightUpperLimit'] = floatval($row['weightUpperLimit']);
         }

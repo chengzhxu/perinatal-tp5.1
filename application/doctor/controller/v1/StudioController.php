@@ -1400,7 +1400,7 @@ class StudioController extends UserInfoController
                         'is_delete' => 0,
                         'op_status' => 0,
                     ], 'id');
-                if ($age >= 35) {
+                if ($age > 45) {
                     $flag = 1;
                     if (empty($advanced)) {
                         $weiXin->insertCommon('t_consumer_illness',
@@ -1945,11 +1945,11 @@ class StudioController extends UserInfoController
             if ($la > 0) $lessAge = TRUE;
         }
 
-        if ($age >= 35 && $isRisk && !$advancedAge) {
+        if ($age > 45 && $isRisk && !$advancedAge) {
             $weiXin->insertCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'illness' => 'advanced_age']);
             $illnessList = json_decode($riskIllnessId['illness_list'], TRUE);
-            $illnessList['age'] = ['≥ 35'];
+            $illnessList['age'] = ['> 45'];
 
             $weiXin->updateCommon('t_risk_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], [
@@ -1970,7 +1970,7 @@ class StudioController extends UserInfoController
                 ]);
         }
 
-        if ($age < 35 && $isRisk && $advancedAge) {
+        if ($age <= 45 && $isRisk && $advancedAge) {
             $weiXin->updateCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'illness' => 'advanced_age'],
                 ['is_delete' => 1]);

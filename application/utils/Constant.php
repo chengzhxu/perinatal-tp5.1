@@ -684,7 +684,7 @@ class Constant
                 'illness' => [
                     'bmigt' => 'BMI：≥ 24',
                     'ltbmi' => 'BMI：< 18.5',
-                    'advanced_age' => '年龄：≥35岁',
+                    'advanced_age' => '年龄：≥45岁',
                     'less_age' => '年龄：≤18岁',
                     'diabetes' => '孕妇既往史：糖尿病',
                     'high_blood_pressure' => '孕妇既往史：高血压',
