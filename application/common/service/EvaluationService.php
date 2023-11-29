@@ -234,7 +234,7 @@ class EvaluationService
 
             $groupItem = WxConsumerInfoModel::DISEASE_GROUP;
 
-        } else if ($bmi >= 28 || $age >= 35
+        } else if ($bmi >= 28 || $age > 45
             || (isset($questions[19]) && $questions[19] == 1)
             || (isset($questions[31]) && $questions[31] == 1)
             || (isset($questions[28]) && $questions[28] == 1)
@@ -263,7 +263,7 @@ class EvaluationService
                 array_push($feature, 'fat');
             }
         }
-        if ($age >= 35) {
+        if ($age > 45) {
             $illnesses[] = 'advanced_age';
             if ($groupItem == WxConsumerInfoModel::HIGH_RISK_GROUP) {
                 array_push($feature, 'advanced_age');
@@ -647,7 +647,7 @@ class EvaluationService
                         $msg[] = 'BMI>=28(属于肥胖)';
                         break;
                     case 'advanced_age':
-                        $msg[] = '年龄>=35岁';
+                        $msg[] = '年龄>45岁';
                         break;
                     case 'less_age':
                         $msg[] = '年龄<=18岁';
