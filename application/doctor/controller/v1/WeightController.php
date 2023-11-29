@@ -58,11 +58,12 @@ class WeightController extends UserInfoController
         }
 
         $where = ' 1 = 1 ';
+        $weightWhere = ' 1 = 1 ';
         if ($weightStatus != '') {
             switch ($weightStatus) {
                 case 1 :
-                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1 
-                    and (weight.weight_change < weight.weight_low_limit or weight.weight_change > weight.weight_upper_limit)';
+                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1 ';
+                    $weightWhere .= ' and (tt.weightChange < tt.weightLowLimit or tt.weightChange > tt.weightUpperLimit) ';
                     break;
 
                 case 2 :
@@ -95,8 +96,9 @@ class WeightController extends UserInfoController
         }
 
         $weightModel = new WeightModel();
-        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere, $page, $pageSize);
-        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $bmiWhere);
+        $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $weightWhere, $bmiWhere, $page, $pageSize);
+
+        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $weightWhere, $bmiWhere);
 
         $weightArray = $weightList->toArray();
         $data = $weightArray['data'];

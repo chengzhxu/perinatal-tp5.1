@@ -56,7 +56,7 @@ class InterventionController extends UserInfoController
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($data['consumerId']);
+        $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
@@ -91,9 +91,9 @@ class InterventionController extends UserInfoController
                         if (empty($screening)) {
                             self::returnMsg(6004);
                         } else {
-                            $consumerInfo['sourceType']  = Constant::INTERVENTION_TYPE[1];
+                            $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[1];
                             $consumerInfo['riskIllness'] = $screening['illnessList'];
-                            $consumerInfo['groupLabel']  = Constant::HIGH_RISK_GROUP;
+                            $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
                         }
                     } else {
                         $consumerInfo['sourceType'] = Constant::INTERVENTION_TYPE[0];
@@ -104,7 +104,7 @@ class InterventionController extends UserInfoController
             $result = $interventionService->initInterventionInfo($data, $consumerInfo, $this->userInfo, $birthId);
 
             if (isset($result['calorie']) && $result['calorie'] != NULL) {
-                $diet   = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
+                $diet = $interventionService->dietInfo($consumerInfo['groupLabel'], $result['calorie'], $this->userInfo['relOutpatientId'], $consumerInfo['pregnancyState']);
                 $result = array_merge($result, $diet);
             }
         }
@@ -123,20 +123,20 @@ class InterventionController extends UserInfoController
     public function queryInterventionInfoIOld()
     {
         $data = [
-            'consumerId'            => input('consumerId'),
+            'consumerId' => input('consumerId'),
             'physicalActivityLevel' => input('physicalActivityLevel'),
-            'operationToken'        => input('operationToken'),
-            'hotCardValue'          => input('hotCardValue'),
-            'interventionId'        => input('interventionId'),
-            'birthId'               => input('deliveryId', ''),
+            'operationToken' => input('operationToken'),
+            'hotCardValue' => input('hotCardValue'),
+            'interventionId' => input('interventionId'),
+            'birthId' => input('deliveryId', ''),
         ];
 
-        $weiXin            = new Weixin();
-        $valueContent      = 0;
+        $weiXin = new Weixin();
+        $valueContent = 0;
         $interventionModel = new InterventionModel();
         if ($data['interventionId'] != NULL) {
             $valueContent = 1;
-            $data         = $interventionModel->selectInterventionInfo($data['interventionId']);
+            $data = $interventionModel->selectInterventionInfo($data['interventionId']);
         }
         if ($data['consumerId'] == NULL) {
             self::returnMsg(4400);
@@ -157,9 +157,9 @@ class InterventionController extends UserInfoController
         /*if ($consumerInfo == Constant::OTHER_DISEASE_GROUP) {
             self::returnMsg(5006);
         }*/
-        $disease   = [];
+        $disease = [];
         $screening = FALSE;
-        if ( !isset($data['interventionId']) || $data['interventionId'] == NULL) {
+        if (!isset($data['interventionId']) || $data['interventionId'] == NULL) {
             if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 if ($consumerInfo['isEvaluation'] == 0) {
                     // 查询高危筛查信息
@@ -169,7 +169,7 @@ class InterventionController extends UserInfoController
                     if (empty($screening)) {
                         self::returnMsg(6004);
                     } else {
-                        $screening                  = TRUE;
+                        $screening = TRUE;
                         $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
                         if ($screening['illnessList'] != '') {
                             $screeningIllness = json_decode($screening['illnessList'], TRUE);
@@ -190,7 +190,7 @@ class InterventionController extends UserInfoController
         $ogtt = $interventionModel->getLastOgtt($data['consumerId'], 'blood_sugar_ogtt', $birthId);
 
         $ogttArray = [];
-        if ( !empty($ogtt)) {
+        if (!empty($ogtt)) {
             foreach ($ogtt as $i => $v) {
                 $ogttArray[$v['indicatorCode']] = $v['userResultValue'];
             }
@@ -202,7 +202,7 @@ class InterventionController extends UserInfoController
         if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
             $consumerInfo['nowWeight'] = $data['currentWeight'];
         } else {
-            $lastWeight                = $interventionModel->queryConsumerLastWeight($data['consumerId'], $birthId);
+            $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId'], $birthId);
             $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
             /** 替换.00 */
             if ($consumerInfo['pregnancyWeight'] != '') {
@@ -217,12 +217,12 @@ class InterventionController extends UserInfoController
 
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
-        $week                      = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
 
         if ($data['interventionId'] != NULL) {
-            $hospitalInfo                   = $weiXin->selectHosOut($data['doctorId']);
-            $consumerInfo['hospitalName']   = $hospitalInfo['hospitalName'];
+            $hospitalInfo = $weiXin->selectHosOut($data['doctorId']);
+            $consumerInfo['hospitalName'] = $hospitalInfo['hospitalName'];
             $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
         }
 
@@ -241,7 +241,7 @@ class InterventionController extends UserInfoController
         $createTime = isset($data['createTime']) ? $data['createTime'] : date('Y-m-d', time());
         $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime, '', $birthId);
 
-        if ( !isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+        if (!isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
         }
 
@@ -249,9 +249,9 @@ class InterventionController extends UserInfoController
         if (($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP || $consumerInfo['groupLabel'] == Constant::OTHER_DISEASE_GROUP) && !isset($data['currentGroup'])) {
             //进入低危组页面
             /** 计算bmi */
-            $consumerInfo['bmi']             = $bmi;
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
-            $consumerInfo['ogtt']            = $ogttArray;
+            $consumerInfo['ogtt'] = $ogttArray;
             if ($screening) {
                 $consumerInfo['illness'] = $disease;
             } else {
@@ -272,7 +272,7 @@ class InterventionController extends UserInfoController
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
-            $consumerInfo['bmi']             = $bmi;
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -280,9 +280,9 @@ class InterventionController extends UserInfoController
             if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
                 /** 设置用户当时的生化指标 */
                 $consumerInfo['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-                $consumerInfo['biochemical']['fastingPlasmaGlucose']  = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
-                $consumerInfo['biochemical']['oneHourBloodGlucose']   = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
-                $consumerInfo['biochemical']['twoHourBloodGlucose']   = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+                $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+                $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+                $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
                 /** 设置用户当时的孕周体重 */
                 if ($data['currentGestationalWeek'] != NULL) {
@@ -298,25 +298,25 @@ class InterventionController extends UserInfoController
                         str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight']));
                 }
 
-                $giTable                       = $this->getGiTable();
-                $consumerInfo['giLowTable']    = $giTable['giLowTable'];
+                $giTable = $this->getGiTable();
+                $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
-                $consumerInfo['doctorAdvice']  = $data['doctorAdvice'];
+                $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
 
                 // 将权限信息加入结果中
-                $consumerInfo['permissions']['tableEachMeal']      = $data['tableEachMeal'];
-                $consumerInfo['permissions']['recipesCase']        = $data['recipesCase'];
-                $consumerInfo['permissions']['exchangeFoodTable']  = $data['exchangeFoodTable'];
-                $consumerInfo['permissions']['exerciseAdvice']     = $data['exerciseAdvice'];
-                $consumerInfo['permissions']['giFoodTable']        = $data['giFoodTable'];
-                $consumerInfo['permissions']['doctorAdviceValue']  = $data['doctorAdviceValue'];
-                $consumerInfo['permissions']['printFunction']      = $data['printFunction'];
+                $consumerInfo['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+                $consumerInfo['permissions']['recipesCase'] = $data['recipesCase'];
+                $consumerInfo['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+                $consumerInfo['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+                $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
+                $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+                $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
-                $consumerInfo['illness']                           = json_decode($data['illnessLabel'], TRUE) == NULL ? [] : json_decode($data['illnessLabel'], TRUE);
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], TRUE) == NULL ? [] : json_decode($data['illnessLabel'], TRUE);
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
-                $consumerInfo['births']                            = $data['currentBirths'];
-                $consumerInfo['age']                               = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
-                $consumerInfo['pregnancyState']                    = $data['pregnancyState'];
+                $consumerInfo['births'] = $data['currentBirths'];
+                $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
+                $consumerInfo['pregnancyState'] = $data['pregnancyState'];
             }
 
             self::returnMsg(200, ['consumerInfo' => $consumerInfo]);
@@ -345,28 +345,28 @@ class InterventionController extends UserInfoController
             $distribution['distributionList'] = $recipe['distributionList'];
 
             $distribution['weightRatio'] = $recipe['weightRatio'];
-            $distribution['recipe']      = $recipe['recipe'];
-            $distribution['oldRecipe']   = $recipeInfo['oldRecipe'];
+            $distribution['recipe'] = $recipe['recipe'];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
         }
 
-        if ( !isset($distribution['oldRecipe'])) {
-            $cardTemplate              = (new StudioService())->hotCardTemplate($kcal);
+        if (!isset($distribution['oldRecipe'])) {
+            $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
             $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
         }
 
-        $consumerInfo['bmi']             = $bmi;
-        $gestationalWeek                 = gestationalWeek($consumerInfo['lastMenstrual']);
+        $consumerInfo['bmi'] = $bmi;
+        $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
         $consumerInfo['gestationalWeek'] = $gestationalWeek;
 
         $distribution['consumerInfo'] = $consumerInfo;
         /** 热卡 */
         $distribution['calorie'] = $kcal;
         /** 查询gi列表 */
-        $giList                 = $weiXin->queryDataDict('gi_list', 1, 99);
-        $giArray                = $giList->toArray();
+        $giList = $weiXin->queryDataDict('gi_list', 1, 99);
+        $giArray = $giList->toArray();
         $distribution['giList'] = $giArray['data'];
 
-        if ( !empty($lastWeight) && $lastWeight['weight'] != NULL) {
+        if (!empty($lastWeight) && $lastWeight['weight'] != NULL) {
             $distribution['consumerInfo']['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
             if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
                 $distribution['consumerInfo']['weightDifference'] =
@@ -376,7 +376,7 @@ class InterventionController extends UserInfoController
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
-            $distribution['consumerInfo']['lastMenstrual']   = $consumerInfo['lastMenstrual'];
+            $distribution['consumerInfo']['lastMenstrual'] = $consumerInfo['lastMenstrual'];
             $distribution['consumerInfo']['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
         }
 
@@ -396,11 +396,11 @@ class InterventionController extends UserInfoController
         // 如果存在 $value ,则认为是从历史干预列表进来的
         if ($valueContent == 1) {
 
-            $distribution['foodList']                             = json_decode($data['foodExchange'], TRUE);
+            $distribution['foodList'] = json_decode($data['foodExchange'], TRUE);
             $distribution['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-            $distribution['biochemical']['fastingPlasmaGlucose']  = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
-            $distribution['biochemical']['oneHourBloodGlucose']   = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
-            $distribution['biochemical']['twoHourBloodGlucose']   = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+            $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+            $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+            $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
             /** 设置生成报告时 用户当时的孕周 */
             if ($data['currentGestationalWeek'] != NULL) {
@@ -421,7 +421,7 @@ class InterventionController extends UserInfoController
 
             if ($data['distributionList'] != NULL && $data['distributionList'] != 'null') {
                 $distribution['distributionList'] = json_decode($data['distributionList'], TRUE);
-                if ( !is_array($distribution['distributionList'])) {
+                if (!is_array($distribution['distributionList'])) {
                     $distribution['distributionList'] = json_decode($distribution['distributionList'], TRUE);
                 }
             }
@@ -440,26 +440,26 @@ class InterventionController extends UserInfoController
             $distribution['doctorAdvice'] = $data['doctorAdvice'];
 
             // 将权限信息加入结果中
-            $distribution['permissions']['tableEachMeal']      = $data['tableEachMeal'];
-            $distribution['permissions']['recipesCase']        = $data['recipesCase'];
-            $distribution['permissions']['exchangeFoodTable']  = $data['exchangeFoodTable'];
-            $distribution['permissions']['exerciseAdvice']     = $data['exerciseAdvice'];
-            $distribution['permissions']['giFoodTable']        = $data['giFoodTable'];
-            $distribution['permissions']['doctorAdviceValue']  = $data['doctorAdviceValue'];
-            $distribution['permissions']['printFunction']      = $data['printFunction'];
+            $distribution['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+            $distribution['permissions']['recipesCase'] = $data['recipesCase'];
+            $distribution['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+            $distribution['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+            $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
+            $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+            $distribution['permissions']['printFunction'] = $data['printFunction'];
             $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
 
             /** 设置建立报告时的分组 */
             $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
 
-            $giTable                       = $this->getGiTable();
-            $distribution['giLowTable']    = $giTable['giLowTable'];
+            $giTable = $this->getGiTable();
+            $distribution['giLowTable'] = $giTable['giLowTable'];
             $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
             $distribution['illness'] = json_decode($data['illnessLabel'], TRUE);
 
             // 如果一日食谱举例值为空 则加载老食谱举例值
-            if ( !is_array($distribution['oldRecipe'])) {
+            if (!is_array($distribution['oldRecipe'])) {
                 $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], TRUE);
             }
             $distribution['recipe'] = $data['recipe'] == NULL ? $distribution['oldRecipe'] : json_decode($data['recipe'], TRUE);
@@ -475,18 +475,18 @@ class InterventionController extends UserInfoController
             [
                 'consumer_id' => $data['consumerId'],
                 'delivery_id' => $birthId,
-                'is_delete'   => 0,
-                'is_ogtt'     => 1,
+                'is_delete' => 0,
+                'is_ogtt' => 1,
             ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
 
-        if ( !empty($groupLog)) {
+        if (!empty($groupLog)) {
             $distribution['originalGroupLabel'] = $groupLog['originalGroupLabel'];
         } else {
             $distribution['originalGroupLabel'] = '';
         }
 
         /** 查询食物交换表模板 */
-        $result   = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
+        $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
         foreach ($result as $item => $value) {
             if (isset($template[$value['item_value1']])) {
@@ -505,14 +505,14 @@ class InterventionController extends UserInfoController
                 $list =
                     Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
                 if ($list != NULL) {
-                    $arr                              = json_decode($list, TRUE);
-                    $food                             = json_decode($arr['foodList'], TRUE);
+                    $arr = json_decode($list, TRUE);
+                    $food = json_decode($arr['foodList'], TRUE);
                     $distribution['foodList'][$value] = $food;
                 }
             }
         } else if (isset($data['foodExchange']) && $data['foodExchange'] != NULL) {
             $arr = json_decode($data['foodExchange'], TRUE);
-            if ( !empty($arr) && $arr != NULL) {
+            if (!empty($arr) && $arr != NULL) {
                 foreach ($arr as $item => $value) {
                     $distribution['foodTemplateList'][$item] =
                         array_merge($distribution['foodTemplateList'][$item], $value);
@@ -536,28 +536,28 @@ class InterventionController extends UserInfoController
     public function insertInterventionInfo(Request $request)
     {
         $data = [
-            'consumer_id'             => input('consumerId'),
+            'consumer_id' => input('consumerId'),
             'physical_activity_level' => input('physicalActivityLevel'),
-            'fasting_plasma_glucose'  => input('fastingPlasmaGlucose'),
-            'one_hour_blood_glucose'  => input('oneHourBloodGlucose'),
-            'two_hour_blood_glucose'  => input('twoHourBloodGlucose'),
-            'total_heat'              => input('totalHeat'),
-            'gi_list'                 => input('giList'),
-            'gi_type'                 => input('giType'),
-            'operationToken'          => input('operationToken'),
-            'type'                    => input('type'),
-            'isPrint'                 => input('isPrint'),
-            'interventionId'          => input('interventionId'),
-            'distributionList'        => input('distributionList'),
-            'doctorAdvice'            => input('doctorAdvice', ''),
-            'confirm'                 => input('confirm', ''),
-            'recipe'                  => input('recipe', ''),
-            'birthId'                 => input('deliveryId', ''),
-            'ogtt'                    => input('ogtt'),
+            'fasting_plasma_glucose' => input('fastingPlasmaGlucose'),
+            'one_hour_blood_glucose' => input('oneHourBloodGlucose'),
+            'two_hour_blood_glucose' => input('twoHourBloodGlucose'),
+            'total_heat' => input('totalHeat'),
+            'gi_list' => input('giList'),
+            'gi_type' => input('giType'),
+            'operationToken' => input('operationToken'),
+            'type' => input('type'),
+            'isPrint' => input('isPrint'),
+            'interventionId' => input('interventionId'),
+            'distributionList' => input('distributionList'),
+            'doctorAdvice' => input('doctorAdvice', ''),
+            'confirm' => input('confirm', ''),
+            'recipe' => input('recipe', ''),
+            'birthId' => input('deliveryId', ''),
+            'ogtt' => input('ogtt'),
         ];
 
-        $extraType    = $request->post('extraType', '') == 1 ? 1 : 0;
-        $weiXin       = new Weixin();
+        $extraType = $request->post('extraType', '') == 1 ? 1 : 0;
+        $weiXin = new Weixin();
         $intervention = new InterventionModel();
 
         if ($data['interventionId'] != NULL && ($data['type'] != NULL || $data['isPrint'] != NULL)) {
@@ -565,14 +565,14 @@ class InterventionController extends UserInfoController
         } else if ($data['consumer_id'] != NULL) {
             $interventionValidate = new InterventionValidate();
             // 校验参数
-            if ( !$interventionValidate->scene('check')->check($data)) {
+            if (!$interventionValidate->scene('check')->check($data)) {
                 self::returnMsg(4400, [], $interventionValidate->getError());
             }
         } else {
             self::returnMsg(4400);
         }
 
-        $consumer     = isset($interventionInfo) ? $interventionInfo['consumerId'] : $data['consumer_id'];
+        $consumer = isset($interventionInfo) ? $interventionInfo['consumerId'] : $data['consumer_id'];
         $consumerInfo = $intervention->selectConsumerInfo($consumer);
         if (empty($consumerInfo) || $consumerInfo == NULL) {
             self::returnMsg(5601);
@@ -616,20 +616,20 @@ class InterventionController extends UserInfoController
                 );
             }
             $keyword2 = 'GDM筛查及管理报告';
-            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
+            $remark = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
             if ($extraType == 1) {
-                $url      .= '&isBeijinMaternity=1';
+                $url .= '&isBeijinMaternity=1';
                 $keyword2 = '膳食指导报告';
-                $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
+                $remark = '医生已为你出具了膳食指导报告，请点击查看！';
             }
             //TODO 发生微信模板消息
             $array = [
-                'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
+                'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => $keyword2,
                 'keyword3' => $this->userInfo['outpatientName'] . '医生',
                 'keyword4' => date('Y-m-d H:i', time()),
-                'remark'   => $remark
+                'remark' => $remark
             ];
 
             BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $interventionInfo['consumerId'], $url);
@@ -645,9 +645,9 @@ class InterventionController extends UserInfoController
                 [
                     'consumer_id' => $consumer,
                     'delivery_id' => $birthId,
-                    'doctor_id'   => $this->userInfo['id'],
+                    'doctor_id' => $this->userInfo['id'],
                     'report_type' => Constant::INTERVENTION,
-                    'report_id'   => $data['interventionId'],
+                    'report_id' => $data['interventionId'],
                 ]);
 
             self::returnMsg();
@@ -666,9 +666,9 @@ class InterventionController extends UserInfoController
         $result = [];
         //item_value = 上限值  item_value_1 = 下限值
         if ($data['gi_list'] != NULL) {
-            $giList    = explode(',', $data['gi_list']);
+            $giList = explode(',', $data['gi_list']);
             $giTypeArr = explode(',', $giType['item_value2']);
-            if ( !empty($giList)) {
+            if (!empty($giList)) {
                 foreach ($giList as $item => $value) {
                     $dataTwo = [
                         ['giList.food_type', '=', $value],
@@ -678,8 +678,8 @@ class InterventionController extends UserInfoController
                     ];
 
                     $value = $intervention->selectGiList($dataTwo);
-                    if ( !empty($value)) {
-                        $key          = $value[0]['foodType'];
+                    if (!empty($value)) {
+                        $key = $value[0]['foodType'];
                         $result[$key] = $value;
                     }
                 }
@@ -705,51 +705,51 @@ class InterventionController extends UserInfoController
         $permissions = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
         // 查询生成报告时患者所拥有的呃疾病标签
-        $res          = (new StudioModel())->selectConsumerInfo($data['consumer_id'], $birthId);
-        $illness      = [];
-        $userInfo     = $res[0];
+        $res = (new StudioModel())->selectConsumerInfo($data['consumer_id'], $birthId);
+        $illness = [];
+        $userInfo = $res[0];
         $illnessArray = explode(',', $userInfo['illnessLabel']);
         foreach ($illnessArray as $item => $value) {
             array_push($illness, $value);
         }
 
         $interventionData = [
-            'doctor_id'               => $this->userInfo['id'],
-            'consumer_id'             => $data['consumer_id'],
-            'delivery_id'             => $birthId,
+            'doctor_id' => $this->userInfo['id'],
+            'consumer_id' => $data['consumer_id'],
+            'delivery_id' => $birthId,
             'physical_activity_level' => $data['physical_activity_level'],
-            'fasting_plasma_glucose'  => $data['fasting_plasma_glucose'],
-            'one_hour_blood_glucose'  => $data['one_hour_blood_glucose'],
-            'two_hour_blood_glucose'  => $data['two_hour_blood_glucose'],
-            'total_heat'              => $data['total_heat'],
-            'gi_list'                 => $data['gi_list'],
-            'gi_type'                 => $data['gi_type'],
-            'food_exchange'           => json_encode($foodList, JSON_UNESCAPED_UNICODE),
-            'is_send'                 => $data['type'],
-            'is_print'                => $data['isPrint'],
-            'is_save'                 => 1,
-            'current_weight'          => $lastWeight['weight'],
-            'distribution_list'       => json_encode($data['distributionList']),
-            'weight_ratio'            => $data['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
-            'doctor_advice'           => $data['doctorAdvice'],
-            'table_each_meal'         => $permissions['table_each_meal'],
-            'recipes_case'            => $permissions['recipes_case'],
-            'exchange_food_table'     => $permissions['exchange_food_table'],
-            'exercise_advice'         => $permissions['exercise_advice'],
-            'gi_food_table'           => $permissions['gi_food_table'],
-            'doctor_advice_value'     => $permissions['doctor_advice'],
-            'print_function'          => $permissions['print_function'],
-            'food_exchange_method'    => $permissions['food_exchange_method'],
-            'illness_label'           => json_encode($illness),
-            'current_births'          => $consumerInfo['isEvaluation'] == 1 ? $consumerInfo['births'] : (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']),
-            'recipe'                  => json_encode($data['recipe']),
-            'pregnancy_state'         => $userInfo['pregnancyState'],
-            'source_type'             => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
-            'extra_type'              => $extraType
+            'fasting_plasma_glucose' => $data['fasting_plasma_glucose'],
+            'one_hour_blood_glucose' => $data['one_hour_blood_glucose'],
+            'two_hour_blood_glucose' => $data['two_hour_blood_glucose'],
+            'total_heat' => $data['total_heat'],
+            'gi_list' => $data['gi_list'],
+            'gi_type' => $data['gi_type'],
+            'food_exchange' => json_encode($foodList, JSON_UNESCAPED_UNICODE),
+            'is_send' => $data['type'],
+            'is_print' => $data['isPrint'],
+            'is_save' => 1,
+            'current_weight' => $lastWeight['weight'],
+            'distribution_list' => json_encode($data['distributionList']),
+            'weight_ratio' => $data['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($data['distributionList'])),
+            'doctor_advice' => $data['doctorAdvice'],
+            'table_each_meal' => $permissions['table_each_meal'],
+            'recipes_case' => $permissions['recipes_case'],
+            'exchange_food_table' => $permissions['exchange_food_table'],
+            'exercise_advice' => $permissions['exercise_advice'],
+            'gi_food_table' => $permissions['gi_food_table'],
+            'doctor_advice_value' => $permissions['doctor_advice'],
+            'print_function' => $permissions['print_function'],
+            'food_exchange_method' => $permissions['food_exchange_method'],
+            'illness_label' => json_encode($illness),
+            'current_births' => $consumerInfo['isEvaluation'] == 1 ? $consumerInfo['births'] : (new RiskScreeningModel())->getRiskScreeningBirths($consumerInfo['consumerId']),
+            'recipe' => json_encode($data['recipe']),
+            'pregnancy_state' => $userInfo['pregnancyState'],
+            'source_type' => $consumerInfo['isEvaluation'] == 1 ? Constant::INTERVENTION_TYPE[0] : Constant::INTERVENTION_TYPE[1],
+            'extra_type' => $extraType
         ];
 
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
-            $interventionData['current_group']            = $consumerInfo['groupLabel'];
+            $interventionData['current_group'] = $consumerInfo['groupLabel'];
             $interventionData['current_gestational_week'] = gestationalWeek($consumerInfo['lastMenstrual']);
         }
         if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0] || $interventionData['source_type'] == Constant::INTERVENTION_TYPE[1]) {
@@ -760,7 +760,7 @@ class InterventionController extends UserInfoController
         (new ReportCollectService())->syncReport($data['consumer_id'], $interventionId, 'gdm', ['isSave' => 1, 'isSend' => $data['type'], 'isPrint' => $data['isPrint']]);
 
         //todo 同步OGTT
-        if ( !empty($data['ogtt'])) (new InterventionService())->rewriteLastOgtt($data['consumer_id'], $data['ogtt'], $this->userInfo['id'], $birthId);
+        if (!empty($data['ogtt'])) (new InterventionService())->rewriteLastOgtt($data['consumer_id'], $data['ogtt'], $this->userInfo['id'], $birthId);
 
         // 此处进行ogtt是否超标判断
         if ($data['fasting_plasma_glucose'] >= 5.1 || $data['one_hour_blood_glucose'] >= 10 || $data['two_hour_blood_glucose'] >= 8.5) {
@@ -797,11 +797,11 @@ class InterventionController extends UserInfoController
                     [
                         'consumer_id' => $data['consumer_id'],
                         'delivery_id' => $birthId,
-                        'is_delete'   => 0,
-                        'is_ogtt'     => 1,
+                        'is_delete' => 0,
+                        'is_ogtt' => 1,
                     ], 'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
 
-                if ( !empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
+                if (!empty($groupLog) && $groupLog['originalGroupLabel'] != $consumerInfo['groupLabel']) {
                     /*$weiXin->updateCommon(
                         't_wx_consumer_info',
                         ['id' => $data['consumer_id'], 'is_delete' => 0],
@@ -827,25 +827,25 @@ class InterventionController extends UserInfoController
                 $url .= sprintf(Constant::CONSUMER_INTERVENTION_HIGH, $data['consumer_id'], $interventionId);
             }
             $keyword2 = 'GDM筛查及管理报告';
-            $remark   = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
+            $remark = '医生已为你出具了GDM筛查及管理报告，请点击查看！';
             if ($extraType == 1) {
-                $url      .= '&isBeijinMaternity=1';
+                $url .= '&isBeijinMaternity=1';
                 $keyword2 = '膳食指导报告';
-                $remark   = '医生已为你出具了膳食指导报告，请点击查看！';
+                $remark = '医生已为你出具了膳食指导报告，请点击查看！';
             }
             //TODO 发生微信模板消息
             $array = [
-                'first'    => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
+                'first' => CommonUtil::hideFirstWord($consumerInfo['realName']) . "的健康报告已生成",
                 'keyword1' => $this->userInfo['hospitalName'],
                 'keyword2' => $keyword2,
                 'keyword3' => $this->userInfo['outpatientName'] . '医生',
                 'keyword4' => date('Y-m-d H:i', time()),
-                'remark'   => $remark
+                'remark' => $remark
             ];
 
             $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::HEALTH_TEMPLATE, $data['consumer_id'], $url);
 
-            if ( !empty($send) && $send['messageId'] != '') {
+            if (!empty($send) && $send['messageId'] != '') {
                 $signService = new SignService();
                 $signService->operationSign($data['consumer_id'], $interventionId, $signType, 0, $send['messageId']);
             }
@@ -874,10 +874,10 @@ class InterventionController extends UserInfoController
     public function selectFoodExchange()
     {
         $data = [
-            'foodType'       => input('foodType'),
-            'page'           => input('page'),
-            'pageSize'       => input('pageSize'),
-            'foodName'       => input('foodName'),
+            'foodType' => input('foodType'),
+            'page' => input('page'),
+            'pageSize' => input('pageSize'),
+            'foodName' => input('foodName'),
             'operationToken' => input('operationToken'),
         ];
         if ($data['foodType'] == NULL) {
@@ -885,7 +885,7 @@ class InterventionController extends UserInfoController
         }
 
         $intervention = new InterventionModel();
-        $where        = [
+        $where = [
             ['category', '=', $data['foodType']],
         ];
 
@@ -894,18 +894,18 @@ class InterventionController extends UserInfoController
         }
         $foodList =
             $intervention->selectFoodList($where, $data['page'], $data['pageSize']);
-        $result   = [];
+        $result = [];
         if ($data['operationToken'] != NULL) {
-            $foodArr   = $foodList->toArray();
+            $foodArr = $foodList->toArray();
             $foodArray = $foodArr['data'];
-            if ( !empty($foodArray) && $foodArray != NULL) {
+            if (!empty($foodArray) && $foodArray != NULL) {
                 $list = Cache::store('redis')->get(
                     sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $data['foodType'])
                 );
                 if ($list != NULL && $list != FALSE) {
-                    $arr   = json_decode($list, TRUE);
+                    $arr = json_decode($list, TRUE);
                     $array = json_decode($arr['foodList'], TRUE);
-                    $flag  = 0;
+                    $flag = 0;
                     foreach ($foodArray as $item => $value) {
                         foreach ($array as $item1 => $value1) {
                             if ($value['fdName'] == $value1['fdName']) {
@@ -914,11 +914,11 @@ class InterventionController extends UserInfoController
                             }
                         }
                         $foodArray[$item]['flag'] = $flag;
-                        $flag                     = 0;
+                        $flag = 0;
                     }
-                    $data['page']     = $data['page'] == NULL ? 1 : $data['page'];
+                    $data['page'] = $data['page'] == NULL ? 1 : $data['page'];
                     $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
-                    $result           = [
+                    $result = [
                         'data' => $foodArray,
                         'page' => getPage($data['page'], $data['pageSize'], count($foodArray)),
                     ];
@@ -939,19 +939,19 @@ class InterventionController extends UserInfoController
      */
     public function insertFoodExchange()
     {
-        $data     = [
-            'foodList'       => input('foodList'),
-            'foodType'       => input('foodType'),
+        $data = [
+            'foodList' => input('foodList'),
+            'foodType' => input('foodType'),
             'operationToken' => input('operationToken'),
         ];
         $validate = new Validate(
             [
-                'foodList'       => 'require',
-                'foodType'       => 'require',
+                'foodList' => 'require',
+                'foodType' => 'require',
                 'operationToken' => 'require',
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -977,8 +977,8 @@ class InterventionController extends UserInfoController
             $list =
                 Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $operationToken, $value));
             if ($list != NULL) {
-                $arr              = json_decode($list, TRUE);
-                $food             = json_decode($arr['foodList'], TRUE);
+                $arr = json_decode($list, TRUE);
+                $food = json_decode($arr['foodList'], TRUE);
                 $foodList[$value] = $food;
             }
         }
@@ -997,14 +997,14 @@ class InterventionController extends UserInfoController
     {
         /** 查询缓存 */
         $distribution = (new StudioService())->targetRecipeTemplate($hotCardValue, $this->userInfo['relOutpatientId']);
-        $target       = empty($distribution['defaultRecipe']) ? $distribution['computer'] : $distribution['defaultRecipe'];
+        $target = empty($distribution['defaultRecipe']) ? $distribution['computer'] : $distribution['defaultRecipe'];
 
         $result = [
             'distributionList' => $target['distributionList'],
-            'oldRecipe'        => $distribution['oldRecipe'],
-            'radio'            => $target['radio'],
-            'recipe'           => $target['recipe'],
-            'weightRatio'      => $target['weightRatio']
+            'oldRecipe' => $distribution['oldRecipe'],
+            'radio' => $target['radio'],
+            'recipe' => $target['recipe'],
+            'weightRatio' => $target['weightRatio']
         ];
 
         self::returnMsg(200, $result);
@@ -1022,33 +1022,33 @@ class InterventionController extends UserInfoController
     {
 
         $data = [
-            'consumerId'     => input('consumerId'),
-            'birthId'        => input('deliveryId', ''),
+            'consumerId' => input('consumerId'),
+            'birthId' => input('deliveryId', ''),
             'pregnancyState' => input('pregnancyState', Constant::PREGNANCY_STATE[1]),
-            'page'           => input('page'),
-            'pageSize'       => input('pageSize'),
-            'extraType'      => input('extraType')
+            'page' => input('page'),
+            'pageSize' => input('pageSize'),
+            'extraType' => input('extraType')
         ];
 
         if ($data['consumerId'] == NULL) {
             self::returnMsg(4400);
         }
 
-        if ( !is_numeric($data['birthId'])) $data['birthId'] = findConsumerLastDeliveryId($data['consumerId']);
+        if (!is_numeric($data['birthId'])) $data['birthId'] = findConsumerLastDeliveryId($data['consumerId']);
         $data['hospitalId'] = $this->userInfo['hospital_id'];
-        $data['doctorId']   = $this->userInfo['id'];
-        $data['page']       = $data['page'] == NULL ? 1 : $data['page'];
-        $data['pageSize']   = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
+        $data['doctorId'] = $this->userInfo['id'];
+        $data['page'] = $data['page'] == NULL ? 1 : $data['page'];
+        $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
 
         $interventionModel = new InterventionModel();
-        $result            = $interventionModel->selectInterventionList($data);
+        $result = $interventionModel->selectInterventionList($data);
 
         self::returnMsg(200, $result);
     }
 
     private function getGiTable()
     {
-        $array             = [];
+        $array = [];
         $interventionModel = new InterventionModel();
         /** 查询低GI食物表 */
         $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);
@@ -1085,11 +1085,11 @@ class InterventionController extends UserInfoController
     {
         $param = $request->post();
 
-        if ( !isset($param['distributionList']) || $param['distributionList'] == NULL) {
+        if (!isset($param['distributionList']) || $param['distributionList'] == NULL) {
             self::returnMsg(4400);
         }
 
-        if ( !isset($param['recipe']) || $param['recipe'] == NULL) {
+        if (!isset($param['recipe']) || $param['recipe'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -1103,16 +1103,16 @@ class InterventionController extends UserInfoController
 
         // 计算一天食谱举例
         $distribution = is_array($param['distributionList']) ? $param['distributionList'] : json_decode($param['distributionList'], TRUE);
-        $food         = $param['recipe'];
+        $food = $param['recipe'];
 
-        if ( !empty($distribution)) {
+        if (!empty($distribution)) {
 
             // 查询获取默认食物
             $defaultFood = $this->getDefaultFood();
 
             foreach ($food as $key => $word) {
                 foreach ($distribution as $item => $value) {
-                    if ( !empty($value)) {
+                    if (!empty($value)) {
                         foreach ($value as $i => $v) {
                             if ($i == 'total') continue;
                             if ($v == "0" || $v == "") {
@@ -1122,20 +1122,20 @@ class InterventionController extends UserInfoController
                                     // 如果是空 则查询默认食物 计算份数
                                     // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
                                     $food[$key][$item][$i][] = [
-                                        'foodName'  => $defaultFood[$item][$i]['foodName'],
+                                        'foodName' => $defaultFood[$item][$i]['foodName'],
                                         'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
-                                        'foodUnit'  => $defaultFood[$item][$i]['foodUnit'],
+                                        'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
                                         'baseValue' => $defaultFood[$item][$i]['baseValue'],
                                     ];
 
                                 } else {
                                     if (count($food[$key][$item][$i]) > 1) {
-                                        if ( !empty($oldDistributionList) && $oldDistributionList[$item][$i] != $v) {
-                                            $food[$key][$item][$i]   = [];
+                                        if (!empty($oldDistributionList) && $oldDistributionList[$item][$i] != $v) {
+                                            $food[$key][$item][$i] = [];
                                             $food[$key][$item][$i][] = [
-                                                'foodName'  => $defaultFood[$item][$i]['foodName'],
+                                                'foodName' => $defaultFood[$item][$i]['foodName'],
                                                 'foodValue' => $this->specialRound($defaultFood[$item][$i]['baseValue'] * $v, $item),
-                                                'foodUnit'  => $defaultFood[$item][$i]['foodUnit'],
+                                                'foodUnit' => $defaultFood[$item][$i]['foodUnit'],
                                                 'baseValue' => $defaultFood[$item][$i]['baseValue'],
                                             ];
                                         }
@@ -1172,8 +1172,8 @@ class InterventionController extends UserInfoController
     {
 
         $category = $request->get('category', '');
-        $search   = $request->get('search', '');
-        $page     = $request->get('page', 1);
+        $search = $request->get('search', '');
+        $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
 
         if ($category == '') {
@@ -1193,14 +1193,14 @@ class InterventionController extends UserInfoController
 
     private function addOgttException($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin = new Weixin();
-        $ogtt   = $weiXin->queryCommon('t_consumer_illness',
+        $ogtt = $weiXin->queryCommon('t_consumer_illness',
             [
-                'consumer_id'   => $consumerId,
-                'delivery_id'   => $birthId,
-                'is_delete'     => 0,
-                'op_status'     => 0,
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+                'is_delete' => 0,
+                'op_status' => 0,
                 'illness_label' => Constant::OGTT_EXCEPTION,
             ], 'id');
 
@@ -1214,18 +1214,18 @@ class InterventionController extends UserInfoController
     private function fixKcalSummary($consumerId, $current_group, $birthId = '')
     {
         $weiXin = new Weixin();
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
             [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
                 'record_date' => date('Y-m-d', time()),
-                'is_delete'   => 0,
+                'is_delete' => 0,
             ],
             '*'
         );
 
-        if ( !empty($userKcalSummary)) {
+        if (!empty($userKcalSummary)) {
             $weiXin->updateCommon('t_user_kcal_summary',
                 [
                     'consumer_id' => $consumerId,
@@ -1238,12 +1238,12 @@ class InterventionController extends UserInfoController
     private function fixCopy($consumerId, $groupLabelOld, $groupLabel, $birthId = '')
     {
         $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
-        $key            = array_search(Constant::DISEASE_GROUP, $groupLabelKeys);
-        $keyOld         = array_search($groupLabelOld, $groupLabelKeys);
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $key = array_search(Constant::DISEASE_GROUP, $groupLabelKeys);
+        $keyOld = array_search($groupLabelOld, $groupLabelKeys);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
-        $consumer              = new WxConsumerInfoModel();
-        $consumer->id          = $consumerId;
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $consumerId;
         $consumer->group_label = $groupLabel;
 
         list($txt, $keyword) = (new EvaluationService)->getSuggestion(
@@ -1258,13 +1258,13 @@ class InterventionController extends UserInfoController
         $weiXin->insertCommon(
             't_log_group',
             [
-                'group_label'          => $groupLabel,
+                'group_label' => $groupLabel,
                 'original_group_label' => $groupLabelOld,
-                'consumer_id'          => $consumerId,
-                'delivery_id'          => $birthId,
-                'create_by'            => $this->userInfo['id'],
-                'is_group_change'      => $key > $keyOld ? 1 : 0,
-                'is_ogtt'              => 1,
+                'consumer_id' => $consumerId,
+                'delivery_id' => $birthId,
+                'create_by' => $this->userInfo['id'],
+                'is_group_change' => $key > $keyOld ? 1 : 0,
+                'is_ogtt' => 1,
             ]
         );
     }
@@ -1281,8 +1281,8 @@ class InterventionController extends UserInfoController
     {
 
         $interventionModel = new InterventionModel();
-        $defaultFood       = $interventionModel->selectDict('default_exchange_food');
-        $result            = [];
+        $defaultFood = $interventionModel->selectDict('default_exchange_food');
+        $result = [];
         foreach ($defaultFood as $item => $value) {
             $result[$value['category']][$value['meal']] = ['foodName' => $value['foodName'], 'baseValue' => $value['baseValue'], 'foodUnit' => $value['foodUnit']];
         }
