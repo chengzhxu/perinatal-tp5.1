@@ -43,22 +43,22 @@ class EvaluationService
                 case WxConsumerInfoModel::OTHER_DISEASE_GROUP:
                     $illnessLabels[$groupLabel] = [
                         'high_blood_pressure' => '高血压',
-                        'hyperlipidemia'      => '高脂血症',
+                        'hyperlipidemia' => '高脂血症',
                     ];
                     break;
                 case WxConsumerInfoModel::HIGH_RISK_GROUP:
                     $illnessLabels[$groupLabel] = [
-                        'fat'                       => 'BMI>=28(属于肥胖)',
-                        'advanced_age'              => '年龄>=35岁',
-                        'less_age'                  => '年龄<=18岁',
+                        'fat' => 'BMI>=28(属于肥胖)',
+                        'advanced_age' => '年龄>45岁',
+                        'less_age' => '年龄<=18岁',
                         'polycystic_ovary_syndrome' => '多囊卵巢综合症PCOS',
-                        'hyperuricemia'             => '高尿酸血症',
-                        'hepatitis_b'               => '乙肝表面抗原阳性HBsAg(+)',
-                        'over_hemoglobin'           => '血红蛋白大于130g/L',
-                        'vvc'                       => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
-                        'history_gdm'               => '妊娠糖尿病史',
-                        'giant_birth_history'       => '巨大儿分娩史',
-                        'multiplets'                => '本次怀孕多胎',
+                        'hyperuricemia' => '高尿酸血症',
+                        'hepatitis_b' => '乙肝表面抗原阳性HBsAg(+)',
+                        'over_hemoglobin' => '血红蛋白大于130g/L',
+                        'vvc' => '反复外阴阴道假丝酵母念菌病(VVC)(两次及以上)',
+                        'history_gdm' => '妊娠糖尿病史',
+                        'giant_birth_history' => '巨大儿分娩史',
+                        'multiplets' => '本次怀孕多胎',
                     ];
                     break;
                 case WxConsumerInfoModel::DISEASE_GROUP:
@@ -90,8 +90,8 @@ class EvaluationService
     {
         try {
             $where = ['is_delete' => 0];
-            if ( !empty($params['questionGroup'])) $where['question_group'] = $params['questionGroup'];
-            $field       = 'question_code questionCode, question_name questionName, parent_code parentCode, 
+            if (!empty($params['questionGroup'])) $where['question_group'] = $params['questionGroup'];
+            $field = 'question_code questionCode, question_name questionName, parent_code parentCode, 
             question_type questionType, question_group questionGroup, sort, extension, is_must isMust';
             $questionRes = (new Weixin())->queryCommonsOrder('t_question', $where, $field, 'sort');
 
@@ -162,15 +162,15 @@ class EvaluationService
         if (empty($consumerId)) return FALSE;
 
         if (empty($data)) return FALSE;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $list = [];
         foreach ($data as $item) {
             $list[] = [
-                'consumer_id'   => $consumerId,
+                'consumer_id' => $consumerId,
                 'question_code' => $item['questionCode'],
-                'answer'        => $item['answer'],
-                'delivery_id'   => $birthId
+                'answer' => $item['answer'],
+                'delivery_id' => $birthId
             ];
         }
 
@@ -229,7 +229,7 @@ class EvaluationService
         }
 
         $illnesses = [];
-        $feature   = [];
+        $feature = [];
         if (isset($questions[11]) && $questions[11] == 1) {
 
             $groupItem = WxConsumerInfoModel::DISEASE_GROUP;
@@ -370,7 +370,7 @@ class EvaluationService
         $feature = [];
         ($bmi >= 24) && ($illnesses['bmi'][] = '≥ 24') && (array_push($feature, 'bmigt'));
         ($bmi < 18.5) && ($illnesses['bmi'][] = '< 18.5') && (array_push($feature, 'ltbmi'));
-        ($age >= 35) && ($illnesses['age'][] = '≥ 35') && (array_push($feature, 'advanced_age'));
+        ($age > 45) && ($illnesses['age'][] = '> 45') && (array_push($feature, 'advanced_age'));
         ($age <= 18) && ($illnesses['age'][] = '≤ 18') && (array_push($feature, 'less_age'));
         if (isset($questions[11]) && $questions[11] == 1) {
             $diabetesStr = '糖尿病';
@@ -473,7 +473,7 @@ class EvaluationService
             array_push($feature, 'anemia_pregnancy');
         }
 
-        if ( !empty($illnesses)) {
+        if (!empty($illnesses)) {
             $groupItem = Constant::HIGH_RISK_GROUP;
         }
 
@@ -498,7 +498,7 @@ class EvaluationService
 
         $groupLabels = !empty($constants[$groupLabel]) ? $constants[$groupLabel] : [];
         foreach ($groupLabels as $key => $value) {
-            if ( !in_array($key, $illnessLabels)) {
+            if (!in_array($key, $illnessLabels)) {
                 unset($groupLabels[$key]);
             }
         }
@@ -518,7 +518,7 @@ class EvaluationService
      */
     public function getIllnessLabelString(WxConsumerInfoModel $consumer, $withGroupLabel = TRUE, $birthId = '')
     {
-        $groupLabel    = $consumer->group_label;
+        $groupLabel = $consumer->group_label;
         $illnessLabels = $this->getIllnessLabels($consumer->id, $groupLabel, $birthId);
 
         switch ($groupLabel) {
@@ -561,13 +561,13 @@ class EvaluationService
     {
         ConsumerIllnessRepo::deleteIllness($consumer->id);
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $data = [];
         foreach ($illnesses as $illness) {
             $data[] = [
-                'consumer_id'   => $consumer->id,
+                'consumer_id' => $consumer->id,
                 'illness_label' => $illness,
-                'delivery_id'   => $birthId
+                'delivery_id' => $birthId
             ];
         }
 
@@ -590,12 +590,12 @@ class EvaluationService
     {
         $consumerId = $consumer->id;
 
-        $txt     = '';
+        $txt = '';
         $keyword = [];
         if ($originalGroupLabel) {
             if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
                 $keyword = ['疾病组'];
-                $txt     = '亲爱的孕妈妈，由于您的血糖超过诊断标准，您被转入疾病组。
+                $txt = '亲爱的孕妈妈，由于您的血糖超过诊断标准，您被转入疾病组。
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 • 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 • 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加。
@@ -605,30 +605,30 @@ class EvaluationService
             } else if ($consumer->group_label === WxConsumerInfoModel::HIGH_RISK_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP, WxConsumerInfoModel::OTHER_DISEASE_GROUP])) {
                 // 低危组、其他疾病组转高危组
                 $keyword = ['妊娠糖尿病', '高危人群'];
-                $txt     = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群。
+                $txt = '亲爱的孕妈妈，基于您近期体重增长不适宜等原因，您已是妊娠糖尿病的高危人群。
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
 • 孕妈妈：增加早产、子痫前期、剖宫产和肩难产等高危妊娠的风险，以及远期患2型糖尿病的风险；
 • 宝宝：增加发生新生儿低血糖的风险，同时未来成年期发生超重/肥胖，与患2型糖尿病的风险也增加。
 不过您无需过于担心，只要在医生的指导下，建立良好的饮食和运动习惯，即可降低发生妊娠糖尿病的风险。因此，要关注日常的饮食与运动管理，并记得定期复诊。';
             } else if ($consumer->group_label === WxConsumerInfoModel::OTHER_DISEASE_GROUP && in_array($originalGroupLabel, [WxConsumerInfoModel::LOW_RISK_GROUP])) {
-                $txt     = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label]);
+                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$consumer->group_label]);
                 $keyword = [''];
             }
         }
 
         $txt = str_replace("\n", "<br />", $txt);
 
-        if ( !empty($txt)) return [$txt, $keyword];
+        if (!empty($txt)) return [$txt, $keyword];
 
         // 获取疾病标签
         $consumerIllnesses = [];
-        if ( !$isAlter) {
+        if (!$isAlter) {
             $consumerIllnesses = ConsumerIllnessRepo::getIllnessLabel($consumerId);
         }
 
         if ($consumer->group_label === WxConsumerInfoModel::DISEASE_GROUP) {
             $keyword = ['糖尿病'];
-            $txt     = '亲爱的孕妈妈，您已患有糖尿病，需要引起重视
+            $txt = '亲爱的孕妈妈，您已患有糖尿病，需要引起重视
 
 
 妊娠糖尿病对孕妈妈和宝宝可能造成多种近、远期的不良影响：
@@ -712,14 +712,14 @@ class EvaluationService
 
             } else if (in_array('high_blood_pressure', $consumerIllnesses)) {
                 $keyword = ['高血压'];
-                $txt     = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
+                $txt = '亲爱的孕妈妈，您患有高血压，亟需引起重视。
 妊娠期高血压疾病严重威胁母婴健康，可出现抽搐、水肿、心肾功能衰竭、胎儿生长受限、胎盘早剥等情况。妊娠期高血压与膳食有着密不可分的联系。
 因此建议孕妈妈及时向医生咨询，并关注日常的饮食，定期复诊
 ';
 
             } else if (in_array('hyperlipidemia', $consumerIllnesses)) {
                 $keyword = ['高脂血症'];
-                $txt     = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
+                $txt = '亲爱的孕妈妈，您患有高脂血症，亟需引起重视，妊娠期高脂血症可增加母体发生妊娠期糖尿病、子痫前期、妊娠期高脂性胰腺炎的危险，且产后发生心血管疾病的危险亦显著增高。同时也会增加了早产、巨大儿及小于胎龄儿等风险。
 因此，建议孕妈妈及时向医生咨询，并关注日常的饮食与运动管理，定期复诊。
 ';
             }

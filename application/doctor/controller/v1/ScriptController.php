@@ -426,7 +426,7 @@ WHERE warning.consumer_id IN
                 }
 
                 if (isset($illness['age']) && ($illness['age'][0] === '> 45' || $illness['age'][0] === TRUE)) {
-                    $age = 45;
+                    $age = 46;
                 } else {
                     $age = 20;
                 }
