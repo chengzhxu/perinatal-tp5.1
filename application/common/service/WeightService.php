@@ -52,20 +52,20 @@ class WeightService
         if ($date < $consumer->last_menstrual) return FALSE;
         if ($date >= dueDate($consumer->last_menstrual)) return FALSE;
         $consumerId = $consumer->id;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 1.根据日期，计算是那一次孕周
         // 末次生理期=孕1周的第一天
 
         // 计算孕周
-        $gestationAge = week($consumer->last_menstrual, strtotime($date), 1);
-        $prevDays     = $gestationAge * 7 - 1;
-        $nextDays     = ($gestationAge + 1) * 7 - 1;
+        $gestationAge = week($consumer->last_menstrual, strtotime($date), 0);
+        $prevDays = $gestationAge * 7 - 1;
+        $nextDays = ($gestationAge + 1) * 7 - 1;
 
         $startWeekDate = date("Y-m-d", strtotime("+" . $prevDays . " days", strtotime($consumer->last_menstrual)));
-        $endWeekDate   = date("Y-m-d", strtotime("+" . $nextDays . " days", strtotime($consumer->last_menstrual)));
+        $endWeekDate = date("Y-m-d", strtotime("+" . $nextDays . " days", strtotime($consumer->last_menstrual)));
 
-        $where   = [];
+        $where = [];
         $where[] = ['record_date', '>=', $startWeekDate];
         $where[] = ['record_date', '<', $endWeekDate];
 
@@ -79,7 +79,7 @@ class WeightService
         $weight = $consumerWeight['weight'];
 
         // 更新当前孕周的体重
-        $where   = [];
+        $where = [];
         $where[] = ['consumer_id', '=', $consumerId];
         $where[] = ['delivery_id', '=', $birthId];
         $where[] = ['gestation_age', '=', $gestationAge];
@@ -117,7 +117,7 @@ class WeightService
     public function day($consumer, $date, $weight, $remark = '', $birthId = '')
     {
         $consumerId = $consumer->id;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if (strpos($date, '.')) $date = str_replace('.', '-', $date);
 
         $consumerWeight = ConsumerWeightModel::where('consumer_id', $consumerId)
@@ -127,27 +127,27 @@ class WeightService
             ->find();
 
         if (is_null($consumerWeight)) {
-            $consumerWeight              = new ConsumerWeightModel;
+            $consumerWeight = new ConsumerWeightModel;
             $consumerWeight->consumer_id = $consumerId;
             $consumerWeight->delivery_id = $birthId;
         }
 
         $consumerWeight->record_date = $date;
-        $consumerWeight->weight      = $weight;
+        $consumerWeight->weight = $weight;
         !empty($remark) && $consumerWeight->record_remark = $remark;
         $consumerWeight->save();
 
         //如果是孕前 - 更新用户当前体重信息
         if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
-            $model   = new Weixin();
-            $where   = [
+            $model = new Weixin();
+            $where = [
                 ['consumer_id', '=', $consumerId],
                 ['delivery_id', '=', $birthId],
                 ['is_delete', '=', 0],
                 ['record_date', '<', $consumer->last_menstrual]
             ];
             $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
-            if ( !$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
+            if (!$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
                 $consumerSet = ['now_weight' => $weight];
                 $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
                 LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerSet);
@@ -176,7 +176,7 @@ class WeightService
     public function resetWeight(WxConsumerInfoModel $consumer, $birthId = '')
     {
         $consumerId = $consumer->id;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
@@ -184,12 +184,12 @@ class WeightService
 
         $weiXin = new Weixin();
 
-        $lastMenstrual   = $consumer->last_menstrual;
+        $lastMenstrual = $consumer->last_menstrual;
         $pregnancyWeight = $consumer->pregnancy_weight;
         if ($birthId) {
             $delivery = $weiXin->queryCommon('t_delivery_result', ['id' => $birthId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight');
-            if ( !empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
-            if ( !empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
+            if (!empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
+            if (!empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
         }
 
         $weekWeights = [];
@@ -197,7 +197,7 @@ class WeightService
 
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
 
-            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 0);
 
             $weekWeights[$gestationAge] = $consumerWeight['weight'];
         }
@@ -261,7 +261,7 @@ class WeightService
         if (empty($consumerId) || empty($weights)) {
             return FALSE;
         }
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
 //        $where = ['consumer_id' => $consumerId, 'is_delete' => 0, 'op_status' => 0];
 //        $item = ConsumerPregnancyWeightModel::where($where)->find();
@@ -269,8 +269,8 @@ class WeightService
         if ($isUpdate) {
             foreach ($weights as &$weight) {
                 $data = [
-                    'weight_low_limit'     => $weight['lowestweight'],
-                    'weight_upper_limit'   => $weight['highestweight'],
+                    'weight_low_limit' => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
                     'weight_midline_limit' => $weight['midlineWeight']
                 ];
 
@@ -281,12 +281,12 @@ class WeightService
             $list = [];
             foreach ($weights as &$weight) {
                 $list[] = [
-                    'consumer_id'          => $consumerId,
-                    'delivery_id'          => $birthId,
-                    'pregnancy_weight'     => 0,
-                    'gestation_age'        => $weight['week'],
-                    'weight_low_limit'     => $weight['lowestweight'],
-                    'weight_upper_limit'   => $weight['highestweight'],
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'pregnancy_weight' => 0,
+                    'gestation_age' => $weight['week'],
+                    'weight_low_limit' => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
                     'weight_midline_limit' => $weight['midlineWeight']
                 ];
             }
@@ -322,16 +322,16 @@ class WeightService
     public function weightCurves($type, WxConsumerInfoModel $consumer, $currentDate = '', $week = '', $birthId = '')
     {
         $consumerId = $consumer->id;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $pregnancyWeight = $consumer->pregnancy_weight;
-        $lastMenstrual   = $consumer->last_menstrual;
-        $births          = $consumer->births;
+        $lastMenstrual = $consumer->last_menstrual;
+        $births = $consumer->births;
         if ($birthId) {
             $delivery = (new Weixin())->queryCommon('t_delivery_result', ['id' => $birthId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight, births');
-            if ( !empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
-            if ( !empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
-            if ( !empty($delivery['births'])) $births = $delivery['births'];
+            if (!empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
+            if (!empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
+            if (!empty($delivery['births'])) $births = $delivery['births'];
         }
 
         $bmi = CalculatUtil::bmi($consumer->height / 100, $pregnancyWeight);
@@ -361,11 +361,11 @@ class WeightService
         $curveWeight = $this->lastCurveWeight($consumerId, $birthId);
 
         $curve = [
-            "gestationAge"    => "0",
-            "lowLimit"        => "0",
-            "weightChange"    => "0",
-            "upperLimit"      => "0",
-            "midlineLimit"    => "0",
+            "gestationAge" => "0",
+            "lowLimit" => "0",
+            "weightChange" => "0",
+            "upperLimit" => "0",
+            "midlineLimit" => "0",
             "pregnancyWeight" => "0.00"
         ];
 
@@ -373,22 +373,22 @@ class WeightService
             $curves = [$curve];
 
             return [
-                'message'        => '',
-                'bmiRange'       => $bmiRange,
+                'message' => '',
+                'bmiRange' => $bmiRange,
                 'lastCurveWight' => [],
-                'weightCurve'    => $curves,
-                'births'         => $births,
-                'messageArray'   => []
+                'weightCurve' => $curves,
+                'births' => $births,
+                'messageArray' => []
             ];
         } else if ($curves[0]['gestationAge'] != 0) {
             array_unshift($curves, $curve);
         }
 
         $data = [
-            'bmiRange'       => $bmiRange,
+            'bmiRange' => $bmiRange,
             'lastCurveWight' => $curveWeight,
-            'weightCurve'    => $curves,
-            'births'         => $births,
+            'weightCurve' => $curves,
+            'births' => $births,
         ];
 
         if ($type === 'consumer') {
@@ -400,12 +400,12 @@ class WeightService
                 $curveWeight['upperLimit'],
                 $consumer
             );
-            $data['message']      = join("；", $msg);
+            $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
-            $data['advice']       = $advice;
+            $data['advice'] = $advice;
 
             // 检查是否体重异常
-            $exception          = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
+            $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
             $data['weightFlag'] = $exception['type'];
 
         } else {
@@ -418,7 +418,7 @@ class WeightService
                 $consumer
             );
 
-            $data['message']      = join("；", $msg);
+            $data['message'] = join("；", $msg);
             $data['messageArray'] = $msg;
         }
 
@@ -431,7 +431,7 @@ class WeightService
 
             $week = $week > 40 ? 40 : $week;
 
-            $currentWeek                    = $data['weightCurve'][$week];
+            $currentWeek = $data['weightCurve'][$week];
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
             // 判断是孕早中晚期
@@ -467,10 +467,10 @@ class WeightService
     {
         $curves = ConsumerPregnancyWeightRepo::weightCurve($consumerId, $birthId);
 
-        $result          = [];
+        $result = [];
         $gestationAgeArr = [];
         foreach ($curves as $item) {
-            if ( !in_array($item['gestationAge'], $gestationAgeArr)) {
+            if (!in_array($item['gestationAge'], $gestationAgeArr)) {
                 $gestationAgeArr[] = $item['gestationAge'];
                 if (is_null($item['weightChange']) || $item['weightChange'] === '') {
                     $item['weightChange'] = '';
@@ -481,8 +481,8 @@ class WeightService
                 $item['gestationAge'] = strval($item['gestationAge']);
 
                 //去除小数末尾的0
-                $item['lowLimit']     = floatval($item['lowLimit']);
-                $item['upperLimit']   = floatval($item['upperLimit']);
+                $item['lowLimit'] = floatval($item['lowLimit']);
+                $item['upperLimit'] = floatval($item['upperLimit']);
                 $item['midlineLimit'] = floatval($item['midlineLimit']);
 
                 $result[] = $item;
@@ -543,7 +543,7 @@ class WeightService
      */
     public function lastCurveWeight($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return ConsumerPregnancyWeightRepo::lastCurveWeight($consumerId, $birthId);
     }
@@ -572,8 +572,8 @@ class WeightService
             $row['midlineWeight'] = round(($row['lowestweight'] + $row['highestweight']) / 2, 1);
         }
         $result[] = [
-            'week'          => 0,
-            'lowestweight'  => number_format(0, 2),
+            'week' => 0,
+            'lowestweight' => number_format(0, 2),
             'highestweight' => number_format(0, 2),
             'midlineWeight' => number_format(0, 2)
         ];
@@ -604,8 +604,8 @@ class WeightService
     public function dealWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, WxConsumerInfoModel $consumer)
     {
 
-        $resultArray  = [];
-        $advice       = [];
+        $resultArray = [];
+        $advice = [];
         $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -627,13 +627,13 @@ class WeightService
                     $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.overweight.key4');
-                    $advice         = config('weightadvice.early.non_obese.overweight');
+                    $advice = config('weightadvice.early.non_obese.overweight');
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $resultArray[0] = Config::get('corveweight.early.non_obese.little.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.little.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.little.key3');
                     $resultArray[3] = Config::get('corveweight.early.non_obese.little.key4');
-                    $advice         = config('weightadvice.early.non_obese.little');
+                    $advice = config('weightadvice.early.non_obese.little');
                     /*} elseif (Constant::WEIGHT_MINIMUM <= $weightChange && $weightChange  < Constant::WEIGHT_LIMIT) {
                         $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
                         $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
@@ -643,7 +643,7 @@ class WeightService
                     $resultArray[0] = Config::get('corveweight.early.non_obese.reasonable.key1');
                     $resultArray[1] = Config::get('corveweight.early.non_obese.reasonable.key2');
                     $resultArray[2] = Config::get('corveweight.early.non_obese.reasonable.key3');
-                    $advice         = config('weightadvice.early.non_obese.reasonable');
+                    $advice = config('weightadvice.early.non_obese.reasonable');
                 }
             } else {
                 if ($weightChange > Constant::WEIGHT_UPPER) {
@@ -651,21 +651,21 @@ class WeightService
                     $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                     $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
                     $resultArray[3] = Config::get('corveweight.early.obese.overweight.key4');
-                    $advice         = config('weightadvice.early.obese.overweight');
+                    $advice = config('weightadvice.early.obese.overweight');
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
-                    $advice         = config('weightadvice.early.obese.minus');
+                    $advice = config('weightadvice.early.obese.minus');
                 } else {
                     $resultArray[0] = Config::get('corveweight.early.obese.reasonable.key1');
-                    $advice         = config('weightadvice.early.obese.reasonable');
+                    $advice = config('weightadvice.early.obese.reasonable');
                 }
             }
         } else {
             if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
-                $str  = "中";
+                $str = "中";
                 $week = 'middle';
             } else {
-                $str  = "晚";
+                $str = "晚";
                 $week = 'late';
             }
 
@@ -678,7 +678,7 @@ class WeightService
                 return [$resultArray, $advice];
             }
 
-            $rangeValue    = $this->getRangeValue($bmi);
+            $rangeValue = $this->getRangeValue($bmi);
             $rangeValue[0] = $lowLimit . '-' . $upperLimit;
 
             // 新改 2020-06-02
@@ -710,7 +710,7 @@ class WeightService
                 } else {
 
                     // 增重合理 需判断是否增重过快
-                    $warningRes  = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
+                    $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
                     $resultArray = $warningRes['result'];
 
                     $advice = config('weightadvice.' . $week . '.common.reasonable');
@@ -775,7 +775,7 @@ class WeightService
      */
     public function dealDoctorWeightCurveMsg($bmi, $gestationAge, $weightChange, $lowLimit, $upperLimit, WxConsumerInfoModel $consumer)
     {
-        $result       = [];
+        $result = [];
         $weightChange = (string)$weightChange;
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -820,12 +820,12 @@ class WeightService
         } else if ($weightChange < $lowLimit) {
             $type = 'little';
         } else {
-            $warningRes  = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
+            $warningRes = $this->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $lowLimit, $upperLimit);
             $resultArray = $warningRes['result'];
 
             $type = empty($resultArray) ? 'reasonable' : 'too_fast';
         }
-        $rangeValue    = $this->getRangeValue($bmi);
+        $rangeValue = $this->getRangeValue($bmi);
         $rangeValue[0] = $lowLimit . '-' . $upperLimit;
 
         $replaceArr = [$str, $rangeValue[0], $rangeValue[1]];
@@ -852,11 +852,11 @@ class WeightService
         // 判断是否增重过快
         $pregnancy = \app\consumer\repo\ConsumerWeightRepo::selectConsumerPregnancyWeight($consumerId);
 
-        $warningType   = '';
+        $warningType = '';
         $warningString = '';
-        $array         = [];
+        $array = [];
 
-        if ( !empty($pregnancy) && count($pregnancy) >= 3) {
+        if (!empty($pregnancy) && count($pregnancy) >= 3) {
             $rem = 1;
             foreach ($pregnancy as $item => $value) {
                 // 连续4周每周增重超过最大增长值 或 2周增重超过最大增重值得两倍
@@ -877,11 +877,11 @@ class WeightService
                     if ($pregnancy[0]['weightChange'] - $pregnancy[1]['weightChange'] > $maxValue[1] * 2 &&
                         $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                         // 连续2周超过对应每周增长率最大值2倍 预警
-                        $warningType   = '孕中晚期-2周-增重过快';
+                        $warningType = '孕中晚期-2周-增重过快';
                         $warningString = '增重过快';
-                        $array[0]      = Config::get('corveweight.late.common.too_fast.key1');
-                        $array[1]      = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                        $array[2]      = Config::get('corveweight.late.common.too_fast.key3');
+                        $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                        $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                        $array[2] = Config::get('corveweight.late.common.too_fast.key3');
                     }
                 }
             }
@@ -894,11 +894,11 @@ class WeightService
                     $pregnancy[1]['weightChange'] - $pregnancy[2]['weightChange'] > $maxValue[1] * 2) {
                     // 连续2周超过对应每周增长率最大值2倍 预警
                     if ($pregnancy[0]['gestationAge'] - $gestationAge < 3) {
-                        $warningType   = '孕中晚期-2周-增重过快';
+                        $warningType = '孕中晚期-2周-增重过快';
                         $warningString = '增重过快';
-                        $array[0]      = Config::get('corveweight.late.common.too_fast.key1');
-                        $array[1]      = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                        $array[2]      = Config::get('corveweight.late.common.too_fast.key3');
+                        $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                        $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                        $array[2] = Config::get('corveweight.late.common.too_fast.key3');
                     }
 
                     $flag = 1;
@@ -911,11 +911,11 @@ class WeightService
                         $pregnancy[3]['weightChange'] - $pregnancy[4]['weightChange'] > $maxValue[1]) {
                         // 连续4周增重超过对应BMI每周增长率最大值 预警
                         if ($pregnancy[0]['gestationAge'] - $gestationAge < 5) {
-                            $warningType   = '孕中晚期-4周-增重过快';
+                            $warningType = '孕中晚期-4周-增重过快';
                             $warningString = '增重过快';
-                            $array[0]      = Config::get('corveweight.late.common.too_fast.key1');
-                            $array[1]      = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
-                            $array[2]      = Config::get('corveweight.late.common.too_fast.key3');
+                            $array[0] = Config::get('corveweight.late.common.too_fast.key1');
+                            $array[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.too_fast.key2'));
+                            $array[2] = Config::get('corveweight.late.common.too_fast.key3');
                         }
                     }
                 }
@@ -930,73 +930,73 @@ class WeightService
 
         /** 查询妈妈相关信息 */
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
 
         $weiXin = new Weixin();
-        $res    = $weiXin->queryCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0],
+        $res = $weiXin->queryCommon('t_weight_report', ['id' => $reportId, 'is_delete' => 0],
             'id reportId,record_date recordDate, current_births currentBirths, diet_advice dietAdvice, other_diet_advice otherDietAdvice, sport_advice sportAdvice, is_save isSave, is_send isSend, is_print isPrint, doctor_advice doctorAdvice, current_gestational_week currentGestationalWeek, weight_curve weightCurve, message_array messageArray, weight_flag weightFlag');
         if (empty($res)) {
             self::returnMsg(4400, '报告信息未找到');
         }
 
-        $bmi           = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1);
+        $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 1);
         $lastMenstrual = $consumerInfo['lastMenstrual'];
 
         $consumerInfo = [
-            'realName'           => $consumerInfo['realName'],
-            'profession'         => $consumerInfo['profession'],
-            'height'             => $consumerInfo['height'],
-            'pregnancyWeight'    => $consumerInfo['pregnancyWeight'],
-            'bmi'                => $bmi,
-            'gestationalWeek'    => $res['currentGestationalWeek'],
-            'births'             => $res['currentBirths'],
+            'realName' => $consumerInfo['realName'],
+            'profession' => $consumerInfo['profession'],
+            'height' => $consumerInfo['height'],
+            'pregnancyWeight' => $consumerInfo['pregnancyWeight'],
+            'bmi' => $bmi,
+            'gestationalWeek' => $res['currentGestationalWeek'],
+            'births' => $res['currentBirths'],
             'registrationNumber' => $consumerInfo['registrationNumber'],
-            'age'                => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate']),
-            'isEvaluation'       => $consumerInfo['isEvaluation'],
+            'age' => birthdayAccurate($consumerInfo['birthDate'], $res['recordDate']),
+            'isEvaluation' => $consumerInfo['isEvaluation'],
         ];
 
         $report = [
-            'advice'       => [
-                'diet'      => json_decode($res['dietAdvice'], TRUE),
+            'advice' => [
+                'diet' => json_decode($res['dietAdvice'], TRUE),
                 'otherDiet' => json_decode($res['otherDietAdvice'], TRUE),
-                'sport'     => json_decode($res['sportAdvice'], TRUE),
+                'sport' => json_decode($res['sportAdvice'], TRUE),
             ],
-            'reportId'     => $res['reportId'],
+            'reportId' => $res['reportId'],
             'doctorAdvice' => $res['doctorAdvice'],
-            'isSave'       => $res['isSave'],
-            'isSend'       => $res['isSend'],
-            'isPrint'      => $res['isPrint'],
-            'weightCurve'  => json_decode($res['weightCurve'], TRUE),
+            'isSave' => $res['isSave'],
+            'isSend' => $res['isSend'],
+            'isPrint' => $res['isPrint'],
+            'weightCurve' => json_decode($res['weightCurve'], TRUE),
             'messageArray' => json_decode($res['messageArray'], TRUE),
-            'weightFlag'   => $res['weightFlag'],
-            'recordDate'   => $res['recordDate'],
+            'weightFlag' => $res['weightFlag'],
+            'recordDate' => $res['recordDate'],
         ];
 
         // 获取体重曲线数据
         // 加入体重曲线信息
-        $consumer                   = new WxConsumerInfoModel();
-        $consumer->id               = $consumerId;
-        $consumer->height           = $consumerInfo['height'];
+        $consumer = new WxConsumerInfoModel();
+        $consumer->id = $consumerId;
+        $consumer->height = $consumerInfo['height'];
         $consumer->pregnancy_weight = $consumerInfo['pregnancyWeight'];
-        $consumer->last_menstrual   = $lastMenstrual;
-        $consumer->is_evaluation    = $consumerInfo['isEvaluation'];
-        $consumer->births           = $res['currentBirths'];
+        $consumer->last_menstrual = $lastMenstrual;
+        $consumer->is_evaluation = $consumerInfo['isEvaluation'];
+        $consumer->births = $res['currentBirths'];
         //3.1 加入体重模块信息
         $standardRecordService = new StandardRecordService();
-        $weightDate            = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], 0, splitWeek($res['currentGestationalWeek']));
-        $report['weightInfo']  = $weightDate;
+        $weightDate = $standardRecordService->weightReport($consumer, $consumerInfo['bmi'], $report['recordDate'], 0, splitWeek($res['currentGestationalWeek']));
+        $report['weightInfo'] = $weightDate;
 
         $result = ['userInfo' => $consumerInfo, 'weight' => $report];
 
         if ($isStore) {         //医院商城配置
             $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, ['hospital.id']);
-            $store    = [];
+            $store = [];
             if ($hospital) {
                 $itemVal = $res['weightFlag'] == 1 ? 'fat' : ($res['weightFlag'] == 2 ? 'thin' : 'normal');
-                $store   = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'weight', $itemVal, 'pregnant');
+                $store = (new HospitalStoreService())->findStoreByHospital($hospital['id'], 'weight', $itemVal, 'pregnant');
             }
             $result['store'] = $store;
         }
@@ -1010,21 +1010,21 @@ class WeightService
      */
     public function fetchLastWeightList($consumerId, $pregnancyWeight = 0, $lastMenstrual = '', $bmi = 0, $birthId = '')
     {
-        if ( !$consumerId || !$pregnancyWeight || !$bmi) return [];
+        if (!$consumerId || !$pregnancyWeight || !$bmi) return [];
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $model = new Weixin();
 
         //因为增重参照表没有0周，所以 gestation_age+1
-        $sql        = "select record_date, weight from t_consumer_weight 
+        $sql = "select record_date, weight from t_consumer_weight 
                 where consumer_id = {$consumerId} and delivery_id = {$birthId} and is_delete = 0 
                 order by record_date desc limit 3";
         $weightList = $model->queryBySql($sql);
 
-        if ( !$weightList) return [];
+        if (!$weightList) return [];
 
-        $where   = [
+        $where = [
             ['min_bmi', '<=', $bmi],
             ['max_bmi', '>=', $bmi],
         ];
@@ -1042,17 +1042,17 @@ class WeightService
             $weeks = '';
             if ($lastMenstrual) list($weeks, $days) = gestationalWeek($lastMenstrual, strtotime($row['record_date']), FALSE);
             $weekItem = !empty($weekArr[$weeks]) ? $weekArr[$weeks] : [];
-            if ( !$weekItem) continue;
+            if (!$weekItem) continue;
 
             $diffWeight = $row['weight'] - $pregnancyWeight;
-            $item       = [
-                'bmi'        => $bmi,
-                'weeks'      => $weeks,
+            $item = [
+                'bmi' => $bmi,
+                'weeks' => $weeks,
                 'diffWeight' => $diffWeight,
-                'minVal'     => $weekItem['minVal'],
-                'maxVal'     => $weekItem['maxVal'],
+                'minVal' => $weekItem['minVal'],
+                'maxVal' => $weekItem['maxVal'],
             ];
-            $type       = 0;          //增重正常
+            $type = 0;          //增重正常
             if ($diffWeight > $weekItem['maxVal']) {
                 $type = 1;          //增重过多
             } else if ($diffWeight < $weekItem['minVal']) {

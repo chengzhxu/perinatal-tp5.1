@@ -22,10 +22,10 @@ class ClientModel
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date 2020-09-10 13::52:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-09-10 13::52:30
      */
     public function getManagementEd()
     {
@@ -38,10 +38,10 @@ class ClientModel
     /**
      * 方法描述 获取部门营养筛查人数
      *
-     * @author   zhd
-     * @date 2020-09-11 13:44:30
      * @param
      * @name time
+     * @author   zhd
+     * @date 2020-09-11 13:44:30
      */
     public function getScreeningNum($relOutpatientId)
     {
@@ -70,9 +70,9 @@ class ClientModel
             ->whereRaw("attention.attention_source = (SELECT id FROM t_hospital_outpatient WHERE hospital_id = $hospitalId AND outpatient_id = $outpatientId AND is_delete = 0 AND op_status = 0 )")
             ->where(
                 [
-                    'attention.source_type'        => 3,
-                    'consumerInfo.is_delete'       => 0,
-                    'attention.is_delete'          => 0,
+                    'attention.source_type' => 3,
+                    'consumerInfo.is_delete' => 0,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->field('
@@ -84,15 +84,14 @@ class ClientModel
 
     public function countWeightWarning($relOutpatientId)
     {
-
         $sub = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
-            ->join('t_wx_user_info userInfo','userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id  
                     and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
+            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.delivery_id != 0 AND weight.gestation_age != 0 AND weight.is_delete = 0 AND weight.weight_change IS NOT NULL', 'left')
             ->where(
                 [
                     'warning.is_delete' => 0,
@@ -104,18 +103,17 @@ class ClientModel
                     'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                 ]
             )
-            ->whereRaw('(warningPush.is_push = 0 or warningPush.is_push IS NULL) and (weight.weight_change not between weight.weight_low_limit and weight.weight_upper_limit)')
-            ->group('consumerInfo.id')
-            ->having('weightWarning = 2')
-            ->field('
-            consumerInfo.id consumerId,
-  IF(warning.weight_warning = 0 OR warning.weight_warning IS NULL, IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), IF((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning
-            ')
+            ->whereRaw('(warningPush.is_push = 0 or warningPush.is_push IS NULL) and (weight.weight_change IS NOT NULL)')
+            ->field('DISTINCT consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit lowLimit, weight.weight_upper_limit upperLimit')
+            ->order('weight.id', 'DESC')
             ->buildSql();
 
-        return Db::table($sub)
-            ->field('COUNT(DISTINCT data.consumerId) total')
-            ->alias('data')
+        $sub2 = "(SELECT `data`.weightChange, `data`.lowLimit, `data`.upperLimit  FROM {$sub} `data` 
+        GROUP BY `data`.`consumerId` 
+	    HAVING ( `data`.weightChange NOT BETWEEN `data`.lowLimit AND `data`.upperLimit ) )";
+        return Db::table($sub2)
+            ->field('COUNT(*) total')
+            ->alias('t')
             ->select();
     }
 }

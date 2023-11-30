@@ -42,6 +42,7 @@ use app\doctor\model\VisitModel;
 use app\doctor\model\WeightModel;
 use app\doctor\repo\WxConsumerInfoRepo;
 use app\doctor\service\HospitalControlDictItemService;
+use app\test\model\TestModel;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
 use app\utils\Constant;
@@ -67,17 +68,17 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         $data = [
-            'page'     => input('page'),
+            'page' => input('page'),
             'pageSize' => input('pageSize'),
-            'search'   => input('search'),
-            'type'     => input('type'),
-            'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
-            'group'    => input('dictKey') == 'all' ? '' : input('group'),
+            'search' => input('search'),
+            'type' => input('type'),
+            'illness' => input('itemKey') == 'all' ? '' : input('illness'),
+            'group' => input('dictKey') == 'all' ? '' : input('group'),
         ];
 
-        $data['page']     = $data['page'] == NULL ? 1 : $data['page'];
+        $data['page'] = $data['page'] == NULL ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
-        $data['type']     = $data['type'] == NULL ? 'myConsumer' : $data['type'];
+        $data['type'] = $data['type'] == NULL ? 'myConsumer' : $data['type'];
         /** 默认attention_source 为医生id */
 
         $base = [];
@@ -99,17 +100,17 @@ class StudioController extends UserInfoController
                 . $data['search'] . '%" or consumerInfo.registration_number like "%' . $data['search'] . '%"';
         }
 
-        $data['hospitalId']   = $this->userInfo['hospital_id'];
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
         $data['departmentId'] = $this->userInfo['department_id'];
 
         $studioModel = new StudioModel();
-        $result      = $studioModel->selectMotherList($data, $where, $base);
+        $result = $studioModel->selectMotherList($data, $where, $base);
         //$page = $studioModel->countMotherList($data, $where, $base);
 
         $resArray = $result->toArray();
-        $data     = $resArray['data'];
-        $page     = [];
-        if ( !empty($data)) {
+        $data = $resArray['data'];
+        $page = [];
+        if (!empty($data)) {
             foreach ($data as $item => $value) {
                 if ($value['illnessLabel'] != NULL) {
                     $data[$item]['illnessLabelArray'] = explode(',', $value['illnessLabel']);
@@ -124,7 +125,7 @@ class StudioController extends UserInfoController
 
                 $data[$item]['regTime'] = date('Y-m-d', strtotime($value['regTime']));
                 // 根据末次生理期算出孕周，预产期
-                $gestationalWeek                = gestationalWeek($value['lastMenstrual']);
+                $gestationalWeek = gestationalWeek($value['lastMenstrual']);
                 $data[$item]['gestationalWeek'] = $gestationalWeek;
             }
             $page = getPage($resArray['current_page'], $resArray['per_page'], $resArray['total']);
@@ -147,30 +148,30 @@ class StudioController extends UserInfoController
             self::returnMsg(4409);
         }
         $data = [
-            'page'     => input('page'),
+            'page' => input('page'),
             'pageSize' => input('pageSize'),
-            'search'   => input('search'),
-            'type'     => input('type'),
-            'illness'  => input('itemKey') == 'all' ? '' : input('illness'),
-            'group'    => input('dictKey') == 'all' ? '' : input('group'),
+            'search' => input('search'),
+            'type' => input('type'),
+            'illness' => input('itemKey') == 'all' ? '' : input('illness'),
+            'group' => input('dictKey') == 'all' ? '' : input('group'),
         ];
 
-        $data['page']     = $data['page'] == NULL ? 1 : $data['page'];
+        $data['page'] = $data['page'] == NULL ? 1 : $data['page'];
         $data['pageSize'] = $data['pageSize'] == NULL ? 15 : $data['pageSize'];
-        $data['type']     = $data['type'] == NULL ? 'myConsumer' : $data['type'];
-        $isMobile         = input('isMobile', 0);
+        $data['type'] = $data['type'] == NULL ? 'myConsumer' : $data['type'];
+        $isMobile = input('isMobile', 0);
         /** 默认attention_source 为医生id */
 
-        $regTimeStart   = $request->get("regTimeStart", '');
-        $regTimeEnd     = $request->get("regTimeEnd", '');
-        $screeningType  = $request->get("screeningType", '');
-        $weightStatus   = $request->get("weightStatus", '');
+        $regTimeStart = $request->get("regTimeStart", '');
+        $regTimeEnd = $request->get("regTimeEnd", '');
+        $screeningType = $request->get("screeningType", '');
+        $weightStatus = $request->get("weightStatus", '');
         $pregnancyState = $request->get("pregnancyState", '');
-        $auditStatus    = $request->get("auditStatus", '');
+        $auditStatus = $request->get("auditStatus", '');
         $pregnancyPhase = $request->get("pregnancyPhase", '');
 
         $tagIds = $request->get("tagIds", '');
-        $isVip  = $request->get("isVip", '');
+        $isVip = $request->get("isVip", '');
 
         $base = [];
 
@@ -218,7 +219,7 @@ class StudioController extends UserInfoController
             switch ($weightStatus) {
                 case 1 :
                     $base[] = ['warning.weight_warning', '=', 1];
-                    $raw    .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL)';
+                    $raw .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL)';
                     break;
 
                 case 2 :
@@ -236,7 +237,7 @@ class StudioController extends UserInfoController
         if ($tagIds) {
             $tagIdArr = explode(',', $tagIds);
             sort($tagIdArr);
-            $tagIds  = implode(',', $tagIdArr);
+            $tagIds = implode(',', $tagIdArr);
             $likeArr = [];
             foreach ($tagIdArr as $tagId) {
                 $likeArr[] = '%' . $tagId;
@@ -259,7 +260,7 @@ class StudioController extends UserInfoController
         //是否付费用户
         if (is_numeric($isVip)) {
             if ($isVip == 1) {
-                if ( !$vipRes) {
+                if (!$vipRes) {
                     $base[] = ['consumerInfo.id', '=', 0];
                 } else {
                     $base[] = ['consumerInfo.id', 'in', $vipRes];
@@ -282,28 +283,28 @@ class StudioController extends UserInfoController
             $where = 'consumerInfo.real_name like "%' . $data['search'] . '%" or consumerInfo.registration_number like "%' . $data['search'] . '%"';
         }
 
-        $data['hospitalId']      = $this->userInfo['hospital_id'];
-        $data['departmentId']    = $this->userInfo['department_id'];
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
+        $data['departmentId'] = $this->userInfo['department_id'];
         $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $studioModel = new StudioModel();
-        $result      = $studioModel->selectMotherListAdmin($data, $where, $base, $raw, $isMobile);
+        $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw, $isMobile);
 
         $total = $studioModel->countMotherListAdmin($data, $where, $base, $raw);
-        $page  = getPage($data['page'], $data['pageSize'], $total[0]['total']);
+        $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
 
         $resArray = $result->toArray();
-        $data     = $resArray['data'];
+        $data = $resArray['data'];
 
         $model = new Weixin();
-        if ( !empty($data)) {
-            $idList         = [];
+        if (!empty($data)) {
+            $idList = [];
             $pregnantIdList = [];
-            $birthService   = new BirthService();
+            $birthService = new BirthService();
             foreach ($data as &$row) {
                 if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $row['consumerId'];
                 $weight = !empty($row['pregnancyWeight']) ? $row['pregnancyWeight'] : $row['nowWeight'];
-                $bmi    = '';
+                $bmi = '';
                 if ($weight && floatval($row['height']) > 0) $bmi = CalculatUtil::bmi($row['height'], $weight);
                 $row['bmi'] = $bmi;
                 // 根据末次生理期算出孕周，预产期
@@ -325,8 +326,8 @@ class StudioController extends UserInfoController
 
                 array_push($idList, $row['consumerId']);
             }
-            if ( !$isMobile) {
-                $visitNumRes     = $studioModel->getVisitNumByConsumers($idList);
+            if (!$isMobile) {
+                $visitNumRes = $studioModel->getVisitNumByConsumers($idList);
                 $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
                 $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
 
@@ -335,11 +336,11 @@ class StudioController extends UserInfoController
                     $deliveryRes[$cid] = findConsumerLastDeliveryId($cid);
                 }
 
-                $weightModel     = new WeightModel();
+                $weightModel = new WeightModel();
                 $pregnancyWeight = $weightModel->getPregnancyWeight($idList);
-                $consumerWeight  = $weightModel->getConsumerWeight($idList);
-                $pregnancy       = [];
-                $weightArr       = [];
+                $consumerWeight = $weightModel->getConsumerWeight($idList);
+                $pregnancy = [];
+                $weightArr = [];
                 foreach ($pregnancyWeight as $item => $value) {
                     if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
 
@@ -352,8 +353,8 @@ class StudioController extends UserInfoController
                 }
 
                 $clinicalModel = new ClinicalModel();
-                $clinicalList  = $clinicalModel->selectClinical($idList);
-                $clinical      = [];
+                $clinicalList = $clinicalModel->selectClinical($idList);
+                $clinical = [];
                 foreach ($clinicalList as $item => $value) {
                     if ($value['deliveryId'] != $deliveryRes[$value['consumerId']]) continue;
 
@@ -396,7 +397,7 @@ class StudioController extends UserInfoController
 
                     $data[$item]['isVip'] = in_array($value['consumerId'], $vipRes) ? 1 : 0;
 
-                    $data[$item]['visitNum']     = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
+                    $data[$item]['visitNum'] = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
                     $data[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
                     $data[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
 
@@ -407,24 +408,24 @@ class StudioController extends UserInfoController
 
         //医院付费患者版
         $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
-        if ( !$ttzCount) $ttzCount = 30;
+        if (!$ttzCount) $ttzCount = 30;
         $comboWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
-        $combo      = $model->queryCommon('t_pay_hospital_consumer_combo',
+        $combo = $model->queryCommon('t_pay_hospital_consumer_combo',
             $comboWhere,
             'total_count, use_count');
 
-        $isConsumerComboTtz    = 0;            //是否达到阈值
+        $isConsumerComboTtz = 0;            //是否达到阈值
         $consumerComboTtzCount = 0;            //剩余有效数量
         if ($combo) {
             $ttzNum = intval($combo['total_count']) - intval($combo['use_count']);
             if ($ttzNum <= $ttzCount) {
-                $isConsumerComboTtz    = 1;
+                $isConsumerComboTtz = 1;
                 $consumerComboTtzCount = $ttzNum >= 0 ? $ttzNum : 0;
             }
         }
 
         $hospitalConsumerComboRes = [
-            'isConsumerComboTtz'    => $isConsumerComboTtz,
+            'isConsumerComboTtz' => $isConsumerComboTtz,
             'consumerComboTtzCount' => $consumerComboTtzCount
         ];
 
@@ -436,10 +437,10 @@ class StudioController extends UserInfoController
 
         // 返回结果
         $result = [
-            'page'                     => $page,
-            'data'                     => $data,
+            'page' => $page,
+            'data' => $data,
             'hospitalConsumerComboRes' => $hospitalConsumerComboRes,
-            'isDictControl'            => $isDictControl
+            'isDictControl' => $isDictControl
         ];
 
         self::returnMsg(200, $result);
@@ -462,8 +463,8 @@ class StudioController extends UserInfoController
      */
     public function makeConsumerDictControl()
     {
-        $data               = [
-            'consumerId'   => input('consumerId'),
+        $data = [
+            'consumerId' => input('consumerId'),
             'itemValueArr' => input('itemValueArr')
         ];
         $data['hospitalId'] = $this->userInfo['hospital_id'];
@@ -488,12 +489,12 @@ class StudioController extends UserInfoController
         }
 
         /** 查询所有群类型 */
-        $group      = model('Weixin')->queryDataDict(Constant::USER_GROUP);
-        $array      = $group->toArray();
+        $group = model('Weixin')->queryDataDict(Constant::USER_GROUP);
+        $array = $group->toArray();
         $arrayGroup = $array['data'];
 
         $studioModel = new StudioModel();
-        $numArray    = $studioModel->countMotherList($this->userInfo['relOutpatientId']);
+        $numArray = $studioModel->countMotherList($this->userInfo['relOutpatientId']);
         /** 处理医生的数量 */
         $doctorGroupNum = $this->foreachArray($numArray, $arrayGroup);
         /** 处理医院的数量 */
@@ -504,14 +505,14 @@ class StudioController extends UserInfoController
         /** count 医院的全部人数 */
         //$hospitalNum = $this->countNum($hospitalGroupNum);
 
-        $doctorGroupNumPlusOne    = arrayPlusOne($doctorGroupNum);
+        $doctorGroupNumPlusOne = arrayPlusOne($doctorGroupNum);
         $doctorGroupNumPlusOne[0] = [
-            'itemId'     => -1,
-            'dictId'     => -1,
-            'item_key'   => '',
+            'itemId' => -1,
+            'dictId' => -1,
+            'item_key' => '',
             "item_value" => "全部组",
-            "num"        => $doctorNum,
-            'sort'       => 0,
+            "num" => $doctorNum,
+            'sort' => 0,
         ];
 
         //$hospitalNumPlusOne = arrayPlusOne($hospitalGroupNum);
@@ -547,7 +548,7 @@ class StudioController extends UserInfoController
      */
     private function foreachArray($numArray, $arrayGroupHos)
     {
-        if ( !empty($numArray)) {
+        if (!empty($numArray)) {
             foreach ($arrayGroupHos as $i => $v) {
                 foreach ($numArray as $item => $value) {
                     if ($v['item_key'] == $value['item_key']) {
@@ -578,7 +579,7 @@ class StudioController extends UserInfoController
         //trace($array);
         $count = 0;
         foreach ($array as $item => $value) {
-            if ( !isset($value['num'])) {
+            if (!isset($value['num'])) {
                 $value['num'] = 0;
             }
             $count += $value['num'];
@@ -600,10 +601,10 @@ class StudioController extends UserInfoController
     public function selectConsumerInfo(Request $request)
     {
         $consumerId = $request->param('consumerId', '');
-        if ( !$consumerId) self::returnMsg(4400);
+        if (!$consumerId) self::returnMsg(4400);
 
         $birthId = $request->param('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
             self::returnMsg(4409);
@@ -699,21 +700,21 @@ class StudioController extends UserInfoController
 
             $userInfo = $res[0];
             // 根据出生日期算出年龄
-            $age             = birthday($userInfo['birthDate'], '-');
+            $age = birthday($userInfo['birthDate'], '-');
             $userInfo['age'] = $age;
             // 根据末次生理期算出孕周，预产期
-            $gestationalWeek             = gestationalWeek($userInfo['lastMenstrual']);
+            $gestationalWeek = gestationalWeek($userInfo['lastMenstrual']);
             $userInfo['gestationalWeek'] = $gestationalWeek;
             // 取医生的医院信息，科室信息返回数据
-            $hospitalName             = model('Weixin')->queryCommon(
+            $hospitalName = model('Weixin')->queryCommon(
                 't_hospital',
                 ['id' => $this->userInfo['hospital_id'], 'is_delete' => 0],
                 'name hospitalName'
             );
             $userInfo['hospitalName'] = $hospitalName['hospitalName'];
-            $userInfo['department']   = $this->userInfo['outpatientName'];
-            $userInfo['flag']         = $flag;
-            $userInfo['value']        = $value;
+            $userInfo['department'] = $this->userInfo['outpatientName'];
+            $userInfo['flag'] = $flag;
+            $userInfo['value'] = $value;
 
             /** 干预指导是否可点 0：不可点击 */
             $intervention = 0;
@@ -724,13 +725,13 @@ class StudioController extends UserInfoController
 
             $illnessArray = explode(',', $userInfo['illnessLabel']);
             $illnessArray = array_unique($illnessArray);
-            $illnessRes   = [];
+            $illnessRes = [];
             foreach ($illnessArray as $item => $value) {
                 if ($value) $illnessRes[$item] = $value;
             }
             $userInfo['illnessArray'] = $illnessRes ?? NULL;
 
-            $model               = new Weixin();
+            $model = new Weixin();
             $medicalHistoryLabel = NULL;
 //            $illnessWhere        = [
 //                'consumer_id' => $consumerId,
@@ -745,35 +746,35 @@ class StudioController extends UserInfoController
             $userInfo['medicalHistoryLabel'] = $medicalHistoryLabel;
 
             //Questions
-            $questionWhere   = ['consumer_id' => $consumerId, 'is_delete' => 0];
-            $questionField   = 'update_time, delivery_id';
-            $questionOrder   = 'update_time desc';
-            $riskFlag        = $model->queryCommonOrder('t_risk_screening_answer', $questionWhere, $questionField, $questionOrder);
-            $riskTimes       = $riskFlag ? strtotime($riskFlag['update_time']) : 0;
-            $gdmFlag         = $model->queryCommonOrder('t_answer', $questionWhere, $questionField, $questionOrder);
-            $gdmTimes        = $gdmFlag ? strtotime($gdmFlag['update_time']) : 0;
+            $questionWhere = ['consumer_id' => $consumerId, 'is_delete' => 0];
+            $questionField = 'update_time, delivery_id';
+            $questionOrder = 'update_time desc';
+            $riskFlag = $model->queryCommonOrder('t_risk_screening_answer', $questionWhere, $questionField, $questionOrder);
+            $riskTimes = $riskFlag ? strtotime($riskFlag['update_time']) : 0;
+            $gdmFlag = $model->queryCommonOrder('t_answer', $questionWhere, $questionField, $questionOrder);
+            $gdmTimes = $gdmFlag ? strtotime($gdmFlag['update_time']) : 0;
             $questionBirthId = $birthId;
             if ($riskTimes > $gdmTimes) {
-                $questionFlag    = 1;
+                $questionFlag = 1;
                 $questionBirthId = $riskFlag['delivery_id'];
             } else {
                 $questionFlag = 0;
                 if ($gdmFlag) $questionBirthId = $gdmFlag['delivery_id'];
             }
-            $questionAnswers          = (new RiskScreeningService())->getAnswerList($consumerId, $questionFlag, $questionBirthId);
+            $questionAnswers = (new RiskScreeningService())->getAnswerList($consumerId, $questionFlag, $questionBirthId);
             $userInfo['questionList'] = $questionAnswers ? $questionAnswers : NULL;
 
             // 查询该用户在该医生门诊下今日是否有随访预约
             $visitModel = new VisitModel();
-            $weiXin     = new Weixin();
-            $num        = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
+            $weiXin = new Weixin();
+            $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $consumerId]);
 
             $userInfo['signButton'] = !empty($num['is_sign']) ? 1 : 0;
-            $userInfo['isSign']     = !empty($num['is_sign']) ? 1 : 0;
+            $userInfo['isSign'] = !empty($num['is_sign']) ? 1 : 0;
 
             // 加入目前体重
-            $interventionModel     = new InterventionModel();
-            $lastWeight            = $interventionModel->queryConsumerLastWeight($consumerId, $birthId);
+            $interventionModel = new InterventionModel();
+            $lastWeight = $interventionModel->queryConsumerLastWeight($consumerId, $birthId);
             $userInfo['nowWeight'] = $lastWeight ? str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']) : '';
 
             $userInfo['pregnancyWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $userInfo['pregnancyWeight']);
@@ -789,14 +790,14 @@ class StudioController extends UserInfoController
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
                 $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancyWeight']), 2);
             }
-            $userInfo['bmi']      = $bmi;
-            $bmiRange             = getBmiRangeValue($bmi);
+            $userInfo['bmi'] = $bmi;
+            $bmiRange = getBmiRangeValue($bmi);
             $userInfo['bmiRange'] = $bmiRange;
             // 加入是否参与过膳食筛查的记录
 
             $count = $weiXin->queryCommon('t_ffq_questionnaire_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'id');
-            if ( !empty($count) && $count['id'] != NULL) {
+            if (!empty($count) && $count['id'] != NULL) {
                 $userInfo['isScreening'] = 1;
             } else {
                 $userInfo['isScreening'] = 0;
@@ -805,13 +806,13 @@ class StudioController extends UserInfoController
             /* @var LogGroupModel $logGroup */
             $logGroup = LogGroupRepo::getLogGroup($consumerId);
 
-            $isGroupChange             = empty($logGroup) ? 0 : ($logGroup->is_group_change ? 1 : 0);
+            $isGroupChange = empty($logGroup) ? 0 : ($logGroup->is_group_change ? 1 : 0);
             $userInfo['isGroupChange'] = $isGroupChange;
 
-            $interventionNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1], $birthId);
+            $interventionNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[1], $birthId);
             $userInfo['interventionNum'] = $interventionNum;
 
-            $pregnantNum             = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0], $birthId);
+            $pregnantNum = model('StudioModel')->countInterventionNum($consumerId, $this->userInfo['hospital_id'], $this->userInfo['department_id'], Constant::PREGNANCY_STATE[0], $birthId);
             $userInfo['pregnantNum'] = $pregnantNum;
             if ($userInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
                 $userInfo['groupLabelString'] = Constant::HIGH_RISK_GROUP;
@@ -828,15 +829,15 @@ class StudioController extends UserInfoController
 
             $permissions = (new PermissionsService())->getUserPermissions($consumerId);
             if ($permissions['blood_suger_warning'] == 1) {
-                $logBlood              = $weiXin->countCommon('t_log_blood_sugar',
+                $logBlood = $weiXin->countCommon('t_log_blood_sugar',
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_sign' => 1, 'is_delete' => 0, 'record_date' => date('Y-m-d', time())]);
                 $userInfo['bloodSign'] = $logBlood == 0 ? 0 : 1;
             } else {
                 $userInfo['bloodSign'] = 0;
             }
 
-            $clinicalModel            = new ClinicalModel();
-            $clinicalList             = $clinicalModel->selectClinicalByDelivery($consumerId, $birthId);
+            $clinicalModel = new ClinicalModel();
+            $clinicalList = $clinicalModel->selectClinicalByDelivery($consumerId, $birthId);
             $userInfo['clinicalList'] = $clinicalList;
 
             //未处理报告数
@@ -867,7 +868,7 @@ class StudioController extends UserInfoController
     public function confirmDiagnosis()
     {
 
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
         ];
         $validate = new Validate(
@@ -875,7 +876,7 @@ class StudioController extends UserInfoController
                 'consumerId' => 'require',
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
         if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
@@ -899,11 +900,11 @@ class StudioController extends UserInfoController
         $res = model('Weixin')->queryCommon(
             't_attention',
             [
-                'attention_user'   => $data['consumerId'],
-                'user_type'        => 2,
+                'attention_user' => $data['consumerId'],
+                'user_type' => 2,
                 'attention_source' => $this->userInfo['id'],
-                'source_type'      => 2,
-                'is_delete'        => 0,
+                'source_type' => 2,
+                'is_delete' => 0,
             ],
             'id'
         );
@@ -911,10 +912,10 @@ class StudioController extends UserInfoController
             model('Weixin')->insertCommon(
                 't_attention',
                 [
-                    'attention_user'   => $data['consumerId'],
-                    'user_type'        => 2,
+                    'attention_user' => $data['consumerId'],
+                    'user_type' => 2,
                     'attention_source' => $this->userInfo['id'],
-                    'source_type'      => 2,
+                    'source_type' => 2,
                 ]
             );
             model('Weixin')->updateCommon(
@@ -940,18 +941,18 @@ class StudioController extends UserInfoController
      */
     public function updateGroupLabel(EvaluationService $evaluationService)
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
-            'itemKey'    => input('itemKey'),
-            'birthId'    => input('deliveryId'),
+            'itemKey' => input('itemKey'),
+            'birthId' => input('deliveryId'),
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'itemKey'    => 'require',
+                'itemKey' => 'require',
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -968,7 +969,7 @@ class StudioController extends UserInfoController
                 ['item_key' => $data['itemKey'], 'is_delete' => 0],
                 'item_value'
             );
-        if ( !empty($itemValue) && $itemValue['item_value'] != NULL) {
+        if (!empty($itemValue) && $itemValue['item_value'] != NULL) {
 
             /** 查询目标用户当前的组类型 */
             $groupLabel = model('Weixin')->queryCommon(
@@ -1005,12 +1006,12 @@ class StudioController extends UserInfoController
     public function selectBothManagement(Request $request)
     {
 
-        $page        = $request->get('page', 1);
-        $pageSize    = $request->get('pageSize', 10);
-        $search      = $request->get('search', '');
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
+        $search = $request->get('search', '');
         $auditStatus = $request->get('auditStatus');
-        $startTime   = $request->get('startTime', '');
-        $endTime     = $request->get('endTime', '');
+        $startTime = $request->get('startTime', '');
+        $endTime = $request->get('endTime', '');
 
         /** 是否搜索框搜索 */
         $where = '';
@@ -1019,7 +1020,7 @@ class StudioController extends UserInfoController
             $where = 'consumerInfo.real_name like "%' . $search . '%" or consumerInfo.registration_number like "%' . $search . '%"';
         }
 
-        $row   = [];
+        $row = [];
         $row[] = ['attention.attention_source', '=', $this->userInfo['relOutpatientId']];
         if ($auditStatus !== NULL) {
             $row[] = ['consumerInfo.is_audit', '=', $auditStatus];
@@ -1032,20 +1033,20 @@ class StudioController extends UserInfoController
             $row[] = ['consumerInfo.reg_time', '<=', $endTime];
         }
 
-        $studioModel        = new StudioModel();
+        $studioModel = new StudioModel();
         $bothManagementList = $studioModel->selectBothManagement(
             $row,
             $where,
             $page,
             $pageSize
         );
-        $array              = $bothManagementList->toArray();
+        $array = $bothManagementList->toArray();
         foreach ($array['data'] as $item => $value) {
             // 根据出生日期算出年龄
-            $age                         = birthday($value['birthDate'], '-');
+            $age = birthday($value['birthDate'], '-');
             $array['data'][$item]['age'] = $age;
             // 根据末次生理期算出孕周，预产期
-            $gestationalWeek                         = gestationalWeek($value['lastMenstrual']);
+            $gestationalWeek = gestationalWeek($value['lastMenstrual']);
             $array['data'][$item]['gestationalWeek'] = $gestationalWeek;
             if ($value['reportNameConcat'] != '') {
 
@@ -1120,7 +1121,7 @@ class StudioController extends UserInfoController
 
         $consumerId = $request->put("consumerId");
         $reasonType = $request->put("reasonType");
-        $reason     = $request->put("reason", '');
+        $reason = $request->put("reason", '');
 
         if ($reasonType == NULL || $consumerId == NULL) {
             self::returnMsg(4400);
@@ -1133,9 +1134,9 @@ class StudioController extends UserInfoController
         $weiXin = new Weixin();
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
-        $birthId           = $request->put('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
+        $birthId = $request->put('deliveryId', '');
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
@@ -1167,12 +1168,12 @@ class StudioController extends UserInfoController
 
         $weiXin->insertCommon('t_log_message',
             [
-                'doctor_id'    => $this->userInfo['id'],
-                'consumer_id'  => $consumerId,
-                'type'         => 1,
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $consumerId,
+                'type' => 1,
                 'message_type' => 2,
-                'reason_type'  => $reasonType,
-                'reason'       => $reason,
+                'reason_type' => $reasonType,
+                'reason' => $reason,
             ]);
 
         // 将驳回结果插入到 测评驳回表中
@@ -1180,8 +1181,8 @@ class StudioController extends UserInfoController
             'consumer_id' => $consumerId,
             'delivery_id' => $birthId,
             'reason_type' => $reasonType,
-            'reason'      => $reason,
-            'doctor_id'   => $this->userInfo['id'],
+            'reason' => $reason,
+            'doctor_id' => $this->userInfo['id'],
         ];
 
         if ($reject['reason'] == '') {
@@ -1211,7 +1212,7 @@ class StudioController extends UserInfoController
         }
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
         if ($consumerInfo['isEvaluation'] == 1) {
             self::returnMsg();
         }
@@ -1250,13 +1251,13 @@ class StudioController extends UserInfoController
         }
 
         $bloodSugarModel = new BloodSugarModel();
-        $result          = $bloodSugarModel->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime');
+        $result = $bloodSugarModel->selectCommon('t_log_message', ['consumer_id' => $consumerId, 'is_delete' => 0, 'type' => 1], 'message_type messageType, reason_type reasonType, reason, create_time createTime');
 
-        if ( !empty($result)) {
-            $hospitalModel  = new HospitalModel();
+        if (!empty($result)) {
+            $hospitalModel = new HospitalModel();
             $rejectedReason = $hospitalModel->queryDataDict('rejected_reason', []);
-            $mapper         = [];
-            if ( !empty($rejectedReason)) {
+            $mapper = [];
+            if (!empty($rejectedReason)) {
                 foreach ($rejectedReason as $item => $value) {
                     $mapper[$value['item_key']] = $value['item_value'];
                 }
@@ -1291,7 +1292,7 @@ class StudioController extends UserInfoController
         }
 
         $visitModel = new VisitModel();
-        $num        = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $param['consumerId']]);
+        $num = $visitModel->queryNum($this->userInfo['relOutpatientId'], date('Y-m-d', time()), "%Y-%m-%d", ['consumer_id' => $param['consumerId']]);
 
         if (empty($num)) {
             self::returnMsg(4400, [], '该用户今日没有随访预约');
@@ -1305,24 +1306,24 @@ class StudioController extends UserInfoController
 
             if ($num['is_sign'] == 0 || $num['is_sign'] == NULL) {
                 $where = [
-                    'is_delete'         => 0,
-                    'op_status'         => 0,
-                    'consumer_id'       => $param['consumerId'],
-                    'delivery_id'       => $birthId,
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                    'consumer_id' => $param['consumerId'],
+                    'delivery_id' => $birthId,
                     'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'appointment_date'  => date('Y-m-d', time())
+                    'appointment_date' => date('Y-m-d', time())
                 ];
                 $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 1]);
             }
         } else {
             if ($num['is_sign'] == 1) {
                 $where = [
-                    'is_delete'         => 0,
-                    'op_status'         => 0,
-                    'consumer_id'       => $param['consumerId'],
-                    'delivery_id'       => $birthId,
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                    'consumer_id' => $param['consumerId'],
+                    'delivery_id' => $birthId,
                     'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'appointment_date'  => date('Y-m-d', time())
+                    'appointment_date' => date('Y-m-d', time())
                 ];
                 $weiXin->updateCommon('t_consumer_visit', $where, ['is_sign' => 0]);
             }
@@ -1343,38 +1344,38 @@ class StudioController extends UserInfoController
     public function updateConsumerBaseInfo(Request $request, EvaluationService $evaluationService, RiskScreeningService $riskScreeningService, WeightService $weightService)
     {
 
-        $param      = $request->put();
+        $param = $request->put();
         $consumerId = $param['consumerInfoId'];
-        $birthId    = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
+        $birthId = (isset($param['deliveryId']) && is_numeric($param['deliveryId']))
             ? $param['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
         // 保存用户基本信息
         $weiXin = new Weixin();
-        $data   = [
-            'real_name'           => $param['realName'],
+        $data = [
+            'real_name' => $param['realName'],
             'registration_number' => $param['registrationNumber'],
-            'birth_date'          => $param['birthDate'],
-            'educational_level'   => $param['educationalLevel'],
-            'profession'          => $param['profession'],
-            'height'              => $param['height'],
-            'pregnancy_state'     => $param['pregnancyState'],
+            'birth_date' => $param['birthDate'],
+            'educational_level' => $param['educationalLevel'],
+            'profession' => $param['profession'],
+            'height' => $param['height'],
+            'pregnancy_state' => $param['pregnancyState'],
         ];
 
         $pregnancyState = $param['pregnancyState'];
         if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {
             $data['pregnancy_weight'] = $param['pregnancyWeight'];
-            $data['born_weight']      = $param['bornWeight'];
-            $data['last_menstrual']   = $param['lastMenstrual'];
-            $data['births']           = $param['births'];
-            $data['due_date']         = dueDate($param['lastMenstrual']);
+            $data['born_weight'] = $param['bornWeight'];
+            $data['last_menstrual'] = $param['lastMenstrual'];
+            $data['births'] = $param['births'];
+            $data['due_date'] = dueDate($param['lastMenstrual']);
         }
 
         if ($pregnancyState == Constant::PREGNANCY_STATE[0]) {
             $data['pregnancy_weight'] = NULL;
-            $data['born_weight']      = NULL;
-            $data['last_menstrual']   = NULL;
-            $data['due_date']         = NULL;
+            $data['born_weight'] = NULL;
+            $data['last_menstrual'] = NULL;
+            $data['due_date'] = NULL;
         }
         $weiXin->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $data);
         LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $data, $this->userInfo['id']);
@@ -1388,18 +1389,18 @@ class StudioController extends UserInfoController
             if ($consumer['is_evaluation'] == 1) {
 
                 $weiXin = new Weixin();
-                $flag   = 0;
-                $ff     = 0;
+                $flag = 0;
+                $ff = 0;
                 // 判断年龄 - 高龄
                 $advanced = $weiXin->queryCommon('t_consumer_illness',
                     [
-                        'consumer_id'   => $param['consumerInfoId'],
-                        'delivery_id'   => $birthId,
+                        'consumer_id' => $param['consumerInfoId'],
+                        'delivery_id' => $birthId,
                         'illness_label' => 'advanced_age',
-                        'is_delete'     => 0,
-                        'op_status'     => 0,
+                        'is_delete' => 0,
+                        'op_status' => 0,
                     ], 'id');
-                if ($age >= 35) {
+                if ($age > 45) {
                     $flag = 1;
                     if (empty($advanced)) {
                         $weiXin->insertCommon('t_consumer_illness',
@@ -1407,7 +1408,7 @@ class StudioController extends UserInfoController
                         $ff = 1;
                     }
                 } else {
-                    if ( !empty($advanced)) {
+                    if (!empty($advanced)) {
                         $weiXin->updateCommon('t_consumer_illness',
                             ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'illness_label' => 'advanced_age'], ['op_status' => 1]);
                         $ff = 1;
@@ -1416,11 +1417,11 @@ class StudioController extends UserInfoController
                 //判断年龄 - 低龄
                 $less = $weiXin->queryCommon('t_consumer_illness',
                     [
-                        'consumer_id'   => $param['consumerInfoId'],
-                        'delivery_id'   => $birthId,
+                        'consumer_id' => $param['consumerInfoId'],
+                        'delivery_id' => $birthId,
                         'illness_label' => 'less_age',
-                        'is_delete'     => 0,
-                        'op_status'     => 0,
+                        'is_delete' => 0,
+                        'op_status' => 0,
                     ], 'id');
                 if ($age <= 18) {
                     $flag = 1;
@@ -1430,7 +1431,7 @@ class StudioController extends UserInfoController
                         $ff = 1;
                     }
                 } else {
-                    if ( !empty($less)) {
+                    if (!empty($less)) {
                         $weiXin->updateCommon('t_consumer_illness',
                             ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'illness_label' => 'less_age'], ['op_status' => 1]);
                         $ff = 1;
@@ -1438,14 +1439,14 @@ class StudioController extends UserInfoController
                 }
 
                 // 计算BMI
-                $bmi       = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
+                $bmi = round(CalculatUtil::bmi($param['height'] / 100, $param['pregnancyWeight']), 2);
                 $bmiResult = $weiXin->queryCommon('t_consumer_illness',
                     [
-                        'consumer_id'   => $param['consumerInfoId'],
-                        'delivery_id'   => $birthId,
+                        'consumer_id' => $param['consumerInfoId'],
+                        'delivery_id' => $birthId,
                         'illness_label' => 'fat',
-                        'is_delete'     => 0,
-                        'op_status'     => 0,
+                        'is_delete' => 0,
+                        'op_status' => 0,
                     ], 'id');
                 if ($bmi >= 28) {
                     $flag = 1;
@@ -1455,7 +1456,7 @@ class StudioController extends UserInfoController
                         $ff = 1;
                     }
                 } else {
-                    if ( !empty($bmiResult)) {
+                    if (!empty($bmiResult)) {
                         $weiXin->updateCommon('t_consumer_illness',
                             ['consumer_id' => $param['consumerInfoId'], 'delivery_id' => $birthId, 'illness_label' => 'fat'], ['op_status' => 1]);
                         $ff = 1;
@@ -1478,7 +1479,7 @@ class StudioController extends UserInfoController
                 if ($ff == 1) {
                     $answers = $riskScreeningService->getAnswerList($param['consumerInfoId'], $birthId);
                     list($groupItem, $illnesses, $feature, $births) = $evaluationService->getGroupLabel($consumer, $answers, $bmi, $age);
-                    $consumerSet                = ['group_label' => $groupItem];
+                    $consumerSet = ['group_label' => $groupItem];
                     $deliverySet['group_label'] = $groupItem;
                     if ($births) {
                         $deliverySet['births'] = $births;
@@ -1495,19 +1496,19 @@ class StudioController extends UserInfoController
                 }
 
                 $localPregnancyWeight = $consumer->pregnancy_weight;
-                $localHeight          = $consumer->height;
-                $localLastMenstrual   = $consumer->last_menstrual;
+                $localHeight = $consumer->height;
+                $localLastMenstrual = $consumer->last_menstrual;
                 // 重置孕妇体重数据
                 if ($localPregnancyWeight != $param['pregnancyWeight'] || intval($localHeight * 100) !== intval($param['height'] * 100)) {
 
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
-                    $consumer->height           = $param['height'];
+                    $consumer->height = $param['height'];
                     $weightService->resetCurve($consumerId, $bmi, TRUE, $birthId);
                 }
 
                 // 生理周期导致孕周变化
                 if ($localLastMenstrual !== $param['lastMenstrual'] || intval($param['pregnancyWeight'] * 100) !== intval($localPregnancyWeight * 100)) {
-                    $consumer->last_menstrual   = $param['lastMenstrual'];
+                    $consumer->last_menstrual = $param['lastMenstrual'];
                     $consumer->pregnancy_weight = $param['pregnancyWeight'];
                     $weightService->resetWeight($consumer, $birthId);
 
@@ -1531,7 +1532,7 @@ class StudioController extends UserInfoController
                 }
 
                 // 重置每周体重
-                $consumer->last_menstrual   = $param['lastMenstrual'];
+                $consumer->last_menstrual = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $param['pregnancyWeight'];
 
                 $weightService->resetWeight($consumer, $birthId);
@@ -1564,20 +1565,20 @@ class StudioController extends UserInfoController
         }
 
         $interventionModel = new InterventionModel();
-        $res               = $interventionModel->selectConsumerInfo($param['consumerId']);
+        $res = $interventionModel->selectConsumerInfo($param['consumerId']);
         if (empty($res)) {
             self::returnMsg(6601);
         }
 
         $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($param['consumerId']);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($param['consumerId']);
 
         if ($res['lastMenstrual'] !== $param['lastMenstrual']) {
             // 若已完成GDM测评 则需要重置孕周体重记录信息
             if ($res['isEvaluation'] == 1) {
-                $consumer                   = new WxConsumerInfoModel();
-                $consumer->id               = $param['consumerId'];
-                $consumer->last_menstrual   = $param['lastMenstrual'];
+                $consumer = new WxConsumerInfoModel();
+                $consumer->id = $param['consumerId'];
+                $consumer->last_menstrual = $param['lastMenstrual'];
                 $consumer->pregnancy_weight = $res['pregnancyWeight'];
                 (new WeightService)->resetWeight($consumer, $birthId);
             }
@@ -1597,7 +1598,7 @@ class StudioController extends UserInfoController
                 ['id' => $consumerId, 'is_delete' => 0],
                 ['group_label' => $group]
             );
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $weiXin->updateCommon('t_delivery_result', ['id' => $birthId], ['group_label' => $group]);
 
             // 查询用户热卡记录表
@@ -1606,12 +1607,12 @@ class StudioController extends UserInfoController
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
                     'record_date' => date('Y-m-d', time()),
-                    'is_delete'   => 0,
+                    'is_delete' => 0,
                 ],
                 '*'
             );
 
-            if ( !empty($userKcalSummary)) {
+            if (!empty($userKcalSummary)) {
                 $currentDate = date('Y-m-d', time());
                 $weiXin->updateCommon('t_user_kcal_summary',
                     [
@@ -1625,15 +1626,15 @@ class StudioController extends UserInfoController
                     [
                         'consumer_id' => $consumerId,
                         'delivery_id' => $birthId,
-                        'is_delete'   => 0, 'op_status' => 0
+                        'is_delete' => 0, 'op_status' => 0
                     ],
                     'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
                     'id desc'
                 );
 
-                if ( !empty($res)) {
+                if (!empty($res)) {
                     $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], 'height, pregnancy_weight, last_menstrual');
-                    $target   = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
+                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
 
                     $weiXin->updateCommon('t_user_kcal_summary',
                         ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'record_date' => $currentDate], ['target_kcal' => $target, 'current_group' => $group]);
@@ -1643,8 +1644,8 @@ class StudioController extends UserInfoController
             $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
             $groupLabelKeys = array_keys(WxConsumerInfoModel::GROUP_LABELS);
-            $key            = array_search($group, $groupLabelKeys);
-            $keyOld         = array_search($originalGroup, $groupLabelKeys);
+            $key = array_search($group, $groupLabelKeys);
+            $keyOld = array_search($originalGroup, $groupLabelKeys);
 
             // 更新文案
             $evaluationService = new EvaluationService();
@@ -1655,7 +1656,7 @@ class StudioController extends UserInfoController
                     ($key > $keyOld) ? $originalGroup : FALSE
                 );
             } else {
-                $txt     = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$group]);
+                $txt = sprintf(Constant::EXCHANGE_GROUP, WxConsumerInfoModel::GROUP_LABELS[$group]);
                 $keyword = [''];
             }
 
@@ -1665,12 +1666,12 @@ class StudioController extends UserInfoController
             $weiXin->insertCommon(
                 't_log_group',
                 [
-                    'group_label'          => $group,
+                    'group_label' => $group,
                     'original_group_label' => $originalGroup,
-                    'consumer_id'          => $consumerId,
-                    'delivery_id'          => $birthId,
-                    'create_by'            => $this->userInfo['id'],
-                    'is_group_change'      => $key > $keyOld ? 1 : 0,
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'create_by' => $this->userInfo['id'],
+                    'is_group_change' => $key > $keyOld ? 1 : 0,
                 ]
             );
         }
@@ -1695,7 +1696,7 @@ class StudioController extends UserInfoController
         }
 
         $studioService = new StudioService();
-        $data          = $studioService->getCenterList($consumerId, []);
+        $data = $studioService->getCenterList($consumerId, []);
 
         self::returnMsg(200, $data);
     }
@@ -1716,7 +1717,7 @@ class StudioController extends UserInfoController
         $consumerId = $param['consumerId'];
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
@@ -1726,27 +1727,27 @@ class StudioController extends UserInfoController
         $weiXin->updateCommon('t_log_center_permission', ['consumer_id' => $consumerId, 'is_delete' => 0], ['is_delete' => 1]);
 
         // 如果权限数组不为空 则进行批量插入
-        if ( !empty($param['centerList'])) {
+        if (!empty($param['centerList'])) {
             $uuid = str_replace('-', '', uuid());
 
             // 查询健康中心权限信息
-            $res      = $weiXin->queryDataDict('consumer_health_center', 1, 99);
+            $res = $weiXin->queryDataDict('consumer_health_center', 1, 99);
             $resArray = $res->toArray();
-            $data     = $resArray['data'];
+            $data = $resArray['data'];
 
             $center = [];
 
-            if ( !empty($data)) {
+            if (!empty($data)) {
                 foreach ($data as $item => $value) {
                     $center[$value['item_value']] = $value;
                 }
             }
 
             // 查询医院显示权限功能
-            $bloodSugarModel  = new BloodSugarModel();
+            $bloodSugarModel = new BloodSugarModel();
             $centerPermission = $bloodSugarModel->selectCommon('t_center_permission_limit', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0], 'center_value centerValue, time_limit timeLimit');
-            $hospital         = [];
-            if ( !empty($centerPermission)) {
+            $hospital = [];
+            if (!empty($centerPermission)) {
                 foreach ($centerPermission as $item => $value) {
                     $hospital[$value['centerValue']] = $value['timeLimit'];
                 }
@@ -1754,21 +1755,21 @@ class StudioController extends UserInfoController
                 self::returnMsg(4400, [], '医院限时配置未开启，如需开启请联系管理员');
             }
 
-            $insertAll    = [];
+            $insertAll = [];
             $insertString = [];
             foreach ($param['centerList'] as $item => $value) {
                 $local = [
                     'operation_token' => $uuid,
-                    'consumer_id'     => $consumerId,
-                    'center_value'    => $value,
-                    'start_date'      => NULL,
-                    'end_date'        => NULL,
-                    'doctor_id'       => $this->userInfo['id'],
-                    'hospital_id'     => $this->userInfo['hospital_id']
+                    'consumer_id' => $consumerId,
+                    'center_value' => $value,
+                    'start_date' => NULL,
+                    'end_date' => NULL,
+                    'doctor_id' => $this->userInfo['id'],
+                    'hospital_id' => $this->userInfo['hospital_id']
                 ];
                 if ($center[$value]['item_value2'] == 1) {
                     $local['start_date'] = date('Y-m-d', time());
-                    $local['end_date']   = date('Y-m-d H:i:s', strtotime("+" . $hospital[$value] . " day"));
+                    $local['end_date'] = date('Y-m-d H:i:s', strtotime("+" . $hospital[$value] . " day"));
                 }
 
                 $insertAll[] = $local;
@@ -1797,19 +1798,19 @@ class StudioController extends UserInfoController
         $weiXin->updateCommon('t_report_permission',
             [
                 'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                'is_delete'         => 0,
-                'pregnancy_state'   => $param['pregnancyState']
+                'is_delete' => 0,
+                'pregnancy_state' => $param['pregnancyState']
             ], ['is_delete' => 1]);
 
         // 如果权限数组不为空 则进行批量插入
-        if ( !empty($param['centerList'])) {
+        if (!empty($param['centerList'])) {
             $insertAll = [];
             foreach ($param['centerList'] as $item => $value) {
                 $local = [
-                    'center_value'      => $value,
-                    'doctor_id'         => $this->userInfo['id'],
+                    'center_value' => $value,
+                    'doctor_id' => $this->userInfo['id'],
                     'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                    'pregnancy_state'   => $param['pregnancyState'],
+                    'pregnancy_state' => $param['pregnancyState'],
                 ];
 
                 $insertAll[] = $local;
@@ -1824,11 +1825,11 @@ class StudioController extends UserInfoController
     public function getReportSetting(Request $request)
     {
         $interventionModel = new InterventionModel();
-        $pregnant          = $interventionModel->queryDataDict('consumer_health_center');
-        $progestation      = $interventionModel->queryDataDict('consumer_progestation_report');
+        $pregnant = $interventionModel->queryDataDict('consumer_health_center');
+        $progestation = $interventionModel->queryDataDict('consumer_progestation_report');
 
         $bloodSugarModel = new BloodSugarModel();
-        $res             = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
+        $res = $bloodSugarModel->selectCommon('t_report_permission', ['rel_outpatient_id' => $this->userInfo['relOutpatientId'], 'is_delete' => 0], 'id, center_value centerValue, pregnancy_state pregnancyState');
 
         $target = [];
         foreach ($res as $item => $value) {
@@ -1891,17 +1892,17 @@ class StudioController extends UserInfoController
         }
 
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $now = date('Y-m-d', time());
 
         $bloodSugarModel = new BloodSugarModel();
-        $result          = $bloodSugarModel->selectCommon('t_consumer_report_analyze',
+        $result = $bloodSugarModel->selectCommon('t_consumer_report_analyze',
             [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
                 'report_date' => $now,
-                'is_delete'   => 0,
-                'is_have'     => 0,
+                'is_delete' => 0,
+                'is_have' => 0,
             ], 'pregnancy_state pregnancyState, consumer_id consumerId, report_type reportType');
 
         self::returnMsg(200, $result);
@@ -1910,27 +1911,27 @@ class StudioController extends UserInfoController
     private function riskIllnessAge($age, $consumerId, $birthId = '')
     {
         $weiXin = new Weixin();
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         // 进行高危疾病标签中 删除 高龄标签
         $riskIllnessId = $weiXin->queryCommon('t_risk_screening_result',
             [
                 'consumer_id' => $consumerId,
                 'delivery_id' => $birthId,
-                'is_delete'   => 0
+                'is_delete' => 0
             ], 'id, illness_list, group_label');
-        $advancedAge   = FALSE;
-        $lessAge       = FALSE;
-        $isRisk        = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        if ( !$isRisk) {
+        $advancedAge = FALSE;
+        $lessAge = FALSE;
+        $isRisk = !empty($riskIllnessId) && $riskIllnessId['id'] != NULL ? TRUE : FALSE;
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$isRisk) {
             return;
         } else {
             $cc = $weiXin->countCommon('t_risk_screening_illness',
                 [
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
-                    'is_delete'   => 0,
-                    'illness'     => 'advanced_age'
+                    'is_delete' => 0,
+                    'illness' => 'advanced_age'
                 ]);
             if ($cc > 0) $advancedAge = TRUE;
 
@@ -1938,38 +1939,38 @@ class StudioController extends UserInfoController
                 [
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
-                    'is_delete'   => 0,
-                    'illness'     => 'less_age'
+                    'is_delete' => 0,
+                    'illness' => 'less_age'
                 ]);
             if ($la > 0) $lessAge = TRUE;
         }
 
-        if ($age >= 35 && $isRisk && !$advancedAge) {
+        if ($age > 45 && $isRisk && !$advancedAge) {
             $weiXin->insertCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'illness' => 'advanced_age']);
-            $illnessList        = json_decode($riskIllnessId['illness_list'], TRUE);
-            $illnessList['age'] = ['≥ 35'];
+            $illnessList = json_decode($riskIllnessId['illness_list'], TRUE);
+            $illnessList['age'] = ['> 45'];
 
             $weiXin->updateCommon('t_risk_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], [
-                    'group_label'  => Constant::HIGH_RISK_GROUP,
+                    'group_label' => Constant::HIGH_RISK_GROUP,
                     'illness_list' => json_encode($illnessList)
                 ]);
         }
         if ($age <= 18 && $isRisk && !$lessAge) {
             $weiXin->insertCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'illness' => 'less_age']);
-            $illnessList        = json_decode($riskIllnessId['illness_list'], TRUE);
+            $illnessList = json_decode($riskIllnessId['illness_list'], TRUE);
             $illnessList['age'] = ['≤ 18'];
 
             $weiXin->updateCommon('t_risk_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], [
-                    'group_label'  => Constant::HIGH_RISK_GROUP,
+                    'group_label' => Constant::HIGH_RISK_GROUP,
                     'illness_list' => json_encode($illnessList)
                 ]);
         }
 
-        if ($age < 35 && $isRisk && $advancedAge) {
+        if ($age <= 45 && $isRisk && $advancedAge) {
             $weiXin->updateCommon('t_risk_screening_illness',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'illness' => 'advanced_age'],
                 ['is_delete' => 1]);
@@ -1977,7 +1978,7 @@ class StudioController extends UserInfoController
             unset($illnessList['age']);
             $weiXin->updateCommon('t_risk_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], [
-                    'group_label'  => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
+                    'group_label' => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
                     'illness_list' => json_encode($illnessList)
                 ]);
         }
@@ -1989,7 +1990,7 @@ class StudioController extends UserInfoController
             unset($illnessList['age']);
             $weiXin->updateCommon('t_risk_screening_result',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], [
-                    'group_label'  => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
+                    'group_label' => empty($illnessList) ? Constant::LOW_RISK_GROUP : Constant::HIGH_RISK_GROUP,
                     'illness_list' => json_encode($illnessList)
                 ]);
         }
@@ -2001,22 +2002,22 @@ class StudioController extends UserInfoController
      */
     public function saveVisit()
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
-            'visitTime'  => input('visitTime'),
-            'timePoint'  => input('timePoint'),
+            'visitTime' => input('visitTime'),
+            'timePoint' => input('timePoint'),
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'visitTime'  => 'require|dateFormat:Y-m-d H:i'
+                'visitTime' => 'require|dateFormat:Y-m-d H:i'
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
         $birthId = input('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
 
         $result = (new StudioService())->saveVisit($data, $birthId);
@@ -2030,7 +2031,7 @@ class StudioController extends UserInfoController
      */
     public function visitRecords()
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
             'deliveryId' => input('deliveryId'),
         ];
@@ -2039,12 +2040,12 @@ class StudioController extends UserInfoController
                 'consumerId' => 'require'
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
 
         $result = (new StudioService())->getVisitRecords($data);
-        $data   = isset($result['data']) ? $result['data'] : [];
+        $data = isset($result['data']) ? $result['data'] : [];
 
         self::returnMsg($result['code'], $data, $result['msg']);
     }
@@ -2055,17 +2056,17 @@ class StudioController extends UserInfoController
      */
     public function revocationVisit()
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
-            'id'         => input('id'),
+            'id' => input('id'),
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'id'         => 'require'
+                'id' => 'require'
             ]
         );
-        if ( !$validate->check($data)) {
+        if (!$validate->check($data)) {
             self::returnMsg(4400);
         }
 
@@ -2079,23 +2080,23 @@ class StudioController extends UserInfoController
      */
     public function pregnancy()
     {
-        $params   = [
-            'consumerId'         => input('consumerId'),
+        $params = [
+            'consumerId' => input('consumerId'),
             'registrationNumber' => input('registrationNumber'),
-            'lastMenstrual'      => input('lastMenstrual'),
-            'births'             => input('births'),
-            'pregnancyWeight'    => input('pregnancyWeight'),
-            'nowWeight'          => input('nowWeight'),
+            'lastMenstrual' => input('lastMenstrual'),
+            'births' => input('births'),
+            'pregnancyWeight' => input('pregnancyWeight'),
+            'nowWeight' => input('nowWeight'),
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
             ]
         );
-        if ( !$validate->check($params)) self::returnMsg(4400);
+        if (!$validate->check($params)) self::returnMsg(4400);
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($params['consumerId']);
+        $consumerInfo = $interventionModel->selectConsumerInfo($params['consumerId']);
         if (empty($consumerInfo)) self::returnMsg(5601);
 
         if ($consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[1]) {
@@ -2103,7 +2104,7 @@ class StudioController extends UserInfoController
         }
 
         $params['height'] = $consumerInfo['height'];
-        $result           = (new DeliveryService())->pregnancy($params);
+        $result = (new DeliveryService())->pregnancy($params);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

@@ -19,9 +19,9 @@ use think\Db;
 class WeightModel
 {
 
-    public function getWeightList($attentionSource, $where, $raw, $bmiWhere, $page, $pageSize)
+    public function getWeightList($attentionSource, $where, $raw, $weightWhere, $bmiWhere, $page, $pageSize)
     {
-        return Db::name('t_wx_consumer_info')
+        $sub = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join(
                 't_attention attention',
@@ -33,31 +33,30 @@ class WeightModel
             )
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id and delivery.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 
-                    and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
+                    and  `warning`.delivery_id = delivery.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  warningPush.delivery_id = delivery.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
-            ->where(
-                [
-                    'attention.is_delete' => 0,
-                    'consumerInfo.perfect_status' => 1,
-                    'consumerInfo.register_status' => 1,
-                    'consumerInfo.is_delete' => 0,
-                    'attention.attention_source' => $attentionSource,
-                    'attention.user_type' => 2,
-                    'attention.source_type' => 3
-                ]
-            )
+            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.delivery_id = delivery.id AND weight.is_delete = 0 AND weight.weight_change IS NOT NULL AND weight.gestation_age != 0', 'left')
+            ->where([
+                'attention.is_delete' => 0,
+                'consumerInfo.perfect_status' => 1,
+                'consumerInfo.register_status' => 1,
+                'consumerInfo.is_delete' => 0,
+                'attention.attention_source' => $attentionSource,
+                'attention.user_type' => 2,
+                'attention.source_type' => 3
+            ])
             ->whereRaw($where)
             ->whereRaw($raw)
             ->whereRaw($bmiWhere)
             ->where(['consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]])
-            ->order('weightWarning desc, consumerInfo.reg_time desc')
-            ->group('consumerInfo.id')
+            ->order('delivery.is_born ASC,delivery.delivery_time DESC,delivery.pregnancy_date DESC,delivery.id DESC,weight.id DESC ')
             ->field(
                 'DISTINCT consumerInfo.id consumerId,
+                            delivery.id deliveryId,
                             consumerInfo.registration_number registrationNumber,
 	                        consumerInfo.birth_date birthDate,
 	                        consumerInfo.real_name realName,
@@ -66,14 +65,28 @@ class WeightModel
 	                         consumerInfo.pregnancy_weight pregnancyWeight,
 	                         consumerInfo.height,
 	                         consumerInfo.births,
-	                         DATE_FORMAT(consumerInfo.reg_time, "%Y-%m-%d") regTime,
+	                         consumerInfo.reg_time,
+	                         weight.weight_change weightChange,
+		                     weight.weight_low_limit weightLowLimit,
+		                     weight.weight_upper_limit weightUpperLimit,
 	                         IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
                              IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "合理", "增重异常已处理"), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), "增重异常未处理", "增重异常已处理")) weightWarningString'
             )
+            ->buildSql();
+        $sub2 = Db::table($sub)
+            ->alias('tt')
+            ->field(' tt.*, DATE_FORMAT( tt.reg_time, "%Y-%m-%d" ) regTime')
+            ->group('tt.consumerId')
+            ->having($weightWhere)
+            ->buildSql();
+        return Db::table($sub2)
+            ->alias('a')
+            ->field(' a.*')
+            ->order('a.weightWarning DESC, a.reg_time DESC ')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public function countWeightList($attentionSource, $where, $raw, $bmiWhere)
+    public function countWeightList($attentionSource, $where, $raw, $weightWhere, $bmiWhere)
     {
         $sql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -87,12 +100,13 @@ class WeightModel
             )
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0')
             ->join('t_hospital hospital', 'hospital.id = hospitalOutpatient.hospital_id and hospital.is_delete = 0 and hospital.op_status = 0')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id and delivery.is_delete = 0', 'left')
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 
-                        and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)', 'left')
+                    and  `warning`.delivery_id = delivery.id ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
-                AND  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
+                AND  warningPush.delivery_id = delivery.id 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.id = (select id from t_consumer_pregnancy_weight where consumer_id = consumerInfo.id and is_delete = 0 AND weight_change IS NOT NULL order by gestation_age desc limit 1)', 'left')
+            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.delivery_id = delivery.id AND weight.is_delete = 0 AND weight.weight_change IS NOT NULL AND weight.gestation_age != 0', 'left')
             ->where(
                 [
                     'attention.is_delete' => 0,
@@ -108,14 +122,19 @@ class WeightModel
             ->whereRaw($raw)
             ->whereRaw($bmiWhere)
             ->where(['consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1]])
-            ->group('consumerInfo.id')
             ->field(
-                'DISTINCT consumerInfo.id consumerId'
+                'DISTINCT consumerInfo.id consumerId,
+                weight.weight_change weightChange,
+		        weight.weight_low_limit weightLowLimit,
+		        weight.weight_upper_limit weightUpperLimit'
             )
             ->buildSql();
 
         return Db::table($sql)
-            ->alias('table')
+            ->alias('tt')
+            ->field(' tt.*')
+            ->group('tt.consumerId')
+            ->having($weightWhere)
             ->count();
     }
 
@@ -138,7 +157,7 @@ class WeightModel
                     weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
             ->select();
 
-        foreach ($res as &$row){
+        foreach ($res as &$row) {
             $row['weightLowLimit'] = floatval($row['weightLowLimit']);
             $row['weightUpperLimit'] = floatval($row['weightUpperLimit']);
         }

@@ -63,8 +63,8 @@ WHERE a.consumer_id NOT IN
   and a.consumer_id = 22545 
 GROUP BY a.consumer_id ');
 
-        $weiXin        = new Weixin();
-        $model         = new ConsumerPregnancyWeightModel;
+        $weiXin = new Weixin();
+        $model = new ConsumerPregnancyWeightModel;
         $weightService = new WeightService();
 
         foreach ($res as $item => $value) {
@@ -99,12 +99,12 @@ GROUP BY a.consumer_id ');
             $weights = [];
             foreach ($list as &$weight) {
                 $weights[] = [
-                    'consumer_id'          => $value['id'],
-                    'delivery_id'          => $birthId,
-                    'pregnancy_weight'     => 0,
-                    'gestation_age'        => $weight['week'],
-                    'weight_low_limit'     => $weight['lowestweight'],
-                    'weight_upper_limit'   => $weight['highestweight'],
+                    'consumer_id' => $value['id'],
+                    'delivery_id' => $birthId,
+                    'pregnancy_weight' => 0,
+                    'gestation_age' => $weight['week'],
+                    'weight_low_limit' => $weight['lowestweight'],
+                    'weight_upper_limit' => $weight['highestweight'],
                     'weight_midline_limit' => $weight['midlineWeight']
                 ];
             }
@@ -116,7 +116,7 @@ GROUP BY a.consumer_id ');
 
             if ($flag === TRUE) {
                 $curveWeight = $weightService->lastCurveWeight($value['id']);
-                if ( !empty($curveWeight)) {
+                if (!empty($curveWeight)) {
                     $this->weightWarning($value['id'], $curveWeight['gestationAge'], $curveWeight['weightChange'], $curveWeight['lowLimit'], $curveWeight['upperLimit'],
                         $bmi, $value['warningId'], $value['weight_warning'], $weightService, $weiXin, $birthId);
                 }
@@ -146,7 +146,7 @@ GROUP BY a.consumer_id ');
             ->select();
 
         $weightService = new WeightService();
-        $weiXin        = new Weixin();
+        $weiXin = new Weixin();
 
         foreach ($res as $item => $value) {
             $bmi = CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']);
@@ -163,10 +163,10 @@ GROUP BY a.consumer_id ');
     private function weightWarning($consumerId, $gestationAge, $weightChange, $lowLimit, $upperLimit, $bmi, $warningId, $weightWarning, WeightService $weightService, Weixin $weiXin, $birthId = '')
     {
 
-        $warningType   = '';
+        $warningType = '';
         $warningString = '';
-        $resultArray   = [];
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $resultArray = [];
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 孕早期
         if ($gestationAge < Constant::EARLY_PREGNANCY) {
@@ -176,15 +176,15 @@ GROUP BY a.consumer_id ');
 
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 超重预警
-                    $warningType    = '孕早期-bmi小于30-超重预警';
-                    $warningString  = '增重过多';
+                    $warningType = '孕早期-bmi小于30-超重预警';
+                    $warningString = '增重过多';
                     $resultArray[0] = config('corveweight.early.non_obese.overweight.key1');
                     $resultArray[1] = config('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = config('corveweight.early.non_obese.overweight.key3');
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     // 减重预警
-                    $warningType    = '孕早期-bmi小于30-减重预警';
-                    $warningString  = '减重';
+                    $warningType = '孕早期-bmi小于30-减重预警';
+                    $warningString = '减重';
                     $resultArray[0] = config('corveweight.early.non_obese.weight_loss.key1');
                     $resultArray[1] = config('corveweight.early.non_obese.weight_loss.key2');
                     $resultArray[2] = config('corveweight.early.non_obese.weight_loss.key3');
@@ -192,11 +192,11 @@ GROUP BY a.consumer_id ');
             } else {
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 增重预警
-                    $warningType   = '孕早期-bmi大等30-增重预警';
+                    $warningType = '孕早期-bmi大等30-增重预警';
                     $warningString = '增重过多';
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     // 减重预警
-                    $warningType   = '孕早期-bmi大等30-减重预警';
+                    $warningType = '孕早期-bmi大等30-减重预警';
                     $warningString = '减重';
                 }
             }
@@ -206,20 +206,20 @@ GROUP BY a.consumer_id ');
             // 孕中晚期
             if ($bmi < Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // 减重预警
-                $warningType   = '孕中晚期-bmi小于30-增重过少预警';
+                $warningType = '孕中晚期-bmi小于30-增重过少预警';
                 $warningString = '增重过少';
             } else if ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
                 // 减重预警
-                $warningType   = '孕中晚期-bmi大等30-增重过少预警';
+                $warningType = '孕中晚期-bmi大等30-增重过少预警';
                 $warningString = '增重过少';
             } else if ($weightChange > $upperLimit) {
                 // 增重预警
-                $warningType   = '孕中晚期-增重预警';
+                $warningType = '孕中晚期-增重预警';
                 $warningString = '增重过多';
             } else {
 
-                $warningRes    = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $lowLimit, $upperLimit);
-                $warningType   = $warningRes['warning'];
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $lowLimit, $upperLimit);
+                $warningType = $warningRes['warning'];
                 $warningString = $warningRes['warningString'];
             }
         }
@@ -254,7 +254,7 @@ GROUP BY a.consumer_id ');
         // 1.先重新计算每次孕周的体重
         // 1.1获得每天记录的体重
         $consumerWeights = ConsumerWeightRepo::getConsumerWeights($consumerId, [], ['record_date' => 'ASC']);
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         if (empty($consumerWeights)) {
             return FALSE;
@@ -276,7 +276,7 @@ GROUP BY a.consumer_id ');
             [['consumer_id', '=', $consumerId], ['delivery_id', '=', $birthId], ['gestation_age', '<>', 0]]
         );
 
-        $weiXin  = new Weixin();
+        $weiXin = new Weixin();
         $birthId = findConsumerLastDeliveryId($consumerId);
         $weiXin->updateCommon('t_consumer_pregnancy_weight',
             [['consumer_id', '=', $consumerId], ['delivery_id', '=', $birthId], ['gestation_age', '=', 0]],
@@ -296,7 +296,7 @@ GROUP BY a.consumer_id ');
 
     public function operationHospitalWarning(Request $request)
     {
-        $outpatientId  = $request->get('outpatientId', '');
+        $outpatientId = $request->get('outpatientId', '');
         $operationType = $request->get('operationType', '');
         if ($outpatientId == '' || $operationType == '') {
             self::returnMsg(4400);
@@ -324,7 +324,7 @@ WHERE warning.consumer_id IN
         $weiXin = new Weixin();
 
         foreach ($data as $item => $value) {
-            $week    = week($value['lastMenstrual'], '', 1);
+            $week = week($value['lastMenstrual'], '', 1);
             $birthId = findConsumerLastDeliveryId($value['id']);
 
             $warningPush = $weiXin->queryCommon('t_log_warning_push',
@@ -349,9 +349,9 @@ WHERE warning.consumer_id IN
                 // operationType == 2 已处理
                 if ($value['weightWarning'] == 0) {
                     // 若从已处理回到未处理 则检查体重状态
-                    $bmi       = $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
+                    $bmi = $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
                     $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi], $birthId);
-                    $remark    = switchWeightException($exception['type']);
+                    $remark = switchWeightException($exception['type']);
 
                     $weiXin->updateCommon('t_consumer_warning',
                         ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
@@ -375,28 +375,28 @@ WHERE warning.consumer_id IN
     public function initRiskFeature(Request $request)
     {
 
-        $page   = $request->get('page', 1);
+        $page = $request->get('page', 1);
         $result = Db::table('t_wx_consumer_info')
             ->alias('consumerInfo')
             ->join('t_risk_screening_result risk', 'consumerInfo.id = risk.consumer_id')
             ->where(
                 [
                     'risk.group_label' => Constant::HIGH_RISK_GROUP,
-                    'risk.is_delete'   => 0,
+                    'risk.is_delete' => 0,
                 ]
             )
             ->field('consumerInfo.id consumerId, consumerInfo.birth_date birthDate, consumerInfo.pregnancy_weight pregnancyWeight, consumerInfo.height, risk.illness_list illnessList')
             ->order('consumerInfo.id')
             ->paginate(500, FALSE, ['page' => $page]);
 
-        if ( !empty($result)) {
+        if (!empty($result)) {
 
-            $data     = $result->toArray()['data'];
-            $ids      = [];
+            $data = $result->toArray()['data'];
+            $ids = [];
             $consumer = [];
             foreach ($data as $datum => $value) {
                 array_push($ids, $value['consumerId']);
-                $consumer[$value['consumerId']]               = $value;
+                $consumer[$value['consumerId']] = $value;
                 $consumer[$value['consumerId']]['answerList'] = [];
             }
 
@@ -411,7 +411,7 @@ WHERE warning.consumer_id IN
                 array_push($consumer[$v['consumerId']]['answerList'], $v);
             }
 
-            $weiXin            = new Weixin();
+            $weiXin = new Weixin();
             $evaluationService = new EvaluationService();
             foreach ($consumer as $datum => $value) {
                 $illness = json_decode($value['illnessList'], TRUE);
@@ -421,18 +421,18 @@ WHERE warning.consumer_id IN
                     $bmi = 18;
                 } else if (isset($illness['bmi']) && $illness['bmi'][0] === TRUE) {
                     $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancyWeight']), 2);
-                } else if ( !isset($illness['bmi'])) {
+                } else if (!isset($illness['bmi'])) {
                     $bmi = 20;
                 }
 
-                if (isset($illness['age']) && ($illness['age'][0] === '≥ 35' || $illness['age'][0] === TRUE)) {
-                    $age = 35;
+                if (isset($illness['age']) && ($illness['age'][0] === '> 45' || $illness['age'][0] === TRUE)) {
+                    $age = 46;
                 } else {
                     $age = 20;
                 }
                 list($groupItem, $illnesses, $feature) = $evaluationService->getRiskScreeningIllness(new WxConsumerInfoModel(), $value['answerList'], $bmi, $age);
 
-                $insert  = [];
+                $insert = [];
                 $birthId = findConsumerLastDeliveryId($value['consumerId']);
                 foreach ($feature as $it => $iv) {
                     array_push($insert, ['consumer_id' => $value['consumerId'], 'delivery_id' => $birthId, 'illness' => $iv]);
