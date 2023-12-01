@@ -604,6 +604,9 @@ class StudioService
                 $bloodPressureResult = (new BloodPressureService())->getLastItem($bpWhere);
                 $result = !empty($bloodPressureResult['data']) ? $bloodPressureResult['data'] : NULL;
                 break;
+            case 'urine_ketone_body':         //尿酮体记录 楚雄要求
+                $result = $this->getLastBiochemicalWithType($consumerInfo['id'], $birthId, $toolType);
+                break;
         }
 
         return $result ? $result : NULL;
@@ -822,6 +825,15 @@ class StudioService
         }
 
         return array_values($res);
+    }
+
+    /*
+     * 查询最后一次生化指标
+     */
+    public function getLastBiochemicalWithType($consumerId = 0, $deliveryId = 0, $type)
+    {
+        if (!$consumerId || !$type) return [];
+        return (new BiochemicalModel())->selectLastBiochemicalWithType($consumerId, $deliveryId, $type);
     }
 
 

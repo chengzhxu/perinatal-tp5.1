@@ -130,13 +130,13 @@ class BiochemicalModel
             ->join('t_biochemical_unit unit', 'indicator.`indicator_code` = unit.indicator_code')
             ->where(
                 [
-                    'report.report_code'  => $reportCode,
-                    'report.is_delete'    => 0,
-                    'report.op_status'    => 0,
+                    'report.report_code' => $reportCode,
+                    'report.is_delete' => 0,
+                    'report.op_status' => 0,
                     'indicator.is_delete' => 0,
                     'indicator.op_status' => 0,
-                    'unit.is_delete'      => 0,
-                    'unit.op_status'      => 0,
+                    'unit.is_delete' => 0,
+                    'unit.op_status' => 0,
                 ]
             )
             ->group(
@@ -162,24 +162,24 @@ class BiochemicalModel
      */
     public function selectLastBiochemical($consumerId = 0, $deliveryId = 0)
     {
-        if ( !$consumerId) return [];
+        if (!$consumerId) return [];
 
-        $model   = new Weixin();
-        $where   = [
+        $model = new Weixin();
+        $where = [
             'r.consumer_id' => $consumerId,
             'r.delivery_id' => $deliveryId,
-            'r.is_delete'   => 0,
-            'r.op_status'   => 0,
+            'r.is_delete' => 0,
+            'r.op_status' => 0,
         ];
         $dateRes = $model->queryCommonOrder('t_biochemical_results r', $where, 'report_date', 'report_date desc');
-        if ( !$dateRes) return [];
+        if (!$dateRes) return [];
 
-        $where['i.is_delete']   = 0;
-        $where['i.op_status']   = 0;
-        $where['rp.is_delete']  = 0;
-        $where['rp.op_status']  = 0;
+        $where['i.is_delete'] = 0;
+        $where['i.op_status'] = 0;
+        $where['rp.is_delete'] = 0;
+        $where['rp.op_status'] = 0;
         $where['r.report_date'] = $dateRes['report_date'];
-        $field                  = 'r.indicator_code indicatorCode, r.user_result_value userResultValue, r.value_unit valueUnit,
+        $field = 'r.indicator_code indicatorCode, r.user_result_value userResultValue, r.value_unit valueUnit,
                     r.report_date reportDate, i.indicator_code indicatorCode, i.indicator_name indicatorName,
                     rp.report_code reportCode, rp.report_name reportName';
 
@@ -190,6 +190,31 @@ class BiochemicalModel
             ->field($field)
             ->order('r.create_time desc, i.indicator_code')
             ->select();
+    }
+
+    public function selectLastBiochemicalWithType($consumerId = 0, $deliveryId = 0, $type)
+    {
+        if (!$consumerId || !$type) return [];
+
+        $where = [
+            'r.consumer_id' => $consumerId,
+            'r.delivery_id' => $deliveryId,
+            'r.is_delete' => 0,
+            'r.op_status' => 0,
+            'i.is_delete' => 0,
+            'i.op_status' => 0,
+            'rp.is_delete' => 0,
+            'rp.op_status' => 0,
+            'rp.report_code' => $type
+        ];
+
+        return Db::name('t_biochemical_results')->alias('r')
+            ->join('t_biochemical_indicator i', 'r.indicator_code = i.indicator_code')
+            ->join('t_biochemical_report rp', 'i.report_code = rp.report_code')
+            ->where($where)
+            ->field('user_result_value value, value_unit unit, report_date reportDate')
+            ->order('r.report_date DESC')
+            ->find();
     }
 
 }
