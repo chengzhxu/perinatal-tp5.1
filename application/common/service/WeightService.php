@@ -59,15 +59,15 @@ class WeightService
 
         // 计算孕周
         $gestationAge = week($consumer->last_menstrual, strtotime($date), 0);
-        $prevDays = $gestationAge * 7 - 1;
-        $nextDays = ($gestationAge + 1) * 7 - 1;
+        $prevDays = ($gestationAge - 1) * 7;
+        $nextDays = $gestationAge * 7;
 
         $startWeekDate = date("Y-m-d", strtotime("+" . $prevDays . " days", strtotime($consumer->last_menstrual)));
         $endWeekDate = date("Y-m-d", strtotime("+" . $nextDays . " days", strtotime($consumer->last_menstrual)));
 
         $where = [];
         $where[] = ['record_date', '>=', $startWeekDate];
-        $where[] = ['record_date', '<', $endWeekDate];
+        $where[] = ['record_date', '<=', $endWeekDate];
 
         $orderBy = ['record_date' => 'DESC'];
 
