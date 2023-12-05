@@ -37,7 +37,7 @@ class BiochemicalModel
             ->where(
                 [
                     'attention.source_type' => 3,
-                    'attention.is_delete'   => 0,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where("TIMESTAMPDIFF(WEEK,consumerInfo.`last_menstrual`,DATE_FORMAT(NOW(),'%Y-%m-%d')) $symbol 40")
@@ -67,6 +67,7 @@ class BiochemicalModel
                 'results.user_result_value userResultValue,
                       results.value_unit valueUnit,
                       results.report_date reportDate,
+                      results.report_time reportTime,
                       indicator.indicator_code indicatorCode,indicator.reference_value referenceValue,
                       indicator.target_unit targetUnit,indicator.high_standard highStandard,
                       indicator.low_standard lowStandard, report_name reportName,

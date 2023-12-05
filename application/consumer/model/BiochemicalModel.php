@@ -40,6 +40,7 @@ class BiochemicalModel
                 'results.user_result_value userResultValue,
   results.value_unit valueUnit,
   results.report_date reportDate,
+  results.report_time reportTime,
   indicator.indicator_code indicatorCode,
   indicator.high_standard highStandard,
   indicator.low_standard lowStandard,
