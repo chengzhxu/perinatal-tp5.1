@@ -288,28 +288,29 @@ class BiochemicalController extends UserInfoController
                     'highStandard' => $value['highStandard'],
                     'lowStandard' => $value['lowStandard'],
                 ];
-
-                if (empty($result[$value['reportDate']][$value['reportCode']])) {
+                $key = $value['reportDate'];
+                if ($value['reportCode'] === 'urine_ketone_body' && !empty($value['reportTime'])) {
+                    $key = $value['reportTime'];
+                }
+                if (empty($result[$key][$value['reportCode']])) {
                     $row = [
                         'reportCode' => $value['reportCode'],
                         'reportName' => $value['reportName'],
                         'reportDate' => $value['reportDate'],
                         'reportTime' => $value['reportTime'],
                     ];
-                    $result[$value['reportDate']][$value['reportCode']] = $row;
+                    $result[$key][$value['reportCode']] = $row;
                 }
-
-                $result[$value['reportDate']][$value['reportCode']]['item'][] = $item;
-
+                $result[$key][$value['reportCode']]['item'][] = $item;
                 //超声检测 显示孕周
 //                if ($reportCode == Constant::BIOCHEMICAL_ULTRASONIC_CODE && !empty($consumer['last_menstrual']) && empty($result[$value['reportDate']]['gestationAge'])) {
 //                    $result[$value['reportDate']]['gestationAge'] = gestationalWeek($consumer['last_menstrual'], strtotime($value['reportDate']));
 //                }
             }
-
             foreach ($result as &$row) {
                 $return = array_merge($return, array_values($row));
             }
+
         }
 
         self::returnMsg(200, $return);
