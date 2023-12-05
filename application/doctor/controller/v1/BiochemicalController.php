@@ -48,13 +48,13 @@ class BiochemicalController extends UserInfoController
     public function selectBiochemicalList(Request $request)
     {
         /** 获取当前用户信息 */
-        $page       = $request->get('page', 1);
-        $pageSize   = $request->get('pageSize', 10);
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 10);
         $reportCode = $request->get('reportCode', '');
 
         /** 获取查询时间 */
         $startTime = $request->get('startTime');
-        $endTime   = $request->get('endTime');
+        $endTime = $request->get('endTime');
 
         /** 获取时间列表 */
         //$timeType = $request->get('timeType');
@@ -64,17 +64,17 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
 
         $data = [
             'results.consumer_id' => $consumerId,
             'results.delivery_id' => $birthId,
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
+            'report.is_delete' => 0,
+            'report.op_status' => 0,
+            'results.is_delete' => 0,
+            'results.op_status' => 0,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
@@ -113,7 +113,7 @@ class BiochemicalController extends UserInfoController
 
         /** 查询数据列表 */
         $biochemicalList = $biochemicalModel->selectBiochemicalList($data, $str, $page, $pageSize);
-        $array           = $biochemicalList->toArray();
+        $array = $biochemicalList->toArray();
 
         /** count 数据总量 */
         $countBiochemicalList = $biochemicalModel->countBiochemicalList($data, $str);
@@ -135,9 +135,9 @@ class BiochemicalController extends UserInfoController
     public function selectBiochemicalIndicatorInfo(Request $request)
     {
 
-        $data                = $request->get();
+        $data = $request->get();
         $biochemicalValidate = new BiochemicalValidate();
-        if ( !$biochemicalValidate->scene('check2')->check($data)) {
+        if (!$biochemicalValidate->scene('check2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
 
@@ -146,24 +146,25 @@ class BiochemicalController extends UserInfoController
             self::returnMsg(4400);
         }
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $biochemicalModel = new BiochemicalModel();
-        $where            = [
+        $where = [
             'results.consumer_id' => $consumerId,
             'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $data['reportCode'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
+            'results.report_time' => empty($data['reportTime']) ? null : $data['reportTime'],
+            'report.report_code' => $data['reportCode'],
+            'report.is_delete' => 0,
+            'report.op_status' => 0,
+            'results.is_delete' => 0,
+            'results.op_status' => 0,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
-        $indicatorInfo    = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
 
-        if ( !empty($indicatorInfo)) {
+        if (!empty($indicatorInfo)) {
             foreach ($indicatorInfo as $item => $value) {
                 if ($value['userResultValue'] == '0.00') {
                     $indicatorInfo[$item]['userResultValue'] = "";
@@ -185,19 +186,19 @@ class BiochemicalController extends UserInfoController
      */
     public function selectReportList(Request $request)
     {
-        $page       = $request->get('page', 1);
-        $pageSize   = $request->get('pageSize', 99);
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 99);
         $consumerId = $request->get('consumerId');
 
         if ($consumerId == NULL) self::returnMsg(4400);
 
-        $model   = new Weixin();
+        $model = new Weixin();
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if ($birthId) {
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
-            $delivery      = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
-            if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
+            $delivery = $model->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            if (!$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
 //            $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
 //            $lastMenstrual  = $delivery['pregnancy_date'];
         } else {
@@ -217,7 +218,7 @@ class BiochemicalController extends UserInfoController
 //            $where[] = ['report_code', '<>', Constant::BIOCHEMICAL_ULTRASONIC_CODE];
 //        }
 
-        $weiXin     = new Weixin();
+        $weiXin = new Weixin();
         $reportList = $weiXin->selectCommon(
             't_biochemical_report',
             $where,
@@ -242,15 +243,15 @@ class BiochemicalController extends UserInfoController
     {
         $consumerId = $request->get('consumerId', '');
         $reportCode = $request->get('reportCode', '');
-        $birthId    = $request->get('deliveryId', '');
-        if ( !$consumerId) self::returnMsg(4400);
+        $birthId = $request->get('deliveryId', '');
+        if (!$consumerId) self::returnMsg(4400);
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
 
         $biochemicalModel = new \app\doctor\model\BiochemicalModel();
-        $where            = [
+        $where = [
             ['results.consumer_id', '=', $consumerId],
             ['results.delivery_id', '=', $birthId],
             ['report.is_delete', '=', 0],
@@ -267,7 +268,7 @@ class BiochemicalController extends UserInfoController
 
         $result = [];
         $return = [];
-        if ( !empty($indicatorInfo)) {
+        if (!empty($indicatorInfo)) {
             foreach ($indicatorInfo as $value) {
                 if (substr($value['userResultValue'], -2) == '00') {
 
@@ -280,16 +281,16 @@ class BiochemicalController extends UserInfoController
 
                 $item = [
                     'userResultValue' => $value['userResultValue'],
-                    'valueUnit'       => $value['valueUnit'],
-                    'indicatorCode'   => $value['indicatorCode'],
-                    'indicatorName'   => $value['indicatorName'],
-                    'referenceValue'  => $value['referenceValue'],
-                    'highStandard'    => $value['highStandard'],
-                    'lowStandard'     => $value['lowStandard'],
+                    'valueUnit' => $value['valueUnit'],
+                    'indicatorCode' => $value['indicatorCode'],
+                    'indicatorName' => $value['indicatorName'],
+                    'referenceValue' => $value['referenceValue'],
+                    'highStandard' => $value['highStandard'],
+                    'lowStandard' => $value['lowStandard'],
                 ];
 
                 if (empty($result[$value['reportDate']][$value['reportCode']])) {
-                    $row                                                = [
+                    $row = [
                         'reportCode' => $value['reportCode'],
                         'reportName' => $value['reportName'],
                         'reportDate' => $value['reportDate'],
@@ -326,10 +327,10 @@ class BiochemicalController extends UserInfoController
         $data = $request->post();
 
         $biochemicalValidate = new BiochemicalValidate();
-        if ( !$biochemicalValidate->scene('checkInsert2')->check($data)) {
+        if (!$biochemicalValidate->scene('checkInsert2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
-        if ( !isset($data['indicatorList']) || $data['indicatorList'] == NULL) {
+        if (!isset($data['indicatorList']) || $data['indicatorList'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -386,8 +387,8 @@ class BiochemicalController extends UserInfoController
             }
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
-            $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
-            $birthId          = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
+            $indicatorScope = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
+            $birthId = (isset($data['deliveryId']) && is_numeric($data['deliveryId']))
                 ? $data['deliveryId'] : findConsumerLastDeliveryId($data['consumerId']);
 
             $weiXin = new Weixin();
@@ -402,12 +403,13 @@ class BiochemicalController extends UserInfoController
                 $weiXin->updateCommon(
                     't_biochemical_results',
                     [
-                        'consumer_id'    => $data['consumerId'],
-                        'delivery_id'    => $birthId,
+                        'consumer_id' => $data['consumerId'],
+                        'delivery_id' => $birthId,
                         'indicator_code' => $value['indicatorCode'],
-                        'report_date'    => $data['reportDate'],
-                        'is_delete'      => 0,
-                        'op_status'      => 0,
+                        'report_date' => $data['reportDate'],
+                        'report_time' => empty($data['reportTime']) ? null : $data['reportTime'],
+                        'is_delete' => 0,
+                        'op_status' => 0,
                     ],
                     ['user_result_value' => $value['value'], 'value_unit' => $value['valueUnit']]
                 );

@@ -212,8 +212,8 @@ class BiochemicalModel
             ->join('t_biochemical_indicator i', 'r.indicator_code = i.indicator_code')
             ->join('t_biochemical_report rp', 'i.report_code = rp.report_code')
             ->where($where)
-            ->field('user_result_value value, value_unit unit, report_date reportDate')
-            ->order('r.report_date DESC')
+            ->field('user_result_value value, value_unit unit, report_date reportDate, report_time reportTime')
+            ->order('r.report_date DESC, r.report_time DESC')
             ->find();
     }
 

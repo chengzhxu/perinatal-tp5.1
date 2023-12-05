@@ -38,31 +38,34 @@ class BioChemicalService
         Db::startTrans();
         try {
             $biochemicalModel = new BiochemicalModel();
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
             $where = [
                 'results.consumer_id' => $consumerId,
                 'results.delivery_id' => $birthId,
                 'results.report_date' => $data['reportDate'],
-                'report.report_code'  => $data['reportCode'],
-                'report.is_delete'    => 0,
-                'report.op_status'    => 0,
-                'results.is_delete'   => 0,
-                'results.op_status'   => 0,
+                'report.report_code' => $data['reportCode'],
+                'report.is_delete' => 0,
+                'report.op_status' => 0,
+                'results.is_delete' => 0,
+                'results.op_status' => 0,
                 'indicator.is_delete' => 0,
                 'indicator.op_status' => 0,
             ];
 
-            /** 查询今日是否已经添加郭相应的测评 */
-            $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
-            if ( !empty($indicatorInfo) || $indicatorInfo != NULL) {
-                return ['code' => 6201, 'msg' => ''];
+            // 尿酮体 一天可以写入多次-楚雄，所以不判断
+            if ($data['reportCode'] !== 'urine_ketone_body') {
+                /** 查询今日是否已经添加郭相应的测评 */
+                $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+                if (!empty($indicatorInfo) || $indicatorInfo != NULL) {
+                    return ['code' => 6201, 'msg' => ''];
+                }
             }
 
             $indicatorList = $data['indicatorList'];
-            if ( !$indicatorList) return ['code' => 6204, 'msg' => '数据不能为空'];
+            if (!$indicatorList) return ['code' => 6204, 'msg' => '数据不能为空'];
 
             $indicatorCodeArr = array_unique(array_column($indicatorList, 'indicatorCode'));
-            $indicatorScope   = self::getBiochemicalScope($indicatorCodeArr);
+            $indicatorScope = self::getBiochemicalScope($indicatorCodeArr);
 
             $weiXin = new Weixin();
             foreach ($indicatorList as $item => $value) {
@@ -76,13 +79,14 @@ class BioChemicalService
                 $weiXin->insertCommon(
                     't_biochemical_results',
                     [
-                        'consumer_id'       => $consumerId,
-                        'delivery_id'       => $birthId,
-                        'indicator_code'    => $value['indicatorCode'],
-                        'report_date'       => $data['reportDate'],
+                        'consumer_id' => $consumerId,
+                        'delivery_id' => $birthId,
+                        'indicator_code' => $value['indicatorCode'],
+                        'report_date' => $data['reportDate'],
+                        'report_time' => empty($data['reportTime']) ? null : $data['reportTime'],
                         'user_result_value' => $value['value'],
-                        'value_unit'        => $value['valueUnit'],
-                        'doctor_id'         => $doctorId
+                        'value_unit' => $value['valueUnit'],
+                        'doctor_id' => $doctorId
                     ]
                 );
             }
@@ -107,14 +111,14 @@ class BioChemicalService
         if ($indicatorCodeArr) $where[] = ['indicator_code', 'in', $indicatorCodeArr];
 
         $field = 'indicator_code, indicator_name, high_standard, low_standard';
-        $res   = $model->queryCommonsOrder('t_biochemical_indicator', $where, $field, 'id');
+        $res = $model->queryCommonsOrder('t_biochemical_indicator', $where, $field, 'id');
 
         $result = [];
         foreach ($res as $row) {
-            if ( !empty($row['high_standard']) && !empty($row['low_standard'])) {
+            if (!empty($row['high_standard']) && !empty($row['low_standard'])) {
                 $result[$row['indicator_code']]['highVal'] = $row['high_standard'];
-                $result[$row['indicator_code']]['lowVal']  = $row['low_standard'];
-                $result[$row['indicator_code']]['name']    = $row['indicator_name'];
+                $result[$row['indicator_code']]['lowVal'] = $row['low_standard'];
+                $result[$row['indicator_code']]['name'] = $row['indicator_name'];
             }
         }
 
@@ -133,34 +137,36 @@ class BioChemicalService
     public static function deleteBiochemical($data, $consumerId, $birthId = '')
     {
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
             'results.consumer_id' => $consumerId,
             'results.delivery_id' => $birthId,
             'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $data['reportCode'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
+            'results.report_time' => empty($data['reportTime']) ? null : $data['reportTime'],
+            'report.report_code' => $data['reportCode'],
+            'report.is_delete' => 0,
+            'report.op_status' => 0,
+            'results.is_delete' => 0,
+            'results.op_status' => 0,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
 
         $biochemicalModel = new BiochemicalModel();
-        $indicatorInfo    = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
+        $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
 
         $weiXin = new Weixin();
         foreach ($indicatorInfo as $item => $value) {
             $weiXin->updateCommon(
                 't_biochemical_results',
                 [
-                    'consumer_id'    => $consumerId,
-                    'delivery_id'    => $birthId,
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
                     'indicator_code' => $value['indicatorCode'],
-                    'report_date'    => $data['reportDate'],
-                    'is_delete'      => 0,
-                    'op_status'      => 0,
+                    'report_date' => $data['reportDate'],
+                    'report_time' => empty($data['reportTime']) ? null : $data['reportTime'],
+                    'is_delete' => 0,
+                    'op_status' => 0,
                 ],
                 ['op_status' => 1, 'op_update_time' => date('Y-m-d H:i:s', time())]
             );

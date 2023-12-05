@@ -49,7 +49,7 @@ class BiochemicalController
     {
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-        $page     = $request->get('page', 1);
+        $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 10);
 
         $biochemicalModel = new BiochemicalModel();
@@ -57,16 +57,16 @@ class BiochemicalController
         $data = [
             'results.consumer_id' => $userInfo['id'],
             'results.delivery_id' => $userInfo['birthId'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
+            'report.is_delete' => 0,
+            'report.op_status' => 0,
+            'results.is_delete' => 0,
+            'results.op_status' => 0,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
         /** 查询数据列表 */
         $biochemicalList = $biochemicalModel->selectBiochemicalList($data, '', $page, $pageSize);
-        $array           = $biochemicalList->toArray();
+        $array = $biochemicalList->toArray();
 
         /** count 数据总量 */
         $countBiochemicalList = $biochemicalModel->countBiochemicalList($data, '');
@@ -94,11 +94,11 @@ class BiochemicalController
 
         $biochemicalValidate = new BiochemicalValidate();
         if ($data['type'] == 0) {
-            if ( !$biochemicalValidate->scene('checkInsert')->check($data)) {
+            if (!$biochemicalValidate->scene('checkInsert')->check($data)) {
                 self::returnMsg(4400, [], $biochemicalValidate->getError());
             }
         } else {
-            if ( !$biochemicalValidate->scene('check')->check($data)) {
+            if (!$biochemicalValidate->scene('check')->check($data)) {
                 self::returnMsg(4400, [], $biochemicalValidate->getError());
             }
         }
@@ -119,20 +119,23 @@ class BiochemicalController
 
             self::returnMsg(200, $problemList);
         }
-        $where         = [
+        $where = [
             'results.consumer_id' => $userInfo['id'],
             'results.delivery_id' => $userInfo['birthId'],
             'results.report_date' => $data['reportDate'],
-            'report.report_code'  => $data['reportCode'],
-            'report.is_delete'    => 0,
-            'report.op_status'    => 0,
-            'results.is_delete'   => 0,
-            'results.op_status'   => 0,
+            'report.report_code' => $data['reportCode'],
+            'report.is_delete' => 0,
+            'report.op_status' => 0,
+            'results.is_delete' => 0,
+            'results.op_status' => 0,
             'indicator.is_delete' => 0,
             'indicator.op_status' => 0,
         ];
+        if (!empty($data['reportTime'])) {
+            $where['results.report_time'] = $data['reportTime'];
+        }
         $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
-        if ( !empty($indicatorInfo)) {
+        if (!empty($indicatorInfo)) {
             foreach ($indicatorInfo as $item => $value) {
                 if ($value['userResultValue'] == '0.00') {
                     $indicatorInfo[$item]['userResultValue'] = "";
@@ -165,7 +168,7 @@ class BiochemicalController
             }
 
             $indicatorCodeArr = array_unique(array_column($data['indicatorList'], 'indicatorCode'));
-            $indicatorScope   = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
+            $indicatorScope = BioChemicalService::getBiochemicalScope($indicatorCodeArr);
 
             $weiXin = new Weixin();
             foreach ($data['indicatorList'] as $item => $value) {
@@ -175,17 +178,21 @@ class BiochemicalController
                         self::returnMsg(6205, [], $scope['name'] . '正确的输入范围为【' . $scope['lowVal'] . '--' . $scope['highVal'] . '】');
                     }
                 }
+                $where = [
+                    'consumer_id' => $userInfo['id'],
+                    'delivery_id' => $userInfo['birthId'],
+                    'indicator_code' => $value['indicatorCode'],
+                    'report_date' => $data['reportDate'],
+                    'is_delete' => 0,
+                    'op_status' => 0,
+                ];
+                if (!empty($data['reportTime'])) {
+                    $where['report_time'] = $data['reportTime'];
+                }
 
                 $weiXin->updateCommon(
                     't_biochemical_results',
-                    [
-                        'consumer_id'    => $userInfo['id'],
-                        'delivery_id'    => $userInfo['birthId'],
-                        'indicator_code' => $value['indicatorCode'],
-                        'report_date'    => $data['reportDate'],
-                        'is_delete'      => 0,
-                        'op_status'      => 0,
-                    ],
+                    $where,
                     ['user_result_value' => $value['value'], 'value_unit' => $value['valueUnit']]
                 );
             }
@@ -215,10 +222,10 @@ class BiochemicalController
         $userInfo = $request->userInfo;
 
         $biochemicalValidate = new BiochemicalValidate();
-        if ( !$biochemicalValidate->scene('checkInsert2')->check($data)) {
+        if (!$biochemicalValidate->scene('checkInsert2')->check($data)) {
             self::returnMsg(4400, [], $biochemicalValidate->getError());
         }
-        if ( !isset($data['indicatorList']) || $data['indicatorList'] == NULL) {
+        if (!isset($data['indicatorList']) || $data['indicatorList'] == NULL) {
             self::returnMsg(4400);
         }
 
@@ -266,24 +273,24 @@ class BiochemicalController
      */
     public function selectReportList(Request $request)
     {
-        $page     = $request->get('page', 1);
+        $page = $request->get('page', 1);
         $pageSize = $request->get('pageSize', 99);
 
         /** 获取当前用户信息 */
         $userInfo = $request->userInfo;
-        $birthId  = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        $birthId = $request->get('deliveryId', '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin = new Weixin();
         if ($birthId) {
             $deliveryWhere = ['id' => $birthId, 'is_delete' => 0];
-            $delivery      = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
-            if ( !$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
+            $delivery = $weiXin->queryCommon('t_delivery_result', $deliveryWhere, 'is_born, pregnancy_date');
+            if (!$delivery) self::returnMsg(710001, [], '没有找到对应的胎次信息');
             $pregnancyState = $delivery['is_born'] == 1 ? Constant::PREGNANCY_STATE[0] : Constant::PREGNANCY_STATE[1];
-            $lastMenstrual  = $delivery['pregnancy_date'];
+            $lastMenstrual = $delivery['pregnancy_date'];
         } else {
             $pregnancyState = $userInfo['pregnancy_state'];
-            $lastMenstrual  = $userInfo['last_menstrual'];
+            $lastMenstrual = $userInfo['last_menstrual'];
         }
         $gestationAge = week($lastMenstrual, '', 1);
 
