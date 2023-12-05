@@ -78,6 +78,7 @@ class BiochemicalModel
   report.report_name reportName,
   report.report_type reportType,
   results.report_date reportDate,
+  results.report_time reportTime,
   report.report_code reportCode'
             )
             ->order('results.report_date desc, results.id DESC')
