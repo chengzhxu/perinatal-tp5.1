@@ -294,6 +294,7 @@ class BiochemicalController extends UserInfoController
                         'reportCode' => $value['reportCode'],
                         'reportName' => $value['reportName'],
                         'reportDate' => $value['reportDate'],
+                        'reportTime' => $value['reportTime'],
                     ];
                     $result[$value['reportDate']][$value['reportCode']] = $row;
                 }
