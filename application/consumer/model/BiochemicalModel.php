@@ -80,7 +80,9 @@ class BiochemicalModel
   report.report_type reportType,
   results.report_date reportDate,
   results.report_time reportTime,
-  report.report_code reportCode'
+  report.report_code reportCode,
+  results.user_result_value value,
+  results.value_unit unit'
             )
             ->order('results.report_date desc, results.id DESC')
             ->paginate($pageSize, FALSE, ['page' => $page]);
