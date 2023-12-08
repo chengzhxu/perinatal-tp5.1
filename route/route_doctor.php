@@ -213,6 +213,8 @@ Route::group(
         //撤销复诊打卡
         Route::rule('/revocationVisit', 'doctor/:version.studio/revocationVisit', 'post|options');
 
+        //用户 - 标签类别列表
+        Route::rule('/tagCategories', 'doctor/:version.tags/getTagCategoryList', 'get|options');
         //用户 - 标签列表
         Route::rule('/tags', 'doctor/:version.tags/getTagList', 'get|options');
 

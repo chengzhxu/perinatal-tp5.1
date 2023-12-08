@@ -19,24 +19,33 @@ class TagsController extends UserInfoController
         self::returnMsg(200, $result, '');
     }
 
+    /**
+     * 获取标签分类及对应的标签
+     */
+    public function getTagCategoryList(Request $request)
+    {
+        $result = (new TagsService())->getTagCategoryListAndTags();
+
+        self::returnMsg(200, $result, '');
+    }
 
     /**
      * 操作用户标签
      */
     public function makeConsumerTag(Request $request)
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
-            'tagId'      => input('tagId'),
-            'type'       => input('type')
+            'tagId' => input('tagId'),
+            'type' => input('type')
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
-                'tagId'      => 'require'
+                'tagId' => 'require'
             ]
         );
-        if ( !$validate->check($data)) self::returnMsg(4400);
+        if (!$validate->check($data)) self::returnMsg(4400);
 
         $data['hospitalId'] = $this->userInfo['hospital_id'];
 
@@ -50,16 +59,16 @@ class TagsController extends UserInfoController
      */
     public function makeConsumerTags(Request $request)
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId'),
-            'tagIds'     => input('tagIds')
+            'tagIds' => input('tagIds')
         ];
         $validate = new Validate(
             [
                 'consumerId' => 'require',
             ]
         );
-        if ( !$validate->check($data)) self::returnMsg(4400);
+        if (!$validate->check($data)) self::returnMsg(4400);
 
         $data['hospitalId'] = $this->userInfo['hospital_id'];
 
@@ -74,7 +83,7 @@ class TagsController extends UserInfoController
      */
     public function findTagsByConsumer(Request $request)
     {
-        $data     = [
+        $data = [
             'consumerId' => input('consumerId')
         ];
         $validate = new Validate(
@@ -82,7 +91,7 @@ class TagsController extends UserInfoController
                 'consumerId' => 'require'
             ]
         );
-        if ( !$validate->check($data)) self::returnMsg(4400);
+        if (!$validate->check($data)) self::returnMsg(4400);
 
         $result = (new TagsService())->findTagsByConsumer($data['consumerId'], $this->userInfo['hospital_id']);
 

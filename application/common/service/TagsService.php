@@ -27,6 +27,22 @@ class TagsService
         }
     }
 
+    public function getTagCategoryListAndTags()
+    {
+        $list = (new TagsModel())->getTagCategoryList();
+        $result = [];
+        if (!empty($list)) {
+            foreach ($list as $item) {
+                if (empty($result) || end($result)['categoryId'] != $item['categoryId']) {
+                    $result[] = ['categoryId' => $item['categoryId'], 'categoryName' => $item['categoryName'], 'list' => [['tagId' => $item['tagId'], 'tagName' => $item['tagName'], 'tagIsPrivate' => $item['tagIsPrivate']]]];
+                } else {
+                    $result[count($result) - 1]['list'][] = ['tagId' => $item['tagId'], 'tagName' => $item['tagName'], 'tagIsPrivate' => $item['tagIsPrivate']];
+                }
+            }
+        }
+
+        return $result;
+    }
 
     /**
      * 添加/取消 用户标签
@@ -41,19 +57,19 @@ class TagsService
 
             $model = new Weixin();
             $where = [
-                'id'           => $params['tagId'],
+                'id' => $params['tagId'],
                 'is_effective' => 1
             ];
-            $tag   = $model->queryCommon('t_common_tags', $where, '*');
-            if ( !$tag) return ['code' => 710002, 'smg' => '未找到对应的标签信息'];
+            $tag = $model->queryCommon('t_common_tags', $where, '*');
+            if (!$tag) return ['code' => 710002, 'smg' => '未找到对应的标签信息'];
 
             $ctWhere = [
-                'tag_id'      => $params['tagId'],
+                'tag_id' => $params['tagId'],
                 'consumer_id' => $params['consumerId']
             ];
             if ($tag['is_private'] == 1) $ctWhere['hospital_id'] = $params['hospitalId'];
             if ($type == 0) {         //添加
-                if ( !$model->queryCommon('t_consumer_tags', $ctWhere, 'id')) {
+                if (!$model->queryCommon('t_consumer_tags', $ctWhere, 'id')) {
                     $model->insertCommon('t_consumer_tags', $ctWhere);
                 }
             } else {                  //移除
@@ -86,7 +102,7 @@ class TagsService
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
             $tagIdArr = !empty($params['tagIds']) ? explode(',', $params['tagIds']) : [];
 
-            $model   = new Weixin();
+            $model = new Weixin();
             $ctModel = new ConsumerTagsModel();
             //获取用户原有标签
             $hadSql = "select id, tag_id from t_consumer_tags 
@@ -98,8 +114,8 @@ class TagsService
                 if ($key === FALSE) {             //移除 & 记录log
                     $item = [
                         'consumer_id' => $params['consumerId'],
-                        'tag_id'      => $tag['tag_id'],
-                        'type'        => 1,
+                        'tag_id' => $tag['tag_id'],
+                        'type' => 1,
                     ];
                     $ctModel->del(['id' => $tag['id']]);
                     $model->insertCommon('t_consumer_tags_logs', $item);
@@ -109,9 +125,9 @@ class TagsService
             }
 
             $tagRes = [];
-            if($tagIdArr){
+            if ($tagIdArr) {
                 $tagIds = implode(',', $tagIdArr);
-                $sql    = "select id, is_private from t_common_tags where is_effective = 1 and id in ({$tagIds})";
+                $sql = "select id, is_private from t_common_tags where is_effective = 1 and id in ({$tagIds})";
                 $tagArr = $model->queryBySql($sql);
                 foreach ($tagArr as $_t) {
                     $tagRes[$_t['id']] = $_t;
@@ -123,7 +139,7 @@ class TagsService
                 $tag = !empty($tagRes[$tagId]) ? $tagRes[$tagId] : [];
                 if ($tag) {
                     $item = [
-                        'tag_id'      => $tagId,
+                        'tag_id' => $tagId,
                         'consumer_id' => $params['consumerId']
                     ];
                     if ($tag['is_private'] == 1) $item['hospital_id'] = $params['hospitalId'];
@@ -150,7 +166,7 @@ class TagsService
     public function findTagsByConsumer($consumerId, $hospitalId = 0)
     {
         try {
-            if ( !$consumerId) return [];
+            if (!$consumerId) return [];
 
             $sql = "select t.id, t.name, t.is_private isPrivate from t_common_tags t 
                     inner join t_consumer_tags ct on ct.tag_id = t.id 
