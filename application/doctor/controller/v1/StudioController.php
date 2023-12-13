@@ -568,12 +568,7 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
-//        $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
-//        $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
-//        $total = $studioModel->countMotherListAdmin($data, $where, $base, $raw);
-        $lastsql = (new TestModel())->getLastSql();
-        print_r($lastsql);
-        exit();
+        $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
         $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
 
         $resArray = $result->toArray();
