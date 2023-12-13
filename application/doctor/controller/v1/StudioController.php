@@ -608,6 +608,9 @@ class StudioController extends UserInfoController
                 $row['regTime'] = date('Y-m-d', strtotime($row['regTime']));
 
                 $birthService->initConsumerBirth($row['consumerId'], $row['pregnancyState'], $row['lastMenstrual'], $model);
+                if (!empty($row['clinicalList'])) {
+                    $row['clinicalList'] = explode(',', $row['clinicalList']);
+                }
 
                 if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $row['consumerId'];
                 array_push($idList, $row['consumerId']);
