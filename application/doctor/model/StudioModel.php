@@ -600,6 +600,156 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->select();
     }
 
+    public function selectPatientListAdmin($data, $where, $copy, $raw = ' 1 = 1 ', $hospitalId)
+    {
+        $field = "DISTINCT consumerInfo.id consumerId,
+                userInfo.head_img_url headImgUrl,
+                INSERT (consumerInfo.mobile, 4, 4, '****') mobile,
+                consumerInfo.real_name realName,
+                consumerInfo.height height, 
+                consumerInfo.pregnancy_weight pregnancyWeight,
+                consumerInfo.now_weight nowWeight,
+                consumerInfo.last_menstrual lastMenstrual,
+                consumerInfo.is_evaluation isEvaluation,
+                consumerInfo.group_label groupLabel,
+                consumerInfo.pregnancy_state pregnancyState, 
+                GROUP_CONCAT(DISTINCT tags.name ) tagsName,
+                GROUP_CONCAT(DISTINCT clinical.clinical_tag) clinicalList,
+                consumerInfo.registration_number registrationNumber,
+                consumerInfo.birth_date birthDate,
+                consumerInfo.create_time, 
+                consumerInfo.reg_time regTime,
+                consumerInfo.is_audit isAudit,
+                consumerInfo.audit_time auditTime,
+                consumerInfo.is_vip isVip,
+                IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
+                IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '合理', '增重异常已处理'), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '增重异常未处理', '增重异常已处理')) weightWarningString";
+
+        $presql = Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join(
+                't_attention attention',
+                'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
+            )
+            ->join(
+                '( SELECT id, consumer_id, is_born, pregnancy_date, delivery_time FROM t_delivery_result WHERE is_delete = 0 GROUP BY consumer_id ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC ) `delivery`',
+                '`delivery`.consumer_id = consumerInfo.id',
+                'left'
+            )
+            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 AND IF(delivery.is_born=0,`warning`.delivery_id = `delivery`.id,`warning`.delivery_id = 0) ', 'left')
+            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
+                AND IF(delivery.is_born=0,`warningPush`.delivery_id = `delivery`.id,`warningPush`.delivery_id = 0) 
+                AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
+            ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
+            ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
+            ->join('t_clinical_diagnose clinical', 'clinical.consumer_id=consumerInfo.id AND clinical.is_delete=0', 'left');
+        if ($data['weightStatus'] == 1) {
+            $presql = $presql->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.delivery_id=delivery.id AND weight.is_delete=0', 'left');
+        } else if ($data['weightStatus'] == 2) {
+            $presql = $presql->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.delivery_id=delivery.id AND pweight.is_delete=0 AND pweight.gestation_age=TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'))", 'left');
+        }
+        if ($data['bloodSugarStatus'] == 1) {
+            //从未记录
+            $presql = $presql->join('t_user_record_result bloodRes', "bloodRes.consumer_id=consumerInfo.id AND IF(delivery.is_born=0,`bloodRes`.delivery_id = `delivery`.id,`bloodRes`.delivery_id = 0) AND bloodRes.is_delete=0 AND bloodRes.record_type in ('1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009', '1010', '1011') AND bloodRes.record_value is not NULL", 'left')
+                ->join('t_glucometer_bind gbind', "gbind.consumer_id=consumerInfo.id AND gbind.record_time IS NOT NULL AND IF(delivery.is_born is NULL,1 = 1, IF(delivery.is_born = 0, gbind.record_time>=delivery.pregnancy_date,gbind.record_time>=delivery.delivery_time))", 'left')
+                ->join('t_cgm_fingertip_record fingertip', "fingertip.consumer_id=consumerInfo.id AND fingertip.is_delete=0 AND IF(delivery.is_born is NULL,1 = 1, IF(delivery.is_born = 0, fingertip.record_time>=delivery.pregnancy_date,fingertip.record_time>=delivery.delivery_time))", 'left');
+        } else if ($data['bloodSugarStatus'] == 2) {
+            //本周未记录
+            $presql = $presql->join('t_user_record_result bloodRes', "bloodRes.consumer_id=consumerInfo.id AND IF(delivery.is_born=0,`bloodRes`.delivery_id = `delivery`.id,`bloodRes`.delivery_id = 0) AND bloodRes.is_delete=0 AND bloodRes.record_type in ('1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009', '1010', '1011') AND bloodRes.record_value is not NULL AND bloodRes.record_date >= DATE_ADD(delivery.pregnancy_date,INTERVAL TIMESTAMPDIFF(WEEK, delivery.pregnancy_date, NOW())*7 DAY) ", 'left')
+                ->join('t_glucometer_bind gbind', "gbind.consumer_id=consumerInfo.id AND gbind.record_time IS NOT NULL AND AND gbind.record_time>=DATE_ADD(delivery.pregnancy_date,INTERVAL TIMESTAMPDIFF(WEEK, delivery.pregnancy_date, NOW())*7 DAY) ", 'left')
+                ->join('t_cgm_fingertip_record fingertip', "fingertip.consumer_id=consumerInfo.id AND fingertip.is_delete=0 AND AND fingertip.record_time >= DATE_ADD(delivery.pregnancy_date,INTERVAL TIMESTAMPDIFF(WEEK, delivery.pregnancy_date, NOW())*7 DAY) ", 'left');
+        }
+
+        if ($data['screeningType'] == 1) {
+            $presql = $presql->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id AND `res`.delivery_id = `delivery`.id  and res.is_delete = 0 ', 'left');
+        }
+        if ($data['screeningType'] == 2) {
+            $presql = $presql->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left');
+        }
+        if ($data['screeningType'] == 3) {
+            $presql = $presql->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left');
+        }
+//        if ($data['isVip'] != '') {
+//            $presql = $presql->join('t_consumer_pay_log pays', "pays.consumer_id = consumerInfo.id AND pays.hospital_id = '{$hospitalId}' AND pays.service_time >= NOW() ", 'left');
+//        }
+
+        return $presql
+            ->where(
+                "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
+            )
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                ]
+            )
+            ->where($where)
+            ->where($copy)
+            ->where($raw)
+            ->group('consumerInfo.id')
+            ->order('consumerInfo.id desc')
+            ->field($field)
+            ->paginate($data['pageSize'], FALSE, ['page' => $data['page']]);
+    }
+
+    public function countPatientListAdmin($data, $where, $copy, $raw = ' 1 = 1 ', $hospitalId)
+    {
+        $presql = Db::name('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join(
+                't_attention attention',
+                'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2'
+            )
+            ->join(
+                't_wx_user_info userInfo',
+                'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
+            )
+            ->join(
+                '( SELECT id, consumer_id FROM t_delivery_result WHERE is_delete = 0 GROUP BY consumer_id ORDER BY is_born ASC, delivery_time DESC, pregnancy_date DESC, id DESC ) `delivery`',
+                '`delivery`.consumer_id = consumerInfo.id',
+                'left'
+            );
+        if ($data['weightStatus'] == 1) {
+            $presql = $presql->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.delivery_id=delivery.id AND weight.is_delete=0', 'left');
+        }
+        if ($data['weightStatus'] == 2) {
+            $presql = $presql->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.delivery_id=delivery.id AND pweight.is_delete=0 AND pweight.gestation_age=TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),'%Y-%m-%d'))", 'left');
+        }
+        if ($data['screeningType'] == 1) {
+            $presql = $presql->join('t_ffq_questionnaire_result res', 'res.consumer_id = consumerInfo.id AND `res`.delivery_id = `delivery`.id  and res.is_delete = 0 ', 'left');
+        }
+        if ($data['screeningType'] == 2) {
+            $presql = $presql->join('t_log_evaluation_reject reject', 'reject.consumer_id = consumerInfo.id and reject.is_delete = 0 and reject.op_status = 0 and reject.type = 1', 'left');
+        }
+        if ($data['screeningType'] == 3) {
+            $presql = $presql->join('t_risk_screening_result riskScreening', 'riskScreening.consumer_id = consumerInfo.id and riskScreening.is_delete = 0', 'left');
+        }
+
+        return $presql
+            ->where(
+                "( (attention.`source_type` = 3  AND attention.`attention_source` = {$data['relOutpatientId']}))"
+            )
+            ->where(
+                [
+                    'attention.is_delete' => 0,
+                    'consumerInfo.register_status' => 1,
+                    'consumerInfo.is_delete' => 0,
+                    'consumerInfo.perfect_status' => 1,
+                ]
+            )
+            ->where($where)
+            ->where($copy)
+            ->where($raw)
+            ->field('count(DISTINCT consumerInfo.id) total')
+            ->select();
+    }
+
     public function selectMotherListAdmin($data, $where, $copy, $raw = ' 1 = 1 ', $isMobile = 0)
     {
         $field = "DISTINCT consumerInfo.id consumerId,

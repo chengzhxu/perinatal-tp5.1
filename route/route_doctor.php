@@ -154,6 +154,8 @@ Route::group(
         Route::rule('/motherlist', 'doctor/:version.studio/motherList', 'get|options');
         // 工作室列表 pc
         Route::rule('/motherListAdmin', 'doctor/:version.studio/motherListAdmin', 'get|options');
+        // PC
+        Route::rule('/patientListAdmin', 'doctor/:version.studio/patientListAdmin', 'get|options');
         //医院用户（筛查/工具）权限控制项
         Route::rule('/consumerDictControl', 'doctor/:version.studio/getConsumerDictControl', 'get|options');
         //更新医院用户（筛查/工具）权限控制项

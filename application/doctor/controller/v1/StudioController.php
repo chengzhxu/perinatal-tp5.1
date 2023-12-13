@@ -446,6 +446,229 @@ class StudioController extends UserInfoController
         self::returnMsg(200, $result);
     }
 
+    public function patientListAdmin(Request $request)
+    {
+        if ($this->userInfo['verify_status'] != DocInfoModel::DOCTOR_STATUS_SUC) {
+            self::returnMsg(4409);
+        }
+        $data = [
+            'page' => input('page', 1),
+            'pageSize' => input('pageSize', 15),
+            'search' => input('search'),
+            'group' => input('dictKey') == 'all' ? '' : input('group'),
+            'bloodSugarStatus' => input('bloodSugarState', ''),
+            'screeningType' => input('screeningType', ''),
+            'isVip' => input('isVip', ''),
+            'weightStatus' => input('weightStatus', ''),
+        ];
+        $regTimeStart = $request->get("regTimeStart", '');
+        $regTimeEnd = $request->get("regTimeEnd", '');
+        $pregnancyState = $request->get("pregnancyState", '');
+        $pregnancyPhase = $request->get("pregnancyPhase", '');
+
+        $tagIds = $request->get("tagIds", '');
+
+        $base = [];
+
+        if ($regTimeStart != '') {
+            $base[] = ['consumerInfo.reg_time', '>=', $regTimeStart];
+        }
+        if ($regTimeEnd != '') {
+            $base[] = ['consumerInfo.reg_time', '<=', $regTimeEnd];
+        }
+        if ($pregnancyState != '') {
+            $base[] = ['consumerInfo.pregnancy_state', '=', $pregnancyState];
+        }
+
+        $raw = '1 = 1 ';
+        if ($data['screeningType'] != '') {
+            switch ($data['screeningType']) {
+                case 1 :
+                    $raw .= ' and res.id is not null ';
+                    break;
+                case 2 :
+                    // $base[] = ['consumerInfo.is_evaluation', '=', 1];
+                    $raw .= ' and ((consumerInfo.is_evaluation = 1) or (consumerInfo.is_evaluation = 0 and reject.id is not null))';
+                    /** 组标签 */
+                    if ($data['group'] != NULL) $base[] = ['consumerInfo.group_label', '=', $data['group']];
+                    break;
+                case 3 :
+                    $raw .= ' and riskScreening.id is not null';
+                    if ($data['group'] != NULL) $base[] = ['riskScreening.group_label', '=', $data['group']];
+                    break;
+            }
+        }
+
+        if ($data['weightStatus'] != '') {
+            if ($data['weightStatus'] == 1) {
+                //从未记录
+                $raw .= ' and weight.id is null ';
+            } else if ($data['weightStatus'] == 2) {
+                //本周未记录
+                $raw .= ' and pweight.weight_change is null ';
+            }
+        }
+        if ($data['bloodSugarStatus'] != '') {
+            if ($data['bloodSugarStatus'] == 1) {
+                $raw .= ' AND bloodRes.id is NULL AND gbind.record_time is NULL AND fingertip.id is NULL ';
+            } else if ($data['bloodSugarStatus'] == 2) {
+                $raw .= ' AND bloodRes.id is NULL AND gbind.record_time is NULL AND fingertip.id is NULL AND delivery.is_born = 0 ';
+            }
+        }
+
+        //标签
+        if ($tagIds) {
+            $tagIdArr = explode(',', $tagIds);
+            sort($tagIdArr);
+            $tagIds = implode(',', $tagIdArr);
+            $likeArr = [];
+            foreach ($tagIdArr as $tagId) {
+                $likeArr[] = '%' . $tagId;
+            }
+            $likeStr = implode(',', $likeArr);
+
+            $sql = "SELECT consumer_id FROM (
+                    SELECT consumer_id, GROUP_CONCAT(tag_id ORDER BY tag_id) tag_ids
+                    FROM t_consumer_tags
+                    WHERE tag_id in ({$tagIds})
+                    GROUP BY consumer_id
+                    ) t WHERE tag_ids LIKE '{$likeStr}'";
+
+            $raw .= ' and consumerInfo.id in ( ' . $sql . ' ) ';
+
+            $base[] = ['tags.is_effective', '=', 1];
+        }
+        //VIP
+        if ($data['isVip'] != '') {
+            // 简单点 有定时任务15分钟刷新下状态，所以直接取用户表里的字段isVip
+            if ($data['isVip'] == 1) {
+//                $raw .= ' and pays.consumer_id is not null ';
+                $base[] = ['isVip', '=', 1];
+            } else if ($data['isVip'] == 0) {
+//                $raw .= ' and pays.consumer_id is null ';
+                $base[] = ['isVip', '=', 0];
+            }
+        }
+
+        if ($pregnancyPhase != '') {
+            list($s, $e) = pregnancyPhase($pregnancyPhase);
+            $base[] = ['consumerInfo.last_menstrual', '>', $s];
+            $base[] = ['consumerInfo.last_menstrual', '<=', $e];
+        }
+
+        /** 是否搜索框搜索 */
+        $where = '';
+        if ($data['search'] != NULL) {
+            $where = 'consumerInfo.real_name like "%' . $data['search'] . '%" or consumerInfo.registration_number like "%' . $data['search'] . '%"';
+        }
+
+        $data['hospitalId'] = $this->userInfo['hospital_id'];
+        $data['departmentId'] = $this->userInfo['department_id'];
+        $data['relOutpatientId'] = $this->userInfo['relOutpatientId'];
+
+        $studioModel = new StudioModel();
+        $result = $studioModel->selectPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
+//        $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
+//        $result = $studioModel->selectMotherListAdmin($data, $where, $base, $raw);
+//        $total = $studioModel->countMotherListAdmin($data, $where, $base, $raw);
+        $lastsql = (new TestModel())->getLastSql();
+        print_r($lastsql);
+        exit();
+        $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
+
+        $resArray = $result->toArray();
+        $data1 = $resArray['data'];
+
+        $model = new Weixin();
+        if (!empty($data1)) {
+            $birthService = new BirthService();
+            $idList = [];
+            $pregnantIdList = [];
+            foreach ($data1 as &$row) {
+                $weight = !empty($row['pregnancyWeight']) ? $row['pregnancyWeight'] : $row['nowWeight'];
+                $bmi = '';
+                if ($weight && floatval($row['height']) > 0) $bmi = CalculatUtil::bmi($row['height'], $weight);
+                $row['bmi'] = $bmi;
+                // 根据末次生理期算出孕周，预产期
+                list($weeks, $days) = gestationalWeek($row['lastMenstrual'], '', FALSE);
+                $row['gestationalWeek'] = $weeks . Constant::WEEK_DAY . $days . Constant::DAY;
+                if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+                    $pregnancyStateStr = '非孕期';
+                } else {
+                    $pregnancyStateStr = pregnancyPhaseStr($weeks);
+                }
+                $row['pregnancyStateStr'] = $pregnancyStateStr;
+
+                if ($row['groupLabel'] != '') {
+                    $row['groupLabelString'] = Constant::GROUP_LIST[$row['groupLabel']];
+                } else {
+                    $row['groupLabelString'] = '';
+                }
+
+                if ($row['birthDate'] != NULL) {
+                    $row['age'] = birthday($row['birthDate'], '-');
+                } else {
+                    $row['age'] = NULL;
+                }
+                $row['regTime'] = date('Y-m-d', strtotime($row['regTime']));
+
+                $birthService->initConsumerBirth($row['consumerId'], $row['pregnancyState'], $row['lastMenstrual'], $model);
+
+                if ($row['pregnancyState'] == Constant::PREGNANCY_STATE[1]) $pregnantIdList[] = $row['consumerId'];
+                array_push($idList, $row['consumerId']);
+            }
+
+            $visitNumRes = $studioModel->getVisitNumByConsumers($idList);
+            $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
+            $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
+
+            foreach ($data1 as $item => $value) {
+                $data1[$item]['visitNum'] = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
+                $data1[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
+                $data1[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;
+            }
+        }
+
+        //医院付费患者版
+        $ttzCount = config('app.hospital_consumer_combo_min_ttz');      //下限阈值
+        if (!$ttzCount) $ttzCount = 30;
+        $comboWhere = ['hospital_id' => $this->userInfo['hospital_id'], 'is_enable' => 1];
+        $combo = $model->queryCommon('t_pay_hospital_consumer_combo',
+            $comboWhere,
+            'total_count, use_count');
+
+        $isConsumerComboTtz = 0;            //是否达到阈值
+        $consumerComboTtzCount = 0;            //剩余有效数量
+        if ($combo) {
+            $ttzNum = intval($combo['total_count']) - intval($combo['use_count']);
+            if ($ttzNum <= $ttzCount) {
+                $isConsumerComboTtz = 1;
+                $consumerComboTtzCount = $ttzNum >= 0 ? $ttzNum : 0;
+            }
+        }
+
+        $hospitalConsumerComboRes = [
+            'isConsumerComboTtz' => $isConsumerComboTtz,
+            'consumerComboTtzCount' => $consumerComboTtzCount
+        ];
+
+        //（筛查/工具）模块权限控制
+        $isDictControl = 0;
+        if ((new HospitalControlDictItemModel())->fetchRow(['hospital_id' => $this->userInfo['hospital_id']])) {
+            $isDictControl = 1;
+        }
+
+        // 返回结果
+        $result = [
+            'page' => $page,
+            'data' => $data1,
+            'hospitalConsumerComboRes' => $hospitalConsumerComboRes,
+            'isDictControl' => $isDictControl
+        ];
+
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 获取医院用户（筛查/工具）模块权限控制项
      */

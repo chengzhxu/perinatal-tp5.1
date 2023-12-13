@@ -77,6 +77,8 @@ class CgmService
                             $date = date('Y-m-d H:i:s', floor($record['t'] / 1000));
                             $wx->queryBySql("INSERT IGNORE INTO {$table} (`consumer_id`, `device_id`, `value`, `index`, `trend`, `ast`, `time`, `type`) VALUES ({$consumerId}, '{$device['deviceId']}', {$record['v']}, {$record['i']}, {$record['s']}, {$record['ast']}, '{$date}', '{$type}')");
                         }
+                        //更新t_glucometer_bind 真实同步数据时间 方便其他地方查询
+                        $wx->updateCommon('t_glucometer_bind', ['consumer_id' => $consumerId, 'type' => $type], ['record_time' => date('Y-m-d H:i:s', time())]);
                     }
                 }
             }
@@ -122,6 +124,8 @@ class CgmService
                                 $date = date('Y-m-d H:i:s', floor($record['t'] / 1000));
                                 $wx->queryBySql("INSERT IGNORE INTO {$table} (`consumer_id`, `device_id`, `value`, `index`, `trend`, `ast`, `time`, `type`) VALUES ({$consumerId}, '{$device['deviceId']}', {$record['v']}, {$record['i']}, {$record['s']}, {$record['ast']}, '{$date}', '{$brand['type']}')");
                             }
+                            // 有同步数据 方便其他地方查询
+                            $wx->updateCommon('t_glucometer_bind', ['consumer_id' => $consumerId, 'type' => $brand['type']], ['record_time' => date('Y-m-d H:i:s', time())]);
                         }
                     }
                     //更新更新时间
