@@ -643,9 +643,9 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 AND IF(delivery.is_born=0,`warning`.delivery_id = `delivery`.id,`warning`.delivery_id = 0) ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
                 AND IF(delivery.is_born=0,`warningPush`.delivery_id = `delivery`.id,`warningPush`.delivery_id = 0) 
-                AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
+                AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now()) = warningPush.gestational_week', 'left')
             ->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.is_delete=0 AND IF(delivery.is_born=0,`weight`.delivery_id = `delivery`.id,`weight`.delivery_id = 0) ', 'left')
-            ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, DATE_FORMAT( DATE_ADD( NOW(), INTERVAL 1 DAY ), '%Y-%m-%d' ))", 'left')
+            ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, now())+1", 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
             ->join('t_clinical_diagnose clinical', 'clinical.consumer_id=consumerInfo.id AND clinical.is_delete=0 AND IF(delivery.is_born=0,`clinical`.delivery_id = `delivery`.id,`clinical`.delivery_id = 0) ', 'left');
@@ -715,7 +715,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'left'
             )
             ->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.is_delete=0 AND IF(delivery.is_born=0,`weight`.delivery_id = `delivery`.id,`weight`.delivery_id = 0) ', 'left')
-            ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, DATE_FORMAT( DATE_ADD( NOW(), INTERVAL 1 DAY ), '%Y-%m-%d' ))", 'left')
+            ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, now())+1", 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left');
 
