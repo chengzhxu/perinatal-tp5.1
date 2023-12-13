@@ -459,7 +459,7 @@ class StudioController extends UserInfoController
             'bloodSugarStatus' => input('bloodSugarState', ''),
             'screeningType' => input('screeningType', ''),
             'isVip' => input('isVip', ''),
-            'weightStatus' => input('weightStatus', ''),
+            'weightStatus' => input('weightState', ''),
         ];
         $regTimeStart = $request->get("regTimeStart", '');
         $regTimeEnd = $request->get("regTimeEnd", '');
@@ -505,14 +505,15 @@ class StudioController extends UserInfoController
                 $raw .= ' and weight.id is null ';
             } else if ($data['weightStatus'] == 2) {
                 //本周未记录
-                $raw .= ' and pweight.weight_change is null ';
+                $raw .= ' and weight.id is not null and pweight.id is null AND delivery.is_born = 0 ';
             }
         }
         if ($data['bloodSugarStatus'] != '') {
             if ($data['bloodSugarStatus'] == 1) {
                 $raw .= ' AND bloodRes.id is NULL AND gbind.record_time is NULL AND fingertip.id is NULL ';
             } else if ($data['bloodSugarStatus'] == 2) {
-                $raw .= ' AND bloodRes.id is NULL AND gbind.record_time is NULL AND fingertip.id is NULL AND delivery.is_born = 0 ';
+                // 有记录
+                $raw .= ' AND (bloodRes.id is NOT NULL OR gbind.record_time is NOT NULL OR fingertip.id is NOT NULL) ';
             }
         }
 
@@ -543,10 +544,10 @@ class StudioController extends UserInfoController
             // 简单点 有定时任务15分钟刷新下状态，所以直接取用户表里的字段isVip
             if ($data['isVip'] == 1) {
 //                $raw .= ' and pays.consumer_id is not null ';
-                $base[] = ['isVip', '=', 1];
+                $base[] = ['consumerInfo.is_vip', '=', 1];
             } else if ($data['isVip'] == 0) {
 //                $raw .= ' and pays.consumer_id is null ';
-                $base[] = ['isVip', '=', 0];
+                $base[] = ['consumerInfo.is_vip', '=', 0];
             }
         }
 
@@ -568,6 +569,9 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
+//        $lastsql = (new TestModel())->getLastSql();
+//        print_r($lastsql);
+//        exit();
         $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
         $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
 
