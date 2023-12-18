@@ -569,11 +569,10 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
+        self::returnMsg(200, $result);
         $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
         $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
-        self::returnMsg(200, [
-            'page' => $page,
-            'data' => $result]);
+
         $resArray = $result->toArray();
         $data1 = $resArray['data'];
 
