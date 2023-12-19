@@ -569,13 +569,9 @@ class StudioController extends UserInfoController
 
         $studioModel = new StudioModel();
         $result = $studioModel->selectPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
-        self::returnMsg(200, $result);
-        $total = $studioModel->countPatientListAdmin($data, $where, $base, $raw, $this->userInfo['hospital_id']);
-        $page = getPage($data['page'], $data['pageSize'], $total[0]['total']);
+        $page = getPage($data['page'], $data['pageSize'], $result->total());
 
-        $resArray = $result->toArray();
-        $data1 = $resArray['data'];
-
+        $data1 = $result->items();
         $model = new Weixin();
         if (!empty($data1)) {
             $birthService = new BirthService();
@@ -621,8 +617,10 @@ class StudioController extends UserInfoController
             $visitNumRes = $studioModel->getVisitNumByConsumers($idList);
             $visitSignNumRes = $studioModel->getVisitSignNumByConsumers($idList);
             $screeningNumRes = $studioModel->getScreeningNumByConsumers($pregnantIdList);
+            $weightStatusStr = (new WeightModel())->getWeightStateStr($idList);
 
             foreach ($data1 as $item => $value) {
+                if (!empty($weightStatusStr[$value['consumerId']])) $data1[$item]['weightWarningString'] = $weightStatusStr[$value['consumerId']];
                 $data1[$item]['visitNum'] = isset($visitNumRes[$value['consumerId']]) ? $visitNumRes[$value['consumerId']] : 0;
                 $data1[$item]['visitSignNum'] = isset($visitSignNumRes[$value['consumerId']]) ? $visitSignNumRes[$value['consumerId']] : 0;
                 $data1[$item]['screeningNum'] = isset($screeningNumRes[$value['consumerId']]) ? $screeningNumRes[$value['consumerId']] : 0;

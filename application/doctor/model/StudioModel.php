@@ -603,6 +603,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
     public function selectPatientListAdmin($data, $where, $copy, $raw = ' 1 = 1 ', $hospitalId)
     {
         $field = "DISTINCT consumerInfo.id consumerId,
+                delivery.id deliveryId,
                 userInfo.head_img_url headImgUrl,
                 INSERT (consumerInfo.mobile, 4, 4, '****') mobile,
                 consumerInfo.real_name realName,
@@ -623,7 +624,7 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 consumerInfo.audit_time auditTime,
                 consumerInfo.is_vip isVip,
                 IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 0, 1), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), 2, 1)) weightWarning,
-                IF ( weight.id IS NULL, '未记录', IF ( pweight.id IS NULL, '当前孕周未记录', IF ( warning.weight_warning = 0  OR warning.weight_warning IS NULL, IF (( warningPush.is_push = 0 OR warningPush.is_push IS NULL ), '合理', '增重异常已处理' ), IF (( warningPush.is_push = 0 OR warningPush.is_push IS NULL ), '增重异常未处理', '增重异常已处理' )))) weightWarningString ";
+                IF(warning.weight_warning = 0 or warning.weight_warning is null, if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '合理', '增重异常已处理'), if((warningPush.is_push = 0 OR warningPush.is_push IS NULL), '增重异常未处理', '增重异常已处理')) weightWarningString ";
 
         $presql = Db::name('t_wx_consumer_info')
             ->alias('consumerInfo')
@@ -636,20 +637,20 @@ GROUP BY ill.consumer_id,itemill.item_value1) consumerIllness',
                 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0'
             )
             ->join(
-                '( SELECT id, consumer_id, is_born, pregnancy_date, delivery_time FROM t_delivery_result WHERE is_delete = 0 AND is_born = 0 GROUP BY consumer_id ORDER BY id DESC ) `delivery`',
-                '`delivery`.consumer_id = consumerInfo.id',
+                't_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id AND delivery.is_delete = 0 AND delivery.is_born = 0',
                 'left'
             )
             ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id and warning.is_delete = 0 and warning.op_status = 0 AND IF(delivery.is_born=0,`warning`.delivery_id = `delivery`.id,`warning`.delivery_id = 0) ', 'left')
             ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 
                 AND IF(delivery.is_born=0,`warningPush`.delivery_id = `delivery`.id,`warningPush`.delivery_id = 0) 
                 AND TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now()) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.is_delete=0 AND IF(delivery.is_born=0,`weight`.delivery_id = `delivery`.id,`weight`.delivery_id = 0) ', 'left')
-            ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, now())+1", 'left')
             ->join('t_consumer_tags consumer_tag', 'consumer_tag.consumer_id = consumerInfo.id ', 'left')
             ->join('t_common_tags tags', 'tags.id = consumer_tag.tag_id ', 'left')
             ->join('t_clinical_diagnose clinical', 'clinical.consumer_id=consumerInfo.id AND clinical.is_delete=0 AND IF(delivery.is_born=0,`clinical`.delivery_id = `delivery`.id,`clinical`.delivery_id = 0) ', 'left');
-
+        if ($data['weightStatus'] != '') {
+            $presql = $presql->join('t_consumer_weight weight', 'weight.consumer_id=consumerInfo.id AND weight.is_delete=0 AND IF(delivery.is_born=0,`weight`.delivery_id = `delivery`.id,`weight`.delivery_id = 0) ', 'left');
+//                ->join('t_consumer_pregnancy_weight pweight', "pweight.consumer_id=consumerInfo.id AND pweight.is_delete=0 AND pweight.weight_change IS NOT NULL AND IF(delivery.is_born=0,`pweight`.delivery_id = `delivery`.id,`pweight`.delivery_id = 0) AND pweight.gestation_age = TIMESTAMPDIFF( WEEK, consumerInfo.last_menstrual, now())+1", 'left');
+        }
         if ($data['bloodSugarStatus'] != '') {
             //从未记录
             $presql = $presql->join('t_user_record_result bloodRes', "bloodRes.consumer_id=consumerInfo.id AND IF(delivery.is_born=0,`bloodRes`.delivery_id = `delivery`.id,`bloodRes`.delivery_id = 0) AND bloodRes.is_delete=0 AND bloodRes.record_type in ('1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009', '1010', '1011') AND bloodRes.record_value is not NULL", 'left')

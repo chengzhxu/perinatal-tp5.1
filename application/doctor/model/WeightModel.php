@@ -138,6 +138,24 @@ class WeightModel
             ->count();
     }
 
+    public function getWeightStateStr($idList)
+    {
+        $res = Db::table('t_wx_consumer_info')
+            ->alias('consumerInfo')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id AND delivery.is_delete = 0 AND delivery.is_born = 0', 'left')
+            ->join('t_consumer_weight weight', "weight.consumer_id = consumerInfo.id AND weight.is_delete = 0 AND IF(delivery.is_born=0,weight.delivery_id=delivery.id,weight.delivery_id=0)", 'left')
+            ->join('t_consumer_pregnancy_weight pweight', 'pweight.consumer_id = consumerInfo.id AND pweight.is_delete = 0 AND pweight.op_status = 0 AND pweight.delivery_id = delivery.id AND pweight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now())+1', 'left')
+            ->whereIn('consumerInfo.id', $idList)
+            ->field("consumerInfo.id consumerId, IF(weight.id IS NULL,'未记录',IF(delivery.id IS NOT NULL AND pweight.weight_change IS NULL,'本孕周未记录','')) statusStr")
+            ->group('consumerInfo.id')
+            ->select();
+        $result = [];
+        foreach ($res as $r) {
+            $result[$r['consumerId']] = $r['statusStr'];
+        }
+        return $result;
+    }
+
     public function getPregnancyWeight($idList)
     {
 
