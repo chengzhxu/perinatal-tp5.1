@@ -78,7 +78,7 @@ class DocInfoModel extends Model
             ->alias('doctorInfo')
             ->join('t_wx_user_info userInfo', 'doctorInfo.user_id = userInfo.id')
             ->where(['doctorInfo.id' => $doctorId, 'doctorInfo.is_delete' => 0, 'userInfo.is_delete' => 0])
-            ->field('doctorInfo.id,userInfo.openid,doctorInfo.verify_status')
+            ->field('doctorInfo.id,userInfo.openid,doctorInfo.verify_status,doctorInfo.mobile')
             ->find();
     }
 }

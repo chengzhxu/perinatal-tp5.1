@@ -459,7 +459,8 @@ Route::group(['name' => ':version/doctor/job'], function () {
     Route::rule('cgmSyncJob', 'doctor/:version.job/cgmSyncJob', 'get|options');
     // cgm血糖异常推送
     Route::rule('cgmWarningPushJob', 'doctor/:version.job/cgmWarningPushJob', 'get|options');
-
+    //批量处理 注册将围产医生注册为布谷医生
+    Route::rule('registerMidDoc', 'doctor/:version.job/registerMidDocAccount', 'get|options');
 })->middleware('log');
 
 // permissions

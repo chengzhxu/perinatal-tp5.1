@@ -11,6 +11,7 @@ namespace app\admin\controller\v1;
 use app\admin\model\DocInfoModel;
 use app\admin\model\HospitalModel;
 use app\common\model\Weixin;
+use app\common\service\MiddleService;
 use app\utils\AdminSend;
 use app\utils\CommonUtil;
 use think\Controller;
@@ -62,11 +63,11 @@ class DocInfoController extends Controller
 
         if ($name || $mobile || $type || $hospital || $startTime) {
             if ($name) {
-                array_push($where, ['twdi.real_name', 'like', "%".$name."%"]);
+                array_push($where, ['twdi.real_name', 'like', "%" . $name . "%"]);
             }
 
             if ($mobile) {
-                array_push($where, ['twdi.mobile', 'like', "%".$mobile."%"]);
+                array_push($where, ['twdi.mobile', 'like', "%" . $mobile . "%"]);
             }
 
             if ($type && $type != -1) {
@@ -74,7 +75,7 @@ class DocInfoController extends Controller
             }
 
             if ($hospital) {
-                array_push($where, ['th.name ', 'like', "%".$hospital."%"]);
+                array_push($where, ['th.name ', 'like', "%" . $hospital . "%"]);
             }
 
             if ($startTime && $endTime) {
@@ -133,7 +134,8 @@ class DocInfoController extends Controller
         $res = subSendCustomMsg($doc['openid'], $content, 0);
         trace('认证通过发送客服消息...');
         trace($res);
-
+        //注册布谷医生
+        (new MiddleService())->registerDocToMid($doc['mobile']);
         self::returnMsg();
     }
 
@@ -152,9 +154,9 @@ class DocInfoController extends Controller
         $data['create_by'] = $userInfo['userId'];
         $validate = new Validate(
             [
-                'doctorId'      => 'require',
+                'doctorId' => 'require',
                 'refusedString' => 'require',
-                'create_by'     => 'require',
+                'create_by' => 'require',
             ]
         );
         if (!$validate->check($data)) {
@@ -168,7 +170,7 @@ class DocInfoController extends Controller
         model('Weixin')->updateCommon(
             't_wx_doctor_info',
             [
-                'id'        => $data['doctorId'],
+                'id' => $data['doctorId'],
                 'is_delete' => 0,
             ],
             ['verify_status' => DocInfoModel::DOCTOR_STATUS_FAIL]
@@ -181,9 +183,9 @@ class DocInfoController extends Controller
                 'is_delete' => 0,
             ],
             [
-                'refuse_time'   => date('Y-m-d H:i:s', time()),
+                'refuse_time' => date('Y-m-d H:i:s', time()),
                 'refuse_string' => $data['refusedString'],
-                'refuse_by'     => $data['create_by'],
+                'refuse_by' => $data['create_by'],
             ]
         );
         $content = querySendMsg($doc['openid'], ['push_type' => 5, 'wechat_code' => 1]);

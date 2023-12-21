@@ -22,6 +22,7 @@ use app\common\repo\WxConsumerInfoRepo;
 use app\common\service\BloodSugarService;
 use app\common\service\EvaluationService;
 use app\common\service\EventService;
+use app\common\service\MiddleService;
 use app\common\service\WeightService;
 use app\consumer\command\WeightPushDataCommand;
 use app\consumer\model\BloodSugarModel;
@@ -1117,5 +1118,20 @@ class JobController
             }
         }
         exit();
+    }
+
+    /*
+     * 给围产医生创建布谷医生账号
+     */
+    public function registerMidDocAccount(Request $request)
+    {
+        $wx = new Weixin();
+        $list = $wx->queryBySql("select mobile from t_wx_doctor_info where bugu_id = 0 and verify_status = 3 and mobile is not null and is_delete = 0");
+        if (!empty($list)) {
+            $mid = new MiddleService();
+            foreach ($list as $item) {
+                $mid->registerDocToMid($item['mobile']);
+            }
+        }
     }
 }
