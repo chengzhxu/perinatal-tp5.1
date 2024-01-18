@@ -73,7 +73,7 @@ class DataShowModel
             hospital_name hospitalName, 
             hospital_type hospitalType,
             outpatient_name outpatientName,
-            max(report_total) - min(report_total) reportTotal,
+            max(report_total) reportTotal,
             max(report_total) - min(report_total) increaseReportNum,
             max(verify_doctor_num) - min(verify_doctor_num) verifyDoctorNum,
             max(reg_consumer_num) regConsumerNum,
@@ -101,10 +101,10 @@ class DataShowModel
         $where = [
             'hospitalOutpatient.is_delete' => 0,
             'hospitalOutpatient.op_status' => 0,
-            'hospital.op_status'           => 0,
-            'hospital.is_delete'           => 0,
-            'outpatient.op_status'         => 0,
-            'outpatient.is_delete'         => 0,
+            'hospital.op_status' => 0,
+            'hospital.is_delete' => 0,
+            'outpatient.op_status' => 0,
+            'outpatient.is_delete' => 0,
         ];
         if ($hospitalId) $where['hospital.id'] = $hospitalId;
 
@@ -129,8 +129,8 @@ class DataShowModel
                 [
                     'hospitalOutpatient.is_delete' => 0,
                     'hospitalOutpatient.op_status' => 0,
-                    'doctorInfo.verify_status'     => DocInfoModel::DOCTOR_STATUS_SUC,
-                    'record.is_delete'             => 0,
+                    'doctorInfo.verify_status' => DocInfoModel::DOCTOR_STATUS_SUC,
+                    'record.is_delete' => 0,
                 ]
             )
             ->field('hospitalOutpatient.id hospitalOutpatientId, min(record.verify_time) verifyTime, count(DISTINCT doctorInfo.id) num')
@@ -236,8 +236,8 @@ class DataShowModel
             ->where(
                 [
                     'attention.source_type' => 3,
-                    'attention.user_type'   => 2,
-                    'attention.is_delete'   => 0,
+                    'attention.user_type' => 2,
+                    'attention.is_delete' => 0,
                 ]
             )
             ->where($where)
