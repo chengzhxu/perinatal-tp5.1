@@ -57,10 +57,10 @@ class EvaluationController extends Controller
      */
     public function index(Request $request, EvaluationService $evaluationService, WeightService $weightService, PushService $pushService)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $data      = $request->param();
+        $data = $request->param();
         $questions = isset($data['questionList']) ? $data['questionList'] : [];
 
         // 1.获取孕妇基本信息
@@ -71,7 +71,7 @@ class EvaluationController extends Controller
         }
 
         //记录用时
-        if ( !empty($data['beginTime'])) {
+        if (!empty($data['beginTime'])) {
             $endTime = !empty($data['endTime']) ? $data['endTime'] : date('Y-m-d H:i:s');
             LogHandleModel::evaluationTime('gdm', $data['beginTime'], $consumerId, $endTime, $userInfo['birthId'], 1);
         }
@@ -90,22 +90,22 @@ class EvaluationController extends Controller
         //更新胎次组别
         $deliverySet = ['group_label' => $groupItem];
         if ($births) {
-            $consumer->births      = $births;
+            $consumer->births = $births;
             $deliverySet['births'] = $births;
         }
 
         // 3.更新数据
-        $consumer->group_label   = $groupItem;
+        $consumer->group_label = $groupItem;
         $consumer->is_evaluation = 1;
-        $consumer->is_audit      = 0;
+        $consumer->is_audit = 0;
         $consumer->save();
 
         (new Weixin())->updateCommon('t_delivery_result', ['id' => $userInfo['birthId']], $deliverySet);
 
         // 判断是否发生ogtt模板消息
         (new EventService())->sendEvent('check_ogtt',
-            ['consumerId'    => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
-             'lastMenstrual' => $consumer->last_menstrual
+            ['consumerId' => $consumerId, 'isSendOgtt' => $consumer->is_send_ogtt,
+                'lastMenstrual' => $consumer->last_menstrual
             ], $userInfo['birthId']
         );
 
@@ -131,15 +131,15 @@ class EvaluationController extends Controller
         $keyword2 = $groupItem ? WxConsumerInfoModel::GROUP_LABELS[$groupItem] : '低危组';
         switch ($groupItem) {
             case WxConsumerInfoModel::HIGH_RISK_GROUP:      //高危 - 红色
-                $keyword2             = '妊娠期糖尿病高危人群';
+                $keyword2 = '妊娠期糖尿病高危人群';
                 $colorArr['keyword2'] = '#d71345';
                 break;
             case WxConsumerInfoModel::LOW_RISK_GROUP:      //低危 - 绿色
-                $keyword2             = '妊娠期糖尿病低危人群';
+                $keyword2 = '妊娠期糖尿病低危人群';
                 $colorArr['keyword2'] = '#45b97c';
                 break;
             case WxConsumerInfoModel::DISEASE_GROUP:      //疾病组 - 黄色
-                $keyword2             = '妊娠期糖尿病疾病组';
+                $keyword2 = '妊娠期糖尿病疾病组';
                 $colorArr['keyword2'] = '#ffd400';
                 break;
             case WxConsumerInfoModel::OTHER_DISEASE_GROUP:      //疾病组 - 黄色
@@ -147,15 +147,16 @@ class EvaluationController extends Controller
                 break;
         }
         $redisMsgKey = sprintf(Constant::SCREENING_REPORT_TEMPLATE_MESSAGE, $consumerId);
-        $message     = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
-        $array       = [
+        $message = Cache::store('redis')->get($redisMsgKey) ? Cache::store('redis')->get($redisMsgKey) : '请耐心等待，医生将根据具体情况进行下一步指导。';
+        $array = [
             'keyword1' => date('Y-m-d H:i'),
             'keyword2' => 'GDM - 【' . $keyword2 . '】',
             'keyword3' => $message,
 //            'keyword4' => '待出报告',
 //            'remark'   => $message
         ];
-        $url         = Constant::CONSUMER_MY_REPORT_URL;
+        // 修改为做完问卷跳转到通知中心
+        $url = "/notice";
         BaseUtil::sendInterventionInfo($array, $userInfo['openid'], 1, Constant::SCREENING_REPORT_TEMPLATE, $consumerId, $url, $colorArr);
         Cache::store('redis')->rm($redisMsgKey);
 
@@ -169,10 +170,10 @@ class EvaluationController extends Controller
      */
     public function getEvaluationInfo(Request $request, RiskScreeningService $riskScreeningService)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
-        $birthId    = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        $birthId = $request->get('deliveryId', '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         // 2.获取答案列表
         $flagArr = [0, 1, 2];
@@ -182,12 +183,12 @@ class EvaluationController extends Controller
         }
 
         //妊娠胎数
-        $questionCodeArr    = array_column($answers, 'questionCode');
+        $questionCodeArr = array_column($answers, 'questionCode');
         $birthsQuestionCode = [4101, 4102, 4103];
-        if ( !array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']) {
+        if (!array_intersect($questionCodeArr, $birthsQuestionCode) && $userInfo['births']) {
             $answers[] = [
                 'questionCode' => 4100 + $userInfo['births'],
-                'answer'       => "1"
+                'answer' => "1"
             ];
         }
 
@@ -212,7 +213,7 @@ class EvaluationController extends Controller
      */
     public function indexResult(Request $request, EvaluationService $evaluationService)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         // 1.获取孕妇基本信息
@@ -221,16 +222,16 @@ class EvaluationController extends Controller
             self::returnMsg(5601);
         }
 
-        $txt              = '';
-        $keyword          = [];
+        $txt = '';
+        $keyword = [];
         $evaluationResult = $evaluationService->getResult($consumer);
-        if ( !empty($evaluationResult)) {
-            $txt     = $evaluationResult->evaluation_txt;
+        if (!empty($evaluationResult)) {
+            $txt = $evaluationResult->evaluation_txt;
             $keyword = $evaluationResult->evaluation_keyword;
         }
 
         $data['evaluation'] = [
-            'txt'     => $txt,
+            'txt' => $txt,
             'keyword' => $keyword,
         ];
 
@@ -251,7 +252,7 @@ class EvaluationController extends Controller
         $userInfo = $request->userInfo;
 
         $evaluationModel = new EvaluationModel();
-        $rejectedReason  = $evaluationModel->queryRejectedReason($userInfo, 1);
+        $rejectedReason = $evaluationModel->queryRejectedReason($userInfo, 1);
 
         self::returnMsg(200, $rejectedReason);
     }
@@ -267,7 +268,7 @@ class EvaluationController extends Controller
     private function deleteEvaluationInfo($consumerId, $birthId)
     {
         $weiXin = new Weixin();
-        $count  = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
+        $count = $weiXin->countCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0]);
         if ($count > 0) {
             // 删除 t_answer 问卷答案表数据
             $weiXin->updateCommon('t_answer', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], ['is_delete' => 1]);
