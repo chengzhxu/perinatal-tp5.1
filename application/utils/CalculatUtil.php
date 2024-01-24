@@ -38,7 +38,7 @@ class CalculatUtil
         if (empty($height) || empty($weight)) {
             return 0;
         }
-        
+
         $height = $height > 100 ? $height / 100 : $height;
 
         return round($weight / ($height * $height), 2);
@@ -65,7 +65,8 @@ class CalculatUtil
      * @datetime 2019/7/29 0:49
      *
      */
-    public static function  dailylcal($height, $bmi, $lastMenstrual,$itemValue = 0, $currentDate = '', $pregnancyState = 0) {
+    public static function dailylcal($height, $bmi, $lastMenstrual, $itemValue = 0, $currentDate = '', $pregnancyState = 0)
+    {
         if ($currentDate != '') {
             $week = week($lastMenstrual, strtotime($currentDate), 1);
         } else {
@@ -74,18 +75,18 @@ class CalculatUtil
 
         $standardWeight = $height - 105;
         $value = 1;
-        if($bmi < 18.5) {
+        if ($bmi < 18.5) {
             $result = $standardWeight * (35 + $itemValue) * $value;
 
-        } else if (18.5 <= $bmi && $bmi < 24){
+        } else if (18.5 <= $bmi && $bmi < 24) {
 
             $result = $standardWeight * ((35 + $itemValue) * $value - ($bmi - 18.5) * round((10 / 11), 3));
-        } else if(24 <= $bmi && $bmi < 28) {
+        } else if (24 <= $bmi && $bmi < 28) {
 
             $result = $standardWeight * ((30 + $itemValue) * $value - ($bmi - 24) * 1.25);
-        } else if(28 <= $bmi && $bmi <= 32) {
+        } else if (28 <= $bmi && $bmi <= 32) {
             $result = $standardWeight * ((25 + $itemValue) * $value - ($bmi - 28) * 1.25);
-        } else if($bmi > 32){
+        } else if ($bmi > 32) {
             $result = $standardWeight * (20 + $itemValue) * $value;
         }
 
@@ -106,10 +107,13 @@ class CalculatUtil
         return $result;
     }
 
-    public static function dailylTargetCal($daily)
+    /**
+     * 可以计算膳食指导或者医学减重的模版值，默认是膳食指导的
+     */
+    public static function dailylTargetCal($daily, $type = 'intervention_template')
     {
         /** 计算相应的干预指导模板值 */
-        $value = InterventionTemplateUtil::calculateTempValue($daily);
+        $value = InterventionTemplateUtil::calculateTempValue($daily, $type);
 
         if ($value != null && !empty($value)) {
             if (is_array($value) && count($value) == 2) {
@@ -150,44 +154,45 @@ class CalculatUtil
      *    i.拐点高限2，低限0.5（高y=(1/6)x    低y=(1/24)x    0<=x<13）
      *    ii.终点高限9，低限5 (高 y=(1/4)x-1    低y=(9x-80)/56    13<=x<=40 )
      */
-    public static function curve($bmi) {
+    public static function curve($bmi)
+    {
         // 定义空数组，返回结果为
-        $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT,Constant::BEFORE_HIGHESTWEIGHT, Constant::BEFORE_MIDLINEWEIGHT);
-        if($bmi < 18.5) {
+        $result = self::calculationCurve(Constant::BEFORE_LOWESTWEIGHT, Constant::BEFORE_HIGHESTWEIGHT, Constant::BEFORE_MIDLINEWEIGHT);
+        if ($bmi < 18.5) {
             // 0 - 周13
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (12 / 27) * $x - (95 / 18), 2),
-                    'highestweight' => number_format( (16 / 27) * $x - (154 / 27),2),
-                    'midlineWeight' => number_format( 0.51 * ($x - 13) + 1.25,2)
+                    'lowestweight' => number_format((12 / 27) * $x - (95 / 18), 2),
+                    'highestweight' => number_format((16 / 27) * $x - (154 / 27), 2),
+                    'midlineWeight' => number_format(0.51 * ($x - 13) + 1.25, 2)
                 ];
             }
-        }else if(18.5<= $bmi && $bmi < 24){
+        } else if (18.5 <= $bmi && $bmi < 24) {
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (11 / 27) * $x - (259 / 54), 2),
-                    'highestweight' => number_format( (14 / 27) * $x - (128 / 27),2),
-                    'midlineWeight' => number_format( 0.42 * ($x - 13) + 1.25,2)
+                    'lowestweight' => number_format((11 / 27) * $x - (259 / 54), 2),
+                    'highestweight' => number_format((14 / 27) * $x - (128 / 27), 2),
+                    'midlineWeight' => number_format(0.42 * ($x - 13) + 1.25, 2)
                 ];
             }
-        } else if(24 <= $bmi && $bmi < 28) {
+        } else if (24 <= $bmi && $bmi < 28) {
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight'  => number_format( (13 / 54) * $x - (71 / 27),2),
-                    'highestweight' => number_format( (19 / 54) * $x - (139 / 54),2),
-                    'midlineWeight' => number_format( 0.28 * ($x - 13) + 1.25,2)
+                    'lowestweight' => number_format((13 / 54) * $x - (71 / 27), 2),
+                    'highestweight' => number_format((19 / 54) * $x - (139 / 54), 2),
+                    'midlineWeight' => number_format(0.28 * ($x - 13) + 1.25, 2)
                 ];
             }
-        } else if(28 <= $bmi){
+        } else if (28 <= $bmi) {
             for ($x = 14; $x <= 40; $x++) {
                 $result[] = [
                     'week' => $x,
-                    'lowestweight' =>  number_format( (1 / 6) * $x - (5 / 3), 2),
-                    'highestweight' => number_format( (7 / 27) * $x - (37 / 27), 2),
-                    'midlineWeight' => number_format( 0.22 * ($x - 13) + 1.25,2)
+                    'lowestweight' => number_format((1 / 6) * $x - (5 / 3), 2),
+                    'highestweight' => number_format((7 / 27) * $x - (37 / 27), 2),
+                    'midlineWeight' => number_format(0.22 * ($x - 13) + 1.25, 2)
                 ];
             }
         }
@@ -206,13 +211,14 @@ class CalculatUtil
      * @datetime 2019/7/29 12:49
      *
      */
-    private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight, $formula_before_midlineweight) {
+    private static function calculationCurve($formula_before_lowestweight, $formula_before_highestweight, $formula_before_midlineweight)
+    {
         for ($x = 0; $x < 14; $x++) {
             $result[] = [
                 'week' => $x,
-                'lowestweight' => number_format( $formula_before_lowestweight * $x , 2),
-                'highestweight' => number_format( $formula_before_highestweight * $x ,2),
-                'midlineWeight' => number_format( $formula_before_midlineweight * $x ,2)
+                'lowestweight' => number_format($formula_before_lowestweight * $x, 2),
+                'highestweight' => number_format($formula_before_highestweight * $x, 2),
+                'midlineWeight' => number_format($formula_before_midlineweight * $x, 2)
             ];
         }
 
@@ -229,12 +235,13 @@ class CalculatUtil
      * @datetime 2019/7/29 8:08
      *
      */
-    public static function gestationalWeek($last_menstruation) {
-       $day1 = strtotime($last_menstruation);
-       //当前时间
-       $day2 = time();
+    public static function gestationalWeek($last_menstruation)
+    {
+        $day1 = strtotime($last_menstruation);
+        //当前时间
+        $day2 = time();
 
-       return round ( round(($day2 - $day1) / Constant::TWO_HOURS) / 7);
+        return round(round(($day2 - $day1) / Constant::TWO_HOURS) / 7);
     }
 
 
@@ -249,7 +256,7 @@ class CalculatUtil
      */
     public static function expectedDate($last_menstrual)
     {
-        return date('Y-m-d',strtotime('+30 days',strtotime($last_menstrual)));
+        return date('Y-m-d', strtotime('+30 days', strtotime($last_menstrual)));
     }
 
     /**
@@ -278,7 +285,7 @@ class CalculatUtil
             $heat = 0;
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
-                    $heat+=$v;
+                    $heat += $v;
                 } else {
                     $v = $v == '' ? 0 : $v;
                     $eachMeal[$k] += $v;
@@ -292,14 +299,14 @@ class CalculatUtil
         $food = [];
 
         $template = [
-            'valley_potato'   => [],
-            'milk_class'      => [],
-            'meat_egg_class'  => [],
-            'bean_class'      => [],
+            'valley_potato' => [],
+            'milk_class' => [],
+            'meat_egg_class' => [],
+            'bean_class' => [],
             'vegetable_class' => [],
-            'fruit_class'     => [],
-            'oil_class'       => [],
-            'nuts_class'      => [],
+            'fruit_class' => [],
+            'oil_class' => [],
+            'nuts_class' => [],
         ];
 
         $heat = 0;
@@ -383,7 +390,7 @@ class CalculatUtil
             $heat = 0;
             foreach ($value as $k => $v) {
                 if ($k == 'total') {
-                    $heat+=$v;
+                    $heat += $v;
                 } else {
                     $v = $v == '' ? 0 : $v;
                     $totalArray[$k] += $v;
@@ -420,12 +427,24 @@ class CalculatUtil
         $mapper = [];
         foreach ($radio as $item => $value) {
             switch ($item) {
-                case 'breakfast': $mapper['breakfastKcal'] = $value;break;
-                case 'early_plus': $mapper['breakfastPlusKcal'] = $value;break;
-                case 'lunch': $mapper['lunchKcal'] = $value;break;
-                case 'middle_plus': $mapper['lunchPlusKcal'] = $value;break;
-                case 'dinner': $mapper['dinnerKcal'] = $value;break;
-                case 'evening_plus': $mapper['dinnerPlusKcal'] = $value;break;
+                case 'breakfast':
+                    $mapper['breakfastKcal'] = $value;
+                    break;
+                case 'early_plus':
+                    $mapper['breakfastPlusKcal'] = $value;
+                    break;
+                case 'lunch':
+                    $mapper['lunchKcal'] = $value;
+                    break;
+                case 'middle_plus':
+                    $mapper['lunchPlusKcal'] = $value;
+                    break;
+                case 'dinner':
+                    $mapper['dinnerKcal'] = $value;
+                    break;
+                case 'evening_plus':
+                    $mapper['dinnerPlusKcal'] = $value;
+                    break;
             }
         }
 
@@ -450,5 +469,25 @@ class CalculatUtil
 
         // 否则为正常
         return 1;
+    }
+
+    /**
+     * 医学减重相关计算
+     */
+
+
+    /**
+     * 计算减重的热卡
+     */
+    public static function dailyLcalorLoseWeight($sex, $weight, $height, $age, $level)
+    {
+        // sex 1 男； 2 女
+        // 计算静息代谢率
+        $value = 10 * $weight + 6.25 * $height - 5 * $age + ($sex == 1 ? 5 : -161);
+        // 计算每日代谢的热量
+        $value *= $level;
+        // 就近取食物交换份热卡
+        $value = self::dailylTargetCal($value, 'lose_weight_template');
+        return $value;
     }
 }

@@ -33,10 +33,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 保存医院自定义食谱
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-03-02 16:56:30
      * @name time
-     * @param Request $request
      */
     public function saveRecipeTemplate(Request $request)
     {
@@ -89,10 +89,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 设置GDM默认食谱模板
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-03-02 17:43:30
      * @name time
-     * @param Request $request
      */
     public function setDefaultTemplate(Request $request)
     {
@@ -133,10 +133,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 删除食谱模板
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-03-03 13:53:30
      * @name time
-     * @param Request $request
      */
     public function delRecipeTemplate(Request $request)
     {
@@ -162,10 +162,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 食谱列表
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-03-03 13:50:30
      * @name time
-     * @param Request $request
      */
     public function recipeList(Request $request)
     {
@@ -177,7 +177,7 @@ class RecipeController extends UserInfoController
         $category = $request->get('category', '');
 
         $recipeModel = new RecipeModel();
-        $data = $recipeModel->recipeList($calorie, $title, $category, $this->userInfo['relOutpatientId'],$page, $pageSize);
+        $data = $recipeModel->recipeList($calorie, $title, $category, $this->userInfo['relOutpatientId'], $page, $pageSize);
 
         $resArray = $data->toArray();
         $dataList = $resArray['data'];
@@ -194,10 +194,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 获取自定义食谱信息
      *
+     * @param Request $request
      * @author   zhd
      * @date 2021-03-08 17:09:30
      * @name time
-     * @param Request $request
      */
     public function customRecipeTemplate($hotCardValue)
     {
@@ -209,10 +209,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date 获取食谱详情
      * @param
      * @name time
+     * @author   zhd
+     * @date 获取食谱详情
      */
     public function recipeInfo(Request $request)
     {
@@ -241,10 +241,10 @@ class RecipeController extends UserInfoController
     /**
      * 方法描述 获取分类内容标题
      *
-     * @author   zhd
-     * @date 2021-03-31 17:51:30
      * @param $request
      * @name time
+     * @author   zhd
+     * @date 2021-03-31 17:51:30
      */
     public function getCategoryItem(Request $request)
     {
@@ -258,7 +258,7 @@ class RecipeController extends UserInfoController
         switch ($category) {
             case 'system' :
 
-                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue', 'template_type desc');
+                $result = $bloodSugarModel->selectCommon('t_nutrition_distribution', ['is_delete' => 0, 'type' => ''], 'template_type title, id templateId, "gdm" as "category", template_type hotCardValue', 'template_type desc');
                 break;
 
             default:

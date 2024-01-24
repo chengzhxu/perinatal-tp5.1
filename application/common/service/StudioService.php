@@ -190,15 +190,15 @@ class StudioService
     }
 
 
-    public function hotCardTemplate($hotCardValue)
+    public function hotCardTemplate($hotCardValue, $type = '')
     {
         /** 查询缓存 */
-        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue));
+        $temp = Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $type, $hotCardValue));
         if ($temp == NULL || $temp == FALSE) {
             $weiXin = new Weixin();
             $distribution = $weiXin->queryCommon(
                 't_nutrition_distribution',
-                ['template_type' => $hotCardValue, 'is_delete' => 0],
+                ['template_type' => $hotCardValue, 'is_delete' => 0, 'type' => $type],
                 'distribution_list distributionList,weight_ratio weightRatio,recipe recipe, old_recipe oldRecipe'
             );
             if (!empty($distribution)) {
@@ -215,7 +215,7 @@ class StudioService
 
                 /** 添加入缓存 */
                 Cache::store('redis')->set(
-                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $hotCardValue),
+                    sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $type, $hotCardValue),
                     $distribution,
                     43200
                 );
@@ -1039,7 +1039,7 @@ class StudioService
         $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
         // 获取当前孕周
         /** 计算相应的干预指导模板值 */
-        $value = InterventionTemplateUtil::calculateTempValue($kcal);
+        $value = InterventionTemplateUtil::calculateTempValue($kcal, 'intervention_template');
         if ($value != NULL && !empty($value)) {
             if (is_array($value) && count($value) == 2) {
                 $value1 = $kcal - $value[0]['item_value'];

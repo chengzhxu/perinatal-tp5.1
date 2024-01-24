@@ -49,16 +49,16 @@ class InterventionController extends Controller
     public function queryConsumerInterventionInfo(Request $request, InterventionService $interventionService)
     {
 
-        $userInfo       = $request->userInfo;
+        $userInfo = $request->userInfo;
         $interventionId = $request->get('interventionId', '');
         if ($interventionId == '') {
             self::returnMsg(4400);
         }
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($userInfo['id']);
-        $birthId           = $request->get('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        $consumerInfo = $interventionModel->selectConsumerInfo($userInfo['id']);
+        $birthId = $request->get('deliveryId', '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $result = $interventionService->getInterventionInfo(['interventionId' => $interventionId, 'consumerId' => $userInfo['id']], $consumerInfo, TRUE, $birthId);
         $interventionService->nextWeightRatioAndList($interventionId, $result);
@@ -77,13 +77,13 @@ class InterventionController extends Controller
     public function queryConsumerInterventionInfoOld(Request $request)
     {
         $userInfo = $request->userInfo;
-        $data     = [
+        $data = [
             'interventionId' => input('interventionId'),
         ];
-        $birthId  = input('deliveryId', '');
-        if(!is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        $birthId = input('deliveryId', '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
-        $weiXin            = new Weixin();
+        $weiXin = new Weixin();
         $interventionModel = new InterventionModel();
         if ($data['interventionId'] != NULL) {
             $data = $interventionModel->selectInterventionInfo($data['interventionId']);
@@ -116,7 +116,7 @@ class InterventionController extends Controller
 
         $consumerInfo['age'] = birthday($consumerInfo['birthDate']);
 
-        $week                      = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
 
         // 加入体重信息
@@ -132,7 +132,7 @@ class InterventionController extends Controller
             $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']), 2);
         }
 
-        if ( !isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
+        if (!isset($data['currentGroup']) && $consumerInfo['pregnancyState'] == Constant::PREGNANCY_STATE[0]) {
             $consumerInfo['groupLabel'] = Constant::HIGH_RISK_GROUP;
         }
 
@@ -141,7 +141,7 @@ class InterventionController extends Controller
 
             $consumerInfo['groupLabel'] = $data['currentGroup'];
             /** 计算bmi */
-            $consumerInfo['bmi']             = $bmi;
+            $consumerInfo['bmi'] = $bmi;
             $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
 
             $consumerInfo['weightReport'] = $weightDate;
@@ -149,9 +149,9 @@ class InterventionController extends Controller
             if (isset($data['interventionId']) && $data['interventionId'] != NULL) {
                 /** 设置用户当时的生化指标 */
                 $consumerInfo['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-                $consumerInfo['biochemical']['fastingPlasmaGlucose']  = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
-                $consumerInfo['biochemical']['oneHourBloodGlucose']   = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
-                $consumerInfo['biochemical']['twoHourBloodGlucose']   = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+                $consumerInfo['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+                $consumerInfo['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+                $consumerInfo['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
 
                 /** 设置用户当时的孕周体重 */
                 if ($data['currentGestationalWeek'] != NULL) {
@@ -169,24 +169,24 @@ class InterventionController extends Controller
                         sprintf("%.2f", $data['currentWeight'] - $consumerInfo['pregnancyWeight'])
                     );
 
-                $giTable                       = $this->getGiTable();
-                $consumerInfo['giLowTable']    = $giTable['giLowTable'];
+                $giTable = $this->getGiTable();
+                $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
-                $consumerInfo['doctorAdvice']  = $data['doctorAdvice'];
+                $consumerInfo['doctorAdvice'] = $data['doctorAdvice'];
 
                 // 将权限信息加入结果中
-                $consumerInfo['permissions']['tableEachMeal']      = $data['tableEachMeal'];
-                $consumerInfo['permissions']['recipesCase']        = $data['recipesCase'];
-                $consumerInfo['permissions']['exchangeFoodTable']  = $data['exchangeFoodTable'];
-                $consumerInfo['permissions']['exerciseAdvice']     = $data['exerciseAdvice'];
-                $consumerInfo['permissions']['giFoodTable']        = $data['giFoodTable'];
-                $consumerInfo['permissions']['doctorAdviceValue']  = $data['doctorAdviceValue'];
-                $consumerInfo['permissions']['printFunction']      = $data['printFunction'];
+                $consumerInfo['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+                $consumerInfo['permissions']['recipesCase'] = $data['recipesCase'];
+                $consumerInfo['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+                $consumerInfo['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+                $consumerInfo['permissions']['giFoodTable'] = $data['giFoodTable'];
+                $consumerInfo['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+                $consumerInfo['permissions']['printFunction'] = $data['printFunction'];
                 $consumerInfo['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
-                $consumerInfo['illness']                           = json_decode($data['illnessLabel'], TRUE);
-                $consumerInfo['births']                            = $data['currentBirths'];
+                $consumerInfo['illness'] = json_decode($data['illnessLabel'], TRUE);
+                $consumerInfo['births'] = $data['currentBirths'];
                 /** 计算报告创建日期时的年龄 */
-                $consumerInfo['age']            = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
+                $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
                 $consumerInfo['pregnancyState'] = $data['pregnancyState'];
             }
 
@@ -205,15 +205,15 @@ class InterventionController extends Controller
             /** 计算bmi */
             $bmi = CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancyWeight']);
             /** 查询相应体力活动水平的值 */
-            $flag   = 0;
-            $temp   = [];
+            $flag = 0;
+            $temp = [];
             $target = 0;
             if ($data['hotCardValue'] != NULL) {
                 /** 查询热卡模板缓存 */
-                $temp   =
+                $temp =
                     Cache::store('redis')->get(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $data['hotCardValue']));
                 $target = $data['hotCardValue'];
-                if ( !empty($temp)) {
+                if (!empty($temp)) {
                     $flag = 1;
                 }
             }
@@ -222,9 +222,9 @@ class InterventionController extends Controller
                 $distribution = $temp;
             } else {
                 /** 查询模板值对应的干预数据 */
-                $distribution                     = $weiXin->queryCommon(
+                $distribution = $weiXin->queryCommon(
                     't_nutrition_distribution',
-                    ['template_type' => $target, 'is_delete' => 0],
+                    ['template_type' => $target, 'is_delete' => 0, 'type' => ''],
                     'distribution_list distributionList, weight_ratio weightRatio, recipe, old_recipe oldRecipe'
                 );
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], TRUE);
@@ -235,20 +235,20 @@ class InterventionController extends Controller
                 }
 
                 $distribution['weightRatio'] = $weightRatio;
-                $distribution['recipe']      = [json_decode($distribution['recipe'], TRUE)];
-                $distribution['oldRecipe']   = json_decode($distribution['oldRecipe'], TRUE);
+                $distribution['recipe'] = [json_decode($distribution['recipe'], TRUE)];
+                $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], TRUE);
             }
 
-            $consumerInfo['bmi']             = round($bmi, 2);
-            $gestationalWeek                 = gestationalWeek($consumerInfo['lastMenstrual']);
+            $consumerInfo['bmi'] = round($bmi, 2);
+            $gestationalWeek = gestationalWeek($consumerInfo['lastMenstrual']);
             $consumerInfo['gestationalWeek'] = $gestationalWeek;
 
             $distribution['consumerInfo'] = $consumerInfo;
             /** 热卡 */
             $distribution['calorie'] = $data['hotCardValue'];
             /** 查询gi列表 */
-            $giList                 = $weiXin->queryDataDict('gi_list', 1, 99);
-            $giArray                = $giList->toArray();
+            $giList = $weiXin->queryDataDict('gi_list', 1, 99);
+            $giArray = $giList->toArray();
             $distribution['giList'] = $giArray['data'];
 
             Cache::store('redis')->set(
@@ -269,7 +269,7 @@ class InterventionController extends Controller
         if ($data['distributionList'] != NULL && $data['distributionList'] != 'null' && $data['weightRatio'] != NULL) {
 
             $distribution['distributionList'] = json_decode($data['distributionList'], TRUE);
-            if ( !is_array($distribution['distributionList'])) {
+            if (!is_array($distribution['distributionList'])) {
                 $distribution['distributionList'] = json_decode($distribution['distributionList'], TRUE);
             }
             $weightRatioNew = json_decode($data['weightRatio'], TRUE);
@@ -283,24 +283,24 @@ class InterventionController extends Controller
         // 将医嘱部分添加到结果中
         $distribution['doctorAdvice'] = $data['doctorAdvice'];
         // 将权限信息加入结果中
-        $distribution['permissions']['tableEachMeal']      = $data['tableEachMeal'];
-        $distribution['permissions']['recipesCase']        = $data['recipesCase'];
-        $distribution['permissions']['exchangeFoodTable']  = $data['exchangeFoodTable'];
-        $distribution['permissions']['exerciseAdvice']     = $data['exerciseAdvice'];
-        $distribution['permissions']['giFoodTable']        = $data['giFoodTable'];
-        $distribution['permissions']['doctorAdviceValue']  = $data['doctorAdviceValue'];
-        $distribution['permissions']['printFunction']      = $data['printFunction'];
+        $distribution['permissions']['tableEachMeal'] = $data['tableEachMeal'];
+        $distribution['permissions']['recipesCase'] = $data['recipesCase'];
+        $distribution['permissions']['exchangeFoodTable'] = $data['exchangeFoodTable'];
+        $distribution['permissions']['exerciseAdvice'] = $data['exerciseAdvice'];
+        $distribution['permissions']['giFoodTable'] = $data['giFoodTable'];
+        $distribution['permissions']['doctorAdviceValue'] = $data['doctorAdviceValue'];
+        $distribution['permissions']['printFunction'] = $data['printFunction'];
         $distribution['permissions']['foodExchangeMethod'] = $data['foodExchangeMethod'];
-        $distribution['illness']                           = json_decode($data['illnessLabel'], TRUE) == NULL ? [] : json_decode($data['illnessLabel'], TRUE);
+        $distribution['illness'] = json_decode($data['illnessLabel'], TRUE) == NULL ? [] : json_decode($data['illnessLabel'], TRUE);
         // 如果一日食谱举例值为空 则加载老食谱举例值
-        if ( !is_array($distribution['oldRecipe'])) {
+        if (!is_array($distribution['oldRecipe'])) {
             $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], TRUE);
         }
         $distribution['recipe'] = $data['recipe'] == NULL ? $distribution['oldRecipe'] : json_decode($data['recipe'], TRUE);
         unset($distribution['oldRecipe']);
 
         $lastWeight = $interventionModel->queryConsumerLastWeight($data['consumerId'], $birthId);
-        if ( !empty($lastWeight) && $lastWeight['weight'] != NULL) {
+        if (!empty($lastWeight) && $lastWeight['weight'] != NULL) {
             $distribution['consumerInfo']['nowWeight'] =
                 str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
             if (isset($distribution['consumerInfo']['pregnancyWeight']) && $distribution['consumerInfo']['pregnancyWeight'] != '') {
@@ -316,19 +316,19 @@ class InterventionController extends Controller
         }
 
         if ($distribution['consumerInfo']['lastMenstrual'] != $consumerInfo['lastMenstrual']) {
-            $distribution['consumerInfo']['lastMenstrual']   = $consumerInfo['lastMenstrual'];
+            $distribution['consumerInfo']['lastMenstrual'] = $consumerInfo['lastMenstrual'];
             $distribution['consumerInfo']['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
         }
 
         $distribution['consumerInfo']['age'] = $consumerInfo['age'];
 
         // 则认为是从历史干预列表进来的
-        $distribution['foodList']                             = json_decode($data['foodExchange'], TRUE);
+        $distribution['foodList'] = json_decode($data['foodExchange'], TRUE);
         $distribution['biochemical']['physicalActivityLevel'] = $data['physicalActivityLevel'];
-        $distribution['biochemical']['fastingPlasmaGlucose']  = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
-        $distribution['biochemical']['oneHourBloodGlucose']   = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
-        $distribution['biochemical']['twoHourBloodGlucose']   = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
-        $distribution['consumerInfo']['births']               = $data['currentBirths'];
+        $distribution['biochemical']['fastingPlasmaGlucose'] = $data['fastingPlasmaGlucose'] == '0.00' ? " " : $data['fastingPlasmaGlucose'];
+        $distribution['biochemical']['oneHourBloodGlucose'] = $data['oneHourBloodGlucose'] == '0.00' ? " " : $data['oneHourBloodGlucose'];
+        $distribution['biochemical']['twoHourBloodGlucose'] = $data['twoHourBloodGlucose'] == '0.00' ? " " : $data['twoHourBloodGlucose'];
+        $distribution['consumerInfo']['births'] = $data['currentBirths'];
         /** 计算报告创建日期时的年龄 */
         $distribution['consumerInfo']['age'] = birthdayAccurate($consumerInfo['birthDate'], $data['createTime']);
 
@@ -357,7 +357,7 @@ class InterventionController extends Controller
         $distribution['consumerInfo']['groupLabel'] = $data['currentGroup'];
 
         /** 查询食物交换表模板 */
-        $result   = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
+        $result = $interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
         foreach ($result as $item => $value) {
             if (isset($template[$value['item_value1']])) {
@@ -372,15 +372,15 @@ class InterventionController extends Controller
         $distribution['foodTemplateList'] = $template;
 
         $arr = json_decode($data['foodExchange'], TRUE);
-        if ( !empty($arr) && $arr != NULL) {
+        if (!empty($arr) && $arr != NULL) {
             foreach ($arr as $item => $value) {
                 $distribution['foodTemplateList'][$item] =
                     array_merge($distribution['foodTemplateList'][$item], $value);
             }
         }
 
-        $giTable                       = $this->getGiTable();
-        $distribution['giLowTable']    = $giTable['giLowTable'];
+        $giTable = $this->getGiTable();
+        $distribution['giLowTable'] = $giTable['giLowTable'];
         $distribution['giMediumTable'] = $giTable['giMediumTable'];
 
         // 加入体重数据
@@ -391,7 +391,7 @@ class InterventionController extends Controller
 
     private function getGiTable()
     {
-        $array             = [];
+        $array = [];
         $interventionModel = new InterventionModel();
         /** 查询低GI食物表 */
         $giTableLow = Cache::store('redis')->get(Constant::REDIS_GI_TABLE_LOW_TEMPLATE);

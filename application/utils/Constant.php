@@ -148,7 +148,7 @@ class Constant
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 
     /** 热卡模板 */
-    const REDIS_HOT_CARD_TEMPLATE = 'hotcard:template:%s';
+    const REDIS_HOT_CARD_TEMPLATE = 'hotcard:%s:template:%s';
 
     /** 查询食物交换表模板 */
     const REDIS_FOOD_EXCHANGE_TEMPLATE = 'food:exchange:template';

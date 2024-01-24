@@ -558,6 +558,9 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     //体重曲线
     Route::rule('chart', 'doctor/:version.weight/getChartData', 'get|options');
+
+    //医学减重相关接口
+    Route::rule('initLoseWeightReport', 'doctor/:version.weight/initLoseWeightReport', 'get|options');
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/autopush'], function () {
