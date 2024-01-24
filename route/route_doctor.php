@@ -561,6 +561,9 @@ Route::group(['name' => ':version/doctor/weight'], function () {
 
     //医学减重相关接口
     Route::rule('initLoseWeightReport', 'doctor/:version.weight/initLoseWeightReport', 'get|options');
+    // 根据热卡模板值查询相应模板
+    Route::rule('/selectHotCardTemplate/:hotCardValue', 'doctor/:version.weight/selectHotCardTemplate', 'get|options');
+    
 })->middleware('log');
 
 Route::group(['name' => ':version/doctor/autopush'], function () {

@@ -511,10 +511,19 @@ class WeightController extends UserInfoController
         $permission = (new Weixin())->queryCommon('t_hospital_permissions', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0, 'permissions_code' => 'hospital_lose_weight_permission'], '*');
         if (empty($permission)) {
             //没有权限
-//            self::returnMsg(200, ['noPermission' => true]);
+            self::returnMsg(200, ['noPermission' => true]);
         }
         $result = (new DWeightService())->initLoseWeightReport($consumerInfo, $data);
 
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 根据热卡值查食谱
+     */
+    public function selectHotCardTemplate($hotCardValue)
+    {
+        $result = (new DWeightService())->selectHotCardTemplate($hotCardValue);
         self::returnMsg(200, $result);
     }
 }

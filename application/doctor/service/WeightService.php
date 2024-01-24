@@ -42,13 +42,19 @@ class WeightService
                     $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
         }
         if (!empty($kcal)) {
-            // 获取系统内置模板 暂时不支持医院自定义食谱
-            $computer = (new StudioService())->hotCardTemplate($kcal, 'lose_weight_template');
-            /** 查询模板值对应的干预数据 */
-            $distribution['distributionList'] = $computer['distributionList'];
-            $distribution['weightRatio'] = $computer['weightRatio'];
-            $distribution['recipe'] = $computer['recipe'];
+            $distribution = array_merge($distribution, $this->selectHotCardTemplate($kcal));
         }
         return $distribution;
+    }
+
+    public function selectHotCardTemplate($hotCardValue)
+    {
+        // 获取系统内置模板 暂时不支持医院自定义食谱
+        $computer = (new StudioService())->hotCardTemplate($hotCardValue, 'lose_weight_template');
+        /** 查询模板值对应的干预数据 */
+        $result['distributionList'] = $computer['distributionList'];
+        $result['weightRatio'] = $computer['weightRatio'];
+        $result['recipe'] = $computer['recipe'];
+        return $result;
     }
 }
