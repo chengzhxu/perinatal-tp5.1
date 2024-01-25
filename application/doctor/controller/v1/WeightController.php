@@ -557,7 +557,7 @@ class WeightController extends UserInfoController
         if (empty($reportId)) {
             self::returnMsg(4400);
         }
-        $result = (new DWeightService())->requestLoseWeightReport($reportId);
+        $result = (new DWeightService())->requestLoseWeightReport($reportId, $this->userInfo);
         self::returnMsg($result['code'], $result['data'], $result['message']);
     }
 }

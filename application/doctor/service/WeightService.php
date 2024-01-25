@@ -89,7 +89,6 @@ class WeightService
             );
             (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'lose_weight', ['isSave' => 1]);
         }
-        (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'lose_weight', ['isSave' => 1]);
 
         // 给患者打上医学减重的标签
         $tagId = $weiXin->queryCommon('t_common_tags', ['name' => '医学减重组'], 'id');
@@ -138,17 +137,17 @@ class WeightService
                 break;
         }
 
-//        DoctorOperationService::doctorOperation(
-//            $consumerInfo,
-//            $doctor['id'],
-//            'lose_weight',
-//            Constant::INSTRUCT_TYPE['progestation']['lose_weight'],
-//            $doctor['relOutpatientId'],
-//            1);
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $doctor['id'],
+            'lose_weight',
+            Constant::INSTRUCT_TYPE['progestation']['lose_weight'],
+            $doctor['relOutpatientId'],
+            1);
         return $reportId;
     }
 
-    public function requestLoseWeightReport($reportId)
+    public function requestLoseWeightReport($reportId, $doctor)
     {
         $weiXin = new Weixin();
         $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio,doctor_advice doctorAdvice, create_time createTime');
@@ -164,6 +163,8 @@ class WeightService
         $consumerInfo['height'] = $result['currentHeight'];
         $consumerInfo['age'] = $result['currentAge'];
         $consumerInfo['bmi'] = $bmi;
+        $consumerInfo['hospitalName'] = $doctor['hospitalName'];
+        $consumerInfo['outpatientName'] = $doctor['outpatientName'];
 
         $result['consumerInfo'] = $consumerInfo;
         if (!empty($result['distributionList'])) {
