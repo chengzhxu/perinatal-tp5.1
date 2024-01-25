@@ -530,7 +530,7 @@ class WeightController extends UserInfoController
     /**
      * 保存减重报告
      */
-    public function saveLoseWeightReport($request)
+    public function saveLoseWeightReport(Request $request)
     {
         $param = $request->post();
         if (!isset($param['consumerId']) || $param['consumerId'] == '') {
@@ -551,7 +551,7 @@ class WeightController extends UserInfoController
     /**
      * 根绝reportId查询减重报告
      */
-    public function queryLoseWeightReport($request)
+    public function queryLoseWeightReport(Request $request)
     {
         $reportId = $request->param('reportId', '');
         if (empty($reportId)) {

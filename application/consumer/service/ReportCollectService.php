@@ -41,38 +41,38 @@ class ReportCollectService
 
             $model = new Weixin();
             $pregnancy = Constant::PREGNANCY_STATE;
-            $field = 'id, consumer_id, delivery_id, is_send, create_time ';
+            $field = 'id, consumer_id, is_send, create_time ';
             $whereSql = " where consumer_id = {$consumerId} and is_delete = 0 ";
 
             $tabArr = [
                 [
                     'tab' => 't_weight_report',
-                    'col' => ', record_date, is_print, is_save, sender, current_gestational_week, current_group, saver',
+                    'col' => ', delivery_id, record_date, is_print, is_save, sender, current_gestational_week, current_group, saver',
                     'type' => 'weight',
                 ],
                 [
                     'tab' => 't_risk_screening_result',
-                    'col' => ', sender, is_save, is_print, group_label, is_audio',
+                    'col' => ', delivery_id, sender, is_save, is_print, group_label, is_audio',
                     'type' => 'risk',
                 ],
                 [
                     'tab' => 't_ffq_questionnaire_result',
-                    'col' => ', is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state, saver',
+                    'col' => ', delivery_id, is_print, is_save, sender, current_gestational_week, pregnancy_state, operation_token, edition_record, state, saver',
                     'type' => 'ffq',
                 ],
                 [
                     'tab' => 't_log_intervention',
-                    'col' => ', is_print, is_save, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
+                    'col' => ', delivery_id, is_print, is_save, doctor_id sender, current_group, current_gestational_week, pregnancy_state, extra_type',
                     'type' => 'gdm',
                 ],
                 [
                     'tab' => 't_blood_report',
-                    'col' => ', record_date, is_print, is_save, sender, pregnancy_state, current_gestational_week',
+                    'col' => ', delivery_id, record_date, is_print, is_save, sender, pregnancy_state, current_gestational_week',
                     'type' => 'blood',
                 ],
                 [
                     'tab' => 't_food_accurate',
-                    'col' => ', is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record, saver',
+                    'col' => ', delivery_id, is_print, is_save, sender, current_gestational_week, current_group, channel_type, edition_record, saver',
                     'type' => 'accurate',
                 ],
                 [
@@ -160,7 +160,7 @@ class ReportCollectService
                         $doctorId = !empty($report['sender']) ? $report['sender'] : (!empty($report['saver']) ? $report['saver'] : 0);
                         $cpData = [
                             'consumer_id' => $consumerId,
-                            'delivery_id' => $report['delivery_id'],
+                            'delivery_id' => empty($report['delivery_id']) ? 0 : $report['delivery_id'],
                             'report_id' => $report['id'],
                             'type' => $type,
                             'report_date' => !empty($report['report_date']) ? $report['report_date'] : date('Y-m-d', strtotime($report['create_time'])),
@@ -179,7 +179,7 @@ class ReportCollectService
                         $logSend = [
                             'report_type' => $type,
                             'consumer_id' => $consumerId,
-                            'delivery_id' => $report['delivery_id'],
+                            'delivery_id' => empty($report['delivery_id']) ? 0 : $report['delivery_id'],
                             'doctor_id' => $sender,
                             'report_id' => $report['id']
                         ];

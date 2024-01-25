@@ -21,8 +21,6 @@ class DoctorOperationService
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date ${DATE} ${TIME}
      * @param * @param $consumer
      * @name time
      * @param $consumer
@@ -31,6 +29,8 @@ class DoctorOperationService
      * @param $remake
      * @param $relOutpatientId
      * @param $type
+     * @author   zhd
+     * @date ${DATE} ${TIME}
      */
     public static function doctorOperation($consumer, $doctorId, $instructType, $remake, $relOutpatientId, $type, $targetId = null)
     {
