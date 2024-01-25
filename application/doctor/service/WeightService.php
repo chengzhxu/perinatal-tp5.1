@@ -3,9 +3,16 @@
 namespace app\doctor\service;
 
 use app\common\model\Weixin;
+use app\common\service\DoctorOperationService;
 use app\common\service\InterventionService;
+use app\common\service\SignService;
 use app\common\service\StudioService;
+use app\common\service\TagsService;
+use app\consumer\service\ReportCollectService;
+use app\doctor\model\InterventionModel;
+use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 
 class WeightService
@@ -56,5 +63,108 @@ class WeightService
         $result['weightRatio'] = $computer['weightRatio'];
         $result['recipe'] = $computer['recipe'];
         return $result;
+    }
+
+    public function saveLoseWeightReport($consumerInfo, $param, $doctor)
+    {
+        $weiXin = new Weixin();
+        if (!empty($param['reportId'])) {
+            $reportId = $param['reportId'];
+        } else {
+            $reportId = $weiXin->insertCommon('t_lose_weight_report',
+                [
+                    'consumer_id' => $param['consumerId'],
+                    'doctor_id' => $doctor['id'],
+                    'activity_level' => $param['activityLevel'],
+                    'total_heat' => $param['totalHeat'],
+                    'current_weight' => $consumerInfo['nowWeight'],
+                    'current_height' => $consumerInfo['height'],
+                    'current_age' => birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time())),
+                    'is_save' => 1,
+                    'recipe' => json_encode($param['recipe']),
+                    'distribution_list' => json_encode($param['distributionList']),
+                    'weight_ratio' => $param['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($param['distributionList'])),
+                    'doctor_advice' => $param['doctorAdvice'],
+                ]
+            );
+            (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'lose_weight', ['isSave' => 1]);
+        }
+
+        // 给患者打上医学减重的标签
+        $tagId = $weiXin->queryCommon('t_common_tags', ['name' => '医学减重组'], 'id');
+        if (!empty($tagId)) {
+            try {
+                (new TagsService())->makeConsumerTag([
+                    'consumerId' => $param['consumerId'],
+                    'hospitalId' => $doctor['hospitalId'],
+                    'tagId' => $tagId['id'],
+                    'type' => 0
+                ]);
+            } catch (\Exception $e) {
+            }
+        }
+
+        switch ($param['type']) {
+            // 打印报告
+            case 2 :
+                $weiXin->updateCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_print' => 1]);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'lose_weight', ['isPrint' => 1]);
+                $weiXin->insertCommon('t_log_print',
+                    [
+                        'consumer_id' => $param['consumerId'],
+                        'doctor_id' => $doctor['id'],
+                        'report_type' => Constant::LOSE_WEIGHT,
+                        'report_id' => $reportId,
+                    ]);
+                break;
+
+            // 发送报告
+            case 3 :
+                $weiXin->updateCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], ['is_send' => 1]);
+                (new ReportCollectService())->syncReport($param['consumerId'], $reportId, 'lose_weight', ['isSend' => 1]);
+                $array = [
+                    'keyword1' => $doctor['hospitalName'],
+                    'keyword2' => '医学减重食谱',
+                    'keyword3' => $doctor['outpatientName'] . '医生',
+                    'keyword4' => date('Y-m-d H:i', time()),
+                ];
+                $send = BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::LOSE_WEIGHT_REPORT_TEMPLATE, $param['consumerId'], $reportId);
+
+                if (!empty($send) && $send['messageId'] != '') {
+                    $signService = new SignService();
+                    $signService->operationSign($param['consumerId'], $reportId, 9, 0, $send['messageId']);
+                }
+                break;
+        }
+
+        DoctorOperationService::doctorOperation(
+            $consumerInfo,
+            $doctor['id'],
+            'lose_weight',
+            Constant::INSTRUCT_TYPE[0]['lose_weight'],
+            $doctor['relOutpatientId'],
+            1);
+        return $reportId;
+    }
+
+    public function requestLoseWeightReport($reportId)
+    {
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send, isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio,doctor_advice doctorAdvice, create_time createTime');
+        if (empty($result)) {
+            return ['code' => 4400, 'data' => [], 'message' => '报告不存在'];
+        }
+        $consumerInfo = (new InterventionModel())->selectConsumerInfo($result['consumerId']);
+        // 现在注册没选性别，后面注册添加后放开 强制修改为女性
+        $consumerInfo['sex'] = 2;
+        $bmi = round(CalculatUtil::bmi($result['currentHeight'] / 100, $result['currentWeight']), 2);
+        // 替换掉用户的基本信息
+        $consumerInfo['nowWeight'] = $result['currentWeight'];
+        $consumerInfo['height'] = $result['currentHeight'];
+        $consumerInfo['age'] = $result['currentAge'];
+        $consumerInfo['bmi'] = $bmi;
+
+        $result['consumerInfo'] = $consumerInfo;
+        return ['code' => 200, 'data' => $result, 'message' => 'success'];
     }
 }

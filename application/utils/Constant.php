@@ -192,6 +192,9 @@ class Constant
     /** 体重报告微信模板 */
     const WEIGHT_REPORT_TEMPLATE = 'weight_report_template';
 
+    /** 医学减重报告微信模板 */
+    const LOSE_WEIGHT_REPORT_TEMPLATE = 'lose_weight_report_template';
+
     /** 体重报告微信模板 */
     const RISK_SCREENING_TEMPLATE = 'risk_screening';
 
@@ -399,6 +402,9 @@ class Constant
 
     /** 体重报告 */
     const WEIGHT = 'weight';
+
+    /** 医学减重报告 */
+    const LOSE_WEIGHT = 'lose_weight';
 
     /** 跳转营养测评报告链接 */
     const NUTRITION_URL = '/ffq-detail/%s';
@@ -731,6 +737,7 @@ class Constant
             'gdm' => '孕前膳食处方报告',
             'ffq' => '孕前营养快速评估报告',
             'weight' => '孕前体重增长干预报告',
+            'lose_weight' => '医学减重食谱',
         ],
 
         Constant::PREGNANCY_STATE[1] => [

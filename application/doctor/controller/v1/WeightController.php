@@ -526,4 +526,38 @@ class WeightController extends UserInfoController
         $result = (new DWeightService())->selectHotCardTemplate($hotCardValue);
         self::returnMsg(200, $result);
     }
+
+    /**
+     * 保存减重报告
+     */
+    public function saveLoseWeightReport($request)
+    {
+        $param = $request->post();
+        if (!isset($param['consumerId']) || $param['consumerId'] == '') {
+            self::returnMsg(4400);
+        }
+
+        // 查询孕妇信息
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+
+        $reportId = (new DWeightService())->saveLoseWeightReport($consumerInfo, $param, $this->userInfo);
+        self::returnMsg(200, ['reportId' => $reportId]);
+    }
+
+    /**
+     * 根绝reportId查询减重报告
+     */
+    public function queryLoseWeightReport($request)
+    {
+        $reportId = $request->param('reportId', '');
+        if (empty($reportId)) {
+            self::returnMsg(4400);
+        }
+        $result = (new DWeightService())->requestLoseWeightReport($reportId);
+        self::returnMsg($result['code'], $result['data'], $result['message']);
+    }
 }

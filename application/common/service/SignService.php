@@ -21,15 +21,15 @@ class SignService
     /**
      * 方法描述
      *
-     * @author   zhd
-     * @date 2021-05-31 14:33:30
      * @param $consumerId
      * @param $targetId
-     * @param $type
+     * @param $type 1：孕前GDM 2：孕前ffq 3：营养高危因素筛查报告 4：孕期GDM 5：孕期ffq 6：24小时膳食回顾法调查报告 7:体重报告 8:血糖报告 9：医学减重报告
      * @param $sign
      * @param int $isOnly
      * @param int $messageId
      * @name time
+     * @author   zhd
+     * @date 2021-05-31 14:33:30
      */
     public function operationSign($consumerId, $targetId, $type, $sign, $messageId, $isOnly = 0)
     {
