@@ -60,7 +60,13 @@ class WeightService
         $computer = (new StudioService())->hotCardTemplate($hotCardValue, 'lose_weight_template');
         /** 查询模板值对应的干预数据 */
         $result['distributionList'] = $computer['distributionList'];
-        $result['weightRatio'] = $computer['weightRatio'];
+        if ($computer['weightRatio'] != NULL) {
+            $weightRatio = $computer['weightRatio'];
+            foreach ($weightRatio['food'] as $item => $value) {
+                $weightRatio['food'][$item]['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
+            }
+            $result['weightRatio'] = $weightRatio;
+        }
         $result['recipe'] = $computer['recipe'];
         return $result;
     }
@@ -171,7 +177,11 @@ class WeightService
             $result['distributionList'] = json_decode($result['distributionList'], TRUE);
         }
         if (!empty($result['weightRatio'])) {
-            $result['weightRatio'] = json_decode($result['weightRatio'], TRUE);
+            $weightRatio = json_decode($result['weightRatio'], TRUE);
+            foreach ($weightRatio['food'] as $item => $value) {
+                $weightRatio['food'][$item]['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
+            }
+            $result['weightRatio'] = $weightRatio;
         }
         if (!empty($result['recipe'])) {
             $result['recipe'] = json_decode($result['recipe'], TRUE);

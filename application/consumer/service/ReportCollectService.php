@@ -540,6 +540,29 @@ class ReportCollectService
                     }
                     $tab = 't_food_accurate';
                     break;
+                case "lose_weight":
+                    if ($params['type'] == 1) {              //发送
+                        $cSet['is_send'] = $set['is_send'] = 1;
+                        $sendArr = [
+                            'keyword1' => $docInfo['hospitalName'],
+                            'keyword2' => '医学减重食谱',
+                            'keyword3' => $docInfo['outpatientName'] . '医生',
+                            'keyword4' => date('Y-m-d H:i', time()),
+                        ];
+                        $template = Constant::WEIGHT_REPORT_TEMPLATE;
+                        $signType = 9;
+                        $logSend = ['report_type' => Constant::LOSE_WEIGHT];
+                    } else if ($params['type'] == 2) {             //打印
+                        $set['is_print'] = $cSet['is_print'] = 1;
+                        $logPrint = [
+                            'consumer_id' => $params['consumerId'],
+                            'doctor_id' => $docInfo['id'],
+                            'report_type' => Constant::LOSE_WEIGHT,
+                            'report_id' => $params['reportId'],
+                        ];
+                    }
+                    $tab = 't_lose_weight_report';
+                    break;
             }
 
             if ($tab && $set) $model->updateCommon($tab, ['id' => $params['reportId']], $set);

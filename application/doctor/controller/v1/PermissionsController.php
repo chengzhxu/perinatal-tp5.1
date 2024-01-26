@@ -40,10 +40,14 @@ class PermissionsController extends UserInfoController
     {
         $permissionsList = (new PermissionsService())->getDoctorPermissions(['doctorInfo.id' => $this->userInfo['id']]);
 
+        $weixin = new Weixin();
         //驾驶舱标识
-        $flagWhere                    = ['hospital_id' => $this->userInfo['hospitalId'], 'is_enable' => 1];
-        $cageFlag                     = (new Weixin())->queryCommon('t_hospital_cage_config', $flagWhere, 'id');
+        $flagWhere = ['hospital_id' => $this->userInfo['hospitalId'], 'is_enable' => 1];
+        $cageFlag = $weixin->queryCommon('t_hospital_cage_config', $flagWhere, 'id');
         $permissionsList['cage_flag'] = $cageFlag ? 1 : 0;
+
+        $loseWeight = $weixin->queryCommon('t_hospital_permissions', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0, 'permissions_code' => 'hospital_lose_weight_permission'], 'id');
+        $permissionsList['lose_weight'] = empty($loseWeight) ? 0 : 1;
 
         self::returnMsg(200, $permissionsList);
     }
