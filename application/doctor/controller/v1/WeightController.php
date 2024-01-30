@@ -540,8 +540,11 @@ class WeightController extends UserInfoController
         // 查询孕妇信息
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
-        if (empty($consumerInfo) || empty($param['distributionList'])) {
+        if (empty($consumerInfo)) {
             self::returnMsg(4411);
+        }
+        if (empty($param['distributionList']) || empty($param['recipe'])) {
+            self::returnMsg(4400, [], '食谱不能为空');
         }
 
         $reportId = (new DWeightService())->saveLoseWeightReport($consumerInfo, $param, $this->userInfo);
