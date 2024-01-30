@@ -434,15 +434,13 @@ class BloodSugarController
                 'id desc'
             );
         } else {
-            $loseWeightWhere = [['consumer_id', '=', $userInfo['id']], ['is_delete', '=', 0], ['is_send', '=', 1]];
-            if (!empty($pregnancyData['preDate'])) {
-                $loseWeightWhere[] = ['create_time', '>', $pregnancyData['preDate']];
-            }
-            if (!empty($pregnancyData['nextDate'])) {
-                $loseWeightWhere[] = ['create_time', '<', $pregnancyData['nextDate']];
-            }
             //非孕期
-            $res = $weiXin->queryCommonOrder('t_lose_weight_report', $loseWeightWhere, 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+            $res = $weiXin->queryCommonOrder('t_lose_weight_report', [
+                'consumer_id' => $userInfo['id'],
+                'delivery_id' => $birthId,
+                'is_delete' => 0,
+                'is_send' => 1
+            ], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
         }
 
         // 查询用户热卡记录表
@@ -497,7 +495,8 @@ class BloodSugarController
                 self::returnMsg(200, $return);
             }
 
-            self::returnMsg(200, ['status' => 5]);
+            // 孕期是5 非孕期是7
+            self::returnMsg(200, ['status' => $pregnancyData['isPregnancy'] ? 5 : 7]);
         }
 
         $group = $userInfo['group_label'];

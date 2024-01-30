@@ -976,7 +976,7 @@ class StudioService
         // 孕期和非孕期进行区分 非孕期依据医生开具 并发送 的医学减重食谱
         if ($birthId === 0) {
             // 非孕期
-            $res = $model->queryCommonOrder('t_lose_weight_report', ['consumer_id' => $consumerId, 'is_delete' => 0, 'is_send' => 1], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+            $res = $model->queryCommonOrder('t_lose_weight_report', ['consumer_id' => $consumerId, 'delivery_id' => 0, 'is_delete' => 0, 'is_send' => 1], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
             $activityLevel = !empty($res['activityLevel']) ? $res['activityLevel'] : 'lose_weight_physical_activity_1';
             $totalHeat = !empty($res['totalHeat']) ? $res['totalHeat'] : 0;
             if (date('Y-m-d', time()) == $date) {

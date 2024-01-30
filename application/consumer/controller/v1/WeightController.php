@@ -297,22 +297,15 @@ class WeightController extends Controller
         $userInfo = $request->userInfo;
         $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
+        $birthId = $request->get("deliveryId", '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $WeightModel = new WeightModel();
         $where = [
-            ['report.consumer_id', '=', $userInfo['id']],
-            ['report.is_send', '=', 1]
+            'report.consumer_id' => $userInfo['id'],
+            'report.delivery_id' => $birthId,
+            'report.is_send' => 1
         ];
-        $pregnancyData = (new BloodSugarService())->getPregnancyDataByDate($userInfo['id'], date('Y-m-d'));
-        if ($pregnancyData['isPregnancy']) {
-            self::returnMsg(200, []);
-        }
-        if (!empty($pregnancyData['preDate'])) {
-            $where[] = ['report.create_time', '>', $pregnancyData['preDate']];
-        }
-        if (!empty($pregnancyData['nextDate'])) {
-            $where[] = ['report.create_time', '<', $pregnancyData['nextDate']];
-        }
         $data = $WeightModel->getLoseWeightReportList($where, $page, $pageSize);
         self::returnMsg(200, $data);
     }

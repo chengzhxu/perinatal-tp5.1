@@ -407,6 +407,19 @@ class DeliveryService
             if (!empty($params['nowWeight'])) {
                 $this->recordConsumerWeight($params['consumerId'], $deliveryId, $params['nowWeight'], '', $model);
             }
+            // 医学减重标签 去掉
+            $tagId = $model->queryCommon('t_common_tags', ['name' => '医学减重组'], 'id');
+            if (!empty($tagId)) {
+                try {
+                    (new TagsService())->makeConsumerTag([
+                        'consumerId' => $params['consumerId'],
+                        'isAll' => 1,
+                        'tagId' => $tagId['id'],
+                        'type' => 1
+                    ]);
+                } catch (\Exception $e) {
+                }
+            }
 
             Db::commit();
         } catch (\Exception $e) {

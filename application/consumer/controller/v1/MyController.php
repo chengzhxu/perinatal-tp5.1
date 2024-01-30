@@ -236,21 +236,6 @@ class MyController extends Controller
 
         $my = new MyModel();
         $result = $my->reportState($consumerId, $userInfo['birthId']);
-        
-        // 减重报告是非孕期 有时间限制 单独查询
-        $pregnancyData = (new BloodSugarService())->getPregnancyDataByDate($userInfo['id'], date('Y-m-d'));
-        if ($pregnancyData['isPregnancy']) {
-            $result['loseWeight'] = 0;
-        } else {
-            $where = [['consumer_id', '=', $userInfo['id']], ['is_send', '=', 1], ['is_delete', '=', 0]];
-            if (!empty($pregnancyData['preDate'])) {
-                $where[] = ['create_time', '>', $pregnancyData['preDate']];
-            }
-            if (!empty($pregnancyData['nextDate'])) {
-                $where[] = ['create_time', '<', $pregnancyData['nextDate']];
-            }
-            $result[0]['loseWeight'] = (new Weixin())->countCommon('t_lose_weight_report', $where) ? 1 : 0;
-        }
 
         self::returnMsg(200, $result[0]);
     }

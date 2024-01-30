@@ -793,15 +793,8 @@ class BloodSugarService extends AbstractWarning
             return $this->getKcalByDate($consumerId, $date, $pregnancyData['deliveryId']);
         }
         // 非孕期
-        $loseWeightWhere = [['consumer_id', '=', $consumerId], ['is_delete', '=', 0], ['is_send', '=', 1]];
-        if (!empty($pregnancyData['preDate'])) {
-            $loseWeightWhere[] = ['create_time', '>', $pregnancyData['preDate']];
-        }
-        if (!empty($pregnancyData['nextDate'])) {
-            $loseWeightWhere[] = ['create_time', '<', $pregnancyData['nextDate']];
-        }
         $weixin = new Weixin();
-        $res = $weixin->queryCommonOrder('t_lose_weight_report', $loseWeightWhere, 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+        $res = $weixin->queryCommonOrder('t_lose_weight_report', ['consumer_id' => $consumerId, 'delivery_id' => $pregnancyData['deliveryId'], 'is_delete' => 0, 'is_send' => 1], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
         if (!empty($res['totalHeat'])) {
             $userInfo = $weixin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
             return (new StudioService())->calculateLoseWeightKcal($userInfo, 'lose_weight_physical_activity_1');
@@ -817,6 +810,7 @@ class BloodSugarService extends AbstractWarning
         $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn, id', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
         $preDate = '';
         $nextDate = '';
+        $deliveryId = 0;
         //根据分娩记录 查看当前时间是不是孕期
         if (!empty($delivers)) {
             $curTime = strtotime($date);
@@ -833,12 +827,13 @@ class BloodSugarService extends AbstractWarning
                 }
                 if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
                     // 孕期
-                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $delivery['id']];
+                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $deliveryId];
                 }
+                $deliveryId = $delivery['id'];
                 $nextDate = empty($delivery['pregnancyDate']) ? '' : $delivery['pregnancyDate'];
                 $preDate = '';
             }
         }
-        return ['isPregnancy' => false, 'preDate' => $preDate, 'nextDate' => $nextDate, 'deliveryId' => 0];
+        return ['isPregnancy' => false, 'preDate' => $preDate, 'nextDate' => $nextDate, 'deliveryId' => $deliveryId];
     }
 }
