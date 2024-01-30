@@ -51,7 +51,7 @@ class MyModel
   (SELECT COUNT(1) FROM t_weight_report weight WHERE {$consumerSql} AND weight.is_delete = 0 AND weight.is_send = 1) weight,
   (SELECT COUNT(1) FROM t_blood_report blood WHERE {$consumerSql} AND blood.is_delete = 0 AND blood.is_send = 1) bloodReport,
   (SELECT COUNT(1) FROM t_log_intervention intervention WHERE {$consumerSql} AND intervention.pregnancy_state = '{$pregnancy[1]}' AND intervention.is_send = 1 AND intervention.is_delete = 0 and intervention.extra_type = 1) dietaryGuidanceReport,
-  (SELECT COUNT(1) FROM t_lose_weight_report loseWeight WHERE {$consumerSql} AND blood.is_delete = 0 AND blood.is_send = 1) loseWeight,
+  (SELECT COUNT(1) FROM t_lose_weight_report WHERE {$consumerSql} AND is_delete = 0 AND is_send = 1) loseWeight
         ");
 
     }
