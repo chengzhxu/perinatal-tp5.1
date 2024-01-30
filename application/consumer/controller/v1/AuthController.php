@@ -235,6 +235,10 @@ class AuthController extends Controller
             self::returnMsg(5001, [], '体重异常，范围应在【30-250】');
         }
 
+        if ($param['pregnancyState'] == Constant::PREGNANCY_STATE[1] && !empty($param['nowWeight']) && ($param['nowWeight'] < 30 || $param['nowWeight'] > 250)) {
+            self::returnMsg(5001, [], '体重异常，范围应在【30-250】');
+        }
+
         if ($userInfo['perfect_status'] == 1) {
             self::returnMsg(5001, [], '用户信息已完善');
         }
@@ -269,6 +273,7 @@ class AuthController extends Controller
                 'consumerId' => $userInfo['id'],
                 'lastMenstrual' => $param['lastMenstrual'],
                 'pregnancyWeight' => $param['pregnancyWeight'],
+                'nowWeight' => $param['nowWeight'],
                 'births' => $param['births'],
                 'registrationNumber' => $param['registrationNumber'],
                 'height' => $param['height'],
