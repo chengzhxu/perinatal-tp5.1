@@ -226,7 +226,7 @@ class ReportCollectService
                     when 'accurate' then '24小时膳食回顾法-营养评估及干预指导' 
                     when 'gdmAccurate' then '24小时膳食回顾法-GDM患者营养评估及干预指导' 
                     when 'dietaryGuidanceReport' then '膳食指导报告列表' 
-                    when 'loseWeight' then '医学减重食谱' 
+                    when 'lose_weight' then '医学减重食谱' 
                     else '' end as reportTypeName";
             $where = [
                 ['report.consumer_id', '=', $params['consumerId']],
