@@ -321,4 +321,38 @@ class WeightModel
 
         return $result;
     }
+
+
+    public function getLoseWeightReportList($where, $page, $pageSize)
+    {
+        return Db::table('t_lose_weight_report')
+            ->alias('report')
+            ->join('t_wx_consumer_info consumerInfo', 'report.`consumer_id` = consumerInfo.`id`')
+            ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
+            ->join('t_wx_doctor_info doctorInfo', 'doctorInfo.`id` = report.`doctor_id`')
+            ->join('t_outpatient outpatient', 'outpatient.id = doctorInfo.`department_id`')
+            ->join('t_sign_center sign', "sign.target_id = report.id and sign.sign_type = 9 and sign.is_delete = 0 and sign.consumer_id = report.consumer_id", 'left')
+            ->where(
+                [
+                    'report.is_delete' => 0,
+                    'outpatient.is_delete' => 0,
+                    'outpatient.op_status' => 0
+                ]
+            )
+            ->where($where)
+            ->field('
+            report.id reportId,
+  consumerInfo.id consumerId,
+  consumerInfo.real_name realName,
+  outpatient.outpatient_name outpatientName,
+  doctorInfo.real_name doctorRealName,
+  report.create_time createTime,
+  report.is_save isSave,
+  report.is_print isPrint,
+  report.is_send isSend,
+  sign.is_sign isSign,
+  sign.id signId')
+            ->order('report.create_time desc')
+            ->paginate($pageSize, false, ['page' => $page]);
+    }
 }

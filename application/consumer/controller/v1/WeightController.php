@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BloodSugarService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
@@ -27,6 +28,7 @@ use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
+use app\doctor\service\WeightService as DWeightService;
 
 class WeightController extends Controller
 {
@@ -283,5 +285,47 @@ class WeightController extends Controller
         (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date, $userInfo['birthId']);
 
         self::returnMsg(200);
+    }
+
+
+    /************************************************
+     * 减重相关接口
+     */
+
+    public function getLoseWeightReportList(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+
+        $WeightModel = new WeightModel();
+        $where = [
+            ['report.consumer_id', '=', $userInfo['id']],
+            ['report.is_send', '=', 1]
+        ];
+        $pregnancyData = (new BloodSugarService())->getPregnancyDataByDate($userInfo['id'], date('Y-m-d'));
+        if ($pregnancyData['isPregnancy']) {
+            self::returnMsg(200, []);
+        }
+        if (!empty($pregnancyData['preDate'])) {
+            $where[] = ['report.create_time', '>', $pregnancyData['preDate']];
+        }
+        if (!empty($pregnancyData['nextDate'])) {
+            $where[] = ['report.create_time', '<', $pregnancyData['nextDate']];
+        }
+        $data = $WeightModel->getLoseWeightReportList($where, $page, $pageSize);
+        self::returnMsg(200, $data);
+    }
+
+    public function getLoseWeightReportDetail(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $reportId = $request->get('reportId', '');
+        if (empty($reportId)) {
+            self::returnMsg(4400);
+        }
+
+        $result = (new DWeightService())->requestConsumerLoseWeightReport($reportId, $userInfo);
+        self::returnMsg($result['code'], $result['data'], $result['message']);
     }
 }

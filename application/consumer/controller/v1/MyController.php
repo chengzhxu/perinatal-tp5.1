@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\admin\model\HospitalModel;
 use app\common\model\AttentionModel;
 use app\common\model\WxConsumerInfoModel;
+use app\common\service\BloodSugarService;
 use app\common\service\DeliveryService;
 use app\common\service\WeightService;
 use app\consumer\model\ConsumerPayLogModel;
@@ -72,7 +73,7 @@ class MyController extends Controller
     public function info(Request $request)
     {
         $starttimes = DateUtil::getMsecTime();
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         if ($request->isPost()) {
@@ -111,8 +112,8 @@ class MyController extends Controller
         $wxUser = WxUserInfoRepo::getWxUserBy($userInfo['user_id']);
 
         /* 5.医院信息 */
-        $field         = ['hospital.id, hospital.name, hospital.version_type'];
-        $hospital      = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
+        $field = ['hospital.id, hospital.name, hospital.version_type'];
+        $hospital = (new HospitalModel())->findConsumerHospitalIfo($consumerId, $field);
         $isConsumerPay = $hospital['version_type'] == HospitalModel::VERSION_TYPE_CONSUMER_PAY ? 1 : 0;
         //会员到期时间
         $vipServiceTime = (new ConsumerPayLogModel())->fetchConsumerServiceTime($hospital['id'], $consumerId);
@@ -132,37 +133,37 @@ class MyController extends Controller
 
         $data = [
             'info' => [
-                'avatar'             => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
-                'real_name'          => $userInfo['real_name'],
-                'birth_date'         => $userInfo['birth_date'],
-                'mobile'             => CommonUtil::hideMobile($userInfo['mobile']),
-                'groupLabel'         => $groupLabel,
-                'educational_level'  => $userInfo['educational_level'],
-                'sex'                => $userInfo['sex'],
-                'pregnancyState'     => $userInfo['pregnancy_state'],
+                'avatar' => ($wxUser['head_img_url'] && $wxUser['head_img_url'] != Constant::DOCTOR_CHAT_HEAD_IMAGE) ? $wxUser['head_img_url'] : Constant::CONSUMER_DEFAULT_AVATAR,
+                'real_name' => $userInfo['real_name'],
+                'birth_date' => $userInfo['birth_date'],
+                'mobile' => CommonUtil::hideMobile($userInfo['mobile']),
+                'groupLabel' => $groupLabel,
+                'educational_level' => $userInfo['educational_level'],
+                'sex' => $userInfo['sex'],
+                'pregnancyState' => $userInfo['pregnancy_state'],
                 'registrationNumber' => $userInfo['registration_number'],
-                'nowWeight'          => $userInfo['now_weight'],
-                'lastMenstrual'      => $userInfo['last_menstrual'],
-                'isEvaluation'       => $userInfo['is_evaluation'],
-                'profession'         => $userInfo['profession'],
-                'height'             => round($userInfo['height']),
-                'pregnancyWeight'    => round($userInfo['pregnancy_weight']),
-                'isVip'              => $vipServiceTime ? 1 : 0,
-                'vipExpireTime'      => $vipServiceTime,
-                'isConsumerPay'      => $isConsumerPay,
-                'hospitalName'       => $hospital['name'],
-                'gestationalWeek'    => $gestationalWeek,
-                'haveDelivery'       => $haveDelivery,
-                'deliveryAge'        => $deliveryAge,
-                'lastDeliveryTime'   => $lastDeliveryTime
+                'nowWeight' => $userInfo['now_weight'],
+                'lastMenstrual' => $userInfo['last_menstrual'],
+                'isEvaluation' => $userInfo['is_evaluation'],
+                'profession' => $userInfo['profession'],
+                'height' => round($userInfo['height']),
+                'pregnancyWeight' => round($userInfo['pregnancy_weight']),
+                'isVip' => $vipServiceTime ? 1 : 0,
+                'vipExpireTime' => $vipServiceTime,
+                'isConsumerPay' => $isConsumerPay,
+                'hospitalName' => $hospital['name'],
+                'gestationalWeek' => $gestationalWeek,
+                'haveDelivery' => $haveDelivery,
+                'deliveryAge' => $deliveryAge,
+                'lastDeliveryTime' => $lastDeliveryTime
             ],
         ];
 
         $logArr = [
-            'route'      => $request->url(),
-            'role_id'    => $consumerId,
-            'params'     => json_encode($request->param()),
-            'return'     => json_encode($data),
+            'route' => $request->url(),
+            'role_id' => $consumerId,
+            'params' => json_encode($request->param()),
+            'return' => json_encode($data),
             'starttimes' => $starttimes,
         ];
         RequestUtil::log($logArr);
@@ -176,12 +177,12 @@ class MyController extends Controller
     public function pregnancy(Request $request)
     {
         $userInfo = $request->userInfo;
-        $params   = $request->post();
-        $rule     = [
+        $params = $request->post();
+        $rule = [
             'registrationNumber' => 'require',
-            'lastMenstrual'      => 'require',
-            'births'             => 'require',
-            'pregnancyWeight'    => 'require',
+            'lastMenstrual' => 'require',
+            'births' => 'require',
+            'pregnancyWeight' => 'require',
         ];
         $validate = $this->validate($params, $rule);
 
@@ -191,8 +192,8 @@ class MyController extends Controller
         }
 
         $params['consumerId'] = $userInfo['id'];
-        $params['height']     = $userInfo['height'];
-        $result               = (new DeliveryService())->pregnancy($params);
+        $params['height'] = $userInfo['height'];
+        $result = (new DeliveryService())->pregnancy($params);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }
@@ -207,20 +208,20 @@ class MyController extends Controller
     public function selectInterventionList(Request $request)
     {
 
-        $userInfo       = $request->userInfo;
-        $consumerId     = $userInfo['id'];
+        $userInfo = $request->userInfo;
+        $consumerId = $userInfo['id'];
         $pregnancyState = $request->get('pregnancyState', Constant::PREGNANCY_STATE[1]);
 
-        $intervention     = new InterventionModel();
+        $intervention = new InterventionModel();
         $interventionList = $intervention->selectInterventionList(
             [
-                'consumerId'     => $consumerId,
-                'birthId'        => $userInfo['birthId'],
-                'page'           => $request->get('page', 1),
-                'is_send'        => 1,
-                'pageSize'       => $request->get('pageSize', 15),
+                'consumerId' => $consumerId,
+                'birthId' => $userInfo['birthId'],
+                'page' => $request->get('page', 1),
+                'is_send' => 1,
+                'pageSize' => $request->get('pageSize', 15),
                 'pregnancyState' => $pregnancyState,
-                'extraType'      => $request->get('extraType', '')
+                'extraType' => $request->get('extraType', '')
             ]
         );
 
@@ -230,11 +231,26 @@ class MyController extends Controller
     public function myReportState(Request $request)
     {
 
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $my     = new MyModel();
+        $my = new MyModel();
         $result = $my->reportState($consumerId, $userInfo['birthId']);
+        
+        // 减重报告是非孕期 有时间限制 单独查询
+        $pregnancyData = (new BloodSugarService())->getPregnancyDataByDate($userInfo['id'], date('Y-m-d'));
+        if ($pregnancyData['isPregnancy']) {
+            $result['loseWeight'] = 0;
+        } else {
+            $where = [['consumer_id', '=', $userInfo['id']], ['is_send', '=', 1], ['is_delete', '=', 0]];
+            if (!empty($pregnancyData['preDate'])) {
+                $where[] = ['create_time', '>', $pregnancyData['preDate']];
+            }
+            if (!empty($pregnancyData['nextDate'])) {
+                $where[] = ['create_time', '<', $pregnancyData['nextDate']];
+            }
+            $result[0]['loseWeight'] = (new Weixin())->countCommon('t_lose_weight_report', $where) ? 1 : 0;
+        }
 
         self::returnMsg(200, $result[0]);
     }
@@ -245,22 +261,22 @@ class MyController extends Controller
      */
     public function reportIsReady(Request $request)
     {
-        $params   = $request->get();
-        $rule     = ['type' => 'require'];
+        $params = $request->get();
+        $rule = ['type' => 'require'];
         $validate = $this->validate($params, $rule);
-        $typeArr  = ["gdm", "ffq", "risk", "accurate"];
+        $typeArr = ["gdm", "ffq", "risk", "accurate"];
 
         if ($validate !== TRUE || !in_array($params['type'], $typeArr)) {
             self::returnMsg(71001, [], $validate);
         }
 
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         //判断用户状态(关闭)
         if (isset($userInfo['is_close']) && $userInfo['is_close'] == 1) self::returnMsg(10000, []);
 
-        if ( !method_exists((new ScreeningStatistics()), $params['type'])) {
+        if (!method_exists((new ScreeningStatistics()), $params['type'])) {
             self::returnMsg(71001, [], $validate);
         }
 
@@ -278,8 +294,8 @@ class MyController extends Controller
     public function saveBaseInfo(Request $request)
     {
         $userInfo = $request->userInfo;
-        $params   = $request->post();
-        $rule     = [
+        $params = $request->post();
+        $rule = [
 //            'lastMenstrual'   => 'require|date',
 //            'height'          => 'require',
 //            'pregnancyWeight' => 'require',
@@ -305,23 +321,23 @@ class MyController extends Controller
 
         $consumerId = $userInfo['id'];
         $lastWeight = (new WeightService())->lastWeight($consumerId, $userInfo['birthId']);
-        $nowWeight  = !is_null($lastWeight) ? $lastWeight->weight : '';
+        $nowWeight = !is_null($lastWeight) ? $lastWeight->weight : '';
 
-        $baseInfo['height']           = floatval($userInfo['height']);
-        $baseInfo['pregnancyWeight']  = !empty($userInfo['pregnancy_weight']) ? floatval($userInfo['pregnancy_weight']) : '';
-        $baseInfo['nowWeight']        = $nowWeight ?? '';
-        $baseInfo['bornWeight']       = $userInfo['born_weight'] ?? '';
-        $baseInfo['householdIncome']  = !empty($userInfo['household_income']) ? floatval($userInfo['household_income']) : '';
-        $baseInfo['birthDate']        = strtotime($userInfo['birth_date']) > 0 ? $userInfo['birth_date'] : '';
-        $baseInfo['lastMenstrual']    = $userInfo['last_menstrual'] ?? '';
-        $baseInfo['profession']       = $userInfo['profession'];
+        $baseInfo['height'] = floatval($userInfo['height']);
+        $baseInfo['pregnancyWeight'] = !empty($userInfo['pregnancy_weight']) ? floatval($userInfo['pregnancy_weight']) : '';
+        $baseInfo['nowWeight'] = $nowWeight ?? '';
+        $baseInfo['bornWeight'] = $userInfo['born_weight'] ?? '';
+        $baseInfo['householdIncome'] = !empty($userInfo['household_income']) ? floatval($userInfo['household_income']) : '';
+        $baseInfo['birthDate'] = strtotime($userInfo['birth_date']) > 0 ? $userInfo['birth_date'] : '';
+        $baseInfo['lastMenstrual'] = $userInfo['last_menstrual'] ?? '';
+        $baseInfo['profession'] = $userInfo['profession'];
         $baseInfo['educationalLevel'] = $userInfo['educational_level'];
-        $baseInfo['age']              = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
-        $baseInfo['gestationalWeek']  = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
-        $baseInfo['outpatientName']   = '';
+        $baseInfo['age'] = empty($userInfo['birth_date']) ? '' : birthday($userInfo['birth_date']);
+        $baseInfo['gestationalWeek'] = empty($userInfo['last_menstrual']) ? '' : gestationalWeek($userInfo['last_menstrual']);
+        $baseInfo['outpatientName'] = '';
 
         $bmi = '';
-        if ( !empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
+        if (!empty($userInfo['height']) && !empty($userInfo['pregnancy_weight'])) {
             $bmi = CalculatUtil::bmi($userInfo['height'], $userInfo['pregnancy_weight']);
         }
 
@@ -331,24 +347,24 @@ class MyController extends Controller
         $attentionSource = $weiXin->queryCommonOrder('t_attention',
             [
                 'attention_user' => $userInfo['id'],
-                'user_type'      => 2,
-                'source_type'    => 3,
-                'is_delete'      => 0
+                'user_type' => 2,
+                'source_type' => 3,
+                'is_delete' => 0
             ], 'attention_source attentionSource', 'id desc');
-        if ( !empty($attentionSource)) {
+        if (!empty($attentionSource)) {
             $outName = $weiXin->selectOutpatientInfo($attentionSource['attentionSource']);
-            if ( !empty($outName)) {
+            if (!empty($outName)) {
                 $baseInfo['outpatientName'] = $outName['outpatientName'];
             }
         }
 
-        $baseInfo['bmi']                = round($bmi, 2);
+        $baseInfo['bmi'] = round($bmi, 2);
         $baseInfo['registrationNumber'] = $userInfo['registration_number'];
-        $baseInfo['husbandBirthday']    = strtotime($userInfo['husband_birthday']) > 0 ? $userInfo['husband_birthday'] : '';
-        $baseInfo['husbandHeight']      = $userInfo['husband_height'] ?? '';
-        $baseInfo['husbandWeight']      = $userInfo['husband_weight'] ?? '';
-        $baseInfo['attendingGroup']     = $userInfo['attending_group'] ?? '';
-        $baseInfo['realName']           = $userInfo['real_name'];
+        $baseInfo['husbandBirthday'] = strtotime($userInfo['husband_birthday']) > 0 ? $userInfo['husband_birthday'] : '';
+        $baseInfo['husbandHeight'] = $userInfo['husband_height'] ?? '';
+        $baseInfo['husbandWeight'] = $userInfo['husband_weight'] ?? '';
+        $baseInfo['attendingGroup'] = $userInfo['attending_group'] ?? '';
+        $baseInfo['realName'] = $userInfo['real_name'];
 
         self::returnMsg(200, $baseInfo);
     }
@@ -372,8 +388,8 @@ class MyController extends Controller
     public function setPushControl(Request $request)
     {
         $userInfo = $request->userInfo;
-        $params   = $request->post();
-        $rule     = [
+        $params = $request->post();
+        $rule = [
             'controlId' => 'require',
         ];
 
@@ -383,7 +399,7 @@ class MyController extends Controller
         }
 
         $params['consumerId'] = $userInfo['id'];
-        $result               = (new PushControlService())->setConsumerPushControl($params);
+        $result = (new PushControlService())->setConsumerPushControl($params);
 
         self::returnMsg($result['code'], [], $result['msg']);
     }

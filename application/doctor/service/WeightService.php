@@ -188,4 +188,40 @@ class WeightService
         }
         return ['code' => 200, 'data' => $result, 'message' => 'success'];
     }
+
+    public function requestConsumerLoseWeightReport($reportId, $consumer)
+    {
+        $weiXin = new Weixin();
+        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0, 'is_send' => 1], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio,doctor_advice doctorAdvice, create_time createTime, doctor_id doctorId');
+        if (empty($result)) {
+            return ['code' => 4400, 'data' => [], 'message' => '报告不存在'];
+        }
+
+        $bmi = round(CalculatUtil::bmi($result['currentHeight'] / 100, $result['currentWeight']), 2);
+        // 替换掉用户的基本信息
+        // 现在注册没选性别，后面注册添加后放开 强制修改为女性
+        $consumer['sex'] = 2;
+        $consumer['nowWeight'] = $result['currentWeight'];
+        $consumer['height'] = $result['currentHeight'];
+        $consumer['age'] = $result['currentAge'];
+        $consumer['bmi'] = $bmi;
+        $result['consumerInfo'] = $consumer;
+
+        if (!empty($result['distributionList'])) {
+            $result['distributionList'] = json_decode($result['distributionList'], TRUE);
+        }
+        if (!empty($result['weightRatio'])) {
+            $weightRatio = json_decode($result['weightRatio'], TRUE);
+            foreach ($weightRatio['food'] as $item => $value) {
+                $weightRatio['food'][$item]['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
+            }
+            $result['weightRatio'] = $weightRatio;
+        }
+        if (!empty($result['recipe'])) {
+            $result['recipe'] = json_decode($result['recipe'], TRUE);
+        }
+        $result['foodTemplateList'] = (new InterventionService())->queryDietTemplate();
+
+        return ['code' => 200, 'data' => $result, 'message' => 'success'];
+    }
 }

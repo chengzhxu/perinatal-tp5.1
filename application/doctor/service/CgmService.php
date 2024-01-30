@@ -282,11 +282,15 @@ class CgmService
 
     public function isPregnancyByDate($date, $consumerId)
     {
-        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
         //根据分娩记录 查看当前时间是不是孕期
         if (!empty($delivers)) {
             $curTime = strtotime($date);
             foreach ($delivers as $delivery) {
+                if ($delivery['isBorn'] === 0 && !empty($delivery['pregnancyDate']) && $curTime > strtotime('+280 day', strtotime($delivery['pregnancyDate']))) {
+                    // 比未出生的预产期 还大 是非孕期
+                    break;
+                }
                 if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
                     break;
                 }

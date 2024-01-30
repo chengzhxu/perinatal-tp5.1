@@ -549,7 +549,7 @@ class WeightController extends UserInfoController
     }
 
     /**
-     * 根绝reportId查询减重报告
+     * 根据reportId查询减重报告
      */
     public function queryLoseWeightReport(Request $request)
     {

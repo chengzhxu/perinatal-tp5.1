@@ -600,6 +600,7 @@ class Constant
         6 => 'accurate',
         7 => 'weight',
         8 => 'bloodReport',
+        9 => 'loseWeight'
     ];
 
     const INTERVENTION_TYPE = [

@@ -24,8 +24,8 @@ class MyModel
             ->where(
                 [
                     'consumer_id' => $consumerId,
-                    'is_sign'     => 0,
-                    'is_delete'   => 0
+                    'is_sign' => 0,
+                    'is_delete' => 0
                 ]
             )
             ->field('sign_type signType, is_sign isSign')
@@ -36,7 +36,7 @@ class MyModel
     public function reportState($consumerId, $birthId)
     {
 
-        $pregnancy   = Constant::PREGNANCY_STATE;
+        $pregnancy = Constant::PREGNANCY_STATE;
         $consumerSql = " consumer_id = {$consumerId} AND delivery_id = {$birthId} ";
 
         return Db::query("
