@@ -540,7 +540,7 @@ class WeightController extends UserInfoController
         // 查询孕妇信息
         $interventionModel = new InterventionModel();
         $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
-        if (empty($consumerInfo)) {
+        if (empty($consumerInfo) || empty($param['distributionList'])) {
             self::returnMsg(4411);
         }
 
