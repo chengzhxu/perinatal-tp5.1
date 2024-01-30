@@ -138,7 +138,7 @@ class WeightService
         $consumerWeight->save();
 
         //如果是孕前 - 更新用户当前体重信息
-        if ($consumer->pregnancy_state == Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
+        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
             $model = new Weixin();
             $where = [
                 ['consumer_id', '=', $consumerId],
