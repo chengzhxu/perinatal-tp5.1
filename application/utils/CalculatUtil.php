@@ -337,7 +337,7 @@ class CalculatUtil
         foreach ($eachMeal as $item => $value) {
             $radio[$item] = ['heat' => intval($value * 90), 'than' => round($value * 90 / $heat * 100, 1)];
         }
-        $result['radio'] = CalculatUtil::eachSwitch($radio);;
+        $result['radio'] = CalculatUtil::eachSwitch($radio);
 
         /** 计算碳水化合物 */
         $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);

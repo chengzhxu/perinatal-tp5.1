@@ -77,6 +77,7 @@ class WeightService
         if (!empty($param['reportId'])) {
             $reportId = $param['reportId'];
         } else {
+            $foodList = (new InterventionService())->customFoodList($param['operationToken']);
             $reportId = $weiXin->insertCommon('t_lose_weight_report',
                 [
                     'consumer_id' => $param['consumerId'],
@@ -88,6 +89,7 @@ class WeightService
                     'current_age' => birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time())),
                     'is_save' => 1,
                     'recipe' => json_encode($param['recipe']),
+                    'custom_exchange_food' => json_encode($foodList),
                     'distribution_list' => json_encode($param['distributionList']),
                     'weight_ratio' => $param['distributionList'] == NULL ? "" : json_encode(CalculatUtil::calculateWeightRatio($param['distributionList'])),
                     'doctor_advice' => $param['doctorAdvice'],
@@ -156,7 +158,7 @@ class WeightService
     public function requestLoseWeightReport($reportId, $doctor)
     {
         $weiXin = new Weixin();
-        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio,doctor_advice doctorAdvice, create_time createTime');
+        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio, custom_exchange_food customExchangeFood, doctor_advice doctorAdvice, create_time createTime');
         if (empty($result)) {
             return ['code' => 4400, 'data' => [], 'message' => '报告不存在'];
         }
@@ -192,7 +194,7 @@ class WeightService
     public function requestConsumerLoseWeightReport($reportId, $consumer)
     {
         $weiXin = new Weixin();
-        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0, 'is_send' => 1], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio,doctor_advice doctorAdvice, create_time createTime, doctor_id doctorId');
+        $result = $weiXin->queryCommon('t_lose_weight_report', ['id' => $reportId, 'is_delete' => 0, 'is_send' => 1], 'id reportId, consumer_id consumerId, activity_level activityLevel, total_heat totalHeat, current_weight currentWeight, current_height currentHeight, current_age currentAge, is_save isSave, is_send isSend, is_print isPrint, recipe, distribution_list distributionList,weight_ratio weightRatio, custom_exchange_food customExchangeFood, doctor_advice doctorAdvice, create_time createTime, doctor_id doctorId');
         if (empty($result)) {
             return ['code' => 4400, 'data' => [], 'message' => '报告不存在'];
         }
@@ -219,6 +221,9 @@ class WeightService
         }
         if (!empty($result['recipe'])) {
             $result['recipe'] = json_decode($result['recipe'], TRUE);
+        }
+        if (!empty($result['customExchangeFood'])) {
+            $result['customExchangeFood'] = json_decode($result['customExchangeFood'], TRUE);
         }
         $result['foodTemplateList'] = (new InterventionService())->queryDietTemplate();
 
