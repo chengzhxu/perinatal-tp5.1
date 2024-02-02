@@ -575,6 +575,11 @@ class Constant
             'content' => '亲爱的孕妈妈，建议您按时参加孕育科教课程，以帮助您更好的管理自身及胎儿健康！',
             'isSend' => 1,
         ],
+        'lose_weight_report_template' => [
+            'title' => '医学减重食谱',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新医学减重食谱已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ]
     ];
 
     const PREGNANCY_STATE = [
