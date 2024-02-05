@@ -79,14 +79,14 @@ class InterventionModel
 
     public function selectFoodList($where, $page = 1, $pageSize = 15)
     {
-        return Db::name('t_food_nutritional')
+        return Db::name('t_recipe_food_list')
             ->where('is_delete', '=', '0')
             ->where($where)
             ->field(
                 'replace(fd_name," ","") fdName,
-                           round(edible,0) weight,
-                           round(edible,0) energyKcal,
-                           image_url  AS img,
+                           round(base_value,0) weight,
+                           round(base_value,0) energyKcal,
+                           img_url  AS img,
                             id'
             )
             ->paginate($pageSize, FALSE, ['page' => $page]);
@@ -287,7 +287,7 @@ class InterventionModel
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
-            ->join('t_exchange_food exchangeFood', 'exchangeFood.id = di.item_key')
+            ->join('t_recipe_food_list exchangeFood', 'exchangeFood.id = di.item_key')
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
             ->where('di.op_status', 0)
@@ -303,7 +303,7 @@ class InterventionModel
 
     public function getExchangeFoodList($category, $row, $page, $pageSize)
     {
-        return Db::table('t_exchange_food')
+        return Db::table('t_recipe_food_list')
             ->where($row)
             ->where(['category' => $category])
             ->where(['is_delete' => 0])

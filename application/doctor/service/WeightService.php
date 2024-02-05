@@ -188,6 +188,9 @@ class WeightService
         if (!empty($result['recipe'])) {
             $result['recipe'] = json_decode($result['recipe'], TRUE);
         }
+        if (!empty($result['customExchangeFood'])) {
+            $result['customExchangeFood'] = json_decode($result['customExchangeFood'], TRUE);
+        }
         return ['code' => 200, 'data' => $result, 'message' => 'success'];
     }
 
