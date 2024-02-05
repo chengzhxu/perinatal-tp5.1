@@ -83,7 +83,7 @@ class InterventionModel
             ->where('is_delete', '=', '0')
             ->where($where)
             ->field(
-                'replace(fd_name," ","") fdName,
+                'replace(food_name," ","") fdName,
                            round(base_value,0) weight,
                            round(base_value,0) energyKcal,
                            img_url  AS img,

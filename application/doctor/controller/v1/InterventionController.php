@@ -881,7 +881,7 @@ class InterventionController extends UserInfoController
         ];
 
         if ($data['foodName'] != NULL) {
-            $where[] = ['fd_name', 'like', '%' . $data['foodName'] . '%'];
+            $where[] = ['food_name', 'like', '%' . $data['foodName'] . '%'];
         }
         $foodList =
             $intervention->selectFoodList($where, $data['page'], $data['pageSize']);
