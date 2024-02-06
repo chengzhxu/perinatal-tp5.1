@@ -52,9 +52,9 @@ class BioChemicalService
                 'indicator.op_status' => 0,
             ];
 
-            // 尿酮体 一天可以写入多次-楚雄，所以不判断
-            if ($data['reportCode'] !== 'urine_ketone_body') {
-                /** 查询今日是否已经添加郭相应的测评 */
+            // 尿酮体、尿葡萄糖 一天可以写入多次，所以不判断
+            if (!in_array($data['reportCode'], ['urine_ketone_body', 'urinary_glucose'])) {
+                /** 查询今日是否已经添加相应的测评 */
                 $indicatorInfo = $biochemicalModel->selectBiochemicalIndicatorInfo($where);
                 if (!empty($indicatorInfo) || $indicatorInfo != NULL) {
                     return ['code' => 6201, 'msg' => ''];

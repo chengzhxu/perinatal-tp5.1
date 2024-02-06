@@ -81,9 +81,10 @@ class BiochemicalModel
   results.report_date reportDate,
   results.report_time reportTime,
   report.report_code reportCode,
-  results.user_result_value value,
-  results.value_unit unit'
+  group_concat(results.user_result_value) value,
+  group_concat(results.value_unit) unit'
             )
+            ->group('report.report_code, results.report_date, results.report_time')
             ->order('results.report_date desc, results.id DESC')
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
