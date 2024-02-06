@@ -543,7 +543,8 @@ class WeightController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(4411);
         }
-        if (empty($param['distributionList']) || empty($param['recipe'])) {
+        // 没reportId即保存报告，食谱不能为空
+        if (empty($param['reportId']) && (empty($param['distributionList']) || empty($param['recipe']))) {
             self::returnMsg(4400, [], '食谱不能为空');
         }
 
