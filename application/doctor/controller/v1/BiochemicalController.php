@@ -289,7 +289,7 @@ class BiochemicalController extends UserInfoController
                     'lowStandard' => $value['lowStandard'],
                 ];
                 $key = $value['reportDate'];
-                if ($value['reportCode'] === 'urine_ketone_body' && !empty($value['reportTime'])) {
+                if (in_array($value['reportCode'], ['urine_ketone_body', 'urinary_glucose']) && !empty($value['reportTime'])) {
                     $key = $value['reportTime'];
                 }
                 if (empty($result[$key][$value['reportCode']])) {
