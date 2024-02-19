@@ -392,6 +392,7 @@ class ReportCollectService
                             'keyword3' => $docInfo['outpatientName'] . '医生',
                             'keyword4' => date('Y-m-d H:i', time()),
                         ];
+                        $sendUrl = $params['reportId'];
                         $template = Constant::WEIGHT_REPORT_TEMPLATE;
                         $signType = 7;
                         $logSend = ['report_type' => Constant::WEIGHT];
@@ -549,7 +550,8 @@ class ReportCollectService
                             'keyword3' => $docInfo['outpatientName'] . '医生',
                             'keyword4' => date('Y-m-d H:i', time()),
                         ];
-                        $template = Constant::WEIGHT_REPORT_TEMPLATE;
+                        $sendUrl = $params['reportId'];
+                        $template = Constant::LOSE_WEIGHT_REPORT_TEMPLATE;
                         $signType = 9;
                         $logSend = ['report_type' => Constant::LOSE_WEIGHT];
                     } else if ($params['type'] == 2) {             //打印
