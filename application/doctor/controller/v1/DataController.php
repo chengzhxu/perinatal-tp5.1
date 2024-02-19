@@ -339,10 +339,9 @@ class DataController extends UserInfoController
             } else {
                 $array[$value['recordDate']][$value['consumerId']][$value['recordType']] = $value['recordValue'];
                 $array[$value['recordDate']][$value['consumerId']]['valueUnit' . $value['recordType']] = $value['valueUnit'];
-                $array[$value['recordTime']][$value['consumerId']]['recordTime'] = $value['recordDate'];
+                $array[$value['recordDate']][$value['consumerId']]['recordTime'] = $value['recordDate'];
             }
         }
-
         return $array;
     }
 
