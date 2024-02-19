@@ -116,7 +116,7 @@ class DataModel extends Model
             )
             ->where('results.user_result_value != "0.00" && results.user_result_value != "0"')
             ->order('results.report_date desc')
-            ->field('results.consumer_id consumerId, results.report_date recordDate, results.user_result_value recordValue, results.indicator_code recordType, results.value_unit valueUnit')
+            ->field('results.consumer_id consumerId, results.report_date recordDate, results.report_time recordTime, results.user_result_value recordValue, results.indicator_code recordType, results.value_unit valueUnit')
             ->select();
     }
 

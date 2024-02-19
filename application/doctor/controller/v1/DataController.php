@@ -296,7 +296,7 @@ class DataController extends UserInfoController
                 break;
             case 'blood_sugar_record':
 
-                $data = $this->buildDataSequence($dataModel->selectBloodSugarList($userList));
+                $data = $this->buildDataSequence($dataModel->selectBloodSugarList($userList), $type);
                 break;
 //            case 'blood_sugar_ogtt':
 //            case 'blood_sugar_insulin':
@@ -310,7 +310,7 @@ class DataController extends UserInfoController
 //                break;
             default:
                 //默认生化
-                $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList));
+                $data = $this->buildDataSequence($dataModel->selectBiochemicalList($type, $userList), $type);
                 break;
         }
 
@@ -322,7 +322,7 @@ class DataController extends UserInfoController
      * @param $data
      * @return array
      */
-    public function buildDataSequence($data)
+    public function buildDataSequence($data, $type)
     {
 
         if (empty($data)) {
@@ -331,10 +331,16 @@ class DataController extends UserInfoController
 
         $array = [];
         foreach ($data as $item => $value) {
-
-            $array[$value['recordDate']][$value['consumerId']][$value['recordType']] = $value['recordValue'];
-            $array[$value['recordDate']][$value['consumerId']]['valueUnit' . $value['recordType']] = $value['valueUnit'];
-
+            // 有些检测检验报告是一天可以记录多次，所以不能全部都以天为单位
+            if (in_array($type, ['urine_ketone_body', 'urinary_glucose']) && !empty($value['recordTime'])) {
+                $array[$value['recordTime']][$value['consumerId']][$value['recordType']] = $value['recordValue'];
+                $array[$value['recordTime']][$value['consumerId']]['valueUnit' . $value['recordType']] = $value['valueUnit'];
+                $array[$value['recordTime']][$value['consumerId']]['recordTime'] = $value['recordTime'];
+            } else {
+                $array[$value['recordDate']][$value['consumerId']][$value['recordType']] = $value['recordValue'];
+                $array[$value['recordDate']][$value['consumerId']]['valueUnit' . $value['recordType']] = $value['valueUnit'];
+                $array[$value['recordTime']][$value['consumerId']]['recordTime'] = $value['recordDate'];
+            }
         }
 
         return $array;
@@ -587,7 +593,7 @@ class DataController extends UserInfoController
                             case 'gestationalWeek':
                                 $target = strtotime($item) < strtotime($user['lastMenstrual']) ? 0 : gestationalWeek($user['lastMenstrual'], strtotime($item));
                                 break;
-                            case 'recordData':
+                            case 'recordDate':
                                 $target = $item;
                                 break;
                             case 'pregnancyWeight':
