@@ -827,7 +827,7 @@ class BloodSugarService extends AbstractWarning
                 }
                 if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
                     // 孕期
-                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $deliveryId];
+                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $delivery['id']];
                 }
                 $deliveryId = $delivery['id'];
                 $nextDate = empty($delivery['pregnancyDate']) ? '' : $delivery['pregnancyDate'];
