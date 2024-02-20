@@ -61,11 +61,7 @@ class WeightService
         /** 查询模板值对应的干预数据 */
         $result['distributionList'] = $computer['distributionList'];
         if ($computer['weightRatio'] != NULL) {
-            $weightRatio = $computer['weightRatio'];
-            foreach ($weightRatio['food'] as $item => $value) {
-                $weightRatio['food'][$item]['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
-            }
-            $result['weightRatio'] = $weightRatio;
+            $result['weightRatio'] = $computer['weightRatio'];
         }
         $result['recipe'] = $computer['recipe'];
         return $result;
