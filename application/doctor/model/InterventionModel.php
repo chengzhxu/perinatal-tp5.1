@@ -41,14 +41,14 @@ class InterventionModel
      */
     public function selectConsumerInfo($consumerId, $field = "")
     {
-        if ( !$field) {
+        if (!$field) {
             $field = "consumerInfo.id consumerId, consumerInfo.mobile, consumerInfo.real_name realName,
                     consumerInfo.profession,consumerInfo.birth_date birthDate,consumerInfo.last_menstrual lastMenstrual,
                     consumerInfo.height,consumerInfo.pregnancy_weight pregnancyWeight,consumerInfo.now_weight nowWeight,
                     consumerInfo.group_label groupLabel,
                     (consumerInfo.now_weight - consumerInfo.pregnancy_weight) as weightDifference,consumerInfo.is_evaluation isEvaluation, 
                     userInfo.openid,consumerInfo.register_status registerStatus, consumerInfo.births, 
-                    consumerInfo.registration_number registrationNumber, consumerInfo.pregnancy_evaluation pregnancyEvaluation, 
+                    consumerInfo.registration_number registrationNumber, consumerInfo.pregnancy_evaluation pregnancyEvaluation, consumerInfo.sex sex,
                     pregnancy_state pregnancyState";
         }
 
@@ -79,14 +79,14 @@ class InterventionModel
 
     public function selectFoodList($where, $page = 1, $pageSize = 15)
     {
-        return Db::name('t_food_nutritional')
+        return Db::name('t_recipe_food_list')
             ->where('is_delete', '=', '0')
             ->where($where)
             ->field(
-                'replace(fd_name," ","") fdName,
-                           round(edible,0) weight,
-                           round(edible,0) energyKcal,
-                           image_url  AS img,
+                'replace(food_name," ","") fdName,
+                           round(base_value,0) weight,
+                           round(base_value,0) energyKcal,
+                           img_url  AS img,
                             id'
             )
             ->paginate($pageSize, FALSE, ['page' => $page]);
@@ -129,7 +129,7 @@ class InterventionModel
 
     public function queryConsumerLastWeight($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $result = Db::name('t_consumer_weight')
             ->where(['consumer_id' => $consumerId, 'is_delete' => 0, 'delivery_id' => $birthId])
@@ -152,12 +152,12 @@ class InterventionModel
     public function selectInterventionList($data)
     {
         $where = [
-            'doctorInfo.is_delete'         => 0,
-            'intervention.consumer_id'     => $data['consumerId'],
-            'intervention.delivery_id'     => $data['birthId'],
-            'intervention.is_delete'       => 0,
+            'doctorInfo.is_delete' => 0,
+            'intervention.consumer_id' => $data['consumerId'],
+            'intervention.delivery_id' => $data['birthId'],
+            'intervention.is_delete' => 0,
             'intervention.pregnancy_state' => $data['pregnancyState'],
-            'intervention.extra_type'      => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
+            'intervention.extra_type' => isset($data['extraType']) && $data['extraType'] == 1 ? 1 : 0,
         ];
 
         $signType = $data['pregnancyState'] == Constant::PREGNANCY_STATE[0] ? 1 : 4;
@@ -214,7 +214,7 @@ class InterventionModel
                 [
                     'intervention.is_delete' => 0,
                     'intervention.op_status' => 0,
-                    'intervention.id'        => $interventionId
+                    'intervention.id' => $interventionId
                 ]
             )
             ->field('
@@ -255,15 +255,15 @@ class InterventionModel
 
     public function getLastOgtt($consumerId, $indicatorCode, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $where = [
-            'indicator.op_status'   => 0,
-            'indicator.is_delete'   => 0,
-            'result.op_status'      => 0,
-            'result.is_delete'      => 0,
+            'indicator.op_status' => 0,
+            'indicator.is_delete' => 0,
+            'result.op_status' => 0,
+            'result.is_delete' => 0,
             'indicator.report_code' => $indicatorCode,
-            'result.consumer_id'    => $consumerId,
-            'result.delivery_id'    => $birthId,
+            'result.consumer_id' => $consumerId,
+            'result.delivery_id' => $birthId,
         ];
 
         $sql = Db::name('t_biochemical_results')
@@ -287,7 +287,7 @@ class InterventionModel
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
-            ->join('t_exchange_food exchangeFood', 'exchangeFood.id = di.item_key')
+            ->join('t_recipe_food_list exchangeFood', 'exchangeFood.id = di.item_key')
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
             ->where('di.op_status', 0)
@@ -303,7 +303,7 @@ class InterventionModel
 
     public function getExchangeFoodList($category, $row, $page, $pageSize)
     {
-        return Db::table('t_exchange_food')
+        return Db::table('t_recipe_food_list')
             ->where($row)
             ->where(['category' => $category])
             ->where(['is_delete' => 0])
@@ -313,7 +313,7 @@ class InterventionModel
 
     public function getDistributionList($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_log_intervention')
             ->where(

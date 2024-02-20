@@ -34,7 +34,7 @@ class InterventionService
     public function __construct()
     {
         $this->interventionModel = new InterventionModel();
-        $this->weiXin            = new Weixin();
+        $this->weiXin = new Weixin();
     }
 
     /**
@@ -51,7 +51,7 @@ class InterventionService
         $ogttArray = $this->getLastOgtt($param['consumerId'], $birthId);
 
         // 获取最后一次体重信息
-        $lastWeight                = $this->interventionModel->queryConsumerLastWeight($param['consumerId'], $birthId);
+        $lastWeight = $this->interventionModel->queryConsumerLastWeight($param['consumerId'], $birthId);
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $lastWeight['weight']);
         if (isset($consumerInfo['pregnancyWeight']) && $consumerInfo['pregnancyWeight'] != '') {
             $consumerInfo['weightDifference'] =
@@ -61,18 +61,18 @@ class InterventionService
         $bmi = $this->bmi($consumerInfo);
 
         $createTime = date('Y-m-d', time());
-        $consumer   = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
         $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $createTime, '', $birthId);
 
         // 进行分组处理逻辑
-        $consumerInfo['bmi']             = $bmi;
+        $consumerInfo['bmi'] = $bmi;
         $consumerInfo['gestationalWeek'] = gestationalWeek($consumerInfo['lastMenstrual']);
-        $consumerInfo['ogtt']            = $ogttArray;
-        $consumerInfo['weightReport']    = $weightDate;
-        $consumerInfo['groupLabel']      = $this->switchPregnancyGroup($consumerInfo['pregnancyState'], $consumerInfo['groupLabel']);
-        $consumerInfo['age']             = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time()));
+        $consumerInfo['ogtt'] = $ogttArray;
+        $consumerInfo['weightReport'] = $weightDate;
+        $consumerInfo['groupLabel'] = $this->switchPregnancyGroup($consumerInfo['pregnancyState'], $consumerInfo['groupLabel']);
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], date('Y-m-d', time()));
 
-        $week                      = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], date('Y-m-d', time()));
         $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
 
         $result = $this->initGroupHandle($consumerInfo, $param, $doctorInfo);
@@ -92,21 +92,21 @@ class InterventionService
         }
 
         // 查询报告创建人的科室和门诊
-        $hospitalInfo                   = $this->weiXin->selectHosOut($data['doctorId']);
-        $consumerInfo['hospitalName']   = $hospitalInfo['hospitalName'];
+        $hospitalInfo = $this->weiXin->selectHosOut($data['doctorId']);
+        $consumerInfo['hospitalName'] = $hospitalInfo['hospitalName'];
         $consumerInfo['outpatientName'] = $hospitalInfo['outpatientName'];
 
         $consumerInfo['nowWeight'] = str_replace(Constant::REPLACE_NUMBER, '', $data['currentWeight']);
 
-        $bmi                 = $this->bmi($consumerInfo);
+        $bmi = $this->bmi($consumerInfo);
         $consumerInfo['bmi'] = $bmi;
 
-        $consumer                     = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
-        $weightDate                   = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime'], '', $birthId);
+        $consumer = WxConsumerInfoRepo::getConsumerBy($param['consumerId']);
+        $weightDate = (new WeightService())->weightCurves('doctor', $consumer, $data['createTime'], '', $birthId);
         $consumerInfo['weightReport'] = $weightDate;
 
-        $week                       = getGestationalWeek($consumerInfo['lastMenstrual'], $data['createTime']);
-        $consumerInfo['pregnancy']  = $week == 'mid' ? 'middle' : $week;
+        $week = getGestationalWeek($consumerInfo['lastMenstrual'], $data['createTime']);
+        $consumerInfo['pregnancy'] = $week == 'mid' ? 'middle' : $week;
         $consumerInfo['groupLabel'] = $data['currentGroup'];
 
         $result = $this->getGroupHandle($data, $consumerInfo, $birthId);
@@ -138,7 +138,7 @@ class InterventionService
         $illness = [];
         switch ($consumerInfo['sourceType']) {
             case Constant::INTERVENTION_TYPE[0] :
-                $resIllness   = (new StudioModel())->selectConsumerInfo($consumerInfo['consumerId']);
+                $resIllness = (new StudioModel())->selectConsumerInfo($consumerInfo['consumerId']);
                 $illnessArray = explode(',', $resIllness[0]['illnessLabel']);
                 foreach ($illnessArray as $item => $value) {
                     $illness[$item] = $value;
@@ -193,19 +193,19 @@ class InterventionService
                 unset($distribution['consumerInfo']['ogtt']);
 
                 // 加入ogtt的原始分组
-                $birthId                            = findConsumerLastDeliveryId($consumerInfo['consumerId']);
-                $groupLog                           = $this->weiXin->queryCommonOrder('t_log_group',
+                $birthId = findConsumerLastDeliveryId($consumerInfo['consumerId']);
+                $groupLog = $this->weiXin->queryCommonOrder('t_log_group',
                     ['consumer_id' => $consumerInfo['consumerId'], 'delivery_id' => $birthId, 'is_delete' => 0, 'is_ogtt' => 1,],
                     'group_label groupLabel, original_group_label originalGroupLabel', 'id desc');
                 $distribution['originalGroupLabel'] = empty($groupLog) ? '' : $groupLog['originalGroupLabel'];
 
                 /** 查询食物交换表模板 */
                 $distribution['foodTemplateList'] = $this->queryDietTemplate();
-                $distribution['foodList']         = $this->customFoodList($param['operationToken']);
+                $distribution['foodList'] = $this->customFoodList($param['operationToken']);
 
                 if (isset($param['foodExchange']) && $param['foodExchange'] != NULL) {
                     $arr = json_decode($param['foodExchange'], TRUE);
-                    if ( !empty($arr) && $arr != NULL)
+                    if (!empty($arr) && $arr != NULL)
                         foreach ($arr as $item => $value)
                             $distribution['foodTemplateList'][$item] = array_merge($distribution['foodTemplateList'][$item], $value);
                 }
@@ -228,13 +228,13 @@ class InterventionService
 
     public function getGroupHandle($interventionInfo, $consumerInfo, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerInfo['consumerId']);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerInfo['consumerId']);
         /** 设置用户当时的生化指标 */
         $biochemical = [
             'physicalActivityLevel' => $interventionInfo['physicalActivityLevel'],
-            'fastingPlasmaGlucose'  => $interventionInfo['fastingPlasmaGlucose'] == '0.00' ? " " : $interventionInfo['fastingPlasmaGlucose'],
-            'oneHourBloodGlucose'   => $interventionInfo['oneHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['oneHourBloodGlucose'],
-            'twoHourBloodGlucose'   => $interventionInfo['twoHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['twoHourBloodGlucose'],
+            'fastingPlasmaGlucose' => $interventionInfo['fastingPlasmaGlucose'] == '0.00' ? " " : $interventionInfo['fastingPlasmaGlucose'],
+            'oneHourBloodGlucose' => $interventionInfo['oneHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['oneHourBloodGlucose'],
+            'twoHourBloodGlucose' => $interventionInfo['twoHourBloodGlucose'] == '0.00' ? " " : $interventionInfo['twoHourBloodGlucose'],
         ];
 
         /** 设置用户当时的孕周体重 */
@@ -249,19 +249,19 @@ class InterventionService
                 str_replace(Constant::REPLACE_NUMBER, '', sprintf("%.2f", $interventionInfo['currentWeight'] - $consumerInfo['pregnancyWeight']));
         }
 
-        $consumerInfo['births']         = $interventionInfo['currentBirths'];
-        $consumerInfo['age']            = birthdayAccurate($consumerInfo['birthDate'], $interventionInfo['createTime']);
+        $consumerInfo['births'] = $interventionInfo['currentBirths'];
+        $consumerInfo['age'] = birthdayAccurate($consumerInfo['birthDate'], $interventionInfo['createTime']);
         $consumerInfo['pregnancyState'] = $interventionInfo['pregnancyState'];
 
         // 将权限信息加入结果中
         $permissions = [
-            'tableEachMeal'      => $interventionInfo['tableEachMeal'],
-            'recipesCase'        => $interventionInfo['recipesCase'],
-            'exchangeFoodTable'  => $interventionInfo['exchangeFoodTable'],
-            'exerciseAdvice'     => $interventionInfo['exerciseAdvice'],
-            'giFoodTable'        => $interventionInfo['giFoodTable'],
-            'doctorAdviceValue'  => $interventionInfo['doctorAdviceValue'],
-            'printFunction'      => $interventionInfo['printFunction'],
+            'tableEachMeal' => $interventionInfo['tableEachMeal'],
+            'recipesCase' => $interventionInfo['recipesCase'],
+            'exchangeFoodTable' => $interventionInfo['exchangeFoodTable'],
+            'exerciseAdvice' => $interventionInfo['exerciseAdvice'],
+            'giFoodTable' => $interventionInfo['giFoodTable'],
+            'doctorAdviceValue' => $interventionInfo['doctorAdviceValue'],
+            'printFunction' => $interventionInfo['printFunction'],
             'foodExchangeMethod' => $interventionInfo['foodExchangeMethod'],
         ];
 
@@ -274,11 +274,11 @@ class InterventionService
             case Constant::LOW_RISK_GROUP :
             case Constant::OTHER_DISEASE_GROUP :
 
-                $consumerInfo['biochemical']   = $biochemical;
-                $consumerInfo['doctorAdvice']  = $interventionInfo['doctorAdvice'];
-                $consumerInfo['permissions']   = $permissions;
-                $consumerInfo['illness']       = $illness;
-                $consumerInfo['giLowTable']    = $giTable['giLowTable'];
+                $consumerInfo['biochemical'] = $biochemical;
+                $consumerInfo['doctorAdvice'] = $interventionInfo['doctorAdvice'];
+                $consumerInfo['permissions'] = $permissions;
+                $consumerInfo['illness'] = $illness;
+                $consumerInfo['giLowTable'] = $giTable['giLowTable'];
                 $consumerInfo['giMediumTable'] = $giTable['giMediumTable'];
 
                 return ['consumerInfo' => $consumerInfo];
@@ -287,18 +287,18 @@ class InterventionService
             case Constant::HIGH_RISK_GROUP :
             case Constant::DISEASE_GROUP :
 
-                if ( !isset($distribution['oldRecipe'])) {
-                    $cardTemplate              = (new StudioService())->hotCardTemplate($interventionInfo['hotCardValue']);
+                if (!isset($distribution['oldRecipe'])) {
+                    $cardTemplate = (new StudioService())->hotCardTemplate($interventionInfo['hotCardValue']);
                     $distribution['oldRecipe'] = $cardTemplate ? $cardTemplate['oldRecipe'] : '';
                 }
                 $distribution['consumerInfo'] = $consumerInfo;
-                $distribution['biochemical']  = $biochemical;
-                $distribution['calorie']      = $interventionInfo['hotCardValue'];
-                $distribution['foodList']     = json_decode($interventionInfo['foodExchange'], TRUE);
+                $distribution['biochemical'] = $biochemical;
+                $distribution['calorie'] = $interventionInfo['hotCardValue'];
+                $distribution['foodList'] = json_decode($interventionInfo['foodExchange'], TRUE);
 
                 if ($interventionInfo['distributionList'] != NULL && $interventionInfo['distributionList'] != 'null') {
                     $distribution['distributionList'] = json_decode($interventionInfo['distributionList'], TRUE);
-                    if ( !is_array($distribution['distributionList'])) {
+                    if (!is_array($distribution['distributionList'])) {
                         $distribution['distributionList'] = json_decode($distribution['distributionList'], TRUE);
                     }
                 }
@@ -318,7 +318,7 @@ class InterventionService
                 $distribution['illness'] = $illness;
 
                 // 如果一日食谱举例值为空 则加载老食谱举例值
-                if ( !is_array($distribution['oldRecipe'])) {
+                if (!is_array($distribution['oldRecipe'])) {
                     $distribution['oldRecipe'] = json_decode($distribution['oldRecipe'], TRUE);
                 }
                 $distribution['recipe'] = $interventionInfo['recipe'] == NULL ? $distribution['oldRecipe'] : json_decode($interventionInfo['recipe'], TRUE);
@@ -332,11 +332,11 @@ class InterventionService
                 unset($distribution['consumerInfo']['weightReport']);
                 $distribution['permissions'] = $permissions;
 
-                $distribution['giLowTable']    = $giTable['giLowTable'];
+                $distribution['giLowTable'] = $giTable['giLowTable'];
                 $distribution['giMediumTable'] = $giTable['giMediumTable'];
-                $distribution['doctorAdvice']  = $interventionInfo['doctorAdvice'];
-                $distribution['doctorId']      = $interventionInfo['doctorId'];
-                $distribution['extraType']     = $interventionInfo['extraType'];
+                $distribution['doctorAdvice'] = $interventionInfo['doctorAdvice'];
+                $distribution['doctorId'] = $interventionInfo['doctorId'];
+                $distribution['extraType'] = $interventionInfo['extraType'];
 
                 return $distribution;
                 break;
@@ -350,7 +350,7 @@ class InterventionService
         $ogtt = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
 
         $ogttArray = [];
-        if ( !empty($ogtt)) {
+        if (!empty($ogtt)) {
             foreach ($ogtt as $i => $v) {
                 $ogttArray[$v['indicatorCode']] = $v['userResultValue'];
             }
@@ -361,57 +361,57 @@ class InterventionService
 
     public function rewriteLastOgtt($consumerId, $ogtt = NULL, $doctorId = 0, $birthId = '')
     {
-        if ( !$consumerId || !$ogtt) return FALSE;
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$consumerId || !$ogtt) return FALSE;
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $ogttRes = $this->interventionModel->getLastOgtt($consumerId, 'blood_sugar_ogtt', $birthId);
 
-        $model    = new Weixin();
+        $model = new Weixin();
         $ogttData = [];
-        if ( !empty($ogttRes)) {
+        if (!empty($ogttRes)) {
             foreach ($ogttRes as $row) {
                 if (isset($ogtt[$row['indicatorCode']])) {
                     if ($row['reportDate'] == date('Y-m-d')) {
                         if ($ogtt[$row['indicatorCode']] != $row['userResultValue']) {
-                            $set   = ['user_result_value' => $ogtt[$row['indicatorCode']]];
+                            $set = ['user_result_value' => $ogtt[$row['indicatorCode']]];
                             $where = [
-                                'consumer_id'    => $consumerId,
-                                'delivery_id'    => $birthId,
+                                'consumer_id' => $consumerId,
+                                'delivery_id' => $birthId,
                                 'indicator_code' => $row['indicatorCode'],
-                                'report_date'    => $row['reportDate'],
-                                'is_delete'      => 0
+                                'report_date' => $row['reportDate'],
+                                'is_delete' => 0
                             ];
                             $model->updateCommon('t_biochemical_results', $where, $set);
                         }
                     } else {
                         $ogttData[] = [
-                            'consumer_id'       => $consumerId,
-                            'delivery_id'       => $birthId,
-                            'indicator_code'    => $row['indicatorCode'],
-                            'report_date'       => date('Y-m-d'),
+                            'consumer_id' => $consumerId,
+                            'delivery_id' => $birthId,
+                            'indicator_code' => $row['indicatorCode'],
+                            'report_date' => date('Y-m-d'),
                             'user_result_value' => $ogtt[$row['indicatorCode']],
-                            'value_unit'        => $row['valueUnit'],
-                            'doctor_id'         => $doctorId
+                            'value_unit' => $row['valueUnit'],
+                            'doctor_id' => $doctorId
                         ];
                     }
                 }
             }
         } else {
             $utilWhere = ['report_code' => 'blood_sugar_ogtt'];
-            $utilRes   = $model->queryCommonsOrder('t_biochemical_indicator', $utilWhere, 'indicator_code, target_unit', 'id');
-            $utilArr   = [];
+            $utilRes = $model->queryCommonsOrder('t_biochemical_indicator', $utilWhere, 'indicator_code, target_unit', 'id');
+            $utilArr = [];
             foreach ($utilRes as $util) {
                 $utilArr[$util['indicator_code']] = $util['target_unit'];
             }
             foreach ($ogtt as $key => $val) {
                 $ogttData[] = [
-                    'consumer_id'       => $consumerId,
-                    'delivery_id'       => $birthId,
-                    'indicator_code'    => $key,
-                    'report_date'       => date('Y-m-d'),
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'indicator_code' => $key,
+                    'report_date' => date('Y-m-d'),
                     'user_result_value' => $val,
-                    'value_unit'        => !empty($utilArr[$key]) ? $utilArr[$key] : '',
-                    'doctor_id'         => $doctorId
+                    'value_unit' => !empty($utilArr[$key]) ? $utilArr[$key] : '',
+                    'doctor_id' => $doctorId
                 ];
             }
         }
@@ -449,10 +449,10 @@ class InterventionService
         }
     }
 
-    private function queryDietTemplate()
+    public function queryDietTemplate()
     {
         /** 查询食物交换表模板 */
-        $result   = $this->interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
+        $result = $this->interventionModel->queryDataDict(Constant::FOOD_EXCHANGE_TEMPLATE);
         $template = [];
         foreach ($result as $item => $value) {
             if (isset($template[$value['item_value1']])) {
@@ -467,7 +467,7 @@ class InterventionService
         return $template;
     }
 
-    private function customFoodList($operationToken)
+    public function customFoodList($operationToken)
     {
         $foodList = [];
         if (isset($operationToken) && $operationToken != NULL) {
@@ -475,8 +475,8 @@ class InterventionService
                 $list =
                     Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $operationToken, $value));
                 if ($list != NULL) {
-                    $arr              = json_decode($list, TRUE);
-                    $food             = json_decode($arr['foodList'], TRUE);
+                    $arr = json_decode($list, TRUE);
+                    $food = json_decode($arr['foodList'], TRUE);
                     $foodList[$value] = $food;
                 }
             }
@@ -532,12 +532,12 @@ class InterventionService
 
             /** 查询模板值对应的干预数据 */
             $distribution['distributionList'] = $recipe['distributionList'];
-            $distribution['weightRatio']      = $recipe['weightRatio'];
-            $distribution['recipe']           = $recipe['recipe'];
-            $distribution['oldRecipe']        = $recipeInfo['oldRecipe'];
+            $distribution['weightRatio'] = $recipe['weightRatio'];
+            $distribution['recipe'] = $recipe['recipe'];
+            $distribution['oldRecipe'] = $recipeInfo['oldRecipe'];
 
-            if ( !isset($distribution['oldRecipe'])) {
-                $cardTemplate              = (new StudioService())->hotCardTemplate($kcal);
+            if (!isset($distribution['oldRecipe'])) {
+                $cardTemplate = (new StudioService())->hotCardTemplate($kcal);
                 $distribution['oldRecipe'] = $cardTemplate['oldRecipe'];
             }
         }
@@ -547,15 +547,15 @@ class InterventionService
 
     public function nextWeightRatioAndList($interventionId, &$result)
     {
-        if (( !isset($result['distributionList']) || !isset($result['weightRatio'])) && in_array($result['consumerInfo']['groupLabel'], [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP])) {
+        if ((!isset($result['distributionList']) || !isset($result['weightRatio'])) && in_array($result['consumerInfo']['groupLabel'], [Constant::HIGH_RISK_GROUP, Constant::DISEASE_GROUP])) {
             $weiXin = new Weixin();
             $hosOut = $weiXin->selectHosOut($result['doctorId']);
-            $diet   = $this->dietInfo($result['consumerInfo']['groupLabel'], $result['calorie'], $hosOut['hosOutId'], $result['consumerInfo']['pregnancyState']);
-            if ( !isset($result['distributionList'])) {
+            $diet = $this->dietInfo($result['consumerInfo']['groupLabel'], $result['calorie'], $hosOut['hosOutId'], $result['consumerInfo']['pregnancyState']);
+            if (!isset($result['distributionList'])) {
                 $result['distributionList'] = $diet['distributionList'];
                 $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['distribution_list' => json_encode($diet['distributionList'], JSON_UNESCAPED_UNICODE)]);
             }
-            if ( !isset($result['weightRatio'])) {
+            if (!isset($result['weightRatio'])) {
                 $result['weightRatio'] = $diet['weightRatio'];
                 $weiXin->updateCommon('t_log_intervention', ['id' => $interventionId], ['weight_ratio' => json_encode($diet['weightRatio'], JSON_UNESCAPED_UNICODE)]);
             }

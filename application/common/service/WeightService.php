@@ -138,20 +138,32 @@ class WeightService
         $consumerWeight->save();
 
         //如果是孕前 - 更新用户当前体重信息
-        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
-            $model = new Weixin();
-            $where = [
-                ['consumer_id', '=', $consumerId],
-                ['delivery_id', '=', $birthId],
-                ['is_delete', '=', 0],
-                ['record_date', '<', $consumer->last_menstrual]
-            ];
-            $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
-            if (!$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
-                $consumerSet = ['now_weight' => $weight];
-                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
-                LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerSet);
-                $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $weight]);
+//        if ($consumer->pregnancy_state != Constant::PREGNANCY_STATE[0] && !empty($consumer->last_menstrual)) {
+//            $model = new Weixin();
+//            $where = [
+//                ['consumer_id', '=', $consumerId],
+//                ['delivery_id', '=', $birthId],
+//                ['is_delete', '=', 0],
+//                ['record_date', '<', $consumer->last_menstrual]
+//            ];
+//            $lastRow = $model->queryCommonOrder('t_consumer_weight', $where, 'record_date', 'record_date desc');
+//            if (!$lastRow || $lastRow['record_date'] <= $date) {     //更新用户当前体重信息
+//                $consumerSet = ['now_weight' => $weight];
+//                $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+//                LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerSet);
+//                $model->updateCommon('t_delivery_result', ['id' => $birthId], ['now_weight' => $weight]);
+//            }
+//        }
+
+        // 找最新体重给 当前体重
+        $model = new Weixin();
+        $new = $model->queryCommonOrder('t_consumer_weight', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0], 'weight', 'record_date desc');
+        if (!empty($new)) {
+            $consumerSet = ['now_weight' => $new['weight']];
+            $model->updateCommon('t_wx_consumer_info', ['id' => $consumerId], $consumerSet);
+            LogHandleModel::consumerUpdate($consumerId, __METHOD__, $birthId, $consumer, $consumerSet);
+            if ($birthId > 0) {
+                $model->updateCommon('t_delivery_result', ['id' => $birthId], $consumerSet);
             }
         }
 

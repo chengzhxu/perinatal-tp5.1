@@ -19,6 +19,7 @@ use app\common\service\EventService;
 use app\common\service\SignService;
 use app\common\service\StandardRecordService;
 use app\common\service\WeightService;
+use app\doctor\service\WeightService as DWeightService;
 use app\consumer\repo\ConsumerWeightRepo;
 use app\consumer\service\BirthService;
 use app\consumer\service\ReportCollectService;
@@ -483,5 +484,84 @@ class WeightController extends UserInfoController
         }
 
         return $local;
+    }
+
+
+
+
+    /****** 医学减重食谱相关接口 ******/
+
+    /**
+     * 初始化医学减重报告
+     */
+    public function initLoseWeightReport(Request $request)
+    {
+        $data = $request->get();
+        /** 查询妈妈相关信息 */
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($data['consumerId']);
+        // 现在注册没选性别，后面注册添加后放开 强制修改为女性
+        $consumerInfo['sex'] = 2;
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+        if (Constant::PREGNANCY_STATE[1] == $consumerInfo['pregnancyState']) {
+            self::returnMsg(4400, [], '请确认当前用户为非孕期');
+        }
+        $permission = (new Weixin())->queryCommon('t_hospital_permissions', ['hospital_id' => $this->userInfo['hospital_id'], 'is_delete' => 0, 'permissions_code' => 'hospital_lose_weight_permission'], '*');
+        if (empty($permission)) {
+            //没有权限
+            self::returnMsg(200, ['noPermission' => true]);
+        }
+        $result = (new DWeightService())->initLoseWeightReport($consumerInfo, $data);
+
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 根据热卡值查食谱
+     */
+    public function selectHotCardTemplate($hotCardValue)
+    {
+        $result = (new DWeightService())->selectHotCardTemplate($hotCardValue);
+        self::returnMsg(200, $result);
+    }
+
+    /**
+     * 保存减重报告
+     */
+    public function saveLoseWeightReport(Request $request)
+    {
+        $param = $request->post();
+        if (!isset($param['consumerId']) || $param['consumerId'] == '') {
+            self::returnMsg(4400);
+        }
+
+        // 查询孕妇信息
+        $interventionModel = new InterventionModel();
+        $consumerInfo = $interventionModel->selectConsumerInfo($param['consumerId']);
+        if (empty($consumerInfo)) {
+            self::returnMsg(4411);
+        }
+        // 没reportId即保存报告，食谱不能为空
+        if (empty($param['reportId']) && (empty($param['distributionList']) || empty($param['recipe']))) {
+            self::returnMsg(4400, [], '食谱不能为空');
+        }
+
+        $reportId = (new DWeightService())->saveLoseWeightReport($consumerInfo, $param, $this->userInfo);
+        self::returnMsg(200, ['reportId' => $reportId]);
+    }
+
+    /**
+     * 根据reportId查询减重报告
+     */
+    public function queryLoseWeightReport(Request $request)
+    {
+        $reportId = $request->param('reportId', '');
+        if (empty($reportId)) {
+            self::returnMsg(4400);
+        }
+        $result = (new DWeightService())->requestLoseWeightReport($reportId, $this->userInfo);
+        self::returnMsg($result['code'], $result['data'], $result['message']);
     }
 }

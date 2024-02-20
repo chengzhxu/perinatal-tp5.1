@@ -54,6 +54,7 @@ class TagsService
             if (empty($params['consumerId'])) return ['code' => 710001, 'msg' => '用户ID传入失败'];
             if (empty($params['tagId'])) return ['code' => 710001, 'msg' => '标签ID传入失败'];
             $type = !empty($params['type']) ? $params['type'] : 0;      //0：添加； 1：取消
+            $isAll = !empty($params['isAll']) ? 1 : 0; // 是否移除该用户该id的全部记录 不区分医院
 
             $model = new Weixin();
             $where = [
@@ -73,6 +74,7 @@ class TagsService
                     $model->insertCommon('t_consumer_tags', $ctWhere);
                 }
             } else {                  //移除
+                if ($isAll && isset($ctWhere['hospital_id'])) unset($ctWhere['hospital_id']);
                 (new ConsumerTagsModel())->del($ctWhere);
             }
 

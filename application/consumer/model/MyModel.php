@@ -24,8 +24,8 @@ class MyModel
             ->where(
                 [
                     'consumer_id' => $consumerId,
-                    'is_sign'     => 0,
-                    'is_delete'   => 0
+                    'is_sign' => 0,
+                    'is_delete' => 0
                 ]
             )
             ->field('sign_type signType, is_sign isSign')
@@ -36,7 +36,7 @@ class MyModel
     public function reportState($consumerId, $birthId)
     {
 
-        $pregnancy   = Constant::PREGNANCY_STATE;
+        $pregnancy = Constant::PREGNANCY_STATE;
         $consumerSql = " consumer_id = {$consumerId} AND delivery_id = {$birthId} ";
 
         return Db::query("
@@ -50,7 +50,8 @@ class MyModel
   (SELECT COUNT(1) FROM t_food_accurate accurate WHERE {$consumerSql} AND accurate.is_delete = 0 AND accurate.is_send = 1 AND accurate.channel_type = 1) gdmAccurate,
   (SELECT COUNT(1) FROM t_weight_report weight WHERE {$consumerSql} AND weight.is_delete = 0 AND weight.is_send = 1) weight,
   (SELECT COUNT(1) FROM t_blood_report blood WHERE {$consumerSql} AND blood.is_delete = 0 AND blood.is_send = 1) bloodReport,
-  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE {$consumerSql} AND intervention.pregnancy_state = '{$pregnancy[1]}' AND intervention.is_send = 1 AND intervention.is_delete = 0 and intervention.extra_type = 1) dietaryGuidanceReport
+  (SELECT COUNT(1) FROM t_log_intervention intervention WHERE {$consumerSql} AND intervention.pregnancy_state = '{$pregnancy[1]}' AND intervention.is_send = 1 AND intervention.is_delete = 0 and intervention.extra_type = 1) dietaryGuidanceReport,
+  (SELECT COUNT(1) FROM t_lose_weight_report WHERE {$consumerSql} AND is_delete = 0 AND is_send = 1) loseWeight
         ");
 
     }

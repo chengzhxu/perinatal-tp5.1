@@ -686,18 +686,9 @@ class InterventionController extends UserInfoController
             }
         }
 
-        $foodList = [];
-//        if ($data['operationToken'] != null) {
-//            foreach (Constant::FOOD_EXCHANGE_TYPE as $item => $value) {
-//                $list =
-//                    Cache::store('redis')->get(sprintf(Constant::REDIS_FOOD_EXCHANGE, $data['operationToken'], $value));
-//                if ($list != null) {
-//                    $arr = json_decode($list, true);
-//                    $food = json_decode($arr['foodList'], true);
-//                    $foodList[$value] = $food;
-//                }
-//            }
-//        }
+        //获取医生自定义的食物交换表
+        $foodList = (new InterventionService())->customFoodList($data['operationToken']);
+
         $lastWeight = $intervention->queryConsumerLastWeight($data['consumer_id'], $birthId);
         /** 插入log记录表 */
 
@@ -890,7 +881,7 @@ class InterventionController extends UserInfoController
         ];
 
         if ($data['foodName'] != NULL) {
-            $where[] = ['fd_name', 'like', '%' . $data['foodName'] . '%'];
+            $where[] = ['food_name', 'like', '%' . $data['foodName'] . '%'];
         }
         $foodList =
             $intervention->selectFoodList($where, $data['page'], $data['pageSize']);

@@ -148,7 +148,7 @@ class Constant
     const REDIS_FOOD_EXCHANGE = 'food:%s:%s';
 
     /** 热卡模板 */
-    const REDIS_HOT_CARD_TEMPLATE = 'hotcard:template:%s';
+    const REDIS_HOT_CARD_TEMPLATE = 'hotcard:%s:template:%s';
 
     /** 查询食物交换表模板 */
     const REDIS_FOOD_EXCHANGE_TEMPLATE = 'food:exchange:template';
@@ -191,6 +191,9 @@ class Constant
 
     /** 体重报告微信模板 */
     const WEIGHT_REPORT_TEMPLATE = 'weight_report_template';
+
+    /** 医学减重报告微信模板 */
+    const LOSE_WEIGHT_REPORT_TEMPLATE = 'lose_weight_report_template';
 
     /** 体重报告微信模板 */
     const RISK_SCREENING_TEMPLATE = 'risk_screening';
@@ -400,6 +403,9 @@ class Constant
     /** 体重报告 */
     const WEIGHT = 'weight';
 
+    /** 医学减重报告 */
+    const LOSE_WEIGHT = 'lose_weight';
+
     /** 跳转营养测评报告链接 */
     const NUTRITION_URL = '/ffq-detail/%s';
 
@@ -569,6 +575,11 @@ class Constant
             'content' => '亲爱的孕妈妈，建议您按时参加孕育科教课程，以帮助您更好的管理自身及胎儿健康！',
             'isSend' => 1,
         ],
+        'lose_weight_report_template' => [
+            'title' => '医学减重食谱',
+            'content' => '亲爱的用户，您好，您在围产营养在线管理工具的最新医学减重食谱已生成，可点击本条消息前往查看哦！',
+            'isSend' => 1,
+        ]
     ];
 
     const PREGNANCY_STATE = [
@@ -594,6 +605,7 @@ class Constant
         6 => 'accurate',
         7 => 'weight',
         8 => 'bloodReport',
+        9 => 'loseWeight'
     ];
 
     const INTERVENTION_TYPE = [
@@ -731,6 +743,7 @@ class Constant
             'gdm' => '孕前膳食处方报告',
             'ffq' => '孕前营养快速评估报告',
             'weight' => '孕前体重增长干预报告',
+            'lose_weight' => '医学减重食谱',
         ],
 
         Constant::PREGNANCY_STATE[1] => [

@@ -784,4 +784,56 @@ class BloodSugarService extends AbstractWarning
             $signService->operationSign($consumerId, $reportId, 8, 0, $send['messageId']);
         }
     }
+
+    //根据日期获取对应孕期状态的推荐热卡值
+    public function getAllKcalByDate($consumerId, $date, $birthId = '')
+    {
+        $pregnancyData = $this->getPregnancyDataByDate($consumerId, $date);
+        if ($pregnancyData['isPregnancy']) {
+            return $this->getKcalByDate($consumerId, $date, $pregnancyData['deliveryId']);
+        }
+        // 非孕期
+        $weixin = new Weixin();
+        $res = $weixin->queryCommonOrder('t_lose_weight_report', ['consumer_id' => $consumerId, 'delivery_id' => $pregnancyData['deliveryId'], 'is_delete' => 0, 'is_send' => 1], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+        if (!empty($res['totalHeat'])) {
+            $userInfo = $weixin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
+            return (new StudioService())->calculateLoseWeightKcal($userInfo, 'lose_weight_physical_activity_1');
+        }
+        return $res['totalHeat'];
+    }
+
+    /**
+     * 根据胎次信息找出当前时间所在孕期信息
+     */
+    public function getPregnancyDataByDate($consumerId, $date)
+    {
+        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn, id', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+        $preDate = '';
+        $nextDate = '';
+        $deliveryId = 0;
+        //根据分娩记录 查看当前时间是不是孕期
+        if (!empty($delivers)) {
+            $curTime = strtotime($date);
+            foreach ($delivers as $delivery) {
+                if ($delivery['isBorn'] === 0 && !empty($delivery['pregnancyDate']) && $curTime > strtotime('+280 day', strtotime($delivery['pregnancyDate']))) {
+                    // 比未出生的预产期 还大 是非孕期
+                    $preDate = date('Y-m-d', strtotime('+280 day', strtotime($delivery['pregnancyDate'])));
+                    $nextDate = '';
+                    break;
+                }
+                if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
+                    $preDate = date('Y-m-d', strtotime($delivery['deliveryTime']));
+                    break;
+                }
+                if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
+                    // 孕期
+                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $deliveryId];
+                }
+                $deliveryId = $delivery['id'];
+                $nextDate = empty($delivery['pregnancyDate']) ? '' : $delivery['pregnancyDate'];
+                $preDate = '';
+            }
+        }
+        return ['isPregnancy' => false, 'preDate' => $preDate, 'nextDate' => $nextDate, 'deliveryId' => $deliveryId];
+    }
 }

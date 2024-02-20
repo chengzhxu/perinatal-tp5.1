@@ -15,15 +15,15 @@ class BirthService
      */
     public function initConsumerBirth($consumerId, $pregnancyState = NULL, $lastMenstrual = NULL, $model = NULL)
     {
-        if ( !$consumerId) return FALSE;
+        if (!$consumerId) return FALSE;
         try {
-            $redis    = RedisManager::getRedisConn();
+            $redis = RedisManager::getRedisConn();
             $redisKey = sprintf(Constant::REDIS_CONSUMER_INIT_DELIVERY, $consumerId);
             if ($redis->get($redisKey)) return TRUE;
 
             Db::startTrans();
 
-            if ( !$model) $model = new Weixin();
+            if (!$model) $model = new Weixin();
             $consumerTable = 't_wx_consumer_info';
             $deliveryTable = 't_delivery_result';
 
@@ -32,26 +32,26 @@ class BirthService
                 ['consumer_id', '=', $consumerId],
                 ['delivery_id', '>', 0]
             ];
-            if ( !$model->queryCommon('t_answer', $checkWhere, 'id')) {
+            if (!$model->queryCommon('t_answer', $checkWhere, 'id')) {
 //                if ( !$pregnancyState || !$lastMenstrual) {
-                $consumer           = $model->queryCommon($consumerTable, ['id' => $consumerId],
+                $consumer = $model->queryCommon($consumerTable, ['id' => $consumerId],
                     'id, last_menstrual, pregnancy_state, births, registration_number, pregnancy_weight, group_label, perfect_status');
-                $pregnancyState     = $consumer['pregnancy_state'];
-                $lastMenstrual      = $consumer['last_menstrual'];
+                $pregnancyState = $consumer['pregnancy_state'];
+                $lastMenstrual = $consumer['last_menstrual'];
                 $registrationNumber = $consumer['registration_number'];
-                $pregnancyWeight    = $consumer['pregnancy_weight'];
-                $groupLabel         = $consumer['group_label'];
-                $births             = $consumer['births'];
-                $perfectStatus      = $consumer['perfect_status'];
+                $pregnancyWeight = $consumer['pregnancy_weight'];
+                $groupLabel = $consumer['group_label'];
+                $births = $consumer['births'];
+                $perfectStatus = $consumer['perfect_status'];
 //                }
 
-                $deliveryWhere    = [
+                $deliveryWhere = [
                     'consumer_id' => $consumerId,
-                    'is_delete'   => 0
+                    'is_delete' => 0
                 ];
                 $lastDeliveryDate = '';
-                $lastDeliveryId   = 0;
-                $deliveryRes      = $model->queryCommonsOrder($deliveryTable, $deliveryWhere,
+                $lastDeliveryId = 0;
+                $deliveryRes = $model->queryCommonsOrder($deliveryTable, $deliveryWhere,
                     'id, delivery_time, is_born, delivery_result', 'delivery_time desc');
                 foreach ($deliveryRes as $d) {
                     $this->rewriteConsumerData($consumerId, $d['id'], $d['delivery_time']);
@@ -59,24 +59,24 @@ class BirthService
                     if ($d['is_born'] && !$d['delivery_result']) {
                         $model->updateCommon($deliveryTable, ['id' => $d['id']], ['delivery_result' => 1]);
                     }
-                    if ( !$lastDeliveryDate) {
-                        $lastDeliveryId   = $d['id'];
+                    if (!$lastDeliveryDate) {
+                        $lastDeliveryId = $d['id'];
                         $lastDeliveryDate = $d['delivery_time'];
                     }
                 }
 
                 if ($pregnancyState == Constant::PREGNANCY_STATE[1]) {              //孕期
                     $deliveryWhere['is_born'] = 0;
-                    $deliveryBron             = $model->queryCommon($deliveryTable, $deliveryWhere, 'id');
-                    if ($perfectStatus && ( !$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
-                        $deItem     = [
-                            'consumer_id'         => $consumerId,
-                            'is_born'             => 0,
-                            'pregnancy_date'      => $lastMenstrual,
-                            'births'              => $births,
+                    $deliveryBron = $model->queryCommon($deliveryTable, $deliveryWhere, 'id');
+                    if ($perfectStatus && (!$lastDeliveryDate || $lastDeliveryDate < $lastMenstrual) && !$deliveryBron) {             //添加新的胎次记录
+                        $deItem = [
+                            'consumer_id' => $consumerId,
+                            'is_born' => 0,
+                            'pregnancy_date' => $lastMenstrual,
+                            'births' => $births,
                             'registration_number' => $registrationNumber,
-                            'pregnancy_weight'    => $pregnancyWeight,
-                            'group_label'         => $groupLabel,
+                            'pregnancy_weight' => $pregnancyWeight,
+                            'group_label' => $groupLabel,
                         ];
                         $deliveryId = $model->insertCommon($deliveryTable, $deItem);
                         Log::record('[ ' . date('Y-m-d H:i:s') . " ][ " . __METHOD__ . " ]" . json_encode(['insertDeliveryData' => $deItem], JSON_UNESCAPED_UNICODE), 'log');
@@ -107,7 +107,7 @@ class BirthService
     private function rewriteConsumerData($consumerId = 0, $birthId = 0, $gapDate = '', $isZero = FALSE)
     {
         try {
-            if ( !$consumerId || !$birthId || !$gapDate) return FALSE;
+            if (!$consumerId || !$birthId || !$gapDate) return FALSE;
 
             $tabArr = $this->choseTable();
 
@@ -134,7 +134,7 @@ class BirthService
     {
         try {
             $tabArr = $this->choseTable();
-            $model  = new Weixin();
+            $model = new Weixin();
 
             foreach ($tabArr as $row) {
                 $tabName = $row['tab'];
@@ -205,6 +205,7 @@ class BirthService
             ['tab' => 't_log_evaluation_time', 'gapCol' => ''],
             ['tab' => 't_pregnant_teach_consumer_custom', 'gapCol' => ''],
             ['tab' => 't_pregnant_teach_print', 'gapCol' => ''],
+            ['tab' => 't_lose_weight_report', 'gapCol' => ''],
         ];
     }
 
@@ -213,13 +214,13 @@ class BirthService
      */
     public function toPregnancy($consumerId, $deliveryId)
     {
-        if ( !$consumerId || !$deliveryId) return FALSE;
+        if (!$consumerId || !$deliveryId) return FALSE;
 
-        $model  = new Weixin();
+        $model = new Weixin();
         $tabArr = $this->choseTable();
 
         $where = ['consumer_id' => $consumerId, 'delivery_id' => 0];
-        $set   = ['delivery_id' => $deliveryId];
+        $set = ['delivery_id' => $deliveryId];
         foreach ($tabArr as $row) {
             $model->updateCommon($row['tab'], $where, $set);
         }
@@ -232,8 +233,8 @@ class BirthService
     {
         try {
             $tabArr = $this->choseTable();
-            $drTab  = 't_delivery_result';
-            $model  = new Weixin();
+            $drTab = 't_delivery_result';
+            $model = new Weixin();
 
             $sql = "select consumer_id, pregnancy_date, count(*) c from t_delivery_result 
                         where  is_delete = 0
@@ -244,8 +245,8 @@ class BirthService
             $res = $model->queryBySql($sql);
             foreach ($res as $r) {
                 $drWhere = ['consumer_id' => $r['consumer_id']];
-                $drArr   = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
-                $useId   = 0;
+                $drArr = $model->queryCommonsOrder($drTab, $drWhere, 'id', 'id desc');
+                $useId = 0;
                 foreach ($drArr as $d) {
                     foreach ($tabArr as $t) {
                         $daObj = $model->queryCommonOrder($t['tab'], ['delivery_id' => $d['id']], 'id', 'id asc');
@@ -256,7 +257,7 @@ class BirthService
                     }
                     if ($useId) break;
                 }
-                if ( !$useId && $drArr) $useId = $drArr[0]['id'];
+                if (!$useId && $drArr) $useId = $drArr[0]['id'];
 
                 if ($useId) {
                     $uSql = "update " . $drTab . " set is_delete = 1 where consumer_id = " . $r['consumer_id'] . " and id <> " . $useId;

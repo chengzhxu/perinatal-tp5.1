@@ -15,6 +15,7 @@ namespace app\consumer\controller\v1;
 use app\common\model\Weixin;
 use app\common\model\WxConsumerInfoModel;
 use app\common\model\WxUserInfoModel;
+use app\common\service\BloodSugarService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\consumer\repo\ConsumerWeightRepo;
@@ -27,6 +28,7 @@ use app\utils\RemarkUtil;
 use app\utils\Send;
 use think\Controller;
 use think\Request;
+use app\doctor\service\WeightService as DWeightService;
 
 class WeightController extends Controller
 {
@@ -47,10 +49,10 @@ class WeightController extends Controller
      */
     public function index(Request $request)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $params  = $request->param();
+        $params = $request->param();
         $birthId = (isset($params['deliveryId']) && is_numeric($params['deliveryId']))
             ? $params['deliveryId'] : findConsumerLastDeliveryId($consumerId);
 
@@ -64,9 +66,9 @@ class WeightController extends Controller
         ];
 
         /** 查询记体重方式 */
-        $weiXin       = new Weixin();
+        $weiXin = new Weixin();
         $weightMethod = $weiXin->queryCommon('t_log_weight_method', ['consumer_id' => $consumerId], 'weight_method');
-        if ( !empty($weightMethod)) {
+        if (!empty($weightMethod)) {
             $data['weightMethod'] = $weightMethod['weight_method'];
         } else {
             $weiXin->insertCommon('t_log_weight_method', ['consumer_id' => $consumerId]);
@@ -91,16 +93,16 @@ class WeightController extends Controller
      */
     public function day(Request $request, WeightService $weightService)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
         $params = $request->param();
 
         $birthId = !empty($params['deliveryId']) ? $params['deliveryId'] : '';
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $validate = new ConsumerWeightValidate;
-        if ( !$validate->scene('day')->check($params)) {
+        if (!$validate->scene('day')->check($params)) {
             self::returnMsg(6100, [], $validate->getError());
         }
 
@@ -112,7 +114,7 @@ class WeightController extends Controller
 
         if (isset($params['weightMethod'])) {
             $weiXin = new Weixin();
-            $flag   = 0;
+            $flag = 0;
             if ($params['weightMethod'] == TRUE) {
                 $flag = 1;
             }
@@ -136,12 +138,12 @@ class WeightController extends Controller
      */
     public function curve(Request $request, \app\common\service\WeightService $weightService)
     {
-        $userInfo   = $request->userInfo;
+        $userInfo = $request->userInfo;
         $consumerId = $userInfo['id'];
 
-        $date    = $request->get('date', date('Y-m-d', time()));
+        $date = $request->get('date', date('Y-m-d', time()));
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
@@ -162,18 +164,18 @@ class WeightController extends Controller
     public function getWeightReportList(Request $request)
     {
         $userInfo = $request->userInfo;
-        $page     = $request->get("page", 1);
+        $page = $request->get("page", 1);
         $pageSize = $request->get("pageSize", 10);
-        $birthId  = $request->get("deliveryId", '');
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        $birthId = $request->get("deliveryId", '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $WeightModel = new WeightModel();
-        $where       = [
+        $where = [
             'report.consumer_id' => $userInfo['id'],
             'report.delivery_id' => $birthId,
-            'report.is_send'     => 1
+            'report.is_send' => 1
         ];
-        $data        = $WeightModel->getWeightReportList($where, $page, $pageSize);
+        $data = $WeightModel->getWeightReportList($where, $page, $pageSize);
 
         self::returnMsg(200, $data);
     }
@@ -197,7 +199,7 @@ class WeightController extends Controller
         }
 
         $weightService = new WeightService();
-        $result        = $weightService->getWeightReportInfo($userInfo['id'], $reportId, TRUE);
+        $result = $weightService->getWeightReportInfo($userInfo['id'], $reportId, TRUE);
 
         if (isset($result['weight']['weightInfo']['currentWeight'])) {
             $result['weight']['currentWeight'] = $result['weight']['weightInfo']['currentWeight'];
@@ -225,7 +227,7 @@ class WeightController extends Controller
     {
         $userInfo = $request->userInfo;
 
-        $params               = $request->param();
+        $params = $request->param();
         $params['consumerId'] = $userInfo['id'];
 
         $result = (new ConsumerWeightRepo())->updateWeight($params);
@@ -239,7 +241,7 @@ class WeightController extends Controller
     public function getRecordByDate(Request $request)
     {
         $userInfo = $request->userInfo;
-        $date     = $request->param('date');
+        $date = $request->param('date');
 
         $result = (new ConsumerWeightRepo())->getRecordByDate($userInfo, $date);
 
@@ -252,7 +254,7 @@ class WeightController extends Controller
     public function getChartData(Request $request)
     {
         $userInfo = $request->userInfo;
-        $date     = $request->param('date');
+        $date = $request->param('date');
 
         $result = (new ConsumerWeightRepo())->getChartData($userInfo, $date);
 
@@ -265,7 +267,7 @@ class WeightController extends Controller
     public function getRecords(Request $request)
     {
         $userInfo = $request->userInfo;
-        $date     = $request->param('date');
+        $date = $request->param('date');
 
         $result = (new ConsumerWeightRepo())->getRecords($userInfo, $date);
 
@@ -278,10 +280,45 @@ class WeightController extends Controller
     public function delRecord(Request $request)
     {
         $userInfo = $request->userInfo;
-        $date     = $request->param('date');
+        $date = $request->param('date');
 
         (new ConsumerWeightRepo())->delRecord($userInfo['id'], $date, $userInfo['birthId']);
 
         self::returnMsg(200);
+    }
+
+
+    /************************************************
+     * 减重相关接口
+     */
+
+    public function getLoseWeightReportList(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $page = $request->get("page", 1);
+        $pageSize = $request->get("pageSize", 10);
+        $birthId = $request->get("deliveryId", '');
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
+
+        $WeightModel = new WeightModel();
+        $where = [
+            'report.consumer_id' => $userInfo['id'],
+            'report.delivery_id' => $birthId,
+            'report.is_send' => 1
+        ];
+        $data = $WeightModel->getLoseWeightReportList($where, $page, $pageSize);
+        self::returnMsg(200, $data);
+    }
+
+    public function getLoseWeightReportDetail(Request $request)
+    {
+        $userInfo = $request->userInfo;
+        $reportId = $request->get('reportId', '');
+        if (empty($reportId)) {
+            self::returnMsg(4400);
+        }
+
+        $result = (new DWeightService())->requestConsumerLoseWeightReport($reportId, $userInfo);
+        self::returnMsg($result['code'], $result['data'], $result['message']);
     }
 }

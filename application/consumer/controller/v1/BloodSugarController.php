@@ -413,20 +413,35 @@ class BloodSugarController
 
         $date = $request->get("date", date('Y-m-d', time()));
         $type = $request->get("type", '');
-        $birthId = $request->get('deliveryId', '');
-        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
+//        $birthId = $request->get('deliveryId', '');
+//        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         $weiXin = new Weixin();
-        $res = $weiXin->queryCommonOrder('t_log_intervention',
-            [
+        // date对应的孕育状态
+        $bloodSugarService = new BloodSugarService();
+        $pregnancyData = $bloodSugarService->getPregnancyDataByDate($userInfo['id'], $date);
+        $birthId = $pregnancyData['deliveryId'];
+        if ($pregnancyData['isPregnancy']) {
+            //孕期
+            $res = $weiXin->queryCommonOrder('t_log_intervention',
+                [
+                    'consumer_id' => $userInfo['id'],
+                    'delivery_id' => $birthId,
+                    'is_delete' => 0, 'op_status' => 0,
+                    'pregnancy_state' => Constant::PREGNANCY_STATE[1]
+                ],
+                'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
+                'id desc'
+            );
+        } else {
+            //非孕期
+            $res = $weiXin->queryCommonOrder('t_lose_weight_report', [
                 'consumer_id' => $userInfo['id'],
                 'delivery_id' => $birthId,
-                'is_delete' => 0, 'op_status' => 0,
-                'pregnancy_state' => Constant::PREGNANCY_STATE[1]
-            ],
-            'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
-            'id desc'
-        );
+                'is_delete' => 0,
+                'is_send' => 1
+            ], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+        }
 
         // 查询用户热卡记录表
         $userKcalSummary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -442,7 +457,12 @@ class BloodSugarController
         if (empty($res) || $res['id'] == NULL) {
 
             if ($type == 1) {
-                $target = (new StudioService())->calculateKcal($userInfo, 'light_physical_activity', $date);
+
+                if ($pregnancyData['isPregnancy']) {
+                    $target = (new StudioService())->calculateKcal($userInfo, 'light_physical_activity', $date);
+                } else {
+                    $target = (new StudioService())->calculateLoseWeightKcal($userInfo, 'lose_weight_physical_activity_1');
+                }
 
                 if (empty($userKcalSummary)) {
                     $kcalItem = [
@@ -475,7 +495,8 @@ class BloodSugarController
                 self::returnMsg(200, $return);
             }
 
-            self::returnMsg(200, ['status' => 5]);
+            // 孕期是5 非孕期是7
+            self::returnMsg(200, ['status' => $pregnancyData['isPregnancy'] ? 5 : 7]);
         }
 
         $group = $userInfo['group_label'];
@@ -508,37 +529,47 @@ class BloodSugarController
             }
         }
 
-        // 低危组处理
-        if ($group == Constant::LOW_RISK_GROUP || $group == Constant::OTHER_DISEASE_GROUP) {
-
-            // 如果目标日期是今天 则计算推荐热卡
-            if (date('Y-m-d', time()) == $date) {
-                $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
-            } else {
-                if (empty($userKcalSummary) || floatval($userKcalSummary['target_kcal']) <= 0) {
+        if ($pregnancyData['isPregnancy']) {
+            // 低危组处理
+            if ($group == Constant::LOW_RISK_GROUP || $group == Constant::OTHER_DISEASE_GROUP) {
+                // 如果目标日期是今天 则计算推荐热卡
+                if (date('Y-m-d', time()) == $date) {
                     $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                 } else {
-                    $target = $userKcalSummary['target_kcal'];
-                }
-            }
-
-        } else {
-            // 如果目标日期是今天 则计算推荐热卡
-            if (date('Y-m-d', time()) == $date) {
-                $target = $res['totalHeat'];
-
-                if ($res['totalHeat'] == 0) {
-                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    if (empty($userKcalSummary) || floatval($userKcalSummary['target_kcal']) <= 0) {
+                        $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                    } else {
+                        $target = $userKcalSummary['target_kcal'];
+                    }
                 }
             } else {
-                if (empty($userKcalSummary)) {
+                // 如果目标日期是今天 则计算推荐热卡
+                if (date('Y-m-d', time()) == $date) {
+                    $target = $res['totalHeat'];
 
-                    $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date, $birthId);
-                    if ($target == NULL) {
+                    if ($res['totalHeat'] == 0) {
                         $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
                     }
                 } else {
-                    $target = floatval($userKcalSummary['target_kcal']) <= 0 ? (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
+                    if (empty($userKcalSummary)) {
+                        $target = (new BloodSugarService())->getKcalByDate($userInfo['id'], $date, $birthId);
+                        if ($target == NULL) {
+                            $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date);
+                        }
+                    } else {
+                        $target = floatval($userKcalSummary['target_kcal']) <= 0 ? (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $date) : $userKcalSummary['target_kcal'];
+                    }
+                }
+            }
+        } else {
+            if (date('Y-m-d', time()) == $date) {
+                $target = !empty($res['totalHeat']) ? $res['totalHeat'] : (new StudioService())->calculateLoseWeightKcal($userInfo, $res['activityLevel']);
+            } else {
+                if (empty($userKcalSummary)) {
+                    $target = (new StudioService())->calculateLoseWeightKcal($userInfo, $res['activityLevel']);
+                } else {
+                    $target = floatval($userKcalSummary['target_kcal']) > 0 ? $userKcalSummary['target_kcal']
+                        : (new StudioService())->calculateLoseWeightKcal($userInfo, $res['activityLevel']);
                 }
             }
         }
@@ -566,7 +597,10 @@ class BloodSugarController
             'recordDate' => $date,
         ];
 
-        $return['status'] = (new BloodSugarService())->getKcalStatus($return, $userInfo['last_menstrual'], 1);
+        //孕期才判断
+        if ($pregnancyData['isPregnancy']) {
+            $return['status'] = (new BloodSugarService())->getKcalStatus($return, $userInfo['last_menstrual'], 1);
+        }
 
         self::returnMsg(200, $return);
     }

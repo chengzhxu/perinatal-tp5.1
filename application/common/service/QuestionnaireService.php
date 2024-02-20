@@ -382,7 +382,7 @@ class QuestionnaireService
         /** 查询模板值对应的干预数据 */
         $distribution = $weiXin->queryCommon(
             't_nutrition_distribution',
-            ['template_type' => $kcal, 'is_delete' => 0],
+            ['template_type' => $kcal, 'is_delete' => 0, 'type' => ''],
             'recipe'
         );
 

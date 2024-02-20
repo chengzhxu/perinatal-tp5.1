@@ -123,6 +123,11 @@ Route::group(':version/consumer', function () {
         Route::rule('getRecords', 'consumer/:version.weight/getRecords', 'get|options');
         //删除体重记录
         Route::rule('del', 'consumer/:version.weight/delRecord', 'post|options');
+
+        //减重相关接口
+        // 获取体重记录列表
+        Route::rule('getLoseWeightReportList', 'consumer/:version.weight/getLoseWeightReportList', 'get|options');
+        Route::rule('getLoseWeightReportDetail', 'consumer/:version.weight/getLoseWeightReportDetail', 'get|options');
     });
 
     // device
