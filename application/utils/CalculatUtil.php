@@ -340,13 +340,13 @@ class CalculatUtil
         $result['radio'] = CalculatUtil::eachSwitch($radio);
 
         /** 计算碳水化合物 */
-        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 6, 0, 4, 17, 21, 0, 2, 4);
+        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 7.4, 0.7, 7, 16, 20, 0, 6.5, 4);
 
         /** 计算蛋白质 */
-        $protein = CalculatUtil::countHotProportion($totalArray, $heat, 2, 5, 9, 9, 2, 1, 0, 4, 4);
+        $protein = CalculatUtil::countHotProportion($totalArray, $heat, 2, 5, 8, 9, 4.5, 1, 0, 3.2, 4);
 
         /** 计算脂肪 */
-        $fat = CalculatUtil::countHotProportion($totalArray, $heat, 0, 5, 6, 4, 0, 0, 10, 7, 9);
+        $fat = CalculatUtil::countHotProportion($totalArray, $heat, 0.3, 5.4, 6.7, 3.8, 0.7, 0.6, 10, 5.8, 9);
 
         $powerThan = [
             "num" => "0",

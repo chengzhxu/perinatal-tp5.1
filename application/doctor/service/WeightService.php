@@ -171,6 +171,7 @@ class WeightService
         $consumerInfo['outpatientName'] = $doctor['outpatientName'];
 
         $result['consumerInfo'] = $consumerInfo;
+        $result['calorie'] = $result['totalHeat'];
         if (!empty($result['distributionList'])) {
             $result['distributionList'] = json_decode($result['distributionList'], TRUE);
         }
