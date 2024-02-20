@@ -95,7 +95,7 @@ class WeightService
         }
 
         // 给患者打上医学减重的标签
-        $tagId = $weiXin->queryCommon('t_common_tags', ['name' => '医学减重组'], 'id');
+        $tagId = $weiXin->queryCommon('t_common_tags', ['name' => '医学减重'], 'id');
         if (!empty($tagId)) {
             try {
                 (new TagsService())->makeConsumerTag([

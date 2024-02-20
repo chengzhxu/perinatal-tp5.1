@@ -408,7 +408,7 @@ class DeliveryService
                 $this->recordConsumerWeight($params['consumerId'], $deliveryId, $params['nowWeight'], '', $model);
             }
             // 医学减重标签 去掉
-            $tagId = $model->queryCommon('t_common_tags', ['name' => '医学减重组'], 'id');
+            $tagId = $model->queryCommon('t_common_tags', ['name' => '医学减重'], 'id');
             if (!empty($tagId)) {
                 try {
                     (new TagsService())->makeConsumerTag([
