@@ -815,12 +815,13 @@ class BloodSugarService extends AbstractWarning
         if (!empty($delivers)) {
             $curTime = strtotime($date);
             foreach ($delivers as $delivery) {
-                if ($delivery['isBorn'] === 0 && !empty($delivery['pregnancyDate']) && $curTime > strtotime('+280 day', strtotime($delivery['pregnancyDate']))) {
-                    // 比未出生的预产期 还大 是非孕期
-                    $preDate = date('Y-m-d', strtotime('+280 day', strtotime($delivery['pregnancyDate'])));
-                    $nextDate = '';
-                    break;
-                }
+                // 只要未出生 以后都是孕期
+//                if ($delivery['isBorn'] === 0 && !empty($delivery['pregnancyDate']) && $curTime > strtotime('+280 day', strtotime($delivery['pregnancyDate']))) {
+//                    // 比未出生的预产期 还大 是非孕期
+//                    $preDate = date('Y-m-d', strtotime('+280 day', strtotime($delivery['pregnancyDate'])));
+//                    $nextDate = '';
+//                    break;
+//                }
                 if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
                     $preDate = date('Y-m-d', strtotime($delivery['deliveryTime']));
                     break;
