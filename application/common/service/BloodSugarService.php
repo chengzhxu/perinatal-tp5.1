@@ -822,11 +822,11 @@ class BloodSugarService extends AbstractWarning
 //                    $nextDate = '';
 //                    break;
 //                }
-                if (!empty($delivery['deliveryTime']) && $curTime > strtotime($delivery['deliveryTime'])) {
+                if (!empty($delivery['deliveryTime']) && $curTime >= strtotime($delivery['deliveryTime'])) {
                     $preDate = date('Y-m-d', strtotime($delivery['deliveryTime']));
                     break;
                 }
-                if (!empty($delivery['pregnancyDate']) && $curTime > strtotime($delivery['pregnancyDate'])) {
+                if (!empty($delivery['pregnancyDate']) && $curTime >= strtotime($delivery['pregnancyDate'])) {
                     // 孕期
                     return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $delivery['id']];
                 }
