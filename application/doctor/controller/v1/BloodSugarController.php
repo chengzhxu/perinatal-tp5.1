@@ -609,20 +609,30 @@ class BloodSugarController extends UserInfoController
             $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date, $birthId);
             $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date, $birthId);
 
-            $elementList = ['ca', 'fe', 'i', 'vitA', 'vitD', 'thiamin', 'folate', 'dietFiber'];
+//            $elementList = ['ca', 'fe', 'i', 'vitA', 'vitD', 'thiamin', 'folate', 'dietFiber'];
             $otherDate = [];
+            // 展示更多的营养素
+//            foreach ($elementList as $item => $value) {
+//                $otherDate[$value] = [
+//                    'intake' => sprintf("%.1f", $other[$value] + $nutrientIntake[$value]),
+//                    'recommended' => config('nutrition.' . $value)['pregnant'][$gestationalWeek],
+//                    'maxIntake' => config('nutrition.' . $value)['max_intake'],
+//                    'chineseName' => config('nutrition.' . $value)['chinese_name'],
+//                    'recommendedValue' => config('nutrition.' . $value)['pregnant_value'][$gestationalWeek],
+//                    'unit' => config('nutrition.' . $value)['unit'],
+//                ];
+//            }
 
-            foreach ($elementList as $item => $value) {
-                $otherDate[$value] = [
-                    'intake' => sprintf("%.1f", $other[$value] + $nutrientIntake[$value]),
-                    'recommended' => config('nutrition.' . $value)['pregnant'][$gestationalWeek],
-                    'maxIntake' => config('nutrition.' . $value)['max_intake'],
-                    'chineseName' => config('nutrition.' . $value)['chinese_name'],
-                    'recommendedValue' => config('nutrition.' . $value)['pregnant_value'][$gestationalWeek],
-                    'unit' => config('nutrition.' . $value)['unit'],
+            foreach ($other as $item => $value) {
+                $otherDate[$item] = [
+                    'intake' => sprintf("%.1f", $other[$item] + $nutrientIntake[$item]),
+                    'recommended' => config('nutrition.' . $item)['pregnant'][$gestationalWeek],
+                    'maxIntake' => config('nutrition.' . $item)['max_intake'],
+                    'chineseName' => config('nutrition.' . $item)['chinese_name'],
+                    'recommendedValue' => config('nutrition.' . $item)['pregnant_value'][$gestationalWeek],
+                    'unit' => config('nutrition.' . $item)['unit'],
                 ];
             }
-
             $result['otherNutrition'] = $otherDate;
         }
 
