@@ -20,18 +20,26 @@ abstract class AbstractWarning implements IWarningInterface
 {
 
     public $weiXin;
+
     public function __construct()
     {
         $this->weiXin = new Weixin();
     }
 
-    public function warning(){}
-
-    public function dispose(){}
-
-    public function bloodWarning($type, $value)
+    public function warning()
     {
-        $values = config('bloodsugar.value');
+    }
+
+    public function dispose()
+    {
+    }
+
+    /**
+     * @param $personType //pregnancy 是妊娠期  non-pregnancy非妊娠期
+     */
+    public function bloodWarning($type, $value, $personType)
+    {
+        $values = config($personType === 'pregnancy' ? 'bloodsugar.value' : 'bloodsugar.non_value');
         if (isset($values[$type])) {
             $values = $values[$type];
         } else {
@@ -39,7 +47,7 @@ abstract class AbstractWarning implements IWarningInterface
         }
         foreach ($values as $i => $v) {
             if ($i == 'low' && $value < $v) return $i;
-            if ($i == 'warning' && $value < $v && $value >= $values['low']) return $i;
+            if ($i == 'warning' && $value <= $v && $value >= $values['low']) return $i;
             if ($i == 'high' && $value >= $v) return $i;
         }
 

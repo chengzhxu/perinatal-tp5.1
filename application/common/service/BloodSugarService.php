@@ -143,12 +143,15 @@ class BloodSugarService extends AbstractWarning
             $controlRes = (new PushControlService())->getControlConsumer('blood_sugar');
             $controlConsumerRes = !empty($controlRes['blood_sugar']) ? $controlRes['blood_sugar'] : [];
 
-            $bloodSugar = $this->bloodContext($bloodSugarModel, 'pregnancy');
+            //根据记录日期判断妊娠状态
+            $pregnancyData = $this->getPregnancyDataByDate($consumerId, $recordDate);
+            $pregnancyState = $pregnancyData['isPregnancy'] ? 'pregnancy' : 'non-pregnancy';
+            $bloodSugar = $this->bloodContext($bloodSugarModel, $pregnancyState);
             foreach ($indicatorList as $item => $value) {
                 if ($value['value'] == '') {
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
                 } else {
-                    $mark = $this->bloodWarning($value['indicatorCode'], $value['value']);
+                    $mark = $this->bloodWarning($value['indicatorCode'], $value['value'], $pregnancyState);
                     if ($mark != NULL) {
                         if (isset($bloodSugar[$mark])) {
                             $messages = $bloodSugar[$mark];
@@ -270,7 +273,7 @@ class BloodSugarService extends AbstractWarning
         if (empty($value) || empty($indicatorCode)) return null;
         $result = [];
         $bloodSugar = $this->bloodContext(new BloodSugarModel(), $pregnancyState);
-        $mark = $this->bloodWarning($indicatorCode, $value);
+        $mark = $this->bloodWarning($indicatorCode, $value, $pregnancyState);
         $result['mark'] = $mark;
         if ($mark != NULL && isset($bloodSugar[$mark]) && isset($bloodSugar[$mark][$indicatorCode])) {
             $result['property'] = $bloodSugar[$mark][$indicatorCode];

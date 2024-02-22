@@ -12,61 +12,120 @@
 
 
 return [
+    // 妊娠期血糖范围
     'value' => [
         1001 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 5.3
+            'warning' => 3.9,
+            'high' => 5.1
         ],
         1002 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 5.3,
+            'warning' => 3.9,
+            'high' => 5.1,
         ],
         1003 => [
             'low' => 3.3,
-            'warning' => 4.4,
-            'high' => 6.7
+            'warning' => 3.9,
+            'high' => 8.5
         ],
         1004 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 7.8
+            'warning' => 3.9,
+            'high' => 10
         ],
         1005 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 5.3
+            'warning' => 3.9,
+            'high' => 5.1
         ],
         1006 => [
             'low' => 3.3,
-            'warning' => 4.4,
-            'high' => 6.7
+            'warning' => 3.9,
+            'high' => 8.5
         ],
         1007 => [
             'low' => 3.3,
-            'warning' => 4.4,
-            'high' => 7.8
+            'warning' => 3.9,
+            'high' => 10
         ],
         1008 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 5.3
+            'warning' => 3.9,
+            'high' => 5.1
         ],
         1009 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 6.7
+            'warning' => 3.9,
+            'high' => 8.5
         ],
         1010 => [
             'low' => 3.3,
-            'warning' => 4.4,
-            'high' => 7.8
+            'warning' => 3.9,
+            'high' => 10
         ],
         1011 => [
             'low' => 3.3,
-            'warning' => 4,
-            'high' => 5.3
+            'warning' => 3.9,
+            'high' => 5.1
+        ],
+    ],
+    // 非妊娠期的血糖范围
+    'non_value' => [
+        1001 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 6.1
+        ],
+        1002 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 6.1,
+        ],
+        1003 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 7.8
+        ],
+        1004 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 11.1
+        ],
+        1005 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 6.1
+        ],
+        1006 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 7.8
+        ],
+        1007 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 11.1
+        ],
+        1008 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 6.1
+        ],
+        1009 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 7.8
+        ],
+        1010 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 11.1
+        ],
+        1011 => [
+            'low' => 3.3,
+            'warning' => 3.9,
+            'high' => 6.1
         ],
     ],
 

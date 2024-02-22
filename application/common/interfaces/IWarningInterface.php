@@ -16,6 +16,6 @@ namespace app\common\interfaces;
 interface IWarningInterface
 {
 
-    public function bloodWarning($type, $value);
+    public function bloodWarning($type, $value, $personType);
 
 }
