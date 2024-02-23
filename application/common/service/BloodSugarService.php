@@ -39,15 +39,7 @@ class BloodSugarService extends AbstractWarning
             'delivery_id' => $birthId
         ];
         $res = $bloodSugarModel->getMonthStatus($date, $where);
-        $result = [];
-
-        if (!empty($res)) {
-
-            foreach ($res as $item => $value) {
-
-                $result[$value['recordDate']] = $this->getKcalStatus($value, $lastMenstrual);
-            }
-        }
+        $result = $this->getKcalStatuses($res, $consumerId);
 
         // 获取当月第一天
         $beginDate = date('Y-m-01', strtotime($date));
@@ -73,7 +65,10 @@ class BloodSugarService extends AbstractWarning
 
     }
 
-    public function getKcalByDate($consumerId, $date, $birthId = '')
+    /**
+     * 获取孕期的热卡
+     */
+    public function getKcalByDate($consumerId, $height, $pregnancyWeight, $pregnancyDate, $date, $birthId = '')
     {
         if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $bloodSugarModel = new BloodSugarModel();
@@ -82,38 +77,59 @@ class BloodSugarService extends AbstractWarning
             $after = $bloodSugarModel->getKcalByDateAfter($consumerId, $date, $birthId);
 
             if ($after['totalHeat'] == NULL) {
-                $weiXin = new Weixin();
-                $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-
-                return (new StudioService())->calculateKcal($userInfo, $after['physical_activity_level'], $date);
+                return (new StudioService())->calculateKcal($height, $pregnancyWeight, $pregnancyDate, $after['physical_activity_level'], $date);
             }
 
             return $after['totalHeat'];
         } else {
 
             if ($before['totalHeat'] == NULL) {
-                $weiXin = new Weixin();
-                $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
-
-                return (new StudioService())->calculateKcal($userInfo, $before['physical_activity_level'], $date);
+                return (new StudioService())->calculateKcal($height, $pregnancyWeight, $pregnancyDate, $before['physical_activity_level'], $date);
             }
 
             return $before['totalHeat'];
         }
     }
 
-    public function getKcalStatus($value, $lastMenstrual, $flag = 0)
+    /**
+     * 批量判断热卡的状态
+     */
+    public function getKcalStatuses($values, $consumerId, $flag = 0)
     {
-        // 判断是否不完善
-        if ($flag == 0) {
-            if (($value['breakfastKcal'] == NULL && $value['lunchKcal'] == NULL) || ($value['breakfastKcal'] == NULL && $value['dinnerKcal'] == NULL)
-                || ($value['lunchKcal'] == NULL && $value['dinnerKcal'] == NULL)) {
-
-                return 4;
+        $result = [];
+        if (!empty($values)) {
+            $deliveries = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn, id', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+            foreach ($values as $value) {
+                // 判断是否不完善
+                if ($flag == 0) {
+                    if (($value['breakfastKcal'] == NULL && $value['lunchKcal'] == NULL) || ($value['breakfastKcal'] == NULL && $value['dinnerKcal'] == NULL)
+                        || ($value['lunchKcal'] == NULL && $value['dinnerKcal'] == NULL)) {
+                        $result[$value['recordDate']] = 4;
+                        continue;
+                    }
+                }
+                // 需要根据记录的日期查找所在期间是孕期还是非孕期
+                if (!empty($deliveries)) {
+                    $curTime = strtotime($value['recordDate']);
+                    foreach ($deliveries as $delivery) {
+                        if (!empty($delivery['deliveryTime']) && $curTime >= strtotime($delivery['deliveryTime'])) {
+                            // 非孕期
+                            break;
+                        }
+                        if (!empty($delivery['pregnancyDate']) && $curTime >= strtotime($delivery['pregnancyDate'])) {
+                            // 孕期
+                            $result[$value['recordDate']] = CalculatUtil::kcalRange($delivery['pregnancyDate'], $value['recordDate'], $value['totalKcal'], $value['targetKcal']);
+                            break;
+                        }
+                    }
+                }
+                if (empty($result[$value['recordDate']])) {
+                    // 非孕期
+                    $result[$value['recordDate']] = CalculatUtil::nonPregnancyKcalRange($value['totalKcal'], $value['targetKcal']);
+                }
             }
         }
-
-        return CalculatUtil::kcalRange($lastMenstrual, $value['recordDate'], $value['totalKcal'], $value['targetKcal']);
+        return $result;
     }
 
     public function operationBloodSugar($recordDate, $recordCode, $indicatorList, $consumer)
@@ -792,14 +808,14 @@ class BloodSugarService extends AbstractWarning
     public function getAllKcalByDate($consumerId, $date, $birthId = '')
     {
         $pregnancyData = $this->getPregnancyDataByDate($consumerId, $date);
+        $weixin = new Weixin();
+        $userInfo = $weixin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
         if ($pregnancyData['isPregnancy']) {
-            return $this->getKcalByDate($consumerId, $date, $pregnancyData['deliveryId']);
+            return $this->getKcalByDate($consumerId, $userInfo['height'], $pregnancyData['pregnancyWeight'], $pregnancyData['preDate'], $date, $pregnancyData['deliveryId']);
         }
         // 非孕期
-        $weixin = new Weixin();
         $res = $weixin->queryCommonOrder('t_lose_weight_report', ['consumer_id' => $consumerId, 'delivery_id' => $pregnancyData['deliveryId'], 'is_delete' => 0, 'is_send' => 1], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
         if (!empty($res['totalHeat'])) {
-            $userInfo = $weixin->queryCommon('t_wx_consumer_info', ['id' => $consumerId], '*');
             return (new StudioService())->calculateLoseWeightKcal($userInfo, 'lose_weight_physical_activity_1');
         }
         return $res['totalHeat'];
@@ -810,7 +826,7 @@ class BloodSugarService extends AbstractWarning
      */
     public function getPregnancyDataByDate($consumerId, $date)
     {
-        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn, id', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
+        $delivers = (new Weixin())->queryCommonsOrder('t_delivery_result', ['consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date pregnancyDate, delivery_time deliveryTime, is_born isBorn, id, pregnancy_weight pregnancyWeight', 'is_born, delivery_time desc, pregnancy_date desc, id desc');
         $preDate = '';
         $nextDate = '';
         $deliveryId = 0;
@@ -831,7 +847,7 @@ class BloodSugarService extends AbstractWarning
                 }
                 if (!empty($delivery['pregnancyDate']) && $curTime >= strtotime($delivery['pregnancyDate'])) {
                     // 孕期
-                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $delivery['id']];
+                    return ['isPregnancy' => true, 'preDate' => $delivery['pregnancyDate'], 'nextDate' => empty($delivery['deliveryTime']) ? '' : date('Y-m-d', strtotime($delivery['deliveryTime'])), 'deliveryId' => $delivery['id'], 'pregnancyWeight' => $delivery['pregnancyWeight']];
                 }
                 $deliveryId = $delivery['id'];
                 $nextDate = empty($delivery['pregnancyDate']) ? '' : $delivery['pregnancyDate'];

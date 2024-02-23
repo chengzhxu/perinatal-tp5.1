@@ -451,6 +451,9 @@ class CalculatUtil
         return $mapper;
     }
 
+    /**
+     * 孕期的热卡判断
+     */
     public static function kcalRange($lastMenstrual, $recordDate, $totalKcal, $targetKcal)
     {
         // 根据日期判断孕周
@@ -472,8 +475,18 @@ class CalculatUtil
     }
 
     /**
-     * 医学减重相关计算
+     * 非孕期热卡判断
      */
+    public static function nonPregnancyKcalRange($totalKcal, $targetKcal)
+    {
+        // 非孕期简单判断 超出提醒
+        if ($totalKcal > $targetKcal + 90) {
+            return 2;
+        }
+
+        // 否则为正常
+        return 1;
+    }
 
 
     /**

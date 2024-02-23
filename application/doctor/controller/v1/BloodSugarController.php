@@ -560,7 +560,7 @@ class BloodSugarController extends UserInfoController
             self::returnMsg();
         }
 
-        $summary['status'] = (new BloodSugarService())->getKcalStatus($summary, $consumerInfo['last_menstrual'], 1);
+        $summary['status'] = (new BloodSugarService())->getKcalStatuses([$summary], $consumerId, 1)[$date];
         $result['userKcalInfo'] = $summary;
         $bloodSugarModel = new BloodSugarModel();
 

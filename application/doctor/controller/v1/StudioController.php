@@ -1855,7 +1855,7 @@ class StudioController extends UserInfoController
 
                 if (!empty($res)) {
                     $userInfo = $weiXin->queryCommon('t_wx_consumer_info', ['id' => $consumerId, 'is_delete' => 0], 'height, pregnancy_weight, last_menstrual');
-                    $target = (new StudioService())->calculateKcal($userInfo, $res['physicalActivityLevel'], $currentDate);
+                    $target = (new StudioService())->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $res['physicalActivityLevel'], $currentDate);
 
                     $weiXin->updateCommon('t_user_kcal_summary',
                         ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'record_date' => $currentDate], ['target_kcal' => $target, 'current_group' => $group]);

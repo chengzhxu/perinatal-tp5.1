@@ -1007,10 +1007,10 @@ class StudioService
             if ($group == Constant::LOW_RISK_GROUP || $group == Constant::OTHER_DISEASE_GROUP) {
                 // 如果目标日期是今天 则计算推荐热卡
                 if (date('Y-m-d', time()) == $date) {
-                    $target = $this->calculateKcal($userInfo, $physicalActivityLevel, $date);
+                    $target = $this->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $physicalActivityLevel, $date);
                 } else {
                     if (empty($userKcalSummary) || $userKcalSummary['target_kcal'] === 0.0) {
-                        $target = $this->calculateKcal($userInfo, $physicalActivityLevel, $date);
+                        $target = $this->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $physicalActivityLevel, $date);
                     } else {
                         $target = $userKcalSummary['target_kcal'];
                     }
@@ -1019,14 +1019,14 @@ class StudioService
             } else {
                 // 如果目标日期是今天 则计算推荐热卡
                 if (date('Y-m-d', time()) == $date) {
-                    $target = $totalHeat ? $totalHeat : $this->calculateKcal($userInfo, $physicalActivityLevel, $date);
+                    $target = $totalHeat ? $totalHeat : $this->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $physicalActivityLevel, $date);
                 } else {
                     if (empty($userKcalSummary)) {
-                        $target = (new BloodSugarService())->getKcalByDate($consumerId, $date);
-                        if ($target == NULL) $target = $this->calculateKcal($userInfo, $physicalActivityLevel, $date);
+                        $target = (new BloodSugarService())->getKcalByDate($consumerId, $userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $date);
+                        if ($target == NULL) $target = $this->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $physicalActivityLevel, $date);
                     } else {
                         $target = floatval($userKcalSummary['target_kcal']) > 0 ? $userKcalSummary['target_kcal']
-                            : $this->calculateKcal($userInfo, $physicalActivityLevel, $date);
+                            : $this->calculateKcal($userInfo['height'], $userInfo['pregnancy_weight'], $userInfo['last_menstrual'], $physicalActivityLevel, $date);
                     }
                 }
             }
@@ -1043,7 +1043,15 @@ class StudioService
     }
 
 
-    public function calculateKcal($userInfo, $physicalActivityLevel, $date)
+    /**
+     * 孕期的热卡计算
+     * @param $height 身高
+     * @param $pregnancyWeight 孕前体重
+     * @param $pregnancyDate  怀孕时间
+     * @param $physicalActivityLevel 体力活动
+     * @param $date 热卡时间
+     */
+    public function calculateKcal($height, $pregnancyWeight, $pregnancyDate, $physicalActivityLevel, $date)
     {
         $weiXin = new Weixin();
         $target = 0;
@@ -1054,8 +1062,8 @@ class StudioService
             'item_value'
         );
         // 计算热卡值
-        $bmi = round(CalculatUtil::bmi($userInfo['height'] / 100, $userInfo['pregnancy_weight']), 2);
-        $kcal = CalculatUtil::dailylcal($userInfo['height'], $bmi, $userInfo['last_menstrual'], $itemValue['item_value'], $date);
+        $bmi = round(CalculatUtil::bmi($height / 100, $pregnancyWeight), 2);
+        $kcal = CalculatUtil::dailylcal($height, $bmi, $pregnancyDate, $itemValue['item_value'], $date);
         // 获取当前孕周
         /** 计算相应的干预指导模板值 */
         $value = InterventionTemplateUtil::calculateTempValue($kcal, 'intervention_template');
