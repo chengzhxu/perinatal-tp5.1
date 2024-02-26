@@ -26,44 +26,44 @@ class StandardRecordService
     {
 
         $weiXin = new Weixin();
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $insert = [
-            'report_id'       => $reportId,
-            'record_type'     => $recordType,
+            'report_id' => $reportId,
+            'record_type' => $recordType,
             'operation_token' => $uuid,
-            'report_type'     => $reportType,
-            'consumer_id'     => $consumerId,
-            'delivery_id'     => $birthId,
-            'pregnancy'       => $pregnancy,
+            'report_type' => $reportType,
+            'consumer_id' => $consumerId,
+            'delivery_id' => $birthId,
+            'pregnancy' => $pregnancy,
         ];
 
         if ($recordType == 2) {
-            $result               = StandardRecordService::conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId);
+            $result = StandardRecordService::conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId);
             $insert['conclusion'] = $result['conclusion'];
-            $insert['advice']     = json_encode($result, JSON_UNESCAPED_UNICODE);
+            $insert['advice'] = json_encode($result, JSON_UNESCAPED_UNICODE);
         }
 
         $weiXin->insertCommon("t_standard_record", $insert);
 
         foreach ($answerList as $item => $value) {
 
-            $advice     = '';
+            $advice = '';
             $conclusion = '';
             if ($recordType == 1 && $value['answer'] != '') {
-                $advice     = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'];
+                $advice = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['advice'];
                 $conclusion = config('standard.life')[$pregnancy][$value['code']][$value['answer']]['conclusion'];
             }
             $weiXin->insertCommon("t_standard_record_info",
                 [
-                    'report_id'       => $reportId,
-                    'record_type'     => $recordType,
+                    'report_id' => $reportId,
+                    'record_type' => $recordType,
                     'operation_token' => $uuid,
-                    'consumer_id'     => $consumerId,
-                    'delivery_id'     => $birthId,
-                    'question_code'   => $value['code'],
-                    'answer'          => $value['answer'],
-                    'advice'          => $advice,
-                    'conclusion'      => $conclusion,
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'question_code' => $value['code'],
+                    'answer' => $value['answer'],
+                    'advice' => $advice,
+                    'conclusion' => $conclusion,
                 ]
             );
         }
@@ -72,11 +72,11 @@ class StandardRecordService
     public static function conclusion($answerList, $pregnancy, $consumerId, $groupLabel, $birthId = '')
     {
 
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         if (empty($answerList)) {
             return [];
         }
-        $array  = [];
+        $array = [];
         $result = [];
 
         $countC = 0;
@@ -108,7 +108,7 @@ class StandardRecordService
         if ($groupLabel == Constant::OTHER_DISEASE_GROUP) {
             // 查询疾病标签
             $ill = (new StandardRecordModel())->getIllness($consumerId, $groupLabel, $birthId);
-            if ( !empty($ill)) {
+            if (!empty($ill)) {
                 $illArray = [];
                 foreach ($ill as $item => $value) {
                     array_push($illArray, $value['illnessLabel']);
@@ -129,8 +129,8 @@ class StandardRecordService
                         $result['advice'] = config('standard.sport')['other'][1]['common'];
                     }
                     if ($illFlag == 2) {
-                        $str                  = $flag == 1 ? 'yes' : 'no';
-                        $result['advice']     = config('standard.sport')['other'][2][$pregnancy][$str];
+                        $str = $flag == 1 ? 'yes' : 'no';
+                        $result['advice'] = config('standard.sport')['other'][2][$pregnancy][$str];
                         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
                     }
 
@@ -146,10 +146,10 @@ class StandardRecordService
         $result['sportTaboo'] = config('standard.sport')['sportTaboo'];
         if ($flag == 1) {
             $result['conclusion'] = '<strong>身体活动达标</strong>';
-            $result['advice']     = config('standard.sport')[$pregnancy]['yes'];
+            $result['advice'] = config('standard.sport')[$pregnancy]['yes'];
         } else {
             $result['conclusion'] = '<strong>身体活动不达标</strong>';
-            $result['advice']     = config('standard.sport')[$pregnancy]['no'];
+            $result['advice'] = config('standard.sport')[$pregnancy]['no'];
         }
 
         /*if ($pregnancy == 'middleLate') {
@@ -162,7 +162,7 @@ class StandardRecordService
 
     public function getStandardInfoResult($reportId, $consumerId, $type, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -170,10 +170,10 @@ class StandardRecordService
 
             return $bloodSugarModel->selectCommon('t_standard_record_info',
                 [
-                    'report_id'   => $reportId,
+                    'report_id' => $reportId,
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
-                    'is_delete'   => 0,
+                    'is_delete' => 0,
                     'record_type' => 1
                 ],
                 'question_code questionCode, answer, advice, conclusion'
@@ -183,11 +183,11 @@ class StandardRecordService
 
             return $weiXin->queryCommon('t_standard_record',
                 [
-                    'report_id'   => $reportId,
+                    'report_id' => $reportId,
                     'consumer_id' => $consumerId,
                     'delivery_id' => $birthId,
                     'record_type' => 2,
-                    'is_delete'   => 0,
+                    'is_delete' => 0,
                 ],
                 'pregnancy, conclusion, advice');
         }
@@ -195,7 +195,7 @@ class StandardRecordService
 
     public function getStandardInfoResultByOp($operationToken, $consumerId, $type, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 查询生活方式的结论
         if ($type == 1) {
@@ -204,10 +204,10 @@ class StandardRecordService
             return $bloodSugarModel->selectCommon('t_standard_record_info',
                 [
                     'operation_token' => $operationToken,
-                    'consumer_id'     => $consumerId,
-                    'delivery_id'     => $birthId,
-                    'is_delete'       => 0,
-                    'record_type'     => 1
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'is_delete' => 0,
+                    'record_type' => 1
                 ],
                 'question_code questionCode, answer, advice, conclusion'
             );
@@ -217,10 +217,10 @@ class StandardRecordService
             return $weiXin->queryCommon('t_standard_record',
                 [
                     'operation_token' => $operationToken,
-                    'consumer_id'     => $consumerId,
-                    'delivery_id'     => $birthId,
-                    'record_type'     => 2,
-                    'is_delete'       => 0,
+                    'consumer_id' => $consumerId,
+                    'delivery_id' => $birthId,
+                    'record_type' => 2,
+                    'is_delete' => 0,
                 ],
                 'pregnancy, conclusion, advice');
         }
@@ -238,12 +238,12 @@ class StandardRecordService
      */
     public function lifeAndSport($ffqId, $consumerId, $birthId = '')
     {
-        $lifeList  = [];
+        $lifeList = [];
         $sportList = [];
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $bloodSugarModel = new BloodSugarModel();
-        $standard        = $bloodSugarModel->selectCommon('t_standard_record_info',
+        $standard = $bloodSugarModel->selectCommon('t_standard_record_info',
             ['report_id' => $ffqId, 'consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0],
             'question_code code, answer, record_type recordType');
         if (empty($standard)) {
@@ -252,7 +252,7 @@ class StandardRecordService
             return $standard;
         }
 
-        if ( !empty($standard)) {
+        if (!empty($standard)) {
             foreach ($standard as $item => $value) {
 
                 if ($value['recordType'] == 1) {
@@ -275,11 +275,11 @@ class StandardRecordService
     public function getLastLifeAndSport($consumerId, $birthId = '')
     {
         $accurateMethodModel = new AccurateMethodModel();
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
-        $standard  = $accurateMethodModel->getLastLifeSport($consumerId, $birthId);
-        $lifeList  = [];
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        $standard = $accurateMethodModel->getLastLifeSport($consumerId, $birthId);
+        $lifeList = [];
         $sportList = [];
-        if ( !empty($standard)) {
+        if (!empty($standard)) {
             foreach ($standard as $item => $value) {
 
                 if ($value['recordType'] == 1) {
@@ -312,9 +312,9 @@ class StandardRecordService
         $weightDate = (new WeightService())->weightCurves('consumer', $consumer, $reportDate, $week, $birthId);
 
         //3.2 检查是否体重异常
-        $exception                = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
         $weightDate['weightFlag'] = $exception['type'];
-        $weightDate['message']    = $consumer->births > 1 ? [] : $exception['message'];
+        $weightDate['message'] = $consumer->births > 1 ? [] : $exception['message'];
 
         // flag = 1标识需要删除体重文案中的建议文案
         if ($flag == 1) {
@@ -339,16 +339,28 @@ class StandardRecordService
     public function resultTxt($consumerInfo, $consumer)
     {
 
-        $txt     = '';
+        $txt = '';
         $keyword = [];
-        if ( !($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
+        if (!($consumerInfo['isEvaluation'] == 0 || $consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP)) {
             $evaluationResult = (new EvaluationService())->getResult($consumer);
-            if ( !empty($evaluationResult)) {
-                $txt     = $evaluationResult->evaluation_txt;
+            if (!empty($evaluationResult)) {
+                $txt = $evaluationResult->evaluation_txt;
                 $keyword = $evaluationResult->evaluation_keyword ?: [];
             }
         }
 
         return ['txt' => $txt, 'keyword' => $keyword];
+    }
+
+    /**
+     * 获取当前胎次是否有标准记录 标准记录
+     */
+    public function getStandardStatus($consumerId, $deliveryId)
+    {
+        if (empty($consumerId)) return 0;
+
+        $res = (new Weixin())->queryCommon('t_standard_record',
+            ['consumer_id' => $consumerId, 'delivery_id' => $deliveryId, 'is_delete' => 0], 'id');
+        return empty($res) ? 0 : 1;
     }
 }

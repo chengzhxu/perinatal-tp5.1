@@ -38,23 +38,23 @@ class StandardRecordController
     {
 
         $userInfo = $request->userInfo;
-        $param    = $request->post();
+        $param = $request->post();
 
-        if ( !isset($param['lifeList']) && !isset($param['sportList'])) {
+        if (!isset($param['lifeList']) && !isset($param['sportList'])) {
             self::returnMsg(4400);
         }
 
         $birthId = !empty($param['deliveryId']) ? $param['deliveryId'] : '';
-        if ( !is_numeric($birthId)) $birthId = $userInfo['birthId'];
+        if (!is_numeric($birthId)) $birthId = $userInfo['birthId'];
 
         // 添加当前体重信息
-        if ( !empty($param['nowWeight'])) {
+        if (!empty($param['nowWeight'])) {
             $consumer = WxConsumerInfoRepo::getConsumerBy($userInfo['id']);
             (new WeightService)->day($consumer, date('Y-m-d'), $param['nowWeight'], '', $birthId);
         }
 
         $endGestationalWeek = getGestationalWeek($userInfo['last_menstrual'], date('Y-m-d', time()));
-        $uuid               = str_replace('-', '', uuid());
+        $uuid = str_replace('-', '', uuid());
 
         StandardRecordService::standardRecord($param['lifeList'], $userInfo['id'], $endGestationalWeek == 'early' ? 'early' : 'middleLate', NULL, 1, 2, $uuid, '', $birthId);
 
@@ -73,14 +73,7 @@ class StandardRecordController
      */
     public function getStandardStatus(Request $request)
     {
-
         $userInfo = $request->userInfo;
-
-        $weiXin = new Weixin();
-        $res    = $weiXin->queryCommon('t_standard_record',
-            ['consumer_id' => $userInfo['id'], 'delivery_id' => $userInfo['birthId'], 'is_delete' => 0], 'id');
-        $flag   = empty($res) ? 0 : 1;
-
-        self::returnMsg(200, ['standardFlag' => $flag]);
+        self::returnMsg(200, ['standardFlag' => (new StandardRecordService)->getStandardStatus($userInfo['id'], $userInfo['birthId'])]);
     }
 }

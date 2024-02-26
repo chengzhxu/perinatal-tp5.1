@@ -14,6 +14,7 @@ use app\common\service\BloodSugarService;
 use app\common\service\DoctopiaService;
 use app\common\service\EventService;
 use app\common\service\PermissionsService;
+use app\common\service\StandardRecordService;
 use app\common\service\StudioService;
 use app\consumer\model\BloodSugarModel;
 use app\consumer\validate\BloodSugarValidate;
@@ -456,46 +457,44 @@ class BloodSugarController
 
         if (empty($res) || $res['id'] == NULL) {
 
-            if ($type == 1) {
-
-                if ($pregnancyData['isPregnancy']) {
+            if ($pregnancyData['isPregnancy']) {
+                if ((new StandardRecordService)->getStandardStatus($userInfo['id'], $birthId) === 1) {
+                    // 孕期 是否有做标准记录
                     $target = (new StudioService())->calculateKcal($userInfo['height'], $pregnancyData['pregnancyWeight'], $pregnancyData['preDate'], 'light_physical_activity', $date);
-                } else {
-                    $target = (new StudioService())->calculateLoseWeightKcal($userInfo, 'lose_weight_physical_activity_1');
-                }
-
-                if (empty($userKcalSummary)) {
-                    $kcalItem = [
-                        'consumer_id' => $userInfo['id'],
-                        'delivery_id' => $birthId,
-                        'record_date' => $date,
-                        'target_kcal' => $target,
-                        'current_group' => $userInfo['group_label']
-                    ];
-                    $weiXin->insertCommon('t_user_kcal_summary', $kcalItem);
-                } else {
-                    if (empty($userKcalSummary['target_kcal']) || floatval($userKcalSummary['target_kcal']) <= 0) {
-                        $userKcalSummary['target_kcal'] = $target;
-                        $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
+                    if (empty($userKcalSummary)) {
+                        $kcalItem = [
+                            'consumer_id' => $userInfo['id'],
+                            'delivery_id' => $birthId,
+                            'record_date' => $date,
+                            'target_kcal' => $target,
+                            'current_group' => $userInfo['group_label']
+                        ];
+                        $weiXin->insertCommon('t_user_kcal_summary', $kcalItem);
+                    } else {
+                        if (empty($userKcalSummary['target_kcal']) || floatval($userKcalSummary['target_kcal']) <= 0) {
+                            $userKcalSummary['target_kcal'] = $target;
+                            $weiXin->updateCommon('t_user_kcal_summary', ['id' => $userKcalSummary['id']], ['target_kcal' => $target]);
+                        }
                     }
+                    $return = [
+                        'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != NULL ? round($userKcalSummary['breakfast_kcal']) : 0,
+                        'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != NULL ? round($userKcalSummary['breakfast_plus_kcal']) : 0,
+                        'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != NULL ? round($userKcalSummary['lunch_kcal']) : 0,
+                        'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != NULL ? round($userKcalSummary['lunch_plus_kcal']) : 0,
+                        'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != NULL ? round($userKcalSummary['dinner_kcal']) : 0,
+                        'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != NULL ? round($userKcalSummary['dinner_plus_kcal']) : 0,
+                        'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != NULL ? round((float)$userKcalSummary['total_kcal']) : 0,
+                        'targetKcal' => !empty($userKcalSummary) && $userKcalSummary['target_kcal'] != NULL ? $userKcalSummary['target_kcal'] : $target,
+                        'recordDate' => $date,
+                    ];
+                    $return['status'] = (new BloodSugarService())->getKcalStatuses([$return], $userInfo['id'], 1)[$date];
+                    self::returnMsg(200, $return);
+                } else {
+                    // 8未做标准测评
+                    self::returnMsg(200, ['status' => 8]);
                 }
-
-                $return = [
-                    'breakfastKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_kcal'] != NULL ? round($userKcalSummary['breakfast_kcal']) : 0,
-                    'breakfastPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['breakfast_plus_kcal'] != NULL ? round($userKcalSummary['breakfast_plus_kcal']) : 0,
-                    'lunchKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_kcal'] != NULL ? round($userKcalSummary['lunch_kcal']) : 0,
-                    'lunchPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['lunch_plus_kcal'] != NULL ? round($userKcalSummary['lunch_plus_kcal']) : 0,
-                    'dinnerKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_kcal'] != NULL ? round($userKcalSummary['dinner_kcal']) : 0,
-                    'dinnerPlusKcal' => !empty($userKcalSummary) && $userKcalSummary['dinner_plus_kcal'] != NULL ? round($userKcalSummary['dinner_plus_kcal']) : 0,
-                    'totalKcal' => !empty($userKcalSummary) && $userKcalSummary['total_kcal'] != NULL ? round((float)$userKcalSummary['total_kcal']) : 0,
-                    'targetKcal' => !empty($userKcalSummary) && $userKcalSummary['target_kcal'] != NULL ? $userKcalSummary['target_kcal'] : $target,
-                    'recordDate' => $date,
-                ];
-
-                self::returnMsg(200, $return);
             }
-
-            // 孕期是5 非孕期是7
+            // 孕期是5没做gdm 非孕期是7没有减重报告
             self::returnMsg(200, ['status' => $pregnancyData['isPregnancy'] ? 5 : 7]);
         }
 

@@ -140,7 +140,7 @@ class BloodSugarController extends UserInfoController
             ['indicator.is_delete', '=', 0],
             ['result.op_status', '=', 0],
             ['indicator.op_status', '=', 0],
-            ['result.record_date', '>', $startDate],
+            ['result.record_date', '>=', $startDate],
             ['result.record_date', '<=', $endDate],
             ['result.consumer_id', '=', $consumerId],
             ['result.delivery_id', '=', $birthId],
