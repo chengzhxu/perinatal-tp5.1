@@ -15,73 +15,114 @@ return [
     'ca' => [
         'pregnant' => [
             'early' => '800',
-            'mid'   => '1000',
-            'late'  => '1000',
+            'mid' => '800',
+            'late' => '800',
+            'early_recommend' => '800',
+            'mid_recommend' => '800',
+            'late_recommend' => '800',
+            'max_intake' => '2000',
         ],
-        'pregnant_value' => [
-            'early' => '800',
-            'mid'   => '1000',
-            'late'  => '1000',
+        'adult_female' => [
+            'value' => '800',
+            'value_recommend' => '800',
+            'max_intake' => '2000',
         ],
-        'max_intake' => '2000',
+        'lactating_woman' => [
+            'value' => '800',
+            'value_recommend' => '800',
+            'max_intake' => '2000',
+        ],
         'chinese_name' => '钙',
         'unit' => '毫克',
     ],
     'fe' => [
         'pregnant' => [
-            'early' => '20',
-            'mid'   => '24',
-            'late'  => '29',
+            'early' => '18',
+            'mid' => '25',
+            'late' => '29',
+            'max_intake' => '42',
+            'early_recommend' => '18',
+            'mid_recommend' => '25',
+            'late_recommend' => '29',
         ],
-        'pregnant_value' => [
-            'early' => '20',
-            'mid'   => '24',
-            'late'  => '29',
+        'adult_female' => [
+            'value' => '18',
+            'value_recommend' => '18',
+            'max_intake' => '42',
         ],
-        'max_intake' => '42',
+        'lactating_woman' => [
+            'value' => '24',
+            'value_recommend' => '24',
+            'max_intake' => '42',
+        ],
         'chinese_name' => '铁',
         'unit' => '毫克',
     ],
     'vitA' => [
         'pregnant' => [
-            'early' => '700',
-            'mid'   => '770',
-            'late'  => '770',
+            'early' => '660',
+            'mid' => '730',
+            'late' => '730',
+            'max_intake' => '3000',
+            'early_recommend' => '660',
+            'mid_recommend' => '730',
+            'late_recommend' => '730',
         ],
-        'pregnant_value' => [
-            'early' => '700',
-            'mid'   => '770',
-            'late'  => '770',
+        'adult_female' => [
+            'value' => '660',
+            'value_recommend' => '660',
+            'max_intake' => '3000',
         ],
-        'max_intake' => '3000',
+        'lactating_woman' => [
+            'value' => '1260',
+            'value_recommend' => '1260',
+            'max_intake' => '3000',
+        ],
         'chinese_name' => '维生素A',
         'unit' => '微克视黄醇当量',
     ],
     'vitD' => [
         'pregnant' => [
             'early' => '10',
-            'mid'   => '10',
-            'late'  => '10',
+            'mid' => '10',
+            'late' => '10',
+            'max_intake' => '50',
+            'early_recommend' => '10',
+            'mid_recommend' => '10',
+            'late_recommend' => '10',
         ],
-        'pregnant_value' => [
-            'early' => '10',
-            'mid'   => '10',
-            'late'  => '10',
+        'adult_female' => [
+            'value' => '10',
+            'value_recommend' => '10',
+            'max_intake' => '50',
         ],
-        'max_intake' => '50',
+        'lactating_woman' => [
+            'value' => '10',
+            'value_recommend' => '10',
+            'max_intake' => '50',
+        ],
         'chinese_name' => '维生素D',
         'unit' => '微克',
     ],
     'thiamin' => [
         'pregnant' => [
             'early' => '1.2',
-            'mid'   => '1.4',
-            'late'  => '1.5',
+            'mid' => '1.4',
+            'late' => '1.5',
+            'max_intake' => '——',
+            'early_recommend' => '1.2',
+            'mid_recommend' => '1.4',
+            'late_recommend' => '1.5',
         ],
-        'pregnant_value' => [
-            'early' => '1.2',
-            'mid'   => '1.4',
-            'late'  => '1.5',
+        'adult_female' => [
+            'value' => '1.2',
+            'value_recommend' => '1.2',
+            'max_intake' => '——',
+        ],
+        'lactating_woman' => [
+            'value' => '1.5',
+            'value_recommend' => '1.5',
+            'max_intake' => '——',
         ],
         'max_intake' => '——',
         'chinese_name' => '维生素B1',
@@ -90,184 +131,434 @@ return [
     'folate' => [
         'pregnant' => [
             'early' => '600',
-            'mid'   => '600',
-            'late'  => '600',
+            'mid' => '600',
+            'late' => '600',
+            'max_intake' => '1000',
+            'early_recommend' => '600',
+            'mid_recommend' => '600',
+            'late_recommend' => '600',
         ],
-        'pregnant_value' => [
-            'early' => '600',
-            'mid'   => '600',
-            'late'  => '600',
+        'adult_female' => [
+            'value' => '400',
+            'value_recommend' => '400',
+            'max_intake' => '1000',
         ],
-        'max_intake' => '1000',
+        'lactating_woman' => [
+            'value' => '550',
+            'value_recommend' => '550',
+            'max_intake' => '1000',
+        ],
         'chinese_name' => '叶酸',
         'unit' => '微克叶酸当量',
     ],
     'i' => [
         'pregnant' => [
             'early' => '230',
-            'mid'   => '230',
-            'late'  => '230',
+            'mid' => '230',
+            'late' => '230',
+            'max_intake' => '500',
+            'early_recommend' => '230',
+            'mid_recommend' => '230',
+            'late_recommend' => '230',
         ],
-        'pregnant_value' => [
-            'early' => '230',
-            'mid'   => '230',
-            'late'  => '230',
+        'adult_female' => [
+            'value' => '120',
+            'value_recommend' => '120',
+            'max_intake' => '600',
         ],
-        'max_intake' => '600',
+        'lactating_woman' => [
+            'value' => '240',
+            'value_recommend' => '240',
+            'max_intake' => '500',
+        ],
         'chinese_name' => '碘',
         'unit' => '微克',
     ],
     'dietFiber' => [
         'pregnant' => [
-            'early' => '25-30',
-            'mid'   => '25-30',
-            'late'  => '25-30',
-        ],
-        'pregnant_value' => [
             'early' => '25',
-            'mid'   => '25',
-            'late'  => '25',
+            'mid' => '29',
+            'late' => '29',
+            'max_intake' => '——',
+            'early_recommend' => '25-30',
+            'mid_recommend' => '29-34',
+            'late_recommend' => '29-34',
         ],
-        'max_intake' => '——',
+        'adult_female' => [
+            'value' => '25',
+            'value_recommend' => '25-30',
+            'max_intake' => '——',
+        ],
+        'lactating_woman' => [
+            'value' => '29',
+            'value_recommend' => '29-34',
+            'max_intake' => '——',
+        ],
         'chinese_name' => '膳食纤维',
         'unit' => '克',
     ],
+    'water' => [
+        'pregnant' => [
+            'early' => '1500',
+            'mid' => '1700',
+            'late' => '1700',
+            'max_intake' => '——',
+            'early_recommend' => '1500',
+            'mid_recommend' => '1700',
+            'late_recommend' => '1700',
+        ],
+        'adult_female' => [
+            'value' => '1500',
+            'value_recommend' => '1500',
+            'max_intake' => '——',
+        ],
+        'lactating_woman' => [
+            'value' => '1700',
+            'value_recommend' => '1700',
+            'max_intake' => '——',
+        ],
+        'chinese_name' => '饮水量',
+        'unit' => '毫升',
+    ],
     'zn' => [
         'pregnant' => [
-            'early' => '9.5',
-            'mid'   => '9.5',
-            'late'  => '9.5',
+            'early' => '10.5',
+            'mid' => '10.5',
+            'late' => '10.5',
+            'max_intake' => '40',
+            'early_recommend' => '10.5',
+            'mid_recommend' => '10.5',
+            'late_recommend' => '10.5',
         ],
-        'pregnant_value' => [
-            'early' => '9.5',
-            'mid'   => '9.5',
-            'late'  => '9.5',
+        'adult_female' => [
+            'value' => '8.5',
+            'value_recommend' => '8.5',
+            'max_intake' => '40',
         ],
-        'max_intake' => '40',
+        'lactating_woman' => [
+            'value' => '1.3',
+            'value_recommend' => '1.3',
+            'max_intake' => '40',
+        ],
         'chinese_name' => '锌',
         'unit' => '微克',
     ],
     'se' => [
         'pregnant' => [
             'early' => '65',
-            'mid'   => '65',
-            'late'  => '65',
+            'mid' => '65',
+            'late' => '65',
+            'max_intake' => '400',
+            'early_recommend' => '65',
+            'mid_recommend' => '65',
+            'late_recommend' => '65',
         ],
-        'pregnant_value' => [
-            'early' => '65',
-            'mid'   => '65',
-            'late'  => '65',
+        'adult_female' => [
+            'value' => '60',
+            'value_recommend' => '60',
+            'max_intake' => '400',
         ],
-        'max_intake' => '400',
+        'lactating_woman' => [
+            'value' => '78',
+            'value_recommend' => '78',
+            'max_intake' => '400',
+        ],
         'chinese_name' => '硒',
         'unit' => '微克',
     ],
     'riboflavin' => [
         'pregnant' => [
             'early' => '1.2',
-            'mid'   => '1.4',
-            'late'  => '1.5',
+            'mid' => '1.3',
+            'late' => '1.4',
+            'max_intake' => '——',
+            'early_recommend' => '1.2',
+            'mid_recommend' => '1.3',
+            'late_recommend' => '1.4',
         ],
-        'pregnant_value' => [
-            'early' => '1.2',
-            'mid'   => '1.4',
-            'late'  => '1.5',
+        'adult_female' => [
+            'value' => '1.2',
+            'value_recommend' => '1.2',
+            'max_intake' => '——',
         ],
-        'max_intake' => '——',
+        'lactating_woman' => [
+            'value' => '1.7',
+            'value_recommend' => '1.7',
+            'max_intake' => '——',
+        ],
         'chinese_name' => '维生素B2',
         'unit' => '毫克',
     ],
     'b6' => [
         'pregnant' => [
             'early' => '2.2',
-            'mid'   => '2.2',
-            'late'  => '2.2',
+            'mid' => '2.2',
+            'late' => '2.2',
+            'max_intake' => '60',
+            'early_recommend' => '2.2',
+            'mid_recommend' => '2.2',
+            'late_recommend' => '2.2',
         ],
-        'pregnant_value' => [
-            'early' => '2.2',
-            'mid'   => '2.2',
-            'late'  => '2.2',
+        'adult_female' => [
+            'value' => '1.4',
+            'value_recommend' => '1.4',
+            'max_intake' => '60',
         ],
-        'max_intake' => '60',
+        'lactating_woman' => [
+            'value' => '1.7',
+            'value_recommend' => '1.7',
+            'max_intake' => '60',
+        ],
         'chinese_name' => '维生素B6',
         'unit' => '毫克',
     ],
     'b12' => [
         'pregnant' => [
             'early' => '2.9',
-            'mid'   => '2.9',
-            'late'  => '2.9',
+            'mid' => '2.9',
+            'late' => '2.9',
+            'max_intake' => '——',
+            'early_recommend' => '2.9',
+            'mid_recommend' => '2.9',
+            'late_recommend' => '2.9',
         ],
-        'pregnant_value' => [
-            'early' => '2.9',
-            'mid'   => '2.9',
-            'late'  => '2.9',
+        'adult_female' => [
+            'value' => '2.4',
+            'value_recommend' => '2.4',
+            'max_intake' => '——',
         ],
-        'max_intake' => '——',
+        'lactating_woman' => [
+            'value' => '3.2',
+            'value_recommend' => '3.2',
+            'max_intake' => '——',
+        ],
         'chinese_name' => '维生素B12',
         'unit' => '毫克',
     ],
     'vitC' => [
         'pregnant' => [
             'early' => '100',
-            'mid'   => '115',
-            'late'  => '115',
+            'mid' => '115',
+            'late' => '115',
+            'max_intake' => '2000',
+            'early_recommend' => '100',
+            'mid_recommend' => '115',
+            'late_recommend' => '115',
         ],
-        'pregnant_value' => [
-            'early' => '100',
-            'mid'   => '115',
-            'late'  => '115',
+        'adult_female' => [
+            'value' => '100',
+            'value_recommend' => '100',
+            'max_intake' => '2000',
         ],
-        'max_intake' => '2000',
+        'lactating_woman' => [
+            'value' => '150',
+            'value_recommend' => '150',
+            'max_intake' => '2000',
+        ],
         'chinese_name' => '维生素C',
         'unit' => '毫克',
     ],
     'vitE' => [
         'pregnant' => [
             'early' => '14',
-            'mid'   => '14',
-            'late'  => '14',
+            'mid' => '14',
+            'late' => '14',
+            'max_intake' => '700',
+            'early_recommend' => '14',
+            'mid_recommend' => '14',
+            'late_recommend' => '14',
         ],
-        'pregnant_value' => [
-            'early' => '14',
-            'mid'   => '14',
-            'late'  => '14',
+        'adult_female' => [
+            'value' => '14',
+            'value_recommend' => '14',
+            'max_intake' => '700',
         ],
-        'max_intake' => '700',
+        'lactating_woman' => [
+            'value' => '17',
+            'value_recommend' => '17',
+            'max_intake' => '700',
+        ],
         'chinese_name' => '维生素E',
         'unit' => '毫克α-生育酚当量',
     ],
     'vitK' => [
         'pregnant' => [
             'early' => '80',
-            'mid'   => '80',
-            'late'  => '80',
+            'mid' => '80',
+            'late' => '80',
+            'max_intake' => '——',
+            'early_recommend' => '80',
+            'mid_recommend' => '80',
+            'late_recommend' => '80',
         ],
-        'pregnant_value' => [
-            'early' => '80',
-            'mid'   => '80',
-            'late'  => '80',
+        'adult_female' => [
+            'value' => '80',
+            'value_recommend' => '80',
+            'max_intake' => '——',
         ],
-        'max_intake' => '——',
+        'lactating_woman' => [
+            'value' => '85',
+            'value_recommend' => '85',
+            'max_intake' => '——',
+        ],
         'chinese_name' => '维生素K',
         'unit' => '微克',
     ],
     'choline' => [
         'pregnant' => [
-            'early' => '420',
-            'mid'   => '420',
-            'late'  => '420',
+            'early' => '460',
+            'mid' => '460',
+            'late' => '460',
+            'max_intake' => '3000',
+            'early_recommend' => '460',
+            'mid_recommend' => '460',
+            'late_recommend' => '460',
         ],
-        'pregnant_value' => [
-            'early' => '420',
-            'mid'   => '420',
-            'late'  => '420',
+        'adult_female' => [
+            'value' => '380',
+            'value_recommend' => '380',
+            'max_intake' => '3000',
         ],
-        'max_intake' => '3000',
+        'lactating_woman' => [
+            'value' => '500',
+            'value_recommend' => '500',
+            'max_intake' => '3000',
+        ],
         'chinese_name' => '胆碱',
         'unit' => '毫克',
     ],
 
+
+    // 三大营养素推荐比
+    'cpf_recommend' => [
+        'pregnant' => [
+            'GDM' => [
+                'cho' => [
+                    'early' => "50-60%",
+                    'mid' => "50-60%",
+                    'late' => "50-60%",
+                ],
+                'protein' => [
+                    'early' => "15-20%",
+                    'mid' => "15-20%",
+                    'late' => "15-20%",
+                ],
+                'fat' => [
+                    'early' => '20-30%',
+                    'mid' => "20-30%",
+                    'late' => "20-30%",
+                ],
+            ],
+            'normal' => [
+                'cho' => [
+                    'early' => "50-65%",
+                    'mid' => "50-65%",
+                    'late' => "50-65%",
+                ],
+                'protein' => [
+                    'early' => "15-20%",
+                    'mid' => "15-20%",
+                    'late' => "15-20%",
+                ],
+                'fat' => [
+                    'early' => '20-30%',
+                    'mid' => "20-30%",
+                    'late' => "20-30%",
+                ],
+            ]
+        ],
+        'adult_female' => [
+            'normal' => [
+                'cho' => [
+                    'value' => '50-65%'
+                ],
+                'protein' => [
+                    'value' => '10-15%'
+                ],
+                'fat' => [
+                    'value' => '20-30%',
+                ],
+            ]
+        ],
+        'lactating_woman' => [
+            'normal' => [
+                'cho' => [
+                    'value' => '50-65%'
+                ],
+                'protein' => [
+                    'value' => '15-20%'
+                ],
+                'fat' => [
+                    'value' => '20-30%',
+                ],
+            ]
+        ],
+    ],
+    // 三大营养素推荐量
+    'cpf_recommend_intake' => [
+        'pregnant' => [
+            'GDM' => [
+                'cho' => [
+                    'early' => "≥130g",
+                    'mid' => "≥140g",
+                    'late' => "≥155g",
+                ],
+                'protein' => [
+                    'early' => "70g",
+                    'mid' => "70g",
+                    'late' => "85g",
+                ],
+                'fat' => [
+                    'early' => '——',
+                    'mid' => "——",
+                    'late' => "——",
+                ],
+            ],
+            'normal' => [
+                'cho' => [
+                    'early' => "≥130g",
+                    'mid' => "≥140g",
+                    'late' => "≥155g",
+                ],
+                'protein' => [
+                    'early' => "55g",
+                    'mid' => "70g",
+                    'late' => "85g",
+                ],
+                'fat' => [
+                    'early' => '——',
+                    'mid' => "——",
+                    'late' => "——",
+                ],
+            ]
+        ],
+        'adult_female' => [
+            'normal' => [
+                'cho' => [
+                    'value' => '≥120g'
+                ],
+                'protein' => [
+                    'value' => '55g'
+                ],
+                'fat' => [
+                    'value' => '——',
+                ],
+            ]
+        ],
+        'lactating_woman' => [
+            'normal' => [
+                'cho' => [
+                    'value' => '≥170g'
+                ],
+                'protein' => [
+                    'value' => '80g'
+                ],
+                'fat' => [
+                    'value' => '——',
+                ],
+            ]
+        ],
+    ],
 
     'recommended' => [
         'cho' => "50-65%",
@@ -279,8 +570,8 @@ return [
         'cho' => '≥130g',
         'protein' => [
             'early' => '55g',
-            'mid'   => '70g',
-            'late'  => '85g',
+            'mid' => '70g',
+            'late' => '85g',
         ],
         'fat' => '——',
     ],
@@ -288,13 +579,13 @@ return [
     'recommendedIntakeGDM' => [
         'cho' => [
             'early' => '≥130g',
-            'mid'   => '≥150g',
-            'late'  => '≥150g',
+            'mid' => '≥150g',
+            'late' => '≥150g',
         ],
         'protein' => [
             'early' => '55g',
-            'mid'   => '70g',
-            'late'  => '85g',
+            'mid' => '70g',
+            'late' => '85g',
         ],
         'fat' => '——',
     ],

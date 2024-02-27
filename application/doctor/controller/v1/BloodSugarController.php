@@ -576,22 +576,44 @@ class BloodSugarController extends UserInfoController
             $dayNutrientIntake['fat'] = round(($dayNutrient['fat'] * 9) / $totalKcal * 100);
         }
 
-        $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], date('Y-m-d', time()));
+        $cpfRecommendRatio = config('nutrition.cpf_recommend');
+        $cpfRecommendValue = config('nutrition.cpf_recommend_intake');
+        $peopleType = 'pregnant';
+        // 判断孕期状态 和 gdm
+        if ($birthId > 0) {
+            $cpfRecommendRatio = $cpfRecommendRatio['pregnant'];
+            $cpfRecommendValue = $cpfRecommendValue['pregnant'];
+            if ($consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP) {
+                // gdm
+                $cpfRecommendRatio = $cpfRecommendRatio['GDM'];
+                $cpfRecommendValue = $cpfRecommendValue['GDM'];
+            } else {
+                $cpfRecommendRatio = $cpfRecommendRatio['normal'];
+                $cpfRecommendValue = $cpfRecommendValue['normal'];
+            }
+            $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], date('Y-m-d', time()));
+        } else {
+            $cpfRecommendRatio = $cpfRecommendRatio['adult_female']['normal'];
+            $cpfRecommendValue = $cpfRecommendValue['adult_female']['normal'];
+            $gestationalWeek = 'value';
+            $peopleType = 'adult_female';
+        }
+
 
         // 推荐比例
         $result['recommended'] = [
-            'cho' => config('nutrition.recommendedGDM')['cho'][$gestationalWeek],
-            'protein' => config('nutrition.recommendedGDM')['protein'][$gestationalWeek],
-            'fat' => config('nutrition.recommendedGDM')['fat'][$gestationalWeek]
+            'cho' => $cpfRecommendRatio['cho'][$gestationalWeek],
+            'protein' => $cpfRecommendRatio['protein'][$gestationalWeek],
+            'fat' => $cpfRecommendRatio['fat'][$gestationalWeek]
         ];
 
         $result['dayNutrientIntake'] = $dayNutrientIntake;
 
         // 推荐摄入值
         $result['recommendedIntake'] = [
-            'cho' => config('nutrition.recommendedIntakeGDM')['cho'][$gestationalWeek],
-            'protein' => config('nutrition.recommendedIntakeGDM')['protein'][$gestationalWeek],
-            'fat' => config('nutrition.recommendedIntakeGDM')['fat'],
+            'cho' => $cpfRecommendValue['cho'][$gestationalWeek],
+            'protein' => $cpfRecommendValue['protein'][$gestationalWeek],
+            'fat' => $cpfRecommendValue['fat'][$gestationalWeek],
         ];
         // 当前摄入值
         $result['currentIntake'] = [
@@ -626,10 +648,10 @@ class BloodSugarController extends UserInfoController
             foreach ($other as $item => $value) {
                 $otherDate[$item] = [
                     'intake' => sprintf("%.1f", $other[$item] + $nutrientIntake[$item]),
-                    'recommended' => config('nutrition.' . $item)['pregnant'][$gestationalWeek],
-                    'maxIntake' => config('nutrition.' . $item)['max_intake'],
+                    'recommended' => config('nutrition.' . $item)[$peopleType][$gestationalWeek . '_recommend'],
+                    'maxIntake' => config('nutrition.' . $item)[$peopleType]['max_intake'],
                     'chineseName' => config('nutrition.' . $item)['chinese_name'],
-                    'recommendedValue' => config('nutrition.' . $item)['pregnant_value'][$gestationalWeek],
+                    'recommendedValue' => config('nutrition.' . $item)[$peopleType][$gestationalWeek],
                     'unit' => config('nutrition.' . $item)['unit'],
                 ];
             }
@@ -720,35 +742,45 @@ class BloodSugarController extends UserInfoController
         $other = $bloodSugarModel->queryOtherNutrition($consumerId, $startDate, $endDate, $birthId);
         $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId);
 
-        $startGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
-        $endGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
-
         // 计算两个日期之前相差的天数
         $difference = 1;
         if ($startDate != $endDate) {
             $difference = round((strtotime($endDate) - strtotime($startDate)) / 3600 / 24) + $difference;
         }
 
+        // 孕期或成年女性
+        if ($birthId > 0) {
+            $peopleType = 'pregnant';
+            $startGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $startDate);
+            $endGestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $endDate);
+        } else {
+            $peopleType = 'adult_female';
+            $startGestationalWeek = 'value';
+            $endGestationalWeek = 'value';
+        }
+
         $result = [];
         foreach ($other as $item => $value) {
             $recommend = [];
             $recommendValue = [];
-            if ($startGestationalWeek != $endGestationalWeek) {
-                $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
-                $recommend[] = config('nutrition.' . $item)['pregnant'][$endGestationalWeek];
+            $configData = config('nutrition.' . $item);
 
-                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
-                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$endGestationalWeek];
+            if ($startGestationalWeek != $endGestationalWeek) {
+                $recommend[] = $configData[$peopleType][$startGestationalWeek . '_recommend'];
+                $recommend[] = $configData[$peopleType][$endGestationalWeek . '_recommend'];
+
+                $recommendValue[] = $configData[$peopleType][$startGestationalWeek];
+                $recommendValue[] = $configData[$peopleType][$endGestationalWeek];
             } else {
-                $recommend[] = config('nutrition.' . $item)['pregnant'][$startGestationalWeek];
-                $recommendValue[] = config('nutrition.' . $item)['pregnant_value'][$startGestationalWeek];
+                $recommend[] = $configData[$peopleType][$startGestationalWeek . '_recommend'];
+                $recommendValue[] = $configData[$peopleType][$startGestationalWeek];
             }
             $result[$item] = [
                 'intake' => sprintf("%.1f", ($other[$item] + $nutrientIntake[$item]) / $difference),
                 'recommended' => $recommend,
-                'maxIntake' => config('nutrition.' . $item)['max_intake'],
-                'chineseName' => config('nutrition.' . $item)['chinese_name'],
-                'unit' => config('nutrition.' . $item)['unit'],
+                'maxIntake' => $configData[$peopleType]['max_intake'],
+                'chineseName' => $configData['chinese_name'],
+                'unit' => $configData['unit'],
                 'recommendedValue' => $recommendValue,
             ];
         }
@@ -874,7 +906,6 @@ class BloodSugarController extends UserInfoController
      */
     public function getUserOverviewData(Request $request)
     {
-
         $consumerId = $request->get('consumerId', '');
         $startDate = $request->get('startDate', '');
         $endDate = $request->get('endDate', '');
@@ -888,13 +919,24 @@ class BloodSugarController extends UserInfoController
             self::returnMsg(4400);
         }
         $types = $type == 'all' ? $type : explode(',', $type);
-        $consumerInfo = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual');
+        $consumerInfo = (new Weixin())->queryCommon('t_wx_consumer_info', ['id' => $consumerId], 'last_menstrual, group_label');
 
         $bloodSugarModel = new BloodSugarModel();
 
         $startDate = date('Y-m-d', strtotime($startDate));
         $endDate = date('Y-m-d', strtotime($endDate));
-        $recommended = config('nutrition.recommendedGDM');
+        $recommended = config('nutrition.cpf_recommend');
+        if ($birthId > 0) {
+            $recommended = $recommended['pregnant'];
+            if ($consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP) {
+                $recommended = $recommended['GDM'];
+            } else {
+                $recommended = $recommended['normal'];
+            }
+        } else {
+            $recommended = $recommended['adult_female']['normal'];
+        }
+
 
         // 构建全部时间
         $dateList = [];
@@ -992,7 +1034,11 @@ class BloodSugarController extends UserInfoController
 
             if (!empty($foodRecord)) {
                 foreach ($foodRecord as $item => $value) {
-                    $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $value['recordDate']);
+                    $gestationalWeek = 'value';
+                    // $birthId有值且时间比怀孕时间大才取孕期
+                    if ($birthId > 0 && $value['recordDate'] >= $pregnancyDate) {
+                        $gestationalWeek = getGestationalWeek($pregnancyDate, $value['recordDate']);
+                    }
 
                     $result[$value['recordDate']]['food'][$value['indicatorCode']]['food'][] = $value['recordKey'] . '/' . $value['value'] . $value['valueUnit'];
                     $result[$value['recordDate']]['date'] = $value['recordDate'];
