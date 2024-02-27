@@ -537,7 +537,7 @@ class BloodSugarController extends UserInfoController
         if (empty($consumerInfo)) {
             self::returnMsg(5601, [], '该用户不存在');
         }
-
+        list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
         $result = [];
 
         $summary = $weiXin->queryCommon('t_user_kcal_summary',
@@ -591,7 +591,7 @@ class BloodSugarController extends UserInfoController
                 $cpfRecommendRatio = $cpfRecommendRatio['normal'];
                 $cpfRecommendValue = $cpfRecommendValue['normal'];
             }
-            $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], date('Y-m-d', time()));
+            $gestationalWeek = getGestationalWeek($pregnancyDate, date('Y-m-d', time()));
         } else {
             $cpfRecommendRatio = $cpfRecommendRatio['adult_female']['normal'];
             $cpfRecommendValue = $cpfRecommendValue['adult_female']['normal'];
@@ -627,7 +627,7 @@ class BloodSugarController extends UserInfoController
         // 判断是否展示其他营养素
         $info = $bloodSugarModel->getDateRecordByFood($date, $consumerId, $birthId);
         if (!empty($info) && $info[0]['report_code'] == "meals_record_plus") {
-            $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $date);
+//            $gestationalWeek = getGestationalWeek($consumerInfo['last_menstrual'], $date);
             $other = $bloodSugarModel->queryOtherNutrition($consumerId, $date, $date, $birthId);
             $nutrientIntake = $bloodSugarModel->queryDayNutrientIntake($consumerId, $date, $date, $birthId);
 
