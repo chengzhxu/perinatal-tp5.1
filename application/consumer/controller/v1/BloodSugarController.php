@@ -431,7 +431,7 @@ class BloodSugarController
                     'is_delete' => 0, 'op_status' => 0,
                     'pregnancy_state' => Constant::PREGNANCY_STATE[1]
                 ],
-                'id, total_heat totalHeat, physical_activity_level physicalActivityLevel',
+                'id, total_heat totalHeat, physical_activity_level physicalActivityLevel, create_time createTime',
                 'id desc'
             );
         } else {
@@ -441,7 +441,7 @@ class BloodSugarController
                 'delivery_id' => $birthId,
                 'is_delete' => 0,
                 'is_send' => 1
-            ], 'id, total_heat totalHeat, activity_level activityLevel', 'id desc');
+            ], 'id, total_heat totalHeat, activity_level activityLevel, create_time createTime', 'id desc');
         }
 
         // 查询用户热卡记录表
@@ -543,9 +543,8 @@ class BloodSugarController
                 }
             } else {
                 // 如果目标日期是今天 则计算推荐热卡
-                if (date('Y-m-d', time()) == $date) {
+                if (date('Y-m-d', strtotime($res['createTime'])) <= $date) {
                     $target = $res['totalHeat'];
-
                     if ($res['totalHeat'] == 0) {
                         $target = (new StudioService())->calculateKcal($userInfo['height'], $pregnancyData['pregnancyWeight'], $pregnancyData['preDate'], $res['physicalActivityLevel'], $date);
                     }
@@ -561,7 +560,7 @@ class BloodSugarController
                 }
             }
         } else {
-            if (date('Y-m-d', time()) == $date) {
+            if (date('Y-m-d', strtotime($res['createTime'])) <= $date) {
                 $target = !empty($res['totalHeat']) ? $res['totalHeat'] : (new StudioService())->calculateLoseWeightKcal($userInfo, $res['activityLevel']);
             } else {
                 if (empty($userKcalSummary)) {
@@ -577,7 +576,7 @@ class BloodSugarController
             $weiXin->insertCommon('t_user_kcal_summary',
                 ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date, 'target_kcal' => $target, 'current_group' => $group]);
         } else {
-            if (date('Y-m-d', time()) == $date || floatval($userKcalSummary['target_kcal']) <= 0) {
+            if (date('Y-m-d', strtotime($res['createTime'])) <= $date || floatval($userKcalSummary['target_kcal']) <= 0) {
                 $weiXin->updateCommon('t_user_kcal_summary',
                     ['consumer_id' => $userInfo['id'], 'delivery_id' => $birthId, 'record_date' => $date],
                     ['target_kcal' => $target, 'current_group' => $group]);
