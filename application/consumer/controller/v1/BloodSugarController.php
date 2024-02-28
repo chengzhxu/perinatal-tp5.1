@@ -1372,7 +1372,7 @@ class BloodSugarController
             $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
 
             // 组装结果集的时间序列
-            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
+            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate'], $userInfo['birthId'], $userInfo['lastMenstrual']);
 
             self::returnMsg(200, $result);
         } else {
@@ -1433,9 +1433,9 @@ class BloodSugarController
         $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
 
         // 加载时间序列结果
-        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()));
+        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()), $userInfo['birthId'], $userInfo['lastMenstrual']);
 
-        $collection = [];
+        $collection = ['pregnancyLimit' => config('bloodsugar.value'), 'nonPregnancyLimit' => config('bloodsugar.non_value'), 'data' => [], 'pregnancyDate' => $userInfo['lastMenstrual']];
         foreach ($curveRule as $item => $value) {
             $data = $this->extractIntervalData(
                 $res,
@@ -1445,7 +1445,7 @@ class BloodSugarController
                 $value['intervalDays']
             );
 
-            $collection[$value['valueDays']] = $data;
+            $collection['data'][$value['valueDays']] = $data;
         }
 
         self::returnMsg(200, $collection);
@@ -1615,7 +1615,7 @@ class BloodSugarController
      * @param $endDate
      * @return array
      */
-    private function dateSequence($data, $recordCode, $startDate, $endDate)
+    private function dateSequence($data, $recordCode, $startDate, $endDate, $birthId, $pregnancyDate)
     {
 
         $bloodSugarModel = new BloodSugarModel();
@@ -1631,26 +1631,27 @@ class BloodSugarController
             return $resCodeList;
         } else {
             foreach ($resCodeList as $item => $value) {
-                $template[$value['indicatorCode']] = '';
+                $template[$value['indicatorCode']] = ['value' => '', 'status' => ''];
             }
         }
 
         $res = [];
-
+        $bloodSugarService = new BloodSugarService();
         $fieldData = [];
         // 处理查询结果集
         foreach ($data as $item => $value) {
+            $valueKey = ($birthId > 0 && $value['recordDate'] >= $pregnancyDate) ? 'pregnancy' : 'non-pregnancy';
             if (isset($fieldData[$value['recordDate']])) {
 
-                $fieldData[$value['recordDate']][$value['indicatorCode']] = $value['value'];
+                $fieldData[$value['recordDate']][$value['indicatorCode']] = ['value' => empty($value['value']) ? '' : $value['value'], 'status' => $bloodSugarService->bloodWarning($value['indicatorCode'], $value['value'], $valueKey)];
 
             } else {
 
-                $template[$value['indicatorCode']] = $value['value'];
+                $template[$value['indicatorCode']] = ['value' => empty($value['value']) ? '' : $value['value'], 'status' => $bloodSugarService->bloodWarning($value['indicatorCode'], $value['value'], $valueKey)];
 
                 $fieldData[$value['recordDate']] = $template;
 
-                $template[$value['indicatorCode']] = '';
+                $template[$value['indicatorCode']] = ['value' => '', 'status' => ''];
             }
         }
 
@@ -1780,7 +1781,8 @@ class BloodSugarController
 
         // 查询相应数据
         $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
-        $resultArr = $this->dateSequence($result, $recordCode, $startDate, $recordDate[0]['recordDateMax']);
+        // 该方法没用 后面两个参数随便传
+        $resultArr = $this->dateSequence($result, $recordCode, $startDate, $recordDate[0]['recordDateMax'], '', '');
 
         if ($value['isInterval'] == 0) {
 

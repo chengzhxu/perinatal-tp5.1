@@ -168,7 +168,7 @@ class BloodSugarService extends AbstractWarning
                     $weiXin->updateCommon('t_log_blood_sugar', ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'record_date' => $recordDate, 'record_type' => $value['indicatorCode']], ['is_delete' => 1]);
                 } else {
                     $mark = $this->bloodWarning($value['indicatorCode'], $value['value'], $pregnancyState);
-                    if ($mark != NULL) {
+                    if (!empty($mark)) {
                         if (isset($bloodSugar[$mark])) {
                             $messages = $bloodSugar[$mark];
                             if (isset($messages[$value['indicatorCode']])) {
@@ -291,7 +291,7 @@ class BloodSugarService extends AbstractWarning
         $bloodSugar = $this->bloodContext(new BloodSugarModel(), $pregnancyState);
         $mark = $this->bloodWarning($indicatorCode, $value, $pregnancyState);
         $result['mark'] = $mark;
-        if ($mark != NULL && isset($bloodSugar[$mark]) && isset($bloodSugar[$mark][$indicatorCode])) {
+        if (!empty($mark) && isset($bloodSugar[$mark]) && isset($bloodSugar[$mark][$indicatorCode])) {
             $result['property'] = $bloodSugar[$mark][$indicatorCode];
         }
         return $result;
