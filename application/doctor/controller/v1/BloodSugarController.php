@@ -927,18 +927,8 @@ class BloodSugarController extends UserInfoController
 
         $startDate = date('Y-m-d', strtotime($startDate));
         $endDate = date('Y-m-d', strtotime($endDate));
-        $recommended = config('nutrition.cpf_recommend');
-        if ($birthId > 0) {
-            $recommended = $recommended['pregnant'];
-            if ($consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP) {
-                $recommended = $recommended['GDM'];
-            } else {
-                $recommended = $recommended['normal'];
-            }
-        } else {
-            $recommended = $recommended['adult_female']['normal'];
-        }
-
+        $recommendedConfig = config('nutrition.cpf_recommend');
+        $hasGdm = $consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP;
 
         // 构建全部时间
         $dateList = [];
@@ -1043,6 +1033,9 @@ class BloodSugarController extends UserInfoController
                     // $birthId有值且时间比怀孕时间大才取孕期
                     if ($birthId > 0 && $value['recordDate'] >= $pregnancyDate) {
                         $gestationalWeek = getGestationalWeek($pregnancyDate, $value['recordDate']);
+                        $recommended = $recommendedConfig['pregnant'][$hasGdm ? 'GDM' : 'normal'];
+                    } else {
+                        $recommended = $recommendedConfig['adult_female']['normal'];
                     }
 
                     $result[$value['recordDate']]['food'][$value['indicatorCode']]['food'][] = $value['recordKey'] . '/' . $value['value'] . $value['valueUnit'];
