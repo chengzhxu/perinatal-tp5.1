@@ -488,14 +488,15 @@ class BloodSugarController
                         'recordDate' => $date,
                     ];
                     $return['status'] = (new BloodSugarService())->getKcalStatuses([$return], $userInfo['id'], 1)[$date];
+                    $return['pregnancyStatus'] = 1;
                     self::returnMsg(200, $return);
                 } else {
                     // 8未做标准测评
-                    self::returnMsg(200, ['status' => 8]);
+                    self::returnMsg(200, ['status' => 8, 'pregnancyStatus' => 1]);
                 }
             }
             // 孕期是5没做gdm 非孕期是7没有减重报告
-            self::returnMsg(200, ['status' => $pregnancyData['isPregnancy'] ? 5 : 7]);
+            self::returnMsg(200, ['status' => $pregnancyData['isPregnancy'] ? 5 : 7, 'pregnancyStatus' => $pregnancyData['isPregnancy'] ? 1 : 0]);
         }
 
         $group = $userInfo['group_label'];
@@ -596,7 +597,7 @@ class BloodSugarController
         ];
 
         $return['status'] = (new BloodSugarService())->getKcalStatuses([$return], $userInfo['id'], 1)[$date];
-
+        $return['pregnancyStatus'] = $pregnancyData['isPregnancy'] ? 1 : 0;
         self::returnMsg(200, $return);
     }
 
