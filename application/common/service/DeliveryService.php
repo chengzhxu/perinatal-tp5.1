@@ -402,11 +402,12 @@ class DeliveryService
 
             (new BirthService())->toPregnancy($params['consumerId'], $deliveryId);
 
-            $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual'], $model);
-
             if (!empty($params['nowWeight'])) {
                 $this->recordConsumerWeight($params['consumerId'], $deliveryId, $params['nowWeight'], '', $model);
             }
+            // 需要现在体重表里写入后再初始化孕期体重
+            $this->initDeliveryWeight($params['consumerId'], $deliveryId, $params['height'], $params['pregnancyWeight'], $params['lastMenstrual'], $model);
+
             // 医学减重标签 去掉
             $tagId = $model->queryCommon('t_common_tags', ['name' => '医学减重'], 'id');
             if (!empty($tagId)) {
