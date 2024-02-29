@@ -149,7 +149,7 @@ return [
             'max_intake' => '1000',
         ],
         'chinese_name' => '叶酸',
-        'unit' => '微克叶酸当量',
+        'unit' => '微克,叶酸当量',
     ],
     'i' => [
         'pregnant' => [
