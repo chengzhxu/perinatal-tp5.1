@@ -1372,7 +1372,7 @@ class BloodSugarController
             $result = $bloodSugarModel->queryBloodSugarInfo($whereTwo, 1);
 
             // 组装结果集的时间序列
-            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate'], $userInfo['birthId'], $userInfo['lastMenstrual']);
+            $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate'], $userInfo['birthId'], $userInfo['last_menstrual']);
 
             self::returnMsg(200, $result);
         } else {
@@ -1433,9 +1433,9 @@ class BloodSugarController
         $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
 
         // 加载时间序列结果
-        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()), $userInfo['birthId'], $userInfo['lastMenstrual']);
+        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()), $userInfo['birthId'], $userInfo['last_menstrual']);
 
-        $collection = ['pregnancyLimit' => config('bloodsugar.value'), 'nonPregnancyLimit' => config('bloodsugar.non_value'), 'data' => [], 'pregnancyDate' => $userInfo['lastMenstrual']];
+        $collection = ['pregnancyLimit' => config('bloodsugar.value'), 'nonPregnancyLimit' => config('bloodsugar.non_value'), 'data' => [], 'pregnancyDate' => $userInfo['last_menstrual']];
         foreach ($curveRule as $item => $value) {
             $data = $this->extractIntervalData(
                 $res,
