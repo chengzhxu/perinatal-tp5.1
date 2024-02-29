@@ -79,7 +79,7 @@ return [
             'max_intake' => '3000',
         ],
         'chinese_name' => '维生素A',
-        'unit' => '微克视黄醇当量',
+        'unit' => '微克,视黄醇当量',
     ],
     'vitD' => [
         'pregnant' => [
@@ -126,7 +126,7 @@ return [
         ],
         'max_intake' => '——',
         'chinese_name' => '维生素B1',
-        'unit' => '微克',
+        'unit' => '毫克',
     ],
     'folate' => [
         'pregnant' => [
@@ -241,7 +241,7 @@ return [
             'max_intake' => '40',
         ],
         'chinese_name' => '锌',
-        'unit' => '微克',
+        'unit' => '毫克',
     ],
     'se' => [
         'pregnant' => [
@@ -379,7 +379,7 @@ return [
             'max_intake' => '700',
         ],
         'chinese_name' => '维生素E',
-        'unit' => '毫克α-生育酚当量',
+        'unit' => '毫克,α-生育酚当量',
     ],
     'vitK' => [
         'pregnant' => [
