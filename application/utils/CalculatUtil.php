@@ -479,8 +479,11 @@ class CalculatUtil
      */
     public static function nonPregnancyKcalRange($totalKcal, $targetKcal)
     {
-        // 非孕期简单判断 超出提醒
-        if ($totalKcal > $targetKcal + 90) {
+        // 小于1000为警示 女性减重
+        if ($totalKcal < 1000) {
+            return 3;
+        }
+        if ($totalKcal < $targetKcal + 90 || $totalKcal > $targetKcal + 90) {
             return 2;
         }
 
