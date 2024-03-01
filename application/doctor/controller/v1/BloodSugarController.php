@@ -582,7 +582,7 @@ class BloodSugarController extends UserInfoController
         $cpfRecommendValue = config('nutrition.cpf_recommend_intake');
         $peopleType = 'pregnant';
         // 判断孕期状态 和 gdm
-        if ($birthId > 0) {
+        if ($birthId > 0 && $date >= $pregnancyDate) {
             $cpfRecommendRatio = $cpfRecommendRatio['pregnant'];
             $cpfRecommendValue = $cpfRecommendValue['pregnant'];
             if ($consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP) {
@@ -593,12 +593,14 @@ class BloodSugarController extends UserInfoController
                 $cpfRecommendRatio = $cpfRecommendRatio['normal'];
                 $cpfRecommendValue = $cpfRecommendValue['normal'];
             }
-            $gestationalWeek = getGestationalWeek($pregnancyDate, date('Y-m-d', time()));
+            $gestationalWeek = getGestationalWeek($pregnancyDate, $date);
+            $result['pregnancyStatus'] = 1;
         } else {
             $cpfRecommendRatio = $cpfRecommendRatio['adult_female']['normal'];
             $cpfRecommendValue = $cpfRecommendValue['adult_female']['normal'];
             $gestationalWeek = 'value';
             $peopleType = 'adult_female';
+            $result['pregnancyStatus'] = 0;
         }
 
 
