@@ -53,7 +53,7 @@ class CalculatUtil
      *  BMI>=28:  身高（cm）-105）*20
      *   2.孕中期（13周及以上）在1的基础上+300kcal
      *   3.孕晚期（29周及以上）在1的基础上+450kcal
-     *   4.最低不低于1500kcal，孕13周及以上最低不低于1800kcal
+     *   4.最低不低于1600kcal，孕13周及以上最低不低于1800kcal
      *   5.推送模版里面最接近计算结果的一个（四舍五入），并允许医生手动调整
      *   6.模版暂定1530、1620、1710、1800、1890、1980、2070、2160、2250、2340、2430、2520，一共12个（可能会增加）
      *
@@ -91,9 +91,9 @@ class CalculatUtil
         }
 
         if ($pregnancyState == 0) {
-            //最低值不能低于1500
-            if ($result < 1500) {
-                $result = 1500;
+            //最低值不能低于1600
+            if ($result < 1600) {
+                $result = 1600;
             }
 
             if ($week >= 15 && $week < 29) {
@@ -459,7 +459,7 @@ class CalculatUtil
         // 根据日期判断孕周
         $week = week($lastMenstrual, strtotime($recordDate), 1);
 
-        $baseKcal = $week < 14 ? 1500 : 1800;
+        $baseKcal = $week < 14 ? 1600 : 1800;
         // 判断是否是警示
         if ($totalKcal < $baseKcal) {
             return 3;
