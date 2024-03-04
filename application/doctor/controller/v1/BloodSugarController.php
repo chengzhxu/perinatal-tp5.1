@@ -876,7 +876,7 @@ class BloodSugarController extends UserInfoController
                 $array = [
                     'recordDate' => $maxRecodeDate,
                     'totalKcal' => 0,
-                    'targetKcal' => (new BloodSugarService())->getAllKcalByDate($consumerId, $maxRecodeDate, $birthId),
+                    'targetKcal' => round((new BloodSugarService())->getAllKcalByDate($consumerId, $maxRecodeDate, $birthId)),
                 ];
                 // 获取推荐热卡值
                 $result[$maxRecodeDate] = $array;
@@ -890,7 +890,7 @@ class BloodSugarController extends UserInfoController
             $result[$startTime] = [
                 'recordDate' => $startTime,
                 'totalKcal' => 0,
-                'targetKcal' => (new BloodSugarService())->getAllKcalByDate($consumerId, $startTime, $birthId),
+                'targetKcal' => round((new BloodSugarService())->getAllKcalByDate($consumerId, $startTime, $birthId)),
             ];
         }
 
