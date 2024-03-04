@@ -164,13 +164,13 @@ class TestController
 
         try {
             $fileUrl = 'https://yly-resource.doctopia.com.cn/weichan/food_list.xlsx';
-//            if (!is_dir(Env::get('root_path') . 'public/static/download')) {
-//                mkdir(Env::get('root_path') . 'public/static/download');
-//            }
-//            $fileName = 'update_db_file.xlsx';
-//            $path = Env::get('root_path') . 'public/static/download/' . $fileName;
-//            $file_data = file_get_contents($fileUrl);
-//            file_put_contents($path, $file_data);
+            if (!is_dir(Env::get('root_path') . 'public/static/download')) {
+                mkdir(Env::get('root_path') . 'public/static/download');
+            }
+            $fileName = 'update_db_file.xlsx';
+            $path = Env::get('root_path') . 'public/static/download/' . $fileName;
+            $file_data = file_get_contents($fileUrl);
+            file_put_contents($path, $file_data);
             //xlsx:Excel2007  Excel5
             $objReader = PHPExcel_IOFactory::createReader('Excel2007');
             $objPHPExcel = $objReader->load($fileUrl);
