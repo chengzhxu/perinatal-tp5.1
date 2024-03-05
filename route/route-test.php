@@ -24,4 +24,6 @@ Route::group('test', function () {
     Route::rule('/type', 'test/TypeTest/typeTest', 'get');
 
     Route::rule('/reset/token', 'test/test/resetUserToken', 'get');
+
+    Route::rule('/updateDBWithExcel', 'test/test/updateDBWithExcel', 'get');
 });

@@ -20,6 +20,7 @@ use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\Send;
 use think\Db;
+use think\Exception;
 use think\facade\Cookie;
 use think\Request;
 use PHPExcel_IOFactory;
@@ -166,33 +167,117 @@ class TestController
         $fileUrl = 'https://yly-resource.doctopia.com.cn/weichan/food_list.xlsx';
         if (!@fopen($fileUrl, "r")) self::returnMsg(4400, [], "文件不存在");
 
-        if (!is_dir(Env::get('root_path') . 'public/static/download')) {
-            mkdir(Env::get('root_path') . 'public/static/download');
-        }
-        $fileName = 'update_db_file.xlsx';
-        $path = Env::get('root_path') . 'public/static/download/' . $fileName;
-        $file_data = file_get_contents($fileUrl);
-        file_put_contents($path, $file_data);
-        //xlsx:Excel2007  Excel5
-        $objReader = PHPExcel_IOFactory::createReader('Excel2007');
-        $objPHPExcel = $objReader->load($path);
-        $sheet = $objPHPExcel->getSheet(0);
-//        $objPHPExcel->getAllSheets();
-        $rowNum = $sheet->getHighestRow();
-        $wx = new Weixin();
-
-        for ($i = 2; $i <= $rowNum; $i++) {
-            $code = $sheet->getCellByColumnAndRow(2, $i)->getValue();
-            $dbRow = $wx->queryCommon('t_standard_food', ['food_code' => $code, 'is_delete' => 0], 'id');
-            if (empty($wx)) {
-                print_r('不存在');
-            } else {
-                print_r('存在');
+        try {
+            if (!is_dir(Env::get('root_path') . 'public/static/download')) {
+                mkdir(Env::get('root_path') . 'public/static/download');
             }
-            print_r($code);
-            exit();
-        }
+            $fileName = 'update_db_file.xlsx';
+            $path = Env::get('root_path') . 'public/static/download/' . $fileName;
+            $file_data = file_get_contents($fileUrl);
+            file_put_contents($path, $file_data);
+            //xlsx:Excel2007  Excel5
+            $objReader = PHPExcel_IOFactory::createReader('Excel2007');
 
-        self::returnMsg(200);
+            $objPHPExcel = $objReader->load($path);
+            $sheets = $objPHPExcel->getAllSheets();
+            $wx = new Weixin();
+
+            foreach ($sheets as $index => $sheet) {
+                $rowNum = $sheet->getHighestRow();
+                for ($i = 2; $i <= $rowNum; $i++) {
+                    $trimCode = $code = $sheet->getCellByColumnAndRow(2, $i)->getValue();
+                    if ($code[0] == '0') $trimCode = ltrim($code, "0");
+                    $dbRow = $wx->queryCommon('t_standard_food', ['food_code' => $trimCode, 'is_delete' => 0], 'id');
+                    $data = [
+                        'category' => $sheet->getCellByColumnAndRow(0, $i)->getValue(),
+//                        'category_item' => $sheet->getCellByColumnAndRow(1, $i)->getValue(),
+                        'food_code' => $sheet->getCellByColumnAndRow(2, $i)->getValue(),
+                        'food_name' => $sheet->getCellByColumnAndRow(3, $i)->getValue(),
+                        'edible' => $sheet->getCellByColumnAndRow(4, $i)->getValue(),
+                        'water' => $sheet->getCellByColumnAndRow(5, $i)->getValue(),
+                        'energy_kcal' => $sheet->getCellByColumnAndRow(6, $i)->getValue(),
+                        'energy_kj' => $sheet->getCellByColumnAndRow(7, $i)->getValue(),
+                        'protein' => $sheet->getCellByColumnAndRow(8, $i)->getValue(),
+                        'fat' => $sheet->getCellByColumnAndRow(9, $i)->getValue(),
+                        'cho' => $sheet->getCellByColumnAndRow(10, $i)->getValue(),
+                        'diet_fiber' => $sheet->getCellByColumnAndRow(11, $i)->getValue(),
+                        'cholesterol' => $sheet->getCellByColumnAndRow(12, $i)->getValue(),
+                        'ash' => $sheet->getCellByColumnAndRow(13, $i)->getValue(),
+                        'vit_a' => $sheet->getCellByColumnAndRow(14, $i)->getValue(),
+                        'tot_carotene' => $sheet->getCellByColumnAndRow(15, $i)->getValue(),
+                        'retinol' => $sheet->getCellByColumnAndRow(16, $i)->getValue(),
+                        'thiamin' => $sheet->getCellByColumnAndRow(17, $i)->getValue(),
+                        'riboflavin' => $sheet->getCellByColumnAndRow(18, $i)->getValue(),
+                        'niacin' => $sheet->getCellByColumnAndRow(19, $i)->getValue(),
+                        'vit_c' => $sheet->getCellByColumnAndRow(20, $i)->getValue(),
+                        'vit_e' => $sheet->getCellByColumnAndRow(21, $i)->getValue(),
+//                        'vit_e1' => $sheet->getCellByColumnAndRow(22, $i)->getValue(),
+//                        'vit_e2' => $sheet->getCellByColumnAndRow(23, $i)->getValue(),
+//                        'vit_e3' => $sheet->getCellByColumnAndRow(24, $i)->getValue(),
+                        'ca' => $sheet->getCellByColumnAndRow(25, $i)->getValue(),
+                        'p' => $sheet->getCellByColumnAndRow(26, $i)->getValue(),
+                        'k' => $sheet->getCellByColumnAndRow(27, $i)->getValue(),
+                        'na' => $sheet->getCellByColumnAndRow(28, $i)->getValue(),
+                        'mg' => $sheet->getCellByColumnAndRow(29, $i)->getValue(),
+                        'fe' => $sheet->getCellByColumnAndRow(30, $i)->getValue(),
+                        'zn' => $sheet->getCellByColumnAndRow(31, $i)->getValue(),
+                        'se' => $sheet->getCellByColumnAndRow(32, $i)->getValue(),
+                        'cu' => $sheet->getCellByColumnAndRow(33, $i)->getValue(),
+                        'mn' => $sheet->getCellByColumnAndRow(34, $i)->getValue(),
+                        'remark' => $sheet->getCellByColumnAndRow(35, $i)->getValue(),
+                        'food_type' => 1,
+//                        'gi_type' => '0',
+//                        'sys_category' => $this->foodCategory($sheet->getCellByColumnAndRow(0, $i)->getValue())
+                    ];
+                    if (empty($dbRow)) {
+                        // 空则插入
+//                        $data['image_url'] = 'https://appimg.doctopia.com.cn/ylyoss-app/1/202302/head/cd40507b0f05998704102e6af18227e9.png';
+//                        $wx->insertCommon('t_standard_food', $data);
+                        print_r('不存在');
+                    } else {
+                        print_r('存在');
+                        // 更新
+//                        $wx->updateCommon('t_standard_food', ['id' => $dbRow['id']], $data);
+                    }
+                    exit();
+                    unset($data);
+                }
+            }
+
+            self::returnMsg(200);
+        } catch (\Exception $e) {
+            self::returnMsg(4400, $e);
+        }
+    }
+
+    function foodCategory($category)
+    {
+        switch ($category) {
+            case '坚果种子类':
+                return 'nuts_class';
+            case '菌藻类':
+            case '蔬菜类及其制品':
+                return 'vegetable_class';
+            case '禽肉类及其制品':
+            case '蛋类及其制品':
+            case '畜肉类及其制品':
+            case '鱼虾蟹贝类':
+                return 'meat_egg_class';
+            case '乳类及其制品':
+                return 'milk_class';
+            case '水果类及其制品':
+                return 'fruit_class';
+            case '干豆类及其制品':
+                return 'bean_class';
+            case '植物油':
+            case '动物油脂类':
+                return 'oil_class';
+            case '薯类淀粉及其制品':
+                return 'potato_class';
+            case '谷类及其制品':
+                return 'cereal_class';
+            default:
+                return '';
+        }
     }
 }
