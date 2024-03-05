@@ -12,6 +12,7 @@
 
 namespace app\test\controller;
 
+use app\common\model\Weixin;
 use app\consumer\service\PartnerService;
 use app\test\model\PushModel;
 use app\test\model\TestModel;
@@ -21,6 +22,8 @@ use app\utils\Send;
 use think\Db;
 use think\facade\Cookie;
 use think\Request;
+use PHPExcel_IOFactory;
+use think\facade\Env;
 
 /**
  * Class TestController
@@ -80,7 +83,7 @@ class TestController
     public function push($id = 1)
     {
 
-        $res    = PushModel::all();
+        $res = PushModel::all();
         $result = $res->toArray();
 
         return self::returnMsg(200, $result);
@@ -131,15 +134,15 @@ class TestController
     {
         $mobile = $request->param("mobile");
 
-        $token       = '';
+        $token = '';
         $cookieToken = '';
         if ($mobile) {
-            $sql    = "select u.openid from t_wx_user_info u 
+            $sql = "select u.openid from t_wx_user_info u 
                 inner join t_wx_consumer_info c on c.user_id = u.id 
                 where c.mobile = '{$mobile}'";
             $wxUser = Db::name('config')->query($sql);
 
-            if ( !empty($wxUser)) {
+            if (!empty($wxUser)) {
                 $openid = $wxUser[0]['openid'];
 
                 $token = (new PartnerService())->createUserToken($openid);
@@ -150,5 +153,46 @@ class TestController
         }
 
         self::returnMsg(200, ['token' => $token, 'cookieToken' => $cookieToken], '');
+    }
+
+    /**
+     * 一次性的，代码更新数据库
+     * @throws \PHPExcel_Reader_Exception
+     */
+    public function updateDBWithExcel(Request $request)
+    {
+        $testStr = $request->param('testStr', '');
+        if (empty($testStr) || $testStr != 'errorN0tDo') self::returnMsg(200);
+        $fileUrl = 'https://yly-resource.doctopia.com.cn/weichan/food_list.xlsx';
+        if (!@fopen($fileUrl, "r")) self::returnMsg(4400, [], "文件不存在");
+
+        if (!is_dir(Env::get('root_path') . 'public/static/download')) {
+            mkdir(Env::get('root_path') . 'public/static/download');
+        }
+        $fileName = 'update_db_file.xlsx';
+        $path = Env::get('root_path') . 'public/static/download/' . $fileName;
+        $file_data = file_get_contents($fileUrl);
+        file_put_contents($path, $file_data);
+        //xlsx:Excel2007  Excel5
+        $objReader = PHPExcel_IOFactory::createReader('Excel2007');
+        $objPHPExcel = $objReader->load($path);
+        $sheet = $objPHPExcel->getSheet(0);
+//        $objPHPExcel->getAllSheets();
+        $rowNum = $sheet->getHighestRow();
+        $wx = new Weixin();
+
+        for ($i = 2; $i <= $rowNum; $i++) {
+            $code = $sheet->getCellByColumnAndRow(2, $i)->getValue();
+            $dbRow = $wx->queryCommon('t_standard_food', ['food_code' => $code, 'is_delete' => 0], 'id');
+            if (empty($wx)) {
+                print_r('不存在');
+            } else {
+                print_r('存在');
+            }
+            print_r($code);
+            exit();
+        }
+
+        self::returnMsg(200);
     }
 }
