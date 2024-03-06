@@ -261,7 +261,7 @@ class Constant
     const FOOD_EXCHANGE_TYPE = [
         'bean_class',
         'fruit_class',
-        'meat_eggs',
+        'meat_egg_class',
         'milk_class',
         'nuts_class',
         'oil_class',
