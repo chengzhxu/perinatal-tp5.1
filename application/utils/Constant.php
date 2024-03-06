@@ -343,23 +343,25 @@ class Constant
 
     /** 食物重量 */
     const FOOD_WEIGHT = [
-        'valley_potato' => 25,
-        'milk_class' => 160,
+        'potato_class' => 100,
+        'cereal_class' => 25,
+        'milk_class' => 150,
         'meat_egg_class' => 50,
-        'bean_class' => 25,
-        'vegetable_class' => 500,
-        'fruit_class' => 200,
+        'bean_class' => 20,
+        'vegetable_class' => 250,
+        'fruit_class' => 150,
         'oil_class' => 10,
-        'nuts_class' => 15
+        'nuts_class' => 20
     ];
 
     /** 食物类别 */
     const FOOD_CLASS = [
-        'valley_potato' => '谷薯类',
-        'milk_class' => '奶类',
-        'meat_egg_class' => '肉蛋类',
-        'bean_class' => '大豆类及制品',
-        'vegetable_class' => '蔬菜类',
+        'potato_class' => '薯芋类及制品',
+        'cereal_class' => '谷类及制品',
+        'milk_class' => '乳类及制品',
+        'meat_egg_class' => '肉蛋水产品类',
+        'bean_class' => '干豆类及制品',
+        'vegetable_class' => '蔬菜菌藻类',
         'fruit_class' => '水果类',
         'oil_class' => '油脂类',
         'nuts_class' => '坚果类',

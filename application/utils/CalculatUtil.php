@@ -299,7 +299,8 @@ class CalculatUtil
         $food = [];
 
         $template = [
-            'valley_potato' => [],
+            'potato_class' => [],
+            'cereal_class' => [],
             'milk_class' => [],
             'meat_egg_class' => [],
             'bean_class' => [],
@@ -340,13 +341,13 @@ class CalculatUtil
         $result['radio'] = CalculatUtil::eachSwitch($radio);
 
         /** 计算碳水化合物 */
-        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 7.4, 0.7, 7, 16, 20, 0, 6.5, 4);
+        $carbohydrates = CalculatUtil::countHotProportion($totalArray, $heat, 20, 7.4, 0.7, 7, 16, 20, 0, 6.5, 19, 4);
 
         /** 计算蛋白质 */
-        $protein = CalculatUtil::countHotProportion($totalArray, $heat, 2, 5, 8, 9, 4.5, 1, 0, 3.2, 4);
+        $protein = CalculatUtil::countHotProportion($totalArray, $heat, 1.9, 5, 8, 9, 4.5, 1, 0, 3.2, 2.5, 4);
 
         /** 计算脂肪 */
-        $fat = CalculatUtil::countHotProportion($totalArray, $heat, 0.3, 5.4, 6.7, 3.8, 0.7, 0.6, 10, 5.8, 9);
+        $fat = CalculatUtil::countHotProportion($totalArray, $heat, 0.2, 5.4, 6.7, 3.8, 0.7, 0.6, 10, 5.8, 0.5, 9);
 
         $powerThan = [
             "num" => "0",
@@ -413,10 +414,10 @@ class CalculatUtil
         return $radio;
     }
 
-    public static function countHotProportion($totalArray, $heat, $v1, $v2, $v3, $v4, $v5, $v6, $v7, $v8, $v9)
+    public static function countHotProportion($totalArray, $heat, $v1, $v2, $v3, $v4, $v5, $v6, $v7, $v8, $v9, $v10)
     {
-        $count = ($v1 * $totalArray['valley_potato'] + $v2 * $totalArray['milk_class'] + $v3 * $totalArray['meat_egg_class'] + $v4 * $totalArray['bean_class']
-                + $v5 * $totalArray['vegetable_class'] + $v6 * $totalArray['fruit_class'] + $v7 * $totalArray['oil_class'] + $v8 * $totalArray['nuts_class']) * $v9;
+        $count = ($v1 * $totalArray['potato_class'] + $v2 * $totalArray['milk_class'] + $v3 * $totalArray['meat_egg_class'] + $v4 * $totalArray['bean_class']
+                + $v5 * $totalArray['vegetable_class'] + $v6 * $totalArray['fruit_class'] + $v7 * $totalArray['oil_class'] + $v8 * $totalArray['nuts_class'] + $v9 * $totalArray['cereal_class']) * $v10;
 
         return round(($count / $heat) * 100);
     }
