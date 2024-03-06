@@ -267,7 +267,7 @@ class Constant
         'oil_class',
         'cereal_class',
         'potato_class',
-        'vegetables_class',
+        'vegetable_class',
     ];
 
     const WEEK_ARRAY = [
