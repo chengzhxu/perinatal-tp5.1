@@ -265,7 +265,8 @@ class Constant
         'milk_class',
         'nuts_class',
         'oil_class',
-        'valley_potato',
+        'cereal_class',
+        'potato_class',
         'vegetables_class',
     ];
 

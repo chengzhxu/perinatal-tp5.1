@@ -1292,7 +1292,7 @@ class InterventionController extends UserInfoController
     {
         // 如果是谷薯类 8＞末位≥3时，末位为5； 末位＜3，末位为0，不进位；食材末位≥8，向前进一位，保持末位为0
         $foodValue = round($foodValue);
-        if ($category != 'valley_potato') {
+        if ($category != 'potato_class' && $category != 'cereal_class') {
             return $foodValue;
         }
         $num = substr($foodValue, -1);
