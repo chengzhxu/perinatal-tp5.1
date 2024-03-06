@@ -337,7 +337,8 @@ class BloodSugarController extends UserInfoController
 
             // 组装结果集的时间序列
             if ($type == 0) {
-                $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate']);
+                list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
+                $result = $this->dateSequence($result, $recordCode, $target['startDate'], $target['endDate'], $birthId, $pregnancyDate);
             } else if ($type == 1) {
                 // type = 1 表示查询用药记录表格
                 $result = $this->sequenceRepeat($result, $recordCode, $target['startDate'], $target['endDate']);
@@ -424,14 +425,15 @@ class BloodSugarController extends UserInfoController
         // 查询相应数据
         $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
 
+        list($pregnancyDate, $deliveryDate) = (new DeliveryService())->findDeliveryCycle($birthId);
         // 加载时间序列结果
-        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()));
+        $res = $this->dateSequence($result, $recordCode, $startDate, date('Y-m-d', time()), $birthId, $pregnancyDate);
 
-        $collection = [];
+        $collection = ['pregnancyLimit' => config('bloodsugar.value'), 'nonPregnancyLimit' => config('bloodsugar.non_value'), 'data' => [], 'pregnancyDate' => $pregnancyDate];
         foreach ($curveRule as $item => $value) {
             $data = $this->extractIntervalData($res, $value['valueDays'], $value['isInterval'], $value['isToday'], $value['intervalDays']);
 
-            $collection[$value['valueDays']] = $data;
+            $collection['data'][$value['valueDays']] = $data;
         }
 
         self::returnMsg(200, $collection);
@@ -580,7 +582,7 @@ class BloodSugarController extends UserInfoController
         $cpfRecommendValue = config('nutrition.cpf_recommend_intake');
         $peopleType = 'pregnant';
         // 判断孕期状态 和 gdm
-        if ($birthId > 0) {
+        if ($birthId > 0 && $date >= $pregnancyDate) {
             $cpfRecommendRatio = $cpfRecommendRatio['pregnant'];
             $cpfRecommendValue = $cpfRecommendValue['pregnant'];
             if ($consumerInfo['group_label'] == Constant::HIGH_RISK_GROUP || $consumerInfo['group_label'] == Constant::DISEASE_GROUP) {
@@ -591,12 +593,14 @@ class BloodSugarController extends UserInfoController
                 $cpfRecommendRatio = $cpfRecommendRatio['normal'];
                 $cpfRecommendValue = $cpfRecommendValue['normal'];
             }
-            $gestationalWeek = getGestationalWeek($pregnancyDate, date('Y-m-d', time()));
+            $gestationalWeek = getGestationalWeek($pregnancyDate, $date);
+            $result['pregnancyStatus'] = 1;
         } else {
             $cpfRecommendRatio = $cpfRecommendRatio['adult_female']['normal'];
             $cpfRecommendValue = $cpfRecommendValue['adult_female']['normal'];
             $gestationalWeek = 'value';
             $peopleType = 'adult_female';
+            $result['pregnancyStatus'] = 0;
         }
 
 
@@ -872,7 +876,7 @@ class BloodSugarController extends UserInfoController
                 $array = [
                     'recordDate' => $maxRecodeDate,
                     'totalKcal' => 0,
-                    'targetKcal' => (new BloodSugarService())->getAllKcalByDate($consumerId, $maxRecodeDate, $birthId),
+                    'targetKcal' => round((new BloodSugarService())->getAllKcalByDate($consumerId, $maxRecodeDate, $birthId)),
                 ];
                 // 获取推荐热卡值
                 $result[$maxRecodeDate] = $array;
@@ -886,7 +890,7 @@ class BloodSugarController extends UserInfoController
             $result[$startTime] = [
                 'recordDate' => $startTime,
                 'totalKcal' => 0,
-                'targetKcal' => (new BloodSugarService())->getAllKcalByDate($consumerId, $startTime, $birthId),
+                'targetKcal' => round((new BloodSugarService())->getAllKcalByDate($consumerId, $startTime, $birthId)),
             ];
         }
 
@@ -956,13 +960,16 @@ class BloodSugarController extends UserInfoController
                 ['result.record_date', '>=', $startDate],
                 ['result.record_date', '<=', $endDate]
             ];
-            if ($pregnancyDate) $bloodSugarRecord[] = ['result.record_date', '>=', $pregnancyDate];
-            if ($deliveryDate) $bloodSugarRecord[] = ['result.record_date', '<=', $deliveryDate];
+//            if ($pregnancyDate) $bloodSugarRecord[] = ['result.record_date', '>=', $pregnancyDate];
+//            if ($deliveryDate) $bloodSugarRecord[] = ['result.record_date', '<=', $deliveryDate];
             $bloodSugarResult = $bloodSugarModel->queryBloodSugarInfo($bloodSugarRecord, 1);
 
             if (!empty($bloodSugarModel)) {
+                $bloodSugarService = new BloodSugarService();
                 foreach ($bloodSugarResult as $item => $value) {
-                    $result[$value['recordDate']]['bloodSugar'][$value['indicatorCode']] = $value['value'];
+                    $valueKey = ($birthId > 0 && $value['recordDate'] >= $pregnancyDate) ? 'pregnancy' : 'non-pregnancy';
+
+                    $result[$value['recordDate']]['bloodSugar'][$value['indicatorCode']] = ['value' => empty($value['value']) ? '' : $value['value'], 'status' => $bloodSugarService->bloodWarning($value['indicatorCode'], $value['value'], $valueKey)];
                     $result[$value['recordDate']]['date'] = $value['recordDate'];
                 }
             }
@@ -1346,14 +1353,10 @@ class BloodSugarController extends UserInfoController
 
     /**
      * 构建日期结果序列
-     * @param $data
-     * @param $startDate
-     * @param $endDate
-     * @return array
+     * $birthId  $pregnancyDate 判断记录当天是孕期还是孕前 用于判断值的范围
      */
-    private function dateSequence($data, $recordCode, $startDate, $endDate)
+    private function dateSequence($data, $recordCode, $startDate, $endDate, $birthId, $pregnancyDate)
     {
-
         $bloodSugarModel = new BloodSugarModel();
         $resCodeList = $bloodSugarModel->selectCommon('t_user_indicator', ['report_code' => $recordCode, 'is_delete' => 0, 'op_status' => 0], 'indicator_code indicatorCode');
 
@@ -1363,26 +1366,27 @@ class BloodSugarController extends UserInfoController
             return $resCodeList;
         } else {
             foreach ($resCodeList as $item => $value) {
-                $template[$value['indicatorCode']] = '';
+                $template[$value['indicatorCode']] = ['value' => '', 'status' => ''];
             }
         }
 
         $res = [];
-
+        $bloodSugarService = new BloodSugarService();
         $fieldData = [];
         // 处理查询结果集
         foreach ($data as $item => $value) {
+            $valueKey = ($birthId > 0 && $value['recordDate'] >= $pregnancyDate) ? 'pregnancy' : 'non-pregnancy';
+
             if (isset($fieldData[$value['recordDate']])) {
 
-                $fieldData[$value['recordDate']][$value['indicatorCode']] = $value['value'];
+                $fieldData[$value['recordDate']][$value['indicatorCode']] = ['value' => empty($value['value']) ? '' : $value['value'], 'status' => $bloodSugarService->bloodWarning($value['indicatorCode'], $value['value'], $valueKey)];
 
             } else {
-
-                $template[$value['indicatorCode']] = $value['value'];
+                $template[$value['indicatorCode']] = ['value' => empty($value['value']) ? '' : $value['value'], 'status' => $bloodSugarService->bloodWarning($value['indicatorCode'], $value['value'], $valueKey)];
 
                 $fieldData[$value['recordDate']] = $template;
 
-                $template[$value['indicatorCode']] = '';
+                $template[$value['indicatorCode']] = ['value' => '', 'status' => ''];
             }
         }
 
@@ -1578,7 +1582,8 @@ class BloodSugarController extends UserInfoController
 
         // 查询相应数据
         $result = $bloodSugarModel->queryBloodSugarInfo($where, 1);
-        $resultArr = $this->dateSequence($result, $recordCode, $startDate, $recordDate[0]['recordDateMax']);
+        // 该方法没使用 后面两个值随便传
+        $resultArr = $this->dateSequence($result, $recordCode, $startDate, $recordDate[0]['recordDateMax'], '', '');
 
         if ($value['isInterval'] == 0) {
 

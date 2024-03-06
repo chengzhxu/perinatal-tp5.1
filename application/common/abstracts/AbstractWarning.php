@@ -39,18 +39,20 @@ abstract class AbstractWarning implements IWarningInterface
      */
     public function bloodWarning($type, $value, $personType)
     {
+        if (empty($value)) return '';
         $values = config($personType === 'pregnancy' ? 'bloodsugar.value' : 'bloodsugar.non_value');
         if (isset($values[$type])) {
             $values = $values[$type];
         } else {
-            return null;
+            return '';
         }
+
         foreach ($values as $i => $v) {
             if ($i == 'low' && $value < $v) return $i;
             if ($i == 'warning' && $value <= $v && $value >= $values['low']) return $i;
             if ($i == 'high' && $value >= $v) return $i;
         }
 
-        return null;
+        return '';
     }
 }

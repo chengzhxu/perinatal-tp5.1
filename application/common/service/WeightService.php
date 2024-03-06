@@ -340,7 +340,11 @@ class WeightService
         $lastMenstrual = $consumer->last_menstrual;
         $births = $consumer->births;
         if ($birthId) {
-            $delivery = (new Weixin())->queryCommon('t_delivery_result', ['id' => $birthId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight, births');
+            $delivery = (new Weixin())->queryCommon('t_delivery_result', ['id' => $birthId, 'consumer_id' => $consumerId, 'is_delete' => 0], 'pregnancy_date, pregnancy_weight, births');
+            if (empty($delivery)) {
+                // 这里为空 说明胎次id和用户id不匹配 是错误的
+                return [];
+            }
             if (!empty($delivery['pregnancy_date'])) $lastMenstrual = $delivery['pregnancy_date'];
             if (!empty($delivery['pregnancy_weight'])) $pregnancyWeight = $delivery['pregnancy_weight'];
             if (!empty($delivery['births'])) $births = $delivery['births'];

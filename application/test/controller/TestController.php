@@ -177,7 +177,6 @@ class TestController
             file_put_contents($path, $file_data);
             //xlsx:Excel2007  Excel5
             $objReader = PHPExcel_IOFactory::createReader('Excel2007');
-
             $objPHPExcel = $objReader->load($path);
             $sheets = $objPHPExcel->getAllSheets();
             $wx = new Weixin();
