@@ -16,6 +16,7 @@ use app\common\model\Weixin;
 use app\consumer\service\PartnerService;
 use app\test\model\PushModel;
 use app\test\model\TestModel;
+use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
 use app\utils\DateUtil;
 use app\utils\Send;
@@ -154,6 +155,66 @@ class TestController
         }
 
         self::returnMsg(200, ['token' => $token, 'cookieToken' => $cookieToken], '');
+    }
+
+    /**
+     * 医院自定义食谱的谷薯分类
+     */
+    public function updateRecipeTemplate(Request $request)
+    {
+        $testStr = $request->param('testStr', '');
+        if (empty($testStr) || $testStr != 'errorN0tDo') self::returnMsg(200);
+
+        $wx = new Weixin();
+        $recipeArr = $wx->queryCommonsOrder('t_recipe_template', ['category' => 'gdm', 'is_delete' => 0], 'id, recipe, distribution_list, rel_outpatient_id', 'id');
+        $result = [];
+        if (!empty($recipeArr)) {
+            foreach ($recipeArr as $item) {
+                if (empty($item['rel_outpatient_id'])) continue;
+
+                $recipe = json_decode($item['recipe'], true);
+                $distributionList = json_decode($item['distribution_list'], true);
+                $potatoRecipe = ['breakfast' => [], 'early_plus' => [], 'lunch' => [], 'middle_plus' => [], 'dinner' => [], 'evening_plus' => []];
+                $cerealRecipe = ['breakfast' => [], 'early_plus' => [], 'lunch' => [], 'middle_plus' => [], 'dinner' => [], 'evening_plus' => []];
+                $potatoDis = ['breakfast' => '', 'early_plus' => '', 'lunch' => '', 'middle_plus' => '', 'dinner' => '', 'evening_plus' => '', 'total' => '0'];
+
+                if (!isset($recipe[0]['valley_potato'])) continue;
+                $valleyPotato = $recipe[0]['valley_potato'];
+                $cerealDis = json_decode($item['distribution_list'], true)['valley_potato'];
+                foreach ($valleyPotato as $cankey => $foodList) {
+                    if (!empty($foodList)) {
+                        foreach ($foodList as $food) {
+                            if (strpos($food['foodName'], '薯') !== false) {
+                                $potatoRecipe[$cankey][] = ['foodName' => $food['foodName'], 'foodValue' => $food['foodValue'], 'foodUnit' => $food['foodUnit'], 'baseValue' => $food['baseValue']];
+                                $rate = floatval($food['foodValue']) / floatval($food['baseValue']);
+                                $potatoDis[$cankey] = strval(round(floatval($potatoDis[$cankey]) + $rate, 1));
+                                $potatoDis['total'] = strval(round(floatval($potatoDis['total']) + $rate, 1));
+
+                                $cerealDis[$cankey] = strval(round(floatval($cerealDis[$cankey]) - $rate, 1));
+                                $cerealDis['total'] = strval(round(floatval($cerealDis['total']) - $rate, 1));
+                            } else {
+                                $cerealRecipe[$cankey][] = ['foodName' => $food['foodName'], 'foodValue' => $food['foodValue'], 'foodUnit' => $food['foodUnit'], 'baseValue' => $food['baseValue']];
+                            }
+                        }
+                    }
+                }
+                $recipe[0]['potato_class'] = $potatoRecipe;
+                $recipe[0]['cereal_class'] = $cerealRecipe;
+                unset($recipe[0]['valley_potato']);
+
+                $distributionList['potato_class'] = $potatoDis;
+                $distributionList['cereal_class'] = $cerealDis;
+                unset($distributionList['valley_potato']);
+
+                $newWeightRatio = CalculatUtil::calculateWeightRatio($distributionList);
+                foreach ($newWeightRatio['food'] as &$value) {
+                    $value['name'] = $value['name'] . $value['weight'] . "g\n(" . $value['heat'] . '千卡)';
+                }
+                $updata = ['recipe' => json_encode($recipe, JSON_UNESCAPED_UNICODE), 'distribution_list' => json_encode($distributionList, JSON_UNESCAPED_UNICODE), 'weight_ratio' => json_encode($newWeightRatio, JSON_UNESCAPED_UNICODE), 'radio' => json_encode($newWeightRatio['radio'], JSON_UNESCAPED_UNICODE)];
+                $wx->updateCommon('t_recipe_template', ['id' => $item['id']], $updata);
+            }
+        }
+        self::returnMsg(200, $result);
     }
 
     /**

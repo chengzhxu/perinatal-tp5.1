@@ -26,4 +26,6 @@ Route::group('test', function () {
     Route::rule('/reset/token', 'test/test/resetUserToken', 'get');
 
     Route::rule('/updateDBWithExcel', 'test/test/updateDBWithExcel', 'get');
+
+    Route::rule('/updateRecipeTemplate', 'test/test/updateRecipeTemplate', 'get');
 });
