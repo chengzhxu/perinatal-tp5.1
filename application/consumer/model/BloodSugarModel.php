@@ -116,19 +116,19 @@ class BloodSugarModel
      */
     public function getDateRecordByFood($date, $consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.is_delete'    => 0,
+                    'result.is_delete' => 0,
                     'indicator.is_delete' => 0,
-                    'result.op_status'    => 0,
-                    'result.record_date'  => $date,
-                    'result.consumer_id'  => $consumerId,
-                    'result.delivery_id'  => $birthId,
+                    'result.op_status' => 0,
+                    'result.record_date' => $date,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
                 ]
             )
             ->whereRaw("indicator.report_code IN ('meals_record', 'meals_record_plus')")
@@ -147,18 +147,18 @@ class BloodSugarModel
      */
     public function getFoodRecordList($startDate, $endDate, $consumerId, $reportCode, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
             ->join('t_user_record_result result', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.is_delete'      => 0,
-                    'indicator.is_delete'   => 0,
-                    'result.op_status'      => 0,
-                    'result.consumer_id'    => $consumerId,
-                    'result.delivery_id'    => $birthId,
+                    'result.is_delete' => 0,
+                    'indicator.is_delete' => 0,
+                    'result.op_status' => 0,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
                     'indicator.report_code' => $reportCode,
                 ]
             )
@@ -174,7 +174,7 @@ class BloodSugarModel
 
     public function getMaxRecordTime($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_record_result')
             ->alias('result')
@@ -182,12 +182,12 @@ class BloodSugarModel
             ->whereRaw('indicator.report_code in ("meals_record", "meals_record_plus")')
             ->where(
                 [
-                    'result.is_delete'    => 0,
-                    'result.op_status'    => 0,
+                    'result.is_delete' => 0,
+                    'result.op_status' => 0,
                     'indicator.is_delete' => 0,
                     'indicator.op_status' => 0,
-                    'result.consumer_id'  => $consumerId,
-                    'result.delivery_id'  => $birthId,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
                 ]
             )
             ->field('max(result.record_date) maxDate')
@@ -213,10 +213,10 @@ class BloodSugarModel
                           result.record_type indicatorCode,
                           item.item_value2 valueUnit,
                           food.food_name recordKey,
-                          round(result.record_value * item.item_value1 * food.energy_kcal / 100) as kcal,
-                          round(result.record_value * item.item_value1 * food.cho / 100) as cho,
-                          round(result.record_value * item.item_value1 * food.protein / 100) as protein,
-                          round(result.record_value * item.item_value1 * food.fat / 100) as fat,
+                          round(result.record_value * item.item_value1 * IF(food.energy_kcal>0,food.energy_kcal,0) / 100) as kcal,
+                          round(result.record_value * item.item_value1 * IF(food.cho>0,food.cho,0) / 100) as cho,
+                          round(result.record_value * item.item_value1 * IF(food.protein>0,food.protein,0) / 100) as protein,
+                          round(result.record_value * item.item_value1 * IF(food.fat>0,food.fat,0) / 100) as fat,
                           food.image_url imageUrl,
                            food.id foodId,
                            food.gi_type giType')
@@ -251,8 +251,8 @@ class BloodSugarModel
 
     public function fetchNoRecord($startDate, $endDate, $consumerId, $birthId = '')
     {
-        if ( !$startDate || !$endDate || !$consumerId) return [];
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!$startDate || !$endDate || !$consumerId) return [];
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $where = [
             ['record_date', '>=', $startDate],
@@ -298,7 +298,7 @@ class BloodSugarModel
      */
     public function queryDayNutrientIntake($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -317,26 +317,32 @@ class BloodSugarModel
                     ['result.op_status', '=', 0],
                 ]
             )
-            ->field('SUM(item.item_value1 * result.record_value / 100 * food.cho) AS cho,
-  SUM(item.item_value1 * result.record_value / 100 * food.protein) AS protein,
-  SUM(item.item_value1 * result.record_value / 100 * food.fat) AS fat,
-  SUM(item.item_value1 * result.record_value / 100 * food.ca) AS ca,
-  SUM(item.item_value1 * result.record_value / 100 * food.fe) AS fe,
-  SUM(item.item_value1 * result.record_value / 100 * food.vit_a) AS vitA,
-  SUM(item.item_value1 * result.record_value / 100 * food.vit_d) AS vitD,
-  SUM(item.item_value1 * result.record_value / 100 * food.thiamin) AS thiamin,
-  SUM(item.item_value1 * result.record_value / 100 * food.riboflavin) AS riboflavin,
-  SUM(item.item_value1 * result.record_value / 100 * food.folate) AS folate,
-  SUM(item.item_value1 * result.record_value / 100 * food.i) AS i,
-  SUM(item.item_value1 * result.record_value / 100 * food.diet_fiber) AS dietFiber,
-  SUM(item.item_value1 * result.record_value / 100 * food.zn) AS zn,
-  SUM(item.item_value1 * result.record_value / 100 * food.se) AS se,
-  SUM(item.item_value1 * result.record_value / 100 * food.b6) AS b6,
-  SUM(item.item_value1 * result.record_value / 100 * food.b12) AS b12,
-  SUM(item.item_value1 * result.record_value / 100 * food.vit_c) AS vitC,
-  SUM(item.item_value1 * result.record_value / 100 * food.vit_e) AS vitE,
-  SUM(item.item_value1 * result.record_value / 100 * food.vit_k) AS vitK,
-  SUM(item.item_value1 * result.record_value / 100 * food.choline) AS choline
+            ->field('SUM(item.item_value1 * result.record_value / 100 * IF(food.cho>0,food.cho,0)) AS cho,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.protein>0,food.protein,0)) AS protein,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.fat>0,food.fat,0)) AS fat,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.ca>0,food.ca,0)) AS ca,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.fe>0,food.fe,0)) AS fe,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_a>0,food.vit_a,0)) AS vitA,
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_d>0,food.vit_d,0)) AS vitD,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.thiamin>0,food.thiamin,0)) AS thiamin,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.riboflavin>0,food.riboflavin,0)) AS riboflavin,
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.folate>0,food.folate,0)) AS folate,
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.i>0,food.i,0)) AS i,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.diet_fiber>0,food.diet_fiber,0)) AS dietFiber,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.zn>0,food.zn,0)) AS zn,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.se>0,food.se,0)) AS se,
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.b6>0,food.b6,0)) AS b6,
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.b12>0,food.b12,0)) AS b12,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_c>0,food.vit_c,0)) AS vitC,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.p>0,food.p,0)) AS p,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.k>0,food.k,0)) AS k,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.na>0,food.na,0)) AS na,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.mg>0,food.mg,0)) AS mg,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.cu>0,food.cu,0)) AS cu,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.mn>0,food.mn,0)) AS mn,
+  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_e>0,food.vit_e,0)) AS vitE
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_k>0,food.vit_k,0)) AS vitK
+//  SUM(item.item_value1 * result.record_value / 100 * IF(food.choline>0,food.choline,0)) AS choline
   ')
             ->find();
     }
@@ -354,7 +360,7 @@ class BloodSugarModel
      */
     public function queryOtherNutrition($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_indicator')
             ->alias('indicator')
@@ -376,28 +382,34 @@ class BloodSugarModel
             ->field('
             SUM(agent.diet_fiber * item.item_value1 * result.record_value) AS dietFiber,
             SUM(agent.vit_a * item.item_value1 * result.record_value) AS vitA,
-            SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
+//            SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
             SUM(agent.vit_e * item.item_value1 * result.record_value) AS vitE,
-            SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
+//            SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
             SUM(agent.thiamin * item.item_value1 * result.record_value) AS thiamin,
             SUM(agent.riboflavin * item.item_value1 * result.record_value) AS riboflavin,
-            SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
-            SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
-            SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
+//            SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
+//            SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
+//            SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
             SUM(agent.vit_c * item.item_value1 * result.record_value) AS vitC,
             SUM(agent.ca * item.item_value1 * result.record_value) AS ca,
+            SUM(agent.p * item.item_value1 * result.record_value) AS p,
+            SUM(agent.k * item.item_value1 * result.record_value) AS k,
+            SUM(agent.na * item.item_value1 * result.record_value) AS na,
+            SUM(agent.mg * item.item_value1 * result.record_value) AS mg,
             SUM(agent.fe * item.item_value1 * result.record_value) AS fe,
-            SUM(agent.i * item.item_value1 * result.record_value) AS i,
+//            SUM(agent.i * item.item_value1 * result.record_value) AS i,
             SUM(agent.zn * item.item_value1 * result.record_value) AS zn,
             SUM(agent.se * item.item_value1 * result.record_value) AS se,
-            SUM(agent.choline * item.item_value1 * result.record_value) AS choline
+            SUM(agent.cu * item.item_value1 * result.record_value) AS cu,
+            SUM(agent.mn * item.item_value1 * result.record_value) AS mn
+//            SUM(agent.choline * item.item_value1 * result.record_value) AS choline
   ')
             ->find();
     }
 
     public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_user_kcal_summary')
             ->where(
@@ -417,7 +429,7 @@ class BloodSugarModel
 
     public function getKcalByDateBefore($consumerId, $date, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_log_intervention')
             ->where(
@@ -436,7 +448,7 @@ class BloodSugarModel
 
     public function getKcalByDateAfter($consumerId, $date, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name('t_log_intervention')
             ->where(
@@ -468,7 +480,7 @@ class BloodSugarModel
 
     public function getFoodList($table, $consumerId, $type, $field, $where, $page, $pageSize, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::name($table)
             ->alias('food')
@@ -483,7 +495,7 @@ class BloodSugarModel
 
     public function firstBloodSugarInfo($consumerId, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_indicator')
             ->alias('indicator')
@@ -491,12 +503,12 @@ class BloodSugarModel
             ->where(
                 [
                     'indicator.report_code' => 'blood_sugar_record',
-                    'indicator.is_delete'   => 0,
-                    'indicator.op_status'   => 0,
-                    'result.op_status'      => 0,
-                    'result.is_delete'      => 0,
-                    'result.consumer_id'    => $consumerId,
-                    'result.delivery_id'    => $birthId,
+                    'indicator.is_delete' => 0,
+                    'indicator.op_status' => 0,
+                    'result.op_status' => 0,
+                    'result.is_delete' => 0,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
                 ]
             )
             ->order('result.record_date asc')
@@ -506,18 +518,18 @@ class BloodSugarModel
 
     public function getMealType($consumerId, $date, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_record_result')
             ->alias('result')
             ->join('t_user_indicator indicator', 'result.record_type = indicator.indicator_code')
             ->where(
                 [
-                    'result.consumer_id'    => $consumerId,
-                    'result.delivery_id'    => $birthId,
-                    'result.record_date'    => $date,
-                    'result.is_delete'      => 0,
-                    'result.op_status'      => 0,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId,
+                    'result.record_date' => $date,
+                    'result.is_delete' => 0,
+                    'result.op_status' => 0,
                     'indicator.report_code' => 'meals_record_plus',
                 ]
             )
@@ -527,7 +539,7 @@ class BloodSugarModel
 
     public function bloodSugarList($consumerId, $type, $page, $pageSize, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $signType = 8;
 
@@ -539,7 +551,7 @@ class BloodSugarModel
                 [
                     'report.consumer_id' => $consumerId,
                     'report.delivery_id' => $birthId,
-                    'report.is_delete'   => 0
+                    'report.is_delete' => 0
                 ]
             )
             ->where($type)
@@ -550,7 +562,7 @@ class BloodSugarModel
 
     public function getMaxRecodeTime($consumerId, $recordCode, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         return Db::table('t_user_indicator')
             ->join('indicator')
@@ -558,10 +570,10 @@ class BloodSugarModel
             ->where(
                 [
                     'indicator.report_code' => $recordCode,
-                    'indicator.is_delete'   => 0,
-                    'result.is_delete'      => 0,
-                    'result.consumer_id'    => $consumerId,
-                    'result.delivery_id'    => $birthId
+                    'indicator.is_delete' => 0,
+                    'result.is_delete' => 0,
+                    'result.consumer_id' => $consumerId,
+                    'result.delivery_id' => $birthId
                 ]
             )
             ->field('max(record_date) recordDate')

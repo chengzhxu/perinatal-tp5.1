@@ -171,7 +171,7 @@ class BloodSugarController
         $type = $request->get("type", 0);
 
         $weiXin = new Weixin();
-        $field = "food.id foodId, round(food.energy_kcal) energyKcal, food.food_name foodName, food.image_url imageUrl, '100克' as weight, $type as type";
+        $field = "food.id foodId, round(IF(food.energy_kcal>0,food.energy_kcal,0)) energyKcal, food.food_name foodName, food.image_url imageUrl, '100克' as weight, $type as type";
 
         $table = $type == 0 ? 't_standard_food' : 't_nutrition_agent';
         $where = $type == 0 ? 'food.is_delete = 0' : 'food.is_delete = 0 and food.consumer_id is null ';
@@ -233,7 +233,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(food.energy_kcal) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit, food.gi_type giType";
+            $field = "food.id foodId, food.food_name foodName, food.image_url imageUrl, round(IF(food.energy_kcal>0,food.energy_kcal,0)) energyKcal, 100 as weight, result.record_value recordValue, result.value_unit valueUnit, food.gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
@@ -759,7 +759,7 @@ class BloodSugarController
         if ($type == 0) {
             $table = 't_standard_food';
             $code = 'standard_food_unit';
-            $field = "id foodId, food_name foodName, image_url imageUrl, round(energy_kcal) energyKcal, 100 as weight, gi_type giType";
+            $field = "id foodId, food_name foodName, image_url imageUrl, round(IF(energy_kcal>0,energy_kcal,0)) energyKcal, 100 as weight, gi_type giType";
         } else {
             $table = 't_nutrition_agent';
             $code = 'nutrition_agent_unit';
