@@ -303,7 +303,7 @@ class InterventionModel
 
     public function getExchangeFoodList($category, $row, $page, $pageSize)
     {
-        return Db::table('t_recipe_food_list')
+        return Db::table('t_standard_food')
             ->where($row)
             ->where(['sys_category' => $category])
             ->where(['is_delete' => 0])

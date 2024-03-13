@@ -157,6 +157,41 @@ class TestController
         self::returnMsg(200, ['token' => $token, 'cookieToken' => $cookieToken], '');
     }
 
+    // 测试代码 用完就删
+    public function updateRecipe(Request $request)
+    {
+        $result = [];
+        $wx = new Weixin();
+        $recipes = $wx->queryCommonsOrder('t_nutrition_distribution', ['is_delete' => 0], 'id, recipe', 'id');
+        foreach ($recipes as $recipe) {
+            $recipeData = json_decode($recipe['recipe'], true);
+            foreach ($recipeData as $classKey => &$classData) {
+                foreach ($classData as $mealKey => &$mealData) {
+                    if (!empty($mealData)) {
+                        foreach ($mealData as &$food) {
+                            $oldFoodName = $food['foodName'];
+                            if ($oldFoodName == '鲜玉米(带棒心)') {
+                                $oldFoodName = '鲜玉米（带棒心）';
+                            }
+                            $newData = $wx->queryBySql("SELECT fn.food_name newName, fn.base_value newValue FROM t_recipe_food_list fl JOIN  t_standard_food fn ON fl.code=fn.food_code WHERE fl.is_delete=0 AND fn.is_delete=0 AND fl.food_name='{$oldFoodName}'");
+                            if (empty($newData)) {
+                                self::returnMsg(4400, $food);
+                            }
+                            $oldRate = $food['foodValue'] / $food['baseValue'];
+                            $food['foodName'] = $newData[0]['newName'];
+                            $food['baseValue'] = $newData[0]['newValue'];
+                            $food['foodUnit'] = 'g';
+                            $food['foodValue'] = round($oldRate * $newData[0]['newValue'], 1);
+                        }
+                    }
+                }
+            }
+            $newData = ['recipe' => json_encode($recipeData)];
+            $wx->updateCommon('t_nutrition_distribution', ['id' => $recipe['id']], $newData);
+        }
+        self::returnMsg(200, $result);
+    }
+
     /**
      * 医院自定义食谱的谷薯分类
      */

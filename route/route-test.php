@@ -28,4 +28,6 @@ Route::group('test', function () {
     Route::rule('/updateDBWithExcel', 'test/test/updateDBWithExcel', 'get');
 
     Route::rule('/updateRecipeTemplate', 'test/test/updateRecipeTemplate', 'get');
+
+//    Route::rule('/updateRecipe', 'test/test/updateRecipe', 'get');
 });
