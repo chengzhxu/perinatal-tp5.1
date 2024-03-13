@@ -877,7 +877,7 @@ class InterventionController extends UserInfoController
 
         $intervention = new InterventionModel();
         $where = [
-            ['category', '=', $data['foodType']],
+            ['sys_category', '=', $data['foodType']],
         ];
 
         if ($data['foodName'] != NULL) {
@@ -1275,7 +1275,7 @@ class InterventionController extends UserInfoController
         $defaultFood = $interventionModel->selectDict('default_exchange_food');
         $result = [];
         foreach ($defaultFood as $item => $value) {
-            $result[$value['category']][$value['meal']] = ['foodName' => $value['foodName'], 'baseValue' => $value['baseValue'], 'foodUnit' => $value['foodUnit']];
+            $result[$value['category']][$value['meal']] = ['foodName' => $value['foodName'], 'baseValue' => $value['baseValue'], 'foodUnit' => 'g'];
         }
 
         return $result;

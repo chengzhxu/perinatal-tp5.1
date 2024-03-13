@@ -79,7 +79,7 @@ class InterventionModel
 
     public function selectFoodList($where, $page = 1, $pageSize = 15)
     {
-        return Db::name('t_recipe_food_list')
+        return Db::name('t_standard_food')
             ->where('is_delete', '=', '0')
             ->where($where)
             ->field(
@@ -287,7 +287,7 @@ class InterventionModel
         $subSql = Db::name('t_sys_dict_item')
             ->alias('di')
             ->join('t_sys_dict_new dn', 'di.dict_id = dn.id')
-            ->join('t_recipe_food_list exchangeFood', 'exchangeFood.id = di.item_key')
+            ->join('t_standard_food exchangeFood', 'exchangeFood.id = di.item_key')
             ->where('dn.code', $queryType)
             ->where('di.is_delete', 0)
             ->where('di.op_status', 0)
@@ -295,7 +295,7 @@ class InterventionModel
             ->where('dn.op_status', 0)
             ->where('exchangeFood.is_delete', 0)
             ->order('sort', $sort)
-            ->field('exchangeFood.id, exchangeFood.base_value baseValue, exchangeFood.food_unit foodUnit, di.item_value foodName, di.item_value1 category, di.item_value2 meal')
+            ->field('exchangeFood.id, exchangeFood.base_value baseValue, di.item_value foodName, di.item_value1 category, di.item_value2 meal')
             ->select();
 
         return $subSql;
@@ -305,9 +305,9 @@ class InterventionModel
     {
         return Db::table('t_recipe_food_list')
             ->where($row)
-            ->where(['category' => $category])
+            ->where(['sys_category' => $category])
             ->where(['is_delete' => 0])
-            ->field('category, food_name foodName, base_value baseValue, food_unit foodUnit')
+            ->field("category, food_name foodName, base_value baseValue, 'g' as foodUnit")
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
