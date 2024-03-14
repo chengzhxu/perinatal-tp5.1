@@ -86,7 +86,7 @@ class InterventionModel
                 'replace(food_name," ","") fdName,
                            round(base_value,0) weight,
                            round(base_value,0) energyKcal,
-                           img_url  AS img,
+                           image_url  AS img,
                             id'
             )
             ->paginate($pageSize, FALSE, ['page' => $page]);
