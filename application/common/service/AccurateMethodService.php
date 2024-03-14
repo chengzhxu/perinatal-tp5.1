@@ -30,16 +30,16 @@ class AccurateMethodService
 
         // 分析其他营养素
         $other = [];
-        $otherName = ['dietFiber', 'ca', 'fe', 'i', 'vitA', 'vitD', 'thiamin', 'folate'];
+        $otherName = ['dietFiber', 'ca', 'fe', 'vitA', 'thiamin'];
         foreach ($otherName as $item) {
             $configItem = config('nutrition.' . $item)['pregnant'];
             $other[$item] = $this->switchThree($otherNutrients[$item]['intake'], [$configItem[$week], $configItem['max_intake']], $item);
         }
         $result['other'] = $other;
 
-        $template1 = ['vitE', 'vitK', 'riboflavin', 'b6', 'b12', 'vitC', 'zn', 'se', 'choline'];
+        $template1 = ['vitE', 'riboflavin', 'vitC', 'zn', 'se'];
 
-        $name = ['维生素E', '维生素K', '维生素B2', '维生素B6', '维生素B12', '维生素C', '锌', '硒', '胆碱'];
+        $name = ['维生素E', '维生素B2', '维生素C', '锌', '硒'];
 
         $list1 = [];
         foreach ($template1 as $item => $value) {
@@ -52,7 +52,7 @@ class AccurateMethodService
             'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))
         ];
 
-        $template2 = ['vitE', 'b12', 'vitC', 'zn', 'se', 'choline'];
+        $template2 = ['vitE', 'vitC', 'zn', 'se'];
         $list2 = [];
         foreach ($template2 as $item => $value) {
             if ($otherNutrients[$value]['intake'] > config('nutrition.' . $value . '.pregnant')['max_intake']) {
