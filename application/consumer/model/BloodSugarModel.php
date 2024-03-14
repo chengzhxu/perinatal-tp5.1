@@ -323,16 +323,11 @@ class BloodSugarModel
   SUM(item.item_value1 * result.record_value / 100 * IF(food.ca>0,food.ca,0)) AS ca,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.fe>0,food.fe,0)) AS fe,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_a>0,food.vit_a,0)) AS vitA,
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_d>0,food.vit_d,0)) AS vitD,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.thiamin>0,food.thiamin,0)) AS thiamin,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.riboflavin>0,food.riboflavin,0)) AS riboflavin,
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.folate>0,food.folate,0)) AS folate,
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.i>0,food.i,0)) AS i,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.diet_fiber>0,food.diet_fiber,0)) AS dietFiber,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.zn>0,food.zn,0)) AS zn,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.se>0,food.se,0)) AS se,
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.b6>0,food.b6,0)) AS b6,
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.b12>0,food.b12,0)) AS b12,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_c>0,food.vit_c,0)) AS vitC,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.p>0,food.p,0)) AS p,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.k>0,food.k,0)) AS k,
@@ -341,10 +336,17 @@ class BloodSugarModel
   SUM(item.item_value1 * result.record_value / 100 * IF(food.cu>0,food.cu,0)) AS cu,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.mn>0,food.mn,0)) AS mn,
   SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_e>0,food.vit_e,0)) AS vitE
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_k>0,food.vit_k,0)) AS vitK
-//  SUM(item.item_value1 * result.record_value / 100 * IF(food.choline>0,food.choline,0)) AS choline
   ')
             ->find();
+
+        // 不展示
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_d>0,food.vit_d,0)) AS vitD,
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.folate>0,food.folate,0)) AS folate,
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.i>0,food.i,0)) AS i,
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.b6>0,food.b6,0)) AS b6,
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.b12>0,food.b12,0)) AS b12,
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.vit_k>0,food.vit_k,0)) AS vitK
+//        SUM(item.item_value1 * result.record_value / 100 * IF(food.choline>0,food.choline,0)) AS choline
     }
 
     /**
@@ -382,14 +384,9 @@ class BloodSugarModel
             ->field('
             SUM(agent.diet_fiber * item.item_value1 * result.record_value) AS dietFiber,
             SUM(agent.vit_a * item.item_value1 * result.record_value) AS vitA,
-//            SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
             SUM(agent.vit_e * item.item_value1 * result.record_value) AS vitE,
-//            SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
             SUM(agent.thiamin * item.item_value1 * result.record_value) AS thiamin,
             SUM(agent.riboflavin * item.item_value1 * result.record_value) AS riboflavin,
-//            SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
-//            SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
-//            SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
             SUM(agent.vit_c * item.item_value1 * result.record_value) AS vitC,
             SUM(agent.ca * item.item_value1 * result.record_value) AS ca,
             SUM(agent.p * item.item_value1 * result.record_value) AS p,
@@ -397,14 +394,20 @@ class BloodSugarModel
             SUM(agent.na * item.item_value1 * result.record_value) AS na,
             SUM(agent.mg * item.item_value1 * result.record_value) AS mg,
             SUM(agent.fe * item.item_value1 * result.record_value) AS fe,
-//            SUM(agent.i * item.item_value1 * result.record_value) AS i,
             SUM(agent.zn * item.item_value1 * result.record_value) AS zn,
             SUM(agent.se * item.item_value1 * result.record_value) AS se,
             SUM(agent.cu * item.item_value1 * result.record_value) AS cu,
             SUM(agent.mn * item.item_value1 * result.record_value) AS mn
-//            SUM(agent.choline * item.item_value1 * result.record_value) AS choline
   ')
             ->find();
+        // 不展示的元素
+        //            SUM(agent.vit_k * item.item_value1 * result.record_value) AS vitK,
+        //            SUM(agent.vit_d * item.item_value1 * result.record_value) AS vitD,
+        //            SUM(agent.i * item.item_value1 * result.record_value) AS i,
+        //            SUM(agent.b6 * item.item_value1 * result.record_value) AS b6,
+        //            SUM(agent.b12 * item.item_value1 * result.record_value) AS b12,
+        //            SUM(agent.folate * item.item_value1 * result.record_value) AS folate,
+        //            SUM(agent.choline * item.item_value1 * result.record_value) AS choline
     }
 
     public function getUserRecodeKcalCurve($consumerId, $startDate, $endDate, $birthId = '')
