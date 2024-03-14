@@ -448,7 +448,7 @@ return [
             'max_intake' => '35',
         ],
         'chinese_name' => '烟酸',
-        'unit' => '毫克,烟酸单位',
+        'unit' => '毫克,烟酸当量',
     ],
     'b6' => [
         'pregnant' => [
