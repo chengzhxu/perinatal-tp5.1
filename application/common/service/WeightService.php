@@ -1060,7 +1060,7 @@ class WeightService
             $weekItem = !empty($weekArr[$weeks]) ? $weekArr[$weeks] : [];
             if (!$weekItem) continue;
 
-            $diffWeight = $row['weight'] - $pregnancyWeight;
+            $diffWeight = round($row['weight'] - $pregnancyWeight, 1);
             $item = [
                 'bmi' => $bmi,
                 'weeks' => $weeks,
