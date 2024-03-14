@@ -379,7 +379,7 @@ return [
             'max_intake' => '8.0',
         ],
         'chinese_name' => '铜',
-        'unit' => '微克',
+        'unit' => '毫克',
     ],
     'mn' => [
         'pregnant' => [
@@ -402,7 +402,7 @@ return [
             'max_intake' => '11',
         ],
         'chinese_name' => '锰',
-        'unit' => '微克',
+        'unit' => '毫克',
     ],
     'riboflavin' => [
         'pregnant' => [
@@ -426,6 +426,29 @@ return [
         ],
         'chinese_name' => '维生素B2',
         'unit' => '毫克',
+    ],
+    'niacin' => [
+        'pregnant' => [
+            'early' => '12',
+            'mid' => '12',
+            'late' => '12',
+            'max_intake' => '35',
+            'early_recommend' => '12',
+            'mid_recommend' => '12',
+            'late_recommend' => '12',
+        ],
+        'adult_female' => [
+            'value' => '12',
+            'value_recommend' => '12',
+            'max_intake' => '35',
+        ],
+        'lactating_woman' => [
+            'value' => '16',
+            'value_recommend' => '16',
+            'max_intake' => '35',
+        ],
+        'chinese_name' => '烟酸',
+        'unit' => '毫克,烟酸单位',
     ],
     'b6' => [
         'pregnant' => [
