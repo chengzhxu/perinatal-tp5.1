@@ -307,7 +307,7 @@ class InterventionModel
             ->where($row)
             ->where(['sys_category' => $category])
             ->where(['is_delete' => 0])
-            ->field("sys_category category, food_name foodName, base_value baseValue, 'g' as foodUnit")
+            ->field("id, sys_category category, food_name foodName, base_value baseValue, 'g' as foodUnit")
             ->paginate($pageSize, FALSE, ['page' => $page]);
     }
 
