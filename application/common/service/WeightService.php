@@ -442,7 +442,7 @@ class WeightService
 
             $currentWeight = [];
             if ($week == '') {
-                $week = week($lastMenstrual, strtotime($currentDate), 1);
+                $week = week($lastMenstrual, strtotime($currentDate));
             }
 
             $week = $week > 40 ? 40 : $week;
