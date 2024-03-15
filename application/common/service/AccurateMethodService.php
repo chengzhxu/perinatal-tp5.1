@@ -37,9 +37,9 @@ class AccurateMethodService
         }
         $result['other'] = $other;
 
-        $template1 = ['vitE', 'riboflavin', 'vitC', 'zn', 'se'];
+        $template1 = ['vitE', 'riboflavin', 'niacin', 'vitC', 'p', 'k', 'na', 'mg', 'zn', 'se', 'cu', 'mn'];
 
-        $name = ['维生素E', '维生素B2', '维生素C', '锌', '硒'];
+        $name = ['维生素E', '维生素B2', '烟酸', '维生素C', '磷', '钾', '钠', '镁', '锌', '硒', '铜', '锰'];
 
         $list1 = [];
         foreach ($template1 as $item => $value) {
@@ -52,7 +52,7 @@ class AccurateMethodService
             'result' => sprintf(config('nutrition.analysis.other.common')[1]['result'], join('、', $list1))
         ];
 
-        $template2 = ['vitE', 'vitC', 'zn', 'se'];
+        $template2 = ['vitE', 'niacin', 'vitC', 'p', 'mg', 'zn', 'se', 'cu', 'mn'];
         $list2 = [];
         foreach ($template2 as $item => $value) {
             if ($otherNutrients[$value]['intake'] > config('nutrition.' . $value . '.pregnant')['max_intake']) {
