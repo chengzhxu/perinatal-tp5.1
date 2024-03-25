@@ -229,9 +229,9 @@ class WeightModel
                 ]
             )
             ->whereIn('consumerInfo.id', $idList)
-            ->whereRaw("weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now())+1")
+            ->whereRaw("IF(TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now()) >= 40, weight.gestation_age = 41, weight.gestation_age = TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now()) + 1 )")
             ->field('consumerInfo.id consumerId, delivery_id deliveryId, weight.weight_change weightChange, 
-                    weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit')
+                    weight.weight_low_limit weightLowLimit, weight.weight_upper_limit weightUpperLimit, TIMESTAMPDIFF(WEEK,consumerInfo.last_menstrual,now()) curAge')
             ->select();
 
         foreach ($res as &$row) {
