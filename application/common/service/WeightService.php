@@ -447,7 +447,8 @@ class WeightService
 
             $week = $week > 40 ? 40 : $week;
 
-            $currentWeek = $data['weightCurve'][$week];
+            // 体重增长记录里是记的第xx周
+            $currentWeek = $data['weightCurve'][$week + 1];
             $currentWeight['currentWeight'] = $currentWeek['weightChange'];
 
             // 判断是孕早中晚期

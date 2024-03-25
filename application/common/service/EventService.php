@@ -88,8 +88,8 @@ class EventService
 //        $weightChange = (string)$weightChange;
 
         $weightService = new WeightService();
-        $curveWeight   = $weightService->lastCurveWeight($consumer->id, $birthId);
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
+        $curveWeight = $weightService->lastCurveWeight($consumer->id, $birthId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumer->id);
         $isLast = 0;
         if ($curveWeight['gestationAge'] == $gestationAge) {
             $isLast = 1;
@@ -97,15 +97,15 @@ class EventService
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
-        $rangeValue    = $weightService->getRangeValue($bmi);
+        $rangeValue = $weightService->getRangeValue($bmi);
         $rangeValue[0] = $curveWeight['lowLimit'] . '-' . $curveWeight['upperLimit'];
 
-        $warningType   = '';
+        $warningType = '';
         $warningString = '';
-        $resultArray   = [];
-        $update        = 1;
+        $resultArray = [];
+        $update = 1;
 
-        $weiXin  = new Weixin();
+        $weiXin = new Weixin();
         $warning = $weiXin->queryCommon('t_consumer_warning',
             ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
             'id, weight_warning weightWarning');
@@ -113,14 +113,15 @@ class EventService
         if ($isLast == 0) {
 
             // 1. 判断是否是孕中晚期
-            if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY) {
+            // 体重中取出来的周是第xx周，在比较时需-1
+            if ($curveWeight['gestationAge'] - 1 >= Constant::EARLY_PREGNANCY) {
                 // 2. 判断最新的数据是否体重异常
                 $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
                 // 体重异常 并且原因是增重过快
                 if ($exception['warningFlag'] == 1 && $exception['type'] == 3) {
-                    $warningRes    = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
-                    $warningType   = $warningRes['warning'];
-                    $resultArray   = $warningRes['result'];
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
+                    $warningType = $warningRes['warning'];
+                    $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
                     if ($warningType == '') {
                         $update = 0;
@@ -136,22 +137,22 @@ class EventService
             }
         } else {
             // 孕早期
-            if ($gestationAge < Constant::EARLY_PREGNANCY) {
+            if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
 
                 // bmi小于30 非肥胖
                 if ($bmi < Constant::MAX_BIM) {
 
                     if ($weightChange > Constant::WEIGHT_UPPER) {
                         // 超重预警
-                        $warningType    = '孕早期-bmi小于28-超重预警';
-                        $warningString  = '增重过多';
+                        $warningType = '孕早期-bmi小于28-超重预警';
+                        $warningString = '增重过多';
                         $resultArray[0] = Config::get('corveweight.early.non_obese.overweight.key1');
                         $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                         $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
                     } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                         // 减重预警
-                        $warningType    = '孕早期-bmi小于28-减重预警';
-                        $warningString  = '减重';
+                        $warningType = '孕早期-bmi小于28-减重预警';
+                        $warningString = '减重';
                         $resultArray[0] = Config::get('corveweight.early.non_obese.weight_loss.key1');
                         $resultArray[1] = Config::get('corveweight.early.non_obese.weight_loss.key2');
                         $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
@@ -159,22 +160,22 @@ class EventService
                 } else {
                     if ($weightChange > Constant::WEIGHT_UPPER) {
                         // 增重预警
-                        $warningType    = '孕早期-bmi大等28-增重预警';
-                        $warningString  = '增重过多';
+                        $warningType = '孕早期-bmi大等28-增重预警';
+                        $warningString = '增重过多';
                         $resultArray[0] = Config::get('corveweight.early.obese.overweight.key1');
                         $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                         $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
                     } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                         // 减重预警
-                        $warningType    = '孕早期-bmi大等28-减重预警';
-                        $warningString  = '减重';
+                        $warningType = '孕早期-bmi大等28-减重预警';
+                        $warningString = '减重';
                         $resultArray[0] = Config::get('corveweight.early.obese.minus.key1');
                     }
                 }
 
             } else {
 
-                if ($curveWeight['gestationAge'] >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] < 28) {
+                if ($curveWeight['gestationAge'] - 1 >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] - 1 < 28) {
                     $str = "中";
                 } else {
                     $str = "晚";
@@ -183,30 +184,30 @@ class EventService
                 // 孕中晚期
                 if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                     // 减重预警
-                    $warningType    = '孕中晚期-bmi小于28-增重过少预警';
-                    $warningString  = '增重过少';
+                    $warningType = '孕中晚期-bmi小于28-增重过少预警';
+                    $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.little.key1'));
                     $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.little.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.little.key3');
                 } else if ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                     // 减重预警
-                    $warningType    = '孕中晚期-bmi大等28-增重过少预警';
-                    $warningString  = '增重过少';
+                    $warningType = '孕中晚期-bmi大等28-增重过少预警';
+                    $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.minus.key1'));
                     $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.minus.key3');
                 } else if ($weightChange > $curveWeight['upperLimit']) {
                     // 增重预警
-                    $warningType    = '孕中晚期-增重预警';
-                    $warningString  = '增重过多';
+                    $warningType = '孕中晚期-增重预警';
+                    $warningString = '增重过多';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.overweight.key1'));
                     $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.overweight.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.overweight.key3');
                 } else {
 
-                    $warningRes    = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
-                    $warningType   = $warningRes['warning'];
-                    $resultArray   = $warningRes['result'];
+                    $warningRes = $weightService->checkWeightTooFast($consumer->id, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
+                    $warningType = $warningRes['warning'];
+                    $resultArray = $warningRes['result'];
                     $warningString = $warningRes['warningString'];
                 }
             }
@@ -221,9 +222,13 @@ class EventService
                     ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($warning['weightWarning'] != 1) {
+                    $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                        ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'gestational_week' => $gestationAge - 1, 'is_delete' => 0], 'is_push');
+                    // 查询当前周有没有处理过，没有就重置
+                    $operationType = empty($warningPush) ? 0 : $warningPush['is_push'];
                     $weiXin->updateCommon('t_consumer_warning',
                         ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                        ['weight_warning' => 1, 'remark' => $warningString]);
+                        ['weight_warning' => 1, 'remark' => $warningString, 'operation_type' => $operationType]);
                 }
             }
 
@@ -232,10 +237,10 @@ class EventService
                 ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'remark' => $warningType, 'warning_type' => 'weight']);
         } else {
 
-            if ( !empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
+            if (!empty($warning) && $warning['weightWarning'] == 1 && $update == 1) {
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                    ['weight_warning' => 0, 'remark' => '增重合理']);
+                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => 0]);
             }
         }
 
@@ -254,16 +259,16 @@ class EventService
      */
     private function checkWeightWarning($consumerId, $bmi, $birthId = '')
     {
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
         $weightService = new WeightService();
-        $curveWeight   = $weightService->lastCurveWeight($consumerId, $birthId);
+        $curveWeight = $weightService->lastCurveWeight($consumerId, $birthId);
 
         // 孕早期
         $warningFlag = 0;
-        $type        = 0;
-        $message     = [];
+        $type = 0;
+        $message = [];
 
-        if ( !$curveWeight) return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
+        if (!$curveWeight) return ['warningFlag' => $warningFlag, 'type' => $type, 'message' => $message];
 
         $gestationAge = $curveWeight['gestationAge'];
         $weightChange = $curveWeight['weightChange'];
@@ -276,11 +281,11 @@ class EventService
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 超重预警
                     $warningFlag = 1;
-                    $type        = 1;
+                    $type = 1;
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     // 减重预警
                     $warningFlag = 1;
-                    $type        = 2;
+                    $type = 2;
                 }
                 if ($warningFlag == 1) {
                     array_push($message, config('corveweight.early.non_obese')['overweight']['key3']);
@@ -293,13 +298,13 @@ class EventService
                 if ($weightChange > Constant::WEIGHT_UPPER) {
                     // 增重预警
                     $warningFlag = 1;
-                    $type        = 1;
+                    $type = 1;
                     array_push($message, config('corveweight.early.obese')['overweight']['key3']);
                     array_push($message, config('corveweight.early.obese')['overweight']['key4']);
                 } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
                     // 减重预警
                     $warningFlag = 1;
-                    $type        = 2;
+                    $type = 2;
                     array_push($message, config('corveweight.early.obese')['minus']['key2']);
                 }
 
@@ -314,28 +319,28 @@ class EventService
             if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                 // 减重预警
                 $warningFlag = 1;
-                $type        = 2;
+                $type = 2;
                 array_push($message, config('corveweight.late.common')['little']['key4']);
                 array_push($message, config('corveweight.late.common')['little']['key3']);
             } else if ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
                 // 减重预警
                 $warningFlag = 1;
-                $type        = 2;
+                $type = 2;
                 array_push($message, config('corveweight.late.common')['little']['key4']);
                 array_push($message, config('corveweight.late.common')['little']['key3']);
             } else if ($weightChange > $curveWeight['upperLimit']) {
                 // 增重预警
                 $warningFlag = 1;
-                $type        = 1;
+                $type = 1;
                 array_push($message, config('corveweight.late.common')['overweight']['key3']);
                 array_push($message, config('corveweight.late.common')['overweight']['key4']);
             } else {
 
-                $warningRes  = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
+                $warningRes = $weightService->checkWeightTooFast($consumerId, $bmi, $gestationAge, $curveWeight['lowLimit'], $curveWeight['upperLimit']);
                 $warningType = $warningRes['warning'];
                 if ($warningType != '') {
                     $warningFlag = 1;
-                    $type        = 3;
+                    $type = 3;
                 }
             }
 
@@ -352,26 +357,26 @@ class EventService
         $weiXin = new Weixin();
 
         // 1. 查询该条记录的信息
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($data['consumerId']);
         $queryWhere = [
             'consumer_id' => $data['consumerId'],
             'delivery_id' => $birthId,
             'record_date' => $data['recordDate'],
             'record_type' => $data['recordType'],
-            'record_key'  => $data['recordKey'],
-            'op_status'   => 0,
-            'is_delete'   => 0,
+            'record_key' => $data['recordKey'],
+            'op_status' => 0,
+            'is_delete' => 0,
         ];
 
         $minus = 0;
-        $plus  = 0;
-        $res   = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'record_key, record_value, value_unit');
+        $plus = 0;
+        $res = $weiXin->queryCommon('t_user_record_result', $queryWhere, 'record_key, record_value, value_unit');
 
-        if ( !empty($res) && $res['record_value'] != NULL && $res['value_unit'] != NULL) {
+        if (!empty($res) && $res['record_value'] != NULL && $res['value_unit'] != NULL) {
             if ($data['flag'] == 2) {
                 // 1.1 计算需要扣除的热卡
                 $baseValue = $weiXin->queryCommon('t_sys_dict_item', ['id' => $res['value_unit'], 'is_delete' => 0, 'op_status' => 0], 'item_value1');
-                if ( !empty($baseValue) && $baseValue['item_value1'] != NULL) {
+                if (!empty($baseValue) && $baseValue['item_value1'] != NULL) {
                     $minus = $baseValue['item_value1'] * $res['record_value'];
                 }
             }
@@ -379,7 +384,7 @@ class EventService
 
         // 1.2 计算需要加上的热卡值
         $plusValue = $weiXin->queryCommon('t_sys_dict_item', ['id' => $data['valueUnit'], 'is_delete' => 0, 'op_status' => 0], 'item_value1');
-        if ( !empty($plusValue) && $plusValue['item_value1'] != NULL) {
+        if (!empty($plusValue) && $plusValue['item_value1'] != NULL) {
             $plus = $plusValue['item_value1'] * $data['recordValue'];
         }
 
@@ -387,7 +392,7 @@ class EventService
         $summary = $weiXin->queryCommon('t_user_kcal_summary', [
             'consumer_id' => $data['consumerId'],
             'delivery_id' => $birthId,
-            'is_delete'   => 0,
+            'is_delete' => 0,
             'record_date' => $data['recordDate'],
         ], '*');
 
@@ -396,7 +401,7 @@ class EventService
 
         $foodBaseKcal = $energyKcal['energy_kcal'] / 100;
 
-        if ( !empty($summary)) {
+        if (!empty($summary)) {
             $field = $this->switchField($data['recordType']);
             $pmVal = ($plus - $minus) * $foodBaseKcal;
 
@@ -410,7 +415,7 @@ class EventService
                 ],
                 [
                     'total_kcal' => $totalKcal > 0 ? $totalKcal : 0,
-                    $field       => $fieldKcal > 0 ? $fieldKcal : 0,
+                    $field => $fieldKcal > 0 ? $fieldKcal : 0,
                 ]);
         } else {
             $field = $this->switchField($data['recordType']);
@@ -422,8 +427,8 @@ class EventService
                 'consumer_id' => $data['consumerId'],
                 'delivery_id' => $birthId,
                 'record_date' => $data['recordDate'],
-                'total_kcal'  => $totalKcal > 0 ? $totalKcal : 0,
-                $field        => $fieldKcal > 0 ? $fieldKcal : 0,
+                'total_kcal' => $totalKcal > 0 ? $totalKcal : 0,
+                $field => $fieldKcal > 0 ? $fieldKcal : 0,
             ]);
         }
 
@@ -433,17 +438,17 @@ class EventService
     {
         if ($isSendOgtt == 0) {
             $weiXin = new Weixin();
-            $res    = $weiXin->queryCommon('t_biochemical_results',
+            $res = $weiXin->queryCommon('t_biochemical_results',
                 ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'indicator_code' => 1001, 'is_delete' => 0, 'op_status' => 0], 'id');
             if (empty($res)) {
                 $week = week($lastMenstrual, '', 1);
                 if ($week >= 24) {
                     $wxConsumerInfoModel = new WxConsumerInfoModel();
-                    $consumerInfo        = $wxConsumerInfoModel->getOpenId($consumerId);
-                    $content             = BaseUtil::querySendMsg(8, 0, 2);
+                    $consumerInfo = $wxConsumerInfoModel->getOpenId($consumerId);
+                    $content = BaseUtil::querySendMsg(8, 0, 2);
                     if ($content != '') {
                         //判断用户是否关闭推送
-                        if ( !(new PushControlService())->getControlConsumer('ogtt', $consumerId)) {
+                        if (!(new PushControlService())->getControlConsumer('ogtt', $consumerId)) {
                             //subSendCustomMsg($consumerInfo['openId'], $content, 1);
                             BaseUtil::sendInterventionInfo([], $consumerInfo['openId'], 1, 'detection_start_reminder', $consumerId);
 
@@ -486,12 +491,12 @@ class EventService
     private function checkVisitLimit($outpatientId, $appointmentDate, $type)
     {
 
-        $weiXin     = new Weixin();
+        $weiXin = new Weixin();
         $visitLimit = $weiXin->queryCommon('t_visit_limit',
             [
                 'hospital_outpatient_id' => $outpatientId,
-                'is_open'                => 0,
-                'is_delete'              => 0
+                'is_open' => 0,
+                'is_delete' => 0
             ], 'id, am_num amNum, pm_num pmNum, num');
 
         if (empty($visitLimit)) {

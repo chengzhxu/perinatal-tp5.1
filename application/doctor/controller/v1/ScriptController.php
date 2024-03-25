@@ -230,6 +230,9 @@ GROUP BY a.consumer_id ');
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($weightWarning != 1) {
+//                    $warningPush = $weiXin->queryCommon('t_log_warning_push',
+//                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], '*');
+//                    'operation_type' => 0
                     $weiXin->updateCommon('t_consumer_warning',
                         ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
                         ['weight_warning' => 1, 'remark' => $warningString]);
@@ -243,7 +246,7 @@ GROUP BY a.consumer_id ');
             if ($warningId != NULL && $weightWarning == 1) {
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                    ['weight_warning' => 0, 'remark' => '增重合理']);
+                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => 0]);
             }
         }
     }
@@ -265,7 +268,7 @@ GROUP BY a.consumer_id ');
             if ($consumerWeight['record_date'] < $lastMenstrual) continue;
             if ($consumerWeight['record_date'] >= dueDate($lastMenstrual)) continue;
 
-            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 1);
+            $gestationAge = week($lastMenstrual, strtotime($consumerWeight['record_date']), 0);
 
             $weekWeights[$gestationAge] = $consumerWeight['weight'];
         }
