@@ -173,15 +173,15 @@ class TestController
                             if ($oldFoodName == '鲜玉米(带棒心)') {
                                 $oldFoodName = '鲜玉米（带棒心）';
                             }
-                            $newData = $wx->queryBySql("SELECT fn.food_name newName, fn.base_value newValue FROM t_recipe_food_list fl JOIN  t_standard_food fn ON fl.code=fn.food_code WHERE fl.is_delete=0 AND fn.is_delete=0 AND fl.food_name='{$oldFoodName}'");
+                            $newData = $wx->queryBySql("SELECT food_name newName FROM t_standard_food  WHERE is_delete=0 AND is_delete=0 AND original_name='{$oldFoodName}'");
                             if (empty($newData)) {
                                 self::returnMsg(4400, $food);
                             }
-                            $oldRate = $food['foodValue'] / $food['baseValue'];
+//                            $oldRate = $food['foodValue'] / $food['baseValue'];
                             $food['foodName'] = $newData[0]['newName'];
-                            $food['baseValue'] = $newData[0]['newValue'];
-                            $food['foodUnit'] = 'g';
-                            $food['foodValue'] = round($oldRate * $newData[0]['newValue'], 1);
+//                            $food['baseValue'] = $newData[0]['newValue'];
+//                            $food['foodUnit'] = 'g';
+//                            $food['foodValue'] = round($oldRate * $newData[0]['newValue'], 1);
                         }
                     }
                 }
