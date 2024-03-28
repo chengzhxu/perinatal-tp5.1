@@ -18,10 +18,12 @@ use app\test\model\PushModel;
 use app\test\model\TestModel;
 use app\utils\CalculatUtil;
 use app\utils\CommonUtil;
+use app\utils\Constant;
 use app\utils\DateUtil;
 use app\utils\Send;
 use think\Db;
 use think\Exception;
+use think\facade\Cache;
 use think\facade\Cookie;
 use think\Request;
 use PHPExcel_IOFactory;
@@ -155,6 +157,22 @@ class TestController
         }
 
         self::returnMsg(200, ['token' => $token, 'cookieToken' => $cookieToken], '');
+    }
+
+    /**
+     * 删除线上redis
+     */
+    public function clearProdRedis(Request $request)
+    {
+        $testStr = $request->param('testStr', '');
+        if (empty($testStr) || $testStr != 'errorN0tDo') self::returnMsg(200);
+
+        $wx = new Weixin();
+        $recipes = $wx->queryCommonsOrder('t_nutrition_distribution', ['is_delete' => 0], 'type, template_type', 'id');
+        foreach ($recipes as $recipe) {
+            Cache::store('redis')->rm(sprintf(Constant::REDIS_HOT_CARD_TEMPLATE, $recipe['type'], $recipe['template_type']));
+        }
+        self::returnMsg(200);
     }
 
     // 测试代码 用完就删

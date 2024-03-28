@@ -29,5 +29,5 @@ Route::group('test', function () {
 
     Route::rule('/updateRecipeTemplate', 'test/test/updateRecipeTemplate', 'get');
 
-//    Route::rule('/updateRecipe', 'test/test/updateRecipe', 'get');
+    Route::rule('/clearProdRedis', 'test/test/clearProdRedis', 'get');
 });
