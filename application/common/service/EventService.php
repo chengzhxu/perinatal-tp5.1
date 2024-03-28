@@ -113,8 +113,8 @@ class EventService
         if ($isLast == 0) {
 
             // 1. 判断是否是孕中晚期
-            // 体重中取出来的周是第xx周，在比较时需-1
-            if ($curveWeight['gestationAge'] - 1 >= Constant::EARLY_PREGNANCY) {
+            // 体重中取出来的周是第xx周
+            if ($curveWeight['gestationAge'] > Constant::EARLY_PREGNANCY) {
                 // 2. 判断最新的数据是否体重异常
                 $exception = $this->sendEvent('check_weight_exception', ['consumerId' => $consumer->id, 'bmi' => $bmi], $birthId);
                 // 体重异常 并且原因是增重过快
@@ -137,7 +137,7 @@ class EventService
             }
         } else {
             // 孕早期
-            if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
+            if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
                 // bmi小于30 非肥胖
                 if ($bmi < Constant::MAX_BIM) {
@@ -175,7 +175,7 @@ class EventService
 
             } else {
 
-                if ($curveWeight['gestationAge'] - 1 >= Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] - 1 < 28) {
+                if ($curveWeight['gestationAge'] > Constant::EARLY_PREGNANCY && $curveWeight['gestationAge'] <= 28) {
                     $str = "中";
                 } else {
                     $str = "晚";
@@ -273,7 +273,7 @@ class EventService
         $gestationAge = $curveWeight['gestationAge'];
         $weightChange = $curveWeight['weightChange'];
 
-        if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
             if ($bmi < Constant::MAX_BIM) {

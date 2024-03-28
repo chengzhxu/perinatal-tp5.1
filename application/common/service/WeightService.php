@@ -625,7 +625,7 @@ class WeightService
         $advice = [];
         $weightChange = (string)$weightChange;
         // 孕早期
-        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
             // 若孕妇为多胎
             if ($consumer->births > 1) {
@@ -678,7 +678,7 @@ class WeightService
                 }
             }
         } else {
-            if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
+            if ($gestationAge > Constant::EARLY_PREGNANCY && $gestationAge <= 28) {
                 $str = "中";
                 $week = 'middle';
             } else {
@@ -795,7 +795,7 @@ class WeightService
         $result = [];
         $weightChange = (string)$weightChange;
         // 孕早期
-        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge <= Constant::EARLY_PREGNANCY) {
             //非肥胖
             if ($bmi < Constant::MAX_BIM) {
                 $obese = 'non_obese';
@@ -826,7 +826,7 @@ class WeightService
         }
 
         // 孕中期  孕晚期
-        if ($gestationAge >= Constant::EARLY_PREGNANCY && $gestationAge < 28) {
+        if ($gestationAge > Constant::EARLY_PREGNANCY && $gestationAge <= 28) {
             $str = "中";
         } else {
             $str = "晚";

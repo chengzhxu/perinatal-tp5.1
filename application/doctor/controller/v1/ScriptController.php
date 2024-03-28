@@ -169,7 +169,7 @@ GROUP BY a.consumer_id ');
         if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 孕早期
-        if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
             if ($bmi < Constant::MAX_BIM) {
