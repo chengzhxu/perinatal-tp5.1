@@ -800,6 +800,7 @@ class DeliveryService
             }
             if (isset($params['pregnancyWeight'])) {
                 $set['pregnancy_weight'] = $params['pregnancyWeight'];
+                $delivery['pregnancy_weight'] = $params['pregnancyWeight'];
                 $consumerSet['pregnancy_weight'] = $params['pregnancyWeight'];
                 $isWeight = TRUE;
             }
@@ -884,7 +885,11 @@ class DeliveryService
             $this->initDeliveryWeight($delivery['consumer_id'], $params['deliveryId'], $consumer['height'], $params['pregnancyWeight'], $params['pregnancyDate'], $model);
             if ($delivery['births'] == 1) {
                 $curveWeight = (new WeightService())->lastCurveWeight($delivery['consumer_id'], $params['deliveryId']);
-                (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => $curveWeight['weightChange'], 'gestationAge' => $curveWeight['gestationAge']], $params['deliveryId']);
+                $consumerModel = new WxConsumerInfoModel();
+                $consumerModel->id = $consumer['id'];
+                $consumerModel->height = $consumer['height'];
+                $consumerModel->pregnancy_weight = $delivery['pregnancy_weight'];
+                (new EventService())->sendEvent('weight_warning', ['consumer' => $consumerModel, 'weightChange' => $curveWeight['weightChange'], 'gestationAge' => $curveWeight['gestationAge']], $params['deliveryId']);
             }
         }
 
