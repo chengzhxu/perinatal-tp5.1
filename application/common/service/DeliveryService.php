@@ -775,7 +775,7 @@ class DeliveryService
             $delivery = $model->queryCommon('t_delivery_result', $where, '*');
             if (!$delivery) return ['code' => 710002, 'msg' => '未找到对应的胎次信息'];
 
-            $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], 'height');
+            $consumer = $model->queryCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], 'height, births, id');
             if (!$consumer) return ['code' => 710002, 'msg' => '未找到对应的用户信息'];
 
             $isBorn = !empty($params['is_born']) ? $params['is_born'] : $delivery['is_born'];
@@ -810,6 +810,7 @@ class DeliveryService
             }
             if (isset($params['births'])) {
                 $set['births'] = $params['births'];
+                $delivery['births'] = $params['births'];
                 $consumerSet['births'] = $params['births'];
             }
 
@@ -862,6 +863,7 @@ class DeliveryService
             if ($params['deliveryId'] == $currentBirthId || $currentBirthId == 0) {
                 if ($consumerSet) {
                     $model->updateCommon('t_wx_consumer_info', ['id' => $delivery['consumer_id']], $consumerSet);
+                    isset($consumerSet['births']) && $consumer['births'] = $consumerSet['births'];
                     LogHandleModel::consumerUpdate($delivery['consumer_id'], __METHOD__, $params['deliveryId'], $consumer, $consumerSet);
                     if (!empty($consumerSet['pregnancy_state'])) {
                         Cache::store('redis')->set(sprintf(Constant::REDIS_CONSUMER_LAST_BIRTH_ID, $delivery['consumer_id']), 0);
@@ -880,6 +882,10 @@ class DeliveryService
         if ($isWeight) {
             $this->recordConsumerWeight($delivery['consumer_id'], $params['deliveryId'], $params['nowWeight'], '', $model);
             $this->initDeliveryWeight($delivery['consumer_id'], $params['deliveryId'], $consumer['height'], $params['pregnancyWeight'], $params['pregnancyDate'], $model);
+            if ($delivery['births'] == 1) {
+                $curveWeight = (new WeightService())->lastCurveWeight($delivery['consumer_id'], $params['deliveryId']);
+                (new EventService())->sendEvent('weight_warning', ['consumer' => $consumer, 'weightChange' => $curveWeight['weightChange'], 'gestationAge' => $curveWeight['gestationAge']], $params['deliveryId']);
+            }
         }
 
         return ['code' => 200, 'msg' => ''];

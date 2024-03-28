@@ -169,7 +169,7 @@ GROUP BY a.consumer_id ');
         if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         // 孕早期
-        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
             if ($bmi < Constant::MAX_BIM) {
@@ -230,12 +230,13 @@ GROUP BY a.consumer_id ');
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'weight_warning' => 1, 'remark' => $warningString]);
             } else {
                 if ($weightWarning != 1) {
-//                    $warningPush = $weiXin->queryCommon('t_log_warning_push',
-//                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_delete' => 0], '*');
-//                    'operation_type' => 0
+                    $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                        ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'gestational_week' => $gestationAge - 1, 'is_delete' => 0], 'is_push');
+                    // 查询当前周有没有处理过，没有就重置
+                    $operationType = empty($warningPush) ? 0 : $warningPush['is_push'];
                     $weiXin->updateCommon('t_consumer_warning',
                         ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                        ['weight_warning' => 1, 'remark' => $warningString]);
+                        ['weight_warning' => 1, 'remark' => $warningString, 'operation_type' => $operationType]);
                 }
             }
 

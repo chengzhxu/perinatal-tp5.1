@@ -273,7 +273,7 @@ class EventService
         $gestationAge = $curveWeight['gestationAge'];
         $weightChange = $curveWeight['weightChange'];
 
-        if ($gestationAge < Constant::EARLY_PREGNANCY) {
+        if ($gestationAge - 1 < Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
             if ($bmi < Constant::MAX_BIM) {
