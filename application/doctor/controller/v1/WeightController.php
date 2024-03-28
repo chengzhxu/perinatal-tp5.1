@@ -63,16 +63,19 @@ class WeightController extends UserInfoController
         if ($weightStatus != '') {
             switch ($weightStatus) {
                 case 1 :
-                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1 ';
-                    $weightWhere .= ' and (tt.weightChange < tt.weightLowLimit or tt.weightChange > tt.weightUpperLimit) ';
+//                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and warning.weight_warning = 1 ';
+//                    $weightWhere .= ' and (tt.weightChange < tt.weightLowLimit or tt.weightChange > tt.weightUpperLimit) ';
+                    $where .= ' and weightWarning = 2';
                     break;
 
                 case 2 :
-                    $where .= ' and (warningPush.is_push = 1)';
+//                    $where .= ' and (warningPush.is_push = 1)';
+                    $where .= ' and weightWarning = 1';
                     break;
 
                 case 3 :
-                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
+                    $where .= ' and weightWarning = 0';
+//                    $where .= ' and (warningPush.is_push = 0 or warningPush.is_push IS NULL) and (warning.weight_warning = 0 or warning.weight_warning is null)';
                     break;
             }
         }
@@ -99,7 +102,7 @@ class WeightController extends UserInfoController
         $weightModel = new WeightModel();
         $weightList = $weightModel->getWeightList($this->userInfo['relOutpatientId'], $raw, $where, $weightWhere, $bmiWhere, $page, $pageSize);
 
-        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $weightWhere, $bmiWhere);
+//        $count = $weightModel->countWeightList($this->userInfo['relOutpatientId'], $raw, $where, $weightWhere, $bmiWhere);
 
         $weightArray = $weightList->toArray();
         $data = $weightArray['data'];
@@ -151,7 +154,7 @@ class WeightController extends UserInfoController
             }
         }
 
-        self::returnMsg(200, ['page' => getPage($page, $pageSize, $count), 'data' => $data]);
+        self::returnMsg(200, ['page' => getPage($page, $pageSize, $weightArray['total']), 'data' => $data]);
     }
 
     /**
