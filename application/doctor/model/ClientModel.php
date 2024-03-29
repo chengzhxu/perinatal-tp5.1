@@ -95,6 +95,7 @@ class ClientModel
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
                     'delivery.is_delete' => 0,
+                    'consumerInfo.births' => 1,
                     'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                 ]
             )

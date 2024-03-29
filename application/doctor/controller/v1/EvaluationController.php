@@ -318,20 +318,27 @@ class EvaluationController extends UserInfoController
         $weightService = new WeightService();
         $data = $weightService->weightCurves('doctor', $consumer, $date, '', $birthId);
 
-        // 计算bmi
-        $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
+        // 单胎才有预警和异常
+        if ($data['births'] == 1) {
+            // 计算bmi
+            $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
-        // 加入体重预警标识
-        $weiXIn = new Weixin();
-        $warning = $weiXIn->queryCommon('t_consumer_warning',
-            ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-            'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
+            // 加入体重预警标识
+            $weiXIn = new Weixin();
+            $warning = $weiXIn->queryCommon('t_consumer_warning',
+                ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
 
-        $data['weightWarning'] = empty($warning) || $warning['operationType'] == 1 ? 0 : $warning['weightWarning'];
-        // 检查是否体重异常
-        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
-        $data['weightException'] = $exception['warningFlag'];
-        $data['weightFlag'] = $exception['type'];
+            $data['weightWarning'] = empty($warning) || $warning['operationType'] == 1 ? 0 : $warning['weightWarning'];
+            // 检查是否体重异常
+            $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
+            $data['weightException'] = $exception['warningFlag'];
+            $data['weightFlag'] = $exception['type'];
+        } else {
+            $data['weightWarning'] = 0;
+            $data['weightException'] = 0;
+            $data['weightFlag'] = 0;
+        }
 
         self::returnMsg(200, $data);
     }

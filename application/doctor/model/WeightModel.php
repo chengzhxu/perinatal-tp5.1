@@ -39,6 +39,7 @@ class WeightModel
                 'attention.is_delete' => 0,
                 'consumerInfo.perfect_status' => 1,
                 'consumerInfo.register_status' => 1,
+                'consumerInfo.births' => 1,
                 'consumerInfo.is_delete' => 0,
                 'attention.attention_source' => $attentionSource,
                 'attention.user_type' => 2,

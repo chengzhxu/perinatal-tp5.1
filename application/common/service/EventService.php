@@ -236,9 +236,13 @@ class EventService
         } else {
 
             if (!empty($warning) && $update == 1) {
+                $warningPush = $weiXin->queryCommon('t_log_warning_push',
+                    ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'gestational_week' => $gestationAge - 1, 'is_delete' => 0], 'is_push');
+                // 查询当前周有没有处理过，没有就重置
+                $operationType = empty($warningPush) ? 0 : $warningPush['is_push'];
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $consumer->id, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => 0]);
+                    ['weight_warning' => 0, 'remark' => '增重合理', 'operation_type' => $operationType]);
             }
         }
 
