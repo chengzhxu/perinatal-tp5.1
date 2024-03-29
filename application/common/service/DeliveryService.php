@@ -739,8 +739,8 @@ class DeliveryService
             $deliveryInfo['clinicalList'] = (new ClinicalModel())->selectClinicalByDelivery($consumerId, $deliveryId);
 
             $warningWhere = ['is_delete' => 0, 'op_status' => 0, 'delivery_id' => $deliveryId];
-            $weightWarning = $model->queryCommonOrder('t_consumer_warning', $warningWhere, 'weight_warning', 'create_time desc');
-            $deliveryInfo['weightWarning'] = $weightWarning ? $weightWarning['weight_warning'] : 0;
+            $weightWarning = $model->queryCommonOrder('t_consumer_warning', $warningWhere, 'weight_warning, operation_type', 'create_time desc');
+            $deliveryInfo['weightWarning'] = $weightWarning ? ($weightWarning['operation_type'] == 1 ? 0 : $weightWarning['weight_warning']) : 0;
 
             $bloodSign = 0;
             $permissions = (new PermissionsService())->getUserPermissions($consumerId);

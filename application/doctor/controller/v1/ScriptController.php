@@ -351,24 +351,21 @@ WHERE warning.consumer_id IN
                 }
             } else {
                 // operationType == 2 已处理
-                if ($value['weightWarning'] == 0) {
-                    // 若从已处理回到未处理 则检查体重状态
-                    $bmi = $bmi = $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
-                    $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi], $birthId);
-                    $remark = switchWeightException($exception['type']);
+                // 若从已处理回到未处理 则检查体重状态
+                $bmi = round(CalculatUtil::bmi($value['height'] / 100, $value['pregnancy_weight']), 2);
+                $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $value['id'], 'bmi' => $bmi], $birthId);
+                $remark = switchWeightException($exception['type']);
 
-                    $weiXin->updateCommon('t_consumer_warning',
-                        ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                        ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType]);
+                $weiXin->updateCommon('t_consumer_warning',
+                    ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
+                    ['weight_warning' => $exception['warningFlag'], 'remark' => $remark, 'operation_type' => $operationType]);
 
-                    if (empty($warningPush)) {
-                        $weiXin->insertCommon('t_log_warning_push',
-                            ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week]);
-                    } else {
-                        $weiXin->updateCommon('t_log_warning_push',
-                            ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
-                    }
-
+                if (empty($warningPush)) {
+                    $weiXin->insertCommon('t_log_warning_push',
+                        ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week]);
+                } else {
+                    $weiXin->updateCommon('t_log_warning_push',
+                        ['consumer_id' => $value['id'], 'delivery_id' => $birthId, 'gestational_week' => $week, 'is_push' => 1], ['is_push' => 0]);
                 }
             }
         }

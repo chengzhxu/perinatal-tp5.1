@@ -86,32 +86,32 @@ class EvaluationController extends UserInfoController
             self::returnMsg(5602);
         }
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         $userInfo = $this->userInfo;
 
         $baseInfo = CommonUtil::camelCase($consumer->toArray());
         /* @var ConsumerWeightModel $lastWeight */
         $lastWeight = $weightService->lastWeight($consumerId, $birthId);
-        if ( !is_null($lastWeight)) {
+        if (!is_null($lastWeight)) {
             $nowWeight = $lastWeight->weight;
         } else {
             $nowWeight = floatval($baseInfo['nowWeight']);
         }
 
-        $baseInfo['height']          = floatval($baseInfo['height']);
+        $baseInfo['height'] = floatval($baseInfo['height']);
         $baseInfo['pregnancyWeight'] = floatval($baseInfo['pregnancyWeight']);
-        $baseInfo['nowWeight']       = $nowWeight;
-        $baseInfo['bornWeight']      = floatval($baseInfo['bornWeight']);
+        $baseInfo['nowWeight'] = $nowWeight;
+        $baseInfo['bornWeight'] = floatval($baseInfo['bornWeight']);
         $baseInfo['householdIncome'] = floatval($baseInfo['householdIncome']);
 
-        $baseInfo['age']             = birthday($consumer->birth_date);
+        $baseInfo['age'] = birthday($consumer->birth_date);
         $baseInfo['gestationalWeek'] = gestationalWeek($consumer->last_menstrual);
-        $bmi                         = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
-        $baseInfo['bmi']             = round($bmi, 2);
+        $bmi = CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight);
+        $baseInfo['bmi'] = round($bmi, 2);
 
-        $bmiRange                       = getBmiRangeValue($bmi);
-        $baseInfo['bmiRange']           = $bmiRange;
+        $bmiRange = getBmiRangeValue($bmi);
+        $baseInfo['bmiRange'] = $bmiRange;
         $baseInfo['registrationNumber'] = $consumer->registration_number;
         // 2.获取答案列表
         $answers = $riskScreeningService->getAnswerList($consumerId, 0, $birthId);
@@ -137,12 +137,12 @@ class EvaluationController extends UserInfoController
         empty($illnessLabelString) && $illnessLabelString = $evaluationService->getIllnessLabelString($consumer, TRUE, $birthId);
 
         $data = [
-            'baseInfo'              => $baseInfo,
-            'group_label_key'       => $consumer->group_label,
-            'group_label'           => $groupLabel,
+            'baseInfo' => $baseInfo,
+            'group_label_key' => $consumer->group_label,
+            'group_label' => $groupLabel,
             'illness_labels_string' => $illnessLabelString,
-            'questionList'          => $answers,
-            'isAudit'               => $consumer['is_audit'],
+            'questionList' => $answers,
+            'isAudit' => $consumer['is_audit'],
         ];
 
         self::returnMsg(200, $data);
@@ -171,12 +171,12 @@ class EvaluationController extends UserInfoController
         $params = $request->param();
 
         $consumerId = $params['consumerId'];
-        $baseInfo   = $params['baseInfo'];
-        $questions  = $params['questionList'];
+        $baseInfo = $params['baseInfo'];
+        $questions = $params['questionList'];
 
         // 1.参数校验
         $validate = new ConsumerInfoValidate();
-        if ( !$validate->scene('evaluation')->check($baseInfo)) {
+        if (!$validate->scene('evaluation')->check($baseInfo)) {
             self::returnMsg(4400, [], $validate->getError());
         }
 
@@ -203,40 +203,40 @@ class EvaluationController extends UserInfoController
 
         //更新胎次组别
         $deliverySet = [
-            'group_label'      => $groupItem,
+            'group_label' => $groupItem,
             'pregnancy_weight' => $baseInfo['pregnancyWeight'],
-            'pregnancy_date'   => $baseInfo['lastMenstrual']
+            'pregnancy_date' => $baseInfo['lastMenstrual']
         ];
         $consumerSet = [
-            'last_menstrual'      => $baseInfo['lastMenstrual'],
-            'due_date'            => dueDate($baseInfo['lastMenstrual']),
-            'birth_date'          => $baseInfo['birthDate'],
-            'height'              => $baseInfo['height'],
-            'pregnancy_weight'    => $baseInfo['pregnancyWeight'],
-            'born_weight'         => $baseInfo['bornWeight'],
-            'group_label'         => $groupItem,
-            'profession'          => $baseInfo['profession'],
-            'educational_level'   => $baseInfo['educationalLevel'],
-            'household_income'    => $baseInfo['householdIncome'],
+            'last_menstrual' => $baseInfo['lastMenstrual'],
+            'due_date' => dueDate($baseInfo['lastMenstrual']),
+            'birth_date' => $baseInfo['birthDate'],
+            'height' => $baseInfo['height'],
+            'pregnancy_weight' => $baseInfo['pregnancyWeight'],
+            'born_weight' => $baseInfo['bornWeight'],
+            'group_label' => $groupItem,
+            'profession' => $baseInfo['profession'],
+            'educational_level' => $baseInfo['educationalLevel'],
+            'household_income' => $baseInfo['householdIncome'],
             'registration_number' => $baseInfo['registrationNumber'],
         ];
         if ($births) {
             $deliverySet['births'] = $births;
-            $consumer->births      = $births;
+            $consumer->births = $births;
             $consumerSet['births'] = $births;
         }
 
         // 3. 更新孕妇端基本数据
-        $consumer->last_menstrual      = $baseInfo['lastMenstrual'];
-        $consumer->due_date            = dueDate($baseInfo['lastMenstrual']);
-        $consumer->birth_date          = $baseInfo['birthDate'];
-        $consumer->height              = $baseInfo['height'];
-        $consumer->pregnancy_weight    = $baseInfo['pregnancyWeight'];
-        $consumer->born_weight         = $baseInfo['bornWeight'];
-        $consumer->group_label         = $groupItem;
-        $consumer->profession          = $baseInfo['profession'];
-        $consumer->educational_level   = $baseInfo['educationalLevel'];
-        $consumer->household_income    = $baseInfo['householdIncome'];
+        $consumer->last_menstrual = $baseInfo['lastMenstrual'];
+        $consumer->due_date = dueDate($baseInfo['lastMenstrual']);
+        $consumer->birth_date = $baseInfo['birthDate'];
+        $consumer->height = $baseInfo['height'];
+        $consumer->pregnancy_weight = $baseInfo['pregnancyWeight'];
+        $consumer->born_weight = $baseInfo['bornWeight'];
+        $consumer->group_label = $groupItem;
+        $consumer->profession = $baseInfo['profession'];
+        $consumer->educational_level = $baseInfo['educationalLevel'];
+        $consumer->household_income = $baseInfo['householdIncome'];
         $consumer->registration_number = $baseInfo['registrationNumber'];
 
         $weiXin = new Weixin();
@@ -306,32 +306,32 @@ class EvaluationController extends UserInfoController
         $userInfo = $this->userInfo;
 
         $consumerId = $request->get('consumerId');
-        if ( !$consumerId) self::returnMsg(5601);
+        if (!$consumerId) self::returnMsg(5601);
 
-        $date    = $request->get("date", date('Y-m-d', time()));
+        $date = $request->get("date", date('Y-m-d', time()));
         $birthId = $request->get('deliveryId', '');
-        if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+        if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
         /* @var WxConsumerInfoModel $model */
         $consumer = WxConsumerInfoRepo::getConsumerBy($consumerId);
 
         $weightService = new WeightService();
-        $data          = $weightService->weightCurves('doctor', $consumer, $date, '', $birthId);
+        $data = $weightService->weightCurves('doctor', $consumer, $date, '', $birthId);
 
         // 计算bmi
         $bmi = round(CalculatUtil::bmi($consumer->height / 100, $consumer->pregnancy_weight), 2);
 
         // 加入体重预警标识
-        $weiXIn  = new Weixin();
+        $weiXIn = new Weixin();
         $warning = $weiXIn->queryCommon('t_consumer_warning',
             ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
             'ifnull(weight_warning, 0) weightWarning, operation_type operationType');
 
-        $data['weightWarning'] = empty($warning) ? 0 : $warning['weightWarning'];
+        $data['weightWarning'] = empty($warning) || $warning['operationType'] == 1 ? 0 : $warning['weightWarning'];
         // 检查是否体重异常
-        $exception               = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
+        $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
         $data['weightException'] = $exception['warningFlag'];
-        $data['weightFlag']      = $exception['type'];
+        $data['weightFlag'] = $exception['type'];
 
         self::returnMsg(200, $data);
     }
@@ -346,7 +346,7 @@ class EvaluationController extends UserInfoController
     public function weightWarningConfirm(Request $request)
     {
 
-        $consumerId    = $request->put('consumerId', '');
+        $consumerId = $request->put('consumerId', '');
         $consumerArray = $request->put('consumerArray', []);
         $operationType = $request->put('type', '');
         if (($consumerId == '' && $consumerArray == '') || $operationType == '') {
@@ -361,7 +361,7 @@ class EvaluationController extends UserInfoController
 
         foreach ($data as $index => $consumerId) {
             $birthId = $request->put('deliveryId', '');
-            if ( !is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
+            if (!is_numeric($birthId)) $birthId = findConsumerLastDeliveryId($consumerId);
 
             // operationType == 1 未处理
             $res = $weiXin->queryCommon('t_consumer_warning',
@@ -405,13 +405,13 @@ class EvaluationController extends UserInfoController
                 // operationType == 2 已处理
 
                 // 若从已处理回到未处理 则检查体重状态
-                $bmi       = $bmi = $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
+                $bmi = round(CalculatUtil::bmi($consumerInfo['height'] / 100, $consumerInfo['pregnancy_weight']), 2);
                 $exception = (new EventService())->sendEvent('check_weight_exception', ['consumerId' => $consumerId, 'bmi' => $bmi], $birthId);
-                $remark    = switchWeightException($exception['type']);
+                $remark = switchWeightException($exception['type']);
 
                 $weiXin->updateCommon('t_consumer_warning',
                     ['consumer_id' => $consumerId, 'delivery_id' => $birthId, 'is_delete' => 0, 'op_status' => 0],
-                    ['weight_warning' => 1, 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
+                    ['weight_warning' => $exception['warningFlag'], 'remark' => $remark, 'operation_type' => $operationType, 'doctor_id' => $this->userInfo['id']]);
 
                 if (empty($warningPush)) {
                     $weiXin->insertCommon('t_log_warning_push',
@@ -439,7 +439,7 @@ class EvaluationController extends UserInfoController
     {
 
         $consumerId = $request->put('consumerId', '');
-        $pushText   = $request->put('pushText', '');
+        $pushText = $request->put('pushText', '');
 
         if ($consumerId == '') {
             self::returnMsg(4400);
@@ -448,7 +448,7 @@ class EvaluationController extends UserInfoController
         $weiXin = new Weixin();
 
         $interventionModel = new InterventionModel();
-        $consumerInfo      = $interventionModel->selectConsumerInfo($consumerId);
+        $consumerInfo = $interventionModel->selectConsumerInfo($consumerId);
         if (empty($consumerInfo)) {
             self::returnMsg(5601);
         }
@@ -458,10 +458,10 @@ class EvaluationController extends UserInfoController
             if ($consumerInfo['groupLabel'] == Constant::LOW_RISK_GROUP) {
                 $push = $weiXin->queryCommon('t_evaluation_push_template',
                     [
-                        'group_label'       => Constant::LOW_RISK_GROUP,
+                        'group_label' => Constant::LOW_RISK_GROUP,
                         'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
-                        'is_delete'         => 0,
-                        'is_open'           => 1
+                        'is_delete' => 0,
+                        'is_open' => 1
                     ], 'id, push_text pushText');
 
                 if (empty($push)) {
@@ -483,17 +483,17 @@ class EvaluationController extends UserInfoController
         // 推送驳回模板消息到用户端
         $array = [
             'keyword3' => date('Y-m-d H:i:s', time()),
-            'remark'   => $pushText
+            'remark' => $pushText
         ];
         BaseUtil::sendInterventionInfo($array, $consumerInfo['openid'], 1, Constant::AUDIT_TEMPLATE, $consumerId);
 
         $weiXin->insertCommon('t_log_message',
             [
-                'doctor_id'    => $this->userInfo['id'],
-                'consumer_id'  => $consumerId,
-                'type'         => 1,
+                'doctor_id' => $this->userInfo['id'],
+                'consumer_id' => $consumerId,
+                'type' => 1,
                 'message_type' => 1,
-                'reason'       => $pushText
+                'reason' => $pushText
             ]);
 
         DoctorOperationService::doctorOperation(
@@ -519,13 +519,13 @@ class EvaluationController extends UserInfoController
     {
 
         $startDate = $request->get('startDate', '');
-        $endDate   = $request->get('endDate', '');
+        $endDate = $request->get('endDate', '');
         if ($startDate == '' || $endDate == '') {
             self::returnMsg(4400);
         }
 
         $evaluationModel = new EvaluationModel();
-        $result          = $evaluationModel->getAuditNum($this->userInfo['relOutpatientId'], $startDate . ' 00:00:00', $endDate . ' 23:59:59');
+        $result = $evaluationModel->getAuditNum($this->userInfo['relOutpatientId'], $startDate . ' 00:00:00', $endDate . ' 23:59:59');
 
         self::returnMsg(200, ['auditNum' => $result['num']]);
     }
@@ -544,11 +544,11 @@ class EvaluationController extends UserInfoController
         $param = $request->post();
 
         $validate = new DoctorInfoValidate();
-        if ( !$validate->scene('savePushTemplate')->check($param)) {
+        if (!$validate->scene('savePushTemplate')->check($param)) {
             self::returnMsg(4400, [], $validate->getError());
         }
 
-        $id   = !empty($param['templateId']) ? $param['templateId'] : 0;
+        $id = !empty($param['templateId']) ? $param['templateId'] : 0;
         $type = !empty($param['type']) ? $param['type'] : 1;
 //        $filter = [
 //            'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
@@ -558,22 +558,22 @@ class EvaluationController extends UserInfoController
 //        ];
 
         $data = [
-            'doctor_id'         => $this->userInfo['id'],
-            'type'              => $type,
-            'push_title'        => $param['pushTitle'],
-            'push_text'         => $param['pushText'],
-            'group_label'       => $param['groupLabel'],
+            'doctor_id' => $this->userInfo['id'],
+            'type' => $type,
+            'push_title' => $param['pushTitle'],
+            'push_text' => $param['pushText'],
+            'group_label' => $param['groupLabel'],
             'rel_outpatient_id' => $this->userInfo['relOutpatientId'],
         ];
 
 //        $item = EvalPushTemplateModel::where($filter)->find();
 
         $model = new Weixin();
-        if ( !$id) {
+        if (!$id) {
             $id = $model->insertCommon('t_evaluation_push_template', $data);
         } else {
             $item = $model->queryCommon('t_evaluation_push_template', ['id' => $id], 'is_open');
-            if ( !$item) self::returnMsg(4400, [], '未找到对应的数据信息');
+            if (!$item) self::returnMsg(4400, [], '未找到对应的数据信息');
             if ($item['is_open'] == 1) {      //check 是否有已开启相同分组的数据
                 $cWhere = [
                     ['group_label', '=', $param['groupLabel']],
@@ -582,7 +582,7 @@ class EvaluationController extends UserInfoController
                     ['is_open', '=', 1],
                     ['is_delete', '=', 0],
                 ];
-                $row    = $model->queryCommon('t_evaluation_push_template', $cWhere, 'id');
+                $row = $model->queryCommon('t_evaluation_push_template', $cWhere, 'id');
                 if ($row) self::returnMsg(831001, [], '此分组已使用其他审核文案，保存前请先将其关闭');
             }
 
@@ -607,7 +607,7 @@ class EvaluationController extends UserInfoController
         $param = $request->put();
 
         $validate = new DoctorInfoValidate();
-        if ( !$validate->scene('operationPushTemplate')->check($param)) {
+        if (!$validate->scene('operationPushTemplate')->check($param)) {
             self::returnMsg(4400, [], $validate->getError());
         }
 
@@ -630,9 +630,9 @@ class EvaluationController extends UserInfoController
     {
 
         $groupLabel = $request->get('groupLabel', '');
-        $status     = $request->get('isOpen', NULL);
-        $page       = $request->get('page', 1);
-        $pageSize   = $request->get('pageSize', 20);
+        $status = $request->get('isOpen', NULL);
+        $page = $request->get('page', 1);
+        $pageSize = $request->get('pageSize', 20);
 
         $where = [
             ['rel_outpatient_id', '=', $this->userInfo['relOutpatientId']],
@@ -655,10 +655,10 @@ class EvaluationController extends UserInfoController
      */
     public function setPushTemplateStatus(Request $request)
     {
-        $id     = $request->post('templateId', 0);
+        $id = $request->post('templateId', 0);
         $status = $request->post('isOpen', 0);
 
-        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+        if (!$id) self::returnMsg(4400, [], '模板ID不能为空');
 
         $table = 't_evaluation_push_template';
         $model = new Weixin();
@@ -666,7 +666,7 @@ class EvaluationController extends UserInfoController
             $model->updateCommon($table, ['id' => $id], ['is_open' => $status]);
         } else {
             $template = $model->queryCommon($table, ['id' => $id], 'rel_outpatient_id, group_label');
-            if ( !$template) self::returnMsg(4400, [], '模板获取失败');
+            if (!$template) self::returnMsg(4400, [], '模板获取失败');
 
             //判断该门诊下是否有开启相同分组的模板信息
             $cWhere = [
@@ -676,7 +676,7 @@ class EvaluationController extends UserInfoController
                 ['is_open', '=', 1],
                 ['is_delete', '=', 0],
             ];
-            $row    = $model->queryCommon($table, $cWhere, 'id');
+            $row = $model->queryCommon($table, $cWhere, 'id');
             if ($row) self::returnMsg(831001, [], '此分组已使用其他审核文案，开启前请先将其关闭');
 
             $model->updateCommon($table, ['id' => $id], ['is_open' => 1]);
@@ -692,10 +692,10 @@ class EvaluationController extends UserInfoController
     {
         $id = $request->get('id', 0);
 
-        if ( !$id) self::returnMsg(4400, [], '模板ID不能为空');
+        if (!$id) self::returnMsg(4400, [], '模板ID不能为空');
 
         $field = 'id templateId, push_title pushTitle, push_text pushText, group_label groupLabel';
-        $item  = (new Weixin())->queryCommon('t_evaluation_push_template', ['id' => $id], $field);
+        $item = (new Weixin())->queryCommon('t_evaluation_push_template', ['id' => $id], $field);
 
         self::returnMsg(200, $item);
     }
