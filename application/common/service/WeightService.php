@@ -67,7 +67,7 @@ class WeightService
 
         $where = [];
         $where[] = ['record_date', '>=', $startWeekDate];
-        $where[] = ['record_date', '<=', $endWeekDate];
+        $where[] = ['record_date', '<', $endWeekDate];
 
         $orderBy = ['record_date' => 'DESC'];
 
