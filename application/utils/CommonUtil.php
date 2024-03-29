@@ -80,14 +80,14 @@ class CommonUtil
      */
     public static function camelCase($arr, $ucfirst = FALSE)
     {
-        if ( !is_array($arr)) {   //如果非数组原样返回
+        if (!is_array($arr)) {   //如果非数组原样返回
             return $arr;
         }
         $temp = [];
         $keys = '';
         foreach ($arr as $key => $value) {
-            $key1        = self::convertUnderline($key, FALSE);
-            $value1      = self::camelCase($value);
+            $key1 = self::convertUnderline($key, FALSE);
+            $value1 = self::camelCase($value);
             $temp[$key1] = $value1;
         }
 
@@ -106,14 +106,14 @@ class CommonUtil
      */
     public static function camelCaseToLine($arr, $ucfirst = FALSE)
     {
-        if ( !is_array($arr)) {   //如果非数组原样返回
+        if (!is_array($arr)) {   //如果非数组原样返回
             return $arr;
         }
         $temp = [];
         $keys = '';
         foreach ($arr as $key => $value) {
-            $key1        = self::humpToLine($key, FALSE);
-            $value1      = self::camelCase($value);
+            $key1 = self::humpToLine($key, FALSE);
+            $value1 = self::camelCase($value);
             $temp[$key1] = $value1;
         }
 
@@ -140,9 +140,9 @@ class CommonUtil
 
     public static function toCamelCase($str)
     {
-        $array  = explode('_', $str);
+        $array = explode('_', $str);
         $result = $array[0];
-        $len    = count($array);
+        $len = count($array);
         if ($len > 1) {
             for ($i = 1; $i < $len; $i++) {
                 $result .= ucfirst($array[$i]);
@@ -160,5 +160,22 @@ class CommonUtil
     public static function hideFirstWord($name)
     {
         return $name ? '*' . mb_substr($name, 1) : $name;
+    }
+
+    /**
+     * 浮点数比较
+     * @param $f1 第一个浮点数
+     * @param $f2 第二个浮点数
+     * @param $precision 比较几个小数位
+     * @return 0:小于 1:相等 2:大于
+     */
+    public static function floatcmp($f1, $f2, $precision = 2)
+    {
+        $e = pow(10, $precision);
+        $i1 = intval(round($f1 * $e));
+        $i2 = intval(round($f2 * $e));
+        if ($i1 > $i2) return 2;
+        if ($i1 < $i2) return 0;
+        return 1;
     }
 }

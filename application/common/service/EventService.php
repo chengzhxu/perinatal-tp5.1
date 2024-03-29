@@ -19,6 +19,7 @@ use app\common\model\WxUserInfoModel;
 use app\consumer\service\PushControlService;
 use app\utils\BaseUtil;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use think\facade\Config;
 
@@ -140,16 +141,16 @@ class EventService
             if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
                 // bmi小于30 非肥胖
-                if ($bmi < Constant::MAX_BIM) {
+                if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) == 0) {
 
-                    if ($weightChange > Constant::WEIGHT_UPPER) {
+                    if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_UPPER) == 2) {
                         // 超重预警
                         $warningType = '孕早期-bmi小于28-超重预警';
                         $warningString = '增重过多';
                         $resultArray[0] = Config::get('corveweight.early.non_obese.overweight.key1');
                         $resultArray[1] = Config::get('corveweight.early.non_obese.overweight.key2');
                         $resultArray[2] = Config::get('corveweight.early.non_obese.overweight.key3');
-                    } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
+                    } else if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_MINIMUM) == 0) {
                         // 减重预警
                         $warningType = '孕早期-bmi小于28-减重预警';
                         $warningString = '减重';
@@ -158,14 +159,14 @@ class EventService
                         $resultArray[2] = Config::get('corveweight.early.non_obese.weight_loss.key3');
                     }
                 } else {
-                    if ($weightChange > Constant::WEIGHT_UPPER) {
+                    if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_UPPER) == 2) {
                         // 增重预警
                         $warningType = '孕早期-bmi大等28-增重预警';
                         $warningString = '增重过多';
                         $resultArray[0] = Config::get('corveweight.early.obese.overweight.key1');
                         $resultArray[1] = Config::get('corveweight.early.obese.overweight.key2');
                         $resultArray[2] = Config::get('corveweight.early.obese.overweight.key3');
-                    } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
+                    } else if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_MINIMUM) == 0) {
                         // 减重预警
                         $warningType = '孕早期-bmi大等28-减重预警';
                         $warningString = '减重';
@@ -182,21 +183,21 @@ class EventService
                 }
 
                 // 孕中晚期
-                if ($bmi < Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+                if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) == 0 && CommonUtil::floatcmp($weightChange, $curveWeight['lowLimit']) == 0) {
                     // 减重预警
                     $warningType = '孕中晚期-bmi小于28-增重过少预警';
                     $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.little.key1'));
                     $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.little.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.little.key3');
-                } else if ($bmi >= Constant::MAX_BIM && $weightChange < $curveWeight['lowLimit']) {
+                } else if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) >= 1 && CommonUtil::floatcmp($weightChange, $curveWeight['lowLimit']) == 0) {
                     // 减重预警
                     $warningType = '孕中晚期-bmi大等28-增重过少预警';
                     $warningString = '增重过少';
                     $resultArray[0] = str_replace('midnight', $str, Config::get('corveweight.late.common.minus.key1'));
                     $resultArray[1] = str_replace(['interval', 'increase'], [$rangeValue[0], $rangeValue[1]], Config::get('corveweight.late.common.minus.key2'));
                     $resultArray[2] = Config::get('corveweight.late.common.minus.key3');
-                } else if ($weightChange > $curveWeight['upperLimit']) {
+                } else if (CommonUtil::floatcmp($weightChange, $curveWeight['upperLimit']) == 2) {
                     // 增重预警
                     $warningType = '孕中晚期-增重预警';
                     $warningString = '增重过多';

@@ -24,6 +24,7 @@ use app\doctor\repo\WxConsumerInfoRepo;
 use app\common\repo\ConsumerWeightRepo;
 use app\doctor\model\InterventionModel;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\facade\Config;
@@ -759,19 +760,19 @@ class WeightService
     {
         switch ($bmi) {
             // bmi小于18.5
-            case $bmi < Constant::LIMIT_BIM:
+            case CommonUtil::floatcmp($bmi, Constant::LIMIT_BIM) == 0:
                 return ['0.37-0.56', '11-16'];
                 break;
             // bmi大于30
-            case $bmi >= Constant::MAX_BIM:
+            case CommonUtil::floatcmp($bmi, Constant::MAX_BIM) >= 1:
                 return ['0.15-0.3', '5-9'];
                 break;
             // bmi大于18.5 小于 25
-            case $bmi >= Constant::LIMIT_BIM && $bmi < 24:
+            case CommonUtil::floatcmp($bmi, Constant::LIMIT_BIM) >= 1 && CommonUtil::floatcmp($bmi, 24) == 0:
                 return ['0.26-0.48', '8-14'];
                 break;
             // bmi大于25 小于 30
-            case $bmi >= 24 && $bmi < Constant::MAX_BIM:
+            case CommonUtil::floatcmp($bmi, 24) >= 1 && CommonUtil::floatcmp($bmi, Constant::MAX_BIM) == 0:
                 return ['0.22-0.37', '7-11'];
                 break;
         }

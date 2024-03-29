@@ -21,6 +21,7 @@ use app\common\service\EvaluationService;
 use app\common\service\EventService;
 use app\common\service\WeightService;
 use app\utils\CalculatUtil;
+use app\utils\CommonUtil;
 use app\utils\Constant;
 use app\utils\Send;
 use think\Db;
@@ -172,16 +173,17 @@ GROUP BY a.consumer_id ');
         if ($gestationAge <= Constant::EARLY_PREGNANCY) {
 
             // bmi小于30 非肥胖
-            if ($bmi < Constant::MAX_BIM) {
+            if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) == 0) {
 
-                if ($weightChange > Constant::WEIGHT_UPPER) {
+                if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_UPPER) == 2) {
                     // 超重预警
                     $warningType = '孕早期-bmi小于30-超重预警';
                     $warningString = '增重过多';
                     $resultArray[0] = config('corveweight.early.non_obese.overweight.key1');
                     $resultArray[1] = config('corveweight.early.non_obese.overweight.key2');
                     $resultArray[2] = config('corveweight.early.non_obese.overweight.key3');
-                } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
+
+                } else if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_MINIMUM) == 0) {
                     // 减重预警
                     $warningType = '孕早期-bmi小于30-减重预警';
                     $warningString = '减重';
@@ -190,11 +192,11 @@ GROUP BY a.consumer_id ');
                     $resultArray[2] = config('corveweight.early.non_obese.weight_loss.key3');
                 }
             } else {
-                if ($weightChange > Constant::WEIGHT_UPPER) {
+                if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_UPPER) == 2) {
                     // 增重预警
                     $warningType = '孕早期-bmi大等30-增重预警';
                     $warningString = '增重过多';
-                } else if ($weightChange < Constant::WEIGHT_MINIMUM) {
+                } else if (CommonUtil::floatcmp($weightChange, Constant::WEIGHT_MINIMUM) == 0) {
                     // 减重预警
                     $warningType = '孕早期-bmi大等30-减重预警';
                     $warningString = '减重';
@@ -202,17 +204,16 @@ GROUP BY a.consumer_id ');
             }
 
         } else {
-
             // 孕中晚期
-            if ($bmi < Constant::MAX_BIM && $weightChange < $lowLimit) {
+            if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) == 0 && CommonUtil::floatcmp($weightChange, $lowLimit) == 0) {
                 // 减重预警
                 $warningType = '孕中晚期-bmi小于30-增重过少预警';
                 $warningString = '增重过少';
-            } else if ($bmi >= Constant::MAX_BIM && $weightChange < $lowLimit) {
+            } else if (CommonUtil::floatcmp($bmi, Constant::MAX_BIM) >= 1 && CommonUtil::floatcmp($weightChange, $lowLimit) == 0) {
                 // 减重预警
                 $warningType = '孕中晚期-bmi大等30-增重过少预警';
                 $warningString = '增重过少';
-            } else if ($weightChange > $upperLimit) {
+            } else if (CommonUtil::floatcmp($weightChange, $upperLimit) == 2) {
                 // 增重预警
                 $warningType = '孕中晚期-增重预警';
                 $warningString = '增重过多';
