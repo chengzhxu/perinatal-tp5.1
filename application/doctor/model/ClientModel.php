@@ -88,32 +88,33 @@ class ClientModel
             ->alias('consumerInfo')
             ->join('t_wx_user_info userInfo', 'userInfo.id = consumerInfo.user_id AND userInfo.user_type = 1 AND userInfo.is_delete = 0')
             ->join('t_attention attention', 'attention.`attention_user` = consumerInfo.`id` AND attention.`user_type` = 2')
-            ->join('t_consumer_warning warning', 'warning.consumer_id = consumerInfo.id  
-                    and  `warning`.delivery_id = (select id from t_delivery_result where consumer_id = consumerInfo.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ', 'left')
-            ->join('t_log_warning_push warningPush', 'warningPush.consumer_id = consumerInfo.id AND warningPush.is_delete = 0 AND TIMESTAMPDIFF(WEEK, consumerInfo.last_menstrual,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY),"%Y-%m-%d")) = warningPush.gestational_week', 'left')
-            ->join('t_consumer_pregnancy_weight weight', 'weight.consumer_id = consumerInfo.id AND weight.delivery_id != 0 AND weight.gestation_age != 0 AND weight.is_delete = 0 AND weight.weight_change IS NOT NULL', 'left')
+            ->join('t_delivery_result delivery', 'delivery.consumer_id = consumerInfo.id', 'left')
             ->where(
                 [
-                    'warning.is_delete' => 0,
-                    'warning.op_status' => 0,
-                    'warning.weight_warning' => 1,
                     'attention.attention_source' => $relOutpatientId,
                     'attention.source_type' => 3,
                     'attention.is_delete' => 0,
+                    'delivery.is_delete' => 0,
                     'consumerInfo.pregnancy_state' => Constant::PREGNANCY_STATE[1],
                 ]
             )
-            ->whereRaw('(warningPush.is_push = 0 or warningPush.is_push IS NULL) and (weight.weight_change IS NOT NULL)')
-            ->field('DISTINCT consumerInfo.id consumerId, weight.weight_change weightChange, weight.weight_low_limit lowLimit, weight.weight_upper_limit upperLimit')
-            ->order('weight.id', 'DESC')
+            ->field('DISTINCT consumerInfo.id consumerId, delivery.id deliveryId ')
+            ->order('delivery.is_born ASC,
+		delivery.delivery_time DESC,
+		delivery.pregnancy_date DESC,
+		delivery.id DESC')
             ->buildSql();
 
-        $sub2 = "(SELECT `data`.weightChange, `data`.lowLimit, `data`.upperLimit  FROM {$sub} `data` 
-        GROUP BY `data`.`consumerId` 
-	    HAVING ( `data`.weightChange NOT BETWEEN `data`.lowLimit AND `data`.upperLimit ) )";
+        $sub2 = "(SELECT *  FROM {$sub} `t` 
+        GROUP BY `t`.`consumerId` )";
         return Db::table($sub2)
             ->field('COUNT(*) total')
-            ->alias('t')
+            ->alias('t1')
+            ->join('t_consumer_warning warning', 'warning.consumer_id = t1.consumerId AND warning.delivery_id = t1.deliveryId')
+            ->whereRaw('warning.is_delete = 0
+	AND warning.operation_type != 1
+	AND warning.weight_warning = 1
+	AND warning.op_status = 0')
             ->select();
     }
 }
