@@ -29,10 +29,10 @@ class UserService
     public function createUser(array $user)
     {
         $wxuserModel = new WxUserInfoModel();
-        $conModel    = new WxConsumerInfoModel();
-        $wxuserInfo  = $wxuserModel->item(['openid' => $user['openid']], 'id, nickname, head_img_url');
+        $conModel = new WxConsumerInfoModel();
+        $wxuserInfo = $wxuserModel->item(['openid' => $user['openid']], 'id, nickname, head_img_url');
 
-        if ( !empty($wxuserInfo)) {
+        if (!empty($wxuserInfo)) {
             $set = [];
             if ($user['headimgurl'] && $wxuserInfo['head_img_url'] != $user['headimgurl']) {
                 $set['head_img_url'] = $user['headimgurl'];
@@ -44,23 +44,23 @@ class UserService
 
             $con = $conModel->item(['user_id' => $wxuserInfo['id']], 'id');
 
-            if ( !empty($con)) {
+            if (!empty($con)) {
                 return $con['id'];
             }
 
             return $conModel->insertGetId(['user_id' => $wxuserInfo['id']]);
         }
 
-        $data   = [
-            'openid'       => $user['openid'],
-            'unionid'      => $user['unionid'],
-            'sex'          => $user['sex'],
-            'nickname'     => $user['nickname'],
-            'province'     => $user['province'],
-            'city'         => $user['city'],
-            'country'      => $user['country'],
+        $data = [
+            'openid' => $user['openid'],
+            'unionid' => $user['unionid'],
+            'sex' => $user['sex'],
+            'nickname' => $user['nickname'],
+            'province' => $user['province'],
+            'city' => $user['city'],
+            'country' => $user['country'],
             'head_img_url' => $user['headimgurl'],
-            'user_type'    => 1,
+            'user_type' => 1,
         ];
         $userId = $wxuserModel->insertGetId($data);
 
@@ -76,11 +76,11 @@ class UserService
         $attModel = new AttentionModel();
 
         $filter = [
-            'attention_user'   => $consumerId,
-            'user_type'        => 2,
-            'is_delete'        => 0,
+            'attention_user' => $consumerId,
+            'user_type' => 2,
+            'is_delete' => 0,
             'attention_source' => $relOutpatientId,
-            'source_type'      => 3
+            'source_type' => 3
         ];
 
         (new Weixin())->insertCommon('t_attention_all', $filter);
@@ -115,9 +115,9 @@ class UserService
 //            'household_income'  => $params['householdIncome'] ?? 0,
         ];
 
-        if ( !empty($params['lastMenstrual'])) {
+        if (!empty($params['lastMenstrual'])) {
             $data['last_menstrual'] = $params['lastMenstrual'];
-            $data['due_date']       = dueDate($params['lastMenstrual']);
+            $data['due_date'] = dueDate($params['lastMenstrual']);
         }
         isset($params['height']) && $data['height'] = $params['height'];
         isset($params['pregnancyWeight']) && $data['pregnancy_weight'] = $params['pregnancyWeight'];
@@ -136,19 +136,20 @@ class UserService
 
         //$userBmi = CalculatUtil::bmi($user['height'], $user['pregnancy_weight']);
         $bmi = 0;
-        if ( !empty($params['pregnancyWeight']) && !empty($params['height'])) {
+        if (!empty($params['pregnancyWeight']) && !empty($params['height'])) {
             $bmi = CalculatUtil::bmi($params['height'], $params['pregnancyWeight']);
         }
 
         WxConsumerInfoModel::where($filter)->limit(1)->update($data);
         $deliverySet = ['now_weight' => $params['nowWeight']];
         isset($params['pregnancyWeight']) && $deliverySet['pregnancy_weight'] = $params['pregnancyWeight'];
+        !empty($params['lastMenstrual']) && $deliverySet['pregnancy_date'] = $params['lastMenstrual'];
         (new Weixin())->updateCommon('t_delivery_result', ['id' => $birthId], $deliverySet);
 
         $weightService = new WeightService();
 
         if ($user['pregnancy_state'] == 'pregnant') {
-            $consumer     = new WxConsumerInfoModel();
+            $consumer = new WxConsumerInfoModel();
             $consumer->id = $user['id'];
 
             if ($bmi && ($user['height'] != $params['height'] || $user['pregnancy_weight'] != $params['pregnancyWeight'])) {
@@ -162,8 +163,8 @@ class UserService
             }
 
             // 重置每周体重
-            if ( !empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])) {
-                $consumer->last_menstrual   = $params['lastMenstrual'];
+            if (!empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])) {
+                $consumer->last_menstrual = $params['lastMenstrual'];
                 $consumer->pregnancy_weight = $params['pregnancyWeight'];
                 if ($user['last_menstrual'] !== $consumer->last_menstrual
                     || intval($user['pregnancy_weight'] * 100) !== intval($params['pregnancyWeight'] * 100)) {
@@ -173,8 +174,8 @@ class UserService
         }
 
         // 7.2问卷中的当前体重当作当天记体重的值
-        if ( !empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])) {
-            $user->last_menstrual   = $params['lastMenstrual'];
+        if (!empty($params['lastMenstrual']) && !empty($params['pregnancyWeight'])) {
+            $user->last_menstrual = $params['lastMenstrual'];
             $user->pregnancy_weight = $params['pregnancyWeight'];
 
             $weightService->day($user, date('Y-m-d'), $params['nowWeight'], '', $birthId);
