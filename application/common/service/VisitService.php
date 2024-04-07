@@ -432,16 +432,18 @@ class VisitService
                         break;
                     case 3:                         //未记录
                         $weightSql = "select GROUP_CONCAT(DISTINCT(w.consumer_id)) consumerId from t_wx_consumer_info consumer
-                                    inner join t_wx_user_info  wu on wu.id = consumer.user_id 
-                                    inner join t_attention attention on attention.attention_user = consumer.id and attention.is_delete = 0 
-                                    inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0 
-                                    inner join t_hospital hospital on hospital.id = hospitalOutpatient.hospital_id 
-                                    inner join t_consumer_weight w on w.consumer_id = consumer.id and w.delivery_id = 
-                                     (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) 
-                                    where hospital.id = {$hospitalId} and w.is_delete = 0 
+                                    inner join t_wx_user_info  wu on wu.id = consumer.user_id
+                                    inner join t_attention attention on attention.attention_user = consumer.id and attention.is_delete = 0
+                                    inner join t_hospital_outpatient hospitalOutpatient on hospitalOutpatient.id = attention.attention_source and hospitalOutpatient.is_delete = 0
+                                    inner join t_hospital hospital on hospital.id = hospitalOutpatient.hospital_id
+                                    inner join t_consumer_weight w on w.consumer_id = consumer.id and w.delivery_id =
+                                     (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1)
+                                    where hospital.id = {$hospitalId} and w.is_delete = 0
                                         and wu.is_delete = 0 and wu.subscribe_status = 1 and wu.user_type = 1 ";
                         $weightRes = $model->queryBySql($weightSql);
                         if ($weightRes) $whereSql .= " and consumer.id not in ({$weightRes[0]['consumerId']})";
+//                        $sql .= " left join t_consumer_weight w on w.consumer_id = consumer.id AND w.delivery_id = (select id from t_delivery_result where consumer_id = consumer.id and is_delete = 0 order by is_born asc, delivery_time desc, pregnancy_date desc, id desc limit 1) ";
+//                        $whereSql .= " and w.id IS NULL";
                         break;
                 }
                 $flag = 1;
