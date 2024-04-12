@@ -80,15 +80,15 @@ class CageService
             'weightUseProportion' => $toolsUseCount ? strval(round($weightCounts / $toolsUseCount, 2) * 100) : 0,
             'kcalUserCount'       => number_format($kcalUserCount),
             'kcalCoverage'        => $totalRegisterCount ? strval(round($kcalUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'kcalUserAvg'         => $kcalUserCount ? strval(round($kcalUserCount / $kcalCounts, 1)) : 0,
+            'kcalUserAvg'         => $kcalUserCount ? strval(round($kcalCounts / $kcalUserCount, 1)) : 0,
             'kcalUseProportion'   => $toolsUseCount ? strval(round($kcalCounts / $toolsUseCount, 2) * 100) : 0,
             'sportUserCount'      => number_format($sportUserCount),
             'sportCoverage'       => $totalRegisterCount ? strval(round($sportUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'sportUserAvg'        => $sportUserCount ? strval(round($sportUserCount / $sportCounts, 1)) : 0,
+            'sportUserAvg'        => $sportUserCount ? strval(round($sportCounts / $sportUserCount, 1)) : 0,
             'sportUseProportion'  => $toolsUseCount ? strval(round($sportCounts / $toolsUseCount, 2) * 100) : 0,
             'bsUserCount'         => number_format($bloodUserCount),
             'bsCoverage'          => $totalRegisterCount ? strval(round($bloodUserCount / $totalRegisterCount, 2) * 100) : 0,
-            'bsUserAvg'           => $bloodUserCount ? strval(round($bloodUserCount / $bloodCounts, 1)) : 0,
+            'bsUserAvg'           => $bloodUserCount ? strval(round($bloodCounts / $bloodUserCount, 1)) : 0,
             'bsUseProportion'     => $toolsUseCount ? strval(round($bloodCounts / $toolsUseCount, 2) * 100) : 0,
             'bpUserCount'         => number_format($bpUserCount),
             'bpCoverage'          => $totalRegisterCount ? strval(round($bpUserCount / $totalRegisterCount, 2) * 100) : 0,
@@ -333,7 +333,7 @@ class CageService
         $where = [
             'hospital.id' => $hospitalId
         ];
-        $field = "count(DISTINCT kcal.consumer_id) userCount, count(DISTINCT kcal.record_date) counts";
+        $field = "count(DISTINCT kcal.consumer_id) userCount, count(kcal.record_date) counts";
 
         return Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
@@ -355,7 +355,7 @@ class CageService
             ['hospital.id', '=', $hospitalId],
             ['ind.report_code', 'in', $typeArr]
         ];
-        $field   = " ind.report_code, count(DISTINCT res.consumer_id) userCount, count(DISTINCT res.record_date) resCount";
+        $field   = " ind.report_code, count(DISTINCT res.consumer_id) userCount, count(res.record_date) resCount";
 
         $res = Db::table('t_hospital')->alias('hospital')
             ->join('t_hospital_outpatient hospitalOutpatient', 'hospitalOutpatient.hospital_id = hospital.id')
